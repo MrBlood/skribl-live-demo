@@ -8743,3 +8743,30 @@ time it is turned back to. One in its wrapping paper is opened first.
 
 Checks: `verify_findbloob.py` (in the merge gate) and `verify_socialbloobs.py`.
 
+## 163. A maker's name on a drawing that has words (Dec 28; the owner's alone so far)
+
+The signature: the owner's pick of twenty-one ways between a drawing and its
+words (FUTURE.md 6az; DECISIONS.md, "The owner's answers: twelve yes, ten kept
+for another day"). In place of the two tabs of section 161, the name of whoever
+made it stands in the drawing's corner. Touched, the drawing's own lines become
+its words; touched again, they go back.
+
+**Who has it.** The site's admin, on a browser where they have picked "A name"
+under "Drawings with words", in Settings, Watching (a row nobody else has; it is
+kept on that browser, `social_try_names`). Everybody else has the two tabs. When
+the owner has seen the real thing and says so, the row, the tabs and
+`signature.trying` go together.
+
+**Whose name.** Their first name as it is now, written in the Skribl hand, the
+owner's own letters (`signature.py` lettered); one in letters no hand here has is
+written as their @handle, and still said as their name to whoever hears the page.
+(Signing it with a finger is the next piece.)
+
+**Where.** On every drawing that has words and is watched: Home, a post's page,
+a profile, BloobToob, full screen, and the page its link opens. In the corner at
+the bottom right; what says how long it took to draw steps to the other end. Not
+there while a drawing draws itself: it is written as it ends, or is stopped.
+
+Checks: `verify_signed.py`. Skribl's side of it: docs/INTEGRATION.md, "Their
+maker's name, in place of the tabs".
+

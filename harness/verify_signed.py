@@ -346,6 +346,11 @@ STAND = """() => { const n = T.querySelector('svg').getBoundingClientRect(), f =
   return { in: [n.left - f.left, f.right - n.right, n.top - f.top, f.bottom - n.bottom].map((x) => +x.toFixed(1)), wide: +(n.width / f.width).toFixed(3), high: +n.height.toFixed(1), reach: [r.width - parseFloat(a.left) - parseFloat(a.right), r.height - parseFloat(a.top) - parseFloat(a.bottom)].map(Math.round),
     pill: pill && [pill.left, pill.right].map((x) => Math.round(x - f.left)), clash: !!over(pill) || ends.some(over), ends: ends.length, hit: [.15, .5, .85].map(hit), up: T._two.side() }; }"""
 
+# How much ink is in the air where each of the writing's own dots goes.
+DOTS = """() => { const o = LIFTS[LIFTS.length - 1], c = E.querySelector('.skribl-lift').lastElementChild, k = c.width / o.size[0], g = c.getContext('2d');
+  return o.words.strokes.filter((q) => { let l = 0; for (let i = 1; i < q.pts.length; i++) l += Math.hypot(q.pts[i].x - q.pts[i - 1].x, q.pts[i].y - q.pts[i - 1].y); return l < 3; })
+    .map((q) => g.getImageData(Math.round(q.pts[0].x * k), Math.round(q.pts[0].y * k), 1, 1).data[3]); }"""
+
 
 def well(z, small=False):
     """A name that stands as it should."""
@@ -560,15 +565,19 @@ with sync_playwright() as pw:
                     break
             s.pg.wait_for_timeout(320)
             last, up = s.shot(), s.run(around)
+            dots = s.run(DOTS)
             s.pg.evaluate("() => letGo()")
             s.lands("bloob")
-            s.pg.wait_for_timeout(120)
+            s.pg.wait_for_timeout(320)
             there, on = s.shot(), s.run("() => [!W.box.hidden, W.box.querySelector('.bw-said').textContent, T.getAttribute('aria-label'), P.state().state, E.querySelectorAll('.skribl-lift').length]")
+            top = s.run("() => { const f = E.getBoundingClientRect(); return [[.5, .5], [.12, .9], [.5, .88], [.3, .3]].map(([x, y]) => { const e = document.elementFromPoint(f.left + f.width * x, f.top + f.height * y); return !!e && W.box.contains(e); }); }")
             # (On Home it is lifted off its still, which here is this file's own drawing of it: the same lines, their edges a hair apart.)
             check(f"{name}: touched, it begins as the drawing that was there", s0 == 0 and unlike(was, first, leave=leave) < (.8 if where == "home" else .2), json.dumps([s0, unlike(was, first, leave=leave)]))
             check("...its lines are in the air on the way, and what is there is neither the one nor the other", ink > .25 and unlike(was, mid) > 1.5 and unlike(there, mid) > 1.5, json.dumps([ink, unlike(was, mid), unlike(there, mid)]))
             check("...they come down on the words themselves, where they lie", unlike(last, there) < .85 and unlike(was, there) > 3, json.dumps([unlike(last, there), unlike(was, there)]))
+            check("...every full stop and every dot of an i with them, and none that comes after", len(dots) >= 5 and min(dots) > 150, json.dumps(dots))
             check("...which are there whole, to be read, and said once to whoever hears a page; the name says the way back", on == [True, POEM, "Back to the drawing", "idle", 0], json.dumps(on))
+            check("...with nothing of the drawing's own on top of them, its Play or how long it took", top == [True] * 4, json.dumps(top))
             check("...and nothing on the page has moved for it", all(near(x, y, .3) for x, y in zip(page, up)), json.dumps([page, up]))
             check("...the words asked for once, as the finger comes down and not before", where == "page" or (asked == [] and [a for a in s.asked if "bloob" in a] == [f"/s/{a_sid}/bloob.json"]), json.dumps(s.asked))
             s.press("skribl")

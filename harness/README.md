@@ -2275,6 +2275,13 @@ stays a sleep.
   a row opens, its words lit where their ink is in every style, for how long,
   and what is in the way of it (a wrapped drawing, words that do not come).
   SOCIALBLOOBS_ONLY=<n>[,<m>]; SOCIALBLOOBS_ENGINE=webkit where there is one.
+  AND A MAKER'S NAME IN THE TWO TABS' PLACE, `verify_signed.py` (the
+  signature; the owner's alone to see so far): who has names, whose hand,
+  where one stands on every shape and screen, its ink on a photo, the flight
+  held and stepped a frame at a time (it begins as the drawing that was there
+  and lands where the words lie, every dot with them), turned round on the way,
+  which lines fly, and what comes of it where a drawing, words or a file do
+  not come. SIGNED_ONLY=<n>[,<m>]; SIGNED_ENGINE=webkit where there is one.
 
 ## Where a suite's rationale lives
 
