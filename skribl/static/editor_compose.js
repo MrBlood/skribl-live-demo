@@ -430,7 +430,7 @@
      canvas, so a sheet opened at once showed the paper without the lines
      (a draw-back's, her drawing alone: found walking the owner's 2A). */
   function onSheet(d) {
-    var tries = 0, on = d && d.on === 'paper' ? 'paper' : null;
+    var tries = 0, on = d && (d.on === 'paper' || d.on === 'words') ? d.on : null;
     (function again() {
       var pb = doc.getElementById('postBtn'), s = sheet();
       var laid = typeof baseReadyNow !== 'function' || baseReadyNow();
@@ -438,7 +438,9 @@
         if (!s.isOpen()) s.open();
         /* ON ITS PAPERS (the owner's C, Dec 12): the host's "Wrapping
            paper" line, the Wrap row on Wrapping paper (lib/postsheet.js). */
-        if (on && s.onPaper) s.onPaper();
+        if (on === 'paper' && s.onPaper) s.onPaper();
+        /* AT WHO ITS WORDS ARE FOR (Dec 29): a host's line for them. */
+        if (on === 'words' && s.onWords) s.onWords();
         return;
       }
       if (++tries < 40) setTimeout(again, 75);
