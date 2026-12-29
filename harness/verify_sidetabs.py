@@ -88,9 +88,16 @@ def tab(name):
     return f'#sideTabs .sd-tab[data-drawer="{name}"]'
 
 
+# The drawing's slide, the drawer's coming or going and the tile's are over: asked of them, since a first press in a cold browser begins late.
+STILL = """() => !document.getAnimations().some((a) => { const e = a.effect, t = e && e.target; return a.playState !== 'finished' && a.playState !== 'idle' && t && t.closest && e.getTiming().iterations !== Infinity
+  && !!t.closest('.drawer-side, .drawer-leaving, .side-tabs, .canvas-area, .flip-stage, #toolBar, .flip-tools, .strip-wrap, .tune-shell'); })"""
+
+
 def press(q, name, ms=600):
     q.click(tab(name))
     waits.settle(q, ms)
+    q.evaluate("() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)))")
+    waits.until(q, STILL, "the glide to end", 5000)
 
 
 def current(q, ed):
@@ -167,6 +174,8 @@ def wav(secs=4):
 
 
 PHOTO_IN = "#photoInput, #imageInput"
+HERE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "skribl", "static", "help", "demos")
+DEMO = {ed: json.load(open(os.path.join(HERE, f), encoding="utf-8")) for ed, f in (("Pad", "cat.json"), ("Flip", "flip-blooby-card.json"))}
 
 with sync_playwright() as p:
     b = waits.instrument(getattr(p, os.environ.get("SIDETABS_ENGINE", "chromium")).launch())      # (webkit: a side branch asks the iPad's and the Mac's engine)
@@ -515,15 +524,10 @@ with sync_playwright() as p:
             q.wait_for_timeout(500)
             up = q.evaluate(LOOKS, "stroking")
             check(f"{ed}: while the pen is down they fade to a tenth with the rest of the bar, and are whole again once it lifts", down.get("on") and down["op"] <= .15 and up["op"] == 1 and not up["on"], json.dumps([down, up]))
-            for k in range(6 if ed == "Pad" else 0):
-                line(q, ed, .3 + .05 * k)
-            if ed == "Flip":
-                for k in range(5):
-                    q.evaluate("() => addFrame(false)")
-                    line(q, ed, .3 + .05 * k)
-            else:
-                q.evaluate("() => { const r = document.getElementById('recordBtn'); if (recording) r.click(); }")
-                waits.settle(q, 500)
+            # (How it works' own cat, thirteen seconds of it, and Blooby's card: what is drawn here in a moment is played in one.)
+            q.evaluate("(d) => typeof loadSkribl === 'function' ? loadSkribl(d) : applyFlipDraftObject(d)", DEMO[ed])
+            waits.settle(q, 900)
+            q.evaluate("() => { window.SkriblHints && SkriblHints.hide && SkriblHints.hide(); }")
             cls = ED[ed]["plays"]
             q.click(ED[ed]["play"])
             waits.until(q, f"() => document.body.classList.contains('{cls}')", "the replay")
