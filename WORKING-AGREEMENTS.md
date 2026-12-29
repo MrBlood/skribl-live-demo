@@ -773,6 +773,12 @@ blank page as full, imports that parsed but did not import.)
 - **AND A RECT IS NOT A PAINT.** Ask visibility of what is painted
   (`document.elementFromPoint` inside it), never of coordinates: a clipped
   element keeps its rect and loses its pixels.
+- **A SCREEN'S SCALE IS ASKED OF A BROWSER THAT IS ITSELF AT IT**
+  (`--force-device-scale-factor=1.25`, and no viewport of its own), never of
+  one told to imitate it (`device_scale_factor`), which rounds as no screen
+  does: on Dec 28 an imitated 125% showed a drawer soft that is crisp on a
+  real one. AND A SIZE IN THIRDS OF A PX IS ONE A BROWSER ROUNDS, up and to the
+  left: what has to be even is whole dots (css `round()` by `--edge`).
 - **Mutate per COMPONENT, not once per change.** One revert can go red for one
   part while another part's assertion pins nothing. **When two surfaces share a
   fix, they may need DIFFERENT assertions**: pin the one that can fail the
@@ -951,6 +957,13 @@ Liberation Sans.
   a drawing is watched, and in the Pad, where it is being made. Cal had picked a
   way on the post alone; in the Pad it looked like losing the
   drawing, in one look.
+- **THE PICTURES CAL LOOKS AT ARE ON THE OWNER'S SCREEN TOO**, as they are made.
+  (Dec 28: "It rides high in dark" was said of one, before the page had it, and
+  was right by two thirds of a px.) So none is made that would mislead somebody
+  who sees only it: not one that is out of date, and what it shows is said
+  beside it. AND A THING IN A SLOT IS MEASURED BY WHAT CAN BE SEEN OF THE SLOT,
+  in light and in dark: it was in the middle of one whose upper edge was black
+  on a nearly black bar.
 - **THE OWNER'S PHONE SETS A PAGE'S WORDS A QUARTER LARGER, AND PUSHES THEM DOWN
   WITH IT** (an artifact, in the app; read off their own picture, Dec 28: 13px
   drawn, 16 seen, and 4px low, since a line-height in px grows too). So a phone
