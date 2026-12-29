@@ -104,7 +104,7 @@
        step back (lib/chromefade.js) it goes down to its corner again. */
     function clear(foot) {
       var st = full(), bar = st && st.querySelector('.player-bar'), up = 0;
-      if (way && worded && !lift && !!st !== wide) { wide = !!st; again(st); }
+      if (way && worded && !lift && !going && wide !== (wide = room(st))) again(st);
       if (st && st !== stage) { stage = st; new global.MutationObserver(place).observe(st, { attributes: true, attributeFilter: ['class'] }); }
       if (bar && !st.classList.contains('chrome-asleep') && bar.getClientRects().length)
         up = Math.min(0, (bar.querySelector('.player-progress:not([hidden])') || bar).getBoundingClientRect().top - 6 - (el.getBoundingClientRect().top + foot));
@@ -112,13 +112,13 @@
     }
 
     function full() { return el.classList.contains('is-immersive') && el.closest('.skribl-post-stage'); }
-    // (Its words up as it takes the whole screen, or gives it back: what is under them is made again for where they are.)
-    var wide = false;
+    // (Its words up as it takes the whole screen, gives it back, or is turned on its side there: what is under them is made again for where they are.)
+    var wide = '';
+    function room(st) { return st ? [st.clientWidth, st.clientHeight, el.clientWidth].join() : ''; }
     function again(st) {
       var B = o.words(), q = now();
       if (stage && stage !== st) way.beyond(stage, css(paper), 0);
       trace(B, q.picture, lifter(B, q));
-      if (st) way.beyond(st, css(paper), 1, false);
     }
 
     /* ---- Signed ---- */
@@ -226,7 +226,7 @@
     }
     function turn(k, landed) {
       var B = o.words(), q;
-      function there(s) { if (way && s && lift) trace(B, q.picture, lift); if (way) { wide = !!full(); if (!s && full()) way.beyond(full(), css(paper), 0); } going = false; lift = null; worded = s; shade(); if (!s) { trace(B); el.classList.remove('is-worded'); } landed(s); }
+      function there(s) { if (way && s && lift) trace(B, q.picture, lift); if (way) { wide = room(full()); if (!s && full()) way.beyond(full(), css(paper), 0); } going = false; lift = null; worded = s; shade(); if (!s) { trace(B); el.classList.remove('is-worded'); } landed(s); }
       if (going) { if (lift) lift.to(k, there); return; }
       going = true;
       el.classList.add('is-worded');      // (what stands on the drawing alone, its play button, steps aside as they set out and is back once they are: signed.css)
@@ -265,9 +265,11 @@
     if (pic) pic.addEventListener('load', shade);      // (a still that comes late is what it stands on, all the same)
     name.addEventListener('transitionend', function (e) { if (e.propertyName === 'transform') shade(); });      // (...and so is what is over the controls)
 
+    // The drawing's side at once, and nothing flies: it is another drawing, or somebody has come back to it.
+    function reset() { if (going) return; worded = 0; if (o.words()) trace(o.words()); el.classList.remove('is-worded'); shade(); }
     // The ground of what is up, for whatever stands round it (lib/fullbar.js): the night's, once it is one.
     function ground(was) { return function () { return way && worded ? css(way.ground) : was.call(me); }; }
-    return { dress: dress, place: place, ground: ground, ready: ready, comes: comes, laid: laid, small: small, shade: shade, turn: turn, watch: watch, flying: function () { return !!lift; },
+    return { dress: dress, place: place, ground: ground, ready: ready, comes: comes, laid: laid, small: small, shade: shade, reset: reset, turn: turn, watch: watch, flying: function () { return !!lift; },
              say: function (k) { name.setAttribute('aria-label', k ? 'Back to the drawing' : 'Read what ' + (said || 'its maker') + ' wrote'); } };
   }
 

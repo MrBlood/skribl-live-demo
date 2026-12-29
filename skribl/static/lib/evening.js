@@ -68,11 +68,12 @@
   }
 
   function dress(o, stage, w, h) {
-    var L = o.words, z = w / o.size[0], V = o.top || 0, seen = V + o.size[1], ground = I.rgba(o.ground), dark = I.night(ground);
+    var L = o.words, z = w / o.size[0], V = o.top || 0, seen = V + o.size[1], ground = I.rgba(o.ground), dark;
     var pic = I.canvas(w, h), out = I.canvas(w, h, stage), ink = I.canvas(w, h), p = pic.getContext('2d'), c = out.getContext('2d'), i = ink.getContext('2d');
     p.fillStyle = o.ground; p.fillRect(0, 0, w, h);
     I.lay(p, o.picture, w, h);
     var photo = I.covers(pic, o.ground), at = photo ? null : shapes(pic, ground, w, h), stars = [], from = Infinity, to = 0;
+    dark = !photo && I.night(ground);      // (a photo is its own light, whatever it lies on)
     // The words there are to see: those on the part of their paper that is up, up to where they had got.
     var mine = L.strokes.filter(function (q) { return q.y > V - 0.2 * L.cap && q.y - 1.2 * L.cap < seen && q.pts[0].t <= o.wrote; });
     mine.forEach(function (q, n) {
@@ -116,7 +117,7 @@
         said();
       },
       // (Made on the one that is up, which goes on showing its words as it goes.)
-      rest: function () { var e = I.canvas(w, h); night(1); e.getContext('2d').drawImage(out, 0, 0); said(); return e; } };
+      rest: function () { var e = I.canvas(w, h); if (o.beyond) beyond(o.beyond, o.ground, 1, photo); night(1); e.getContext('2d').drawImage(out, 0, 0); said(); return e; } };
   }
 
   /* THE WHOLE SCREEN HAS ITS EVENING: where the paper is all there is on it, the sky goes on past its edges to the glass's, behind it and under whatever
@@ -124,7 +125,7 @@
   function beyond(host, ground, s, photo) {
     var e = host._sky, k = part(s, 0, DUSK), a, d, g, dark, c, n;
     if (!(s > 0)) { if (e) { e.remove(); e.width = e.height = 0; host._sky = null; } return; }
-    a = host.getBoundingClientRect(); d = Math.min(2, global.devicePixelRatio || 1); g = I.rgba(ground); dark = I.night(g);
+    a = host.getBoundingClientRect(); d = Math.min(2, global.devicePixelRatio || 1); g = I.rgba(ground); dark = !photo && I.night(g);
     if (!e) { e = host._sky = I.canvas(1, 1); e.setAttribute('aria-hidden', 'true'); e.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none'; host.insertBefore(e, host.firstChild); }
     if (e.width !== Math.round(a.width * d) || e.height !== Math.round(a.height * d)) { e.width = Math.round(a.width * d); e.height = Math.round(a.height * d); }
     c = e.getContext('2d'); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';

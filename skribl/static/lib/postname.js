@@ -58,7 +58,7 @@
     }
     function landed(k) { going = false; up = k; N.say(k); box.hidden = !k; if (want !== k) turn(want); }
     // Back to the drawing at once: it is another, or the sheet has been opened again.
-    function reset() { want = 0; page = null; if (!up || going) return; up = 0; box.hidden = true; N.say(0); N.turn(0, function () {}); }
+    function reset() { want = 0; page = null; if (going) return; up = 0; box.hidden = true; N.say(0); N.reset(); }
     name.addEventListener('click', function () { turn(want ? 0 : 1); });
 
     /* ---- How they come ---- */
@@ -85,8 +85,8 @@
       if (!name.hidden) turn(1);
     }); });
 
-    function show(is) {
-      var K = o.keep(), any = is && !!(K && K.kept());
+    function show(open) {
+      var K = o.keep(), any = open && !!(K && K.kept());
       reset();
       name.hidden = !any;
       if (field) field.hidden = !any;
