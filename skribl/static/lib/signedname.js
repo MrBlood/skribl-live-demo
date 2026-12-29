@@ -23,7 +23,7 @@
   var still = global.matchMedia ? global.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
   // (A still is the drawing's card, this wide in the units inlineplayer.js fitPoster says its corner in.)
   var CARD = 1200;
-  // Its two inks (signed.css has them too): violet, and a pale one for what is dark. READS is WCAG's own measure for words, as painted.
+  // Its two inks: violet, and a pale one for what is dark. READS is WCAG's own measure for words, as painted.
   var VIOLET = [93, 60, 224], PALE = [217, 204, 255], READS = 4.5;
   // How wide a capital is of the paper, never too small to read nor big enough to shout; and at most how much of the paper a long name has.
   var CAP = 73.44, SHARE = 0.0445, LEAST = 14.5, MOST = 26, WIDE = 0.46;
@@ -42,7 +42,7 @@
   function on(o) {
     var el = o.el, me = o.me, name = o.name, I = global.SkriblInkLift, svg = name.querySelector('svg');
     var said = name.getAttribute('data-say') || '', put = (name.getAttribute('data-place') || '').split(' ').map(Number);
-    var paper = null, away = false, room = -1, worded = 0, lift = null, going = false, stirred = false, stage = null;
+    var paper = null, away = false, room = -1, worded = 0, lift = null, going = false, stirred = false, stage = null, stood = '';
 
     /* ---- Its ink ---- */
     function dress() { paper = rgb(name.getAttribute('data-ground') || global.getComputedStyle(el).backgroundColor); shade(); return paper; }
@@ -52,8 +52,7 @@
       if (!paper) return;      // (a wrapped one's still can come before anybody has opened it: dress asks again)
       var g = worded ? paper : under() || paper, dark = ratio(PALE, g) > ratio(VIOLET, g), ink = dark ? PALE : VIOLET, to = dark ? [18, 14, 32] : ratio(VIOLET, paper) > READS ? paper : [255, 255, 255], s = 0, c = g;
       while (s < 1 && ratio(ink, c) < READS) c = mix(g, to, s += 0.1);
-      name.classList.toggle('on-dark', dark);
-      name.style.setProperty('--name-edge', css(c));
+      name.style.setProperty('--name-ink', css(ink)); name.style.setProperty('--name-edge', css(c));
     }
     /* WHAT THERE IS TO SEE OF THE DRAWING NOW: its size, its picture and where in it the drawing is (the still it rests on, or the player's canvas), and
        its lines, `upto` as many of their points as have been drawn. The link page says its own (lib/linksides.js). */
@@ -95,8 +94,8 @@
       el.classList.toggle('name-crowds', low && f.width - has < PILL);
       if (room !== has) el.style.setProperty('--name-room', (room = has).toFixed(1) + 'px');
       el.style.setProperty('--name-high', H + 'px');
-      name.classList.add('is-placed');
       clear(y + H);
+      if (stood !== (stood = [x, y, W, f.width].map(Math.round).join())) shade();      // (what it stands on is known once it stands there)
     }
     /* IN FULL SCREEN THE CONTROLS STAND OVER THE DRAWING'S FOOT, and so would the name under them: while they are up it stands on their heads, and as they
        step back (lib/chromefade.js) it goes down to its corner again. */
@@ -120,16 +119,19 @@
       write(s.elapsedMs >= s.totalMs ? 900 : 360);
       if (s.elapsedMs >= s.totalMs) stir();
     }
-    // Each of its lines as long as its share of it, one after another, as it was written.
+    // Each of its lines as long as its share of it, one after another, as it was written. (Stopped and started and stopped again, it is written anew.)
+    var pens = [];
     function write(ms) {
+      pens.forEach(function (a) { a.onfinish = null; a.cancel(); }); pens = [];
       var all = [].slice.call(svg.children).filter(function (e) { return e.nodeName === 'path'; }), far = all.map(function (e) { return e.getTotalLength(); }), sum = far.reduce(function (a, b) { return a + b; }, 0) || 1, t = 0;
       if (still.matches || !svg.animate) return;
       svg.firstElementChild.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms, easing: 'ease-in' });
       all.forEach(function (e, i) {
         var l = far[i] + 1, d = ms * far[i] / sum;
         e.style.strokeDasharray = l + ' ' + (l + 20);
-        e.animate([{ strokeDashoffset: l + 8 }, { strokeDashoffset: 0 }], { duration: Math.max(1, d), delay: t, fill: 'backwards' }).onfinish = function () { e.style.strokeDasharray = ''; };
-        t += d;
+        var a = e.animate([{ strokeDashoffset: l + 8 }, { strokeDashoffset: 0 }], { duration: Math.max(1, d), delay: t, fill: 'backwards' });
+        a.onfinish = function () { e.style.strokeDasharray = ''; };
+        pens.push(a); t += d;
       });
     }
     var stirring = null;
@@ -169,8 +171,9 @@
       });
     }
     function lifter(B, q) {
-      var L = B.laid, page = B.view.firstElementChild;
-      return I.make({ box: el, size: L.page, ground: css(paper), picture: q.picture, lines: lines(q, L.page[0]), source: own, words: L, top: page.clientWidth ? B.view.scrollTop * L.page[0] / page.clientWidth : 0, pace: B.as.pace,
+      // (Held on their way to being written out, there are only so many words to fly, or to come back to.)
+      var L = B.laid, page = B.view.firstElementChild, at = B.player.state();
+      return I.make({ box: el, size: L.page, ground: css(paper), picture: q.picture, lines: lines(q, L.page[0]), source: own, words: L, wrote: at.elapsedMs > 0 && at.elapsedMs < at.totalMs ? at.elapsedMs : 1 / 0, top: page.clientWidth ? B.view.scrollTop * L.page[0] / page.clientWidth : 0, pace: B.as.pace,
         on: function (s) { var w = s > 0.14 ? 1 : 0; if (w !== worded) { worded = w; shade(); } } });
     }
     // THE DRAWING STAYS UNDER ITS WORDS, a breath of itself; none is kept once it is back.
@@ -197,7 +200,8 @@
       // No motion wanted, or words whose writing was not kept: one gives way to the other where it stands.
       worded = k; shade();
       if (!B.box.animate) return there(k);
-      B.box.animate([{ opacity: 1 - k }, { opacity: k }], { duration: 260, easing: 'ease' }).onfinish = function () { there(k); };
+      var a = B.box.animate([{ opacity: 1 - k }, { opacity: k }], { duration: 260, easing: 'ease', fill: 'forwards' });
+      a.onfinish = function () { there(k); a.cancel(); };
     }
 
     // Each of its lines on a wider one of its own ground.
@@ -208,6 +212,7 @@
     if (me.load) name.addEventListener('pointerdown', function () { me.load(); }, { passive: true });
     var pic = el.querySelector('.skribl-inline-poster');
     if (pic) pic.addEventListener('load', shade);      // (a still that comes late is what it stands on, all the same)
+    name.addEventListener('transitionend', function (e) { if (e.propertyName === 'transform') shade(); });      // (...and so is what is over the controls)
 
     return { dress: dress, place: place, ready: ready, turn: turn, watch: watch, flying: function () { return !!lift; },
              say: function (k) { name.setAttribute('aria-label', k ? 'Back to the drawing' : 'Read what ' + (said || 'its maker') + ' wrote'); } };

@@ -192,12 +192,14 @@ def still(lines, size, ground, photo):
     return {"thumbnail": url(card), "thumbnailLarge": url(im)}
 
 
-def photo(col=(96, 52, 28)):
-    """A dark table, its grain a little lighter: every colour there is but the site's own."""
+def photo(col=(96, 52, 28), corner=None):
+    """A dark table, its grain a little lighter: every colour there is but the site's own. `corner`: another where a name stands."""
     im = Image.new("RGB", (816, 612), col)
     d = ImageDraw.Draw(im)
     for y in range(0, 612, 9):
         d.line([(0, y), (816, y + 40)], fill=tuple(min(255, v + 34) for v in col), width=3)
+    if corner:
+        d.rectangle([600, 480, 816, 612], fill=corner)
     return {"data": url(im, "JPEG"), "name": "t.jpg", "fit": "cover", "offset": {"x": .5, "y": .5}, "zoom": 1, "opacity": 1, "blur": 0}
 
 
@@ -270,11 +272,12 @@ class See:
         self.q = f'.wt-slide .post-card[data-post="{pid}"]'
         return self.ready()
 
-    def link(self, sid):
+    def link(self, sid, flip=False):
         self.pg.goto(BASE + "/s/" + sid)
         self.q = "body"
         self.ready()
-        self.pg.wait_for_function("() => typeof strokes !== 'undefined' && strokes.length > 0")
+        if not flip:      # (a Flip's lines are its pages')
+            self.pg.wait_for_function("() => typeof strokes !== 'undefined' && strokes.length > 0")
         return self
 
     def ready(self):
@@ -534,6 +537,18 @@ with sync_playwright() as pw:
         check("its ink reads on whatever it stands on, 4.5 to 1 or more against the hair of ground round it, as its drawing rests and as its words are up, on the light page and the dark", all(min(v[:2]) >= 4.5 for v in saw.values()), json.dumps(saw))
         check("...on bare paper that hair is the paper itself, and nobody sees it", all(rgb(saw[f"{x}, paper"][i]) == [246, 242, 234] for x in ("light", "dark") for i in (2, 3)) and rgb(saw["light, dark paper"][2]) == [23, 19, 31], json.dumps({k: v for k, v in saw.items() if "paper" in k}))
         check("...and once its words are up it is as it is on that paper, whatever it wore on a photo", all(saw[f"{x}, {p}"][1] == saw[f"{x}, paper"][1] for x in ("light", "dark") for p in ("a dark photo", "a grey photo", "a pale photo")), json.dumps(saw))
+        one = [line(INK, (.2, .3), (.4, .2), (.6, .34))]
+        C_, _c = post("Dark in the corner.", poem, photo=photo((214, 206, 194), (34, 26, 22)), lines=one)
+        L_, _l = post("Light in the corner.", poem, photo=photo((40, 30, 26), (226, 220, 210)), lines=one)
+        at = {}
+        s = See(b, **PHONE)
+        for name, pid in (("dark", C_), ("light", L_), ("dark, come back to", C_), ("light, come back to", L_)):      # (the second time its still is there before the name is)
+            s.home(pid)
+            s.until("T.style.getPropertyValue('--name-edge') && E.querySelector('.skribl-inline-poster').complete")
+            s.pg.wait_for_timeout(400)
+            at[name] = s.run("() => [getComputedStyle(T).color, T.style.getPropertyValue('--name-edge')]")
+        s.close()
+        check("...read where it stands and nowhere else, whether the still was there before it or came after", all(rgb(v[0]) == ([217, 204, 255] if k.startswith("dark") else [93, 60, 224]) for k, v in at.items()) and at["dark"] == at["dark, come back to"] and at["light"] == at["light, come back to"], json.dumps(at))
         s = See(b, **PHONE).home(F_)
         s.press("bloob")
         s.pg.wait_for_timeout(350)
@@ -605,6 +620,21 @@ with sync_playwright() as pw:
         s.until("P.state().state === 'playing' || P.state().elapsedMs >= P.state().totalMs")
         s.until("P.state().state !== 'playing'")
         check("a tap on the words writes them out, as ever, and they are still up", s.run("() => T._two.side()") == "bloob")
+        # Held half way through being written, they go back as they are, and come again as far as they had got.
+        s.run("() => { P.seek(P.state().totalMs * .4); }")
+        s.pg.wait_for_timeout(250)
+        half = s.shot()
+        s.pg.evaluate("() => { HOLD = true; }")
+        s.press()
+        s.until("!!E.querySelector('.skribl-lift')")
+        s.pg.wait_for_timeout(250)
+        out = s.shot()
+        s.pg.evaluate("() => letGo()")
+        s.lands("skribl")
+        s.press("bloob")
+        s.pg.wait_for_timeout(350)
+        again = s.shot()
+        check("words held half way through being written go back as far as they had got, and are there so when they come again", unlike(half, out) < .9 and unlike(half, again) < .02 and unlike(half, there) > 1.5, json.dumps([unlike(half, out), unlike(half, again), unlike(half, there)]))
         s.close()
 
     @part(6)
@@ -640,7 +670,7 @@ with sync_playwright() as pw:
         s = See(b, **PHONE).page(A)
         s.run("() => { L.setRate(.25); }")
         s.until("L.state().state === 'playing' && L.state().elapsedMs > 300")
-        s.run("() => T.click()")      # (nobody can touch it while it is away: this is what a key or a reader could still press)
+        s.run("() => T.click()")      # (nobody can touch it while it is away, with a finger or a key: this asks for what a Flip's does, which never is)
         s.lands("bloob")
         paused = s.run("() => [L.state().state, Math.round(L.state().elapsedMs)]")
         s.press("skribl")
@@ -718,10 +748,11 @@ with sync_playwright() as pw:
         z = s.run("() => [T.classList.contains('is-away'), getComputedStyle(T).opacity, getComputedStyle(T).pointerEvents]")
         s.pg.wait_for_timeout(260)
         z.append(s.run("() => +getComputedStyle(T).opacity"))
+        z.append(s.run("() => { T.focus(); return [getComputedStyle(T).visibility, document.activeElement === T]; }"))
         s.run("() => L.pause()")
         s.until("!T.classList.contains('is-away')")
         held = s.run("() => T.getAnimations({ subtree: true }).length")
-        check("while a drawing draws itself nobody has signed it: no name, and nothing there to touch", z[0] and z[2] == "none" and z[3] == 0, json.dumps(z))
+        check("while a drawing draws itself nobody has signed it: no name, and nothing there to touch, or to come to with a key", z[0] and z[2] == "none" and z[3] == 0 and z[4] == ["hidden", False], json.dumps(z))
         check("...stopped on the way it is written there too", held > 3, json.dumps(held))
         s.run("() => { L.setRate(4); L.play(); }")
         s.until("T.classList.contains('is-away')")
@@ -780,7 +811,7 @@ with sync_playwright() as pw:
         s.pg.wait_for_timeout(300)
         words = s.run("() => { const w = W.box.getBoundingClientRect(), f = E.getBoundingClientRect(); return [w.left - f.left, w.top - f.top, w.width - f.width, w.height - f.height].map((x) => Math.abs(x) < 1).join(); }")
         check("in full screen it stands over the controls while they are up, to be touched, and goes down to its corner as they step back", awake["over"] >= 2 and awake["hit"] and not awake["asleep"] and asleep["foot"] <= 22 and asleep["right"] <= 26 and asleep["foot"] >= 0, json.dumps([awake, asleep]))
-        check("...its drawing as big as the screen lets it be, and its words over it and no more", words == "true,true,true,true" and (awake["paper"][2] >= awake["page"][0] - 1 or awake["paper"][3] >= awake["page"][1] - 1), json.dumps([words, awake["paper"], awake["page"]]))
+        check("...its drawing as big as the screen lets it be, and its words over it and no more", words == "true,true,true,true" and near(awake["paper"][2] / awake["paper"][3], TALL[0] / TALL[1], .01) and (awake["paper"][2] >= awake["page"][0] - 1 or awake["paper"][3] >= awake["page"][1] - 1), json.dumps([words, awake["paper"], awake["page"]]))
         s.press("skribl")
         s.run("() => E.dispatchEvent(new CustomEvent('skribl:leavefull', { bubbles: true }))")
         s.until("!E.classList.contains('is-immersive')")
@@ -858,7 +889,9 @@ with sync_playwright() as pw:
         z, was, here = s.run("() => { const n = T.querySelector('svg').getBoundingClientRect(), f = E.getBoundingClientRect(); return [f.right - n.right, f.bottom - n.bottom, T.contains(document.elementFromPoint(n.left + n.width / 2, n.top + n.height / 2))]; }"), s.shot(), s.pg.evaluate(box)
         s.press("bloob")
         s.pg.wait_for_timeout(250)
-        up = s.run("() => [W.box.querySelector('.bw-said').textContent, W.box.hidden, LIFTS[0].lines.length > 0, LIFTS[0].picture.of.nodeName]")
+        up = s.run("() => [W.box.querySelector('.bw-said').textContent, W.box.hidden, LIFTS[0].lines.length, LIFTS[0].picture.of.nodeName]")
+        # What there is to see of the drawing here is this page's to put together: its ink has to be in it, or no line of it is there to fly.
+        there_ = s.pg.evaluate("() => { const c = LIFTS[0].picture.of, d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let ink = 0, violet = 0; for (let i = 0; i < d.length; i += 4) { if (d[i] + d[i + 1] + d[i + 2] < 150) ink++; else if (d[i + 2] > 230 && d[i] < 150) violet++; } return [ink, violet]; }")
         there = s.pg.evaluate(box)
         s.pg.locator("#playerPlayBtn").tap()
         s.until("P.state().state === 'playing'")
@@ -867,8 +900,21 @@ with sync_playwright() as pw:
         s.pg.wait_for_timeout(450)
         back = unlike(was, s.shot())
         s.close()
-        check("on the page a drawing's link opens it stands in the same corner, touched the drawing's lines become its words, and the page's own controls are theirs", 0 <= z[0] <= 26 and 0 <= z[1] <= 22 and z[2] and up == [POEM, False, True, "CANVAS"], json.dumps([z, up]))
+        check("on the page a drawing's link opens it stands in the same corner, touched the drawing's lines become its words, and the page's own controls are theirs", 0 <= z[0] <= 26 and 0 <= z[1] <= 22 and z[2] and up == [POEM, False, len(HOUSE), "CANVAS"] and min(there_) > 1500, json.dumps([z, up, there_]))
         check("...nothing on the page moves as they come, and the drawing is there again after", all(near(x, y, .6) for x, y in zip(here, there)) and back < .1, json.dumps([here, there, back]))
+        w, h = WIDE
+        pages = [{"strokes": [{"x": w * (.2 + .012 * i), "y": h * (.2 + .1 * n), "t": i * 12, "color": VIOLET, "size": 6, "start": not i} for i in range(50)], "strokeGroups": [50], "background": {"color": PAPER}} for n in range(6)]
+        a = Asks(juno).post("/posts", {"words": "Six pages.", "payload": {"version": 2, "schemaVersion": 2, "playbackMode": "flip", "fps": 2, "frames": pages, "canvasSize": {"cssWidth": w, "cssHeight": h}, "bloob": {**poem, "for": "all"}}})
+        s = See(b, **PHONE).link(OWN.connect().execute("select skribl_id from social_posts where public_id = ?", (a["post"],)).fetchone()[0], flip=True)
+        s.pg.wait_for_timeout(600)
+        s.pg.locator("#playerPlayBtn").tap()
+        s.pg.wait_for_function("() => document.getElementById('playerPlayBtn').getAttribute('aria-label') === 'Pause'")
+        s.pg.wait_for_timeout(700)
+        z = [s.run("() => [T.classList.contains('is-away'), getComputedStyle(T).visibility]")]
+        s.press("bloob")
+        z.append(s.run("() => W.box.hidden"))
+        s.close()
+        check("...a Flip's name is there while it goes round, here too", z == [[False, "visible"], False], json.dumps(z))
         s = See(b, juno, names=False, **PHONE)
         s.pg.goto(BASE + "/s/" + r_sid)
         s.pg.wait_for_function("() => { const t = document.querySelector('[data-skribl-two]'); return t && t._two && !t.hidden && !t.getAnimations().length && typeof strokes !== 'undefined' && strokes.length; }")

@@ -29,7 +29,7 @@
   function press() { play.click(); }
   var me = {
     // (Its bar's own thumb says how far it has come: a drawing watched to its end is signed as one that has ended.)
-    state: function () { var b = id('Progress'), t = +b.getAttribute('aria-valuemax') || 1, e = +b.getAttribute('aria-valuenow'); return { state: plays() ? 'playing' : 'paused', elapsedMs: e, totalMs: t }; },
+    state: function () { var b = id('Progress'), t = +b.getAttribute('aria-valuemax') || 1, e = +b.getAttribute('aria-valuenow'); return { state: plays() ? 'playing' : 'paused', kind: tabs.hasAttribute('data-flip') ? 'flip' : 'replay', elapsedMs: e, totalMs: t }; },
     now: function () {
       var ink = doc.getElementById('canvas'), photo = doc.getElementById('photoBgImg'), size = typeof getCanvasLogicalSize === 'function' && getCanvasLogicalSize(), e, c, k;
       if (!size || !(size.width > 0)) return { size: null, picture: null, strokes: [], upto: 0 };      // (app.js comes after this, and the drawing after that)
