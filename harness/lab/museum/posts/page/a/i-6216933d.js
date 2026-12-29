@@ -1,0 +1,1 @@
+window.SKRIBL_WORDS = {"Piece": "Drawing", "any": "drawing", "app": "Blooby", "how": "How the Pad works", "library": "Your Studio", "piece": "drawing", "pieces": "drawings", "untitled": "Untitled drawing"};

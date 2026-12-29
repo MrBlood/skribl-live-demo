@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Signed, on posts</title>
+<meta name="claude:search" content="A deck of working phone screens for a drawing app, one at a time. Sign your name with a finger, then touch the name in the corner of a drawing and watch its lines lift off the paper and become handwritten words: on a photo, a very long drawing, a tall one, in a full-screen feed, in full screen, in wrapping paper and on a shared link. A few questions with two answers each, saved as they are given. Light and dark.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{color-scheme:light;--bg:#f7f5fa;--ink:#14171d;--soft:#4b5563;--card:#fff;--line:#dcd4f3;--lilac:#e2d9ff;--go:#4c31c4;--deep:#6d4cf0;--bar:#101014;--noink:#fff}
+:root.dark{color-scheme:dark;--bg:#0f1218;--ink:#eef1f6;--soft:#b7bfcc;--card:#1a1730;--line:#3a3460;--lilac:#3d3179;--go:#c1b2ff;--deep:#c1b2ff;--bar:#f4f4f6;--noink:#14171d}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:58px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-x:clip}
+h1{font-size:clamp(30px,8vw,40px);line-height:1.06;letter-spacing:-.022em;margin:0 0 8px;font-weight:800;text-wrap:balance}
+h2{font-size:21px;line-height:1.2;letter-spacing:-.01em;margin:0 0 6px;font-weight:750}
+p{margin:0 0 10px;text-wrap:pretty}.small{font-size:15px;color:var(--soft)}[hidden]{display:none!important}
+button{-webkit-tap-highlight-color:transparent;font-family:inherit}button:focus-visible,textarea:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.top{max-width:1060px;margin:0 auto;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;padding:5px 8px 6px}
+.step{all:unset;box-sizing:border-box;cursor:pointer;width:44px;height:44px;display:grid;place-items:center;border-radius:22px;color:var(--go)}.step:disabled{opacity:.25;cursor:default}
+.mid{all:unset;cursor:pointer;display:grid;gap:6px;justify-items:center;padding:6px 0}.mid b{font-size:15px;font-weight:680;line-height:1.1}#prog{display:flex;gap:3px;width:min(100%,280px)}#prog i{flex:1;height:5px;border-radius:2.5px;background:var(--line)}#prog .been{background:#b9a6ff}#prog .here{background:#7c5cff}.dark #prog .been{background:#6a58b8}
+main{max-width:1060px;margin:0 auto;padding:18px 16px 60px}
+.phone{position:relative;width:402px;height:812px;margin:16px 0 0 calc(50% - 201px);background:var(--bg)}
+.phone iframe{position:absolute;inset:0;width:402px;height:812px;border:0;display:block;background:var(--bg)}
+.phone::after{content:"";position:absolute;left:134px;bottom:8px;width:134px;height:5px;border-radius:3px;background:var(--bar);pointer-events:none}
+.phone .wait{position:absolute;inset:0;display:grid;place-items:center;color:var(--soft);font-size:15px;text-align:center;padding:0 40px}
+.lines{border-block:1px solid var(--line);margin-inline:-16px;padding-inline:16px;overflow:clip}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}.big,.quiet{all:unset;box-sizing:border-box;cursor:pointer;min-height:46px;padding:0 20px;border-radius:23px;font-weight:680;font-size:16px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;background:#5f3fe6;color:#fff}.quiet{background:var(--lilac);color:var(--ink)}
+.seg{display:inline-flex;padding:3px;border-radius:23px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}.seg button{all:unset;box-sizing:border-box;cursor:pointer;height:40px;padding:0 16px;border-radius:20px;font-size:15px;font-weight:650;color:var(--soft)}.seg [aria-pressed=true]{background:var(--lilac);color:var(--ink)}
+.ask{margin:22px 0 0;padding:16px;border-radius:18px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
+.ask .two{display:grid;gap:10px;margin:12px 0 0}.pick{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:26px 1fr;gap:2px 12px;align-items:center;padding:12px 14px;border-radius:14px;box-shadow:inset 0 0 0 1.5px var(--line)}
+.pick i{width:24px;height:24px;border-radius:12px;box-shadow:inset 0 0 0 2px var(--soft);grid-row:span 2;align-self:start;margin-top:1px}.pick b{font-size:17px;font-weight:700;line-height:1.3}.pick span{grid-column:2;font-size:15px;line-height:1.4;color:var(--soft)}.pick em{font-style:normal;font-size:13px;font-weight:700;color:var(--go);margin-left:6px;white-space:nowrap}
+.pick[aria-pressed=true]{box-shadow:inset 0 0 0 2.5px #7c5cff}.pick[aria-pressed=true] i{box-shadow:none;background:#6d4cf0 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 12.5l3.4 3.4L17.2 9'/%3E%3C/svg%3E")}
+.foot{display:flex;justify-content:space-between;align-items:center;margin-top:22px;gap:10px}
+.list{list-style:none;margin:6px 0 0;padding:0}.list button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:28px 1fr;width:100%;min-height:46px;align-items:center;border-top:1px solid var(--line);font-weight:620}.list button span{color:var(--soft);font-weight:560;font-size:15px}.list .here{color:var(--go)}
+textarea{display:block;width:100%;font:17px/1.45 inherit;font-family:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;resize:vertical}textarea::placeholder{color:var(--soft);opacity:1}
+.kept{font-size:14px;color:var(--soft)}
+@media(min-width:900px){main{display:grid;grid-template-columns:minmax(0,1fr) 402px;gap:0 56px;align-items:start;padding-top:32px}.words,.after{grid-column:1}.lines{grid-column:2;grid-row:1/span 3;border:0;margin:0;padding:0;overflow:visible}.phone{margin:0;border-radius:36px;overflow:hidden;box-shadow:0 0 0 1px var(--line)}main.wide .lines{display:none}}
+@media(max-width:401px){.phone{transform:scale(var(--fit,1));transform-origin:50% 0;margin-bottom:calc((var(--fit,1) - 1) * 812px)}}
+@media(prefers-reduced-motion:no-preference){.words>*,.ask{animation:in .24s ease both}@keyframes in{from{opacity:0;transform:translateY(5px)}}}
+</style>
+</head>
+<body>
+<header><div class="top"><button type="button" class="step" id="back" aria-label="Back"><svg width="12" height="20" viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2 2.5 10 10 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="mid" id="all" aria-expanded="false"><b id="nth"></b><span id="prog" aria-hidden="true"></span></button><button type="button" class="step" id="next" aria-label="Next"><svg width="12" height="20" viewBox="0 0 12 20" aria-hidden="true"><path d="M2 2l7.500 8L2 18" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></header>
+<main id="main"><section class="words" id="words"></section><div class="lines" id="lines"><div class="phone" id="phone"><p class="wait" id="wait">Bringing the phone…</p></div></div><section class="after" id="after"></section></main>
+<script src="marks.js"></script>
+<script src="deck.js"></script>
+</body>
+</html>

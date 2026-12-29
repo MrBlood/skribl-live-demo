@@ -1,0 +1,2 @@
+/* In the pictured phone: this one opens in full screen by itself. */
+(function () { function go() { var b = document.querySelector('.skribl-inline-full'), n = document.querySelector('.skribl-name'); if (!b || !n || !n._two || !document.documentElement.classList.contains('skribl-postfull')) return setTimeout(go, 80); b.click(); } if (document.readyState === 'complete') setTimeout(go, 200); else window.addEventListener('load', function () { setTimeout(go, 200); }); })();

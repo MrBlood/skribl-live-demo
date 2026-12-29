@@ -1,0 +1,53 @@
+.wrap-open {
+  --wrap-tag-paper: #fffdf8;
+  --wrap-tag-ink: #1f1b2e;
+  --wrap-tag-edge: rgba(31, 27, 46, .22);
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: var(--dw, 100%);
+  height: var(--dh, 100%);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  font: inherit;
+  color: inherit;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.wrap-open:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: -3px; }
+.wrap-open.going { pointer-events: none; }
+.wrap-open-tag {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-sizing: border-box;
+  min-height: 36px;
+  padding: 0 12px 0 10px;
+  border-radius: 999px;
+  background: var(--wrap-tag-paper);
+  border: 1px solid var(--wrap-tag-edge);
+  color: var(--wrap-tag-ink);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  transition: opacity .25s;
+}
+:is(:fullscreen, .is-immersive-page) .wrap-open-tag { top: 10px; bottom: auto; }
+.wrap-open.going .wrap-open-tag { opacity: 0; }
+.skribl-inline.is-wrapped :is(.skribl-inline-veil, .skribl-inline-controls) { display: none; }
+.skribl-inline .wrap-open { pointer-events: none; }
+.skribl-inline:not(.is-wrapped) .wrap-open:not(.going) { display: none; }
+.skribl-inline .wrap-open-tag { font-family: var(--font-ui, system-ui, sans-serif); }
+.wrap-open-says { font-weight: 400; white-space: nowrap; }
+.wrap-off { position: absolute; inset: 0; margin: auto; width: var(--dw, 100%); height: var(--dh, 100%); z-index: 2; pointer-events: none; }
+.wrap-grip { position: absolute; right: 0; bottom: 0; pointer-events: auto; touch-action: none; cursor: grab; -webkit-touch-callout: none; }
+.wrap-grip.is-held { cursor: grabbing; }
+.wrap-open.going .wrap-grip { pointer-events: none; }
