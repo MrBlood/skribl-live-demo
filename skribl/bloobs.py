@@ -73,6 +73,7 @@ import weakref
 import sqlalchemy as sa
 from sqlalchemy.orm import defer
 
+from .finding import letter, letters
 from .models import SkriblPost, SkriblPostBloob, SkriblPostPaper, normalise_user_id, session
 from .papers import papers_ready
 from .validation import MAX_CANVAS_EDGE
@@ -443,6 +444,12 @@ def _asked(q):
     return "".join(" " if c in _GAPS else c for c in str(q or "") if c not in _ASIDE).split()
 
 
+def remembered(q):
+    """The pattern of a search in a Bloob, for the database that finds it and for the page that shows where; "" where nothing is asked."""
+    aside, gap = f"[{re.escape(_ASIDE)}]*", f"[\\s{re.escape(_ASIDE + _GAPS)}]+"
+    return gap.join(aside.join(map(letter, letters(w))) for w in _asked(q))
+
+
 def search_bloobs(q, *, viewer_id=None, link_only=False):
     """WHAT A BLOOB SAYS, FOUND (FUTURE.md 6az, step 5): the drawings whose
     own words hold `q`, as a SUBQUERY for a host to join to its own posts, so
@@ -466,44 +473,34 @@ def search_bloobs(q, *, viewer_id=None, link_only=False):
     describe_posts, for the ones a host shows, applies the visibility policy
     as every read does.
 
-    HOW IT READS THEM: as somebody remembers them. `q` anywhere, in any case,
-    whatever commas, dashes and line ends there are between its words, its
-    apostrophes put aside (_ASIDE, _GAPS). Nothing asked finds nothing, and so
-    does a site where the table is not there.
+    HOW IT READS THEM: as somebody remembers them. `q` anywhere, in any case
+    and with any accents (finding.py), whatever commas, dashes and line ends
+    there are between its words, its apostrophes put aside (_ASIDE, _GAPS).
+    Nothing asked finds nothing, and so does a site where the table is not
+    there.
 
         said = skribl.search_bloobs("the moss", viewer_id=me.id, link_only=True)
         rows = (sa.select(Post, said.c.text, said.c.just_me)
                 .join(said, said.c.skribl_id == Post.skribl_id)
                 .order_by(Post.created_at.desc()))
     """
-    p, b, words = SkriblPost, SkriblPostBloob, _asked(q)
-    if not words or not bloobs_ready():      # (the same three columns, and no row: the table is not named where it is not there)
+    p, b, like = SkriblPost, SkriblPostBloob, remembered(q)
+    if not like or not bloobs_ready():      # (the same three columns, and no row: the table is not named where it is not there)
         return (sa.select(p.public_id.label("skribl_id"), p.public_id.label("text"), sa.false().label("just_me"))
                 .where(sa.false()).subquery("skribl_bloobs_found"))
-    flat, like = b.text, " ".join(words)
-    for c in _ASIDE:
-        flat = sa.func.replace(flat, c, "")
-    if " " in like:
-        for c in _GAPS:
-            flat = sa.func.replace(flat, c, " ")
-        for _ in range(3):                   # (up to eight in a row are one: a verse's end is two or three)
-            flat = sa.func.replace(flat, "  ", " ")
-    for c in "\\%_":
-        like = like.replace(c, "\\" + c)
     own = p.user_id == normalise_user_id(viewer_id) if viewer_id is not None else sa.false()
     listed = p.visibility.in_(("public", "unlisted") if link_only else ("public",))
     return (sa.select(p.public_id.label("skribl_id"), b.text.label("text"), (b.who != "all").label("just_me"))
             .join(b, b.post_id == p.id)
-            .where(flat.ilike(f"%{like}%", escape="\\"), sa.or_(own, sa.and_(b.who == "all", listed)))
+            .where(b.text.regexp_match(like), sa.or_(own, sa.and_(b.who == "all", listed)))
             .subquery("skribl_bloobs_found"))
 
 
 def _found(text, q):
     """Where `q` first stands in the words, (start, end), read as search_bloobs
     reads them; None where it does not."""
-    aside, gap = f"[{re.escape(_ASIDE)}]*", f"[\\s{re.escape(_ASIDE + _GAPS)}]+"
-    said = [aside.join(re.escape(c) for c in w) for w in _asked(q)]
-    hit = re.search(gap.join(said), text, re.IGNORECASE) if said else None
+    like = remembered(q)
+    hit = re.search(like, text) if like else None
     return hit.span() if hit else None
 
 
