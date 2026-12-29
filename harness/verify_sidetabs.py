@@ -23,6 +23,8 @@ The Pad and Flip, each part on both:
   11. A WINDOW MADE NARROWER with a drawer open loses them and keeps the drawer; made wide again they are back.
   12. FROM THE FIRST FRAME: there before anything paints and never moved after; a press before their script has come is kept.
   13. THE HELP: a tab's card and its name tag stand at its left, over no other tab; an answer's Show me lights the tab, and goes on once it is pressed.
+  14. ON WHOLE DOTS at a Windows screen's scales (125, 150, 175%), in a browser that is itself at each (one told to imitate it paints a drawer soft by itself):
+      no dot between the drawer and the tabs is any color but their paper, and their lines are one line, as crisp.
 """
 import io
 import json
@@ -63,7 +65,7 @@ NOW = """() => { const r = (e) => { if (!e) return null; const b = e.getBounding
 
 
 def boot(b, ed, kw=None, query="", shape=None, before=None, wait=700):
-    c = b.new_context(**{"device_scale_factor": 1, **(kw or DESK)})
+    c = b.new_context(**{**({} if "no_viewport" in (kw or {}) else {"device_scale_factor": 1}), **(kw or DESK)})
     c.set_default_timeout(12000)
     c.set_default_navigation_timeout(60000)      # (a server just started reads its files through at the first asking)
     c.add_init_script(QUIET)
@@ -188,12 +190,13 @@ with sync_playwright() as p:
                 c, q = boot(b, ed, {"viewport": {"width": w, "height": h}, "has_touch": bool(touch)}, wait=300)
                 m = now(q)
                 t = m["tabs"]
-                ok = (m["on"] and t and m["words"] == ["Pen", "Text", "Photo", "Music"] and abs(t[2] - t[0] - 62) <= .5 and abs(t[3] - t[1] - 234) <= .5 and 9.5 <= w - t[2] <= 11.5 and m["R"] - t[2] >= .9
-                      and abs(t[1] - m["paper"][1]) <= 1 and t[1] >= m["header"][3] - 1 and m["paper"][2] + 16 <= t[0] + .5 and not m["media"] and not m["own"] and not q.errs)
+                ok = (m["on"] and t and m["words"] == ["Pen", "Text", "Photo", "Music"] and abs(t[2] - t[0] - 64) <= .5 and abs(t[3] - t[1] - 234) <= .5 and 9.5 <= w - t[2] <= 11.5 and m["R"] - t[2] >= .9
+                      and abs(t[1] - m["paper"][1]) <= 1 and t[1] >= m["header"][3] - 1 and m["paper"][2] + 16 <= t[0] + .5 and not m["media"] and not m["own"] and not q.errs
+                      and q.evaluate("() => window.SkriblChromeFit.SIDE.tabs") == round(t[2] - t[0]))      # (the width the script asks for room with is the one the sheet draws)
                 if not ok:
                     wrong[f"{w}x{h}"] = [m, q.errs]
                 c.close()
-            check(f"{ed}: seven windows of a computer and a tablet on its side have the four, 62 wide, 10px from the window's own side (and never flush with the strip the page keeps for a scrollbar), level with the"
+            check(f"{ed}: seven windows of a computer and a tablet on its side have the four, 64 wide, 10px from the window's own side (and never flush with the strip the page keeps for a scrollbar), level with the"
                   " drawing's top, the drawing 16px clear of them or more; and no Photo and music in the row", not wrong, json.dumps(wrong)[:900])
             wrong = {}
             WIDE = {"w": 944, "h": 531, "ink": False}
@@ -491,6 +494,14 @@ with sync_playwright() as p:
                 got.append([current(q, ed), z["open"], z["beside"], abs(z["drawer"][2] - z["tabs"][0]) <= .5 and abs(z["drawer"][1] - z["tabs"][1]) <= .5, near(z["tabs"][:3], rest["tabs"][:3], .01)])
             press(q, "blink")
             shut = current(q, ed)
+            # The caret stays in the words, as it does for a press on the row's own tools.
+            q.evaluate("() => SkriblSides.words.start()")
+            q.keyboard.type("Rain on")
+            press(q, "blsize")
+            q.keyboard.type(" the roof")
+            typed = q.evaluate("() => [document.activeElement === SkriblSides.words.field, bloob.kept() && bloob.kept().text]")
+            press(q, "blsize")
+            check(f"{ed}: ...a press on one in the middle of a line leaves the caret where it was, and the line goes on", typed == [True, "Rain on the roof"], json.dumps(typed))
             check(f"{ed}: on the words' side the tabs are the words' own three, Style, Size and Ink, with the row's icons, where the four were and as tall as three; and the row under the words has its other three, in the middle of it",
                   m["words"] == ["Style", "Size", "Ink"] and icons == [True] * 3 and len(row) == 3 and row[0].startswith("Line up") and row[1:] == ["Undo", "Redo"] and box[0] == 178 and abs(box[1]) <= 2, json.dumps([m["words"], icons, row, box]))
             check(f"{ed}: ...each opens its drawer flush with them, and its own puts it away", got == [[n, [n], True, True, True] for n in ("blstyle", "blsize", "blink")] and shut is None, json.dumps([got, shut]))
@@ -520,7 +531,7 @@ with sync_playwright() as p:
         for ed in ED:
             c, q = boot(b, ed)
             down = {}
-            line(q, ed, .3, hold=lambda: (q.wait_for_timeout(650), down.update(q.evaluate(LOOKS, "stroking"))))  # noqa: B023
+            line(q, ed, .3, hold=lambda: (q.wait_for_timeout(300), waits.until(q, "() => +getComputedStyle(document.getElementById('sideTabs')).opacity <= .12", "the tabs to fade", 4000), down.update(q.evaluate(LOOKS, "stroking"))))  # noqa: B023
             q.wait_for_timeout(500)
             up = q.evaluate(LOOKS, "stroking")
             check(f"{ed}: while the pen is down they fade to a tenth with the rest of the bar, and are whole again once it lifts", down.get("on") and down["op"] <= .15 and up["op"] == 1 and not up["on"], json.dumps([down, up]))
@@ -578,20 +589,41 @@ with sync_playwright() as p:
     if part(12):
         print("\nFROM THE FIRST FRAME")
         # Every frame from the first there is anything to see in, read as it is painted: where the tabs are, and whether the row's own button showed. (Before
-        # that the browser asks for frames too, as it reads the page in, and has not been told yet; nobody sees those.)
-        WATCH = """window.__fr = []; (function f() { const t = document.getElementById('sideTabs'), m = document.getElementById('mediaOpenBtn'), r = t && t.getBoundingClientRect(), d = document.querySelector('#toolBar, .flip-tools');
-          if (d && document.body) window.__fr.push([r && r.width ? [r.left, r.top, r.right, r.bottom].map((v) => +v.toFixed(1)).join() : null, !!m && m.getClientRects().length > 0, performance.now()]); if (window.__fr.length < 160) requestAnimationFrame(f); })();
+        # that the browser asks for frames too, as it reads the page in, and has not been told yet; nobody sees those. Nor is the row shown until it
+        # has been told: _skribl_fit_boot.html.)
+        WATCH = """window.__fr = []; (function f() { const t = document.getElementById('sideTabs'), m = document.getElementById('mediaOpenBtn'), r = t && t.getBoundingClientRect(), d = document.querySelector('#toolBar, .flip-tools'), seen = (e) => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility === 'visible';
+          if (d && document.body) window.__fr.push([r && r.width ? [r.left, r.top, r.right, r.bottom].map((v) => +v.toFixed(1)).join() : null, seen(m), performance.now(), seen(d)]); if (window.__fr.length < 160) requestAnimationFrame(f); })();
           window.__shift = 0; try { new PerformanceObserver((l) => { for (const e of l.getEntries()) for (const s of e.sources || []) if (s.node && s.node.closest && s.node.closest('#sideTabs')) window.__shift += e.value; }).observe({ type: 'layout-shift', buffered: true }); } catch (e) {}"""
         for ed in ED:
             c, q = boot(b, ed, before=lambda g: g.add_init_script(WATCH), wait=1500)
             waits.until(q, "() => window.__fr.length >= 110", "a hundred frames and more", 15000)
             fr, shift, seen = q.evaluate("() => [window.__fr, window.__shift, performance.getEntriesByType('paint').map((e) => e.startTime)]")
             early = len(fr)
-            fr = [f for f in fr if seen and f[2] >= min(seen) - 1]
+            fr = [f for f in fr if seen and f[2] >= min(seen) - 1 and f[3]]
             early -= len(fr)
             places = {f[0] for f in fr}
             check(f"{ed}: from the first frame anybody sees to the last of a hundred or so they are in one place, and the row's Photo and music is never seen", len(fr) >= 60 and len(places) == 1 and None not in places and not any(f[1] for f in fr) and shift == 0,
                   json.dumps([early, len(fr), sorted(map(str, places))[:4], sum(f[1] for f in fr), shift, seen]))
+            c.close()
+            # The page in pieces, as a slow line or another browser paints it: held just before the place it is laid out, with all of the row in it already.
+            def pieces(g):
+                g.add_init_script(WATCH)
+
+                def cut(route):
+                    r = route.fetch()
+                    s = r.text()
+                    i = s.rfind("<script", 0, s.index("classList.add('skribl-fit')"))
+                    route.fulfill(response=r, body=s[:i] + '<script src="/static/skribl/lib/held-a-while.js"></script>' + s[i:])
+                g.route(lambda u: u.split("?")[0].endswith(ED[ed]["path"]), cut)  # noqa: B023
+                g.route("**/held-a-while.js", lambda route: (g.wait_for_timeout(500), route.fulfill(content_type="text/javascript", body="")))
+            c, q = boot(b, ed, before=pieces, wait=1500)
+            waits.until(q, "() => window.__fr.length >= 110", "a hundred frames and more", 15000)
+            fr, seen = q.evaluate("() => [window.__fr, performance.getEntriesByType('paint').map((e) => e.startTime)]")
+            after = [f for f in fr if seen and f[2] >= min(seen) - 1]
+            held = [f for f in after if not f[3]]
+            row = [f for f in after if f[3]]
+            check(f"{ed}: ...nor in a page painted in pieces, held before it is laid out: the row under the drawing waits with the paper, and both come with the tabs there and Photo and music not",
+                  len(held) >= 3 and len(row) >= 30 and {f[0] for f in row} == {row[0][0]} and row[0][0] and not any(f[1] for f in row) and not q.errs, json.dumps([len(fr), len(held), len(row), sorted({str(f[0]) for f in row}), sum(f[1] for f in row), q.errs]))
             c.close()
             # A press before their script has come.
             held = {"on": True}
@@ -691,6 +723,31 @@ with sync_playwright() as p:
                   [s[0] for s in steps] == [["1 of 3", "Click Music, down the side.", "music"], ["1 of 3", "Click Photo, down the side.", "photo"], ["1 of 2", "Click Pen, down the side.", "draw"]] and all(s[1] for s in steps)
                   and [s[2][0] for s in steps if s[2]] == ["2 of 3", "2 of 3", "2 of 2"] and [s[2][2] for s in steps if s[2]][:2] == ["musicAddBtn", "photoAddBtn"] and [s[3] for s in steps] == ["music", "photo", "draw"] and not q.errs, json.dumps([steps, q.errs]))
             c.close()
+
+    if part(14) and not os.environ.get("SIDETABS_ENGINE"):
+        from PIL import Image
+        for scale in (1.25, 1.5, 1.75):
+            wide = waits.instrument(p.chromium.launch(args=[f"--force-device-scale-factor={scale}", f"--window-size={round(1920 / scale)},{round(1010 / scale)}"]))
+            for ed in ED:
+                for theme in ("light", "dark"):
+                    c, q = boot(wide, ed, {"no_viewport": True, "color_scheme": theme})
+                    if q.evaluate("() => document.documentElement.dataset.theme || ''") != theme:
+                        q.evaluate("(t) => { document.documentElement.dataset.theme = t; }", theme)
+                    press(q, "photo")
+                    q.mouse.move(300, 300)
+                    waits.settle(q, 500)
+                    im = Image.open(io.BytesIO(q.screenshot())).convert("RGB")
+                    D, t, d = q.evaluate("() => { const f = (e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map((v) => v * devicePixelRatio); }; return [devicePixelRatio, f(document.getElementById('sideTabs')), f(document.querySelector('.drawer-side'))]; }")
+                    whole = all(abs(v - round(v)) < .03 for v in (t[0], t[1], t[2], d[0], d[1], d[2]))
+                    X, T, B = round(t[0]), round(t[1]), round(d[3])
+                    paper = im.getpixel((X - 12, T + 40))
+                    seam = max(far(im.getpixel((x, y)), paper) for y in range(T + 8, B - 8) for x in range(X - 6, X + 6))
+                    lines = [[im.getpixel((x, T + k)) for k in range(-1, 3)] for x in (X - round(20 * D), X - 1, X + 1, X + round(24 * D))]
+                    tops = max(far(m, n) for row in lines[1:] for m, n in zip(row, lines[0]))
+                    check(f"{ed}, {theme}, a screen at {round(scale * 100)}%: the tabs and the drawer are on whole dots, nothing shows between them, and their top line is one line", abs(D - scale) < .01 and whole and seam <= 1 and tops <= 6 and not q.errs,
+                          json.dumps({"dots": D, "tabs": t, "drawer": d, "seam": seam, "top lines apart": tops, "lines": lines, "errs": q.errs}))
+                    c.close()
+            wide.close()
     b.close()
 
 bad = [r for r in results if not r[0]]

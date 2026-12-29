@@ -35,7 +35,7 @@ with sync_playwright() as pw:
         if i < 10 and i % 2: send(q.screenshot(clip={"x": 0, "y": 270, "width": 402, "height": 120}), f"row-{i // 2}")
     for f in ("flat", "lilac", "midnight", "now", "violet"):
         for t in ("light", "dark"):
-            q.locator(f"#fin [data-v={f}]").tap(); q.locator(f"#th [data-v={t}]").tap(); q.wait_for_timeout(350); say(q.evaluate("([f, t]) => { const p = document.querySelector('#ph'); return p.classList.contains(f) && p.classList.contains('dark') === (t === 'dark') && [...document.querySelectorAll('#ph img, .wide img')].every(i => i.complete && i.naturalWidth > 600); }", [f, t]), f"{f}, {t}: on the phone and the computer")
+            q.locator(f"#fin [data-v={f}]").tap(); q.locator(f"#th [data-v={t}]").tap(); q.wait_for_timeout(350); say(q.evaluate("([f, t]) => { const p = document.querySelector('#ph'); return p.classList.contains(f === 'now' ? 'old' : f) && p.classList.contains('dark') === (t === 'dark') && [...document.querySelectorAll('#ph img, .wide img')].every(i => i.complete && i.naturalWidth > 600); }", [f, t]), f"{f}, {t}: on the phone and the computer")
             if f == "violet": q.evaluate("() => { const r = document.querySelector('.fit').getBoundingClientRect(); scrollTo(0, r.top + scrollY - 112); }"); q.wait_for_timeout(200); send(q.screenshot(), f"phone-{t}")
     say(globals()["slid"] >= 8, f"it is seen on its way over: {globals()['slid']} of the eleven")
     # IS IT IN THE MIDDLE OF ITS SLOT: the two in flat colors, the dots of slot before the slider counted from each side

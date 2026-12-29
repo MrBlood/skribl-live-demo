@@ -624,6 +624,12 @@ that local run is what justifies CI's PR-side trim.
 - **A NEW CONTROL IN A DRAWER OR A BAR RUNS `verify_helpclaims`**: it reads the
   name of every one of them and asks that How it works describes it. (#1463,
   caught here with three.)
+- **A SUITE THAT OPENS A DRAWER ASKS WHICH WAY IN THIS WINDOW HAS**
+  (`browsing.way_in`, or `browsing.pad_drawer`, which presses it): on a desk a
+  tab down the side, elsewhere the button in the row. A change to either, or to
+  where a drawer stands, runs `verify_sidetabs`, `verify_drawerside`,
+  `verify_drawerstays`, `verify_learncard` and `verify_drawfull`. (Dec 28:
+  twenty suites waited half a minute each for a button a desk no longer has.)
 - **WHAT THE EDITORS' PAGE HOLDS RUNS THE SUITES THAT READ THE PAGE**, and not
   only the ones about the new thing: `verify_a11ypages` (every icon hidden or
   named), `verify_theme` (every colour a token), `verify_dots`, `verify_amber`,
@@ -673,6 +679,9 @@ that local run is what justifies CI's PR-side trim.
   lost to the visit. Code MOVED into a file of its own is a new file. (#1565's
   cold read: moving a hundred lines had made the Pad's whole saving stop, with
   nothing said, where that one file did not come. `verify_flipbytes` 10 and 11.)
+  AND WHAT TAKES A BUTTON'S PLACE ASKS WHETHER ITS OWN FILES CAME, and gives the
+  place back where they did not. (The side tabs, Dec 28, read cold: four tabs
+  that did nothing, and Photo and music nowhere. `verify_sidetabs` 12.)
 - **A CHANGE TO TEXT'S DRAWER RUNS `verify_text` AND `verify_bloobyletters`**, whichever style it is for: the first
   names the styles, the kept settings and every button's size, the second his letters, both outlines and the file that
   comes after the page. (Dec 26: each caught what the other did not.)

@@ -92,6 +92,8 @@
     if (global.ResizeObserver) { seen = new ResizeObserver(measure); seen.observe(el); }      // (themselves too: three tabs are shorter than four, and come to it by a glide)
     ctl.watch(told);
     el.addEventListener('click', function (e) { var t = e.target.closest('.sd-tab'); if (t) press(t); });
+    // (A press on the words' side leaves the caret in the words, as one on their own tools does: Style, picked in the middle of a line, and typed on.)
+    el.addEventListener('mousedown', function (e) { var a = doc.activeElement; if (a && a.tagName === 'TEXTAREA' && doc.body.classList.contains('on-bloob')) e.preventDefault(); });
     // (As the tab's own click, so what holds a tab back hears it: a draw-back's Photo and Music, lib/drawback.js.)
     doc.addEventListener('click', function (e) { var t = level(e); if (t) t.click(); });
     // (And the hand says so there, as it does on the tab.)
