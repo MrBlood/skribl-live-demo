@@ -26,7 +26,7 @@ import sys
 sys.path[:0] = [str(pathlib.Path(__file__).resolve().parent)]
 
 from namesite import (AT, Asks, BASE, HOUSE, INK, Image, NIGHT, OWN, PAPER, PHONE, POEM, Pen, RED, Rows, See, TALL, VIOLET, WIDE, at_scale, contrast, drawing,  # noqa: E402
-                      juno, line, owner, photo, post, rgb, sync_playwright, unlike, waits)
+                      juno, line, owner, photo, post, rgb, shade, sync_playwright, unlike, waits)
 
 rows = Rows("WAYS", __file__)
 part, check = rows.part, rows.check
@@ -89,7 +89,9 @@ with sync_playwright() as pw:
             s.pg.wait_for_timeout(250)
             was = s.shot()
             held(s, 0)
-            first[scale] = unlike(was, s.shot(), leave=PILL)
+            start = s.shot()
+            first[scale] = unlike(was, start, leave=PILL)
+            first[f"{scale}, all over"] = shade(was, start, leave=PILL) / 10      # (a shade of a shade, which no one place would show)
             s.pg.evaluate("() => letGo()")
             s.lands("bloob").press("skribl")
             s.pg.wait_for_timeout(300)
@@ -132,14 +134,16 @@ with sync_playwright() as pw:
         lit = s.run(STARS, ".skribl-lift canvas", 0)
         s.pg.evaluate("() => letGo()")
         s.lands("bloob")
-        gone = s.run(STARS, ".skribl-words-trace", 0)
+        # (Its last moment, painted by itself: the night, the words, and nothing more.)
+        gone = s.run("""() => { const o = LIFTS[LIFTS.length - 1], d = document.createElement('div'), w = 736, h = 552, n = SkriblWays.evening.dress(o, d, w, h), read = (c) => c.getContext('2d').getImageData(0, 0, w, h).data;
+          for (const s of [.2, .6, .8, .95, 1]) n.put(s); const a = read(d.firstElementChild), u = n.rest(), g = u.getContext('2d'); g.setTransform(w / o.size[0], 0, 0, w / o.size[0], 0, 0); SkriblBloobWatch.paint(g, o.words, 0, Infinity);
+          const b = read(u); let m = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) > 60) m++; return m; }""")
         s.press("skribl")
-        check("...a star comes out for each line of the writing, and goes out as it is written", lit > .6 and 0 <= gone < .1, json.dumps([lit, gone]))
+        check("...a star comes out for each line of the writing, and goes out as it is written: none is left at the end", lit > .6 and gone < 60, json.dumps([lit, gone]))
         s.pg.evaluate("() => { HOLD = true; }")
         s.press()
         s.until("!!E.querySelector('.skribl-lift')")
         on(s, 3060)
-        near_ = s.shot()
         s.pg.evaluate("() => { for (let i = 0; i < 6; i++) frame(16); }")
         dips = []
         for _k in range(5):
@@ -149,12 +153,12 @@ with sync_playwright() as pw:
         s.pg.evaluate("() => letGo()")
         s.lands("bloob")
         s.close()
-        check("...nothing on it goes out, or lights up, as it lands", max(dips) < .6, json.dumps([unlike(there, near_, 60), dips]))
+        check("...nothing on it goes out, or lights up, as it lands", max(dips) < .15, json.dumps(dips))
 
     @part(3)
     def _():
         got, shapes, seen = {}, {}, {}
-        for name, kw in (("paper", {}), ("photo", dict(photo=photo((150, 120, 96), (244, 236, 226)))), ("a bright photo", dict(photo=photo((236, 226, 214)), lines=[line("#ffffff", (.2, .3), (.4, .2), (.6, .34))])), ("a photo on dark paper", dict(photo=photo((120, 96, 80), (244, 236, 226)), ground=NIGHT, lines=[line("#ffffff", (.2, .3), (.4, .2), (.6, .34))])), ("dark paper", dict(ground=NIGHT, lines=[line("#fff4d6", (.06, .3), (.94, .3), size=16), line("#8f7bff", (.1, .5), (.9, .52), size=16)])), ("pink paper", dict(ground="#ffc9d8")), ("red ink", dict(lines=[line(RED, (.05, .28), (.95, .28), size=40), line(VIOLET, (.05, .5), (.95, .5), size=40), line("#ffd400", (.05, .7), (.95, .7), size=40)]))):
+        for name, kw in (("paper", {}), ("photo", dict(photo=photo((150, 120, 96), (244, 236, 226)))), ("a bright photo", dict(photo=photo((236, 226, 214)), lines=[line("#ffffff", (.2, .3), (.4, .2), (.6, .34))])), ("a photo on dark paper", dict(photo=photo((120, 96, 80), (244, 236, 226)), ground=NIGHT, lines=[line("#ffffff", (.2, .3), (.4, .2), (.6, .34))])), ("dark paper", dict(ground=NIGHT, lines=[line("#fff4d6", (.06, .3), (.94, .3), size=60), line("#8f7bff", (.1, .52), (.9, .52), size=60)])), ("pink paper", dict(ground="#ffc9d8")), ("red ink", dict(lines=[line(RED, (.05, .28), (.95, .28), size=40), line(VIOLET, (.05, .5), (.95, .5), size=40), line("#ffd400", (.05, .7), (.95, .7), size=40)]))):
             pid, _s = post(name, eve, **kw)
             s = See(b, **PHONE).page(pid).end().press("bloob")
             under, ink, one = s.run(UNDER)

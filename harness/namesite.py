@@ -342,6 +342,14 @@ def unlike(a, b_, by=48, leave=None):
     return round(sum(d.histogram()[by:]) * 100 / (d.width * d.height), 3)
 
 
+def shade(a, b_, leave=None):
+    """How far apart two pictures are all over, 0 to 255, however little it is at any one place; `leave` as unlike's."""
+    d = ImageChops.difference(a, b_.resize(a.size) if b_.size != a.size else b_).convert("L")
+    if leave:
+        ImageDraw.Draw(d).rectangle([round(leave[0] * d.width), round(leave[1] * d.height), round(leave[2] * d.width), round(leave[3] * d.height)], fill=0)
+    return round(sum(k * n for k, n in enumerate(d.histogram())) / (d.width * d.height), 2)
+
+
 rgb = lambda s: [float(v) for v in re.findall(r"[\d.]+", s or "")[:3]]  # noqa: E731
 near = lambda a, b_, by=1: abs(a - b_) <= by  # noqa: E731
 
