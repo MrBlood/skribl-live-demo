@@ -1,6 +1,6 @@
 import XCTest
 
-struct NameSaid: Decodable { let at: String; let side: String; let flying: Bool; let ink: Int; let title: String; let said: String; let y: Int; let scale: Double; let comes: String; let box: [String: [Double]]; let errs: [String]; let flights: String }
+struct NameSaid: Decodable { let place: String; let at: String; let side: String; let flying: Bool; let ink: Int; let title: String; let said: String; let y: Int; let scale: Double; let comes: String; let box: [String: [Double]]; let errs: [String]; let flights: String }
 
 /// A maker's name in the corner of a drawing with words, on Apple's own iPhone: signed with a finger, touched on a post, in full screen, on Home by itself, on a link; and the way its words come, picked on the Post sheet.
 final class Names: XCTestCase {
@@ -76,5 +76,21 @@ final class Names: XCTestCase {
     open("/skribl-pad?lab-post", "post"); rest(1.0); press("post"); until("the sheet") { $0.box["s:evening"] != nil }; rest(2.2); shot("g1-sheet"); let a = says(); expect(a?.comes == "ink" && a?.box["name"] != nil, "their name on the picture, and Ink until another is picked: \(a?.comes ?? "")")
     press("s:evening"); rest(1.2); shot("g2-shown"); until("the words, on the picture") { $0.side == "bloob" && !$0.flying }; rest(0.5); shot("g3-evening"); expect(says()?.comes == "evening", "picked: \(says()?.comes ?? "")")
     press("name"); until("the drawing") { $0.side == "skribl" && !$0.flying }; rest(0.5); shot("g4-back"); errs("the Post sheet")
+  }
+  // The name slid there with a finger: what says that it slides, where it is let go, a tap straight after a flick, and no further than its paper.
+  func slide(_ fx: Double, _ fy: Double, _ quick: Bool = false) {
+    guard let p = on("name"), let q = on("paper", fx, fy) else { return }
+    p.press(forDuration: 0.05, thenDragTo: q, withVelocity: quick ? .fast : .default, thenHoldForDuration: quick ? 0 : 0.1)
+  }
+  func test7Slide() {
+    open("/skribl-pad?lab-post", "post"); rest(1.0); press("post"); until("the sheet") { $0.box["s:evening"] != nil }; until("the tip", 8) { $0.box["hint"] != nil }; shot("h1-tip"); rest(0.35); shot("h2-nudge"); rest(1.6)
+    let a = says(); slide(0.3, 0.35); rest(0.5); let b = says(); shot("h3-slid")
+    if let n = b?.box["name"], let f = b?.box["paper"] {
+      let x = (n[0] + n[2] / 2 - f[0]) / f[2], y = (n[1] + n[3] / 2 - f[1]) / f[3]
+      expect(abs(x - 0.3) < 0.04 && abs(y - 0.35) < 0.05 && b?.place != "", "slid, it stands where it was let go: \(x) \(y), kept as \(b?.place ?? "")"); expect(a?.box["sheet"] == b?.box["sheet"] && a?.box["paper"] == b?.box["paper"], "and the sheet under it has not moved: \(a?.box["sheet"] ?? []) \(b?.box["sheet"] ?? [])")
+    } else { expect(false, "no name to be seen after it was slid") }
+    expect(b?.side == "skribl" && b?.box["hint"] == nil, "a slide is no touch, and what said it has gone")
+    slide(0.7, 0.7, true); press("name"); until("its words, at a tap straight after a flick", 8) { $0.side == "bloob" && !$0.flying }; rest(0.4); shot("h4-words"); press("name"); until("the drawing") { $0.side == "skribl" && !$0.flying }
+    slide(1.2, 1.15); rest(0.4); shot("h5-edge"); expect(says()?.place == "1 1", "carried off the paper it stops at its edge: \(says()?.place ?? "")"); errs("sliding")
   }
 }

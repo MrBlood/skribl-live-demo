@@ -23,11 +23,12 @@
   }, 250);
   function r4(e) { if (!e || !e.getClientRects().length || getComputedStyle(e).visibility === 'hidden') return null; var r = e.getBoundingClientRect(); return r.width ? [r.left, r.top, r.width, r.height].map(Math.round) : null; }
   function ink(c) { if (!c || !c.width) return 0; var e = document.createElement('canvas'), g, d, n = 0; e.width = 70; e.height = 36; g = e.getContext('2d', { willReadFrequently: true }); g.drawImage(c, 0, 0, 70, 36); d = g.getImageData(0, 0, 70, 36).data; for (var i = 3; i < d.length; i += 4) if (d[i] > 12) n++; e.width = 0; return n; }
-  window.LAB = function () { try { return lab(); } catch (e) { return JSON.stringify({ at: location.pathname, side: '', flying: false, ink: -1, title: '', said: 'lab: ' + e.message, y: 0, scale: 1, comes: '', box: {}, errs: errs, flights: '' }); } };
+  window.LAB = function () { try { return lab(); } catch (e) { return JSON.stringify({ place: '', at: location.pathname, side: '', flying: false, ink: -1, title: '', said: 'lab: ' + e.message, y: 0, scale: 1, comes: '', box: {}, errs: errs, flights: '' }); } };
   function lab() {
     var b = {}, put = function (n, e) { var r = r4(e); if (r) b[n] = r; }, mid = innerHeight / 2, near = null, far = 1e9, sheet = document.getElementById('signSheet'), up = sheet && !sheet.hidden;
     [].forEach.call(document.querySelectorAll('.skribl-name'), function (t) { var e = t.nextElementSibling, r = e && e.getBoundingClientRect(), k = r ? Math.abs((r.top + r.bottom) / 2 - mid) : 1e9; if (r && r.height && k < far && !t.hidden) { near = t; far = k; } });
-    var d = { at: location.pathname, side: '', flying: !!document.querySelector('.skribl-lift'), ink: up ? ink(sheet.querySelector('canvas')) : 0, title: up ? document.getElementById('signTitle').textContent : '', said: '', y: Math.round(scrollY), scale: window.visualViewport ? +visualViewport.scale.toFixed(3) : 1, comes: '', box: b, errs: errs };
+    var pn = document.getElementById('postName'); put('hint', document.querySelector('.skribl-hint.in')); put('sheet', document.getElementById('postSheet'));
+    var d = { place: pn ? pn.getAttribute('data-place') || '' : '', at: location.pathname, side: '', flying: !!document.querySelector('.skribl-lift'), ink: up ? ink(sheet.querySelector('canvas')) : 0, title: up ? document.getElementById('signTitle').textContent : '', said: '', y: Math.round(scrollY), scale: window.visualViewport ? +visualViewport.scale.toFixed(3) : 1, comes: '', box: b, errs: errs };
     if (near) {
       var E = near.nextElementSibling;
       if (near.id === 'postName') d.side = document.querySelector('.post-words:not([hidden])') ? 'bloob' : 'skribl'; else d.side = near._two ? near._two.side() : '';
