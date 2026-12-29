@@ -204,6 +204,20 @@ with sync_playwright() as pw:
         n = s.run("() => LIFTS.length")
         s.close()
         check("touched on the way it turns round where it is, and again, one flight all along; and ends as the drawing it was", abs(a - half) < 8 and c > a + 6 and d < c - 3 and n == lifts and back < .15, json.dumps([half, a, c, d, lifts, n, back]))
+        s = See(b, **PHONE).page(A).end().press("bloob")
+        s.pg.wait_for_timeout(300)
+        was = s.shot()
+        held(s, 900)
+        s.press()
+        s.pg.evaluate("() => letGo()")
+        s.lands("bloob")
+        s.pg.wait_for_timeout(300)
+        same = [unlike(was, s.shot()), s.run("() => E.querySelectorAll('.skribl-words-trace').length")]
+        s.press("skribl")
+        s.pg.wait_for_timeout(300)
+        same.append(s.run("() => E.querySelectorAll('.skribl-words-trace, .skribl-lift').length"))
+        s.close()
+        check("...touched to go back, and again half way: they are the words again as they were, the night under them, and they go back at the next", same[0] < .15 and same[1:] == [1, 0], json.dumps(same))
 
     @part(5)
     def _():
@@ -383,6 +397,18 @@ with sync_playwright() as pw:
             s.pg.wait_for_timeout(300)
             z.append(light(pic("#postPreview")))
             check("...pressed, it is shown on the big one, and is what is kept; and their name takes it back", day > 200 and z[0] < 70 and z[1] == "evening" and "stars" in z[2] and z[3] == "Back to the drawing" and abs(z[4] - day) < 1.5, json.dumps([day, z]))
+            # Another picked while one is being shown: it is what is kept at once, and is shown in its turn.
+            s.pg.locator('#postComes [data-comes="evening"]').tap()
+            s.pg.wait_for_function("() => !!document.querySelector('#postPreview .skribl-lift')")
+            s.pg.wait_for_timeout(700)
+            s.pg.locator('#postComes [data-comes="ink"]').tap()
+            at_once = s.pg.evaluate("() => [(window.bloob || bloob).comes(), document.querySelector('#postComes [data-comes=\"ink\"]').getAttribute('aria-pressed')]")
+            s.pg.wait_for_function("() => !document.querySelector('.post-words').hidden && !document.querySelector('#postPreview .skribl-lift') && document.getElementById('postName').getAttribute('aria-label') === 'Back to the drawing'", timeout=15000)
+            s.pg.wait_for_timeout(300)
+            z = [at_once, light(pic("#postPreview")), s.pg.evaluate("() => document.querySelector('.post-words').textContent.length > 0 || !!document.querySelector('.post-words canvas')")]
+            check("...another picked while one is being shown is what is kept at once, and is shown in its turn", z[0] == ["ink", "true"] and z[1] > 200 and z[2], json.dumps(z))
+            s.pg.locator('#postComes [data-comes="evening"]').tap()
+            s.pg.wait_for_function("() => !document.querySelector('.post-words').hidden && !document.querySelector('#postPreview .skribl-lift') && (window.bloob || bloob).comes() === 'evening'", timeout=15000)
             if where == "the Pad":
                 s.pg.locator("#postSubmitBtn").tap()
                 s.pg.wait_for_url("**/p/**", timeout=20000)
