@@ -238,6 +238,8 @@ with sync_playwright() as pw:
         s.pg.wait_for_timeout(80)
         z = [was, s.at()["at"], s.at()["kept"], s.pg.evaluate("() => document.activeElement.id")]
         check("...and the arrow keys move it, a little at a time", abs(z[0][0] - z[1][0] - .08) < .01 and abs(z[1][1] - z[0][1] - .04) < .01 and near(z[1], z[2]) and z[3] == "postName", json.dumps(z))
+        kept = s.pg.evaluate("() => { const B = window.bloob || bloob, w = B.kept(); B.typed({ text: w.text + ' Always.', look: w.look }); return [B.place(), B.kept().place]; }")
+        check("...the words typed again, it stands where it stood", near(kept[0], z[1]) and kept[0] == kept[1], json.dumps(kept))
         pid, sid = s.post()
         s.s.close()
         t = told(Asks(owner, names=True).page("/p/" + pid))
