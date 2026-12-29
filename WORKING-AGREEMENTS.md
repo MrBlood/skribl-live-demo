@@ -722,6 +722,12 @@ that local run is what justifies CI's PR-side trim.
   thirty-six rows, forty-two breaks and eighty suites green, and rehearsed,
   was told to the owner as "Fixed for the Pad"; its cold read found seven
   faults, two of them ways to lose a wrapping paper.)
+- **A RED IN ANOTHER ENGINE IS A FAULT UNTIL IT IS SHOWN NOT TO BE.** Called the
+  check's, it is not mended until the mended check has been asked again IN THAT
+  ENGINE, and the change waits for its answer. (Dec 29: sliding a name was red in
+  the iPhone's engine, put down to a sheet read while it rose; the check was made
+  to wait, the change went in, and the same numbers came back red. It was a real
+  fault, on every computer, and this box's browser had been a phone in that row.)
 - **APPLE'S OWN iPHONE, FOR WHAT ONLY AN iPHONE CAN SAY** (Dec 27): its
   keyboard, its magnifier, a chosen word's handles, a page under the
   keyboard. GitHub's standard Macs run Apple's iPhone 17 simulator, and cost

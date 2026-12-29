@@ -4499,6 +4499,24 @@ DRAWING IS LOST BY IT: the lines are kept apart from the canvas, so what would b
 FIRST, look up what WebKit does and says (which events, since when), and ask the lab's iPhone: the Pad with a drawing on it, the app put away for minutes, and
 back. Then, if it is so: the drawing laid in again from its lines as it comes back.
 
+## 6bn. The big menus, clustered (owner, Dec 29: "Some of the menus are huge, can they be more manageable?") — QUEUED for the next session, to be mocked first
+
+THE OWNER, about 8:10 AM: "Some of the menus are huge, can they be more manageable?  Like menu with submenu categories, so it more organized and things are more easily reachable.  Make sense?  If not, don't change, but if you can cluster things it might help.  Take your time and queue the idea according to whether it should occur down the road (in a new session)".
+CAL'S VIEW, SAID BACK TO THEM: it makes sense, and it is drawn before anything is built.
+
+MEASURED THAT MORNING on their phone (402 by 812), as the owner sees each:
+- **Settings: 3,514px, 4.3 screens, 37 things to press**, eleven cards in one list. The tallest: Watching 776 (the owner's own switches are in it), New posts start as 526, Signing out 474 (every device signed in on), Your passkeys 387.
+- **The Post sheet, for a drawing with words: 1,135px in 800**, so 335 are out of sight as it opens, and 6 of its 17 things (Flip's: 1,022). It grew by How it comes (Dec 29); the owner posts from it every day.
+- The Pad's ⋯: 702px, 13 things, nothing out of sight. Flip's Tune: 626px, 24 things. A post's ⋯ on Home: 599px, 8 rows. The site's ☰: 464px, 7 rows.
+So the two that are huge are Settings and the Post sheet; the others fit. ASK THE OWNER WHICH THEY MEANT, in a line, with those two as the default.
+
+WAYS TO DRAW IT (light and dark, phone and desk, "now" beside each):
+A. SETTINGS AS A SHORT LIST OF PLACES, each a row that says what it is now ("Theme · System", "Notifications · On", "New posts · Everyone can draw back", "Signed in · 2 devices") and opens its own page, the arrow going back to the list: one screen in place of four. The Pad's ⋯ does this already (Settings and Tune are pages of it), so it is one pattern and not a new one. Cal's pick for Settings.
+B. THE POST SHEET WITH ITS CHOICES FOLDED TO A LINE EACH, saying what is chosen ("Its words · Go with it, in ink", "Wrap · The finished drawing", "Plays · Once, as drawn"), one opened at a time where it stands. Everything stays on the one sheet, and Post is never a scroll away. Cal's pick for Post.
+C. Headings over groups, nothing hidden: the least change, and still as long.
+
+WHAT IT MUST KEEP (the owner's words, docs/MISSION.md): "exact control, not buttons that decide for me": a control is never taken away, only put where it belongs; "never stranded": every page of a menu has its arrow; "never busy"; words that follow what the person does; and what somebody changes often is not put a tap further away without saying so (count the taps, now and then, for the five things done most).
+
 ## 7. The honest state
 
 The tool is good. It is better than it needs to be for a demo and not yet enough
