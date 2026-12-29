@@ -2109,7 +2109,11 @@ with sync_playwright() as sp:
     #   push, and copies no tall paper until somebody jumps; and a line open on
     #   one side of the paper is open on the other, neither side another post
     #   to the other. 102,120 B measured.
-    EMBED_RATCHET = 102_120
+    # RAISED (a maker's name in place of the two tabs, the signature, Dec 28), +586 B, all inlineplayer.js: the name's own files named, and
+    #   fetched for a box that has one and for no other (lib/signedname.js, lib/inklift.js, 0 B here); its drawing brought and not played
+    #   (`load`), and what there is of it to be seen (`parts`). Spent first: what is made of that is the name's (+963 B before). 102,706 B
+    #   measured.
+    EMBED_RATCHET = 102_706
     # THE RATCHET MEASURES DISPLAY, NOT COMPOSE, and the two are separate costs
     # paid by separate pages. Excluded here and measured on its own below:
     #   feed.js          the PREVIEW PAGE's own script (fetch the listing, clone

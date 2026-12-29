@@ -1137,17 +1137,12 @@
       marks: function (list) { if (list) { marks = [].concat(list); markW = -1; paintLine(); } return marks.slice(); },
       /* The drawing's ground, which a full screen wears to its edges. */
       ground: function () { return under ? under.color : null; },
-      /* WHAT THERE IS TO SEE OF IT NOW, for its lines to be lifted off it (lib/signedname.js). `load` brings the drawing and plays nothing: one at rest
-       * keeps its picture. `now` is that picture, and where in it the drawing is (its own pixels); and its lines, `upto` as many of their points as
-       * have been drawn. */
+      /* FOR ITS LINES TO BE LIFTED OFF IT (lib/signedname.js): `load` brings the drawing and plays nothing, one at rest keeping its picture; `parts`,
+       * what there is of it now, whoever asks putting it together. */
       load: function () { return (loading ? arriving : load()).then(function () { if (state === 'idle' && hasPoster) canvas.hidden = true; }); },
-      now: function () {
-        var rest = state === 'idle', still = rest && hasPoster, d = still && poster._d, k = d ? poster.naturalWidth / CARD_W : 0, H = global.SkriblHold;
-        var at = lastShown || {}, f = flipFrames ? flipFrames[at.index || 0] : payload && framesOf(payload)[0], p = timeline && timeline[drawn];
-        return { size: size && [size.w, size.h],
-                 picture: still ? k ? { of: poster, x: d[0] * k, y: d[1] * k, w: d[2] * k, h: d[3] * k } : null : size && { of: canvas, x: 0, y: 0, w: canvas.width, h: canvas.height },
-                 strokes: f && f.strokes || [],
-                 upto: rest ? 1 / 0 : flipFrames ? H && H.drawOf(f) ? H.dueCount(f, at.progress) : 1 / 0 : p ? p.i : 1 / 0 };
+      parts: function () {
+        var at = lastShown || 0;
+        return { rest: state === 'idle', still: hasPoster && poster, ink: canvas, size: size, next: timeline && timeline[drawn], flip: flipFrames && at, page: flipFrames ? flipFrames[at.index || 0] : payload && framesOf(payload)[0] };
       }
     };
     players.push(me);

@@ -21,6 +21,8 @@
   'use strict';
   var doc = global.document, NS = 'http://www.w3.org/2000/svg';
   var still = global.matchMedia ? global.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+  // (A still is the drawing's card, this wide in the units inlineplayer.js fitPoster says its corner in.)
+  var CARD = 1200;
   // Its two inks (signed.css has them too): violet, and a pale one for what is dark. READS is WCAG's own measure for words, as painted.
   var VIOLET = [93, 60, 224], PALE = [217, 204, 255], READS = 4.5;
   // How wide a capital is of the paper, never too small to read nor big enough to shout; and at most how much of the paper a long name has.
@@ -53,9 +55,18 @@
       name.classList.toggle('on-dark', dark);
       name.style.setProperty('--name-edge', css(c));
     }
-    // What is under it now: the middle one of all it covers, by its light.
+    /* WHAT THERE IS TO SEE OF THE DRAWING NOW: its size, its picture and where in it the drawing is (the still it rests on, or the player's canvas), and
+       its lines, `upto` as many of their points as have been drawn. The link page says its own (lib/linksides.js). */
+    function now() {
+      if (me.now) return me.now();
+      var p = me.parts(), z = p.size, rest = p.rest && p.still, d = rest && rest._d, k = d ? rest.naturalWidth / CARD : 0, H = global.SkriblHold;
+      return { size: z && [z.w, z.h], strokes: p.page && p.page.strokes || [],
+               picture: rest ? k ? { of: rest, x: d[0] * k, y: d[1] * k, w: d[2] * k, h: d[3] * k } : null : z && { of: p.ink, x: 0, y: 0, w: p.ink.width, h: p.ink.height },
+               upto: p.rest ? 1 / 0 : p.flip ? H && H.drawOf(p.page) ? H.dueCount(p.page, p.flip.progress) : 1 / 0 : p.next ? p.next.i : 1 / 0 };
+    }
+    // What is under it: the middle one of all it covers, by its light.
     function under() {
-      var p = me.now && me.now().picture, f, a, k, c, d, i, all = [];
+      var p = now().picture, f, a, k, c, d, i, all = [];
       if (!p) return null;
       try {
         f = el.getBoundingClientRect(); a = name.getBoundingClientRect(); k = p.w / f.width;
@@ -128,7 +139,7 @@
       o.bring().then(function (B) {
         global.setTimeout(function () {
           if (!B || !B.laid || o.side() || o.busy() || away || el.classList.contains('is-playing') || !seen()) return;
-          stirring = lifter(B, me.now());
+          stirring = lifter(B, now());
           stirring.stir();
         }, 700);
       });
@@ -177,7 +188,7 @@
       if (going) { if (lift) lift.to(k, there); return; }
       going = true;
       el.classList.add('is-worded');      // (what stands on the drawing alone, its play button, steps aside as they set out and is back once they are: signed.css)
-      q = me.now();
+      q = now();
       if (k) trace(B, q.picture);
       if (I && B.laid && !still.matches) {
         lift = stirring && stirring.flying() ? stirring : lifter(B, q);
