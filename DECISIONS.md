@@ -81564,6 +81564,16 @@ SKRIBL'S OWN OLD LIST (`/api/skribls?q=`) is as it was: nothing new is built for
 AGAINST THE PILLARS: powerful, what you wrote is a way back to what you drew; playful, not touched; simple, type what you remember; kind, nobody has to know how it was spelled. DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? Their own words, found again when they need them.
 CHECKED: `verify_findbloob.py` 9 and 10, on SQLite and on PostgreSQL.
 
+## After v331 -- Make says whether a drawing's words go with it (Dec 29, morning; THE OWNER: "Yes", to the first of two ways drawn)
+
+WHAT WAS MISSING, seen by Cal on Dec 28 and kept as a question of look: a drawing with words, added to a post, showed no sign of them in Make. Whoever had said "Just for me" on the Post sheet had only their memory for it.
+AS IN THE PICTURE: one more quiet line under the drawing, over who can draw back on it. "Its words go with it · Change"; "Its words are just for you · Change". The other way drawn was the maker's name on the picture, as on the post: it says that there are words, and not who they are for.
+CHANGE IS THE EDITOR'S OWN SHEET, AT THAT CHOICE, and not a second pill in Make: a choice in two places can say two things, and this one is who may read somebody's words.
+FOUND BY PRESSING IT, and mended for Edit drawing too: a drawing already in the post, opened again before anything was written, had its sheet start at Post as art (the rule was: art where nothing is written yet), so its big button would have posted the drawing there and then, and in the check it did. A drawing that is in the post starts at Add to a post.
+AGAINST THE PILLARS: powerful, not touched; playful, not touched; simple, it says it where you are looking; kind, nobody finds out after posting who can read them. DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? What is private stays so on purpose, and not by luck.
+FLIP: the same.
+CHECKED: `verify_bloobpost.py` 13. NOT TESTED: a phone.
+
 ## After v331 -- Your name, slid where you like as you post (Dec 29, 6:30 to 8 AM; THE OWNER: "All yes, but what does this mean: Sliding your name when you post isn't built yet")
 
 WHAT IT IS. On the Post sheet a finger takes hold of your name on the drawing's picture and carries it anywhere on the paper; there it stands on the post, on Home, in BloobToob, in full screen and on its link. Behind the same switch as the rest of the signature: only the owner has names.

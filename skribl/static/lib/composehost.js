@@ -45,7 +45,8 @@
  * not ask), and its wrapping paper ('' with none on, its name with one, null
  * with no Wrap row: the site's own line, its owner's C, Dec 12), each line
  * the host's own button opening the sheet (the editor's
- * `skribl:compose:sheet`, `on: 'paper'` for the paper's line, on its papers:
+ * `skribl:compose:sheet`, `on: 'paper'` for the paper's line, on its papers,
+ * `'words'` for one that says who the drawing's words are for:
  * editor_compose.js). Without `lines` the sheet asks
  * them, as ever: a host that does not show them never loses them.
  *
