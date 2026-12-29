@@ -81578,6 +81578,14 @@ TWENTY-NINE OF THEM, light and dark, still had the old bar: "skribl pad" written
 EACH LOOKED AT, three moments of every one, and two beside the old ones, twelve moments each. They weigh 38.8 MB in all where they were 37.9, and a page loads the one it plays.
 CHECKED: `verify_helpdemos.py`, `verify_helpclaims.py`, `verify_learncard.py`.
 
+## After v331 -- Your name on a computer's Post sheet stood a few px off (Dec 29, 9:26 to 10 AM; Cal's own fault, live for the owner alone from 9:08)
+
+WHAT WAS WRONG. On a computer the Post sheet comes up from 0.97 of its size. The name measured itself on the way up, by what was seen then, so it was a thirtieth too small and stood up to a twenty-fifth of the picture away from where it had been put, and stayed so: nothing that is watched changes its size as a scale goes. On a phone the sheet only slides up, so there it was right. WHAT WAS KEPT AND POSTED WAS RIGHT ALL ALONG; the sheet's little picture was not.
+THE CHECK HAD SAID SO, AND IT WAS READ WRONG. The iPhone's engine was red on it before sliding went in, and Cal called it the check's: a sheet read while it was still rising. The check was made to wait, sliding went in, and the same row came back red with the same numbers. #1599's words on it are wrong; this is what it was. Here it had been green because this box's browser is a phone in that row, and that engine a computer.
+MENDED: the picture is measured as it is laid out, whatever it is seen at, and once more as the sheet stops (`lib/postname.js` sizeNow). A row of its own on a computer, in every engine: red on what was live, .845 .262 shown at .805 .239.
+TWO OLDER ROWS MENDED BESIDE IT, neither of them about names. `verify_sociallikes`, red on main after #1598 (PostgreSQL 1): a glide read after a frame five frames long is five frames on, and is judged so now (made to happen here by holding the page as the glide set out; a real snap is still red). `verify_musicthree`, red on a branch, here and on main alike: a beat tapped by a timer is as fast as it was really tapped, 118 where the timer had been asked for 120.
+FLIP: shared, the one Post sheet.
+
 ## After v331 -- Make says whether a drawing's words go with it (Dec 29, morning; THE OWNER: "Yes", to the first of two ways drawn)
 
 WHAT WAS MISSING, seen by Cal on Dec 28 and kept as a question of look: a drawing with words, added to a post, showed no sign of them in Make. Whoever had said "Just for me" on the Post sheet had only their memory for it.
