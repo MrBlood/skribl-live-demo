@@ -81507,6 +81507,12 @@ WITH A FINGER ON APPLE'S OWN iPHONE 17 (the simulator, on a standard Mac of GitH
 A CHECK'S OWN FAULT, found by the whole run (two shards): Home has twenty at a time, and `verify_signed` had come to post more than that before it asked for its first again. It brings the one it asks for back to the top now.
 NOT TESTED: a real finger on a real phone.
 
+## After v331 -- Two small mends: a short name's gap, and where a page is after its drawing has had the screen (Dec 28, 10:50 PM to 12:15 AM; merged Dec 29 on the owner's yes, beside the signature)
+
+Both for everybody, and neither anybody's design: found while the signature was being built, and mended beside it.
+- "You      · @owner". An artist's name under a title was kept 44px wide, for a finger, so one of two or three letters left 26px of nothing before the dot after it. It is as wide as its letters now, and a finger's 44px reach past them over the dot and the handle, which are nobody's link. (`social.css` .art-by; `verify_socialart` 3.)
+- LEAVING FULL SCREEN YOU WERE AT THE TOP OF THE PAGE. A drawing that has the screen has left its page, and a post that is mostly its drawing (a tall one) is then too short to be scrolled: it slid to its top, unseen, and that is where you came back to, in a tab, in the app's own frame and on a computer. Whatever was scrolled round it is kept as it opens and put back as it is left. (`lib/postfull.js` where; `verify_socialposts` 18, in a window its page is too short for without its drawing: the first row written for it passed without the mend, on a page that was long enough.) It was on the list of what was still open.
+
 ## After v331 -- Evening, the first of the ways the words can come; and where one is picked (Dec 28, 10:50 PM to 1 AM; NOT MERGED, NOT SHOWN YET)
 
 THE OWNER'S YES to evening was given on "Yes or no" (Dec 28); "evening first" is the order they were told. Nothing here has been seen by them, and where a way is picked is Cal's own drawing: it is shown before it goes anywhere.

@@ -765,6 +765,7 @@ with sync_playwright() as p:
                     const r = e.getBoundingClientRect();
                     const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
                     out[k] = { w: Math.round(r.width * 100) / 100, h: Math.round(r.height * 100) / 100,
+                               reach: Math.max(r.width, parseFloat(getComputedStyle(e, '::after').width) || 0),
                                href: e.getAttribute('href'), mine: !!hit && (hit === e || e.contains(hit)) };
                   }
                   const t = c.querySelector('.art-title').getBoundingClientRect();
@@ -777,11 +778,33 @@ with sync_playwright() as p:
                 close_ctx(ctx, pg)
             bad = {s: g for s, g in got.items()
                    if not (g["face"] and g["face"]["href"] == "/@ana" and g["face"]["h"] >= 44
-                           and g["by"] and g["by"]["href"] == "/@ana" and g["by"]["h"] >= 44 and g["by"]["w"] >= 44
+                           and g["by"] and g["by"]["href"] == "/@ana" and g["by"]["h"] >= 44 and g["by"]["reach"] >= 44
                            and g["by"]["mine"] and g["when"] and g["when"]["href"] == "/p/" + art
                            and g["when"]["h"] >= 44 and g["when"]["mine"])}
             check("the face and the artist's name open their page, the time the post's, each 44px or more to a finger"
                   " and each the one under its own middle, a phone and a desk", not bad, json.dumps(bad)[:600])
+            # A SHORT NAME: no gap after it, and a finger's room all the same.
+            short = {}
+            con = OWN.connect()
+            was = con.execute("select display_name from social_people where handle = 'ana'").fetchone()[0]
+            con.execute("update social_people set display_name = 'Mo' where handle = 'ana'")
+            con.commit()
+            for screen in ("phone", "desk"):
+                ctx, pg = browser_as(b, theo, screen, "light", reduced=True)
+                go(pg, "/?show=everyone", 900)
+                short[screen] = pg.evaluate(r"""(sel) => {
+                  const e = document.querySelector(sel + ' .art-by'), r = document.createRange();
+                  e.scrollIntoView({ block: 'center' });
+                  r.selectNodeContents(e); const name = r.getBoundingClientRect();
+                  const dot = e.nextSibling; r.setStart(dot, dot.data.indexOf('\u00b7')); r.setEnd(dot, dot.data.indexOf('\u00b7') + 1);
+                  const at = r.getBoundingClientRect(), box = e.getBoundingClientRect();
+                  return { says: e.textContent, gap: Math.round((at.left - name.right) * 10) / 10,
+                           reach: [2, 22, 42].map((x) => document.elementFromPoint(name.left + x, box.top + 30) === e) }; }""", card(art))
+                close_ctx(ctx, pg)
+            con.execute("update social_people set display_name = ? where handle = 'ana'", (was,))
+            con.commit()
+            check("an artist's short name is as wide as its letters, the dot a space after it, and a finger still has 44px",
+                  all(g["says"] == "Mo" and 0 < g["gap"] < 7 and all(g["reach"]) for g in short.values()), json.dumps(short))
             check("the title is the card's own ground (no link of its own), and a tap on it opens the post",
                   all(g["title"] == "ground" and g["went"] == "/p/" + art for g in got.values()),
                   {s: (g["title"], g.get("went")) for s, g in got.items()})
