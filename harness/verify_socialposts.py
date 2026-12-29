@@ -4322,6 +4322,32 @@ print("PLAN " + json.dumps(out))
                   " playhead), the button given the focus back",
                   not back["on"] and not back["immersive"] and back["head"] is not None and abs(back["head"] - 80) < 3
                   and back["focus"], str(back))
+            # WHERE THE PAGE WAS: a page that is mostly its drawing is too short to be
+            # scrolled while the drawing has the screen, and slid to its top (Dec 28).
+            # In a browser's tab, and in the app, whose body is what scrolls.
+            # (A window the page is 130px longer than with its drawing in it, and shorter without.)
+            pg.set_viewport_size({"width": 402, "height": pg.evaluate("() => document.documentElement.scrollHeight") - 130})
+            pg.wait_for_timeout(400)
+            was = {}
+            for frame in ("the window", "the app's frame"):
+                pg.evaluate("(app) => { document.documentElement.classList.toggle('is-app', app); }", frame != "the window")
+                pg.wait_for_timeout(200)
+                at = "() => Math.round(document.documentElement.classList.contains('is-app') ? document.body.scrollTop : window.scrollY)"
+                pg.evaluate("() => { const e = document.documentElement.classList.contains('is-app') ? document.body : document.scrollingElement; e.scrollTop = 110; }")
+                pg.wait_for_timeout(200)
+                was[frame] = [pg.evaluate(at)]
+                pg.evaluate("() => { window.MOVED = 0; const e = document.documentElement.classList.contains('is-app') ? document.body : window; e.addEventListener('scroll', () => { MOVED++; }, { passive: true }); }")
+                pg.evaluate("() => document.querySelector('.post-page .skribl-inline-full').click()")
+                pg.wait_for_timeout(500)
+                was[frame].append(pg.evaluate("() => document.querySelector('.post-page .skribl-post-stage').classList.contains('is-immersive-page') && MOVED > 0"))
+                pg.evaluate("() => document.querySelector('.post-page .skribl-post-stage .player-btn.full-exit').click()")
+                pg.wait_for_timeout(500)
+                was[frame].append(pg.evaluate(at))
+            pg.evaluate("() => { document.documentElement.classList.remove('is-app'); window.scrollTo(0, 0); }")
+            pg.set_viewport_size({"width": 402, "height": 874})
+            pg.wait_for_timeout(400)
+            check("...and leaving it, the page is where it was: in a tab, and in the app's own frame",
+                  all(v[0] > 60 and v[1] and v[2] == v[0] for v in was.values()), str(was))
             # Again, from the keyboard: the focus goes into the full screen, onto
             # its Play (the button that opened it is under the full screen, and
             # a keyboard's next Tab would land behind it); and the line is lent

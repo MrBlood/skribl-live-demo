@@ -81455,7 +81455,7 @@ Its source: `cal/lab-iphone-engine`, harness/lab/museum/posts (`[webkit-signed]`
 AGAINST THE PILLARS: powerful, any drawing, any photo, any words; playful, your lines get up and turn into what you meant; simple, one thing to touch, and it is the name of whoever made it; kind, nothing is taken off a drawing, and what comes back is the drawing to the pixel. DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? They sign it.
 
 
-## After v331 -- The signature on posts, built: its first piece (Dec 28, 8 to 11:15 PM; NOT MERGED, waiting on the owner's yes)
+## After v331 -- The signature on posts, built: its first piece (Dec 28, 8 to 11:15 PM; merged Dec 29 on the owner's yes, behind a switch only they have)
 
 THE FIRST OF FOUR PIECES, of what the entry before this one drew: a maker's name in the corner of a drawing that has words, and touched, the drawing's own lines become them. Written while the owner had not yet answered, so the only things in it that hang on an answer are Cal's own picks, each a line to change: signed last; Skribl's hand until somebody signs; touching the words writes them again; bottom right.
 NOBODY SEES IT BUT THE OWNER, and only once they have picked it: Settings, Watching, "Drawings with words: Two tabs | A name", a row nobody else has, kept on that browser alone (`social_try_names`; `signature.trying`). Everybody else has the two tabs, whose code is as it was but for one mend below. When the owner has seen the real thing and said so, the row, the tabs and `trying` go together.
@@ -81477,9 +81477,10 @@ ASKED OF THE iPHONE'S ENGINE AFTER THAT, row by row (its own suite, in WebKit on
 And one thing a suite of ours had not been able to see: the class a link's page wears was written in two halves, so nothing in the tree could say it was applied.
 SPEED: a touch is answered in about 60 ms here, and in half a second on a machine six times slower with the two-hour oak.
 NOT TESTED: the owner's own phone.
-WHAT WAITS ON THE OWNER: whether it may be merged behind that switch; the six questions on the page.
+THE OWNER'S YES (Dec 29, about 5:25 AM): asked "may I merge two things into main, so they go live on blooby.app", the signature behind this switch and the two small mends for everybody, they said "Yes".
+WHAT WAITS ON THE OWNER: the real thing, seen and said yes to, and then the tabs go; the six questions on the page.
 
-## After v331 -- Signing it, once, with a finger; and the first name anybody meets (Dec 28, 10 PM to midnight; NOT MERGED, waiting on the owner's yes to the first piece)
+## After v331 -- Signing it, once, with a finger; and the first name anybody meets (Dec 28, 10 PM to midnight; merged Dec 29 with the first piece, behind the same switch)
 
 THE SECOND AND THIRD OF THE FOUR PIECES, behind the same switch as the first: the owner alone has names, so the owner alone is asked to sign, and nobody else's page has a word of it.
 
@@ -81505,6 +81506,12 @@ AGAINST THE PILLARS: powerful, your own hand on every drawing you make; playful,
 WITH A FINGER ON APPLE'S OWN iPHONE 17 (the simulator, on a standard Mac of GitHub's, for nothing: `cal/lab-names`, harness/lab/iphone/names.sh, the site itself with people of the lab's on it): asked by itself, four strokes, "Sign it", and it is in its corner, the page where it was and no larger; asked once and not again; started over at a tap straight after a flick; signed again, and the old one put back; Home left alone, and the first name does it and says how; a link. All right, light and dark.
 A CHECK'S OWN FAULT, found by the whole run (two shards): Home has twenty at a time, and `verify_signed` had come to post more than that before it asked for its first again. It brings the one it asks for back to the top now.
 NOT TESTED: a real finger on a real phone.
+
+## After v331 -- Two small mends: a short name's gap, and where a page is after its drawing has had the screen (Dec 28, 10:50 PM to 12:15 AM; merged Dec 29 on the owner's yes, beside the signature)
+
+Both for everybody, and neither anybody's design: found while the signature was being built, and mended beside it.
+- "You      · @owner". An artist's name under a title was kept 44px wide, for a finger, so one of two or three letters left 26px of nothing before the dot after it. It is as wide as its letters now, and a finger's 44px reach past them over the dot and the handle, which are nobody's link. (`social.css` .art-by; `verify_socialart` 3.)
+- LEAVING FULL SCREEN YOU WERE AT THE TOP OF THE PAGE. A drawing that has the screen has left its page, and a post that is mostly its drawing (a tall one) is then too short to be scrolled: it slid to its top, unseen, and that is where you came back to, in a tab, in the app's own frame and on a computer. Whatever was scrolled round it is kept as it opens and put back as it is left. (`lib/postfull.js` where; `verify_socialposts` 18, in a window its page is too short for without its drawing: the first row written for it passed without the mend, on a page that was long enough.) It was on the list of what was still open.
 
 ## After v331 -- Evening, the first of the ways the words can come; and where one is picked (Dec 28, 10:50 PM to 1 AM; NOT MERGED, NOT SHOWN YET)
 

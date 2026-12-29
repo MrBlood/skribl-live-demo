@@ -136,6 +136,7 @@
       it.bar.running(false);
       it.bar.sync();
       if (pl.unband) pl.unband();
+      (it.at || []).forEach(function (q) { if (q[0].scrollTop !== q[1]) q[0].scrollTo({ top: q[1], behavior: 'instant' }); });
       if (it.from && it.from.isConnected) {
         try { it.from.focus({ preventScroll: true }); } catch (e) {}
       }
@@ -143,12 +144,25 @@
     return it;
   }
 
+  /* THE PAGE IS WHERE IT WAS LEFT. The drawing leaves it to have the screen, and
+     a page that is mostly that drawing is too short to be scrolled then: it
+     slid to its top, unseen, and that is where you came back to (found
+     Dec 28). So whatever was scrolled round it is kept as it opens, the
+     host's own frame as well as the window, and put back as it is left. */
+  function where(el) {
+    var out = [], all = doc.scrollingElement, a;
+    for (a = el; a; a = a.parentElement) if (a.scrollTop > 0) out.push([a, a.scrollTop]);
+    if (all && all.scrollTop > 0 && !out.some(function (q) { return q[0] === all; })) out.push([all, all.scrollTop]);
+    return out;
+  }
+
   function open(btn) {
     var box = boxOf(btn), pl = box && box._skriblInline;
     if (!pl) return;
-    var st = stageOf(box);
+    var at = where(btn), st = stageOf(box);
     if (!st._skFull) st._skFull = make(st, box, pl);
     st._skFull.from = btn;
+    if (!st._skFull.imm.isOn()) st._skFull.at = at;
     if (!st._skFull.imm.isOn()) st._skFull.imm.toggle();
   }
 
