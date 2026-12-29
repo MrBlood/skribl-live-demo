@@ -29,6 +29,7 @@ H = "/?show=everyone"
 do("home", "/", feed("house", "coffee", "cat", "jellyfish", "flip-wave"))
 do("photo", f"/p/{P['coffee']}")
 do("long", "/", feed("oak", "mirror", "footballer"))
+do("bare", "/", feed("bare", "coffee", "jellyfish"))
 do("tall", f"/p/{P['kite']}")
 do("full", f"/p/{P['kite']}", scripts=["full.js"])
 do("wrapped", f"/p/{P['wrapped']}")

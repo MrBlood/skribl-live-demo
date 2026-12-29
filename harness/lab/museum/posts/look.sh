@@ -4,7 +4,7 @@ set -u; cd "$(dirname "$0")"; mkdir -p /tmp/lab; P=page
 python3 -m pip install -q --break-system-packages pillow > /tmp/pip.txt 2>&1 & PIP=$!
 python3 - "$P" <<'PY'
 import sys
-s = open(sys.argv[1] + "/index.html").read(); i = s.rindex("</body>")
+s = open(sys.argv[1] + "/index.html").read(); s = s.replace("<script", "<script>localStorage.setItem('blooby-signed', JSON.stringify({ dark: /[?&]dark=1/.test(location.search) }))</script><script", 1); i = s.rindex("</body>")
 open(sys.argv[1] + "/look.html", "w").write(s[:i] + """<script>
 { const q = new URLSearchParams(location.search), t = q.get('text'); if (t) document.documentElement.style.webkitTextSizeAdjust = document.body.style.webkitTextSizeAdjust = t + '%';
   const nap = (ms) => new Promise((ok) => setTimeout(ok, ms)), inside = () => { const f = document.querySelector('.phone iframe'); return f && f.contentDocument; };
@@ -24,7 +24,7 @@ xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b > /dev/null; echo 
 sleep 1; n=0
 shot() { n=$((n + 1)); [ -n "${3:-}" ] && xcrun simctl ui "$UDID" appearance "$3"; xcrun simctl openurl "$UDID" "http://localhost:8765/look.html?n=$n&$2" || { sleep 5; xcrun simctl openurl "$UDID" "http://localhost:8765/look.html?n=$n&$2"; }
   for i in $(seq 60); do grep -q "n=$n&" /tmp/lab/said.txt && break; sleep 1; done; sleep 9; [ "$1" = - ] || { xcrun simctl io "$UDID" screenshot "/tmp/lab/$1.png" > /dev/null 2>&1; echo "$1 after ${SECONDS}s"; }; }
-shot - "text=124#home" light; shot a1 "text=124&sign=1&y=p#first" light; shot a2 "text=124&sign=2#first" light; shot a3 "text=124&touch=700&y=p#home" light; shot b1 "text=124&end=1&touch=2400&y=p#photo" light; shot b2 "text=124&end=1&touch=2400&y=p#tall" light; shot b3 "text=124&end=1&y=p#full" light; shot c1 "text=124&touch=2400&y=p#long" dark; shot c2 "text=124&end=1&touch=2400#toob" dark; shot c3 "text=124&end=1&y=p#photo" dark
+shot - "text=124#home" light; shot a1 "text=124&sign=2#first" light; shot a2 "text=124&touch=700&y=p#home" light; shot a3 "text=124&touch=900&y=p#bare" light; shot b1 "text=124&touch=2400&y=p#bare" light; shot b2 "text=124&end=1&touch=2400&y=p#tall" light; shot b3 "text=124&end=1&y=p#full" light; shot c1 "text=124&dark=1&touch=2400&y=p#long" dark; shot c2 "text=124&dark=1&touch=2400&y=p#bare" dark; shot c3 "text=124&dark=1&end=1&touch=2400&y=p#photo" dark; shot d1 "text=124&dark=1&y=p#unsigned" dark; shot d2 "text=124&y=p#change" light; shot d3 "text=124#photo" light
 kill $SERVE; wait $PIP; grep -c "GET /look" /tmp/lab/said.txt; grep -E '" (4|5)[0-9][0-9] ' /tmp/lab/said.txt | head; python3 - <<'PY'
 import base64, glob, io, os
 from PIL import Image

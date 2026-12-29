@@ -1,6 +1,6 @@
 /* Inside the pictured phone: Blooby's own page, with its answers beside it and nobody to ask. */
 (function () {
-  var FILES = {"/api/skribls/U4dWlc77DT0": "a/u4dwlc77dt0-dbc037e6.json", "/s/U4dWlc77DT0/bloob.json": "a/bloob-88a6c6bd.json"}, NAME = "tall", O = {}, d = document, R = d.documentElement; try { O = JSON.parse(window.name || '{}') || {}; } catch (e) { O = {}; }
+  var FILES = {"/api/skribls/U4dWlc77DT0": "a/135.json", "/s/U4dWlc77DT0/bloob.json": "a/11.json"}, NAME = "tall", O = {}, d = document, R = d.documentElement; try { O = JSON.parse(window.name || '{}') || {}; } catch (e) { O = {}; }
   window.PHONE = O;
   try { Object.defineProperty(navigator, 'standalone', { value: true, configurable: true }); } catch (e) {}
   try { sessionStorage.setItem('blooby.splash.launch', '1'); localStorage.setItem('blooby.splash.v1', '1'); localStorage.setItem('skribl.hello.v1', '1'); localStorage.setItem('blooby.tvTip', '1'); if (NAME === 'meet') localStorage.removeItem('blooby.nameTip'); else localStorage.setItem('blooby.nameTip', '1'); } catch (e) {}

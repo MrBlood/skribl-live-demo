@@ -5,7 +5,7 @@
   d.head.append(st);
   function start() {
     var name = d.querySelector('.skribl-name[data-mine]'), S = window.SocialSign, card = name && name.nextElementSibling; if (!name || !S || !name._two) return setTimeout(start, 60);
-    var fp = d.createElement('div'); fp.className = 'fp'; fp.style.backgroundImage = 'url(' + (dark ? 'a/post-dark.webp' : 'a/post-light.webp') + ')';
+    var fp = d.createElement('div'); fp.className = 'fp'; fp.style.backgroundImage = 'url(' + (dark ? 'a/76.webp' : 'a/77.webp') + ')';
     var im = d.createElement('img'); im.alt = 'Your drawing: a cloud with a face, raining'; im.src = card.querySelector('.skribl-inline-poster').src; fp.append(im);
     var nm = d.createElement('div'), sv = name.querySelector('svg').cloneNode(true), g = sv.querySelector('.edge'); if (g) g.remove(); nm.className = 'nm'; var cap = 14.6 / 73.44, w = name.getAttribute('data-wide') * cap, h = name.getAttribute('data-high') * cap; nm.style.cssText = 'width:' + w + 'px;height:' + h + 'px;left:' + (361 - 12 - w) + 'px;top:' + (388 - 9 - h) + 'px'; nm.append(sv); fp.append(nm);
     var b = d.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', 'Post as art'); fp.append(b); d.body.append(fp); if (cover) cover.remove();

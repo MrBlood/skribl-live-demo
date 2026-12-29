@@ -1,6 +1,6 @@
 /* Inside the pictured phone: Blooby's own page, with its answers beside it and nobody to ask. */
 (function () {
-  var FILES = {"/api/skribls/MWNr-prEUXk": "a/mwnr-preuxk-ebe7b3f3.json", "/s/MWNr-prEUXk/bloob.json": "a/bloob-ecffd105.json"}, NAME = "photo", O = {}, d = document, R = d.documentElement; try { O = JSON.parse(window.name || '{}') || {}; } catch (e) { O = {}; }
+  var FILES = {"/api/skribls/MWNr-prEUXk": "a/66.json", "/api/skribls/U4dWlc77DT0": "a/135.json", "/api/skribls/upnEQNAJvIM": "a/136.json", "/api/skribls/0Yp2n2Se6kw": "a/1.json", "/s/MWNr-prEUXk/bloob.json": "a/17.json", "/s/U4dWlc77DT0/bloob.json": "a/11.json", "/s/upnEQNAJvIM/bloob.json": "a/15.json", "/s/0Yp2n2Se6kw/bloob.json": "a/13.json"}, NAME = "toob", O = {}, d = document, R = d.documentElement; try { O = JSON.parse(window.name || '{}') || {}; } catch (e) { O = {}; }
   window.PHONE = O;
   try { Object.defineProperty(navigator, 'standalone', { value: true, configurable: true }); } catch (e) {}
   try { sessionStorage.setItem('blooby.splash.launch', '1'); localStorage.setItem('blooby.splash.v1', '1'); localStorage.setItem('skribl.hello.v1', '1'); localStorage.setItem('blooby.tvTip', '1'); if (NAME === 'meet') localStorage.removeItem('blooby.nameTip'); else localStorage.setItem('blooby.nameTip', '1'); } catch (e) {}

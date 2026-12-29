@@ -3,7 +3,7 @@
     window.SKRIBL_PLAYER_ID = "0Yp2n2Se6kw";
     window.SKRIBL_PLAYER_PRE = {"h": 612, "line": {"drawn": 19565, "play": 17785, "speed": null}, "w": 816};
     window.SKRIBL_API_BASE = "/api/skribls";
-  window.SKRIBL_CSRF_TOKEN = "lkEwANpLlAJRuz8bgrqaAhkmEpD2vWex.2c336cb86ae1063618d5d8ab7b7aea50bbc8591e";
+  window.SKRIBL_CSRF_TOKEN = "rxxTCXRBbsovZ27qNN1RMcFPA9-3xm3z.f030557742bca4d17b4d27bf41b275e34a9ce2f8";
     window.SKRIBL_PLAYER_BASE = "/s";
     
     window.SKRIBL_PHOTOBLUR = ["/static/skribl/lib/photofit.js?v=7dd8b4bc", "/static/skribl/lib/photoblur.js?v=387180a9"];

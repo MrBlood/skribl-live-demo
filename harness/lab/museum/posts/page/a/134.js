@@ -273,7 +273,7 @@ var f = el.getBoundingClientRect(), k = size[0] / f.width, out = [];
 [].forEach.call(tabs.querySelectorAll('svg > path'), function (e) {
 var m = e.getScreenCTM(), n = Math.max(2, Math.round(e.getTotalLength() / 6)), pts = [], i, p;
 for (i = 0; i <= n; i++) { p = e.getPointAtLength(e.getTotalLength() * i / n).matrixTransform(m); pts.push({ x: (p.x - f.left) * k, y: (p.y - f.top) * k, size: parseFloat(e.getAttribute('stroke-width')) * m.a * k }); }
-out.push({ color: global.getComputedStyle(tabs).color, pts: pts });
+out.push({ color: I.night(fill) ? '#d9ccff' : '#5d3ce0', pts: pts });
 });
 return out;
 }
@@ -318,7 +318,7 @@ lifter(me.now()).stir();
 function lifter(q) {
 var L = B.laid, size = L.page;
 return I.make({ box: el, size: size, ground: fill, picture: q.picture, lines: strokes(q), source: own(size), words: L, top: B.view.firstElementChild.clientWidth ? B.view.scrollTop / (B.view.firstElementChild.clientWidth / L.page[0]) : 0, pace: B.as.pace,
-on: function (s) { var d = s > 0.3 ? 1 : 0; if (d !== over) { over = d; shade(); } } });
+on: function (s) { var d = s > 0.14 ? 1 : 0; if (d !== over) { over = d; shade(); } } });
 }
 function write(ms) {
 var all = [].slice.call(tabs.querySelectorAll('svg > path')), L = all.map(function (e) { return e.getTotalLength(); }), T0 = 0, sum = L.reduce(function (a, b) { return a + b; }, 0) || 1;

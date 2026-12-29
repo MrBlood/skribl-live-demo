@@ -67,5 +67,5 @@ def page(name, path, edit=None, who=True, extra="", more=(), scripts=()):
             for a in ("nonce",): e.attrs.pop(a, None)
     for f in scripts: (A / f).write_text((S / "deck" / f).read_text()); s.body.append(s.new_tag("script", src="a/" + f))
     head = s.head; n = "shim-" + name + ".js"; (A / n).write_text(SHIM.replace("__FILES__", json.dumps(M)).replace("__NAME__", json.dumps(name))); t = s.new_tag("script", src="a/" + n); head.insert(0, t)
-    st = s.new_tag("style"); st.string = "html,body,html *{-webkit-text-size-adjust:100%!important;text-size-adjust:100%!important}html.is-app body{overscroll-behavior:auto!important}" + extra; head.append(st)
+    st = s.new_tag("style"); st.string = "html,body,html *{-webkit-text-size-adjust:100%!important;text-size-adjust:100%!important}html.is-app body{overscroll-behavior:auto!important}html,body{scrollbar-width:none}::-webkit-scrollbar{display:none}" + extra; head.append(st)
     (OUT / f"{name}.html").write_text(str(s)); print(name, len(str(s)) // 1024, "KB,", len(M), "answers", flush=True)

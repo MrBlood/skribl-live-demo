@@ -1,6 +1,6 @@
 /* Inside the pictured phone: Blooby's own page, with its answers beside it and nobody to ask. */
 (function () {
-  var FILES = {"/api/skribls/o8u-cChoBi4": "a/o8u-cchobi4-6bb4fc9d.json", "/api/skribls/jG6wlNHs-6s": "a/jg6wlnhs-6s-d7298af6.json", "/api/skribls/HkQcSfOVcWc": "a/hkqcsfovcwc-47e9a6f4.json", "/s/o8u-cChoBi4/bloob.json": "a/bloob-0d6f0577.json", "/s/jG6wlNHs-6s/bloob.json": "a/bloob-55028a88.json", "/s/HkQcSfOVcWc/bloob.json": "a/bloob-300ad20f.json"}, NAME = "long", O = {}, d = document, R = d.documentElement; try { O = JSON.parse(window.name || '{}') || {}; } catch (e) { O = {}; }
+  var FILES = {"/api/skribls/r-7nL-d7dSM": "a/103.json", "/s/r-7nL-d7dSM/paper": "a/70.jpg", "/s/r-7nL-d7dSM/bloob.json": "a/13.json"}, NAME = "wrapped", O = {}, d = document, R = d.documentElement; try { O = JSON.parse(window.name || '{}') || {}; } catch (e) { O = {}; }
   window.PHONE = O;
   try { Object.defineProperty(navigator, 'standalone', { value: true, configurable: true }); } catch (e) {}
   try { sessionStorage.setItem('blooby.splash.launch', '1'); localStorage.setItem('blooby.splash.v1', '1'); localStorage.setItem('skribl.hello.v1', '1'); localStorage.setItem('blooby.tvTip', '1'); if (NAME === 'meet') localStorage.removeItem('blooby.nameTip'); else localStorage.setItem('blooby.nameTip', '1'); } catch (e) {}
