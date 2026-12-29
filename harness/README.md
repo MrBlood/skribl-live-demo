@@ -2271,7 +2271,8 @@ stays a sleep.
   merge gate, takes seconds: who finds what (words just for their maker: every
   address that searches, asked as a friend, an admin and somebody signed out,
   answers to the letter as for words nobody wrote), how the words are read,
-  the line that is shown, See all, and a host's own search.
+  the line that is shown, See all, a host's own search, the accents put aside
+  in all of Search, and the Studio's box.
   FINDBLOOB_ONLY=<n>[,<m>]. `verify_socialbloobs.py`, the site in a browser:
   the rows on a phone, a desk and the narrowest phone, light and dark; the post
   a row opens, its words lit where their ink is in every style, for how long,
@@ -2294,8 +2295,11 @@ stays a sleep.
   `verify_ways.py`: evening on a paper, a photo, dark paper and a tall one, to
   the pixel on browsers that are themselves at 2, 3 and 1.25 dots; its stars;
   what reads over what; in full screen, on a link; and the Post sheet, where it
-  is picked. WAYS_ONLY=<n>[,<m>]. The site, the people and the flights these
-  two and `verify_signed.py` lean on are `harness/namesite.py`.
+  is picked. WAYS_ONLY=<n>[,<m>]. And where it stands, `verify_nameplace.py`:
+  the corner it is given and the place it is slid to, with a real finger, a
+  mouse and the keys, kept with the drawing and on every page that shows it.
+  NAMEPLACE_ONLY=<n>[,<m>]. The site, the people and the flights these and
+  `verify_signed.py` lean on are `harness/namesite.py`.
 
 ## Where a suite's rationale lives
 

@@ -35,8 +35,10 @@
       && !/absolute|fixed/.test(cs(el).position);
   }
 
-  function wrap(el) {
-    if (!el || el.nodeType !== 1 || !el.matches(SEL)) return;
+  /* WHAT A CONTROL NEEDS, worked out and not done: a function that does it, or
+     nothing. The reading and the writing are apart (wrapAll, below). */
+  function plan(el) {
+    if (!el || el.nodeType !== 1 || !el.matches(SEL)) return null;
     var texts = [], words = [];
     for (var n = el.firstChild; n; n = n.nextSibling) {
       if (n.nodeType === 3 && /\S/.test(n.nodeValue)) texts.push(n);
@@ -44,29 +46,42 @@
     }
     // ONE label, or leave it: words mixed with inline elements (a sentence
     // with a bold word in it) would stop breaking where they should.
-    if (texts.length + words.length !== 1) return;
+    if (texts.length + words.length !== 1) return null;
+    if (words.length && words[0].classList.contains('lbl')) return null;   // wrapped here already
     // A tile with its mark ABOVE its word is not a centred line, and a control
     // already trimmed by its own rule (Flip's hold badge) is done. A pill's
     // option that keeps its bold word's room (data-bold, Four Looks' 11 A)
     // stacks only that unseen room under its word: still one centred line, so
     // it keeps its span.
     var st = cs(el);
-    if (/flex/.test(st.display) && /column/.test(st.flexDirection) && !el.hasAttribute('data-bold')) return;
-    if (st.textBoxTrim === 'trim-both') return;
-    if (texts.length) {
+    if (/flex/.test(st.display) && /column/.test(st.flexDirection) && !el.hasAttribute('data-bold')) return null;
+    if (st.textBoxTrim === 'trim-both') return null;
+    if (texts.length) return function () {
       var s = doc.createElement('span');
       s.className = 'lbl';
       el.insertBefore(s, texts[0]);
       s.appendChild(texts[0]);   // the same node: code holding it still updates it
-    } else if (wordsOnly(words[0]) && !words[0].classList.contains('lbl-own')
-               && cs(words[0]).textBoxTrim !== 'trim-both') {
+    };
+    if (wordsOnly(words[0]) && !words[0].classList.contains('lbl-own')
+        && cs(words[0]).textBoxTrim !== 'trim-both') return function () {
       words[0].classList.add('lbl-own');   // trimmed, its own display kept (its own rule may hide it)
-    }
+    };
+    return null;
   }
-  function all(root) {
+  /* EVERY ONE IS READ, THEN EVERY ONE WRITTEN (Dec 26). Read and written one
+     control after another, each write made the next read work the page's
+     style out again: some two hundred times as an editor opened, a sixth to a
+     quarter of a second of a slow phone before it could be drawn on. Each
+     control once, however many times a batch of changes names it. */
+  function wrapAll(els) {
+    var todo = [];
+    els.forEach(function (el) { var w = plan(el); if (w) todo.push(w); });
+    todo.forEach(function (w) { w(); });
+  }
+  function under(root, els) {
     if (root.nodeType !== 1) return;
-    if (root.matches(SEL)) wrap(root);
-    root.querySelectorAll(SEL).forEach(wrap);
+    if (root.matches(SEL)) els.add(root);
+    root.querySelectorAll(SEL).forEach(function (el) { els.add(el); });
   }
   /* WHERE IT WORKS. On Skribl's own pages, the whole page. On a host's page
      that holds a piece of Skribl (the Gallery section's assets, after v330),
@@ -78,13 +93,17 @@
   function start() {
     var roots = scope ? [].slice.call(doc.querySelectorAll(scope)) : [doc.body];
     roots.forEach(function (root) {
-      all(root);
+      var first = new Set();
+      under(root, first);
+      wrapAll(first);
       new MutationObserver(function (list) {
+        var els = new Set();
         for (var i = 0; i < list.length; i++) {
           var m = list[i], t = m.target;
-          if (t.nodeType === 1 && t.matches(SEL)) wrap(t);
-          for (var j = 0; j < m.addedNodes.length; j++) all(m.addedNodes[j]);
+          if (t.nodeType === 1 && t.matches(SEL)) els.add(t);
+          for (var j = 0; j < m.addedNodes.length; j++) under(m.addedNodes[j], els);
         }
+        wrapAll(els);
       }).observe(root, { childList: true, subtree: true });
     });
   }

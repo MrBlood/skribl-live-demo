@@ -192,11 +192,16 @@ def backwards(rec, key):
 
 def lone_jumps(rec, key):
     """Steps that went at once: 2px or more in one frame with stillness on both sides (under half a pixel the
-    frame before and after). A glide's first frame has its next step after it; the speeds' fold that ended
-    10px short and then went (their own padding and line) is one of these, at the glide's end."""
+    frame before, and the TWO after). A glide's first frame has its next step after it; the speeds' fold that
+    ended 10px short and then went (their own padding and line) is one of these, at the glide's end.
+    TWO AFTER, since a glide may set out again: the papers' second step (their picture, then the tune's row) turns
+    the first one's glide from where it stands, and a glide set going between two frames is at its start in the
+    next, so a second step that comes just after the first frame reads 0, 55, 0, 76, 64... with nothing gone at
+    once. (Red on GitHub Dec 29, sliding the name's run, PostgreSQL 10: 54.61px, one ordinary first step of that
+    glide; made to happen here by handing the picture over in a task after the first frame.)"""
     xs = [f[key] for f in rec["v"]]
-    st = [0.0] + [abs(y - x) for x, y in zip(xs, xs[1:])] + [0.0]
-    return [round(st[i], 2) for i in range(1, len(st) - 1) if st[i] >= 2 and st[i - 1] < 0.5 and st[i + 1] < 0.5]
+    st = [0.0] + [abs(y - x) for x, y in zip(xs, xs[1:])] + [0.0, 0.0]
+    return [round(st[i], 2) for i in range(1, len(st) - 2) if st[i] >= 2 and max(st[i - 1], st[i + 1], st[i + 2]) < 0.5]
 
 
 def col(rec, key, i=None):

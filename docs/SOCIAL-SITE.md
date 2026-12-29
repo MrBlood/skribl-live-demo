@@ -6679,14 +6679,17 @@ owner's answers"), and what its table said just happens:
   the Gallery, and a hidden one fades and says Hidden; another brings it
   back.
 - **The search**, past twelve pieces: the Gallery's own field under the
-  head, "Find a piece by its name" (`?q=`). It finds by a piece's name, case
-  aside, in progress and released alike; while it finds, Start something
-  steps aside, and when nothing is called that it says so once, with Show
-  everything.
+  head, "Find a piece by its name or words" (`?q=`). It finds by a piece's
+  name and, since Dec 29 (the owner's "All yes": "let the Studio's search
+  look through your words"), by what is written on the back of it, just for
+  you or not, whatever the capitals and the accents, in progress and released
+  alike; one found by its words has the line that says them in its own line's
+  place. While it finds, Start something steps aside, and when nothing says
+  that it says so once, with Show everything.
 
 Checks: `verify_studio.py` 5 (everything released and Load more; the eye,
 told to the site and back; the field past twelve pieces; finding by name,
-and nothing found).
+and nothing found) and `verify_findbloob.py` 10 (finding by words).
 
 ## 117. One Studio: the player (Dec 13)
 
@@ -8732,6 +8735,15 @@ taken down, nothing its maker hid from the Gallery, nobody a block hides
 either way, nobody the viewer muted. As somebody remembers them: any case, and
 without the commas, the line ends or the apostrophes.
 
+**WHATEVER THE ACCENTS** (Dec 29, the owner's "All yes": "let Search ignore
+accents"), here and in the rest of Search and the Gallery's box: a post's
+words, a piece's title, a name, a @handle. Cafe finds Café and café finds
+Cafe, in any language that has them; people were found so already
+(`people.fold`). One pattern does it everywhere (Skribl's `any_accent`,
+`gallery._holds`), and the database's own language is asked nothing, so a
+capital É is an é wherever the site is kept. A letter that is another one in
+its own language (ø, ł, ß) stays itself.
+
 **They are drawings**, so where no other is found nothing heads an empty
 "Drawings" or says there are none. One found by its title and by its words is
 in both. The Gallery's box is as it was: a wall of pictures, found by name.
@@ -8789,8 +8801,17 @@ already is told nothing.
 
 **Where.** On every drawing that has words and is watched: Home, a post's page,
 a profile, BloobToob, full screen, and the page its link opens. In the corner at
-the bottom right; what says how long it took to draw steps to the other end. Not
-there while a drawing draws itself: it is written as it ends, or is stopped.
+the bottom right, or where its maker slid it as they posted; what says how long it
+took to draw steps to whichever end the name is not at. Not there while a drawing
+draws itself: it is written as it ends, or is stopped.
+
+**Sliding it** (`lib/postname.js`; the owner's "All yes", Dec 29). On the Post sheet
+a finger takes hold of the name and carries it anywhere on the paper, and there it
+stands on the post. It starts at the bottom right, and where something is drawn
+there, or the words will lie there, it goes to the quietest corner of the finished
+drawing by itself, in sight, and nothing else pressed on the sheet moves it. A tip says once, ever, that it slides, and the name slides a little and back
+to show it. Where it was put is kept with the drawing; where it only went by itself
+is found again the next time. The arrow keys move it too.
 
 **How the words come** (`skribl/bloobs.py` COMES; the owner's yes to six ways, one
 at a time, evening first). On the Post sheet the drawing has their name on it, in its
@@ -8802,7 +8823,8 @@ drawing, any drawing, a photo too; the drawing is a silhouette; the stars come o
 one for each line of the writing, and each goes out as its letter is written from it.
 In full screen the whole glass goes dark. Touched again it is morning.
 
-Checks: `verify_signed.py`, `verify_ways.py` for the ways and the Post sheet, and
-`verify_signing.py` for the signing and the first one met. Skribl's side of it: docs/INTEGRATION.md, "Their maker's name, in place of
-the tabs".
+Checks: `verify_signed.py`, `verify_ways.py` for the ways and the Post sheet,
+`verify_nameplace.py` for where it stands, and `verify_signing.py` for the signing
+and the first one met. Skribl's side of it: docs/INTEGRATION.md, "Their maker's
+name, in place of the tabs".
 

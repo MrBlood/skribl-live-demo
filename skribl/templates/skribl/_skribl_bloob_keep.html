@@ -13,7 +13,9 @@
                                 they are written (lib/bloobside.js); `for`, "me"
                                 once somebody has said they are just for them;
                                 `comes`, how they come to whoever touches their
-                                maker's name, where another way was picked.
+                                maker's name, where another way was picked;
+                                `place`, where that name stands, once somebody
+                                has slid it: [across, down], of its room.
                                 The strokes are made from these, and are never kept.
 
    IN THE PAGE ITSELF, never in a file of its own: a file may not come, and words
@@ -55,6 +57,10 @@
        who(), choose(who)   who they are for: "all", or "me", just their maker
        comes(), come(way)   how they come (skribl/bloobs.py COMES); "ink", the
                        drawing's own, where nobody has picked another
+       place(), put(at)     where their maker slid their name to, or null
+       lean(at)        where it stands until they do (lib/postname.js: the
+                       quietest corner): sent with a post, and never kept, for
+                       the drawing may have changed by the next
        ready()         a promise: how they are written is made, for whoever
                        watches (lib/bloob.js writing), or cannot be
        into(p)         a post's payload `p`, with them in it: null where there
@@ -70,7 +76,7 @@
 <script nonce="{{ csp_nonce }}">
 window.SkriblBloobKeep = function (ed) {
   var GOES = {{ (bloob_goes|default(false))|tojson }};
-  var words = null, mine = false, comes = null, up = false, due = 0, sent = true;
+  var words = null, mine = false, comes = null, place = null, leans = null, up = false, due = 0, sent = true;
   var way = null, making = null;      {# how they are written, and of which; and being made #}
   function real(b) { return b && typeof b === 'object' && typeof b.text === 'string' && b.text.trim() ? b : null; }
   function said(b) { return JSON.stringify([b.text, b.look]); }
@@ -96,7 +102,7 @@ window.SkriblBloobKeep = function (ed) {
   }
   return {
     kept: function () { return words; },
-    typed: function (b) { changed(b && (mine || comes) ? plus(b, { for: mine ? 'me' : undefined, comes: comes || undefined }) : b); },
+    typed: function (b) { changed(b && (mine || comes || place) ? plus(b, { for: mine ? 'me' : undefined, comes: comes || undefined, place: place || undefined }) : b); },
     rests: rests,
     side: function (on) { up = on; if (!on) rests(); },
     {#- The drawing is the side it is met on. BUT ONE THAT IS ONLY WORDS OPENS ON THEM: a piece kept before a line was
@@ -105,7 +111,7 @@ window.SkriblBloobKeep = function (ed) {
       words = real(b);
       {#- (Whatever is not said to be for everybody is its maker's, as the server reads it. And back from a post, they
           bring how they were written: it is a post's, and is not kept here.) #}
-      mine = !!words && !!words.for && words.for !== 'all'; comes = words && words.comes || null;
+      mine = !!words && !!words.for && words.for !== 'all'; comes = words && words.comes || null; place = words && words.place || null; leans = null;
       way = words && words.as ? { of: said(words), as: words.as } : null;
       if (words && words.as) words = plus(words, { as: undefined });
       var to = words && open && ed.blank() ? 'bloob' : 'skribl';
@@ -133,6 +139,9 @@ window.SkriblBloobKeep = function (ed) {
       mine = to === 'me';
       if (words) { changed(plus(words, { for: mine ? 'me' : undefined })); rests(); }
     },
+    place: function () { return place; },
+    put: function (at) { place = at; if (words) { changed(plus(words, { place: at || undefined })); rests(); } },
+    lean: function (at) { leans = at; },
     comes: function () { return comes || 'ink'; },
     come: function (to) {
       comes = to === 'ink' ? null : to;
@@ -152,7 +161,7 @@ window.SkriblBloobKeep = function (ed) {
     },
     written: function () { return words && way && way.of === said(words) ? way.as : null; },
     into: function (p) {
-      if (GOES) p.bloob = words ? Object.assign({ v: 1, text: words.text, look: words.look, for: this.who() }, comes ? { comes: comes } : {}, this.written() ? { as: way.as } : {}) : null;
+      if (GOES) p.bloob = words ? Object.assign({ v: 1, text: words.text, look: words.look, for: this.who() }, comes ? { comes: comes } : {}, place || leans ? { place: place || leans } : {}, this.written() ? { as: way.as } : {}) : null;
       return p;
     },
     stays: function () { return !!words && !GOES; }

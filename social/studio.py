@@ -23,10 +23,13 @@ bell, and an arrow that goes back where you came from; and Blooby's own bar
 (the owner's yes, Dec 13: "artist only, but ... be a part of blooby"), so it
 is never a dead end.
 """
+import re
+
+import sqlalchemy as sa
 from flask import jsonify, make_response, redirect, render_template, request, url_for
 
 from .accounts import _json_error, _page, _rests
-from .security import current_person, is_https, origin_ok, over, token_ok
+from .security import current_person, is_https, origin_ok, over, site, token_ok
 
 
 #: Released, a page at a time: the newest art, then Load more for the rest,
@@ -40,13 +43,26 @@ RELEASED = 24
 FIND_FROM = 12
 
 #: A search looks through the newest this many released pieces, and every
-#: piece in progress, by name.
+#: piece in progress, by name and by what is written on the back of them (the
+#: owner's "All yes", Dec 29: "let the Studio's search look through your
+#: words").
 FIND_MAX = 400
 
 
 def _named(name, q):
-    """Whether a piece's name holds the words looked for, case aside."""
-    return q.casefold() in (name or "").casefold()
+    """Whether a piece's name holds the words looked for, whatever their
+    capitals and their accents."""
+    from skribl import any_accent
+    return re.search(any_accent(q), name or "") is not None
+
+
+def _says(text, q):
+    """A tile's line for a piece found by its words and not by its name: the
+    line of them that holds `q`, as Search shows it, so nobody wonders why it
+    is there."""
+    from skribl import bloob_line
+    line = bloob_line(text, q)
+    return "\u201c" + " ".join((line["before"] + line["said"] + line["after"]).split()) + "\u201d"
 
 
 def _ago(when):
@@ -178,16 +194,26 @@ def released(me, before=None, q=""):
     "Released 3 days ago", in the drafts' own words for a time (the time it
     took to draw stays on the drawing itself: a tile's line has room for one
     fact); and the next page's cursor, or None. With `q`, the ones whose name
-    holds it, among the newest FIND_MAX, and no next page."""
+    or whose own words hold it (words just for their maker too: these are
+    theirs), among the newest FIND_MAX, and no next page."""
     from . import gallery
     entries, nxt = gallery.person_page(me, me, None if q else before, limit=FIND_MAX if q else RELEASED)
     tiles = gallery.tiles(entries, me, eye=True) if entries else []
+    said = {}
     if q:
-        tiles, nxt = [t for t in tiles if _named(t.get("title") or t.get("what"), q)], None
+        from skribl import search_bloobs
+        found = search_bloobs(q, viewer_id=me.public_id, link_only=True)
+        said = dict(site().session().execute(sa.select(found.c.skribl_id, found.c.text).where(
+            found.c.skribl_id.in_([t["sk"]["id"] for t in tiles]))).all()) if tiles else {}
+        nxt = None
+    out = []
     for t in tiles:
-        ago = _ago(t.get("at"))
-        t["line"] = f"Released {ago}" if ago else "Released"
-    return tiles, nxt
+        named, words = not q or _named(t.get("title") or t.get("what"), q), said.get(t["sk"]["id"])
+        if named or words:
+            ago = _ago(t.get("at"))
+            t["line"] = _says(words, q) if not named else f"Released {ago}" if ago else "Released"
+            out.append(t)
+    return out, nxt
 
 
 def piece(me, kind, key):
@@ -269,7 +295,8 @@ def register(bp, skribl_blueprint="skribl"):
     def studio():
         """Your Studio: your work in progress, the piece last saved on the
         easel, and what you have released. Signed out, Sign in, back here.
-        ?q= finds pieces by name, in progress and released alike. ?bring=
+        ?q= finds pieces by name and by their own words, in progress and
+        released alike. ?bring=
         what Skribl's old app sent along, asked about once."""
         me = current_person()
         token = (request.args.get("bring") or "")[:BRING_MAX]
@@ -288,7 +315,15 @@ def register(bp, skribl_blueprint="skribl"):
         mine = works(me, skribl_blueprint)
         room = room_left(len(mine))
         if q:
-            mine = [d for d in mine if _named(d.get("title"), q)]
+            from skribl import search_drafts
+            said, found = search_drafts(q, me.public_id), []
+            for d in mine:
+                if _named(d.get("title"), q):
+                    found.append(d)
+                elif d["id"] in said:
+                    line = _says(said[d["id"]], q)
+                    found.append(dict(d, line=line, tile_label=f"{d['title']}, {line}"))
+            mine = found
         out, nxt = released(me, q=q)
         easel = mine[0] if mine else None
         page = _page("studio.html", here="studio", easel=easel, rest=mine[1:], released=out,

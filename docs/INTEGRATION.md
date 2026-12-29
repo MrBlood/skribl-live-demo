@@ -361,7 +361,8 @@ viewer_id=...)` hands back, by public id, the listing's own item for each
 (`id`, `title`, `caption`, `kind`, `pages`, `canvas_w`, `canvas_h`, `line`,
 `views`, `user_id`, `visibility`, `created_at`), its `ground`, its
 `on_photo`, its `wrap`, its `comes_off`, its `sharp` and its `bloob`
-(whether there are words on its back for this viewer, below), so a page of
+(whether there are words on its back for this viewer, below; and `name_at`,
+where their maker's name stands on it), so a page of
 your feed reads its drawings' sizes, lines, plays, grounds, pictures and
 papers in one query without importing Skribl's models:
 
@@ -2024,7 +2025,7 @@ them, and its maker says who they are for: everybody who sees the drawing, or
 **just its maker**.
 
 The editor hands them back in the payload, `payload["bloob"]`:
-`{"v": 1, "text", "look", "as", "for", "comes"}`, `"for"` being `"all"` or `"me"`
+`{"v": 1, "text", "look", "as", "for", "comes", "place"}`, `"for"` being `"all"` or `"me"`
 (`skribl/bloobs.py` says what each part is). **They are taken only where you
 say your posts take them:**
 
@@ -2101,9 +2102,18 @@ as it is paused.
  "box": "0 0 236 124",              # their viewBox: a capital is 73.44 tall in it
  "wide": 236, "high": 124,
  "say": "Juno",                     # for whoever hears the page
- "at": [0.8, 0.9]}                  # the middle of it, in shares of the drawing;
-                                    # None: the corner at the bottom right
+ "at": [0, 1]}                      # across and down, of the room it has on the
+                                    # paper: this is the bottom left. None: the
+                                    # bottom right, where a name is looked for
 ```
+
+**Where it stands** is its maker's to say: on the Post sheet they slide their name
+to wherever it should be, and until they do it stands at the bottom right, or, where
+something is drawn or written there already, in the quietest corner
+(`lib/postname.js`). It is kept with the words (their `place`), and
+`describe_posts` tells a card of it (`name_at`), so give it back:
+`signed=dict(name, at=sk.name_at)`. The page a link opens does so itself.
+(`harness/verify_nameplace.py`.)
 
 The page a drawing's link opens (`/s/<id>`) is Skribl's, and asks you for it:
 `init_skribl(app, ..., signature_resolver=fn)`, or `skribl.set_signature_resolver(fn,
@@ -2156,10 +2166,27 @@ link-only ones as well, and is for a join to posts of your own, where your rows
 say who is shown a post; a drawing only its link opens belongs in no list, so
 leave out one you hold no row for.
 
-They are read as somebody remembers them: `q` anywhere, in any case, whatever
-commas, dashes and line ends stand between its words, and its apostrophes and
-quotation marks put aside. (Every word of every Bloob is read for it: a small
-site's search, with no index.)
+They are read as somebody remembers them: `q` anywhere, in any case, with its
+accents or without, whatever commas, dashes and line ends stand between its
+words, and its apostrophes and quotation marks put aside. (Every word of every
+Bloob is read for it: a small site's search, with no index.)
+
+**Your own columns, the same way.** `skribl.any_accent(q)` is the pattern that
+finds `q` whatever the capitals and the accents, in what is looked for and in
+what was written alike: cafe finds CAFÉ, and café finds Cafe.
+
+```python
+sa.select(Post).where(Post.words.regexp_match(skribl.any_accent(q)))
+```
+
+It spells out every letter's own forms and asks nothing of the database's
+language, so it reads the same on SQLite, on PostgreSQL, and in Python's `re`;
+a sign in `q` is that sign and never a pattern's. (`skribl/finding.py`.)
+
+What is still in progress has words too: `skribl.search_drafts(q, author_id)`
+is `{draft id: its words}` for the ones of that person's saved drafts that say
+`q`, read by the same rule and inside the database, so no drawing crosses to
+be looked through.
 
 `skribl.bloob_line(text, q)` is the line to show for one: `{"before", "said",
 "after"}`, which side by side are the line with what was found apart, to be

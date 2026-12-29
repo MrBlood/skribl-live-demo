@@ -920,17 +920,17 @@ with sync_playwright() as p:
             none = pg.evaluate(READ_STUDIO)
             clear = pg.evaluate("() => { const a = document.querySelector('.st-empty a'); return a ? [a.textContent.trim(), a.getAttribute('href')] : null; }")
             close_ctx(ctx, pg)
-            check("the search: past twelve pieces the Gallery's own field under the head, \"Find a piece by its name\";"
+            check("the search: past twelve pieces the Gallery's own field under the head, \"Find a piece by its name or words\";"
                   " at twelve or fewer, none",
-                  (d.get("find") or {}).get("placeholder") == "Find a piece by its name"
-                  and (d.get("find") or {}).get("label") == "Find a piece by its name" and (d.get("find") or {}).get("painted") is True
+                  (d.get("find") or {}).get("placeholder") == "Find a piece by its name or words"
+                  and (d.get("find") or {}).get("label") == "Find a piece by its name or words" and (d.get("find") or {}).get("painted") is True
                   and a.get("find") is None, json.dumps({"dee": d.get("find"), "ana": a.get("find")}))
             check("it finds by name, case aside, a piece in progress and one released alike, and Start something steps"
                   " aside; nothing found, one quiet line and Show everything",
                   (found.get("easel") or {}).get("title") == f"The bike {tag}" and not found.get("works")
                   and [t["title"] for t in found.get("released") or []] == [f"Biscuit {tag}"]
                   and "Start something" not in found.get("heads", []) and (found.get("find") or {}).get("value") == "BI"
-                  and none.get("empty") == "Nothing here is called “zebra”.Show everything" and clear == ["Show everything", "/studio"]
+                  and none.get("empty") == "Nothing here says “zebra”.Show everything" and clear == ["Show everything", "/studio"]
                   and not none.get("doors"),
                   json.dumps({"found": {k: found.get(k) for k in ("heads", "works")}, "easel": (found.get("easel") or {}).get("title"),
                               "released": [t["title"] for t in found.get("released") or []], "none": none.get("empty"), "clear": clear})[:500])
