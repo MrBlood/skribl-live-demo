@@ -551,6 +551,11 @@ def init_social(app, *, session=None, url_prefix="", skribl_blueprint="skribl"):
     # a macro imported without the page's context has it too.
     from .models import first_name as _first_name
 
+    @bp.app_context_processor
+    def _signed_links():
+        from .signature import signed_link
+        return {"skribl_signed": signed_link}
+
     @bp.app_template_filter("first_name")
     def _first_name_filter(name):
         return _first_name(name)
@@ -624,6 +629,8 @@ def init_social(app, *, session=None, url_prefix="", skribl_blueprint="skribl"):
             # A DRAWING'S OWN WORDS (compose.py takes_bloobs): whether Make's Pad and Flip have a second side.
             from .compose import takes_bloobs
             ctx["post_bloobs"] = takes_bloobs()
+            from .signature import signature_of
+            ctx["signature_of"] = signature_of
             # THE COMPOSER, on every page of somebody signed in (compose.py):
             # its Post sends the page's token, so every such page carries one
             # (a page that passes its own still wins: a context processor's

@@ -1135,7 +1135,16 @@
        * saying when the playhead reaches one (reach). */
       marks: function (list) { if (list) { marks = [].concat(list); markW = -1; paintLine(); } return marks.slice(); },
       /* The drawing's ground, which a full screen wears to its edges. */
-      ground: function () { return under ? under.color : null; }
+      ground: function () { return under ? under.color : null; },
+      /* WHAT IS TO BE SEEN OF IT NOW, for its lines to be lifted off it (lib/twosides.js, lib/inklift.js): `load` brings the drawing and does not play
+       * it; `now` is its picture, and where in it the drawing is, and its lines, as far as they have got. */
+      load: function () { return load().then(function (p) { if (state === 'idle' && hasPoster) canvas.hidden = true; return p; }); },      // (at rest still: its picture is over it, not a bare page)
+      now: function () {
+        var rest = hasPoster && state === 'idle', d = rest && poster._d, k = d ? poster.naturalWidth / CARD_W : 0, at = lastShown || {}, f = flipFrames ? flipFrames[at.index || 0] : payload && framesOf(payload)[0], H = global.SkriblHold;
+        return { picture: rest ? k ? { of: poster, x: d[0] * k, y: d[1] * k, w: d[2] * k, h: d[3] * k } : null : size ? { of: canvas, x: 0, y: 0, w: canvas.width, h: canvas.height } : null,
+                 size: size && [size.w, size.h], strokes: f && f.strokes || [],
+                 upto: state === 'idle' ? Infinity : flipFrames ? H && H.drawOf(f) ? H.dueCount(f, at.progress) : Infinity : timeline && timeline[drawn] ? timeline[drawn].i || 0 : Infinity };
+      }
     };
     players.push(me);
     el._skriblInline = me;

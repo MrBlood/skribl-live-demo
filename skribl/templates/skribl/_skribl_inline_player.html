@@ -120,7 +120,7 @@
    on (the papers, A), fetched the same way, only for a post on a paper. data-two: what
    turns a paper over to its words, its Bloob (lib/twosides.js, and what it reads), the
    same way, only for a post that has some for whoever is looking. #}
-<script src="{{ skribl_asset('inlineplayer.js') }}" data-recolorplay="{{ skribl_asset('lib/recolorplay.js') }}" data-wrapopen="{{ skribl_asset('lib/wrapopen.js') }}" data-photoblur="{{ skribl_asset('lib/photoblur.js') }}" data-grain="{{ skribl_asset('lib/grain.js') }}" data-watercolor="{{ skribl_asset('lib/watercolor.js') }}" data-two="{{ skribl_asset('lib/papertabs.js') }} {{ skribl_asset('lib/bloobwatch.js') }} {{ skribl_asset('lib/twosides.js') }}" defer></script>
+<script src="{{ skribl_asset('inlineplayer.js') }}" data-recolorplay="{{ skribl_asset('lib/recolorplay.js') }}" data-wrapopen="{{ skribl_asset('lib/wrapopen.js') }}" data-photoblur="{{ skribl_asset('lib/photoblur.js') }}" data-grain="{{ skribl_asset('lib/grain.js') }}" data-watercolor="{{ skribl_asset('lib/watercolor.js') }}" data-two="{{ skribl_asset('lib/papertabs.js') }} {{ skribl_asset('lib/bloobwatch.js') }} {{ skribl_asset('lib/inklift.js') }} {{ skribl_asset('lib/twosides.js') }}" defer></script>
 {%- endmacro %}
 
 {#  A POST'S FULL SCREEN (the owner's "yes to A", Nov 16): what a page that
@@ -208,7 +208,21 @@
   <div class="skribl-inline-err" hidden></div>
 {%- endmacro %}
 
-{% macro skribl_inline(public_id, alt='', bp='skribl', canvas_w=None, canvas_h=None, progress=true, title=None, line=true, line_info=None, line_waits=false, marks=None, full=false, full_meta=None, api=None, poster=None, label=None, wrap=None, sharp=false, comes_off=None, ground=None, bloob=none, bloob_at=none) -%}
+{#  A MAKER'S NAME ON A DRAWING THAT HAS WORDS (`signed`; the signature, the owner's pick of twenty-one ways, Dec 28), in place of the two tabs:
+    touched, the drawing's own lines become its words, and touched again they go back (lib/twosides.js, lib/inklift.js). It is the host's, since
+    Skribl knows of nobody: {"d": [[path, how wide], ...], "box": a viewBox, "wide", "high", "say": what it says, for whoever hears a page,
+    "at": [x, y] where its maker put the middle of it, in shares of the paper; none, the bottom right corner}. Lines and never letters, there from
+    the first paint, in the ink of the page (signed.css). #}
+{% macro skribl_name(signed, two, bloob_at=none, ground=none, line_waits=false, full=false) -%}
+<button type="button" class="skribl-name" data-skribl-two="{{ two }}"{% if bloob_at %} data-at="{{ bloob_at }}"{% endif %}{% if signed.at %} data-place="{{ signed.at[0] }} {{ signed.at[1] }}"{% endif %} data-wide="{{ signed.wide }}" data-high="{{ signed.high }}" data-say="{{ signed.say }}"{% if signed.mine %} data-mine{% endif %} aria-label="{{ signed.say }}. Bloob, its words"{% if ground %} style="--tab-fill: {{ ground }}"{% endif %}>
+<svg viewBox="{{ signed.box }}" aria-hidden="true" focusable="false">{% for d, w in signed.d %}<path d="{{ d }}" stroke-width="{{ w }}"/>{% endfor %}</svg>
+<template>
+{{ words_box() }}
+{{ _skribl_inline_line(line_waits, full) }}
+</template></button>
+{%- endmacro %}
+
+{% macro skribl_inline(public_id, alt='', bp='skribl', canvas_w=None, canvas_h=None, progress=true, title=None, line=true, line_info=None, line_waits=false, marks=None, full=false, full_meta=None, api=None, poster=None, label=None, wrap=None, sharp=false, comes_off=None, ground=None, bloob=none, bloob_at=none, signed=none) -%}
 {# is-muted and is-silent are the pre-script truth: sound is off by default, and
    nothing yet knows whether this Skribl has any. inlineplayer.js clears
    is-silent when the payload turns out to carry a loop.
@@ -331,7 +345,11 @@
 {%- if wrapped %}{% if said.startswith('Play') %}{% set said = 'Open' ~ said[4:] %}{% endif %}
 <link rel="stylesheet" href="{{ skribl_asset('wrapopen.css') }}">
 {%- endif %}
-{%- if bloob and line %}
+{%- if bloob and line and signed %}
+<link rel="stylesheet" href="{{ skribl_asset('papertabs.css') }}">
+<link rel="stylesheet" href="{{ skribl_asset('signed.css') }}">
+{{ skribl_name(signed, url_for(bp ~ '.skribl_bloob', public_id=public_id), bloob_at, ground, line_waits, full) }}
+{%- elif bloob and line %}
 <link rel="stylesheet" href="{{ skribl_asset('papertabs.css') }}">
 {%- set two = " data-skribl-two=\"" ~ url_for(bp ~ '.skribl_bloob', public_id=public_id) ~ "\"" ~ (" data-at=\"" ~ bloob_at ~ "\"" if bloob_at else "") ~ (" style=\"--tab-fill: " ~ ground ~ "\"" if ground else "") %}
 {% call paper_tabs('Skribl', more=two|safe, their='the') %}
@@ -341,7 +359,7 @@
 </template>
 {% endcall %}
 {%- endif %}
-<div class="skribl-inline is-muted is-silent{% if line %} has-line{% endif %}{% if shaped %} is-shaped{% endif %}{% if wrapped %} is-wrapped{% endif %}"
+<div class="skribl-inline is-muted is-silent{% if line %} has-line{% endif %}{% if shaped %} is-shaped{% endif %}{% if wrapped %} is-wrapped{% endif %}{% if bloob and line and signed %} is-signed{% endif %}"
      data-skribl-inline
      data-skribl-id="{{ public_id }}"
 {%- if canvas_w and canvas_h %}

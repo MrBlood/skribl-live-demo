@@ -25,7 +25,18 @@
   function plays() { return play.getAttribute('aria-label') === 'Pause'; }
   function press() { play.click(); }
   var me = {
-    state: function () { return { state: plays() ? 'playing' : 'paused' }; },
+    state: function () { return { state: plays() ? 'playing' : 'paused', elapsedMs: 1, totalMs: 1 }; },
+    /* What is to be seen of the drawing now, for its lines to be lifted off it (lib/twosides.js, a maker's name): this page draws its ink alone, over a
+       photo and a paper of the page's, so its picture is put together here; and which of its lines have come yet is asked of that picture. */
+    now: function () {
+      if (typeof getCanvasLogicalSize === 'undefined') return { picture: null, size: null, strokes: [], upto: 0 };      // (before app.js, which this is loaded ahead of)
+      var cv = doc.getElementById('canvas'), ph = doc.getElementById('photoBgImg'), z = getCanvasLogicalSize(), k = Math.min(2, cv.width / z.width || 1), e = doc.createElement('canvas'), c;
+      e.width = Math.round(z.width * k); e.height = Math.round(z.height * k); c = e.getContext('2d');
+      c.fillStyle = window.getComputedStyle(wrap).backgroundColor; c.fillRect(0, 0, e.width, e.height);
+      if (ph && ph.naturalWidth && ph.style.display !== 'none') { c.globalAlpha = +window.getComputedStyle(ph).opacity; var f = Math.max(e.width / ph.naturalWidth, e.height / ph.naturalHeight); c.drawImage(ph, (e.width - ph.naturalWidth * f) / 2, (e.height - ph.naturalHeight * f) / 2, ph.naturalWidth * f, ph.naturalHeight * f); c.globalAlpha = 1; }
+      [].forEach.call(wrap.querySelectorAll('canvas'), function (v) { if (v.width > 1 && !v.closest('.is-words, .skribl-lift') && v.getClientRects().length && (v === cv || /water/i.test(v.id + v.className))) c.drawImage(v, 0, 0, e.width, e.height); });
+      return { picture: { of: e, x: 0, y: 0, w: e.width, h: e.height }, size: [z.width, z.height], strokes: typeof strokes === 'undefined' ? [] : strokes, upto: Infinity };
+    },
     pause: function () { if (plays()) press(); },
     play: function () { if (!plays()) press(); },
     open: function () {}
