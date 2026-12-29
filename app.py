@@ -539,6 +539,12 @@ def create_app():
             return None
         skribl.models.set_author_resolver(_resolve_any_author, app)
 
+    # WHOSE NAME IS ON IT: a drawing with words on its back, opened by its own
+    # link, has its maker's name in its corner as its post has (signature.py).
+    if app.extensions.get("social") is not None:
+        import social
+        skribl.models.set_signature_resolver(social.signed_link, app)
+
     # WHO SEES WHOM: a block on the site (both ways, quietly), and a person an
     # admin took down, reach Skribl's own pages too, through the two seams
     # docs/INTEGRATION.md gives a host for a block list: the listings

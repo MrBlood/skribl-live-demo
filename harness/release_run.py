@@ -342,6 +342,8 @@ BATCHES = [
     ["verify_bloobread.py"],               # measures -- the same, where a post is watched: ink against what was typed, a tab's edge at three densities, a page held up
     ["verify_findbloob.py"],               # in process, a database of its own
     ["verify_socialbloobs.py"],            # measures -- the site in a browser: a lit word against its ink, in five styles
+    ["verify_signed.py"],                  # measures -- the site in a browser: a flight's own clock, painted ink a frame at a time, a page held up
+    ["verify_signing.py"],                 # in process, a database of its own
     ["verify_latestore.py"],               # measures -- a store that refuses what a flip kept there, and each save after it
     ["verify_postwords.py"],               # measures -- two tabs of one browser, as verify_twotabs
     ["verify_padedges.py"],                # measures — canvas pixels: an export mid-replay, a draft's see-through strokes

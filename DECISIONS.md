@@ -81432,3 +81432,76 @@ STILL OPEN FROM BEFORE, in the owner's order: the two small questions (the Studi
 BRANCHES NOT TO BE DELETED: `cal/lab-iphone-engine` (never merged: every mock's source, both iPhone labs, and the side tabs' suite in the Mac's engine, `[webkit-tabs]`), `cal/less-to-do-at-the-start`, `cal/speed-rigs`.
 LEARNED, AND IN WORKING-AGREEMENTS: the shape a new drawing starts in is read beside the live one's; what takes the mark's place in the bar runs `verify_socialart`; what takes a button's place asks whether its own files came; a suite that opens a drawer asks which way in its window has; a screen's scale is asked of a browser that is itself at it. AND THE PICTURES CAL LOOKS AT ARE ON THE OWNER'S SCREEN TOO, as they are made: "It rides high in dark" was said of one, before the page had it. So none is made that would mislead somebody who sees only it (an old page read again did, once).
 THE WEEK'S ALLOWANCE was nearly used by this evening, and starts again at 4 PM on Dec 29: long work keeps a wake-up set, as WORKING-AGREEMENTS says.
+
+## After v331 -- The signature on posts, drawn where nobody had seen it (Dec 28, 7:15 to 9:12 PM; waiting on the owner)
+
+WHAT IT IS OF: "The owner's answers: twelve yes, ten kept for another day". The owner has said nothing in this session yet; what is quoted as theirs is in the entries before this one.
+THE PAGE, "Signed, on posts": https://claude.ai/artifact/K1VLd4CuR13pZSqDxTEgTA (the owner's alone; slug 91d5f5c1-4450-40f7-a243-6e95aa4d7b71). Fourteen screens, each but the last a real page of a practice Blooby, frozen, in their phone's frame (402 by 812): signing for the first time; Home; the first one anybody meets, which does it by itself; a photo; just a photo; a very long drawing; a tall one; BloobToob; full screen;
+a wrapped one; changing a name, in Edit profile; somebody who has not signed, and a long name; a link; the questions. What is signed on the first is on everything there that is theirs. THEIR ANSWERS ARE KEPT AS THEY ARE GIVEN, in the page's own store: claude-artifacts `db_list`, that slug, collection `answers` (`say` a, b or empty; `asked`, `means`, `at`), and `db_get` `notes/all`.
+THE SIX QUESTIONS, Cal's pick the first of each: `ask`, it asks you to sign once, the first time you post words, or never; `last`, a name is signed last, when the drawing is done, or is there the whole time; `every`, signed again, all you have signed get the new name, or keep the old; `hand`, until somebody signs, Skribl's hand or Script;
+`words`, touching the words writes them out again, or goes back to the drawing; `place`, bottom right and it can be slid when it is posted, starting in the quietest corner, or always bottom right.
+AND A SEVENTH, asked in the chat, not on the page: may it be merged, live behind a switch in Settings that only their account has, starting on the tabs.
+
+FOUND BY DRAWING IT, and what was done:
+- A PHOTO HAS NO LINES TO LIFT. What was drawn on it becomes the words, and the photo steps back into pale violet, all of it through the one hue, or a brown table is a pink paper. NOTHING DRAWN AT ALL, and the words run out of the name itself. (That screen was made last, once it was seen that a post can be only a photo.)
+- A LONG ONE: Leo's oak is 4,785 lines; 240 fly, the longest third and an even few of the rest from its first minute to its last, and the others step back with the picture.
+- A LINE THAT WAS RUBBED OUT, or painted over since, would come up out of nowhere: each is asked of the picture itself, and only what shows flies.
+- ON HOME A NAME IS WHERE THE PLAY PILL IS (seen in the Pad's mock): the pill steps to the other end. In full screen the controls stand there: the name stands on their heads while they are up.
+- NAME AND WORDS OVER A PICTURE THAT IS ALL COLOURS: its ink is violet, or a pale one on what is dark, with a hair of the ground round it.
+- Two rounded cuts, one inside the other, left black nicks at a paper's corners in a computer's Chrome; the lift has none of its own.
+PRESSED in the iPhone's engine before the owner was told of it (WebKit on GitHub, 52446507725), light and dark: 220 rows, none wrong. THE RUN BEFORE IT (52445914022) WAS RED on the wrapped one, in both lights, and it was right: the still of a wrapped drawing can come before anybody has opened it, and the name asked its paper for a colour it did not have yet. Made to happen here with the stills held back, then mended.
+AND THE RUN BEFORE THAT would have been the one, had the last screen not been newer than it: a page is pressed as it will be sent, or it has not been pressed. ON APPLE'S OWN iPHONE 17 (the simulator, iOS 26.5, the page's words a quarter larger): twelve screens looked at, light and dark, all right. NOT TESTED: the owner's own phone.
+Its source: `cal/lab-iphone-engine`, harness/lab/museum/posts (`[webkit-signed]`, `[iphone-signed]`).
+AGAINST THE PILLARS: powerful, any drawing, any photo, any words; playful, your lines get up and turn into what you meant; simple, one thing to touch, and it is the name of whoever made it; kind, nothing is taken off a drawing, and what comes back is the drawing to the pixel. DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? They sign it.
+
+
+## After v331 -- The signature on posts, built: its first piece (Dec 28, 8 to 11:15 PM; merged Dec 29 on the owner's yes, behind a switch only they have)
+
+THE FIRST OF FOUR PIECES, of what the entry before this one drew: a maker's name in the corner of a drawing that has words, and touched, the drawing's own lines become them. Written while the owner had not yet answered, so the only things in it that hang on an answer are Cal's own picks, each a line to change: signed last; Skribl's hand until somebody signs; touching the words writes them again; bottom right.
+NOBODY SEES IT BUT THE OWNER, and only once they have picked it: Settings, Watching, "Drawings with words: Two tabs | A name", a row nobody else has, kept on that browser alone (`social_try_names`; `signature.trying`). Everybody else has the two tabs, whose code is as it was but for one mend below. When the owner has seen the real thing and said so, the row, the tabs and `trying` go together.
+
+WHERE IT IS: Home, a post's page, a profile, BloobToob, full screen, and the page a link opens. WHAT MAKES IT: `skribl_inline(..., signed=)` and `set_signature_resolver` (Skribl knows of nobody, so a name is a host's to give: docs/INTEGRATION.md); `social/signature.py` (whose, and in the Skribl hand); `lib/signedname.js` (where it stands and in what ink; written as the drawing ends; then its ink stirs, once); `lib/inklift.js` (the flight); `signed.css`. They come only with a page that has one: nobody pays for it who has the tabs.
+
+FOUND BY BUILDING IT, each with a row that was red first:
+- A TOUCH ON THE WAY turns it round where it is. A drawing that is slow to come is waited for, and not for ever; one watched half way lifts only what has been drawn; words held half way through being written go back as far as they had got.
+- FULL STOPS AND THE DOTS OF AN i have hardly any ink to be given, so they came all at once at the landing: they are set down as the writing round them lands.
+- A NAME IS A FINGER'S 44px however small it is written. On a narrow paper with a long name the play pill has no room beside it and stands over it.
+- WHAT STANDS ON THE DRAWING ALONE, its Play and how long it took, lay over the words: it steps aside as they set out.
+- WITH THE TWO TABS TOO, what is under a paper went up by a line when it was turned (words have no "long pauses skipped"), and a link's paper came out 14px bigger. The two sides' lines are one height now, for everybody. This is the one thing in it that anybody but the owner could see, and it is something that no longer moves.
+- A name read the ground before it stood on it (light where it lands, dark where it is), and one that is away while a drawing draws itself could be come to with a key. Both found by reading it cold.
+
+CHECKED. `verify_signed.py`, a site of its own in a browser, light and dark. FORTY-ONE BREAKS, each one thing taken away in a copy of the tree: 34 were red at once; seven got past, and the rows were made stricter until all seven were red too. WHOLE, ON THE BRANCH, on GitHub (52455551895, 76bc58c): 29 jobs, all green, both databases, Firefox's and the iPhone's engine with them; and here, what it touches.
+ASKED OF THE iPHONE'S ENGINE AFTER THAT, row by row (its own suite, in WebKit on GitHub, `cal/lab-names`, for nothing), and it said two things the box had not:
+- A MACHINE THAT IS SLOW ALL ALONG TOOK FIVE TIMES AS LONG. No frame was let to count for more than 48 ms, so that one long one is no jump; where every frame is 200 ms the ink took nine seconds. A frame counts for what it is, unless it is much longer than the one before.
+- A NAME ON A PHOTO AS LIGHT AS IT IS DARK CHANGED ITS INK as the drawing was played: its still and the player's own picture of one photo are a shade apart, and either ink would do. The one it has is the one it keeps, until the other is plainly the better.
+And one thing a suite of ours had not been able to see: the class a link's page wears was written in two halves, so nothing in the tree could say it was applied.
+SPEED: a touch is answered in about 60 ms here, and in half a second on a machine six times slower with the two-hour oak.
+NOT TESTED: the owner's own phone.
+THE OWNER'S YES (Dec 29, about 5:25 AM): asked "may I merge two things into main, so they go live on blooby.app", the signature behind this switch and the two small mends for everybody, they said "Yes".
+WHAT WAITS ON THE OWNER: the real thing, seen and said yes to, and then the tabs go; the six questions on the page.
+
+## After v331 -- Signing it, once, with a finger; and the first name anybody meets (Dec 28, 10 PM to midnight; merged Dec 29 with the first piece, behind the same switch)
+
+THE SECOND AND THIRD OF THE FOUR PIECES, behind the same switch as the first: the owner alone has names, so the owner alone is asked to sign, and nobody else's page has a word of it.
+
+SIGNING. The first drawing of somebody's with words for everybody goes to its own page as any post does, and the page asks: "Sign it". A strip of a drawing's own paper, a brush pen, Start over. Signed, the name goes from the strip to the drawing's corner as one thing; "I'll sign later", and the drawing draws itself, and nobody asks again. IT IS POSTED ALREADY, and waits on nothing.
+In Edit profile, any day: Your signature, as it stands on their drawings; Sign it yourself, or again; "That's on all of them now. Put the old one back". (Cal's picks for `ask` and `every`, until the owner says: asked once; and signed again, every drawing of theirs has the new one.)
+WHAT IS KEPT is every line as it was written, how wide the pen was and how quick: a real stroke, never tidied. What a page draws of it is made from that on the site, on its own baseline, a tail hanging under it, a small one not magnified past what a pen is.
+
+WHOSE IT IS. One a person, in a table of its own (`social_signatures`); read for a whole page at once. A report's card shows the name its person signed, and an admin can take that off alone: kept, shown to nobody, and the person is told so where they sign, and can sign another. Somebody who leaves takes every one of theirs with them, and the page that deletes an account says so.
+
+A HAND IS NOT NEAT, and each of these was red before it was right:
+- THE TAP AFTER A FLOURISH. A name that ends with a flick is a flick to Chrome on a phone, which keeps the next tap for itself: "Use this one", pressed at once, did nothing. The strip says the touch is its own now, as the Pad's canvas does (the Pad and Flip were asked the same: right already).
+- OFF THE PAPER. A line that runs off its edge ends there and begins there again; kept as far as the finger went it was more than a name may be, and all of it was refused.
+- A LIFT NOBODY HEARS (the owner's iPhone, in the Pad, once): the pen would have waited for that finger for ever. Cal's first mend of it did not work, and the check that said it did was not deaf enough: a browser may give the next finger the last one's number.
+- AN ANSWER LOST ON ITS WAY: the name was kept, the phone was never told, "Use this one" was pressed again, and "Put the old one back" offered the new one: the old one was gone. The one before stays beside it now, until the next, shown to nobody. (Found by reading the code cold, a day's end after it was written.)
+- A SLIP: a sheet put away by a tap beside it has the name on it still when it comes up again; the first time, it is no answer, and the next drawing asks. PUT AWAY WHILE IT WAS ON ITS WAY: what was kept is said, and what did not go brings the strip up again, the name on it. A PHONE TURNED with a name on the strip: all of it stays on the paper.
+
+THE FIRST NAME ANYBODY MEETS (the owner's yes to "the first time"): on Home, in front of somebody who has stopped to look, the first drawing with a name does it by itself, once: its lines become its words, stand to be read, go back; under it, in the TV tip's own card, "Touch a name to read what's written". The first touch, key or scroll is theirs. Never over the splash, a sheet or the TV's own tip; somebody who has touched one already is told nothing; with no motion wanted, the line alone.
+
+CHECKED. `verify_signing.py`: with a real finger and with a mouse, on both databases, its table made and unmade on PostgreSQL; and what a hand does with it in the iPhone's engine. FIFTY BREAKS, each one thing taken away: six got past, and their rows were made stricter until all were red.
+AND ONE FOUND IN THE FIRST PIECE while a later one was being looked at: on the page a link opens, the paper's four corners went BLACK while the ink flew, in every Chrome. Two rounded cuts, one inside the other, as in the mock. 87 rows had not asked. There is a row now, on a post, Home, BloobToob and a link, red without the mend; an iPhone does not do it, and the page the owner was sent has none.
+AGAINST THE PILLARS: powerful, your own hand on every drawing you make; playful, it flies to its corner; simple, one strip and one question, once; kind, nothing you wrote is lost to a slip. DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? It is their name, in their hand, on what they made.
+WITH A FINGER ON APPLE'S OWN iPHONE 17 (the simulator, on a standard Mac of GitHub's, for nothing: `cal/lab-names`, harness/lab/iphone/names.sh, the site itself with people of the lab's on it): asked by itself, four strokes, "Sign it", and it is in its corner, the page where it was and no larger; asked once and not again; started over at a tap straight after a flick; signed again, and the old one put back; Home left alone, and the first name does it and says how; a link. All right, light and dark.
+A CHECK'S OWN FAULT, found by the whole run (two shards): Home has twenty at a time, and `verify_signed` had come to post more than that before it asked for its first again. It brings the one it asks for back to the top now.
+NOT TESTED: a real finger on a real phone.
