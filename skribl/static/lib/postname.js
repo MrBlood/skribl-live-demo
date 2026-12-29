@@ -1,7 +1,8 @@
 /* THEIR NAME ON THE POST SHEET'S PICTURE, in the corner it will have on the post, and touched, the drawing becomes its words there and goes back: what whoever
  * meets it will see, before it goes (FUTURE.md 6az; the signature). In place of the picture's two tabs, where a host gives the name of whoever is posting
  * (skribl/models.py signed_for). AND HOW THE WORDS COME, picked there: each way a small picture of this drawing and these words, and the one that is
- * pressed is shown on the big one.
+ * pressed is shown on the big one. AND WHERE THE NAME STANDS (the owner's "All yes", Dec 29): it starts at the bottom right, or, where something is drawn
+ * or written there, in the quietest corner; a finger slides it anywhere on the paper, and it stands there on the post.
  *
  *   SkriblPostName.on(o) -> { show(on) }
  *       o.frame, o.img   the picture's frame, and it;  o.name   the name's own button (_skribl_post.html postNameTpl)
@@ -61,7 +62,82 @@
     function next() { if (want !== up) turn(want); else if (!up && again) { again = false; if (!name.hidden) turn(1); } }
     // Back to the drawing at once: it is another, or the sheet has been opened again.
     function reset() { want = 0; page = null; again = false; if (going) return; up = 0; box.hidden = true; N.say(0); N.reset(); }
-    name.addEventListener('click', function () { turn(want ? 0 : 1); });
+    name.addEventListener('click', function (e) { if (slid) { slid = false; e.preventDefault(); return; } turn(want ? 0 : 1); });
+
+    /* ---- Where it stands ---- */
+    /* SLID, by whatever has hold of it: a few px on, a press is a slide and no touch of the name; it goes where the finger goes, its own hold on it kept, and
+       no further than the paper. The sheet under it neither scrolls nor goes down (its touch is its own), and while a flight is on, the name stays. */
+    var hold = null, slid = false, SLOP = 5;
+    function at(e) { var R = N.room(), f = frame.getBoundingClientRect(); return [[e.clientX - hold.dx - f.left, R[0], R[2]], [e.clientY - hold.dy - f.top, R[1], R[3]]].map(function (q) { return q[2] ? Math.round(Math.max(0, Math.min(1, (q[0] - q[1]) / q[2])) * 1e4) / 1e4 : 1; }); }
+    name.addEventListener('pointerdown', function (e) {
+      if (e.button > 0 || hold || N.flying()) return;
+      var r = name.getBoundingClientRect();
+      slid = false; hold = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: e.clientX - r.left, dy: e.clientY - r.top };
+      try { name.setPointerCapture(hold.id); } catch (x) { /* (it has been lifted already) */ }
+    });
+    name.addEventListener('pointermove', function (e) {
+      if (!hold || e.pointerId !== hold.id) return;
+      if (!slid && Math.hypot(e.clientX - hold.x, e.clientY - hold.y) <= SLOP) return;
+      if (!slid) { slid = true; name.classList.add('is-held'); }
+      N.put(hold.at = at(e));
+    });
+    function let_(e) {
+      if (!hold || e.pointerId !== hold.id) return;
+      var p = hold.at;
+      hold = null; name.classList.remove('is-held');
+      if (p) { o.keep().put(p); N.shade(); }
+      // (A slide has no click of its own everywhere: what is not eaten by one is not left to eat the next.)
+      global.setTimeout(function () { slid = false; }, 60);
+    }
+    name.addEventListener('pointerup', let_); name.addEventListener('pointercancel', let_);
+    name.addEventListener('touchstart', function (e) { e.stopPropagation(); }, { passive: true });
+    // And by the arrow keys, a little at a time.
+    name.addEventListener('keydown', function (e) {
+      var d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key], p;
+      if (!d || N.flying()) return;
+      e.preventDefault();
+      p = (name.getAttribute('data-place') || '1 1').split(' ').map(function (v, i) { return Math.round(Math.max(0, Math.min(1, +v + d[i] * 0.04)) * 1e4) / 1e4; });
+      N.put(p); o.keep().put(p); N.shade();
+    });
+
+    /* THE QUIETEST CORNER: how much there is in each, of the drawing and of its words, in the name's own size. The bottom right is where a name is looked for,
+       so it has it until there is something in it; then the one with the least, the foot of the paper before its head. */
+    var CORNERS = [[1, 1], [0, 1], [1, 0], [0, 0]], WIDE = 220;
+    function busy(d, w, x0, y0, x1, y1) {
+      var lights = [], x, y, i, mid, n = 0;
+      for (y = y0; y < y1; y++) for (x = x0; x < x1; x++) { i = (y * w + x) * 4; lights.push(d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11); }
+      mid = lights.slice().sort(function (a, b) { return a - b; })[lights.length >> 1];
+      lights.forEach(function (l) { if (Math.abs(l - mid) > 26) n++; });
+      return n / Math.max(1, lights.length);
+    }
+    function quietest() {
+      var f = frame.getBoundingClientRect(), q = me.now(), as = o.keep().written(), w = WIDE, h = Math.round(WIDE * f.height / f.width), c = doc.createElement('canvas'), g, d, L, R = N.room(), W = name.offsetWidth, H = name.offsetHeight, k = w / f.width, best = 0, all;
+      if (!q.picture || !f.width || !h) return null;
+      c.width = w; c.height = h; g = c.getContext('2d', { willReadFrequently: true });
+      try {
+        g.drawImage(q.picture.of, 0, 0, w, h);
+        if (as && global.SkriblBloobWatch) {      // (its words lie on it too, once they are up: as dark as they are, over the drawing)
+          L = global.SkriblBloobWatch.lay(as, 0.11);
+          if (L) { g.setTransform(w / L.page[0], 0, 0, w / L.page[0], 0, 0); global.SkriblBloobWatch.paint(g, L, 0, Infinity); }
+        }
+        d = g.getImageData(0, 0, w, h).data;
+      } catch (e) { return null; }
+      all = CORNERS.map(function (p) { var x = (R[0] + p[0] * R[2]) * k, y = (R[1] + p[1] * R[3]) * k; return busy(d, w, Math.max(0, Math.round(x)), Math.max(0, Math.round(y)), Math.min(w, Math.round(x + W * k)), Math.min(h, Math.round(y + H * k))); });
+      if (all[0] > 0.012) all.forEach(function (v, i) { if (v < all[best] - 0.01) best = i; });
+      return best ? CORNERS[best] : null;
+    }
+    function stand() {
+      var K = o.keep(), by = K.place(), to;
+      N.put(by);
+      K.lean(null);
+      if (by) return;
+      K.ready().then(function () {
+        if (name.hidden || hold || K.place() || !(to = quietest())) return;
+        K.lean(to);
+        name.classList.add('is-going'); N.put(to); N.shade();      // (it is seen to go there)
+        global.setTimeout(function () { name.classList.remove('is-going'); }, 420);
+      });
+    }
 
     /* ---- How they come ---- */
     function pressed() { var c = o.keep().comes(); tiles.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-comes') === c)); }); if (field) { var h = field.querySelector('[data-hint]'); h.textContent = h.getAttribute('data-' + c); } }
@@ -93,9 +169,10 @@
       if (field) field.hidden = !any;
       if (!any) return;
       N.dress(); N.place(); N.shade();
+      if (img.complete) stand();
       if (field) { pressed(); if (img.complete) pictures(); }
     }
-    img.addEventListener('load', function () { page = null; if (!name.hidden) { N.place(); N.shade(); if (field) pictures(); } });
+    img.addEventListener('load', function () { page = null; if (!name.hidden) { stand(); N.shade(); if (field) pictures(); } });
     if (global.ResizeObserver) new global.ResizeObserver(function () { if (!name.hidden) N.place(); }).observe(frame);
     return { show: show };
   }
