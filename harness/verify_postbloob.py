@@ -206,7 +206,7 @@ def _():
     check("...to a friend, to an admin and to somebody signed out its address answers as a post's with no words does, to the letter", same == [True] * 3, json.dumps([same, answer(JUNO, sid), answer(JUNO, nsid)])[:600])
     asked = [f"/p/{pid}", f"/p/{pid}/draw-backs", f"/s/{sid}", f"/api/skribls/{sid}", f"/api/skribls/{sid}?for=edit", "/api/skribls?limit=50", "/api/skribls?sort=hot", "/api/skribls/meta?ids=" + sid,
              "/", "/home/more", "/gallery", "/social/", "/@mira", "/@mira/gallery", "/@mira/more", "/skribl-gallery", "/feed", "/explore?q=heron", "/explore", "/activity", "/bloobtoob", f"/p/{pid}/again", f"/p/{pid}/edit",
-             f"/s/{sid}/paper.json", f"/s/{sid}/card.png", f"/b/{sid}", "/studio", "/reports", "/you", "/library"]
+             f"/s/{sid}/paper.json", f"/s/{sid}/card.png", f"/b/{sid}", "/studio", "/reports", "/you", "/you/watching", "/you/passkeys", "/library"]
     said = []
     for who, name in ((JUNO, "a friend"), (ADA, "an admin"), (NOBODY, "nobody")):
         for path in asked:

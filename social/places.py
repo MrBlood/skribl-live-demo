@@ -1,6 +1,6 @@
 """SETTINGS, A LIST OF PLACES (FUTURE.md 6bn; the owner, Dec 29: "Some of the menus are huge, can they be more manageable?  Like menu with submenu
 categories, so it more organized and things are more easily reachable."; A of "Two big menus, made small", their yes the same day; docs/SOCIAL-SITE.md
-section 152).
+section 166).
 
     /you                    the list: Theme's switch where it always was, then a row for each place, which says what it is set to now
     /you/<place>            a place: a page of its own (accounts.you), its arrow back to the list. On a desk the list stays at its left

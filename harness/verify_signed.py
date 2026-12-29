@@ -72,16 +72,16 @@ with sync_playwright() as pw:
         others = [Asks(juno).ask("/you/watching", {"which": "signed", "to": "names"}).status_code, k.ask("/you/watching", {"which": "signed", "to": "both"}).status_code, k.ask("/you/watching", {"which": "signed", "to": None}).status_code]
         check("...it is picked in Settings, on the browser it is picked in, and put back there; nobody else can pick it, and nothing else can be picked", [r.status_code for r in got] == [200, 200] and up == ([0, 1], 1) and back == 0 and others == [400] * 3
               and "HttpOnly" in got[0].headers["Set-Cookie"], json.dumps([up, back, others, got[0].headers.get("Set-Cookie")]))
-        rows = [Asks(who).page("/you").count('data-wt-switch="signed"') for who in (owner, juno)]
+        rows = [Asks(who).page("/you/watching").count('data-wt-switch="signed"') for who in (owner, juno)]
         s = See(b, names=False)
-        s.pg.goto(BASE + "/you")
+        s.pg.goto(BASE + "/you/watching")
         s.pg.locator('[data-wt-switch="signed"] [data-choice="names"]').click()
         s.pg.wait_for_function("() => document.querySelector('[data-wt-switch=signed] [data-choice=names]').getAttribute('aria-pressed') === 'true'")
         s.pg.wait_for_load_state("networkidle")
         said = s.pg.locator('[data-wt-switch="signed"] + [data-wt-say]').text_content()
         s.page(A)
         names = s.pg.locator("[data-skribl-name]").count()
-        s.pg.goto(BASE + "/you")
+        s.pg.goto(BASE + "/you/watching")
         on = s.pg.locator('[data-wt-switch="signed"] [data-choice="names"]').get_attribute("aria-pressed")
         s.pg.locator('[data-wt-switch="signed"] [data-choice="tabs"]').click()
         s.pg.wait_for_load_state("networkidle")

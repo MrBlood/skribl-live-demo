@@ -1880,7 +1880,7 @@ with sync_playwright() as p:
             time.sleep(0.05)
             mute(abe, "cyd")
             ctx, pg = browser_as(b, abe)
-            go(pg, "/you")
+            go(pg, "/you/people")
             s1 = pg.evaluate(SETTINGS)
             check("Settings has Muted just above Blocked, “You see less of them. They aren’t told, and nothing changes for"
                   " them.”, the people you muted newest first in the Blocked panel's own rows: face, name, @handle and"
@@ -1892,7 +1892,7 @@ with sync_playwright() as p:
                   and s1["rows"][0]["label"] == "Unmute @cyd" and s1["rows"][0]["form"] == "/@cyd/unmute",
                   json.dumps(s1))
             dctx, dpg = browser_as(b, dov)
-            go(dpg, "/you")
+            go(dpg, "/you/people")
             s0 = dpg.evaluate(SETTINGS)
             close_ctx(dctx, dpg)
             check("with nobody muted it says so in its own words: “Nobody. If you mute someone, they’re listed here, and"
@@ -1904,17 +1904,17 @@ with sync_playwright() as p:
             pg.wait_for_timeout(300)
             s2 = pg.evaluate(SETTINGS)
             url = pg.url
-            check("Unmute there (a form) unmutes and comes back to Settings at Muted, saying “Unmuted. Everything comes"
+            check("Unmute there (a form) unmutes and comes back to its own place, saying “Unmuted. Everything comes"
                   " back, just as it was.”",
-                  mutes_of("abe") == [("abe", "bea")] and "note=unmuted" in url and url.endswith("#mutedTitle")
+                  mutes_of("abe") == [("abe", "bea")] and url.endswith("/you/people?note=unmuted")
                   and (s2.get("note") or "").strip() == "Unmuted. Everything comes back, just as it was."
                   and [r["handle"] for r in s2["rows"]] == ["@bea"],
                   f"{url}; note {s2.get('note')!r}; rows {[r['handle'] for r in s2.get('rows', [])]}; kept {mutes_of('abe')}")
             block(abe, "bea")
-            go(pg, "/you")
+            go(pg, "/you/people")
             s3 = pg.evaluate(SETTINGS)
             unblock(abe, "bea")
-            go(pg, "/you")
+            go(pg, "/you/people")
             s4 = pg.evaluate(SETTINGS)
             close_ctx(ctx, pg)
             check("somebody muted and then blocked is listed under Blocked alone; unblocked, they are under Muted again,"
@@ -2212,7 +2212,7 @@ with sync_playwright() as p:
                     go(pg, f"/c/{dc}", wait=600)          # Bix's reply, in the list on Ada's comment's page
                     to(pg, "#comments", 60)
                     look(pg, tag, "the fold", NEW_FOLD, None, [".cm-fold-line"])
-                    go(pg, "/you")
+                    go(pg, "/you/people")
                     to(pg, "#mutedTitle", 100)
                     look(pg, tag, "Settings, Muted", NEW_SET, None, [".mu-list .btn"])
                     go(pg, "/@cob", wait=600)

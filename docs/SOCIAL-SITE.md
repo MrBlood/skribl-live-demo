@@ -534,7 +534,8 @@ comments, no pinned skribl.
 | `/@<handle>` | **A profile**, any case of the handle: their face, big, in a circle, drawing itself once (Skribl's face player, in 2, 3 or 5 seconds, their own pick, section 149; finished and still under Reduce Motion); their name, @handle and a few lines about them (plain text, 160 characters, 4 lines, nothing invisible or turned around, no links), and under them their one link if they have one (section 131); Share; and their public skribls as Skribl's own Gallery section, newest first, New and Hot and search within them, paging by cursor (since the map's step 4, their tabs in its place: section 16). Your own adds **Edit profile**, **Draw your face** (**Redraw my face** once you have one) and **Settings**, the word with the gear (section 14). Nobody by that name, never made or deleted, is one kind 404. |
 | `/you/edit` | **Edit profile**: your name, a few lines about you and your link (section 131), a form that works without a script, the server's limits said kindly under each field. |
 | `/you/face` | **Draw your face**: the real Pad over your profile, in its face mode (`?compose=1&face=1`, through `lib/composehost.js`: square, a face's words, no Flip), and "Use this face" sends the drawing here (JSON, the site's token). The site posts it through Skribl's `create_post`, UNLISTED, in the same transaction as your row that names it; a redraw deletes the old one through `delete_post`. |
-| `/you` | **Settings** now (the gear's): the account page of piece 2, and since section 14 the Theme first. |
+| `/you` | **Settings** now (the gear's): since section 166 a list, Theme's switch and a row for each place, which says what it is set to. |
+| `/you/<place>` | **A place of Settings** (section 166; `social/places.py`): `notifications`, `watching`, `posts`, `people` (muted and blocked), `passkeys`, `signed-in`, and a member's `invite`. |
 
 **You is your profile.** The bar's You and the rail's foot lead to
 `/@<handle>` and wear your face, still and small; before you have
@@ -1543,8 +1544,8 @@ From the Settings mock and the owner's "Yes to all" (Nov 13), asked after
 "where is the theme picker and other settings?": one choice for Blooby, the
 Pad and Flip, and Settings easier to find.
 
-**The Theme row, first on Settings** (`/you`), its own small card
-(86px, so Your passkeys sits 102px lower): the Pad's own settings row, in its
+**The Theme row, first on Settings** (`/you`; since section 166 the first card
+of a list), its own small card (86px, so the places' rows sit 98px lower): the Pad's own settings row, in its
 words and order, **Theme**, then **System**, **Dark**, **Light**, System
 keeping the Pad's tip, "Follow the device's appearance setting", and "For
 Blooby, Pad and Flip" under the row's name, so the one-choice part is said
@@ -8885,3 +8886,43 @@ starts at Add to a post, written words or none. It started at Post as art where 
 was written yet, so its button would have posted the drawing there and then.
 
 Check: `verify_bloobpost.py` 13.
+
+---
+
+## 166. Settings is a list of places (Dec 29)
+
+The owner: "Some of the menus are huge, can they be more manageable?  Like menu with
+submenu categories, so it more organized and things are more easily reachable." Settings
+was eleven cards down one page, six screens of their phone with notifications on; signing
+out was over four screens down. Their pick of two ways, A (DECISIONS.md, "The big menus,
+made small").
+
+**The list, `/you`.** Theme's switch where it always was, working there. Then a row for
+each place, How it works' own row with the place's mark on the passkeys' tile, and under
+its name what it is set to: Notifications, Watching, Your posts; Muted and blocked,
+Passkeys, Signed in, and an admin's Running Blooby, which goes straight to its page. A
+member's Invite a friend is over them all. Then Sign out of this phone, and at the foot
+the rules, Report a problem and Delete my account.
+
+**A place, `/you/<place>`**, is a page of its own: the cards that were in Settings, with
+their words, none lost and none in two places. "New posts start as" and "Moving on your
+page" are Your posts; "Signing out" is Signed in. Its arrow is the list's, however it was
+come to; a form in it comes back to it, saying what it did, and the arrow there is still
+the list's (`social.js`: a page a form came back to, `?note=`, was come to from itself).
+A way-back link lands on Passkeys, where the new one is, and the lost one to remove.
+
+**On a desk** from 1150px the list stands at the left, 372px, and the place beside it, its
+row lit; before any is opened, Watching. From 900 to 1149px there is not the room for
+both: it is one or the other, the rail's Settings the way back.
+
+**What a row says** is `social/places.py`'s to say, and nowhere else's. The page writes it;
+the answer to a switch in Watching or Your posts carries it (`line`), so the list beside it
+says the new one at once; a list the browser brings back as it was left reads its rows
+again (`you.js`). Notifications' alone is `push.js`'s, from words the row carries, since
+they are this device's: the kinds that are on, or Off on this phone, Turned off in this
+browser, They come to the Home Screen app, Not in this browser. It says what it said the
+last time from the first frame, and is put right when the site has answered. A browser that
+cannot be nudged used to be shown nothing; its row and its place say so now.
+
+Checks: `verify_socialsettings.py` 1, 9, 13 and 16, `verify_socialauth.py` 4, 8, 19 and 22,
+`verify_socialpush.py` 7, and every suite that opened Settings opens the place it means.

@@ -6859,7 +6859,7 @@ with sync_playwright() as p:
                   json.dumps({"theirs": theirs, "art": on_art, "art told": art_told}))
             # SETTINGS: New posts start as, the pill between the two; kept with the account; a new post starts there.
             ctx, pg = browser_as(b, wren)
-            pg.goto(BASE + "/you")
+            pg.goto(BASE + "/you/posts")
             pg.wait_for_function("() => document.readyState === 'complete' && !!window.SocialSwitch", timeout=15000)
             pg.wait_for_timeout(300)
             PILLS = """() => [...document.querySelectorAll('[data-new-posts] [data-np]')].map(k => {
@@ -6870,7 +6870,7 @@ with sync_playwright() as p:
             pg.wait_for_timeout(900)
             said_np = pg.evaluate("() => (document.querySelector('[data-np=\"comment\"] [data-comment-say]') || {}).textContent")
             kept_np = db("select new_comment_by from social_people where handle_key = 'wren'")
-            pg.goto(BASE + "/you")
+            pg.goto(BASE + "/you/posts")
             pg.wait_for_function("() => document.readyState === 'complete' && !!window.SocialSwitch", timeout=15000)
             pg.wait_for_timeout(300)
             again = pg.evaluate(PILLS)

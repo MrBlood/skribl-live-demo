@@ -89,12 +89,6 @@ results = []
 check = make_check(results, with_detail=True)
 
 
-def _under_theme(order):
-    """The notifications' panel right under Theme, wherever Theme is: first for the site's owner, and after
-    Invite a friend for a member (the owner's invites A, Dec 11; verify_socialsettings 1 holds Theme's place)."""
-    return "themeTitle" in order and order[order.index("themeTitle"):][:2] == ["themeTitle", "push"]
-
-
 def part(n, label):
     if PART and str(n) not in PART.split(","):
         return False
@@ -876,7 +870,7 @@ with sync_playwright() as p:
                   " of it), the number on the icon left alone; and the page is told its push service took it (201)",
                   st_t == 200 and j_t == {"ok": True, "who": "the push service", "status": 201}
                   and test.get("title") == "Hello from Blooby" and test.get("body") == "Nudges work on this phone."
-                  and test.get("url") == "/you" and test.get("tag") == "test" and "badge" in test
+                  and test.get("url") == "/you/notifications" and test.get("tag") == "test" and "badge" in test
                   and test.get("badge") is None and signed(test.get("_cap", {"headers": {}}), E1)[0],
                   f"{st_t} {j_t} {str({k: v for k, v in test.items() if k != '_cap'})[:200]}")
             n11 = len(CAPTURED)
@@ -1125,7 +1119,7 @@ with sync_playwright() as p:
                           " sign-in, or stops being the last one's), and a page of the same sign-in asks nothing",
                           quiet_page == 0 and once == 1 and len(asked) == 1, f"{quiet_page} {once} {len(asked)}")
                     # Settings: a row a kind, Theme's switch, the dot's rule pressed.
-                    go(pg, "/you", wait=1200)
+                    go(pg, "/you/notifications", wait=1200)
                     pan = pg.evaluate("""() => { const f = document.querySelector('[data-push-panel]');
                       const rows = [...f.querySelectorAll('.push-row')].map(r => [r.querySelector('.push-name').textContent,
                         r.querySelector('.panel-sub').textContent,
@@ -1133,19 +1127,19 @@ with sync_playwright() as p:
                       const pills = [...f.querySelectorAll('.push-sw')].map(sw => { const p = sw.querySelector('.theme-pill').getBoundingClientRect();
                         const b = sw.querySelector('[aria-pressed="true"]').getBoundingClientRect();
                         return Math.abs(p.left - b.left) < 1 && Math.abs(p.width - b.width) < 1 && sw.hasAttribute('data-pill'); });
-                      const order = [...document.querySelectorAll('.acct > section, .acct > .push-fold')].map(e => e.getAttribute('aria-labelledby') || 'push');
+                      const order = [...document.querySelectorAll('.set-page > *')].map(e => e.className.split(' ')[0]);
                       const shown = [...f.querySelectorAll('[data-push-when]')].filter(e => e.getClientRects().length
                         && getComputedStyle(e).display !== 'none').map(e => e.getAttribute('data-push-when'));
                       return { hidden: f.hidden, title: f.querySelector('#pushTitle').textContent, rows, pills, order,
                                on: f.querySelector('[data-push-when="on"]').hidden, shown }; }""")
-                    check(f"{look}: Settings has \"Notifications on this {word}\" under Theme, a row a kind with"
+                    check(f"{look}: Settings' Notifications says \"On this {word}\", alone in its place, a row a kind with"
                           " Theme's own switch, the dot's rule pressed (Replies and comments, Mentions, Letters and the"
                           " number On; Likes, New followers, Reposts and quotes Off), each pill under its choice",
-                          not pan["hidden"] and pan["title"] == f"Notifications on this {word}" and not pan["on"]
+                          not pan["hidden"] and pan["title"] == f"On this {word}" and not pan["on"]
                           and [r[0] for r in pan["rows"]] == ["Replies and comments", "Mentions", "Likes", "New followers",
                                                               "Reposts and quotes", "Letters", "The number on the icon"]
                           and [r[2] for r in pan["rows"]] == ["On", "On", "Off", "Off", "Off", "On", "On"]
-                          and all(pan["pills"]) and _under_theme(pan["order"])
+                          and all(pan["pills"]) and pan["order"] == ["push-fold"]
                           and pan["shown"] == ["on"], json.dumps(pan)[:400])
                     check(f"{look}: only that state is drawn: no Turn on above switches that are on",
                           pan["shown"] == ["on"], str(pan["shown"]))
@@ -1215,9 +1209,9 @@ with sync_playwright() as p:
                     # Settings before it is on: Turn on, and the rows glide in.
                     db_write("delete from social_push_subscriptions where endpoint = ?", (ep_h,))
                     ctx, pg = browser_as(b, hal, screen, scheme, init=[stub], grant=True)
-                    go(pg, "/you", wait=1200)
+                    go(pg, "/you/notifications", wait=1200)
                     pg.evaluate("() => localStorage.removeItem('suite.push.sub')")
-                    go(pg, "/you", wait=1200)
+                    go(pg, "/you/notifications", wait=1200)
                     off = pg.evaluate("""() => { const f = document.querySelector('[data-push-panel]');
                       const t = f.querySelector('[data-push-when="off"]');
                       const shown = [...f.querySelectorAll('[data-push-when]')].filter(e => e.getClientRects().length
@@ -1236,7 +1230,7 @@ with sync_playwright() as p:
                         ctx, pg = browser_as(b, hal, screen, scheme, init=[stub, DENIED])
                         go(pg, "/activity", wait=900)
                         asked = pg.evaluate("() => document.querySelector('[data-push-ask]').hidden")
-                        go(pg, "/you", wait=900)
+                        go(pg, "/you/notifications", wait=900)
                         told = pg.evaluate("() => { const t = document.querySelector('[data-push-when=\"denied\"]');"
                                            " return [t.hidden, t.textContent]; }")
                         check("told no: Activity does not ask, and Settings says where to allow it",
@@ -1245,7 +1239,7 @@ with sync_playwright() as p:
                         ctx, pg = browser_as(b, hal, screen, scheme, init=[NO_PUSH], ua=IPHONE_UA)
                         go(pg, "/activity", wait=900)
                         asked = pg.evaluate("() => document.querySelector('[data-push-ask]').hidden")
-                        go(pg, "/you", wait=900)
+                        go(pg, "/you/notifications", wait=900)
                         home = pg.evaluate("() => { const t = document.querySelector('[data-push-when=\"install\"]');"
                                            " return [t.hidden, t.querySelector('.panel-text').textContent,"
                                            " document.querySelector('#pushTitle').textContent]; }")
@@ -1256,24 +1250,74 @@ with sync_playwright() as p:
                         check("an iPhone in a browser tab (no push there): Activity does not ask; Settings says nudges"
                               " come to Blooby on the Home Screen, and Add to Home Screen opens the steps",
                               asked is True and home[0] is False and "on your Home Screen" in home[1]
-                              and home[2] == "Notifications on this phone" and steps == "Add to Home Screen",
+                              and home[2] == "On this phone" and steps == "Add to Home Screen",
                               f"{home} {steps}")
                         close_ctx(ctx, pg)
                         ctx, pg = browser_as(b, hal, "desk", scheme, init=[NO_PUSH])
-                        go(pg, "/you", wait=900)
-                        none = pg.evaluate("() => document.querySelector('[data-push-panel]').hidden")
-                        check("a browser that cannot be nudged shows nothing about it in Settings", none is True, "")
+                        go(pg, "/you/notifications", wait=900)
+                        none = pg.evaluate("""() => { const f = document.querySelector('[data-push-panel]'); return [f.hidden, [...f.querySelectorAll('[data-push-when]')]
+                          .filter(e => e.getClientRects().length).map(e => e.getAttribute('data-push-when')), f.querySelector('[data-push-when="cannot"]').textContent]; }""")
+                        check("a browser that cannot be nudged is told so in its place, and offered nothing it could not do", none[0] is False and none[1] == ["cannot"]
+                              and none[2] == "This browser can’t show Blooby’s notifications. Another one on this computer may.", str(none))
                         close_ctx(ctx, pg)
                         # Told no, the state is known at once: put there as the
                         # page is drawn, never gliding in under the reader.
                         ctx, pg = browser_as(b, hal, "desk", scheme, init=[stub, DENIED, DCL])
-                        pg.goto(BASE + "/you")
+                        pg.goto(BASE + "/you/notifications")
                         pg.wait_for_function("() => window.__dcl !== undefined")
                         hs = pg.evaluate(FRAMES_JS, ["[data-push-panel]", 500])
                         check("a state known at once (told no) is there from the first frame the page is ready, at"
                               " its height, never gliding in", len(hs) > 3 and min(hs) > 40 and max(hs) - min(hs) < 1,
                               str(hs[:6]))
                         close_ctx(ctx, pg)
+            # THE LIST'S ROW (Settings, a list of places) says in a few words what this device is told, state by state: from the words
+            # it carries, and the next time from the first frame, before the site has answered.
+            ROW7 = "() => { const e = document.querySelector('[data-push-line]'); return e && e.textContent.trim(); }"
+            FIRST7 = ("(() => { const at = () => { const e = document.querySelector('[data-push-line]'); if (e && window.SocialSheet) window.__line7 = window.__line7 || e.textContent.trim();"
+                      " else requestAnimationFrame(at); }; requestAnimationFrame(at); })();")
+            said7, first7 = {}, {}
+            db_write("delete from social_push_subscriptions where endpoint = ?", (ep_h,))
+            ctx, pg = browser_as(b, hal, "desk", "light", init=[stub, FIRST7], grant=True)
+            go(pg, "/you", wait=1200)
+            pg.evaluate("() => localStorage.removeItem('suite.push.sub')")
+            go(pg, "/you", wait=1200)
+            said7["off"] = pg.evaluate(ROW7)
+            go(pg, "/you/notifications", wait=1200)
+            pg.click('[data-push-panel] [data-push-on]')
+            pg.wait_for_function("() => !document.querySelector('[data-push-when=\"on\"]').hidden", timeout=10000)
+            pg.wait_for_timeout(500)
+            said7["on"] = pg.evaluate(ROW7)
+            for name, kinds in (("likes too", ["likes"]), ("every kind", ["follows", "reposts"])):
+                for k in kinds:
+                    with pg.expect_response(lambda r: r.url.endswith("/push/prefs"), timeout=15000):
+                        pg.click(f'[data-push-kind={k}] [data-choice=on]')
+                pg.wait_for_timeout(200)
+                said7[name] = pg.evaluate(ROW7)
+            go(pg, "/you", wait=1200)
+            said7["the list, later"] = pg.evaluate(ROW7)
+            first7["the list, later"] = pg.evaluate("() => window.__line7")
+            go(pg, "/you/notifications", wait=1200)
+            for k in ("follows", "reposts", "letters", "mentions", "likes"):
+                with pg.expect_response(lambda r: r.url.endswith("/push/prefs"), timeout=15000):
+                    pg.click(f'[data-push-kind={k}] [data-choice=off]')
+                pg.wait_for_timeout(150)
+            said7["one kind"] = pg.evaluate(ROW7)
+            with pg.expect_response(lambda r: r.url.endswith("/push/prefs"), timeout=15000):
+                pg.click('[data-push-kind=replies] [data-choice=off]')
+            pg.wait_for_timeout(200)
+            said7["none"] = pg.evaluate(ROW7)
+            close_ctx(ctx, pg)
+            for name, kw in (("told no", dict(init=[stub, DENIED])), ("an iPhone's browser tab", dict(init=[NO_PUSH], ua=IPHONE_UA)), ("a browser that cannot", dict(init=[NO_PUSH]))):
+                ctx, pg = browser_as(b, hal, "phone" if "ua" in kw else "desk", "light", **kw)
+                go(pg, "/you", wait=900)
+                said7[name] = pg.evaluate(ROW7)
+                close_ctx(ctx, pg)
+            want7 = {"off": "Off on this computer", "on": "Replies, mentions and letters", "likes too": "Replies, mentions and 2 more", "every kind": "Everything",
+                     "the list, later": "Everything", "one kind": "Replies", "none": "On, with nothing picked", "told no": "Turned off in this browser",
+                     "an iPhone's browser tab": "They come to the Home Screen app", "a browser that cannot": "Not in this browser"}
+            check("Settings' list says what this device is told, on Notifications' own row: the kinds that are on, off, told no, the Home Screen"
+                  " app's, or not in this browser; as each switch is pressed, and from the first frame the next time", said7 == want7
+                  and first7 == {"the list, later": "Everything"}, json.dumps({k: [said7.get(k), v] for k, v in want7.items() if said7.get(k) != v}) + f" first {first7}")
         except Exception as exc:  # noqa: BLE001
             stopped(7, exc)
 
