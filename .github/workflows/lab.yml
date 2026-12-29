@@ -232,7 +232,7 @@ jobs:
       - run: bash harness/ci-apt-sources.sh; python -m playwright install --with-deps webkit
       - run: ENG=webkit PRINT=1 python harness/lab/enamel/press.py harness/lab/enamel/page /tmp/out ${{ matrix.th }}
   iphone-enamel:
-    if: contains(github.event.head_commit.message, '[webkit-enamel]')
+    if: contains(github.event.head_commit.message, '[iphone-enamel]')
     runs-on: macos-26
     timeout-minutes: 20
     steps:
