@@ -93,13 +93,11 @@
     </section>
     <nav aria-label="Settings">
       <div class="panel how-rows set-rows">
-      {%- if push %}
       {#- What this device is told, in the row's own words (push.js): the kinds that are on, or the state it is in. #}
       <a class="how-row set-row" href="{{ url_for('social.you', place='notifications') }}"{% if place == 'notifications' %} aria-current="page"{% endif %}><span class="key-ic">{{ ic.bell() }}</span><span class="how-words"><b>{{ places.notifications }}</b><span data-push-line
         data-off="Off on this {{ here_kind }}" data-denied="Turned off in this browser" data-install="They come to the Home Screen app" data-cannot="Not in this browser"
         data-none="On, with nothing picked" data-all="Everything" data-more="{a}, {b} and {n} more" data-and=" and "
         data-replies="Replies" data-mentions="Mentions" data-likes="Likes" data-follows="New followers" data-reposts="Reposts" data-letters="Letters">What may nudge you here</span></span>{{ ic.go() }}</a>
-      {%- endif %}
       {{- row('watching', ic.play()) }}
       {{- row('posts', ic.drawback()) }}
       </div>
@@ -143,8 +141,7 @@
 
   {%- if at == 'invite' %}
   {#  INVITE A FRIEND (the owner's A, three each, Dec 11; DECISIONS.md,
-      "Bringing a friend"), first on a member's Settings, as mocked (its row is the
-      list's first): how many
+      "Bringing a friend"), whose row is first on a member's list: how many
       are left, the same link as the site owner's (once, 14 days), its join
       page naming you; a link just made shown this once, to copy; each link
       still waiting with Take back (it stops working, and the invite comes

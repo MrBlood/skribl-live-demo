@@ -1020,7 +1020,7 @@ def register(bp):
             return _json_error("gone", 410)
         sign_in(person, _body().get("here"))
         back_in(sess, person.id)
-        return jsonify({"ok": True, "go": url_for("social.you")})
+        return jsonify({"ok": True, "go": url_for("social.you", place="passkeys")})      # (the new one, and the lost one to remove)
 
     # -- you ----------------------------------------------------------------------
 

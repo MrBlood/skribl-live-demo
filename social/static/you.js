@@ -77,6 +77,15 @@
     var e = doc.querySelector('[data-set-line="' + place + '"]');
     if (e && j && j.line) e.textContent = j.line;
   }
+  /* ...and a list the browser brings back as it was left (its own copy, the
+     back button's) reads its rows again. */
+  window.addEventListener('pageshow', function (e) {
+    if (!e.persisted || !doc.querySelector('.set-list') || !window.fetch) return;
+    fetch(window.location.pathname, { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
+      var now = new DOMParser().parseFromString(t, 'text/html').querySelectorAll('[data-set-line]');
+      for (var i = 0; i < now.length; i++) row(now[i].getAttribute('data-set-line'), { line: now[i].textContent });
+    }, function () { /* as they were */ });
+  });
 
   /* NEW POSTS START AS… (Talking, mocked): the pills, who can draw back,
      who can comment (B06) and who can quote, each a tap and done; a failure
