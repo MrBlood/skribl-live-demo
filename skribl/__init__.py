@@ -39,6 +39,7 @@ from flask import Blueprint, url_for
 
 from . import helppages
 from .bloobs import bloob_line, read_bloob, search_bloobs
+from .finding import any_accent
 from .brand import page_words, set_brand_resolver
 from .core import SKRIBL_VERSION
 from .creation import (CreatedPost, ReplacedPost, SkriblIdempotencyRace, SkriblRejected,
@@ -47,7 +48,7 @@ from .deletion import (SkriblNotFound, SkriblRefused, delete_post,
                        set_post_visibility)
 from .describing import describe_posts, list_public_posts, recent_plays, shared_skribls
 from .describing import line_of, read_payload
-from .drafts import list_drafts, max_drafts
+from .drafts import list_drafts, max_drafts, search_drafts
 from .drafts import drop_draft
 from .drafts import draft_from_post
 from .leaving import delete_author
@@ -112,7 +113,7 @@ __all__ = ["create_blueprint", "init_skribl", "SKRIBL_VERSION",
            # host's search (skribl/bloobs.py; docs/INTEGRATION.md, "Finding
            # what a Bloob says"). Never one that is just for its maker,
            # except to its maker.
-           "search_bloobs", "bloob_line",
+           "search_bloobs", "bloob_line", "any_accent",
            # ...and the line of a drawing a host builds and serves itself
            # (skribl/describing.py line_of; docs/INTEGRATION.md, "A drawing
            # of several hands").
@@ -141,7 +142,7 @@ __all__ = ["create_blueprint", "init_skribl", "SKRIBL_VERSION",
            # made it with ?draft=<id>, as the editors' own Your drafts does
            # (skribl/drafts.py, docs/INTEGRATION.md "A person's drafts on
            # your own page").
-           "list_drafts",
+           "list_drafts", "search_drafts",
            # ...how many one person may keep, so that page can say how many
            # more fit near the limit (the Studio's "92 of 100 drafts", M4).
            "max_drafts",

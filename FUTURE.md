@@ -4385,11 +4385,10 @@ THE FOURTEEN, by the audit's own numbers:
     Save keeps both).
 12. ~~**Words typed for a post follow a different file** (Medium).~~ **FIXED
     Dec 24, #1525.**
-13. **A search for "été" misses "Été"** (Medium). On SQLite, which the checks
-    use. On a PostgreSQL whose letters are en_US.UTF-8 (CI's lane, and this
-    box's, asked Dec 24) `'Été' ILIKE 'été'` is true. THE LIVE DATABASE HAS
-    NOT BEEN ASKED: `SHOW lc_ctype` once, on Render, which wants the owner.
-    If it says "C": a folded column to search, with its migration.
+13. ~~**A search for "été" misses "Été"** (Medium).~~ **FIXED Dec 29**
+    (DECISIONS.md, "Search puts the accents aside"): every letter is looked
+    for in all its forms (`skribl/finding.py`), so the live database's own
+    letters, which were never asked about, no longer matter.
 14. ~~**A save that failed is called kept** (High).~~ **FIXED Dec 24,
     #1525**: a drawing that opens counts as a change. ~~Its other half: one
     point marked "not a start" outright makes a long drawing unpackable.~~
@@ -4485,6 +4484,16 @@ WHAT IT LEAVES FOR ANOTHER DAY:
 - Shape's kinds and Flip's tray of tools are not drawers and have no tab: they rise from the row, and are what is in the hand. If the owner misses them at the side, that is a mock of its own.
 - The letter sheet (Your hand) has its own drawers under its canvas, on a desk too.
 - How it works' pictures of Photo and music are a phone's, where the button is; on a computer a card says the tab. Filmed on a desk one day, if anybody asks.
+
+## 6bm. A canvas an iPhone lets go of (Cal, Dec 29) — TO LOOK UP, nobody has met it
+
+Once, on Apple's own iPhone (the simulator, the first minute of a cold Mac), the Post sheet's picture came up with no drawing on its paper; the six sheets
+after it had it (DECISIONS.md, "Your name, slid where you like as you post"). Its cause is not known. One way it could be is real on a phone too: a canvas's
+ink is kept by a part of the system apart from the page, and when that part is ended (an app left waiting in the background is where to look first) the canvas
+comes back empty. The Pad does nothing about it: no line of it listens for `contextlost` or `contextrestored`, or looks at its canvas as the app comes back. NO
+DRAWING IS LOST BY IT: the lines are kept apart from the canvas, so what would be wrong is the picture, on the screen and on a post made then.
+FIRST, look up what WebKit does and says (which events, since when), and ask the lab's iPhone: the Pad with a drawing on it, the app put away for minutes, and
+back. Then, if it is so: the drawing laid in again from its lines as it comes back.
 
 ## 7. The honest state
 

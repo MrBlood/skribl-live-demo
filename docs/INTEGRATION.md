@@ -2167,10 +2167,27 @@ link-only ones as well, and is for a join to posts of your own, where your rows
 say who is shown a post; a drawing only its link opens belongs in no list, so
 leave out one you hold no row for.
 
-They are read as somebody remembers them: `q` anywhere, in any case, whatever
-commas, dashes and line ends stand between its words, and its apostrophes and
-quotation marks put aside. (Every word of every Bloob is read for it: a small
-site's search, with no index.)
+They are read as somebody remembers them: `q` anywhere, in any case, with its
+accents or without, whatever commas, dashes and line ends stand between its
+words, and its apostrophes and quotation marks put aside. (Every word of every
+Bloob is read for it: a small site's search, with no index.)
+
+**Your own columns, the same way.** `skribl.any_accent(q)` is the pattern that
+finds `q` whatever the capitals and the accents, in what is looked for and in
+what was written alike: cafe finds CAFÉ, and café finds Cafe.
+
+```python
+sa.select(Post).where(Post.words.regexp_match(skribl.any_accent(q)))
+```
+
+It spells out every letter's own forms and asks nothing of the database's
+language, so it reads the same on SQLite, on PostgreSQL, and in Python's `re`;
+a sign in `q` is that sign and never a pattern's. (`skribl/finding.py`.)
+
+What is still in progress has words too: `skribl.search_drafts(q, author_id)`
+is `{draft id: its words}` for the ones of that person's saved drafts that say
+`q`, read by the same rule and inside the database, so no drawing crosses to
+be looked through.
 
 `skribl.bloob_line(text, q)` is the line to show for one: `{"before", "said",
 "after"}`, which side by side are the line with what was found apart, to be

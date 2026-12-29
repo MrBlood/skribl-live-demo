@@ -6679,14 +6679,17 @@ owner's answers"), and what its table said just happens:
   the Gallery, and a hidden one fades and says Hidden; another brings it
   back.
 - **The search**, past twelve pieces: the Gallery's own field under the
-  head, "Find a piece by its name" (`?q=`). It finds by a piece's name, case
-  aside, in progress and released alike; while it finds, Start something
-  steps aside, and when nothing is called that it says so once, with Show
-  everything.
+  head, "Find a piece by its name or words" (`?q=`). It finds by a piece's
+  name and, since Dec 29 (the owner's "All yes": "let the Studio's search
+  look through your words"), by what is written on the back of it, just for
+  you or not, whatever the capitals and the accents, in progress and released
+  alike; one found by its words has the line that says them in its own line's
+  place. While it finds, Start something steps aside, and when nothing says
+  that it says so once, with Show everything.
 
 Checks: `verify_studio.py` 5 (everything released and Load more; the eye,
 told to the site and back; the field past twelve pieces; finding by name,
-and nothing found).
+and nothing found) and `verify_findbloob.py` 10 (finding by words).
 
 ## 117. One Studio: the player (Dec 13)
 
@@ -8731,6 +8734,15 @@ person and what they drew. Every rule Search has for a drawing holds: nothing
 taken down, nothing its maker hid from the Gallery, nobody a block hides
 either way, nobody the viewer muted. As somebody remembers them: any case, and
 without the commas, the line ends or the apostrophes.
+
+**WHATEVER THE ACCENTS** (Dec 29, the owner's "All yes": "let Search ignore
+accents"), here and in the rest of Search and the Gallery's box: a post's
+words, a piece's title, a name, a @handle. Cafe finds Café and café finds
+Cafe, in any language that has them; people were found so already
+(`people.fold`). One pattern does it everywhere (Skribl's `any_accent`,
+`gallery._holds`), and the database's own language is asked nothing, so a
+capital É is an é wherever the site is kept. A letter that is another one in
+its own language (ø, ł, ß) stays itself.
 
 **They are drawings**, so where no other is found nothing heads an empty
 "Drawings" or says there are none. One found by its title and by its words is

@@ -2269,7 +2269,8 @@ stays a sleep.
   merge gate, takes seconds: who finds what (words just for their maker: every
   address that searches, asked as a friend, an admin and somebody signed out,
   answers to the letter as for words nobody wrote), how the words are read,
-  the line that is shown, See all, and a host's own search.
+  the line that is shown, See all, a host's own search, the accents put aside
+  in all of Search, and the Studio's box.
   FINDBLOOB_ONLY=<n>[,<m>]. `verify_socialbloobs.py`, the site in a browser:
   the rows on a phone, a desk and the narrowest phone, light and dark; the post
   a row opens, its words lit where their ink is in every style, for how long,
