@@ -804,6 +804,20 @@ with sync_playwright() as p:
               json.dumps({"as it opened": first, "back by itself": came, "the pill": quiet, "the same": now == was, "keys": [keys, t.ask(waits.FLIP_KEYS)]}))
         end("15, refused", ctx, t)
 
+        # THE PAPER ALONE, which nothing on the page shows: said, and back by itself, and then said no longer.
+        ctx = browser()
+        t = Tab(ctx).paper().line()
+        t.pg.wait_for_timeout(500)
+        was = t.ask(STATE)
+        t.refuse(get=["flip:wrap"]).go()
+        first = [t.ask(STATE)["paper"], t.ask(PILL), t.ask(AMBER)]
+        t.pg.wait_for_timeout(1200)
+        t.refuse()
+        came = t.until("() => !flipWrap.owed() && !flipWrap.seeking()", 14000)
+        quiet = t.until("() => !(" + AMBER + ")()", 3000)
+        check("...its wrapping paper alone: said, back by itself, and then said no longer", first[0] is None and first[1] in ("Media missing", "Saved without media") and first[2] and came and quiet and t.ask(STATE) == was, json.dumps([first, came, quiet, t.ask(PILL)]))
+        end("15, the paper alone", ctx, t)
+
         # NOT WITH THE PEN DOWN: the line first, and the photo as it lifts.
         ctx = browser()
         t = Tab(ctx).photo().line()

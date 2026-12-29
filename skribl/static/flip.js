@@ -1621,7 +1621,7 @@ function bringFiles(d){
   }).catch((e) => { console.error('[skribl] a flip\u2019s own files could not be laid back:', e); }).finally(() => {
     _mediaFetchPending = false;
     flipBytes.note();
-    if (!flipWrap.seeking()) flipKept();   // missing is said as it opens, as the Pad says it, not at the next save; and no longer, once it is back
+    if (storeOwes() && !flipWrap.seeking()) showAutosaveStatus('saved-no-media');   // said as it opens, as the Pad says it, not at the next save
     askLater();
   });
   if (d.wrap && d.wrap.paper && (d.wrap.paper.left || !window.SkriblWrapPaper)) flipWrap.bring(d.wrap);
