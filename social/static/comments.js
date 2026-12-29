@@ -814,7 +814,7 @@
   [showStart, showBefore, showPaper].forEach(function (btn) {
     if (btn) btn.addEventListener('click', function () {
       if (!draft || !draft.over || sending) return;
-      draft.over.sheet(btn, btn === showPaper ? 'paper' : null);
+      draft.over.sheet(btn, btn === showPaper ? 'paper' : btn === showStart ? 'speed' : 'wrap');
     });
   });
   /* A DRAWING FOR THIS BOX IS KEPT AS IT IS DRAWN (since Dec 21; social.js

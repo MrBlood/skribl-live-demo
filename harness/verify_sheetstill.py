@@ -417,7 +417,7 @@ with sync_playwright() as p:
         WHERE = r"""() => { const sh = document.getElementById('postSheet'), s = sh.getBoundingClientRect(), cs = getComputedStyle(sh);
           const q = sel => { const e = document.querySelector(sel); if (!e) return null; const r = e.getBoundingClientRect();
             return [Math.round((r.left - s.left) * 100) / 100, Math.round((s.right - r.right) * 100) / 100]; };
-          return { rows: { wrap: q('#postWrapMode'), speed: q('#postSpeedSeg'), title: q('#postTitleInput'), picture: q('#postSheet .post-preview'),
+          return { rows: { wrap: q('#postWrapMode'), buttons: q('#postChoices'), title: q('#postTitleInput'), picture: q('#postSheet .post-preview'),
                            post: q('#postSubmitBtn') },
                    bar: parseFloat(cs.getPropertyValue('--post-bar')) || 0,
                    kept: sh.offsetWidth - sh.clientWidth - parseFloat(cs.borderLeftWidth) - parseFloat(cs.borderRightWidth),

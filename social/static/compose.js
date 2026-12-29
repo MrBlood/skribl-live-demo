@@ -469,7 +469,7 @@
       if (!att || !att.over || sending) return;
       att.over.art(null);
       intoIts(btn);
-      att.over.sheet(btn, btn === showPaper ? 'paper' : null);
+      att.over.sheet(btn, btn === showPaper ? 'paper' : btn === showStart ? 'speed' : 'wrap');
     });
   });
 
@@ -1514,7 +1514,7 @@
     if (!editing || !att || !att.over || sending) return;
     att.over.art(null);
     intoIts(wrapBtn);
-    att.over.sheet(wrapBtn);
+    att.over.sheet(wrapBtn, 'wrap');
   });
   function saveWords() {
     var info = editing.info;

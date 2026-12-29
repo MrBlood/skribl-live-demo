@@ -1050,9 +1050,10 @@
    *                            // ('pad', 'flip'; neither said, both) made of
    *                            // it is kept no more
    *   over.sheet(back, on)     // the editor with its own Post sheet open on
-   *                            // its drawing (Wrap it again, a Change);
-   *                            // on 'paper': on its papers (a drawing's
-   *                            // "Wrapping paper" line)
+   *                            // its drawing (Wrap it again, a Change), at
+   *                            // the row `on` says: 'speed', 'wrap', 'words',
+   *                            // or 'paper', the Wrap row on its papers (a
+   *                            // drawing's "Wrapping paper" line)
    *
    * `onDone(payload, preview, hasAudio, lines)`: a drawing handed back, with
    * where a viewer starts and what shows before Play in a few words

@@ -10502,8 +10502,7 @@ body.replaying .media-card { pointer-events: none; }
     outline: 1px solid ButtonText; outline-offset: -1px;
   }
   :is(.seg button, .smooth-btn, .gif-seg-btn, .photo-fit-btn, .tool-btn, .tool-tray-btn):is(.on, .active),
-  .post-choice[aria-selected="true"],
-  .media-tab[aria-selected="true"], .onion-tint.active, [role="switch"][aria-checked="true"] {
+  .media-tab[aria-selected="true"], .post-choice[aria-selected="true"], .onion-tint.active, [role="switch"][aria-checked="true"] {
     outline: 3px solid Highlight; outline-offset: -3px;
   }
   /* Focus moves the selected edge OUTSIDE, keeping its colour: a group's one

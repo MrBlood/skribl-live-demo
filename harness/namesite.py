@@ -16,6 +16,7 @@ import os
 import pathlib
 import re
 import sys
+import time
 import tempfile
 import threading
 
@@ -211,7 +212,11 @@ def post(words, bloob=None, who=juno, more=None, **kw):
     p = {**drawing(**kw), **(more or {})}
     if bloob:
         p["bloob"] = {**bloob, "for": "all"}
-    a = Asks(who).post("/posts", {"words": words, "payload": p})
+    for _ in range(4):      # (the rig's SQLite answers "resting" where two write in one instant, as a page left open keeps its draft; the live site's takes both)
+        a = Asks(who).post("/posts", {"words": words, "payload": p})
+        if (a or {}).get("error") != "resting":
+            break
+        time.sleep(.4)
     assert a and a.get("ok"), a
     return a["post"], OWN.connect().execute("select skribl_id from social_posts where public_id = ?", (a["post"],)).fetchone()[0]
 

@@ -8,6 +8,7 @@
    A BUTTON IS THERE WHERE ITS ROW IS: words on the back or none, a name or none, the Pad's speeds (a Flip has none); what is there is known as the sheet
    opens, and does not change while it is up. Where fewer than two are (a wrap done again: lib/rewrap.js) there is nothing to pick between, and the row
    stands alone.
+   A host that opens the sheet to change one thing ("Viewers start at Auto · Change") has that row up: at(), from editor_compose.js.
    They are tabs: one stop for Tab, the arrows between them. */
 (function (global) {
   'use strict';
@@ -85,5 +86,5 @@
     });
     return Math.max(0, most - rooms.offsetHeight);
   }
-  global.SkriblPostChoices = { more: more, up: function () { return up && up.key; }, pick: function (key) { all.forEach(function (c) { if (c.key === key && there(c)) pick(c); }); } };
+  global.SkriblPostChoices = { more: more, up: function () { return up && up.key; }, at: function (key) { all.forEach(function (c) { if (c.key === key && there(c)) { picked = true; pick(c, true); } }); } };
 })(window);
