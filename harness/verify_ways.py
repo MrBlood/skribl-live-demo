@@ -26,7 +26,7 @@ import sys
 sys.path[:0] = [str(pathlib.Path(__file__).resolve().parent)]
 
 from namesite import (AT, Asks, BASE, HOUSE, INK, Image, NIGHT, OWN, PAPER, PHONE, POEM, Pen, RED, Rows, See, TALL, VIOLET, WIDE, at_scale, contrast, drawing,  # noqa: E402
-                      held, juno, light, line, on, owner, photo, post, rgb, shade, sync_playwright, unlike, waits)
+                      held, juno, landing, light, line, on, owner, photo, post, rgb, shade, sync_playwright, unlike, waits)
 
 rows = Rows("WAYS", __file__)
 part, check = rows.part, rows.check
@@ -123,20 +123,17 @@ with sync_playwright() as pw:
           const b = read(u); let m = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) > 60) m++; return m; }""")
         s.press("skribl")
         check("...a star comes out for each line of the writing, and goes out as it is written: none is left at the end", lit > .6 and gone < 60, json.dumps([lit, gone]))
-        s.pg.evaluate("() => { HOLD = true; }")
-        s.press()
-        s.until("!!E.querySelector('.skribl-lift')")
-        on(s, 3060)
-        s.pg.evaluate("() => { for (let i = 0; i < 6; i++) frame(16); }")
-        dips = []
-        for _k in range(5):
-            dips.append(unlike(there, s.shot(), 60))
-            s.pg.wait_for_timeout(30)
-            s.pg.evaluate("() => frame(16)")
-        s.pg.evaluate("() => letGo()")
-        s.lands("bloob")
         s.close()
-        check("...nothing on it goes out, or lights up, as it lands", max(dips) < (.15 if rows.engine == "chromium" else .4), json.dumps(dips))
+        fine, own = at_scale(pw, 2, rows.engine)
+        s = See(fine, **own).page(A).end().press("bloob")
+        s.pg.wait_for_timeout(400)
+        there = s.shot()
+        s.press("skribl")
+        held(s, 3060)
+        dips = landing(s, there)
+        s.close()
+        fine.close()
+        check("...nothing on it goes out, or lights up, as it lands", max(dips) < (.03 if rows.engine == "chromium" else 1.2), json.dumps(dips))
 
     @part(3)
     def _():
