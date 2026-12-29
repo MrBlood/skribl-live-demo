@@ -133,6 +133,6 @@
 
   global.SkriblWays = global.SkriblWays || {};
   /* ms, back, stir, ease and dress are lib/inklift.js's; `ink` is what the words are written in there, and `ground` what lies under them: the night's own, at
-     its lightest (10 to 1). `from`: how far along the sky is dark enough that a name on it is a light one. beyond(host, ground, s, photo) is above. */
-  global.SkriblWays.evening = { ms: 3100, back: 0.6, stir: 0.17, ease: function (x) { return x; }, dress: dress, ink: '#f8f3ff', ground: [59, 38, 150], from: 0.46, beyond: beyond };
+     its lightest (10 to 1). `from`: how far along the sky is dark enough that a name on it is a light one. `at`: the moment that is its small picture. beyond(host, ground, s, photo) is above. */
+  global.SkriblWays.evening = { ms: 3100, back: 0.6, stir: 0.17, ease: function (x) { return x; }, dress: dress, ink: '#f8f3ff', ground: [59, 38, 150], from: 0.46, at: 0.74, beyond: beyond };
 })(window);

@@ -393,7 +393,7 @@ def register_routes(bp, *, index_route=False):
         @bp.get("/")
         def home():
             """Standalone-site root, registered only when index_route=True."""
-            return render_template("skribl/skribl_editor.html", skribl_brand=page_brand(),
+            return render_template("skribl/skribl_editor.html", signed=signed_for(None), skribl_brand=page_brand(),
                                    post_target=page_post_target(), skribl_studio=page_studio(),
                                    skribl_moving=app_moving())
 
@@ -500,7 +500,7 @@ def register_routes(bp, *, index_route=False):
         rewrap = _rewrap_id(compose or face or letters)
         reedit = _reedit_id(compose or face or letters or paper or tune)
         straight, into = _composing_for(compose and not (face or paper or tune))
-        return render_template("skribl/skribl_editor.html", compose=compose, straight=straight, into=into,
+        return render_template("skribl/skribl_editor.html", signed=signed_for(None), compose=compose, straight=straight, into=into,
                                bloob=_takes_words(compose and not (face or paper or tune or straight or into)),
                                skribl_brand=page_brand(composing=compose), rewrap=rewrap, reedit=reedit,
                                post_target=None if (compose or letters or rewrap or reedit) else page_post_target(),
@@ -545,7 +545,7 @@ def register_routes(bp, *, index_route=False):
         rewrap = _rewrap_id(compose)
         reedit = _reedit_id(compose)
         straight, into = _composing_for(compose)
-        return render_template("skribl/skribl_flip.html", compose=compose, straight=straight, into=into,
+        return render_template("skribl/skribl_flip.html", signed=signed_for(None), compose=compose, straight=straight, into=into,
                                bloob=_takes_words(compose and not (straight or into)),
                                skribl_brand=page_brand(composing=compose), rewrap=rewrap, reedit=reedit,
                                post_target=None if (compose or rewrap or reedit) else page_post_target(),

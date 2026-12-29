@@ -17,6 +17,7 @@
  *   `skribl:name` to the name, { d, box, wide, high }: another in its place, as somebody signs it
  *   dress() -> [r, g, b], the paper's ground; place() puts it where it stands; ready() a promise that the drawing's lines are here, or have had their time
  *   comes(words) -> a promise of them, once the way they come is here too; laid(L) writes them in its ink, and says which; both before they are laid
+ *   small(way, as, wide) -> a promise of a canvas: the words `as` they are written coming that way, at the one moment that says it best
  *   turn(side, landed)        asks for a side, on the way or not; landed(side) once it is there
  */
 (function (global) {
@@ -185,19 +186,28 @@
     }
     /* HOW THE WORDS COME, where their maker picked another way than their own ink (skribl/bloobs.py COMES): its file is named on the name's own button, and
        comes with the words. One that does not come, on a weak signal, is nothing lost: they come as ink. */
-    function comes(d) {
-      var src = d && d.comes && (name.getAttribute('data-ways') || '').split(' ').reduce(function (m, s) { return m || s.indexOf('/' + d.comes + '.js') > 0 && s; }, null), W = function () { return global.SkriblWays && global.SkriblWays[d.comes] || null; };
-      if (!src) return Promise.resolve(d);
+    function find(which) {
+      var src = which && (name.getAttribute('data-ways') || '').split(' ').reduce(function (m, s) { return m || s.indexOf('/' + which + '.js') > 0 && s; }, null), W = function () { return global.SkriblWays && global.SkriblWays[which] || null; };
+      if (!src || W()) return Promise.resolve(src ? W() : null);
       return new Promise(function (ok) {
-        function then() { way = W(); ok(d); }
-        if (W()) return then();
+        function then() { ok(W()); }
         var e = doc.createElement('script');
         e.src = src; e.onload = e.onerror = then; doc.head.appendChild(e);
         global.setTimeout(then, LINES_WAIT);
       });
     }
+    function comes(d) { return find(d && d.comes).then(function (w) { way = w; return d; }); }
     // Written in its own ink, wherever they are drawn from here on; and what they lie on.
-    function laid(L) { if (way && L) { L.ink = way.ink; L.strokes.forEach(function (s) { s.color = way.ink; }); } return way && way.ink; }
+    function tint(w, L) { if (w && L) { L.ink = w.ink; L.strokes.forEach(function (s) { s.color = w.ink; }); } return w && w.ink; }
+    function laid(L) { return tint(way, L); }
+    // A small picture of one of them at its own moment, `wide` px, to pick it by: this drawing, and these words.
+    function small(which, as, wide) {
+      return find(which).then(function (w) {
+        var q = now(), L = global.SkriblBloobWatch.lay(as, 0.2);
+        tint(w, L);
+        return I.make({ way: w, wide: wide, size: L.page, ground: css(paper), picture: q.picture, lines: lines(q, L.page[0]), source: own, words: L, wrote: 1 / 0, pace: as.pace }).picture(w ? w.at : 0.5);
+      });
+    }
     function lifter(B, q) {
       // (Held on their way to being written out, there are only so many words to fly, or to come back to.)
       var L = B.laid, page = B.view.firstElementChild, at = B.player.state();
@@ -257,7 +267,7 @@
 
     // The ground of what is up, for whatever stands round it (lib/fullbar.js): the night's, once it is one.
     function ground(was) { return function () { return way && worded ? css(way.ground) : was.call(me); }; }
-    return { dress: dress, place: place, ground: ground, ready: ready, comes: comes, laid: laid, turn: turn, watch: watch, flying: function () { return !!lift; },
+    return { dress: dress, place: place, ground: ground, ready: ready, comes: comes, laid: laid, small: small, shade: shade, turn: turn, watch: watch, flying: function () { return !!lift; },
              say: function (k) { name.setAttribute('aria-label', k ? 'Back to the drawing' : 'Read what ' + (said || 'its maker') + ' wrote'); } };
   }
 

@@ -11,8 +11,8 @@
  *   ITS LINES, the ones that can be seen in it: those that fly. Of a long drawing the longest, and an even few of the rest from its first minute to its
  *     last (MOST): the others step back with the picture. No line at all (a photo, a wash) and the ink runs out of what it is given instead: the name.
  *
- *   SkriblInkLift.make(o) -> { to(side, done), stir(), flying(), rest() }
- *       o.box       what they lie on; the lift lies over all of it, and is taken away as it lands
+ *   SkriblInkLift.make(o) -> { to(side, done), stir(), flying(), rest(), picture(s) }
+ *       o.box       what they lie on; the lift lies over all of it, and is taken away as it lands (or `o.wide`, how wide a picture of it is to be)
  *       o.size      [w, h] of the drawing, whose units everything here is in
  *       o.ground    the paper's colour, "rgb(...)"
  *       o.picture   { of, x, y, w, h }: an image or a canvas, and where in it the drawing is (its own pixels); null, none
@@ -25,6 +25,7 @@
  *                   far that goes), dress(o, stage, w, h) -> { put(s), all: its canvases, empty, rest() } }
  *   to(1) is the words, to(0) the drawing, and done(side) as it lands; asked again on the way, it turns round where it is
  *   stir() lifts a little of it and lays it down again; asked for the words meanwhile, it goes on from there
+ *   picture(s) -> a canvas of that moment of it, and nothing flies
  *   rest() -> a canvas of what stays under the words while they are up, of a way that has something of its own there; null, none
  *   SkriblInkLift.breath(picture, size, ground, px) -> a canvas: that picture, stepped back; what lies under the words while they are up (its `alpha`: how
  *       much of it is let through)
@@ -252,7 +253,7 @@
   } };
 
   function make(o) {
-    var W = o.size[0], H = o.size[1], box = o.box, wide = box.clientWidth, high = wide * H / W, dpr = Math.min(3, global.devicePixelRatio || 1), way = o.way || INK;
+    var W = o.size[0], H = o.size[1], box = o.box, wide = o.wide || box.clientWidth, high = wide * H / W, dpr = Math.min(3, global.devicePixelRatio || 1), way = o.way || INK;
     dpr = Math.min(dpr, Math.sqrt(2.6e6 / (wide * high)));
     var px = Math.round(wide * dpr), py = Math.round(high * dpr), s = 0, want = 0, clock = 0, raf = 0, last = 0, done = null, stage = null, now = null;
 
@@ -326,6 +327,14 @@
         c = now.rest();
         if (own) away()();
         return c;
+      },
+      picture: function (v) {
+        var e = canvas(px, py), c = e.getContext('2d');
+        dress(true); now.put(v);
+        c.fillStyle = o.ground; c.fillRect(0, 0, px, py);
+        [].forEach.call(stage.children, function (l) { c.globalAlpha = l.style.opacity === '' ? 1 : +l.style.opacity; c.drawImage(l, 0, 0, px, py); });
+        away()();
+        return e;
       },
       flying: function () { return !!raf; }
     };

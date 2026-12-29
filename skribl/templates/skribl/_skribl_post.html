@@ -5,7 +5,7 @@
     code (the Pad's editor_post.js, Flip's shareSkribl) drives it. -#}
 {% from 'skribl/_skribl_music_glyph.html' import music_glyph %}
 {% from 'skribl/_skribl_marks.html' import mark %}
-{% from 'skribl/_skribl_inline_player.html' import skribl_inline_draft %}
+{% from 'skribl/_skribl_inline_player.html' import skribl_inline_draft, skribl_name with context %}
 {% from 'skribl/_skribl_mode_tab.html' import paper_tabs %}
 {#- THE GALLERY TICK. One box, two questions: posting for itself, whether the
     drawing goes in Skribl's public gallery; added to a host's post (compose
@@ -76,8 +76,11 @@
             takes (FUTURE.md 6az, step 3; the look the owner agreed to, Dec 27),
             so they can be read over as they will be. In a <template> until
             there are some: nothing of the page's own stands on a paper
-            (lib/postsheet.js, ITS BLOOB). #}
-        {% if bloob_goes|default(false) %}<template id="postTabsTpl">{{ paper_tabs('Skribl', 'postTabs') }}</template>{% endif %}
+            (lib/postsheet.js, ITS BLOOB). OR ITS MAKER'S NAME, where a host
+            gives it (`signed`: models.signed_for), in the corner it will have
+            on the post (lib/postname.js). #}
+        {% if bloob_goes|default(false) and signed|default(none) %}<template id="postNameTpl" data-files="{{ skribl_asset('lib/bloobwatch.js') }} {{ skribl_asset('lib/inklift.js') }} {{ skribl_asset('lib/signedname.js') }} {{ skribl_asset('lib/postname.js') }}">{% call skribl_name(signed, '', ' id="postName"') %}{% endcall %}</template>
+        {%- elif bloob_goes|default(false) %}<template id="postTabsTpl">{{ paper_tabs('Skribl', 'postTabs') }}</template>{% endif %}
         <div class="post-preview" id="postPreview">
           <img id="postPreviewImg" class="post-preview-img" alt="Preview of your {{ W.piece }}">
         </div>
@@ -109,6 +112,18 @@
             <span class="seg" id="postItsBloobSeg" role="group" aria-labelledby="postItsBloobLabel"><span class="seg-slider"></span><button type="button" data-who="all" class="on">Goes with it</button><button type="button" data-who="me">Just for me</button></span>
             <span class="post-speed-hint" id="postItsBloobHint" data-all="Anyone who can see the drawing can read it." data-me="Only you can read it. Nobody else is told it&rsquo;s there.">Anyone who can see the drawing can read it.</span>
           </div>
+          {#- HOW THEY COME to whoever touches their maker's name (FUTURE.md 6az; the owner's yes to six ways, Dec 28, one at a time): each a small
+              picture of this drawing and these words, and pressed it is shown on the big one (lib/postname.js). #}
+          {% if signed|default(none) %}
+          <div class="post-field post-comes" id="postComes" hidden>
+            <span class="post-field-label" id="postComesLabel">How it comes <span class="post-field-optional">when your name is touched</span></span>
+            <span class="post-comes-row" role="group" aria-labelledby="postComesLabel">
+              <button type="button" data-comes="ink" aria-pressed="true"><span class="post-comes-pic" aria-hidden="true"></span>Ink</button>
+              <button type="button" data-comes="evening" aria-pressed="false"><span class="post-comes-pic" aria-hidden="true"></span>Evening</button>
+            </span>
+            <span class="post-speed-hint" role="status" data-hint data-ink="The lines you drew get up and become your words." data-evening="It gets dark, the stars come out, and your words are written from them."></span>
+          </div>
+          {% endif %}
           {% endif %}
           {# WRAP, A MOMENT (the owner's own idea, Dec 1; the mock's A, Dec 2:
              DECISIONS.md, "Wrap, mocked"). What shows before Play, under the
