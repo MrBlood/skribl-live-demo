@@ -8827,4 +8827,3 @@ Checks: `verify_signed.py`, `verify_ways.py` for the ways and the Post sheet,
 `verify_nameplace.py` for where it stands, and `verify_signing.py` for the signing
 and the first one met. Skribl's side of it: docs/INTEGRATION.md, "Their maker's
 name, in place of the tabs".
-
