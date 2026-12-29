@@ -14,14 +14,12 @@
     if (going) { var n = performance.now(); going.n++; going.far = Math.max(going.far, n - going.last); going.last = n; going.ms = Math.round(n - going.t); if (!l) going = null; }
     requestAnimationFrame(look);
   });
-  // A drawing with words in the Pad, and its Post sheet: once the editor is up (harness/waits.py EDITOR_UP), and asked for until it is there.
+  // A drawing with words in the Pad, once the editor is up (harness/waits.py EDITOR_UP): its Post button is the finger's to press.
+  var kept = false;
   if (/[?&]lab-post/.test(q)) var due = setInterval(function () {
     if (!(window.__skriblBoot && window.__skriblBoot.pad && document.getElementById('sidePill'))) return;
     clearInterval(due);
-    setTimeout(function () {
-      loadSkribl(S.payload);
-      var w = setInterval(function () { var K = window.bloob || (typeof bloob !== 'undefined' && bloob), o = document.getElementById('postOverlay'); if (o && o.classList.contains('open')) return clearInterval(w); if (K && K.kept()) document.getElementById('postBtn').click(); }, 1500);
-    }, 900);
+    setTimeout(function () { loadSkribl(S.payload); setTimeout(function () { kept = true; }, 1500); }, 900);
   }, 250);
   function r4(e) { if (!e || !e.getClientRects().length || getComputedStyle(e).visibility === 'hidden') return null; var r = e.getBoundingClientRect(); return r.width ? [r.left, r.top, r.width, r.height].map(Math.round) : null; }
   function ink(c) { if (!c || !c.width) return 0; var e = document.createElement('canvas'), g, d, n = 0; e.width = 70; e.height = 36; g = e.getContext('2d', { willReadFrequently: true }); g.drawImage(c, 0, 0, 70, 36); d = g.getImageData(0, 0, 70, 36).data; for (var i = 3; i < d.length; i += 4) if (d[i] > 12) n++; e.width = 0; return n; }
@@ -41,6 +39,7 @@
     put('open', document.querySelector('[data-sign-open]')); put('back', document.querySelector('[data-sign-back]')); put('now', document.querySelector('[data-sign-now]'));
     var t = document.querySelector('[data-sign-said]:not([hidden]) [data-sign-saying]'); if (t) d.said = t.textContent;
     var tip = document.querySelector('.name-tip.is-up'); if (tip) { put('tip', tip); d.said = tip.textContent; }
+    if (kept) put('post', document.getElementById('postBtn'));
     [].forEach.call(document.querySelectorAll('#postComes [data-comes]'), function (e) { put('s:' + e.getAttribute('data-comes'), e); if (e.getAttribute('aria-pressed') === 'true') d.comes = e.getAttribute('data-comes'); });
     d.flights = flights.map(function (g) { return g.n + 'f ' + (g.ms || 0) + 'ms, the longest ' + Math.round(g.far); }).join('; ');
     return JSON.stringify(d);

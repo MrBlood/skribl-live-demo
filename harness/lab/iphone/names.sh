@@ -21,8 +21,8 @@ COOKIE=$(python3 -c "import json; s=json.loads(open('/tmp/seat.js').read()[len('
 go() { TEST_RUNNER_LAB_COOKIE="$COOKIE" TEST_RUNNER_LAB_OUT=/tmp/lab TEST_RUNNER_LAB_MARK="${MARK:-}" TEST_RUNNER_LAB_POSTS="$IDS" TEST_RUNNER_LAB_SITE=http://localhost:5001 TEST_RUNNER_LAB_SCRIPT=/tmp/lab/say.js xcodebuild test-without-building -project Lab.xcodeproj -scheme Lab -destination "id=$UDID" -derivedDataPath /tmp/dd "$@" >> /tmp/test.txt 2>&1; echo "tested after ${SECONDS}s"; }
 T=-only-testing:LabUITests/Names
 xcrun simctl ui "$UDID" appearance light
-go $T
-xcrun simctl ui "$UDID" appearance dark; MARK=-dark go $T/test3Evening $T/test4Home $T/test5Link $T/test6Sheet
+if [ "${ONLY:-}" = few ]; then go $T/test6Sheet $T/test3Evening; else go $T; fi
+xcrun simctl ui "$UDID" appearance dark; if [ "${ONLY:-}" = few ]; then MARK=-dark go $T/test6Sheet; else MARK=-dark go $T/test3Evening $T/test4Home $T/test5Link $T/test6Sheet; fi
 kill $SERVE
 grep -E "error:|Test Case.*(passed|failed)" /tmp/test.txt | cut -c1-300 | head -30
 echo "===== SAID"; cut -c1-1000 /tmp/lab/said.txt; echo "===== SERVER"; grep -E '" (4|5)[0-9][0-9] ' /tmp/lab-server.log | sort | uniq -c | head -20; echo "===== PICTURES"; LAB_BIG='(a[1-5]|b[1-4]|c([1-9]|1[0-4])|d[1-7]|f[1-6]|g[1-4])-' python3 padpics.py

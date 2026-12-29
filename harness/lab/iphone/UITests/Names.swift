@@ -73,7 +73,7 @@ final class Names: XCTestCase {
   }
   // The Post sheet: their name on its picture, and how the words come.
   func test6Sheet() {
-    open("/skribl-pad?lab-post", "s:evening"); rest(2.2); shot("g1-sheet"); let a = says(); expect(a?.comes == "ink" && a?.box["name"] != nil, "their name on the picture, and Ink until another is picked: \(a?.comes ?? "")")
+    open("/skribl-pad?lab-post", "post"); rest(1.0); press("post"); until("the sheet") { $0.box["s:evening"] != nil }; rest(2.2); shot("g1-sheet"); let a = says(); expect(a?.comes == "ink" && a?.box["name"] != nil, "their name on the picture, and Ink until another is picked: \(a?.comes ?? "")")
     press("s:evening"); rest(1.2); shot("g2-shown"); until("the words, on the picture") { $0.side == "bloob" && !$0.flying }; rest(0.5); shot("g3-evening"); expect(says()?.comes == "evening", "picked: \(says()?.comes ?? "")")
     press("name"); until("the drawing") { $0.side == "skribl" && !$0.flying }; rest(0.5); shot("g4-back"); errs("the Post sheet")
   }
