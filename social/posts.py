@@ -1052,7 +1052,8 @@ def cards(entries, viewer, words=True, aligned=False):
             gone = url_for("social.bloob_delete", skribl_id=sid)
         # WORDS ON ITS BACK have its maker's name in the corner of it, in the two tabs' place, for whoever has names (signature.py).
         if sk is not None and sk.get("bloob"):
-            sk = dict(sk, signed=signature_of(who))
+            sig = signature_of(who)
+            sk = dict(sk, signed=dict(sig, at=sk["name_at"]) if sig and sk.get("name_at") else sig)      # (where they slid it, as they posted)
         # TAKEN DOWN (piece 5): only its maker is ever shown it, with the note.
         down = (getattr(p, "taken_down_at", None) is not None or (sk or {}).get("visibility") == "withheld"
                 or getattr(who, "taken_down_at", None) is not None)
