@@ -1253,7 +1253,9 @@ stays a sleep.
   that they never move, not for Tune; the edge of the window beside them; what is
   in the hand after; their dots; how they recede; a window made narrower with
   one out; every frame of the first second, and a press before their script has
-  come; their help. `SIDETABS_PART=1,2` runs a part. AND A SUITE THAT OPENS A
+  come; their help; and whole dots at 125, 150 and 175%, in a browser that is
+  itself at each scale (one told to imitate it paints a drawer soft by itself).
+  `SIDETABS_PART=1,2` runs a part. AND A SUITE THAT OPENS A
   DRAWER BY ITS BUTTON asks `browsing.way_in(page, "photo")` which one this
   window has, or lets `browsing.pad_drawer` press it.
 - `verify_drawfull.py` — draw in full screen, on a desk (the owner's A, "All

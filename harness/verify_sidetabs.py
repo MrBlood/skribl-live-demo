@@ -23,6 +23,8 @@ The Pad and Flip, each part on both:
   11. A WINDOW MADE NARROWER with a drawer open loses them and keeps the drawer; made wide again they are back.
   12. FROM THE FIRST FRAME: there before anything paints and never moved after; a press before their script has come is kept.
   13. THE HELP: a tab's card and its name tag stand at its left, over no other tab; an answer's Show me lights the tab, and goes on once it is pressed.
+  14. ON WHOLE DOTS at a Windows screen's scales (125, 150, 175%), in a browser that is itself at each (one told to imitate it paints a drawer soft by itself):
+      no dot between the drawer and the tabs is any color but their paper, and their lines are one line, as crisp.
 """
 import io
 import json
@@ -63,7 +65,7 @@ NOW = """() => { const r = (e) => { if (!e) return null; const b = e.getBounding
 
 
 def boot(b, ed, kw=None, query="", shape=None, before=None, wait=700):
-    c = b.new_context(**{"device_scale_factor": 1, **(kw or DESK)})
+    c = b.new_context(**{**({} if "no_viewport" in (kw or {}) else {"device_scale_factor": 1}), **(kw or DESK)})
     c.set_default_timeout(12000)
     c.set_default_navigation_timeout(60000)      # (a server just started reads its files through at the first asking)
     c.add_init_script(QUIET)
@@ -188,12 +190,13 @@ with sync_playwright() as p:
                 c, q = boot(b, ed, {"viewport": {"width": w, "height": h}, "has_touch": bool(touch)}, wait=300)
                 m = now(q)
                 t = m["tabs"]
-                ok = (m["on"] and t and m["words"] == ["Pen", "Text", "Photo", "Music"] and abs(t[2] - t[0] - 62) <= .5 and abs(t[3] - t[1] - 234) <= .5 and 9.5 <= w - t[2] <= 11.5 and m["R"] - t[2] >= .9
-                      and abs(t[1] - m["paper"][1]) <= 1 and t[1] >= m["header"][3] - 1 and m["paper"][2] + 16 <= t[0] + .5 and not m["media"] and not m["own"] and not q.errs)
+                ok = (m["on"] and t and m["words"] == ["Pen", "Text", "Photo", "Music"] and abs(t[2] - t[0] - 64) <= .5 and abs(t[3] - t[1] - 234) <= .5 and 9.5 <= w - t[2] <= 11.5 and m["R"] - t[2] >= .9
+                      and abs(t[1] - m["paper"][1]) <= 1 and t[1] >= m["header"][3] - 1 and m["paper"][2] + 16 <= t[0] + .5 and not m["media"] and not m["own"] and not q.errs
+                      and q.evaluate("() => window.SkriblChromeFit.SIDE.tabs") == round(t[2] - t[0]))      # (the width the script asks for room with is the one the sheet draws)
                 if not ok:
                     wrong[f"{w}x{h}"] = [m, q.errs]
                 c.close()
-            check(f"{ed}: seven windows of a computer and a tablet on its side have the four, 62 wide, 10px from the window's own side (and never flush with the strip the page keeps for a scrollbar), level with the"
+            check(f"{ed}: seven windows of a computer and a tablet on its side have the four, 64 wide, 10px from the window's own side (and never flush with the strip the page keeps for a scrollbar), level with the"
                   " drawing's top, the drawing 16px clear of them or more; and no Photo and music in the row", not wrong, json.dumps(wrong)[:900])
             wrong = {}
             WIDE = {"w": 944, "h": 531, "ink": False}
@@ -720,6 +723,31 @@ with sync_playwright() as p:
                   [s[0] for s in steps] == [["1 of 3", "Click Music, down the side.", "music"], ["1 of 3", "Click Photo, down the side.", "photo"], ["1 of 2", "Click Pen, down the side.", "draw"]] and all(s[1] for s in steps)
                   and [s[2][0] for s in steps if s[2]] == ["2 of 3", "2 of 3", "2 of 2"] and [s[2][2] for s in steps if s[2]][:2] == ["musicAddBtn", "photoAddBtn"] and [s[3] for s in steps] == ["music", "photo", "draw"] and not q.errs, json.dumps([steps, q.errs]))
             c.close()
+
+    if part(14) and not os.environ.get("SIDETABS_ENGINE"):
+        from PIL import Image
+        for scale in (1.25, 1.5, 1.75):
+            wide = waits.instrument(p.chromium.launch(args=[f"--force-device-scale-factor={scale}", f"--window-size={round(1920 / scale)},{round(1010 / scale)}"]))
+            for ed in ED:
+                for theme in ("light", "dark"):
+                    c, q = boot(wide, ed, {"no_viewport": True, "color_scheme": theme})
+                    if q.evaluate("() => document.documentElement.dataset.theme || ''") != theme:
+                        q.evaluate("(t) => { document.documentElement.dataset.theme = t; }", theme)
+                    press(q, "photo")
+                    q.mouse.move(300, 300)
+                    waits.settle(q, 500)
+                    im = Image.open(io.BytesIO(q.screenshot())).convert("RGB")
+                    D, t, d = q.evaluate("() => { const f = (e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map((v) => v * devicePixelRatio); }; return [devicePixelRatio, f(document.getElementById('sideTabs')), f(document.querySelector('.drawer-side'))]; }")
+                    whole = all(abs(v - round(v)) < .03 for v in (t[0], t[1], t[2], d[0], d[1], d[2]))
+                    X, T, B = round(t[0]), round(t[1]), round(d[3])
+                    paper = im.getpixel((X - 12, T + 40))
+                    seam = max(far(im.getpixel((x, y)), paper) for y in range(T + 8, B - 8) for x in range(X - 6, X + 6))
+                    lines = [[im.getpixel((x, T + k)) for k in range(-1, 3)] for x in (X - round(20 * D), X - 1, X + 1, X + round(24 * D))]
+                    tops = max(far(m, n) for row in lines[1:] for m, n in zip(row, lines[0]))
+                    check(f"{ed}, {theme}, a screen at {round(scale * 100)}%: the tabs and the drawer are on whole dots, nothing shows between them, and their top line is one line", abs(D - scale) < .01 and whole and seam <= 1 and tops <= 6 and not q.errs,
+                          json.dumps({"dots": D, "tabs": t, "drawer": d, "seam": seam, "top lines apart": tops, "lines": lines, "errs": q.errs}))
+                    c.close()
+            wide.close()
     b.close()
 
 bad = [r for r in results if not r[0]]
