@@ -18,7 +18,7 @@
  *       o.picture   { of, x, y, w, h }: an image or a canvas, and where in it the drawing is (its own pixels); null, none
  *       o.lines     [{ color, pts: [{ x, y, size }] }, ...], in the order they were drawn
  *       o.source(size)   lines to run the ink out of, in the same units, where the drawing has none to give
- *       o.words     lib/bloobwatch.js lay's; o.top, how far down them their paper is pushed, in units
+ *       o.words     lib/bloobwatch.js lay's; o.top, how far down them their paper is pushed, in units; o.wrote, up to which moment of theirs, in ms
  *       o.on(s)     how far it has come, at every frame: 0 the drawing, 1 its words
  *   to(1) is the words, to(0) the drawing, and done(side) as it lands; asked again on the way, it turns round where it is
  *   stir() lifts a little of it and lays it down again; asked for the words meanwhile, it goes on from there
@@ -236,8 +236,8 @@
       if (!mine) lines = o.source ? o.source(o.size) : [];
       D = measured(lines);
       // The words there are to see: those on the part of their paper that is up.
-      var L = o.words, w = measured(L.strokes.filter(function (q) { return q.y > V - 0.2 * L.cap && q.y - 1.2 * L.cap < seen; }).map(function (q) {
-        return { color: q.color, t0: q.pts[0].t, t1: q.pts[q.pts.length - 1].t, pts: q.pts.map(function (p) { return { x: p.x, y: p.y - V, size: p.size }; }) };
+      var L = o.words, w = measured(L.strokes.filter(function (q) { return q.y > V - 0.2 * L.cap && q.y - 1.2 * L.cap < seen && q.pts[0].t <= o.wrote; }).map(function (q) {
+        return { color: q.color, t0: q.pts[0].t, t1: q.pts[q.pts.length - 1].t, pts: q.pts.filter(function (p) { return p.t <= o.wrote; }).map(function (p) { return { x: p.x, y: p.y - V, size: p.size }; }) };
       }));
       w.high = L.cap;
       list = threads(D, w, o.pace || 4);

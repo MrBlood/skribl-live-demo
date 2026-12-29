@@ -103,7 +103,7 @@
   {#- A DRAWING WITH WORDS ON ITS BACK (skribl/bloobs.py), for whoever may read them: the paper's two tabs, and under the paper the words' own bar, times
       and line, in the page's own clothes (lib/linksides.js). Nothing of it is here for any other drawing. -#}
   {%- if bloob %}
-  {%- set theirs = " data-files=\"" ~ skribl_asset("inlineplayer.js") ~ " " ~ skribl_asset("lib/bloobwatch.js") ~ "\"" ~ (" data-wrapped" if bloob_wrapped else "")
+  {%- set theirs = " data-files=\"" ~ skribl_asset("inlineplayer.js") ~ " " ~ skribl_asset("lib/bloobwatch.js") ~ "\"" ~ (" data-wrapped" if bloob_wrapped else "") ~ (" data-flip" if post_kind == "flip" else "")
       ~ " data-hold='<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><rect x=\"6\" y=\"5\" width=\"4\" height=\"14\" rx=\"1\"/><rect x=\"14\" y=\"5\" width=\"4\" height=\"14\" rx=\"1\"/></svg>'" %}
   {%- set words = url_for(".skribl_bloob", public_id=public_id) %}
   {%- from 'skribl/_skribl_mode_tab.html' import paper_tabs %}{% from 'skribl/_skribl_inline_player.html' import skribl_name, words_box %}
