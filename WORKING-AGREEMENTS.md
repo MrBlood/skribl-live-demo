@@ -702,6 +702,15 @@ that local run is what justifies CI's PR-side trim.
   one sets a new one, and the browser keeps the last. (Main red after #1442
   and #1446, #1435's too: each picture's token replaced the one the page had
   read, and its post was refused; a person made with no face.)
+- **A WAY BACK IS PRESSED UNTIL YOU ARE OUT OF IT**, from each way in, after a form
+  and from a nudge. (Dec 29: Settings' arrow went round and round between two
+  pages, with every suite and the whole battery green: each row had pressed it
+  once. A cold read found it.)
+- **THE POST SHEET HAS A ROW UP AT A TIME, AND DOORS TO ITS ROWS ELSEWHERE**: a
+  check puts one up first (`browsing.post_row`); a change to the sheet runs
+  `verify_postchoices`, and `verify_socialcomments` 54 and `verify_socialdrawback`
+  25, which open it from a host's "Change". And a phone in a check has its home
+  bar (`harness/tools/ownphone.py`): 34px decided whether a row fitted.
 - **A NEW ADDRESS RUNS `verify_social`** (SOCIAL_PART=1 is enough): the site
   and Skribl share the top of blooby.app since Dec 21, and where two rules
   want one address the second is there and never seen, with nothing said. The

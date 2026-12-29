@@ -739,7 +739,7 @@ def register(bp):
     @_rests()
     def signin_out(public_id):
         """SIGN ONE DEVICE OUT (N7, your signed-in devices: the owner's "Yes
-        to all", Dec 20, to its mock): from Settings' Signing out, a row's
+        to all", Dec 20, to its mock): from Settings' Signed in, a row's
         Sign out, asked once. Its row ends, so its cookie is nobody's from
         its next page, and its nudges go. This device's own row signs out
         here, as Sign out does. Back to Settings, which says so."""

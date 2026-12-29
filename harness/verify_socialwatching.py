@@ -3,8 +3,8 @@ Dec 19, to its mock; DECISIONS.md, "Watching, your own replay settings"),
 through the demo's own server, with Chromium's virtual authenticator for the
 site's people.
 
-  1. THE PANEL: on Settings, under Moving on your page and above Your
-     passkeys, "Watching" with three rows in the mock's words and order
+  1. THE PANEL: a place of Settings (/you/watching; social/places.py),
+     "Watching" with three rows in the mock's words and order
      (Drawings start at: Artist's pick, Fit, As drawn; Sound: Off, On;
      Playing by themselves: As they open, When I tap), each Moving's own
      pieces (the one pill, its line), the first of each pressed to start;
