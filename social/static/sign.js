@@ -67,7 +67,8 @@
   }
 
   /* ONE FINGER AT A TIME, AND ONE WHOSE LIFT NEVER CAME IS GONE: off the glass's edge an iPhone may not say it was lifted, and the pen would wait for it for
-     ever (the owner's, in the Pad: skribl/static/lib/lostlift.js). Every touch names every finger there is, so one that is not among them has gone. */
+     ever (the owner's, in the Pad: skribl/static/lib/lostlift.js). Every touch names every finger there is, so one that is not among them has gone; and so
+     has one whose number a new finger has been given. */
   var id = null, touch = null, fresh = false, refused = null;
   function down(e) {
     if (sending || e.button > 0 || e.target.closest('button')) return;
@@ -79,7 +80,10 @@
     to(e, strip.getBoundingClientRect());
   }
   function lifted() { id = cur = off = touch = null; ready(); }
-  function gone(e) { return id !== null && touch !== null && ![].some.call(e.touches, function (t) { return t.identifier === touch; }); }
+  function gone(e) {
+    function ours(t) { return t.identifier === touch; }
+    return id !== null && touch !== null && (![].some.call(e.touches, ours) || e.type === 'touchstart' && [].some.call(e.changedTouches, ours));
+  }
   strip.addEventListener('pointerdown', down);
   strip.addEventListener('pointermove', function (e) {
     if (e.pointerId !== id) return;

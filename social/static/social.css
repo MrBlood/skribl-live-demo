@@ -3992,26 +3992,28 @@ a.post-face { text-decoration: none; }
    it to what is under it, so it never keeps anything from a finger; it goes
    at the first touch, a key, a scroll or six seconds. A fade and a short
    rise; under Reduce Motion the fade alone. */
-.tv-tip {
-  position: absolute; z-index: 30; top: 60px; left: 12px; width: 236px; padding: 10px 14px;
+/* AND THE FIRST NAME'S (nametip.js), under it, its point at it. */
+.tv-tip, .name-tip {
+  position: absolute; z-index: 30; top: 60px; left: 12px; width: 236px; margin: 0; padding: 10px 14px;
   border-radius: 14px; background: var(--card); color: var(--ink);
   box-shadow: 0 0 0 var(--edge) var(--card-edge), var(--float-drop);   /* CRISP: it floats */
   font-size: 15px; font-weight: 500; line-height: 1.35; pointer-events: none;
   opacity: 0; transform: translateY(-4px);
   transition: opacity 0.2s ease, transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-.tv-tip[hidden] { display: none; }
-.tv-tip.is-up { opacity: 1; transform: none; }
+.name-tip { width: max-content; max-width: 100%; }
+:is(.tv-tip, .name-tip)[hidden] { display: none; }
+:is(.tv-tip, .name-tip).is-up { opacity: 1; transform: none; }
 /* Its point at the TV's middle (72px in; the tip starts 12px in): a square
    on its corner, its two upper edges the card's line, its lower half over
    the tip's own edge, so the line runs round the point unbroken. */
-.tv-tip::before {
-  content: ""; position: absolute; top: -6px; left: 54px; width: 12px; height: 12px;
+.tv-tip::before, .name-tip::before {
+  content: ""; position: absolute; top: -6px; left: calc(var(--point, 60px) - 6px); width: 12px; height: 12px;
   background: var(--card); transform: rotate(45deg);
   border-top: var(--edge) solid var(--card-edge); border-left: var(--edge) solid var(--card-edge);
 }
 @media (prefers-reduced-motion: reduce) {
-  .tv-tip { transform: none; transition: opacity 0.2s ease; }
+  .tv-tip, .name-tip { transform: none; transition: opacity 0.2s ease; }
 }
 .ic-env .act-dot { fill: var(--new-dot); stroke: var(--page); stroke-width: 1.8; transition: opacity 0.4s ease; }
 .nav :is(.tab-activity, .tab-letters) { display: none; }

@@ -13,7 +13,8 @@ How a name brings a drawing's words is verify_signed.py's; this is whose lines i
   8. the first drawing of theirs with words: its page asks, once; signed, it goes to its corner; not now, and the drawing draws itself.
   9. the strip: its colours, its room for a finger, a narrow phone, and a swipe that signs and does not close.
  10. what a hand really does: runs off the paper, is lifted and nobody says so, slips, turns the phone, puts the sheet away while it is on its way.
- 11. no page error, and nothing the page's own policy refused.
+ 11. the first name anybody meets does it by itself, once, on Home, under a line that says how (nametip.js), and never in somebody's way.
+ 12. no page error, and nothing the page's own policy refused.
 
 SIGNING_ONLY=<n>[,<m>] runs those parts (calibration). SIGNING_ENGINE=webkit asks another engine.
 """
@@ -182,13 +183,17 @@ def _():
     check("...each point where it was, how wide the pen was and when, its pace with it", back[0][0] == (40.0, 60.0, 5.0, 0) and back[1][-1][3] > back[1][0][3] > back[0][-1][3], json.dumps([back[0][0], back[1][-1]]))
     flat = lambda **k: {**TY, **k}  # noqa: E731
     far = lambda *p: {"wide": 358, "lines": [[400, 600, 50, 0, *p]]}  # noqa: E731
+    # So many lines of so many points, right in everything else: there and back, a moment between two.
+    many = lambda n, m: {"wide": 358, "lines": [[400 + 10 * i, 600, 50, 100 * i] + [v for k in range(1, m) for v in (0, 90 if k % 2 else -90, 0, 1)] for i in range(n)]}  # noqa: E731
     bad = {"nothing": None, "words": "Ty", "a list": [], "no lines": flat(lines=[]), "lines of nothing": flat(lines=[[]]), "not lines": flat(lines="M0 0"), "no strip": {"lines": TY["lines"]}, "a strip as wide as a wall": flat(wide=9000), "a true strip": flat(wide=True),
            "half a point": far(10, 10, 0), "a word in it": far(10, 10, 0, "9"), "a part of a number": far(900.5, 0, 0, 9), "nothing at all in it": far(None, 0, 0, 9), "yes in it": far(True, 0, 0, 9),
            "off the strip": far(99999, 0, 0, 9), "far under it": far(900, 9000, 0, 9), "a pen as wide as a hand": far(900, 0, 900, 9), "a pen of nothing": far(900, 0, -50, 9), "back in time": {"wide": 358, "lines": [[400, 600, 50, 90, 900, 0, 0, -9]]},
            "a day of it": far(900, 0, 0, 86_400_000), "a dot": far(1, 0, 0, 9), "a number past counting": far(10 ** 30, 0, 0, 9),
-           "more lines than a name has": flat(lines=[TY["lines"][0]] * 61), "more points than a name has": flat(lines=[[400, 600, 50, 0] + [1, 0, 0, 0] * 4001])}
+           "more lines than a name has": many(61, 3), "more points than a name has": many(1, 4001)}
     got = [k for k, v in bad.items() if signature.check(v) is not None]
+    most = signature.check(many(60, 3)) and signature.check(many(1, 4000))
     check(f"nothing that is not a name is taken for one ({len(bad)} of them)", got == [], json.dumps(got))
+    check("...and one with as many lines, or as many points, as a name may have still is", bool(most))
     more = signature.check({**TY, "html": "<script>", "d": "M0 0", "lines": TY["lines"]})
     check("...and of what is, nothing is kept that is not its lines", more == good)
 
@@ -306,15 +311,26 @@ def _():
     Asks(jan).sign(JU)
     n = len(kept_of(jan))
     says = Asks(jan).page("/you/delete")
+    said = []
+
+    def heard(_c, _cur, sql, *_a):
+        said.append(sql)
     with app.test_request_context("/"):
+        sa.event.listen(db.engine, "before_cursor_execute", heard)
         delete_person(db.session, jan[0])
         db.session.commit()
+        sa.event.remove(db.engine, "before_cursor_execute", heard)
+    own = [i for i, q in enumerate(said) if q.startswith("DELETE FROM social_signatures")]
+    person_ = [i for i, q in enumerate(said) if q.startswith("DELETE FROM social_people ")]
     check("somebody who leaves takes every one they signed with them, one that was taken down too; and the page says so before", n == 2 and kept_of(jan) == [] and "your signature" in says.lower(), json.dumps([n, len(kept_of(jan))]))
+    check("...by the site's own hand, before they go: the database's cascade is a net under it and no more", len(own) == 1 and len(person_) == 1 and own[0] < person_[0], json.dumps([own, person_]))
 
 
 DESK = dict(viewport={"width": 1280, "height": 860}, device_scale_factor=1)
 PHONE = dict(viewport={"width": 402, "height": 812}, device_scale_factor=2, is_mobile=True, has_touch=True)
 QUIET = "try { localStorage.setItem('skribl.hello.v1', '1'); sessionStorage.setItem('blooby.splash.launch', '1'); } catch (e) {}"
+# (Before any of the page's own: while it is deaf, a finger's lift reaches nobody.)
+DEAF = "['pointerup', 'pointercancel', 'touchend', 'touchcancel', 'lostpointercapture'].forEach((k) => window.addEventListener(k, (e) => { if (window.__deaf) e.stopImmediatePropagation(); }, true));"
 WATCH = "document.addEventListener('securitypolicyviolation', (e) => (window.__csp = window.__csp || []).push(e.violatedDirective + ' ' + e.blockedURI));"
 STROKES = [[(40, 60), (150, 52)], [(92, 56), (82, 110), (74, 132), (96, 118), (120, 96), (112, 124), (128, 122), (150, 96), (144, 140), (132, 160), (150, 128), (190, 66), (182, 122), (206, 100), (226, 112), (250, 100), (296, 104)]]
 
@@ -325,7 +341,7 @@ class See:
         self.ctx = b.new_context(**{**DESK, **kw})
         self.ctx.set_default_timeout(12000)
         self.touch = bool(kw.get("has_touch"))
-        self.ctx.add_init_script(QUIET + WATCH)
+        self.ctx.add_init_script(QUIET + WATCH + DEAF)
         self.ctx.add_cookies([{"name": security.COOKIE, "value": cookie(who), "url": BASE}, {"name": signature.TRY_COOKIE, "value": "names", "url": BASE}])
         self.pg = self.ctx.new_page()
         self.sent = []
@@ -369,12 +385,11 @@ class See:
         way = [(x0 + (x1 - x0) * k / 6, y0 + (y1 - y0) * k / 6) for (x0, y0), (x1, y1) in zip(pts, pts[1:]) for k in range(6)] + [pts[-1]]
         for i, (x, y) in enumerate(way):
             cdp.send("Input.dispatchTouchEvent", {"type": "touchMove" if i else "touchStart", "touchPoints": [{"x": r["x"] + x, "y": r["y"] + y}]})
-        if not lift:
-            self.pg.evaluate("() => { const no = (e) => e.stopImmediatePropagation(), all = ['pointerup', 'pointercancel', 'touchend', 'touchcancel', 'lostpointercapture']; window.__deaf = () => all.forEach((k) => window.removeEventListener(k, no, true)); all.forEach((k) => window.addEventListener(k, no, true)); }")
+        self.pg.evaluate("(on) => { window.__deaf = on; }", not lift)
         cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
         if not lift:
             self.pg.wait_for_timeout(60)
-            self.pg.evaluate("() => __deaf()")
+            self.pg.evaluate("() => { window.__deaf = false; }")
         return self
 
     def up(self, on=True):
@@ -576,9 +591,10 @@ with sync_playwright() as pw:
         s.press("[data-sign-open]").up()
         w, h = s.pg.evaluate("() => [document.querySelector('[data-sign-strip]').clientWidth, document.querySelector('[data-sign-strip]').clientHeight]")
         s.finger([(60, 120), (90, 40), (120, -90), (170, -90), (190, 60), (w - 20, 90), (w + 25, 60)])
-        s.press("[data-sign-keep]").up(False)
-        got = signature._lines(json.loads(kept_of(who)[0][0]))
-        on = [(round(x), round(y)) for r in got for x, y, _w, _t in r]
+        s.press("[data-sign-keep]")
+        s.soon("() => document.getElementById('signSheet').hidden", 4000)
+        got = signature._lines(json.loads(kept_of(who)[0][0])) if kept_of(who) else []
+        on = [(round(x), round(y)) for r in got for x, y, _w, _t in r] or [(0, 99)]
         check("a flourish that runs off the paper ends at its edge, begins there again as it comes back, and the name is kept", len(got) == 2 and all(0 <= x <= w and 0 <= y <= h for x, y in on) and on[-1][0] >= w - 4 and min(y for _x, y in on) <= 4, json.dumps([len(got), on[-1], w, min(y for _x, y in on)]))
         s.press("[data-sign-open]").up()
         s.finger(TWO[0], lift=False)
@@ -606,7 +622,7 @@ with sync_playwright() as pw:
         # Put away while it is on its way.
         n = len(json.loads(kept_of(who)[-1][0])["lines"])
         for how in ("went", "did not"):
-            held = []
+            held, old = [], s.pg.evaluate(PANEL)["d"]
             s.pg.route("**/you/signature", lambda r: held.append(r))      # noqa: B023 -- (this time round's)
             s.press("[data-sign-open]").up()
             s.sign(TWO + [[(200, 60), (240, 100)]] if how == "went" else TWO[:1])
@@ -618,12 +634,12 @@ with sync_playwright() as pw:
                 s.pg.wait_for_timeout(20)
             (held[0].continue_ if how == "went" else held[0].abort)()
             if how == "went":
-                s.pg.wait_for_function("() => !document.querySelector('[data-sign-said]').hidden && !document.querySelector('[data-sign-back]').hidden")
-                s.pg.wait_for_timeout(100)
-                z = [s.pg.evaluate("() => [document.querySelector('[data-sign-saying]').textContent, document.getElementById('signSheet').hidden]"), len(json.loads(kept_of(who)[-1][0])["lines"])]
-                check("put away while it was on its way, it is kept and says so", z == [["That’s on all of them now.", True], 3] and n == 2, json.dumps([z, n]))
+                new = s.soon("() => document.querySelector('[data-sign-now] path').getAttribute('d') !== " + json.dumps(old), 4000)
+                z = [new, s.pg.evaluate("() => [document.querySelector('[data-sign-saying]').textContent, document.getElementById('signSheet').hidden]"), len(json.loads(kept_of(who)[-1][0])["lines"])]
+                check("put away while it was on its way, it is kept, and the page has it and says so", z == [True, ["That’s on all of them now.", True], 3] and n == 2, json.dumps([z, n]))
             else:
-                s.up()
+                s.soon("() => !document.getElementById('signSheet').hidden", 4000)
+                s.pg.wait_for_timeout(400)
                 z = s.pg.evaluate("() => [document.querySelector('[data-sign-fail]').hidden, document.querySelector('[data-sign-keep]').disabled]")
                 check("...and what did not go brings the strip up again, the name on it, and says so", z == [False, False] and s.ink() > .2 and len(json.loads(kept_of(who)[-1][0])["lines"]) == 3, json.dumps([z, s.ink()]))
             s.pg.unroute("**/you/signature")
@@ -637,9 +653,11 @@ with sync_playwright() as pw:
         s.finger([(30, 60), (60, 130), (wide - 30, 60)]).finger([(wide - 90, 100), (wide - 12, 124)])
         s.pg.set_viewport_size({"width": 402, "height": 812})
         s.pg.wait_for_function("(w) => { const e = document.querySelector('[data-sign-strip]'); return e.clientWidth < w && e.querySelector('canvas').width === Math.round(e.clientWidth * 2); }", arg=wide)
-        s.press("[data-sign-keep]").up(False)
+        was = kept_of(who)[-1][0]
+        s.press("[data-sign-keep]")
+        s.soon("() => document.getElementById('signSheet').hidden", 4000)
         got = json.loads(kept_of(who)[-1][0])
-        far = max(p[0] for r in signature._lines(got) for p in r)
+        far = max(p[0] for r in signature._lines(got) for p in r) if kept_of(who)[-1][0] != was else 0
         s.close()
         check("a phone turned with a name on it: all of it is still on the paper, and is kept", wide > 402 and got["wide"] < 402 and got["wide"] - 24 < far <= got["wide"], json.dumps([wide, got["wide"], far]))
 
@@ -669,10 +687,90 @@ with sync_playwright() as pw:
         t2 = Asks(person("uma", "Uma Dell")).page("/you/edit")
         check("one whose name was taken off is told so where they sign, and somebody who never signed is not", "The one you signed was taken off" in t and "Sign it yourself" in t and "taken off" not in t2 and "You haven’t signed yet" in t2)
 
+    @part(11)
+    def _():
+        vi, wes = person("vi", "Vi Lark"), person("wes", "Wes Pine")
+        for _n in range(3):
+            post(vi)
+        TIP = "() => { const t = document.querySelector('[data-name-tip]'), n = t.previousElementSibling && t.closest('.post-card') ? t.closest('.post-card').querySelector('.skribl-name') : null, r = t.getBoundingClientRect(), a = n && n.getBoundingClientRect(); return { up: !t.hidden && t.classList.contains('is-up'), say: t.textContent, under: !!n && r.top > a.bottom && r.top < a.bottom + 16 && r.left >= 0 && r.right <= innerWidth, side: n && n._two.side(), kept: localStorage.getItem('blooby.nameTip'), sides: [...document.querySelectorAll('.skribl-name')].filter((e) => e._two && e._two.side() === 'bloob').length }; }"
+        UP = "() => document.querySelector('[data-name-tip]').classList.contains('is-up')"
+        ON = "(() => { const n = [...document.querySelectorAll('.post-card .skribl-name')]; return n.length && n.every((e) => e._two); })()"
+
+        def home(quiet=True, **kw):
+            s = See(b, wes, **{**PHONE, **kw})
+            s.ctx.add_init_script("try { localStorage.setItem('blooby.tvTip', '1'); } catch (e) {}")
+            if quiet:      # (one drawing in sight, at rest: what plays by itself on Home is another suite's)
+                s.ctx.add_init_script("try { localStorage.setItem('skribl.watch', 'off'); } catch (e) {}")
+            s.go("/?feed=everyone")
+            s.pg.wait_for_function("() => " + ON)
+            return s
+
+        s = home()
+        z = [s.pg.evaluate(TIP)]
+        s.pg.wait_for_function(UP)
+        z.append(s.pg.evaluate(TIP))
+        s.pg.wait_for_function("() => [...document.querySelectorAll('.skribl-name')].some((n) => n._two.side() === 'bloob')")
+        z.append(s.pg.evaluate(TIP))
+        s.pg.wait_for_function("() => ![...document.querySelectorAll('.skribl-name')].some((n) => n._two.side() === 'bloob')")
+        z.append(s.pg.evaluate(TIP))
+        s.pg.wait_for_function("() => document.querySelector('[data-name-tip]').hidden")
+        check("the first name somebody meets on Home does it by itself: a line under it says how, the drawing becomes its words, and goes back",
+              not z[0]["up"] and z[0]["kept"] is None and z[1]["up"] and z[1]["under"] and z[1]["say"] == "Touch a name to read what’s written" and z[1]["kept"] == "1" and z[2]["side"] == "bloob" and z[2]["up"] and z[2]["sides"] == 1 and z[3]["side"] == "skribl" and z[3]["up"], json.dumps(z))
+        s.pg.reload()
+        s.pg.wait_for_function("() => " + ON)
+        s.pg.wait_for_timeout(2600)
+        check("...once: not when they come back", not s.pg.evaluate(TIP)["up"] and s.pg.evaluate(TIP)["sides"] == 0)
+        s.close()
+
+        # Theirs from the first touch: whatever side is up stays up, and nothing more happens.
+        s = home()
+        s.pg.wait_for_function("() => [...document.querySelectorAll('.skribl-name')].some((n) => n._two.side() === 'bloob')")
+        s.pg.touchscreen.tap(4, 420)      # (beside the cards: nothing is there)
+        s.pg.wait_for_function("() => document.querySelector('[data-name-tip]').hidden")
+        s.pg.wait_for_timeout(4600)
+        z = s.pg.evaluate(TIP)
+        s.close()
+        check("the first touch is theirs: the line goes, and the words that are up stay up", not z["up"] and z["sides"] == 1, json.dumps(z))
+
+        # A hand that has not stopped is not stopped for; and one that finds a name first is told nothing.
+        s = home()
+        for _k in range(8):
+            s.pg.mouse.wheel(0, 3)
+            s.pg.wait_for_timeout(350)
+        z = [s.pg.evaluate(TIP)["up"]]
+        s.press(".post-card .skribl-name")
+        s.pg.wait_for_function("() => [...document.querySelectorAll('.skribl-name')].some((n) => n._two.side() === 'bloob')")
+        s.pg.wait_for_timeout(2600)
+        z += [s.pg.evaluate(TIP)[k] for k in ("up", "kept", "sides")]
+        s.close()
+        check("not while a hand is moving; and somebody who touches one first has found it, and is told nothing", z == [False, False, "1", 1], json.dumps(z))
+
+        # Nothing over it, and the TV's own tip first.
+        s = home()
+        s.pg.evaluate("() => { const t = document.createElement('span'); t.className = 'tv-tip is-up'; t.id = 'tv'; document.body.appendChild(t); }")
+        s.pg.wait_for_timeout(2600)
+        z = [s.pg.evaluate(TIP)["up"]]
+        s.pg.evaluate("() => { document.getElementById('tv').remove(); }")
+        z.append(s.soon(UP, 3000))
+        s.close()
+        check("one tip at a time: it waits for the TV's", z == [False, True], json.dumps(z))
+        s = home(reduced_motion="reduce")
+        s.pg.wait_for_function(UP)
+        s.pg.wait_for_timeout(2500)
+        z = s.pg.evaluate(TIP)
+        s.close()
+        check("with no motion wanted the drawing stays as it is, and the line alone says it", z["up"] and z["sides"] == 0, json.dumps(z))
+        s = See(b, wes, **DESK).go("/?feed=everyone")
+        s.pg.wait_for_function(UP)
+        z = s.pg.evaluate(TIP)
+        s.close()
+        t = Asks(wes, names=False).page("/?feed=everyone")
+        check("on a desk it says click; and nobody who has the two tabs has any of it", z["say"] == "Click a name to read what’s written" and z["under"] and "nametip.js" not in t and "data-name-tip" not in t, json.dumps(z))
+
     b.close()
 
-if not ONLY or "11" in ONLY:
-    print("\n11")
+if not ONLY or "12" in ONLY:
+    print("\n12")
     check("no page error, no error on the console, and nothing the page's own policy refused", not ERRS, "; ".join(ERRS)[:900])
 
 SRV.shutdown()

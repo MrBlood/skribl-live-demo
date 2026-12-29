@@ -1276,10 +1276,12 @@ def home_page(skribl_blueprint="skribl"):
     from .follows import home_cards, home_items, home_shows, home_top
     items, nxt, show = home_items(me, home_shows(me))
     note = request.args.get("note")
+    # THE FIRST NAME ANYBODY MEETS shows them what one does (nametip.js), where names are what they have.
+    from .signature import trying
     # NEW DRAWINGS (follows.home_new): where this page begins, to ask what
     # has come in above it.
     return _page("feed.html", here="home", cards=home_cards(items, me), next=nxt, show=show, token=csrf_token(),
-                 note=note if note in NOTES else None, top=home_top(items))
+                 note=note if note in NOTES else None, top=home_top(items), names=trying())
 
 
 def register(bp, skribl_blueprint="skribl"):
