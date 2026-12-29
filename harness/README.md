@@ -2295,8 +2295,11 @@ stays a sleep.
   is picked. WAYS_ONLY=<n>[,<m>]. And `verify_tide.py`, the tide: how far up
   the paper the water stands, a moment at a time; the words on a paper washed
   clean; the name's ink as the water passes it; one sea in full screen, with no
-  seam at the paper. TIDE_ONLY=<n>[,<m>]. The site, the people and the flights
-  these and `verify_signed.py` lean on are `harness/namesite.py`.
+  seam at the paper. TIDE_ONLY=<n>[,<m>]. And where it stands, `verify_nameplace.py`:
+  the corner it is given and the place it is slid to, with a real finger, a
+  mouse and the keys, kept with the drawing and on every page that shows it.
+  NAMEPLACE_ONLY=<n>[,<m>]. The site, the people and the flights these and
+  `verify_signed.py` lean on are `harness/namesite.py`.
 
 ## Where a suite's rationale lives
 

@@ -15,7 +15,8 @@
  *       o.words()             lib/twosides.js's own of the words, once they are laid: { box, view, laid, as }
  *       o.bring()             a promise of them laid, whoever asked first
  *   `skribl:name` to the name, { d, box, wide, high }: another in its place, as somebody signs it
- *   dress() -> [r, g, b], the paper's ground; place() puts it where it stands; ready() a promise that the drawing's lines are here, or have had their time
+ *   dress() -> [r, g, b], the paper's ground; place() puts it where it stands (data-place, "across down" of the room it has: 0 its own edge on the
+ *                             paper's, 1 on the other; none, the bottom right), and free() -> [left, top, across, down], that room, in px; ready() a promise that the drawing's lines are here, or have had their time
  *   comes(words) -> a promise of them, once the way they come is here too; laid(L) writes them in its ink, and says which; both before they are laid
  *   small(way, as, wide) -> a promise of a canvas: the words `as` they are written coming that way, at the one moment that says it best
  *   turn(side, landed)        asks for a side, on the way or not; landed(side) once it is there
@@ -44,7 +45,7 @@
 
   function on(o) {
     var el = o.el, me = o.me, name = o.name, I = global.SkriblInkLift, svg = name.querySelector('svg');
-    var said = name.getAttribute('data-say') || '', put = (name.getAttribute('data-place') || '').split(' ').map(Number);
+    var said = name.getAttribute('data-say') || '';
     var paper = null, away = false, room = -1, worded = 0, lies = null, lift = null, going = false, stirred = false, stage = null, stood = '', had = null, way = null;
 
     /* ---- Its ink ---- */
@@ -84,14 +85,15 @@
     }
 
     /* ---- Where it stands ---- */
+    // The room it has on its paper: from where, and how far, a hair of it left at each edge.
+    function free(f) { f = el.getBoundingClientRect(); return [3, 2, f.width - name.offsetWidth - 6, f.height - name.offsetHeight - 4]; }
     function place() {
       var by = name.offsetParent, f = el.getBoundingClientRect(), s = name.style;
       if (!by || !f.width) return;
       var cap = Math.max(LEAST, Math.min(MOST, f.width * SHARE)) / CAP, w = name.getAttribute('data-wide') * cap, h = name.getAttribute('data-high') * cap;
       if (w > f.width * WIDE) { h *= f.width * WIDE / w; w = f.width * WIDE; }
       s.width = w.toFixed(1) + 'px'; s.height = h.toFixed(1) + 'px';
-      var W = name.offsetWidth, H = name.offsetHeight, x = f.width - W - 3, y = f.height - H - 2, r = by.getBoundingClientRect();
-      if (put.length > 1) { x = Math.max(0, Math.min(f.width - W, put[0] * f.width - W / 2)); y = Math.max(0, Math.min(f.height - H, put[1] * f.height - H / 2)); }
+      var W = name.offsetWidth, H = name.offsetHeight, at = (name.getAttribute('data-place') || '1 1').split(' '), R = free(), x = R[0] + at[0] * R[2], y = R[1] + at[1] * R[3], r = by.getBoundingClientRect();
       s.left = (f.left + x - r.left - by.clientLeft + by.scrollLeft).toFixed(2) + 'px'; s.top = (f.top + y - r.top - by.clientTop + by.scrollTop).toFixed(2) + 'px';
       // What says how long it took to draw stands on that foot too: it steps to the end the name is not at, or over it where there is no room beside (signed.css).
       var low = y + H > f.height - 58, left = x + W / 2 < f.width / 2, has = low ? left ? x + W - 4 : f.width - x - 4 : 0;
@@ -288,7 +290,7 @@
     function reset() { if (going) return; worded = 0; lies = null; if (o.words()) trace(o.words()); el.classList.remove('is-worded'); shade(); }
     // The ground of what is up, for whatever stands round it (lib/fullbar.js): the night's, from when it is one, on the way to it too.
     function ground(was) { return function () { var g = way && way.over(1); return g && lies === g ? css(g) : was.call(me); }; }
-    return { dress: dress, place: place, ground: ground, ready: ready, comes: comes, laid: laid, small: small, shade: shade, reset: reset, turn: turn, watch: watch, flying: function () { return !!lift; },
+    return { dress: dress, place: place, free: free, ground: ground, ready: ready, comes: comes, laid: laid, small: small, shade: shade, reset: reset, turn: turn, watch: watch, flying: function () { return !!lift; },
              say: function (k) { name.setAttribute('aria-label', k ? 'Back to the drawing' : 'Read what ' + (said || 'its maker') + ' wrote'); } };
   }
 

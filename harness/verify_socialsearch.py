@@ -1152,10 +1152,11 @@ with app.app_context():
     # ------------------------------------------------------------------ 9
     # Every frame from now for `ms`, into window.__fpFrames: [time, the swap's
     # opacity, the People part's first person (or none), the page's scroll].
-    FRAMES = r"""(ms) => { const s = document.querySelector('[data-gal-swap]'), t0 = performance.now(); window.__fpFrames = [];
-      (function f() { const r = s.querySelector('.fp-row .fp-words span');
-        window.__fpFrames.push([Math.round(performance.now() - t0), +getComputedStyle(s).opacity, r ? r.textContent : null, scrollY]);
-        if (performance.now() - t0 < ms) requestAnimationFrame(f); })(); }"""
+    # (A frame's time is its own, not when the check's turn came.)
+    FRAMES = r"""(ms) => { const s = document.querySelector('[data-gal-swap]'); let t0 = null; window.__fpFrames = [];
+      requestAnimationFrame(function f(t) { if (t0 === null) t0 = t; const r = s.querySelector('.fp-row .fp-words span');
+        window.__fpFrames.push([Math.round(t - t0), +getComputedStyle(s).opacity, r ? r.textContent : null, scrollY]);
+        if (t - t0 < ms) requestAnimationFrame(f); }); }"""
 
     if part(9, "kind: a search's People part fades out and back with the tiles, changed only unseen, on every frame;"
                " the page does not scroll"):
@@ -1178,13 +1179,17 @@ with app.app_context():
                 came = next((i for i, f in enumerate(fr) if f[2] == "@kiwi07"), None)
                 out_ = [f[1] for f in fr[:came]] if came is not None else []
                 back_ = [f[1] for f in fr[came:]] if came is not None else []
+                # (A page held up in the middle of it shows fewer of its frames, and the fade has taken its time all the same.)
+                whole = max((i for i, o in enumerate(out_) if o >= 0.98), default=None)
+                gone = fr[whole:came + 1] if came is not None and whole is not None else []
+                held = max((b_[0] - a_[0] for a_, b_ in zip(gone, gone[1:])), default=0)
                 res[screen] = {"came_at": fr[came][1] if came is not None else None,
-                               "fading": sum(1 for o in out_ if 0.02 < o < 0.98), "rising": sum(1 for o in back_ if 0.02 < o < 0.98),
+                               "fading": sum(1 for o in out_ if 0.02 < o < 0.98), "took": gone[-1][0] - gone[0][0] if gone else 0, "held": held, "rising": sum(1 for o in back_ if 0.02 < o < 0.98),
                                "ends": back_[-1] if back_ else None, "scroll": sorted({f[3] for f in fr}), "at": y0}
             check("a search typed in the box: the tiles and the People part fade out together over several frames, the"
                   " people change only once they cannot be seen (under 5% when Kiwi 07 first shows), and fade back up"
                   " over several frames to whole; the page does not scroll (phone and desk)",
-                  len(res) == 2 and all(r["came_at"] is not None and r["came_at"] < 0.05 and r["fading"] >= 2
+                  len(res) == 2 and all(r["came_at"] is not None and r["came_at"] < 0.05 and (r["fading"] >= 2 or r["held"] > 40 and r["took"] >= 80)
                                         and r["rising"] >= 2 and r["ends"] == 1 and r["scroll"] == [r["at"]] for r in res.values()),
                   json.dumps(res))
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop

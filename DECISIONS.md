@@ -81455,7 +81455,7 @@ Its source: `cal/lab-iphone-engine`, harness/lab/museum/posts (`[webkit-signed]`
 AGAINST THE PILLARS: powerful, any drawing, any photo, any words; playful, your lines get up and turn into what you meant; simple, one thing to touch, and it is the name of whoever made it; kind, nothing is taken off a drawing, and what comes back is the drawing to the pixel. DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? They sign it.
 
 
-## After v331 -- The signature on posts, built: its first piece (Dec 28, 8 to 11:15 PM; NOT MERGED, waiting on the owner's yes)
+## After v331 -- The signature on posts, built: its first piece (Dec 28, 8 to 11:15 PM; merged Dec 29 on the owner's yes, behind a switch only they have)
 
 THE FIRST OF FOUR PIECES, of what the entry before this one drew: a maker's name in the corner of a drawing that has words, and touched, the drawing's own lines become them. Written while the owner had not yet answered, so the only things in it that hang on an answer are Cal's own picks, each a line to change: signed last; Skribl's hand until somebody signs; touching the words writes them again; bottom right.
 NOBODY SEES IT BUT THE OWNER, and only once they have picked it: Settings, Watching, "Drawings with words: Two tabs | A name", a row nobody else has, kept on that browser alone (`social_try_names`; `signature.trying`). Everybody else has the two tabs, whose code is as it was but for one mend below. When the owner has seen the real thing and said so, the row, the tabs and `trying` go together.
@@ -81477,9 +81477,10 @@ ASKED OF THE iPHONE'S ENGINE AFTER THAT, row by row (its own suite, in WebKit on
 And one thing a suite of ours had not been able to see: the class a link's page wears was written in two halves, so nothing in the tree could say it was applied.
 SPEED: a touch is answered in about 60 ms here, and in half a second on a machine six times slower with the two-hour oak.
 NOT TESTED: the owner's own phone.
-WHAT WAITS ON THE OWNER: whether it may be merged behind that switch; the six questions on the page.
+THE OWNER'S YES (Dec 29, about 5:25 AM): asked "may I merge two things into main, so they go live on blooby.app", the signature behind this switch and the two small mends for everybody, they said "Yes".
+WHAT WAITS ON THE OWNER: the real thing, seen and said yes to, and then the tabs go; the six questions on the page.
 
-## After v331 -- Signing it, once, with a finger; and the first name anybody meets (Dec 28, 10 PM to midnight; NOT MERGED, waiting on the owner's yes to the first piece)
+## After v331 -- Signing it, once, with a finger; and the first name anybody meets (Dec 28, 10 PM to midnight; merged Dec 29 with the first piece, behind the same switch)
 
 THE SECOND AND THIRD OF THE FOUR PIECES, behind the same switch as the first: the owner alone has names, so the owner alone is asked to sign, and nobody else's page has a word of it.
 
@@ -81506,9 +81507,15 @@ WITH A FINGER ON APPLE'S OWN iPHONE 17 (the simulator, on a standard Mac of GitH
 A CHECK'S OWN FAULT, found by the whole run (two shards): Home has twenty at a time, and `verify_signed` had come to post more than that before it asked for its first again. It brings the one it asks for back to the top now.
 NOT TESTED: a real finger on a real phone.
 
-## After v331 -- Evening, the first of the ways the words can come; and where one is picked (Dec 28, 10:50 PM to 1 AM; NOT MERGED, NOT SHOWN YET)
+## After v331 -- Two small mends: a short name's gap, and where a page is after its drawing has had the screen (Dec 28, 10:50 PM to 12:15 AM; merged Dec 29 on the owner's yes, beside the signature)
 
-THE OWNER'S YES to evening was given on "Yes or no" (Dec 28); "evening first" is the order they were told. Nothing here has been seen by them, and where a way is picked is Cal's own drawing: it is shown before it goes anywhere.
+Both for everybody, and neither anybody's design: found while the signature was being built, and mended beside it.
+- "You      · @owner". An artist's name under a title was kept 44px wide, for a finger, so one of two or three letters left 26px of nothing before the dot after it. It is as wide as its letters now, and a finger's 44px reach past them over the dot and the handle, which are nobody's link. (`social.css` .art-by; `verify_socialart` 3.)
+- LEAVING FULL SCREEN YOU WERE AT THE TOP OF THE PAGE. A drawing that has the screen has left its page, and a post that is mostly its drawing (a tall one) is then too short to be scrolled: it slid to its top, unseen, and that is where you came back to, in a tab, in the app's own frame and on a computer. Whatever was scrolled round it is kept as it opens and put back as it is left. (`lib/postfull.js` where; `verify_socialposts` 18, in a window its page is too short for without its drawing: the first row written for it passed without the mend, on a page that was long enough.) It was on the list of what was still open.
+
+## After v331 -- Evening, the first of the ways the words can come; and where one is picked (Dec 28, 10:50 PM to 1 AM; shown on film Dec 29, merged that morning on the owner's yes, behind the same switch as the signature)
+
+THE OWNER'S YES to evening was given on "Yes or no" (Dec 28); "evening first" is the order they were told. They were sent a film of it at 3:40 AM on Dec 29, ten seconds on a practice post, and asked at about 6:20 for four yeses at once (this merged, only their account seeing it; sliding a name as it is posted; the Studio's search looking through words; Search putting accents aside): "All yes". WHERE A WAY IS PICKED, on the Post sheet, is Cal's own drawing and was not in the film: they meet it live, on their account alone.
 
 WHAT IT IS. Their name touched, the sky goes through its colours over the drawing, which is a silhouette against it; the stars come out, one for each line of the writing, and each goes out as its letter is written from it. It is night while the words are up. Touched again the words go back to being stars, and it is morning. Three seconds there, two back.
 WHAT CHANGED FROM THE MOCK, which drew a drawing's own lines on a painted sky:
@@ -81524,6 +81531,7 @@ READ COLD, the same night, and two more, each red first: touched to go back, and
 AND ONE MORE, while the tide was being drawn: on a computer, in full screen, the controls' own fade is the drawing's colours, on the drawing alone, and lay over the night as a pale haze the width of the paper. It steps aside while a sky passes under it.
 CHECKED. `verify_ways.py`, on browsers at 2, 3 and 1.25 dots to a pixel, and in the iPhone's engine, every row. TWENTY-EIGHT BREAKS: three got past, and their rows were given finer eyes. The words read at 5.1 to 1 at the least of it, over a red line 40 thick.
 SPEED: 60 frames a second here, 30 on a machine four times slower with no graphics chip; it starts within 30 ms.
+WHOLE, ON GITHUB, THREE TIMES. The first (52487301383) was red in its own landing row: looked at as it went, a busy runner saw a frame too soon. It is held still now and looked at from its first moment to its last, on a browser that is itself at that scale, and that found a true thing: the last word's end was not there yet as it landed. The second (52502460116, b0cae8f): 28 jobs green, every suite of these on both databases, and one row elsewhere, a search's fade. The tide's (52502470960): two more, the record dot's breathing and the Library's Play. Each green alone, here and there. THREE ROWS THAT A BUSY MACHINE TRIPS, mended beside it: a step is judged by the frame's own time, a fade held up has taken its time all the same, and ink not painted yet is asked for again; the dot's was shown red on a page held up a third of a second as it was, green as it is, and red on a dot that really jumps.
 AGAINST THE PILLARS: powerful, any drawing has a night; playful, your letters were stars; simple, one thing to press and it shows you; kind, nothing is taken off the drawing. DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? They choose how their words are met.
 ON APPLE'S OWN iPHONE 17 (the simulator; harness/lab/iphone/names.sh on `cal/lab-names`), with a finger, light and dark: a post, its full screen, and the Post sheet, each way pressed: all right. ONCE THE MAC STOOD STILL FOR HALF A MINUTE as the name was touched: the way's file did not come in time, and the words came out of the ink, as they are meant to.
 NOT TESTED: a phone.
@@ -81543,4 +81551,20 @@ FOUND BY IT, in evening: in full screen on a computer the controls' own fade lay
 
 CHECKED. `verify_tide.py`, twenty rows, on browsers at 2, 3 and 1.25 dots. SIXTEEN BREAKS, every one red; two got past at first, one because no motion had been asked by its end alone, one because what it broke could not be seen.
 AGAINST THE PILLARS: powerful, any drawing has a sea; playful, a wave; simple, one thing to touch; kind, it washes nothing away: the drawing is there when it goes out. DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? One more way for their words to be theirs.
-NOT TESTED: an iPhone's engine; a phone.
+IN THE iPHONE'S ENGINE (WebKit on GitHub): every row, at the first asking. WHOLE, ON GITHUB (52502470960, 7593014): 27 jobs green, every suite of the ways on both databases, and two rows elsewhere that a busy machine trips (the entry before this one).
+
+## After v331 -- Your name, slid where you like as you post (Dec 29, 6:30 to 8 AM; THE OWNER: "All yes, but what does this mean: Sliding your name when you post isn't built yet")
+
+WHAT IT IS. On the Post sheet a finger takes hold of your name on the drawing's picture and carries it anywhere on the paper; there it stands on the post, on Home, in BloobToob, in full screen and on its link. Behind the same switch as the rest of the signature: only the owner has names.
+WHERE IT STARTS. The bottom right, where a name is looked for. Where something is drawn there, or the words will lie there once they are up, it goes by itself to the quietest corner, in sight (how much there is in each corner is counted in the name's own size, the foot of the paper before its head). It is the FINISHED drawing's corner, which is what the name stands on, whatever the picture on the sheet shows before Play (an earlier moment, a wrapping paper); looked for once, as the sheet opens, and nothing pressed there after moves the name. That is sent with the post and never kept with the drawing: the drawing may have changed by the next time, and nobody chose it. What somebody slid is kept, with the words, and comes back with the drawing, a draft, Back to your Studio and Post it again.
+KEPT AS HOW FAR ACROSS AND HOW FAR DOWN, OF THE ROOM IT HAS ("0 1" is the bottom left), and not as a point on the paper: a name is as wide as its owner's hand made it, and is another size on every screen, so a corner is a corner everywhere. A small column of its own beside who the words are for (`skribl_post_bloobs.place`; a nullable column, no data work), because a card draws a name before anybody touches it and never opens the words.
+SAID ONCE, EVER, on the name, in the tips' own bubble: "Slide your name anywhere on it."; and the name slides a little and back to show what is meant. Tips stay under every sheet by an old rule (one lay on top of the Post sheet once), so this one is put IN the sheet (`hints.js`, `into`), solid, since it lies over the sheet's own words.
+A TOUCH IS STILL A TOUCH, AND IS ANSWERED AS THE FINGER COMES UP. A tap that comes within a quarter of a second of a slide is one Chrome keeps to itself (it takes it for the stopping of a scroll): the finger goes down and up and there is no click, five times in eight. FOUND BY A ROW THAT WAS RED ONCE IN A WHILE, and would have been a name that now and then does not answer.
+AND WITH A MOUSE the picture under the name began to be carried off (a browser's own way with a picture), and the name with it was let go: found the same way.
+THE KEYS: the arrows move it, a little at a time, for whoever has no finger on it.
+WHAT ELSE STANDS ON A DRAWING STEPS ASIDE wherever the name is: how long it took, Draw back, the player's bar.
+FLIP: shared, the one Post sheet.
+AGAINST THE PILLARS: powerful, anywhere; playful, it is under your finger; simple, it is already where it should be; kind, it never lands on what you drew, and nobody has to do a thing. DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? A painter signs where the picture asks for it.
+THREE OF ITS FAULTS WERE FOUND BY READING IT COLD, the suites green: any press on the sheet sent the name to the bottom right and back; the corner was the picture's and not the finished drawing's; and a name somebody had put at the bottom right themselves was kept as if nobody had.
+CHECKED: `verify_nameplace.py`; each of thirty-six things taken away in turn, its rows red.
+NOT TESTED: a phone.

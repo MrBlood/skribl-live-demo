@@ -599,7 +599,7 @@ def draft_from_post(public_id, author_id):
     # the editor writes them from their look.)
     words = bloob_for(public_id, author_id)[1]
     if words:
-        payload["bloob"] = {k: words[k] for k in ("v", "text", "look", "for", "comes") if k in words}
+        payload["bloob"] = {k: words[k] for k in ("v", "text", "look", "for", "comes", "place") if k in words}
     # ITS OWN SMALL PICTURE, as the tiles show it (pictures.picture_for: the
     # one kept beside the drawing, else the payload's own), when the drafts'
     # rule for a picture allows it; else none, and the Studio plays it.
