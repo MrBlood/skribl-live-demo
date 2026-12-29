@@ -36,7 +36,7 @@ from .creation import SkriblRejected
 from .deletion import SkriblNotFound
 from .describing import read_payload
 from .models import SkriblDraft, SkriblPost, normalise_user_id, session
-from .bloobs import bloob_for
+from .bloobs import bloob_for, remembered
 from .pictures import picture_for
 from .studiolink import page_studio
 from .validation import (MAX_AUDIO_BYTES, MAX_IMAGE_BYTES, _media_words, _payload_kind, _payload_line,
@@ -364,6 +364,22 @@ def list_drafts(author_id):
             .filter(SkriblDraft.user_id == owner)
             .order_by(SkriblDraft.updated_at.desc(), SkriblDraft.id.desc()).all())
     return [_summary(d) for d in rows]
+
+
+def search_drafts(q, author_id):
+    """{draft id: its words}, for the author's drafts whose own words, on the
+    back of their paper, hold `q`, read as somebody remembers them (bloobs.py
+    search_bloobs, which is this for what is posted; bloob_line says which line
+    of them it was). A host's seam: the Skribl site's Studio looks through what
+    is in progress with it.
+
+    The words are read where they lie, in the database: no drawing crosses to
+    be read here, and only a search reads them at all."""
+    owner, like = _owner(author_id), remembered(q)
+    if not like:
+        return {}
+    said = SkriblDraft.payload_json[("bloob", "text")].as_string()
+    return dict(session().query(SkriblDraft.public_id, said).filter(SkriblDraft.user_id == owner, said.regexp_match(like)).all())
 
 
 def _find(owner, public_id):
