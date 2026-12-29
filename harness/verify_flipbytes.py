@@ -822,6 +822,9 @@ with sync_playwright() as p:
         ctx = browser()
         t = Tab(ctx).photo().line()
         t.refuse(get=["flip:"]).go()
+        own = t.ask("""() => { _again.afresh(); _again.n = 3; flipMissing(); const spent = _again.n;
+          flipDocGen++; flipMissing(); const next = _again.n; flipDocGen--; flipMissing(); return [spent, next]; }""")
+        check("...its three askings spent it is asked by itself no more, and another flip on the pages has its own three", own == [3, 1], json.dumps(own))
         t.ask("() => { _again.afresh(); _again.at = performance.now(); }")
         bx = t.pg.locator("#pad").bounding_box()
         t.pg.mouse.move(bx["x"] + 60, bx["y"] + 90)
