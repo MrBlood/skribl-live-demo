@@ -81470,9 +81470,13 @@ FOUND BY BUILDING IT, each with a row that was red first:
 - WITH THE TWO TABS TOO, what is under a paper went up by a line when it was turned (words have no "long pauses skipped"), and a link's paper came out 14px bigger. The two sides' lines are one height now, for everybody. This is the one thing in it that anybody but the owner could see, and it is something that no longer moves.
 - A name read the ground before it stood on it (light where it lands, dark where it is), and one that is away while a drawing draws itself could be come to with a key. Both found by reading it cold.
 
-CHECKED. `verify_signed.py`, 87 rows, a site of its own in a browser, light and dark. FORTY-ONE BREAKS, each one thing taken away in a copy of the tree: 34 were red at once; seven got past, and the rows were made stricter until all seven were red too. WHOLE, ON THE BRANCH, on GitHub (52455551895, 76bc58c): 29 jobs, all green, both databases, Firefox's and the iPhone's engine with them; and here, what it touches.
+CHECKED. `verify_signed.py`, a site of its own in a browser, light and dark. FORTY-ONE BREAKS, each one thing taken away in a copy of the tree: 34 were red at once; seven got past, and the rows were made stricter until all seven were red too. WHOLE, ON THE BRANCH, on GitHub (52455551895, 76bc58c): 29 jobs, all green, both databases, Firefox's and the iPhone's engine with them; and here, what it touches.
+ASKED OF THE iPHONE'S ENGINE AFTER THAT, row by row (its own suite, in WebKit on GitHub, `cal/lab-names`, for nothing), and it said two things the box had not:
+- A MACHINE THAT IS SLOW ALL ALONG TOOK FIVE TIMES AS LONG. No frame was let to count for more than 48 ms, so that one long one is no jump; where every frame is 200 ms the ink took nine seconds. A frame counts for what it is, unless it is much longer than the one before.
+- A NAME ON A PHOTO AS LIGHT AS IT IS DARK CHANGED ITS INK as the drawing was played: its still and the player's own picture of one photo are a shade apart, and either ink would do. The one it has is the one it keeps, until the other is plainly the better.
+And one thing a suite of ours had not been able to see: the class a link's page wears was written in two halves, so nothing in the tree could say it was applied.
 SPEED: a touch is answered in about 60 ms here, and in half a second on a machine six times slower with the two-hour oak.
-NOT TESTED: the owner's own phone; an iPhone at all but for the page they were sent (the same code, pressed in its engine and looked at on Apple's simulator) and the site's own walk in that engine, which is green.
+NOT TESTED: the owner's own phone.
 WHAT WAITS ON THE OWNER: whether it may be merged behind that switch; the six questions on the page.
 
 ## After v331 -- Signing it, once, with a finger; and the first name anybody meets (Dec 28, 10 PM to midnight; NOT MERGED, waiting on the owner's yes to the first piece)
