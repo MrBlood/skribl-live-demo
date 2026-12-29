@@ -169,13 +169,13 @@ with sync_playwright() as pw:
         z = s.run(STAND)
         check("...and of what a finished drawing offers", z["ends"] >= 1 and well(z), json.dumps(z))
         s.close()
-        # What a page puts where its maker put it.
+        # What a page puts where its maker put it: how far across and how far down, of the room it has.
         s = See(b, **PHONE)
         s.pg.route("**/p/" + A, lambda r: r.fulfill(response=(got := r.fetch()), body=got.text().replace('data-wide="', 'data-place="0.2 0.12" data-wide="', 1)))
         s.page(A).end()
-        z = s.run("() => { const n = T.getBoundingClientRect(), f = E.getBoundingClientRect(); return [(n.left + n.width / 2 - f.left) / f.width, (n.top + n.height / 2 - f.top) / f.height, E.classList.contains('name-left'), E.style.getPropertyValue('--name-room')]; }")
+        z = s.run("() => { const n = T.getBoundingClientRect(), f = E.getBoundingClientRect(); return [(n.left - f.left - 3) / (f.width - n.width - 6), (n.top - f.top - 2) / (f.height - n.height - 4), E.classList.contains('name-left'), E.style.getPropertyValue('--name-room')]; }")
         s.close()
-        check("...or where its maker put it, and up there it asks no room of anything at the foot", near(z[0], .2, .02) and near(z[1], .12, .02) and z[2] is False and z[3] == "0.0px", json.dumps(z))
+        check("...or where its maker put it, and up there it asks no room of anything at the foot", near(z[0], .2, .005) and near(z[1], .12, .005) and z[2] is False and z[3] == "0.0px", json.dumps(z))
         s = See(b, **PHONE).page(A).end()
         at = []
         for w_ in (375, 430, 402):
