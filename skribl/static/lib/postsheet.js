@@ -913,6 +913,7 @@
       }
       clearTimeout(closeTimer);
       overlay.hidden = false;
+      sheet.scrollTop = 0;      // (at its head, its picture first: it kept where the last look at it had been scrolled to)
       syncBloob();
       keepBar();
       capHand = false; captionInput.style.height = ''; fitCaption(true);   // the caption fits its words again

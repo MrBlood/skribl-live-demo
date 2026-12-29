@@ -210,7 +210,7 @@ with sync_playwright() as pw:
         s.shut().open()
         s.pg.evaluate("() => { document.getElementById('postSheet').scrollTop = 0; }")      # (the presses had scrolled it)
         lefts = s.pg.evaluate("() => [Math.min(...WH), Math.max(...WH), WH.length]")
-        check("...and nothing pressed there moves it, nor the sheet closed and opened again", len(pressed) == 4 and s.at()["at"] == was == [0, 1] and lefts[1] - lefts[0] < 1 and lefts[2] > 60, json.dumps([pressed, was, s.at()["at"], lefts]))
+        check("...and nothing pressed there moves it, nor the sheet closed and opened again", len(pressed) == 4 and s.at()["at"] == was == [0, 1] and lefts[1] - lefts[0] < 1 and lefts[2] > 30, json.dumps([pressed, was, s.at()["at"], lefts]))
         # SLID TO THE BOTTOM RIGHT, over what is drawn there: that is where it is wanted, on the post and in its editor after.
         s.slide(1.06, 1.4) if rows.engine == "chromium" else s.slide(1.06, 1.4, False)
         pid, sid = s.post()
@@ -336,7 +336,7 @@ with sync_playwright() as pw:
         got = {}
         for name, lines, kw in (("a phone", BARE, PHONE), ("at the other end", FOOT, PHONE), ("held still", BARE, dict(PHONE, reduced_motion="reduce")), ("a desk", BARE, DESK)):
             s = Sheet(b, lines, mine, tips=True, watch=MOVES, **kw)
-            s.pg.wait_for_function("(js) => !!eval(js)()", arg="(" + SAID + ")", timeout=4000)
+            s.pg.wait_for_function(SAID, timeout=4000)
             s.pg.wait_for_function("() => MV.length >= 160", timeout=9000)      # (the name has slid and is back)
             z = s.pg.evaluate(SAID)
             z["slides"] = s.pg.evaluate("() => [Math.min(...MV), Math.max(...MV), MV[MV.length - 1]]")

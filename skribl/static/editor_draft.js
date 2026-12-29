@@ -793,7 +793,7 @@ function serializeAutosave() {
   // origin's whole localStorage. Both lists or neither; anything the packer
   // will not describe exactly falls back to the plain form.
   let pk = null, rpk = null;
-  if (P && strokes.length + (deepest ? deepest.strokes.length : 0) >= PACK_FROM) {
+  if (P && strokes.length + (deepest ? deepest.strokes.length : 0) >= P.FROM) {
     pk = P.pack(strokes, strokeGroups);
     rpk = (pk && deepest) ? P.pack(deepest.strokes, deepest.strokeGroups || []) : null;
     if (deepest && !rpk) pk = null;
@@ -854,13 +854,6 @@ function serializeAutosave() {
     ...bloob.said(true)   // ...and the words on its back, with the side it was left on
   });
 }
-
-// Past this many points (applied and undone together) the draft is packed.
-// The plain form is then over a megabyte, a fifth of the origin's shared
-// localStorage on a browser that counts it in characters and more on one that
-// counts bytes; under it the draft stays the JSON every reader and every suite
-// has always read, byte for byte.
-const PACK_FROM = 20000;
 
 // A packed draft read back into the plain form every reader expects. Throws
 // on a damaged record, and the callers treat that as nothing to restore, never
@@ -1801,6 +1794,10 @@ if (window.SkriblKeep) window.SkriblKeep.attach({
     setTimeout(writeAutosave, 200);
     bloob.again(saved.side);   // left on its words, it is come back to there
   }
+  // KEPT, AND NOT TO BE OPENED THIS TIME: it is packed, and what unpacks it did not come (a weak signal). Said, with a way to try
+  // again: an empty canvas and no word is a drawing gone, to whoever left one here. (Drawn on, it waits: lib/othertab.js.)
+  else if (!PAD_DRAFT_OFF && !window.SkriblPointPack && /"packed":/.test(localStorage.getItem(AUTOSAVE_KEY) || ''))
+    showToast('Your last drawing is safe. It couldn\u2019t be opened just now.', null, { label: 'Try again', onClick: () => location.reload() });
   // A shape noted with no drawing to bring back (one left behind) is dropped,
   // so the next open lays out a new drawing's shape. A post box and the letter
   // sheet keep no draft, and leave the Pad's note alone.

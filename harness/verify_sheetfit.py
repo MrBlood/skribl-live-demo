@@ -349,6 +349,8 @@ try:
                 pg.evaluate("() => { const t = document.getElementById('postCaptionInput'); t.value = ''; t.dispatchEvent(new Event('input')); }")
                 pg.keyboard.press("Escape"); pg.wait_for_timeout(600)
                 pg.click("#postBtn"); pg.wait_for_timeout(900)
+                # (It opens at its head since Dec 29, wherever it was scrolled to the last time: the row is gone to, as above.)
+                pg.evaluate("() => document.getElementById('postCaptionAdd').scrollIntoView({ block: 'center' })"); pg.wait_for_timeout(250)
                 emptied = pg.evaluate(FOLD)
                 check("opened again with words the caption is open; emptied, it folds again",
                       kept["field"] and not kept["add"] and not emptied["field"] and emptied["add"],
