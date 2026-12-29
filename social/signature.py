@@ -1,14 +1,18 @@
-"""A MAKER'S NAME, as it stands in the corner of a drawing that has words (FUTURE.md 6az; the signature, the owner's pick of twenty-one ways,
-Dec 28): signed once with their finger, violet, the pen's stroke under it; and, for somebody who has not signed yet, their first name in the
-Skribl hand, the owner's own letters, which everybody has in Text.
+"""A MAKER'S NAME, as it stands in the corner of a drawing that has words (FUTURE.md 6az; the signature: the owner's pick of twenty-one ways,
+Dec 28, DECISIONS.md, "The owner's answers"). Touched, the drawing's own lines become its words (Skribl's skribl_inline `signed`,
+lib/signedname.js). A name is lines, never letters: a first name in the Skribl hand, the owner's own letters, which everybody has in Text.
 
-A name here is LINES, never letters: [[(x, y, w), ...], ...] in units a capital is CAP of, y down from the baseline. mark() makes of them what a
-page draws (skribl_inline's `signed`): a few SVG paths, there from the first paint, that can write themselves.
+  * signature_of(who)       what a page draws of it, or None where the person looking has the paper's two tabs
+  * signed_link(skribl_id)  the same for the page a drawing's link opens (Skribl's set_signature_resolver; app.py installs it)
+  * trying()                WHO HAS NAMES: the site's admin, once they have picked them in Settings (Watching). Everybody else has the two tabs, until
+                            the owner has seen the real thing and said so; then this goes, and the tabs with it
+
+THE MAKING OF ONE is all here and asks nothing of anybody: lettered() sets a first name in a hand, and mark() makes of its lines a few SVG paths, a
+capital CAP of its units tall, y down from the baseline, with the pen's own stroke under them.
 """
 import functools
 import json
 import math
-import os
 import pathlib
 
 CAP = 73.44
@@ -20,54 +24,65 @@ _UNDER = ((0.0, 31.5, 4.4), (1.3, 31.1, 4.7), (2.3, 31.1, 5.2), (3.5, 31.0, 5.5)
 WIDEST = 330
 
 
-@functools.lru_cache(maxsize=4)
+#: The letters a hand makes of its own and an accent, and which (lib/textwrite.js BARE and ACCENT); the rest are Print's.
+_OVER = {"á": "a´", "é": "e´", "ó": "o´", "ú": "u´", "ý": "y´", "à": "a`", "è": "e`", "ò": "o`", "ù": "u`", "ä": "a¨", "ë": "e¨", "ö": "o¨",
+         "ü": "u¨", "ÿ": "y¨", "ã": "a~", "ñ": "n~", "õ": "o~", "ç": "c¸"}
+#: Air either side of a letter, a space, and how thick the pen: in capitals, and in CAP's units.
+_SIDE, _SPACE, _PEN = 0.09, 0.36, 6.6
+
+
+@functools.lru_cache(maxsize=2)
 def _hand(name):
-    """A lettering of Text's (lib/textwrite.js decode): {letter: (lines, how far to the next)}, in capitals, y up."""
+    """A lettering of Text's (lib/textwrite.js decode): ({letter: its lines, in capitals, y up}, how tall a small letter is)."""
     doc = json.loads((_LETTERS / f"text-{name}.json").read_text())
     unit, per, out = doc.get("u", 1000), (3 if doc["kind"] == "hand" else 2), {}
     for key, raw in doc["g"].items():
-        adv, lines = (raw[0] / unit, raw[1:]) if per == 2 else (None, raw)
         made = []
-        for flat in lines:
+        for flat in raw if per == 3 else raw[1:]:
             at, row = [0] * per, []
             for i in range(0, len(flat) - per + 1, per):
                 at = [a + b for a, b in zip(at, flat[i:i + per])]
                 row.append((at[0] / unit, at[1] / unit))
             if row:
                 made.append(row)
-        out[key] = (made, adv)
-    return out
+        out[key] = made
+    return out, doc.get("x", 0) / unit
 
 
-def _laid(text, name):
-    """`text` in a lettering, its letters set as Text sets them (layoutLine): lines in capitals, and how wide."""
-    font, spare, x, out, seen = _hand(name), _hand("print"), 0.0, [], {}
-    for ch in text:
+def _letter(ch, again):
+    """One letter's lines: the Skribl hand's own, every other time its second try; an accent over its own letter; Print's; or None."""
+    (hand, small), (spare, _) = _hand("skribl"), _hand("print")
+    if again and ch + "2" in hand:
+        return hand[ch + "2"]
+    if ch in hand:
+        return hand[ch]
+    low = ch.lower()
+    if low in _OVER:
+        base, over = _OVER[low]
+        over_, xs = hand[over], [p[0] for r in hand[over] for p in r]
+        up = 1 - small if ch != low and over != "¸" else 0      # (drawn over a small letter: over a capital it sits a capital's height up)
+        mid = (min(xs) + max(xs)) / 2
+        return hand[base if ch == low else base.upper()] + [[(x - mid, y + up) for x, y in r] for r in over_]
+    return spare.get(ch)
+
+
+def lettered(name):
+    """`name` in the Skribl hand, each letter set as Text sets it (lib/textwrite.js layoutLine): its lines, or None where one of its letters is in
+    no hand here."""
+    x, out, seen = 0.0, [], {}
+    for ch in name:
         if ch == " ":
-            x += 0.36
+            x += _SPACE
             continue
-        n = seen[ch] = seen.get(ch, 0) + 1
-        lines, adv = font.get(ch + "2") if n % 2 == 0 and ch + "2" in font else font.get(ch, (None, None))
-        if lines is None:
-            lines, adv = spare.get(ch, (None, None))
-            adv = None
+        seen[ch] = seen.get(ch, 0) + 1
+        lines = _letter(ch, seen[ch] % 2 == 0)
         if not lines:
-            continue
-        if adv is None:
-            lo, hi = min(p[0] for r in lines for p in r), max(p[0] for r in lines for p in r)
-            x += 0.09
-            out += [[(p[0] - lo + x, p[1]) for p in r] for r in lines]
-            x += hi - lo + 0.09
-        else:
-            out += [[(p[0] + x, p[1]) for p in r] for r in lines]
-            x += adv
-    return out, x
-
-
-def lettered(first):
-    """A first name nobody has signed, in the Skribl hand; None where no letter of it is one we have (it is said in the phone's own face then)."""
-    lines, _ = _laid(first, "skribl")
-    return [[(x * CAP, -y * CAP, 6.6) for x, y in r] for r in lines] or None
+            return None
+        lo, hi = min(p[0] for r in lines for p in r), max(p[0] for r in lines for p in r)
+        x += _SIDE
+        out += [[((px - lo + x) * CAP, -py * CAP, _PEN) for px, py in r] for r in lines]
+        x += hi - lo + _SIDE
+    return out or None
 
 
 def _fewer(row, off=0.55):
@@ -91,7 +106,7 @@ def _num(v):
     return s[:-2] if s.endswith(".0") else s
 
 
-def mark(lines, slant=-0.1, own=True):
+def mark(lines, slant=0.0):
     """What a page draws of a name: {"d": [[path, how wide a pen], ...], "box": the viewBox, "wide", "high", "base"}; the last path but none is
     the stroke under it. A little aslant, as a name is."""
     lo, hi = min(p[0] - p[2] / 2 for r in lines for p in r), max(p[0] + p[2] / 2 for r in lines for p in r)
@@ -119,7 +134,7 @@ def mark(lines, slant=-0.1, own=True):
                 wide_ = w
             run.append(b)
         out.append([_path(run), round(wide_, 1)])
-    return {"d": out, "box": f"0 0 {_num(max(xs) + 1 - x0)} {_num(max(ys) + 1 - y0)}", "wide": round(max(xs) + 1 - x0, 1), "high": round(max(ys) + 1 - y0, 1), "own": own}
+    return {"d": out, "box": f"0 0 {_num(max(xs) + 1 - x0)} {_num(max(ys) + 1 - y0)}", "wide": round(max(xs) + 1 - x0, 1), "high": round(max(ys) + 1 - y0, 1)}
 
 
 def _path(run):
@@ -138,33 +153,43 @@ def _path(run):
 @functools.lru_cache(maxsize=512)
 def _lettered_mark(first):
     lines = lettered(first)
-    return mark(lines, slant=-0.06, own=False) if lines else None
+    return mark(lines, slant=-0.06) if lines else None
 
 
-def signature_of(who, mine=False):
-    """The name somebody's drawings wear, as it is NOW: the one they signed, or their first name in the Skribl hand until they do."""
+#: Which of the two a browser has, kept on it alone: "names", or nothing for the tabs.
+TRY_COOKIE = "social_try_names"
+
+
+def trying():
+    """Whether the person looking has names in the two tabs' place (see the top)."""
+    from flask import has_request_context, request
+    from .security import current_person
+    if not has_request_context():
+        return False
+    me = current_person()
+    return me is not None and bool(me.is_admin) and request.cookies.get(TRY_COOKIE) == "names"
+
+
+def signature_of(who):
+    """`who`'s name as a page draws it (docs/INTEGRATION.md, "Their maker's name, in place of the tabs"), as it is NOW and not as it was when they
+    posted: or None, and the paper has its two tabs."""
     from .models import first_name
-    first = first_name(getattr(who, "display_name", "") or "") or "?"
-    signed = _signed().get(getattr(who, "handle", None) or "")
-    made = _own_mark(json.dumps(signed)) if signed else _lettered_mark(first)
-    return dict(made, say=first, at=None, mine=bool(mine)) if made else None
-
-
-@functools.lru_cache(maxsize=512)
-def _own_mark(lines):
-    return mark([[tuple(p) for p in r] for r in json.loads(lines)], slant=0)
-
-
-@functools.lru_cache(maxsize=1)
-def _signed():
-    path = os.environ.get("BLOOBY_SIGNS")
-    return json.loads(pathlib.Path(path).read_text()) if path else {}
+    if who is None or not trying():
+        return None
+    # (A name in letters no hand here has, Ольга or 李, is written as their @handle, which is always in ones it has; and said as it is.)
+    first = first_name(who.display_name or "")
+    made = _lettered_mark(first) or _lettered_mark(who.handle)
+    return dict(made, say=first or who.handle)
 
 
 def signed_link(skribl_id):
-    """The name on a drawing's own link page: whoever posted it."""
+    """The name on the page a drawing's link opens: whoever made it, asked of Skribl for the person looking."""
     import sqlalchemy as sa
-    from .models import Person, Post
-    from .security import site
-    who = site().session().execute(sa.select(Person).join(Post, Post.person_id == Person.id).where(Post.skribl_id == skribl_id).limit(1)).scalar()
-    return signature_of(who) if who is not None else None
+    from skribl import describe_posts
+    from .models import Person
+    from .security import current_user_id, site
+    if not trying():
+        return None
+    by = (describe_posts([skribl_id], viewer_id=current_user_id()).get(skribl_id) or {}).get("user_id")
+    who = site().session().execute(sa.select(Person).where(Person.public_id == str(by))).scalar_one_or_none() if by else None
+    return signature_of(who)

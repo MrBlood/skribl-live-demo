@@ -1,0 +1,204 @@
+/* A MAKER'S NAME, WHERE A POST HAS ONE IN PLACE OF ITS PAPER'S TWO TABS (the signature: the owner's pick of twenty-one ways, Dec 28).
+ *
+ * It stands on the drawing, in its corner, the pen's own stroke under it (_skribl_inline_player.html skribl_name, signed.css). Touched, the drawing's own
+ * lines become its words (lib/inklift.js); touched again they go back, and touched on the way they turn round where they are. The words, their player and
+ * their line are lib/twosides.js's, which asks this for what its two tabs do otherwise. A host that gives no name has the tabs, and never loads this.
+ *
+ * THE NAME IS THE LAST THING THE PEN DOES: while a drawing draws itself nobody has signed it yet. As it ends it is signed, and where somebody stops it on
+ * the way it is there too. A Flip goes round and has no end, so it is always signed. A wrapped one gives nothing away until it is opened.
+ *
+ * THAT THERE IS MORE IS SAID BY THE INK, once: a drawing watched to its end is signed, and the first of its lines lift a little and lie down again.
+ *
+ *   SkriblSignedName.on(o) -> { dress(), place(), ready(), turn(side, landed), flying(), watch() }
+ *       o.el, o.me, o.name    the drawing's box, its player, the name
+ *       o.side()              which side is up: 0 the drawing, 1 its words; o.busy(), whether it is being turned over
+ *       o.words()             lib/twosides.js's own of the words, once they are laid: { box, view, laid, as }
+ *       o.bring()             a promise of them laid, whoever asked first
+ *   dress() -> [r, g, b], the paper's ground; place() puts it where it stands; ready() a promise that the drawing's lines are here, or have had their time
+ *   turn(side, landed)        asks for a side, on the way or not; landed(side) once it is there
+ */
+(function (global) {
+  'use strict';
+  var doc = global.document, NS = 'http://www.w3.org/2000/svg';
+  var still = global.matchMedia ? global.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+  // Its two inks (signed.css has them too): violet, and a pale one for what is dark. READS is WCAG's own measure for words, as painted.
+  var VIOLET = [93, 60, 224], PALE = [217, 204, 255], READS = 4.5;
+  // How wide a capital is of the paper, never too small to read nor big enough to shout; and at most how much of the paper a long name has.
+  var CAP = 73.44, SHARE = 0.0445, LEAST = 14.5, MOST = 26, WIDE = 0.46;
+  var LINES_WAIT = 2600;
+
+  function lum(c) { return [0.2126, 0.7152, 0.0722].reduce(function (t, w, i) { var v = c[i] / 255; return t + w * (v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)); }, 0); }
+  function ratio(a, b) { a = lum(a); b = lum(b); return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); }
+  function css(c) { return 'rgb(' + c.map(Math.round).join(', ') + ')'; }
+  function rgb(s) {
+    var h = /^#([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i.exec(s || ''), m = !h && /(\d+)\D+(\d+)\D+(\d+)/.exec(s || '');
+    return h ? [1, 2, 3].map(function (i) { return parseInt(h[i], 16); }) : m ? [+m[1], +m[2], +m[3]] : [246, 242, 234];
+  }
+  function mix(a, b, s) { return a.map(function (v, i) { return v + (b[i] - v) * s; }); }
+
+  function on(o) {
+    var el = o.el, me = o.me, name = o.name, I = global.SkriblInkLift, svg = name.querySelector('svg');
+    var said = name.getAttribute('data-say') || '', put = (name.getAttribute('data-place') || '').split(' ').map(Number);
+    var paper = null, away = false, room = -1, worded = 0, lift = null, going = false, stirred = false, stage = null;
+
+    /* ---- Its ink ---- */
+    function dress() { paper = rgb(name.getAttribute('data-ground') || global.getComputedStyle(el).backgroundColor); shade(); return paper; }
+    /* VIOLET, OR A PALE ONE ON WHAT IS DARK, whichever is the plainer on what it stands on; and each of its lines lies on a wider one of that ground, taken
+       only as far from its ink as it needs to read, so grass or a table's grain stops short of it, as it does of a painter's. On bare paper nobody sees it. */
+    function shade() {
+      if (!paper) return;      // (a wrapped one's still can come before anybody has opened it: dress asks again)
+      var g = worded ? paper : under() || paper, dark = ratio(PALE, g) > ratio(VIOLET, g), ink = dark ? PALE : VIOLET, to = dark ? [18, 14, 32] : ratio(VIOLET, paper) > READS ? paper : [255, 255, 255], s = 0, c = g;
+      while (s < 1 && ratio(ink, c) < READS) c = mix(g, to, s += 0.1);
+      name.classList.toggle('on-dark', dark);
+      name.style.setProperty('--name-edge', css(c));
+    }
+    // What is under it now: the middle one of all it covers, by its light.
+    function under() {
+      var p = me.now && me.now().picture, f, a, k, c, d, i, all = [];
+      if (!p) return null;
+      try {
+        f = el.getBoundingClientRect(); a = name.getBoundingClientRect(); k = p.w / f.width;
+        c = doc.createElement('canvas'); c.width = 24; c.height = 12; c = c.getContext('2d', { willReadFrequently: true });
+        c.fillStyle = css(paper); c.fillRect(0, 0, 24, 12);
+        c.drawImage(p.of, p.x + (a.left - f.left) * k, p.y + (a.top - f.top) * k, a.width * k, a.height * k, 0, 0, 24, 12);
+        d = c.getImageData(0, 0, 24, 12).data;
+        for (i = 0; i < d.length; i += 4) all.push([d[i], d[i + 1], d[i + 2]]);
+        return all.map(function (q) { return [lum(q), q]; }).sort(function (x, y) { return x[0] - y[0]; })[all.length >> 1][1];
+      } catch (e) { return null; }
+    }
+
+    /* ---- Where it stands ---- */
+    function place() {
+      var by = name.offsetParent, f = el.getBoundingClientRect(), s = name.style;
+      if (!by || !f.width) return;
+      var cap = Math.max(LEAST, Math.min(MOST, f.width * SHARE)) / CAP, w = name.getAttribute('data-wide') * cap, h = name.getAttribute('data-high') * cap;
+      if (w > f.width * WIDE) { h *= f.width * WIDE / w; w = f.width * WIDE; }
+      s.width = w.toFixed(1) + 'px'; s.height = h.toFixed(1) + 'px';
+      var W = name.offsetWidth, H = name.offsetHeight, x = f.width - W - 3, y = f.height - H - 2, r = by.getBoundingClientRect();
+      if (put.length > 1) { x = Math.max(0, Math.min(f.width - W, put[0] * f.width - W / 2)); y = Math.max(0, Math.min(f.height - H, put[1] * f.height - H / 2)); }
+      s.left = (f.left + x - r.left - by.clientLeft + by.scrollLeft).toFixed(2) + 'px'; s.top = (f.top + y - r.top - by.clientTop + by.scrollTop).toFixed(2) + 'px';
+      // What says how long it took to draw stands on that foot too: it steps to the end the name is not at (signed.css).
+      var low = y + H > f.height - 58, left = x + W / 2 < f.width / 2, has = low ? left ? x + W - 4 : f.width - x - 4 : 0;
+      el.classList.toggle('name-left', low && left);
+      if (room !== has) el.style.setProperty('--name-room', (room = has).toFixed(1) + 'px');
+      el.style.setProperty('--name-high', H + 'px');
+      name.classList.add('is-placed');
+      clear(y + H);
+    }
+    /* IN FULL SCREEN THE CONTROLS STAND OVER THE DRAWING'S FOOT, and so would the name under them: while they are up it stands on their heads, and as they
+       step back (lib/chromefade.js) it goes down to its corner again. */
+    function clear(foot) {
+      var st = el.classList.contains('is-immersive') && el.closest('.skribl-post-stage'), bar = st && st.querySelector('.player-bar'), up = 0;
+      if (st && st !== stage) { stage = st; new global.MutationObserver(place).observe(st, { attributes: true, attributeFilter: ['class'] }); }
+      if (bar && !st.classList.contains('chrome-asleep') && bar.getClientRects().length)
+        up = Math.min(0, (bar.querySelector('.player-progress:not([hidden])') || bar).getBoundingClientRect().top - 6 - (el.getBoundingClientRect().top + foot));
+      name.style.transform = up ? 'translateY(' + up.toFixed(1) + 'px)' : '';
+    }
+
+    /* ---- Signed ---- */
+    function watch() {
+      var is = el.classList.contains('is-playing') && !o.side(), s;
+      if (is === away || me.state().kind === 'flip' && !away) return;
+      away = is;
+      name.classList.toggle('is-away', is);
+      if (is) return;
+      s = me.state();
+      shade();
+      write(s.elapsedMs >= s.totalMs ? 900 : 360);
+      if (s.elapsedMs >= s.totalMs) stir();
+    }
+    // Each of its lines as long as its share of it, one after another, as it was written.
+    function write(ms) {
+      var all = [].slice.call(svg.children).filter(function (e) { return e.nodeName === 'path'; }), far = all.map(function (e) { return e.getTotalLength(); }), sum = far.reduce(function (a, b) { return a + b; }, 0) || 1, t = 0;
+      if (still.matches || !svg.animate) return;
+      svg.firstElementChild.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms, easing: 'ease-in' });
+      all.forEach(function (e, i) {
+        var l = far[i] + 1, d = ms * far[i] / sum;
+        e.style.strokeDasharray = l + ' ' + (l + 20);
+        e.animate([{ strokeDashoffset: l + 8 }, { strokeDashoffset: 0 }], { duration: Math.max(1, d), delay: t, fill: 'backwards' }).onfinish = function () { e.style.strokeDasharray = ''; };
+        t += d;
+      });
+    }
+    var stirring = null;
+    function stir() {
+      if (stirred || still.matches || !I) return;
+      stirred = true;
+      o.bring().then(function (B) {
+        global.setTimeout(function () {
+          if (!B || !B.laid || o.side() || o.busy() || away || el.classList.contains('is-playing') || !seen()) return;
+          stirring = lifter(B, me.now());
+          stirring.stir();
+        }, 700);
+      });
+    }
+    function seen() { var r = el.getBoundingClientRect(); return el.isConnected && r.bottom > 0 && r.top < global.innerHeight; }
+
+    /* ---- One side becomes the other ---- */
+    // The lines are the drawing's own: brought for the touch where it has not been watched, and not waited for for ever.
+    function ready() { return !me.load ? Promise.resolve() : Promise.race([me.load(), new Promise(function (ok) { global.setTimeout(ok, LINES_WAIT); })]); }
+    // Every line of ink, as big as its words' paper has it: no rubbing out, and no water, which has no edge to lift by.
+    function lines(q, wide) {
+      var out = [], s = null, n = Math.min(q.strokes.length, q.upto), k = q.size ? wide / q.size[0] : 1, i, p;
+      for (i = 0; i < n; i++) {
+        p = q.strokes[i];
+        if (p.start || !i) { s = p.erase || p.pen === 'water' ? null : { color: p.color, grain: !!p.pen, pts: [] }; if (s) out.push(s); }
+        if (s) s.pts.push(k === 1 ? p : { x: p.x * k, y: p.y * k, size: p.size * k });
+      }
+      return out;
+    }
+    // The name's own, where a drawing has none to give: the ink runs out of it.
+    function own(size) {
+      var f = el.getBoundingClientRect(), k = size[0] / f.width;
+      return [].map.call(svg.querySelectorAll('svg > path'), function (e) {
+        var m = e.getScreenCTM(), far = e.getTotalLength(), n = Math.max(2, Math.round(far / 6)), pts = [], i, p;
+        for (i = 0; i <= n; i++) { p = e.getPointAtLength(far * i / n).matrixTransform(m); pts.push({ x: (p.x - f.left) * k, y: (p.y - f.top) * k, size: e.getAttribute('stroke-width') * m.a * k }); }
+        return { color: css(ratio(PALE, paper) > ratio(VIOLET, paper) ? PALE : VIOLET), pts: pts };      // (as it is on bare paper, whatever it wore on a photo)
+      });
+    }
+    function lifter(B, q) {
+      var L = B.laid, page = B.view.firstElementChild;
+      return I.make({ box: el, size: L.page, ground: css(paper), picture: q.picture, lines: lines(q, L.page[0]), source: own, words: L, top: page.clientWidth ? B.view.scrollTop * L.page[0] / page.clientWidth : 0, pace: B.as.pace,
+        on: function (s) { var w = s > 0.14 ? 1 : 0; if (w !== worded) { worded = w; shade(); } } });
+    }
+    // THE DRAWING STAYS UNDER ITS WORDS, a breath of itself; none is kept once it is back.
+    function trace(B, picture) {
+      var was = B.box.querySelector('.skribl-words-trace'), c;
+      if (was) { was.remove(); was.width = was.height = 0; }
+      if (!picture || !I || !B.laid) return;
+      c = I.breath(picture, B.laid.page, css(paper), el.clientWidth * Math.min(2, global.devicePixelRatio || 1));
+      c.className = 'skribl-words-trace'; c.style.opacity = c.alpha;
+      B.box.insertBefore(c, B.box.firstChild);
+    }
+    function turn(k, landed) {
+      var B = o.words(), q;
+      function there(s) { going = false; lift = null; worded = s; shade(); if (!s) { trace(B); el.classList.remove('is-worded'); } landed(s); }
+      if (going) { if (lift) lift.to(k, there); return; }
+      going = true;
+      el.classList.add('is-worded');      // (what stands on the drawing alone, its play button, steps aside as they set out and is back once they are: signed.css)
+      q = me.now();
+      if (k) trace(B, q.picture);
+      if (I && B.laid && !still.matches) {
+        lift = stirring && stirring.flying() ? stirring : lifter(B, q);
+        return lift.to(k, there);
+      }
+      // No motion wanted, or words whose writing was not kept: one gives way to the other where it stands.
+      worded = k; shade();
+      if (!B.box.animate) return there(k);
+      B.box.animate([{ opacity: 1 - k }, { opacity: k }], { duration: 260, easing: 'ease' }).onfinish = function () { there(k); };
+    }
+
+    // Each of its lines on a wider one of its own ground.
+    var edge = doc.createElementNS(NS, 'g');
+    edge.setAttribute('class', 'edge');
+    [].forEach.call(svg.children, function (e) { e = e.cloneNode(); e.setAttribute('stroke-width', +e.getAttribute('stroke-width') + 13); edge.appendChild(e); });
+    svg.insertBefore(edge, svg.firstChild);
+    if (me.load) name.addEventListener('pointerdown', function () { me.load(); }, { passive: true });
+    var pic = el.querySelector('.skribl-inline-poster');
+    if (pic) pic.addEventListener('load', shade);      // (a still that comes late is what it stands on, all the same)
+
+    return { dress: dress, place: place, ready: ready, turn: turn, watch: watch, flying: function () { return !!lift; },
+             say: function (k) { name.setAttribute('aria-label', k ? 'Back to the drawing' : 'Read what ' + (said || 'its maker') + ' wrote'); } };
+  }
+
+  global.SkriblSignedName = { on: on };
+})(window);

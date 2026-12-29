@@ -99,7 +99,7 @@ from flask import current_app, jsonify, redirect, render_template, request, url_
 from .accounts import _hidden_in, _json_error, _page, _rests, profile_url
 from .safety import between
 from .models import PERSON_PREFIX, WORDS_MAX, Person, Post, as_utc, first_name, new_public_id, utcnow
-from .security import csrf_token, current_person, origin_ok, over, public_origin, site, token_ok
+from .security import csrf_token, current_person, is_https, origin_ok, over, public_origin, site, token_ok
 
 # How a browser keeps a picture of the site's own that anybody may see (both
 # hands, an answer's tile): the words Skribl keeps its posters by
@@ -436,6 +436,9 @@ OVERS = ("all", "week")
 #: (Person.watch_start, watch_sound, watch_self; base.html says them on
 #: <html> for the players).
 WATCHING = {"start": ("artist", "fit", "drawn"), "sound": ("off", "on"), "self": ("open", "tap")}
+#: ...and one of the site's admin's alone, kept on the browser it is picked in and not with the account: whether a drawing with words has its
+#: paper's two tabs or its maker's name (signature.trying). It goes when the tabs do.
+WATCHING_TRY = ("tabs", "names")
 
 
 def person_moving_page(person, viewer, over="all"):
@@ -936,6 +939,7 @@ def cards(entries, viewer, words=True, aligned=False):
     from .likes import stats
     from .mutes import muted_ids
     from .reposts import Quoted, makers_of, stats as repost_stats
+    from .signature import signature_of
     every = [e if isinstance(e, dict) else _entry(*e) for e in entries]
     # A COMMENT OR A REPLY OUT IN THE WORLD (the comment thread, step 3:
     # reposted, or kept in Bookmarks) is a card of its own, made by
@@ -1044,6 +1048,9 @@ def cards(entries, viewer, words=True, aligned=False):
                        created_at=e["at"])
             url = url_for("social.bloob_page", skribl_id=sid)
             gone = url_for("social.bloob_delete", skribl_id=sid)
+        # WORDS ON ITS BACK have its maker's name in the corner of it, in the two tabs' place, for whoever has names (signature.py).
+        if sk is not None and sk.get("bloob"):
+            sk = dict(sk, signed=signature_of(who))
         # TAKEN DOWN (piece 5): only its maker is ever shown it, with the note.
         down = (getattr(p, "taken_down_at", None) is not None or (sk or {}).get("visibility") == "withheld"
                 or getattr(who, "taken_down_at", None) is not None)
@@ -2352,6 +2359,14 @@ def register(bp, skribl_blueprint="skribl"):
         body = request.get_json(silent=True)
         which = body.get("which") if isinstance(body, dict) else None
         want = body.get("to") if isinstance(body, dict) else None
+        if which == "signed" and me.is_admin and want in WATCHING_TRY:
+            from .signature import TRY_COOKIE
+            resp = jsonify({"ok": True, "which": which, "to": want})
+            if want == "names":
+                resp.set_cookie(TRY_COOKIE, want, max_age=365 * 24 * 3600, path="/", secure=is_https(), httponly=True, samesite="Lax")
+            else:
+                resp.delete_cookie(TRY_COOKIE, path="/", secure=is_https(), httponly=True, samesite="Lax")
+            return resp
         if not isinstance(which, str) or which not in WATCHING or not isinstance(want, str) \
                 or want not in WATCHING[which]:
             return _json_error("bad", 400)

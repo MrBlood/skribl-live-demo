@@ -433,8 +433,9 @@
   /* WATERCOLOR'S WATER, ONLY FOR A POST THAT HAS SOME (lib/watercolor.js; the
    * owner's "All yes", Dec 16): named on this script's tag, fetched once. */
   var WATER_SRC = CUR && CUR.getAttribute('data-watercolor');
-  // What turns a paper over to its words (lib/twosides.js, and what it reads), fetched only for a box that has the two tabs.
-  var TWO_SRC = CUR && CUR.getAttribute('data-two');
+  // What turns a paper over to its words (lib/twosides.js, and what it reads), fetched only for a box that has the two tabs; and what a maker's name in
+  // their place reads besides (lib/signedname.js).
+  var TWO_SRC = CUR && CUR.getAttribute('data-two'), NAME_SRC = CUR && CUR.getAttribute('data-name');
   function hasWater(st) {
     for (var k = 0; k < (st || []).length; k++) if ((k === 0 || st[k].start) && st[k].pen === 'water') return true;
     return false;
@@ -949,7 +950,7 @@
      * blank rectangle: the composer showed an empty box where the drawing was
      * meant to be. Posterless, idle is the FINISHED drawing. */
     var hasPoster = !!poster;
-    var payload = null, loading = false, failed = false;
+    var payload = null, loading = false, failed = false, arriving = null;
     var timeline, flipFrames, flipFps = 12, flipPlan;
     var totalMs = 0, size = null, under = null;
     /* NOT `under`, which is the background colour and photo (adopt). This is
@@ -1136,14 +1137,17 @@
       marks: function (list) { if (list) { marks = [].concat(list); markW = -1; paintLine(); } return marks.slice(); },
       /* The drawing's ground, which a full screen wears to its edges. */
       ground: function () { return under ? under.color : null; },
-      /* WHAT IS TO BE SEEN OF IT NOW, for its lines to be lifted off it (lib/twosides.js, lib/inklift.js): `load` brings the drawing and does not play
-       * it; `now` is its picture, and where in it the drawing is, and its lines, as far as they have got. */
-      load: function () { return load().then(function (p) { if (state === 'idle' && hasPoster) canvas.hidden = true; return p; }); },      // (at rest still: its picture is over it, not a bare page)
+      /* WHAT THERE IS TO SEE OF IT NOW, for its lines to be lifted off it (lib/signedname.js). `load` brings the drawing and plays nothing: one at rest
+       * keeps its picture. `now` is that picture, and where in it the drawing is (its own pixels); and its lines, `upto` as many of their points as
+       * have been drawn. */
+      load: function () { return (loading ? arriving : load()).then(function () { if (state === 'idle' && hasPoster) canvas.hidden = true; }); },
       now: function () {
-        var rest = hasPoster && state === 'idle', d = rest && poster._d, k = d ? poster.naturalWidth / CARD_W : 0, at = lastShown || {}, f = flipFrames ? flipFrames[at.index || 0] : payload && framesOf(payload)[0], H = global.SkriblHold;
-        return { picture: rest ? k ? { of: poster, x: d[0] * k, y: d[1] * k, w: d[2] * k, h: d[3] * k } : null : size ? { of: canvas, x: 0, y: 0, w: canvas.width, h: canvas.height } : null,
-                 size: size && [size.w, size.h], strokes: f && f.strokes || [],
-                 upto: state === 'idle' ? Infinity : flipFrames ? H && H.drawOf(f) ? H.dueCount(f, at.progress) : Infinity : timeline && timeline[drawn] ? timeline[drawn].i || 0 : Infinity };
+        var rest = state === 'idle', still = rest && hasPoster, d = still && poster._d, k = d ? poster.naturalWidth / CARD_W : 0, H = global.SkriblHold;
+        var at = lastShown || {}, f = flipFrames ? flipFrames[at.index || 0] : payload && framesOf(payload)[0], p = timeline && timeline[drawn];
+        return { size: size && [size.w, size.h],
+                 picture: still ? k ? { of: poster, x: d[0] * k, y: d[1] * k, w: d[2] * k, h: d[3] * k } : null : size && { of: canvas, x: 0, y: 0, w: canvas.width, h: canvas.height },
+                 strokes: f && f.strokes || [],
+                 upto: rest ? 1 / 0 : flipFrames ? H && H.drawOf(f) ? H.dueCount(f, at.progress) : 1 / 0 : p ? p.i : 1 / 0 };
       }
     };
     players.push(me);
@@ -1223,7 +1227,7 @@
       }
       loading = true;
       busy(true);
-      return global.fetch(api + '/' + encodeURIComponent(id),
+      return arriving = global.fetch(api + '/' + encodeURIComponent(id),
                           { credentials: 'same-origin' })
         .then(function (r) {
           if (!r.ok) { var e = new Error('HTTP ' + r.status); e.status = r.status; throw e; }
@@ -2627,7 +2631,8 @@
     }
 
     var two = el.previousElementSibling;
-    if (TWO_SRC && two && two.hasAttribute('data-skribl-two')) Promise.all(TWO_SRC.split(' ').map(need)).then(function () { if (global.SkriblTwoSides) global.SkriblTwoSides.card(el, me, two, line); });
+    var ways = !two ? null : two.hasAttribute('data-skribl-two') ? TWO_SRC : two.hasAttribute('data-skribl-name') ? TWO_SRC + ' ' + NAME_SRC : null;
+    if (ways) Promise.all(ways.split(' ').map(need)).then(function () { if (global.SkriblTwoSides) global.SkriblTwoSides.card(el, me, two, line); });
     applySound();
     applyLoop();
     return me;

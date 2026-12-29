@@ -8,11 +8,14 @@
  *
  * In full screen this page's drawing is the whole screen, its ground run out to the edge, and so are its words: the side that was up, with no tabs to
  * stand anywhere. They are there again as it is left.
+ *
+ * Where a host gives its maker's name (skribl_player.html `signed`), that stands on the paper in the tabs' place (lib/signedname.js), and asks what there
+ * is to be seen of the drawing. This page draws its ink alone, over a photo and a paper that are the page's, so the picture is put together here.
  */
 (function () {
   'use strict';
   var doc = document, at = function (q) { return doc.querySelector(q); }, id = function (n) { return doc.getElementById('player' + n); };
-  var tabs = at('[data-skribl-two]'), wrap = at('.canvas-wrap'), bar = id('Bar'), S = window.SkriblTwoSides;
+  var tabs = at('[data-skribl-two], [data-skribl-name]'), wrap = at('.canvas-wrap'), bar = id('Bar'), S = window.SkriblTwoSides;
   var play = id('PlayBtn'), again = id('RestartBtn'), loop = id('LoopBtn'), mute = id('MuteBtn'), leave = id('FullExit');
   if (!tabs || !wrap || !bar || !S || !play) return;
 
@@ -25,17 +28,20 @@
   function plays() { return play.getAttribute('aria-label') === 'Pause'; }
   function press() { play.click(); }
   var me = {
-    state: function () { return { state: plays() ? 'playing' : 'paused', elapsedMs: 1, totalMs: 1 }; },
-    /* What is to be seen of the drawing now, for its lines to be lifted off it (lib/twosides.js, a maker's name): this page draws its ink alone, over a
-       photo and a paper of the page's, so its picture is put together here; and which of its lines have come yet is asked of that picture. */
+    // (Its bar's own thumb says how far it has come: a drawing watched to its end is signed as one that has ended.)
+    state: function () { var b = id('Progress'), t = +b.getAttribute('aria-valuemax') || 1, e = +b.getAttribute('aria-valuenow'); return { state: plays() ? 'playing' : 'paused', elapsedMs: e, totalMs: t }; },
     now: function () {
-      if (typeof getCanvasLogicalSize === 'undefined') return { picture: null, size: null, strokes: [], upto: 0 };      // (before app.js, which this is loaded ahead of)
-      var cv = doc.getElementById('canvas'), ph = doc.getElementById('photoBgImg'), z = getCanvasLogicalSize(), k = Math.min(2, cv.width / z.width || 1), e = doc.createElement('canvas'), c;
-      e.width = Math.round(z.width * k); e.height = Math.round(z.height * k); c = e.getContext('2d');
+      var ink = doc.getElementById('canvas'), photo = doc.getElementById('photoBgImg'), size = typeof getCanvasLogicalSize === 'function' && getCanvasLogicalSize(), e, c, k;
+      if (!size || !(size.width > 0)) return { size: null, picture: null, strokes: [], upto: 0 };      // (app.js comes after this, and the drawing after that)
+      k = Math.max(1, Math.min(2, ink.width / size.width));
+      e = doc.createElement('canvas'); e.width = Math.round(size.width * k); e.height = Math.round(size.height * k); c = e.getContext('2d');
       c.fillStyle = window.getComputedStyle(wrap).backgroundColor; c.fillRect(0, 0, e.width, e.height);
-      if (ph && ph.naturalWidth && ph.style.display !== 'none') { c.globalAlpha = +window.getComputedStyle(ph).opacity; var f = Math.max(e.width / ph.naturalWidth, e.height / ph.naturalHeight); c.drawImage(ph, (e.width - ph.naturalWidth * f) / 2, (e.height - ph.naturalHeight * f) / 2, ph.naturalWidth * f, ph.naturalHeight * f); c.globalAlpha = 1; }
-      [].forEach.call(wrap.querySelectorAll('canvas'), function (v) { if (v.width > 1 && !v.closest('.is-words, .skribl-lift') && v.getClientRects().length && (v === cv || /water/i.test(v.id + v.className))) c.drawImage(v, 0, 0, e.width, e.height); });
-      return { picture: { of: e, x: 0, y: 0, w: e.width, h: e.height }, size: [z.width, z.height], strokes: typeof strokes === 'undefined' ? [] : strokes, upto: Infinity };
+      if (photo && photo.naturalWidth && photo.style.display !== 'none') {
+        k = Math.max(e.width / photo.naturalWidth, e.height / photo.naturalHeight); c.globalAlpha = +window.getComputedStyle(photo).opacity;
+        c.drawImage(photo, (e.width - photo.naturalWidth * k) / 2, (e.height - photo.naturalHeight * k) / 2, photo.naturalWidth * k, photo.naturalHeight * k); c.globalAlpha = 1;
+      }
+      [ink.__water, ink].forEach(function (v) { if (v && v.width > 1 && v.style.display !== 'none') c.drawImage(v, 0, 0, e.width, e.height); });      // (its watercolor's paint is a layer of its own, under the ink)
+      return { size: [size.width, size.height], picture: { of: e, x: 0, y: 0, w: e.width, h: e.height }, strokes: typeof strokes === 'undefined' ? [] : strokes, upto: 1 / 0 };
     },
     pause: function () { if (plays()) press(); },
     play: function () { if (!plays()) press(); },

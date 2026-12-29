@@ -254,6 +254,12 @@
     {{ w_row('self', ic.play(), 'Playing by themselves', [('open', 'As they open'), ('tap', 'When I tap')],
              [('open', 'A drawing’s own page, ' ~ flows_ui.name ~ ' and a new letter play as they open. Home waits for your tap.'),
               ('tap', 'Everything waits for your tap, ' ~ flows_ui.name ~ ' too.')], w_self) }}
+    {#- TRIED BY THE OWNER ALONE before the two tabs go (signature.trying): on this browser, not with the account. #}
+    {%- if me.is_admin %}
+    {{ w_row('signed', ic.pen(), 'Drawings with words', [('tabs', 'Two tabs'), ('names', 'A name')],
+             [('tabs', 'Skribl and Bloob stand over them, as everybody sees it. Only you have this switch.'),
+              ('names', 'Their maker’s name is in the corner. Touch it, and the lines become the words. Only you see this.')], 'names' if names_on else 'tabs') }}
+    {%- endif %}
     <p class="say" data-wt-fail role="status" hidden data-network="{{ site_words.network }}"></p>
   </section>
 

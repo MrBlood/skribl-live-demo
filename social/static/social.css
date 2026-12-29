@@ -5024,28 +5024,3 @@ body.wt-quiet .wt-slide.is-on .db-peek, body.wt-quiet .wt-slide.is-on .post-row 
 .gal-grid.is-wall .gal-pic { border-radius: 6px; box-shadow: 0 0 0 var(--edge) var(--card-line); }
 .gal-grid.is-wall .gal-plate { border-radius: 4px; }
 
-
-/* SIGNING YOUR NAME (_sign.html, sign.js): the strip is a drawing's own paper in either light, since that is what it is signed on. */
-.sign-svg { display: block; overflow: visible; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
-.sign-card { max-width: 520px; }
-.sign-title { margin: 2px 4px 4px; font-size: 22px; font-weight: 750; line-height: 1.25; letter-spacing: -0.01em; }
-.sign-why { margin: 0 4px 14px; color: var(--ink-2); font-size: 16px; line-height: 1.45; }
-.sign-strip { position: relative; height: 176px; margin: 0 0 14px; border-radius: 16px; background: #f6f2ea; box-shadow: 0 0 0 var(--edge) var(--card-edge); touch-action: none; cursor: crosshair; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; overflow: hidden; }
-.sign-strip canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.sign-strip::before { content: ""; position: absolute; left: 22px; right: 22px; top: 122px; height: 1px; background: #cbbef4; }
-.sign-here { position: absolute; left: 24px; top: 92px; color: #6b6178; font-size: 17px; line-height: 24px; pointer-events: none; transition: opacity 0.16s ease; }
-.sign-here.is-gone { opacity: 0; }
-.sign-over { position: absolute; right: 8px; top: 8px; min-height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: #e7e0fb; color: #4527c4; font: 650 14px/1 var(--font); cursor: pointer; }
-.sign-over::after { content: ""; position: absolute; inset: -6px; }
-.sign-not { margin-top: 10px; background: none; border-color: transparent; box-shadow: none; color: var(--accent-ink); }
-.sign .btn:disabled { opacity: 0.45; cursor: default; }
-.sign-paper { display: grid; place-items: center; height: 124px; border-radius: 14px; background: #f6f2ea; color: #5d3ce0; box-shadow: 0 0 0 var(--edge) var(--card-edge); }
-.sign-paper .sign-svg { width: calc(var(--w) * 0.62px); height: calc(var(--h) * 0.62px); }
-.sign-back { margin: 0; padding: 4px 0; border: 0; background: none; color: var(--accent-ink); font: 650 15px/1.3 var(--font); cursor: pointer; }
-.sign-back[hidden] { display: none; }
-/* THE FIRST NAME ANYBODY MEETS (nametip.js): Home's own tip, under the name, its point at it. */
-.name-tip { position: absolute; z-index: 30; margin: 0; padding: 10px 14px; border-radius: 14px; background: var(--card); color: var(--ink); box-shadow: 0 0 0 var(--edge) var(--card-edge), var(--float-drop); font-size: 15px; font-weight: 500; line-height: 1.35; white-space: nowrap; pointer-events: none;
-  opacity: 0; transform: translateY(-4px); transition: opacity 0.2s ease, transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1); }
-.name-tip.is-up { opacity: 1; transform: none; }
-.name-tip::before { content: ""; position: absolute; top: -6px; left: calc(var(--point, 50%) - 6px); width: 12px; height: 12px; background: var(--card); transform: rotate(45deg); border-top: var(--edge) solid var(--card-edge); border-left: var(--edge) solid var(--card-edge); }
-@media (prefers-reduced-motion: reduce) { .name-tip { transform: none; transition: opacity 0.2s ease; } }

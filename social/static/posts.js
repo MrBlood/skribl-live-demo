@@ -1334,7 +1334,7 @@
   /* OPENED ON ITS WORDS (a row of Search's Bloobs; posts.letters_at): the
      paper turns over to them, and its drawing plays by itself the first time
      it is turned back to. */
-  var onWords = page && page.querySelector('.post-art [data-skribl-two][data-at]');
+  var onWords = page && page.querySelector('.post-art :is([data-skribl-two], [data-skribl-name])[data-at]');
   if (onWords) page.addEventListener('skribl:turned', function back(e) {
     if (e.detail.side !== 'skribl') return;
     page.removeEventListener('skribl:turned', back);
