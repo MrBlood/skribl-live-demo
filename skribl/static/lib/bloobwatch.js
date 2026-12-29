@@ -12,7 +12,8 @@
  *                                                                between two heights of the paper (none said: all of it)
  *   SkriblBloobWatch.on(box, { text, as }, o) -> { fit(), off() }   the words on a paper: `box` lies over it and is its size, and the paper's own colour
  *                                                                shows through. As many as it holds, and the rest under its foot, to scroll to.
- *                                                                Without `as` they are there to read in plain letters, in `o.ink`
+ *                                                                Without `as` they are there to read in plain letters, in `o.ink`; `o.wears`,
+ *                                                                all of them in that one ink
  */
 (function () {
   'use strict';
@@ -134,11 +135,12 @@
 
   function el(tag, cls, into) { var e = doc.createElement(tag); e.className = cls; into.appendChild(e); return e; }
   function on(box, words, o) {
-    var laid = words.as ? lay(words.as) : null, tiles = {}, k = 0;
+    var laid = words.as ? lay(words.as) : null, tiles = {}, k = 0, wears = o && o.wears;
+    if (laid && wears) { laid.ink = wears; laid.strokes.forEach(function (s) { s.color = wears; }); }
     box.textContent = '';
     var view = el('div', 'bw-view', box), page = el('div', 'bw-page', view), said = el('p', laid ? 'bw-said' : 'bw-plain', page);
     said.textContent = words.text;      // (the words themselves, for whoever hears them)
-    if (!laid && o && o.ink) said.style.color = o.ink;
+    if (!laid && o && (wears || o.ink)) said.style.color = wears || o.ink;
     // The ink, in canvases only as many as can be seen and a little over: a song's is longer than a phone lets one canvas be.
     function draw() {
       if (!laid || !k) return;

@@ -23,6 +23,8 @@ of a drawing, and a page can show one with no player beside it.
                look never changes under a post, and of somebody's own hand only
                the letters they wrote with are in it. Without it the words are
                there to read, in plain letters.
+      "comes": how they come where a post stands under its maker's name: one of
+               COMES, or nothing said, out of the drawing's own ink
       "for":   "all" or "me" }
 
 NOT WHEN THEY WERE WRITTEN: a draft's says the moment of the first word (`at`,
@@ -81,6 +83,9 @@ WHO = ("all", "me")
 
 _STYLES = ("yours", "skribl", "blooby", "print", "script")
 _SIDES = ("left", "center", "right")
+#: How they come, where a post stands under its maker's name (lib/signedname.js): out of the drawing's own ink where none is said, or one of these, each a
+#: file of its own (skribl/static/lib/<name>.js; the owner's yes to six of them, Dec 28). Their maker's pick, and everybody is told of it.
+COMES = ("evening",)
 _HEX = re.compile(r"#[0-9a-fA-F]{6}")
 #: What a text holds that is no letter of any: a control character of a paste
 #: (its lines and its tabs apart), which one database will not keep and no
@@ -247,6 +252,8 @@ def check_bloob(said):
     if who not in WHO:
         raise BloobRefused("A Bloob goes with its post ('all') or is just for its maker ('me').")
     doc = {"v": 1, "look": _look(said.get("look"))}
+    if said.get("comes") in COMES:
+        doc["comes"] = said["comes"]
     way = _writing(said.get("as"), text)
     if way is not None:
         try:
@@ -352,6 +359,8 @@ def bloob_for(public_id, viewer_id):
     words = {"v": doc.get("v", 1), "text": row.text}
     if isinstance(doc.get("as"), dict):
         words["as"] = doc["as"]
+    if doc.get("comes") in COMES:
+        words["comes"] = doc["comes"]
     if _owns(post, viewer_id):
         words["look"] = doc.get("look") or {}
         words["for"] = row.who

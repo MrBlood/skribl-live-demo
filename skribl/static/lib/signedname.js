@@ -16,6 +16,8 @@
  *       o.bring()             a promise of them laid, whoever asked first
  *   `skribl:name` to the name, { d, box, wide, high }: another in its place, as somebody signs it
  *   dress() -> [r, g, b], the paper's ground; place() puts it where it stands; ready() a promise that the drawing's lines are here, or have had their time
+ *   comes(words) -> a promise of them, once the way they come is here too; laid(L) writes them in its ink, and says which; both before they are laid
+ *   small(way, as, wide) -> a promise of a canvas: the words `as` they are written coming that way, at the one moment that says it best
  *   turn(side, landed)        asks for a side, on the way or not; landed(side) once it is there
  */
 (function (global) {
@@ -43,7 +45,7 @@
   function on(o) {
     var el = o.el, me = o.me, name = o.name, I = global.SkriblInkLift, svg = name.querySelector('svg');
     var said = name.getAttribute('data-say') || '', put = (name.getAttribute('data-place') || '').split(' ').map(Number);
-    var paper = null, away = false, room = -1, worded = 0, lift = null, going = false, stirred = false, stage = null, stood = '', had = null;
+    var paper = null, away = false, room = -1, worded = 0, lift = null, going = false, stirred = false, stage = null, stood = '', had = null, way = null;
 
     /* ---- Its ink ---- */
     function dress() { paper = rgb(name.getAttribute('data-ground') || global.getComputedStyle(el).backgroundColor); shade(); return paper; }
@@ -52,7 +54,7 @@
     function shade() {
       if (!paper) return;      // (a wrapped one's still can come before anybody has opened it: dress asks again)
       // (On a photo as light as it is dark either would do: the one it has is the one it keeps, until the other is plainly the better.)
-      var g = worded ? paper : under() || paper, dark = ratio(PALE, g) > ratio(VIOLET, g) * (worded || had === null ? 1 : had ? 0.84 : 1.19), ink = dark ? PALE : VIOLET, to = dark ? [18, 14, 32] : ratio(VIOLET, paper) > READS ? paper : [255, 255, 255], s = 0, c = g;
+      var g = worded ? way ? way.ground : paper : under() || paper, dark = ratio(PALE, g) > ratio(VIOLET, g) * (worded || had === null ? 1 : had ? 0.84 : 1.19), ink = dark ? PALE : VIOLET, to = dark ? [18, 14, 32] : ratio(VIOLET, paper) > READS ? paper : [255, 255, 255], s = 0, c = g;
       while (s < 1 && ratio(ink, c) < READS) c = mix(g, to, s += 0.1);
       if (!worded) had = dark;
       name.style.setProperty('--name-ink', css(ink)); name.style.setProperty('--name-edge', css(c));
@@ -103,12 +105,32 @@
     /* IN FULL SCREEN THE CONTROLS STAND OVER THE DRAWING'S FOOT, and so would the name under them: while they are up it stands on their heads, and as they
        step back (lib/chromefade.js) it goes down to its corner again. */
     function clear(foot) {
-      var st = el.classList.contains('is-immersive') && el.closest('.skribl-post-stage'), bar = st && st.querySelector('.player-bar'), up = 0;
+      var st = full(), bar = st && st.querySelector('.player-bar'), up = 0;
       if (st && st !== stage) { stage = st; new global.MutationObserver(place).observe(st, { attributes: true, attributeFilter: ['class'] }); }
       if (bar && !st.classList.contains('chrome-asleep') && bar.getClientRects().length)
         up = Math.min(0, (bar.querySelector('.player-progress:not([hidden])') || bar).getBoundingClientRect().top - 6 - (el.getBoundingClientRect().top + foot));
       name.style.transform = up ? 'translateY(' + up.toFixed(1) + 'px)' : '';
     }
+
+    // What it has the whole screen of: a post's stage, or the paper of the page a link opens, which is the screen itself there.
+    function full() {
+      var st = el.classList.contains('is-immersive') && el.closest('.skribl-post-stage');
+      return st || (el.classList.contains('is-immersive-page') || doc.fullscreenElement === el ? el : null);
+    }
+    // (Its words up as it takes the whole screen, gives it back, or is turned on its side there: what is under them is made again for where they are.)
+    var wide = '', sky = null;
+    function sized(st) { return st ? [st.clientWidth, st.clientHeight, el.clientWidth].join() : ''; }
+    function again() {
+      var st = full(), B = o.words(), q;
+      if (!way || !worded || lift || going || !B || !B.laid || wide === (wide = sized(st))) return;
+      nights(0); q = now(); nights(1);      // (the drawing as it is by day)
+      if (sky && sky !== st) way.beyond(sky, css(paper), 0);
+      trace(B, q.picture, lifter(B, q));
+    }
+    if (global.ResizeObserver) new global.ResizeObserver(again).observe(el);
+    // (A link's page reads what stands round its paper off the paper: lib/smartfade.js.)
+    var plain = null;
+    function nights(k) { if (!me.now || !el.style) return; if (plain === null) plain = el.style.backgroundColor; el.style.backgroundColor = k ? css(way.ground) : plain; if (!k) plain = null; }
 
     /* ---- Signed ---- */
     function watch() {
@@ -173,34 +195,61 @@
         return { color: css(ratio(PALE, paper) > ratio(VIOLET, paper) ? PALE : VIOLET), pts: pts };      // (as it is on bare paper, whatever it wore on a photo)
       });
     }
+    /* HOW THE WORDS COME, where their maker picked another way than their own ink (skribl/bloobs.py COMES): its file is named on the name's own button, and
+       comes with the words. One that does not come, on a weak signal, is nothing lost: they come as ink. */
+    function find(which) {
+      var src = which && (name.getAttribute('data-ways') || '').split(' ').reduce(function (m, s) { return m || s.indexOf('/' + which + '.js') > 0 && s; }, null), W = function () { return global.SkriblWays && global.SkriblWays[which] || null; };
+      if (!src || W()) return Promise.resolve(src ? W() : null);
+      return new Promise(function (ok) {
+        function then() { ok(W()); }
+        var e = doc.createElement('script');
+        e.src = src; e.onload = e.onerror = then; doc.head.appendChild(e);
+        global.setTimeout(then, LINES_WAIT);
+      });
+    }
+    function comes(d) { return find(d && d.comes).then(function (w) { way = w; return d; }); }
+    // Written in its own ink, wherever they are drawn from here on; and what they lie on.
+    function tint(w, L) { if (w && L) { L.ink = w.ink; L.strokes.forEach(function (s) { s.color = w.ink; }); } return w && w.ink; }
+    function laid(L) { return tint(way, L); }
+    // A small picture of one of them at its own moment, `wide` px, to pick it by: this drawing, and these words.
+    function small(which, as, wide) {
+      return find(which).then(function (w) {
+        var q = now(), L = global.SkriblBloobWatch.lay(as, 0.2);
+        tint(w, L);
+        return I.make({ way: w, wide: wide, size: L.page, ground: css(paper), picture: q.picture, lines: lines(q, L.page[0]), source: own, words: L, wrote: 1 / 0, pace: as.pace }).picture(w ? w.at : 0.5);
+      });
+    }
     function lifter(B, q) {
       // (Held on their way to being written out, there are only so many words to fly, or to come back to.)
       var L = B.laid, page = B.view.firstElementChild, at = B.player.state();
-      return I.make({ box: el, size: L.page, ground: css(paper), picture: q.picture, lines: lines(q, L.page[0]), source: own, words: L, wrote: at.elapsedMs > 0 && at.elapsedMs < at.totalMs ? at.elapsedMs : 1 / 0, top: page.clientWidth ? B.view.scrollTop * L.page[0] / page.clientWidth : 0, pace: B.as.pace,
-        on: function (s) { var w = s > 0.14 ? 1 : 0; if (w !== worded) { worded = w; shade(); } } });
+      var st = full(), a = st && st.getBoundingClientRect(), b = st && (st === el ? B.box : el).getBoundingClientRect();
+      if (way && st) sky = st;
+      return I.make({ way: way, beyond: way && st, span: st && [(a.top - b.top) / b.height, (a.bottom - b.top) / b.height], box: el, size: L.page, ground: css(paper), picture: q.picture, lines: lines(q, L.page[0]), source: own, words: L, wrote: at.elapsedMs > 0 && at.elapsedMs < at.totalMs ? at.elapsedMs : 1 / 0, top: page.clientWidth ? B.view.scrollTop * L.page[0] / page.clientWidth : 0, pace: B.as.pace,
+        on: function (s) { var w = s > (way ? way.from : 0.14) ? 1 : 0; if (w !== worded) { worded = w; shade(); } } });
     }
     // THE DRAWING STAYS UNDER ITS WORDS, a breath of itself; none is kept once it is back.
-    function trace(B, picture) {
+    function trace(B, picture, L) {
       var was = B.box.querySelector('.skribl-words-trace'), c;
       if (was) { was.remove(); was.width = was.height = 0; }
-      if (!picture || !I || !B.laid) return;
-      c = I.breath(picture, B.laid.page, css(paper), el.clientWidth * Math.min(2, global.devicePixelRatio || 1));
-      c.className = 'skribl-words-trace'; c.style.opacity = c.alpha;
+      if (!(picture || L) || !I || !B.laid) return;
+      c = L ? L.rest() : I.breath(picture, B.laid.page, css(paper), el.clientWidth * Math.min(2, global.devicePixelRatio || 1));
+      c.className = 'skribl-words-trace'; if (c.alpha) c.style.opacity = c.alpha;
       B.box.insertBefore(c, B.box.firstChild);
     }
     function turn(k, landed) {
       var B = o.words(), q;
-      function there(s) { going = false; lift = null; worded = s; shade(); if (!s) { trace(B); el.classList.remove('is-worded'); } landed(s); }
+      function there(s) { if (way && s && lift) trace(B, null, lift); if (way) { wide = sized(full()); if (!s && sky) { way.beyond(sky, css(paper), 0); sky = null; } nights(s); } going = false; lift = null; worded = s; shade(); if (!s) { trace(B); el.classList.remove('is-worded'); } landed(s); }
       if (going) { if (lift) lift.to(k, there); return; }
       going = true;
       el.classList.add('is-worded');      // (what stands on the drawing alone, its play button, steps aside as they set out and is back once they are: signed.css)
       q = now();
-      if (k) trace(B, q.picture);
+      if (k && !way) trace(B, q.picture);      // (another way has something of its own under them, made of what it has come to)
       if (I && B.laid && !still.matches) {
         lift = stirring && stirring.flying() ? stirring : lifter(B, q);
         return lift.to(k, there);
       }
       // No motion wanted, or words whose writing was not kept: one gives way to the other where it stands.
+      if (k && way && I && B.laid) trace(B, null, lifter(B, q));
       worded = k; shade();
       if (!B.box.animate) return there(k);
       var a = B.box.animate([{ opacity: 1 - k }, { opacity: k }], { duration: 260, easing: 'ease', fill: 'forwards' });
@@ -228,7 +277,11 @@
     if (pic) pic.addEventListener('load', shade);      // (a still that comes late is what it stands on, all the same)
     name.addEventListener('transitionend', function (e) { if (e.propertyName === 'transform') shade(); });      // (...and so is what is over the controls)
 
-    return { dress: dress, place: place, ready: ready, turn: turn, watch: watch, flying: function () { return !!lift; },
+    // The drawing's side at once, and nothing flies: it is another drawing, or somebody has come back to it.
+    function reset() { if (going) return; worded = 0; if (o.words()) trace(o.words()); el.classList.remove('is-worded'); shade(); }
+    // The ground of what is up, for whatever stands round it (lib/fullbar.js): the night's, once it is one.
+    function ground(was) { return function () { return way && worded ? css(way.ground) : was.call(me); }; }
+    return { dress: dress, place: place, ground: ground, ready: ready, comes: comes, laid: laid, small: small, shade: shade, reset: reset, turn: turn, watch: watch, flying: function () { return !!lift; },
              say: function (k) { name.setAttribute('aria-label', k ? 'Back to the drawing' : 'Read what ' + (said || 'its maker') + ' wrote'); } };
   }
 

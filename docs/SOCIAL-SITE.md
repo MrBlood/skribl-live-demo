@@ -8792,7 +8792,17 @@ a profile, BloobToob, full screen, and the page its link opens. In the corner at
 the bottom right; what says how long it took to draw steps to the other end. Not
 there while a drawing draws itself: it is written as it ends, or is stopped.
 
-Checks: `verify_signed.py`, and `verify_signing.py` for the signing and the first
-one met. Skribl's side of it: docs/INTEGRATION.md, "Their maker's name, in place of
+**How the words come** (`skribl/bloobs.py` COMES; the owner's yes to six ways, one
+at a time, evening first). On the Post sheet the drawing has their name on it, in its
+corner, in place of the two little tabs: touched, it shows what whoever meets it will
+see. Under "How it comes, when your name is touched", each way is a small picture of
+that very drawing and those words; pressed, it plays on the big one, and goes with
+the post. EVENING (`lib/evening.js`): the sky goes through its colours over the
+drawing, any drawing, a photo too; the drawing is a silhouette; the stars come out,
+one for each line of the writing, and each goes out as its letter is written from it.
+In full screen the whole glass goes dark. Touched again it is morning.
+
+Checks: `verify_signed.py`, `verify_ways.py` for the ways and the Post sheet, and
+`verify_signing.py` for the signing and the first one met. Skribl's side of it: docs/INTEGRATION.md, "Their maker's name, in place of
 the tabs".
 

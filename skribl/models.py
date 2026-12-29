@@ -601,7 +601,9 @@ def set_signature_resolver(fn, app=None):
     written, for the corner of a drawing that has words on its back, asked by
     the page its link opens, for whoever may read them (docs/INTEGRATION.md,
     "Their maker's name, in place of the tabs"). On your own pages you hand the
-    same to skribl_inline as `signed`, and need none of this.
+    same to skribl_inline as `signed`, and need none of this. `fn(None)` is
+    whoever is looking, as they would sign one they are making now: the Post
+    sheet's picture has it.
 
     Skribl keeps an author's id and nothing of who they are, so a name is the
     host's, and so is whether there is one: None, or nothing set, and the page
@@ -616,7 +618,8 @@ def set_signature_resolver(fn, app=None):
 
 
 def signed_for(public_id):
-    """The host's answer for this drawing (set_signature_resolver), or None."""
+    """The host's answer for this drawing (set_signature_resolver), or None;
+    of None, for one being made now."""
     fn = _SIGNATURE_RESOLVER
     try:
         local = current_app.extensions.get("skribl", {}).get("signature_resolver", _POLICY_UNSET)

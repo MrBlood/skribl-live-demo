@@ -6,12 +6,14 @@
    _skribl_sides.html), so the words are not theirs to keep. They are this
    one's: what a copy, a draft or a file brought is said again at every save, as
    it was, until somebody changes it.
-     { v: 1, at, text, look, for }   the words as typed, lines and all; `at`,
+     { v: 1, at, text, look, for, comes }   the words as typed, lines and all; `at`,
                                 the moment the first was written, which is the
                                 piece's own as its first take's is
                                 (lib/savedrafts.js took, wrote); `look`, how
                                 they are written (lib/bloobside.js); `for`, "me"
-                                once somebody has said they are just for them.
+                                once somebody has said they are just for them;
+                                `comes`, how they come to whoever touches their
+                                maker's name, where another way was picked.
                                 The strokes are made from these, and are never kept.
 
    IN THE PAGE ITSELF, never in a file of its own: a file may not come, and words
@@ -51,6 +53,8 @@
        again(left)     come back to, as the page opens: on the side it was left
        goes            whether a post made here takes them
        who(), choose(who)   who they are for: "all", or "me", just their maker
+       comes(), come(way)   how they come (skribl/bloobs.py COMES); "ink", the
+                       drawing's own, where nobody has picked another
        ready()         a promise: how they are written is made, for whoever
                        watches (lib/bloob.js writing), or cannot be
        into(p)         a post's payload `p`, with them in it: null where there
@@ -66,7 +70,7 @@
 <script nonce="{{ csp_nonce }}">
 window.SkriblBloobKeep = function (ed) {
   var GOES = {{ (bloob_goes|default(false))|tojson }};
-  var words = null, mine = false, up = false, due = 0, sent = true;
+  var words = null, mine = false, comes = null, up = false, due = 0, sent = true;
   var way = null, making = null;      {# how they are written, and of which; and being made #}
   function real(b) { return b && typeof b === 'object' && typeof b.text === 'string' && b.text.trim() ? b : null; }
   function said(b) { return JSON.stringify([b.text, b.look]); }
@@ -92,7 +96,7 @@ window.SkriblBloobKeep = function (ed) {
   }
   return {
     kept: function () { return words; },
-    typed: function (b) { changed(b && mine ? plus(b, { for: 'me' }) : b); },
+    typed: function (b) { changed(b && (mine || comes) ? plus(b, { for: mine ? 'me' : undefined, comes: comes || undefined }) : b); },
     rests: rests,
     side: function (on) { up = on; if (!on) rests(); },
     {#- The drawing is the side it is met on. BUT ONE THAT IS ONLY WORDS OPENS ON THEM: a piece kept before a line was
@@ -101,7 +105,7 @@ window.SkriblBloobKeep = function (ed) {
       words = real(b);
       {#- (Whatever is not said to be for everybody is its maker's, as the server reads it. And back from a post, they
           bring how they were written: it is a post's, and is not kept here.) #}
-      mine = !!words && !!words.for && words.for !== 'all';
+      mine = !!words && !!words.for && words.for !== 'all'; comes = words && words.comes || null;
       way = words && words.as ? { of: said(words), as: words.as } : null;
       if (words && words.as) words = plus(words, { as: undefined });
       var to = words && open && ed.blank() ? 'bloob' : 'skribl';
@@ -129,6 +133,11 @@ window.SkriblBloobKeep = function (ed) {
       mine = to === 'me';
       if (words) { changed(plus(words, { for: mine ? 'me' : undefined })); rests(); }
     },
+    comes: function () { return comes || 'ink'; },
+    come: function (to) {
+      comes = to === 'ink' ? null : to;
+      if (words) { changed(plus(words, { comes: comes || undefined })); rests(); }
+    },
     {#- (Its files may not be here, on a weak signal: the words go all the same, to be read in plain letters, and a post
         is not held up for long. Asked for as the sheet opens, and again as it is posted.) #}
     ready: function () {
@@ -143,7 +152,7 @@ window.SkriblBloobKeep = function (ed) {
     },
     written: function () { return words && way && way.of === said(words) ? way.as : null; },
     into: function (p) {
-      if (GOES) p.bloob = words ? Object.assign({ v: 1, text: words.text, look: words.look, for: this.who() }, this.written() ? { as: way.as } : {}) : null;
+      if (GOES) p.bloob = words ? Object.assign({ v: 1, text: words.text, look: words.look, for: this.who() }, comes ? { comes: comes } : {}, this.written() ? { as: way.as } : {}) : null;
       return p;
     },
     stays: function () { return !!words && !GOES; }

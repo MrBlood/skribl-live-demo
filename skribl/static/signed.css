@@ -30,4 +30,21 @@ body.has-name .canvas-wrap > .skribl-inline.is-words.is-words { border-radius: 0
 /* IN FULL SCREEN its box is the drawing and no more, in the middle, so its words and its name lie on it and not on the screen; its ground runs out to the
    edges behind it, as any drawing's does. */
 .skribl-inline.is-signed.is-immersive { --tall: min(calc(100vw / var(--skribl-ar, 1.7778)), 100dvh); width: calc(var(--tall) * var(--skribl-ar, 1.7778)); height: auto; margin: auto; border-radius: 0; background: none; box-shadow: none; }
+/* ON THE POST SHEET (lib/postname.js): the name on the picture there, and how the words come, each way a small picture of this drawing and these words. */
+.post-words > .skribl-words-trace { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.post-preview.is-signed { isolation: isolate; }
+.post-comes[hidden] { display: none; }
+.post-comes-row { display: flex; gap: 10px; overflow-x: auto; margin: 2px -3px 0; padding: 3px 3px 6px; scrollbar-width: none; }
+.post-comes-row::-webkit-scrollbar { display: none; }
+.post-comes-row > button { flex: none; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0; border: 0; background: none; color: var(--text-secondary); font: 600 14px/1.2 inherit; font-family: inherit; cursor: pointer; }
+.post-comes-pic { display: block; width: 104px; height: 78px; border-radius: 12px; overflow: hidden; background: var(--menu-card); box-shadow: 0 0 0 1px var(--menu-card-line); }
+.post-comes-pic canvas { display: block; width: 100%; height: 100%; object-fit: cover; }
+.post-comes-row > [aria-pressed="true"] { color: var(--text-primary); }
+.post-comes-row > [aria-pressed="true"] > .post-comes-pic { box-shadow: 0 0 0 2.5px var(--accent); }
+.post-comes-row > button:focus-visible { outline: none; }
+.post-comes-row > button:focus-visible > .post-comes-pic { outline: 2px solid var(--focus-ring, currentColor); outline-offset: 4px; }
+/* THE BAR'S FADE IS THE DRAWING'S OWN COLOURS, and lies on the drawing alone (lib/smartfade.js): while a night goes over the whole screen it is a pale
+   haze on it, so it steps aside, and is there again, in what has come, as it lands. */
+.player-bar.is-smart::before { transition: opacity .2s ease; }
+:is(.skribl-post-stage, .canvas-wrap):has(.is-way) .player-bar.is-smart::before { opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .skribl-name { transition: none; } }

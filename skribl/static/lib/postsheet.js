@@ -793,7 +793,22 @@
      * edge, and the words are laid on it when they are asked for. It opens on
      * the drawing. */
     var tabsTpl = $('postTabsTpl'), two = null;
+    // (OR ITS MAKER'S OWN NAME, where a host gives it: lib/postname.js, which comes with the first words there are to put it on.)
+    var nameTpl = $('postNameTpl'), named = null, naming = null;
+    function nameShow(on) {
+      if (named) return named.show(on);
+      if (!on || naming) return;
+      naming = nameTpl.getAttribute('data-files').split(' ').reduce(function (then, src) {
+        return then.then(function () { return new Promise(function (ok) { var s = document.createElement('script'); s.src = src; s.onload = s.onerror = ok; document.head.appendChild(s); }); });
+      }, Promise.resolve()).then(function () {
+        naming = null;
+        if (!window.SkriblPostName || !window.SkriblSignedName) return;
+        named = SkriblPostName.on({ frame: previewFrame, img: previewImg, name: nameTpl.content.firstElementChild.cloneNode(true), keep: keeper, page: cfg.under, field: $('postComes') });
+        if (!overlay.hidden) syncBloob();
+      });
+    }
     function sidesShow(on) {
+      if (nameTpl) return nameShow(on && previewFrame.style.display !== 'none');
       var T = window.SkriblPaperTabs;
       if (!on || !tabsTpl || !T || previewFrame.style.display === 'none') {
         if (two) { sideNow(); two.tabs.hidden = true; }

@@ -347,14 +347,17 @@ def asked(me):
     site().session().execute(sa.update(Person).where(Person.id == me.id, Person.sign_asked_at.is_(None)).values(sign_asked_at=utcnow()))
 
 
-def signed_link(skribl_id):
-    """The name on the page a drawing's link opens: whoever made it, asked of Skribl for the person looking."""
+def signed_link(skribl_id=None):
+    """The name on the page a drawing's link opens: whoever made it, asked of Skribl for the person looking. Of None, theirs: a drawing of their own
+    is on the Post sheet."""
     import sqlalchemy as sa
     from skribl import describe_posts
     from .models import Person
-    from .security import current_user_id, site
+    from .security import current_person, current_user_id, site
     if not trying():
         return None
+    if skribl_id is None:
+        return signature_of(current_person())
     by = (describe_posts([skribl_id], viewer_id=current_user_id()).get(skribl_id) or {}).get("user_id")
     who = site().session().execute(sa.select(Person).where(Person.public_id == str(by))).scalar_one_or_none() if by else None
     return signature_of(who)

@@ -2288,6 +2288,12 @@ stays a sleep.
   hears of, a slip, a phone turned, put away while it is on its way); and the
   first drawing of somebody's with words, which asks once. SIGNING_ONLY=
   <n>[,<m>]; SIGNING_ENGINE=webkit where there is one.
+  And how the words come where their maker picked another way than the ink,
+  `verify_ways.py`: evening on a paper, a photo, dark paper and a tall one, to
+  the pixel on browsers that are themselves at 2, 3 and 1.25 dots; its stars;
+  what reads over what; in full screen, on a link; and the Post sheet, where it
+  is picked. WAYS_ONLY=<n>[,<m>]. The site, the people and the flights these
+  two and `verify_signed.py` lean on are `harness/namesite.py`.
 
 ## Where a suite's rationale lives
 
