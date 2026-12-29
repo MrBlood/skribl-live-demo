@@ -158,7 +158,7 @@
     if (!panel || !SW) return;
     var tokenMeta = doc.querySelector('meta[name="social-csrf"]');
     var failEl = panel.querySelector('[data-wt-fail]');
-    var FIRST = { start: 'artist', sound: 'off', self: 'open' };
+    var FIRST = { start: 'artist', sound: 'off', self: 'open', signed: 'tabs' };
     Array.prototype.forEach.call(panel.querySelectorAll('[data-wt-switch]'), function (sw) {
       var which = sw.getAttribute('data-wt-switch');
       var says = sw.parentNode.querySelector('[data-wt-say]');

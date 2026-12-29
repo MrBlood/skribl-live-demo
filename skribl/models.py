@@ -591,6 +591,43 @@ def sources_for(public_ids):
     return out
 
 
+#: Whose name stands on a drawing that has words, on its own link page
+#: (set_signature_resolver): the process-wide answer.
+_SIGNATURE_RESOLVER = None
+
+
+def set_signature_resolver(fn, app=None):
+    """Install `fn(public_id) -> None | dict`: its maker's name, as it is
+    written, for the corner of a drawing that has words on its back, asked by
+    the page its link opens, for whoever may read them (docs/INTEGRATION.md,
+    "Their maker's name, in place of the tabs"). On your own pages you hand the
+    same to skribl_inline as `signed`, and need none of this.
+
+    Skribl keeps an author's id and nothing of who they are, so a name is the
+    host's, and so is whether there is one: None, or nothing set, and the page
+    has the paper's two tabs. With `app`, for that application alone."""
+    if fn is not None and not callable(fn):
+        raise TypeError("signature resolver must be callable or None")
+    if app is not None:
+        app.extensions.setdefault("skribl", {})["signature_resolver"] = fn
+        return
+    global _SIGNATURE_RESOLVER
+    _SIGNATURE_RESOLVER = fn
+
+
+def signed_for(public_id):
+    """The host's answer for this drawing (set_signature_resolver), or None."""
+    fn = _SIGNATURE_RESOLVER
+    try:
+        local = current_app.extensions.get("skribl", {}).get("signature_resolver", _POLICY_UNSET)
+        if local is not _POLICY_UNSET:
+            fn = local
+    except RuntimeError:          # no application here: the process-wide one
+        pass
+    got = fn(public_id) if fn is not None else None
+    return got if isinstance(got, dict) and got.get("d") else None
+
+
 #: Where the Gallery's cards open, per request (set_card_url): the
 #: process-wide answer, for an app with none of its own.
 _CARD_URL = None

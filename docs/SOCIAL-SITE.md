@@ -8743,3 +8743,56 @@ time it is turned back to. One in its wrapping paper is opened first.
 
 Checks: `verify_findbloob.py` (in the merge gate) and `verify_socialbloobs.py`.
 
+## 163. A maker's name on a drawing that has words (Dec 28; the owner's alone so far)
+
+The signature: the owner's pick of twenty-one ways between a drawing and its
+words (FUTURE.md 6az; DECISIONS.md, "The owner's answers: twelve yes, ten kept
+for another day"). In place of the two tabs of section 161, the name of whoever
+made it stands in the drawing's corner. Touched, the drawing's own lines become
+its words; touched again, they go back.
+
+**Who has it.** The site's admin, on a browser where they have picked "A name"
+under "Drawings with words", in Settings, Watching (a row nobody else has; it is
+kept on that browser, `social_try_names`). Everybody else has the two tabs. When
+the owner has seen the real thing and says so, the row, the tabs and
+`signature.trying` go together.
+
+**Whose name.** The one they signed; until they have, their first name as it is
+now, in the Skribl hand, the owner's own letters (`signature.py` lettered); one in
+letters no hand here has is written as their @handle, and still said as their name
+to whoever hears the page.
+
+**Signing it**, once, with a finger, on a strip of paper (`_sign.html`, `sign.js`).
+The first drawing of theirs with words for everybody goes to its own page as any
+post does, and the page asks: signed, the name goes from the strip to the drawing's
+corner; "I'll sign later", and the drawing draws itself, and nobody asks again. In
+Edit profile, any day: Your signature, Sign it yourself, or again, and Put the old
+one back. What is kept is every line as it was written, how wide the pen was and how
+quick (`POST /you/signature`, `social_signatures`, `signature.check`); what a page draws of it is made on
+the site and can be made again, better. A new one is on every drawing of theirs from
+the next page on, the old ones too.
+
+The strip is a paper with edges, one finger at a time, and forgives: a finger that
+runs off it and is never said to have lifted (an iPhone does that), a sheet put away
+by a slip with a name on it, a phone turned, one put away while it was on its way.
+
+**Taken off.** A report's card shows the name its person signed, and an admin can
+take that off alone (`/reports/unsign`): it is kept, shown to nobody, and Edit
+profile says so to them; they can sign another. Somebody who leaves takes every one
+of theirs with them.
+
+**The first one anybody meets** (`nametip.js`) does it by itself, once, on Home, in
+front of somebody who has stopped to look: the lines become the words, stand to be
+read and go back, over a line in the TV tip's own card, "Touch a name to read what's
+written". The first touch, key or scroll is theirs. Somebody who has touched one
+already is told nothing.
+
+**Where.** On every drawing that has words and is watched: Home, a post's page,
+a profile, BloobToob, full screen, and the page its link opens. In the corner at
+the bottom right; what says how long it took to draw steps to the other end. Not
+there while a drawing draws itself: it is written as it ends, or is stopped.
+
+Checks: `verify_signed.py`, and `verify_signing.py` for the signing and the first
+one met. Skribl's side of it: docs/INTEGRATION.md, "Their maker's name, in place of
+the tabs".
+

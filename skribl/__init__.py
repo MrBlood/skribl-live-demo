@@ -54,7 +54,7 @@ from .leaving import delete_author
 from .describing import author_skribls
 from .moderation import close_reports, list_reports
 from .models import (NO_SESSION, SkriblBase, bind_session, create_all,
-                     session, set_card_url, set_gallery_source, set_visibility_policy, visibility_held)
+                     session, set_card_url, set_gallery_source, set_signature_resolver, set_visibility_policy, visibility_held)
 from .posttarget import set_post_target
 from .moved import set_moved
 from .moving import claim as moving_claim
@@ -176,6 +176,11 @@ __all__ = ["create_blueprint", "init_skribl", "SKRIBL_VERSION",
            # (skribl/models.py, docs/INTEGRATION.md "Where a Gallery card
            # opens"). Also init_skribl's card_url=.
            "set_card_url",
+           # Whose name stands on a drawing that has words, on the page its
+           # link opens, in place of the paper's two tabs (skribl/models.py,
+           # docs/INTEGRATION.md "Their maker's name, in place of the tabs").
+           # Also init_skribl's signature_resolver=.
+           "set_signature_resolver",
            # What Skribl's listing of many people's drawings (its Gallery,
            # search, a host's feed) holds at a host's address, in place of
            # public alone, never past what a link opens (skribl/models.py,
@@ -694,6 +699,9 @@ def init_skribl(app, **kwargs):
     # Where a card of the Gallery opens, per request (models.set_card_url):
     # app-local too, so one host's pages never open another's.
     _cards = kwargs.pop("card_url", None)
+    # Whose name stands on a drawing that has words, on its own link page
+    # (models.set_signature_resolver): app-local, as the authors' names are.
+    _signed = kwargs.pop("signature_resolver", None)
     # What the listing of many people's drawings holds, per request
     # (models.set_gallery_source): app-local, so one host's Gallery never
     # decides another's.
@@ -764,6 +772,8 @@ def init_skribl(app, **kwargs):
         set_brand_resolver(_brand, app=app)
     if _cards is not None:
         set_card_url(_cards, app=app)
+    if _signed is not None:
+        set_signature_resolver(_signed, app=app)
     if _gallery is not None:
         set_gallery_source(_gallery, app=app)
     if _post_target is not None:

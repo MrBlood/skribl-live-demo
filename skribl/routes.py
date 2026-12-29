@@ -25,7 +25,7 @@ from .core import (HOT_DAYS, MAX_REPORT_NOTE_CHARS, REPORT_REASONS,
                    OG_DEFAULT_TITLE, THEME_GROUND, _og_meta, _valid_public_id)
 from .models import (SkriblIdempotency, SkriblPost, SkriblPostMedia, SkriblPostPaper, SkriblReport, SkriblView,
                      _visibility_policy, as_utc, normalise_user_id,
-                     session, apply_feed_filter, author_dict, gallery_holds, sources_for, visibility_held)
+                     session, apply_feed_filter, author_dict, gallery_holds, signed_for, sources_for, visibility_held)
 from .views import count_view, purge_views
 from .pictures import copy_pictures, picture_for, sharp_for
 from .bloobs import bloob_for, bloob_told, kept_for
@@ -743,6 +743,7 @@ def register_routes(bp, *, index_route=False):
         ground = None           # the ground of a paper that draws itself
         kind = None             # "pad" or "flip", for the page's words (page_words)
         bloob = {}              # whether there is something on its back for whoever is looking (bloobs.py)
+        signed = None           # ...and its maker's name, where a host gives one (models.set_signature_resolver)
         try:
             # A savepoint, not a rollback: this route is render-always by
             # design, so a database error must not take the page down — but the
@@ -822,6 +823,7 @@ def register_routes(bp, *, index_route=False):
                                # four's A), the breaks in its strip from its first paint.
                                "line": {k: line[k] for k in ("drawn", "play", "speed", "intime", "over", "begins") if k in line}
                                        if "drawn" in line else None}
+                    signed = signed_for(post.public_id) if bloob else None
         except Exception:
             # The savepoint has already unwound; the outer transaction — and
             # anything the host had pending on it — is untouched and remains
@@ -863,7 +865,7 @@ def register_routes(bp, *, index_route=False):
             og_image=url_for(".skribl_card", public_id=public_id, _external=True),
             og_url=url_for(".skribl_player", public_id=public_id, _external=True),
             pre=pre, pre_title=title, pre_caption=caption, paper_ground=ground,
-            skribl_brand=brand, post_kind=kind, **bloob,
+            skribl_brand=brand, post_kind=kind, signed=signed, **bloob,
         ), (404 if found is False else 200), ({"Cache-Control": "private, no-store"} if bloob.get("bloob") == "me" else {})
 
     def _onward(post, always=False):

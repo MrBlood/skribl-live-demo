@@ -2084,6 +2084,38 @@ box a height it must keep, say `min-width: 0`, and its tabs are smaller instead.
 maker are read at Skribl's own address, and where it is told of nobody they
 could never be read again. A host that does not tell it should not say `bloob`.
 
+#### Their maker's name, in place of the tabs
+
+Give the box the name of whoever made it, `skribl_inline(..., bloob=sk.bloob,
+signed=name)`, and that name stands on the drawing, in its corner, where the tabs
+would have stood over it: nothing takes 26px, and nothing is there on a drawing
+without words. Touched, the drawing's own lines become its words, and touched again
+they go back (`lib/signedname.js`, `lib/inklift.js`); all else is as above. A
+drawing that is playing has not been signed yet: the name is written as it ends, or
+as it is paused.
+
+`name` is lines, not letters, since only you know how somebody signs:
+
+```python
+{"d": [["M0 12l3 4", 7.7], ...],    # SVG paths, and how wide a pen drew each
+ "box": "0 0 236 124",              # their viewBox: a capital is 73.44 tall in it
+ "wide": 236, "high": 124,
+ "say": "Juno",                     # for whoever hears the page
+ "at": [0.8, 0.9]}                  # the middle of it, in shares of the drawing;
+                                    # None: the corner at the bottom right
+```
+
+The page a drawing's link opens (`/s/<id>`) is Skribl's, and asks you for it:
+`init_skribl(app, ..., signature_resolver=fn)`, or `skribl.set_signature_resolver(fn,
+app=app)`, `fn(public_id)` answering the same or None. It is asked in the request,
+for a drawing whose words this viewer may read, so you can answer by who is looking.
+With nothing set, and for None, the page has the two tabs.
+
+A name that changes while its page is up (somebody signs it there): dispatch
+`skribl:name` to its button (`[data-skribl-name]`), `detail` the same `name`, and it
+is that one from then on, in its place and in the ink that place asks for.
+(`harness/verify_signed.py`.)
+
 `skribl:turned` comes from the box, bubbling, as it lands on its other side,
 `detail.side` `"bloob"` or `"skribl"`; `player.up()` is the player of the side
 that is up, for a page with a transport of its own (null where the words are
@@ -2615,6 +2647,7 @@ All are arguments to `create_blueprint()` / `init_skribl()` unless noted.
 | `home_label` | the address's host | What that button calls your site ("skribls.net"). |
 | `public_media_cache` | `False` | Let a CDN cache public media. See "Shared-cache opt-in" above, and read it before turning it on. |
 | `brand_resolver` | `None` (Skribl's own) | `init_skribl()` only, or `skribl.set_brand_resolver(fn, app=app)`. Your mark, its name and a first-open hello of your own on the Pad and Flip, decided per request. See below. |
+| `signature_resolver` | `None` (the two tabs) | `init_skribl()` only, or `skribl.set_signature_resolver(fn, app=app)`. Whose name stands on a drawing that has words, on the page its link opens. See "Their maker's name, in place of the tabs", above. |
 | `card_url` | `None` (Skribl's own) | `init_skribl()` only, or `skribl.set_card_url(fn, app=app)`. Where a card of the Gallery section opens on your pages, an address with `__ID__`, decided per request. See below. |
 
 ### Where the player opens (`player_target`)

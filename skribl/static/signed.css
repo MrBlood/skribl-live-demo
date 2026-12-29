@@ -1,0 +1,33 @@
+/* A MAKER'S NAME ON A DRAWING THAT HAS WORDS, in place of its paper's two tabs (_skribl_inline_player.html skribl_name; lib/signedname.js puts it in its
+   corner and gives it its ink: violet, 5.9 to 1 on the site's paper, or a pale one on what is dark, and a hair of its ground round it), the pen's own stroke
+   under it. Its words' own styles are papertabs.css's. */
+.skribl-name { position: absolute; z-index: 13; left: 0; top: 0; box-sizing: content-box; margin: 0; padding: 8px 9px 6px; border: 0; background: none; color: var(--name-ink, currentColor); line-height: 0; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; transition: color .3s ease, opacity .22s ease, transform .3s cubic-bezier(.3, .7, .2, 1); }
+.skribl-name::after { content: ''; position: absolute; right: -3px; bottom: -2px; width: max(44px, 100% + 15px); height: max(44px, 100% + 8px); }      /* (a finger's room round it, and no further than its paper) */
+.skribl-name svg { display: block; width: 100%; height: 100%; overflow: visible; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.skribl-name .edge { stroke: var(--name-edge, transparent); transition: stroke .3s ease; }
+.skribl-name:focus-visible { outline: 2px solid var(--focus-ring, currentColor); outline-offset: 0; border-radius: 8px; }
+.skribl-name:active svg, .skribl-name[aria-busy="true"] svg { opacity: .6; }
+@media (hover: hover) { .skribl-name:hover svg { opacity: .82; } }
+/* While a drawing draws itself nobody has signed it yet: the name is the last thing the pen does. */
+.skribl-name.is-away { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .22s ease, visibility 0s .22s; }
+/* Its words, and the lines on their way to them, lie over all that is the drawing's own, and under nothing else. */
+.skribl-inline.is-signed, body.has-name .canvas-wrap { isolation: isolate; }
+/* (On a link's page the paper cuts the corners of all that lies on it, and its words not again: cut twice, a computer's Chrome left them black as the ink flew.) */
+body.has-name .canvas-wrap > .skribl-inline.is-words.is-words { border-radius: 0; }
+.skribl-inline .skribl-words-trace { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; transform: none; pointer-events: none; }
+/* WHAT SAYS HOW LONG IT WAS DRAWN IN steps to the end the name is not at; what rises over a finished drawing (a host's own pills) leaves it its room; and
+   where there is none, or there are two of those, they stand over it. All of it is the drawing's alone, and goes as its lines do: not at once, and over
+   them as it goes. */
+.skribl-inline.is-signed.is-says .skribl-inline-veil { place-items: end start; right: calc(var(--sx, 0px) + var(--name-room, 0px)); }
+.skribl-inline.is-signed.is-says.name-left .skribl-inline-veil { place-items: end; right: var(--sx, 0px); left: calc(var(--sx, 0px) + var(--name-room, 0px)); }
+.skribl-inline.is-signed:not(.is-immersive) .db-end { justify-content: flex-start; left: 12px; right: calc(var(--name-room, 0px) + 4px); }
+.skribl-inline.is-signed.name-left:not(.is-immersive) .db-end { justify-content: flex-end; right: 12px; left: calc(var(--name-room, 0px) + 4px); }
+.skribl-inline.is-signed.name-crowds.is-says .skribl-inline-veil { left: var(--sx, 0px); right: var(--sx, 0px); bottom: calc(var(--sy, 0px) + var(--name-high, 44px) - 6px); }
+.skribl-inline.is-signed:not(.is-immersive) .db-end:has(.db-go), .skribl-inline.is-signed.name-crowds:not(.is-immersive) .db-end { justify-content: center; left: 0; right: 0; margin-bottom: calc(var(--name-high, 44px) - 10px); }
+.skribl-inline.is-signed :is(.skribl-inline-veil, .db-end) { z-index: 14; transition: opacity .2s ease; }
+.skribl-inline.is-worded :is(.skribl-inline-veil, .db-end.db-end) { opacity: 0; pointer-events: none; }
+/* IN FULL SCREEN its box is the drawing and no more, in the middle, so its words and its name lie on it and not on the screen; its ground runs out to the
+   edges behind it, as any drawing's does. */
+.skribl-inline.is-signed.is-immersive { --tall: min(calc(100vw / var(--skribl-ar, 1.7778)), 100dvh); width: calc(var(--tall) * var(--skribl-ar, 1.7778)); height: auto; margin: auto; border-radius: 0; background: none; box-shadow: none; }
+@media (prefers-reduced-motion: reduce) { .skribl-name { transition: none; } }

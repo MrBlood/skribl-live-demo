@@ -39,9 +39,9 @@
     st = doc.createElement('div');
     st.className = 'skribl-post-stage';
     box.parentNode.insertBefore(st, box);
-    // (A paper with words on its back brings its two tabs: lib/twosides.js.)
+    // (A paper with words on its back brings its two tabs, or its maker's name: lib/twosides.js.)
     var two = st.previousElementSibling;
-    if (two && two.hasAttribute('data-skribl-two')) st.appendChild(two);
+    if (two && two.matches('[data-skribl-two], [data-skribl-name]')) st.appendChild(two);
     st.appendChild(box);
     return st;
   }

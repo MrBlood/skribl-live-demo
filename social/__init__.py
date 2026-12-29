@@ -144,7 +144,7 @@ from . import addresses
 from .brand import current as brand_now, flows_ui
 from .models import PERSON_PREFIX, attach_to_metadata
 
-__all__ = ["init_social", "current_user_id", "describe_author", "hidden_authors", "muted_authors",
+__all__ = ["init_social", "current_user_id", "describe_author", "signed_link", "hidden_authors", "muted_authors",
            "letter_readable", "LETTER", "attach_to_metadata", "PERSON_PREFIX", "ready"]
 
 @functools.lru_cache(maxsize=None)
@@ -224,6 +224,17 @@ def describe_author(user_id):
         return None
     from .accounts import describe_author as _describe
     return _describe(user_id)
+
+
+def signed_link(skribl_id):
+    """For Skribl's signature resolver: the name of whoever made this drawing, as
+    the page its link opens draws it, or None and it has the two tabs
+    (signature.py)."""
+    if not has_request_context() or "social" not in current_app.extensions:
+        return None
+    from .signature import signed_link as _signed
+    return _signed(skribl_id)
+
 
 def hidden_authors(viewer_id):
     """For Skribl's feed filter and visibility policy (the host installs them,

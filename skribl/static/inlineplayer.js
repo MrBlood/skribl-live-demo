@@ -433,8 +433,9 @@
   /* WATERCOLOR'S WATER, ONLY FOR A POST THAT HAS SOME (lib/watercolor.js; the
    * owner's "All yes", Dec 16): named on this script's tag, fetched once. */
   var WATER_SRC = CUR && CUR.getAttribute('data-watercolor');
-  // What turns a paper over to its words (lib/twosides.js, and what it reads), fetched only for a box that has the two tabs.
-  var TWO_SRC = CUR && CUR.getAttribute('data-two');
+  // What turns a paper over to its words (lib/twosides.js, and what it reads), fetched only for a box that has the two tabs; and what a maker's name in
+  // their place reads besides (lib/signedname.js).
+  var TWO_SRC = CUR && CUR.getAttribute('data-two'), NAME_SRC = CUR && CUR.getAttribute('data-name');
   function hasWater(st) {
     for (var k = 0; k < (st || []).length; k++) if ((k === 0 || st[k].start) && st[k].pen === 'water') return true;
     return false;
@@ -949,7 +950,7 @@
      * blank rectangle: the composer showed an empty box where the drawing was
      * meant to be. Posterless, idle is the FINISHED drawing. */
     var hasPoster = !!poster;
-    var payload = null, loading = false, failed = false;
+    var payload = null, loading = false, failed = false, arriving = null;
     var timeline, flipFrames, flipFps = 12, flipPlan;
     var totalMs = 0, size = null, under = null;
     /* NOT `under`, which is the background colour and photo (adopt). This is
@@ -1135,7 +1136,14 @@
        * saying when the playhead reaches one (reach). */
       marks: function (list) { if (list) { marks = [].concat(list); markW = -1; paintLine(); } return marks.slice(); },
       /* The drawing's ground, which a full screen wears to its edges. */
-      ground: function () { return under ? under.color : null; }
+      ground: function () { return under ? under.color : null; },
+      /* FOR ITS LINES TO BE LIFTED OFF IT (lib/signedname.js): `load` brings the drawing and plays nothing, one at rest keeping its picture; `parts`,
+       * what there is of it now, whoever asks putting it together. */
+      load: function () { return (loading ? arriving : load()).then(function () { if (state === 'idle' && hasPoster) canvas.hidden = true; }); },
+      parts: function () {
+        var at = lastShown || 0;
+        return { rest: state === 'idle', still: hasPoster && poster, ink: canvas, size: size, next: timeline && timeline[drawn], flip: flipFrames && at, page: flipFrames ? flipFrames[at.index || 0] : payload && framesOf(payload)[0] };
+      }
     };
     players.push(me);
     el._skriblInline = me;
@@ -1214,7 +1222,7 @@
       }
       loading = true;
       busy(true);
-      return global.fetch(api + '/' + encodeURIComponent(id),
+      return arriving = global.fetch(api + '/' + encodeURIComponent(id),
                           { credentials: 'same-origin' })
         .then(function (r) {
           if (!r.ok) { var e = new Error('HTTP ' + r.status); e.status = r.status; throw e; }
@@ -2618,7 +2626,8 @@
     }
 
     var two = el.previousElementSibling;
-    if (TWO_SRC && two && two.hasAttribute('data-skribl-two')) Promise.all(TWO_SRC.split(' ').map(need)).then(function () { if (global.SkriblTwoSides) global.SkriblTwoSides.card(el, me, two, line); });
+    var ways = !two ? null : two.hasAttribute('data-skribl-two') ? TWO_SRC : two.hasAttribute('data-skribl-name') ? TWO_SRC + ' ' + NAME_SRC : null;
+    if (ways) Promise.all(ways.split(' ').map(need)).then(function () { if (global.SkriblTwoSides) global.SkriblTwoSides.card(el, me, two, line); });
     applySound();
     applyLoop();
     return me;

@@ -424,9 +424,11 @@ def _what_goes(person):
     """What the page that deletes `person`'s account counts before anything
     goes: their passkeys, the invite links they made that nobody used, their
     posts, their drafts in the Studio and their drawings in no post (B: the
-    owner's "All yes", Dec 16; gallery.loose_count)."""
+    owner's "All yes", Dec 16; gallery.loose_count); and whether they have
+    signed their name (signature.py)."""
     from skribl import list_drafts
     from .gallery import loose_count
+    from .signature import signed_as
     sess = site().session()
     return {
         "n_keys": sess.execute(sa.select(sa.func.count()).select_from(Passkey)
@@ -437,6 +439,7 @@ def _what_goes(person):
                                 .where(Post.person_id == person.id)).scalar(),
         "n_drafts": len(list_drafts(person.public_id)),
         "n_loose": loose_count(person),
+        "signed": signed_as(person.id) is not None,
     }
 
 
@@ -462,7 +465,7 @@ def delete_person(sess, person_id):
     ways (follows); their mutes, both ways (mutes); the ways they were found
     (finding people); every letter they sent or received, with its drawing
     (letters); the devices nudged for them (push); their sign-ins
-    (signins: N7); and last, once nothing
+    (signins: N7); their name as they signed it (signature); and last, once nothing
     of the site's holds a drawing of theirs, everything Skribl keeps for
     them: their drawings in no post (at every visibility), their drafts in
     the Studio and the papers they kept (Skribl's delete_author: B, the
@@ -525,6 +528,10 @@ def delete_person(sess, person_id):
     # cascade).
     from .signins import drop_person_signins
     drop_person_signins(person_id, sess)
+    # Their name as they signed it, and any an admin took down (signature:
+    # said here too, never left to the cascade).
+    from .signature import drop as drop_signature
+    drop_signature(person_id, down=True, sess=sess)
     # Answers to them, by people who stay, stay too, answering nobody now
     # (notifications: Activity's "replied to your comment" reads whom).
     from .models import Comment
@@ -1027,13 +1034,14 @@ def register(bp):
         from .mutes import muted_people
         from .reports import open_count
         from .safety import blocked_people
+        from .signature import trying
         from .signins import here_kind, listed
         # MOVING ON YOUR PAGE (Settings): what somebody who picks Moving on
         # your page sees first, "all" until you pick (posts.OVERS).
         own = sess.get(Person, person.id)
         moving_over = own.moving_over if own is not None and own.moving_over == "week" else "all"
         return _page("you.html", here="settings", me=person, keys=keys, token=csrf_token(),
-                     moving_over=moving_over,
+                     moving_over=moving_over, names_on=trying(),
                      muted=muted_people(person), blocked=blocked_people(person),
                      open_reports=open_count() if person.is_admin else 0,
                      n_asks=len(way_back_asks(sess)) if person.is_admin else 0,
