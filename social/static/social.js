@@ -1375,7 +1375,7 @@
         /* `on`: 'paper' opens it on its papers (a drawing's "Wrapping paper"
            line, the owner's C, Dec 12), 'words' at who its words are for
            (Make's line for them, Dec 29); anything else, as it opens. */
-        sheetOn = on === 'paper' || on === 'words' ? on : null;
+        sheetOn = /^(speed|wrap|paper|words)$/.test(on) ? on : null;
         moved(function () { pad.open(); });
         if (heard) askSheet();
       },
