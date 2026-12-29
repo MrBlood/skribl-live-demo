@@ -1147,7 +1147,7 @@ const flipSong = flipFile(flipKeeps('flip:music', 'song'));
 const flipWrap = (window.SkriblWrapBytes ? window.SkriblWrapBytes.keeper : paperStand)(Object.assign(flipKeeps('flip:wrap', 'paper'), {
   sweep: () => flipSweepSoon(),
   note: () => flipBytes && flipBytes.note(), asked: () => {}, back: () => {},
-  missed: (none) => { _storeSaid = none; showAutosaveStatus('saved-no-media'); askLater(); },
+  missed: (none) => { _storeSaid = none; showAutosaveStatus('saved-no-media'); flipMissing(); },
   // One a copy names with no key: as it stood in the whole flip the code before this kept, else among the papers kept.
   places: () => Promise.all([flipOldWhole(), flipBytes.places('flip:wrap')]).then(([old, list]) =>
     (old && old.wrap && old.wrap.paper ? [{ rec: { json: JSON.stringify(old.wrap.paper) }, id: null }] : []).concat(list))
@@ -1250,7 +1250,7 @@ function saveNow(){
     slotWrite(text = JSON.stringify(flipCopy()));
     showAutosaveStatus(flipStands());
     filesStillThere();
-    askAgain();      // ...and what the store still owes the flip
+    _again.now();      // ...and what the store still owes the flip
   } catch (e) {
     if (!isQuotaError(e)) { console.error('[skribl] autosave failed:', e); showAutosaveStatus('failed'); return; }
     // The pages alone will not fit: something else on the origin is hogging
@@ -1356,7 +1356,7 @@ function flushFlipDraft(){
 }
 window.addEventListener('pagehide', flushFlipDraft);
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'hidden') flushFlipDraft(); else askAgain(true);
+  if (document.visibilityState === 'hidden') flushFlipDraft();
 });
 // Autosave status pill (ported from the Pad): "Saving…" while pending, then "Saved".
 /* Is there media the session has LOST, as opposed to media it merely could not
@@ -1576,7 +1576,7 @@ function bringFiles(d){
     setTimeout(() => { if (storeOwes()) showAutosaveStatus('saved-no-media'); });
     return;
   }
-  askAfresh();
+  flipAsking();
   const gen = flipDocGen, imgSeq = imageSelectionSeq, musSeq = musicSelectionSeq;
   const under = (base, id) => window.SkriblDraftStore.get(flipBytes.key(base, id)).then((r) => r && r.blob ? r : null);
   const asText = (r) => dataURLOf(r.type && r.type !== r.blob.type ? new Blob([r.blob], { type: r.type }) : r.blob).then((text) => ({ text: text, blob: r.blob }));
@@ -1622,40 +1622,34 @@ function bringFiles(d){
     _mediaFetchPending = false;
     flipBytes.note();
     if (storeOwes() && !flipWrap.seeking()) showAutosaveStatus('saved-no-media');   // said as it opens, as the Pad says it, not at the next save
-    askLater();
+    flipMissing();
   });
   if (d.wrap && d.wrap.paper && (d.wrap.paper.left || !window.SkriblWrapPaper)) flipWrap.bring(d.wrap);
 }
-/* THE STORE IS ASKED AGAIN (Dec 29; the Pad's own since Dec 25, editor_owed.js, which says why and when not). Flip asked for a flip's photo, its song
-   and its paper once, as it opened, and when that one answer was late or refused "Media missing" stood for the whole visit over bytes that were kept. So
-   while something is owed it is asked for again: three times by itself, after a save (half a minute apart), when the page is looked at again, and as
-   somebody goes to see about it (a drawer, a sheet). Not by itself where the store has ANSWERED that it has none, nor with the pen down; and not in a tab
-   whose flip another tab has gone on with. */
-let _askN = 0, _askWhen = -1e12, _askT = 0, _askGen = -1;
+/* THE STORE IS ASKED AGAIN for what it still owes the flip (Dec 29; when, and when not, is both editors' one: lib/othertab.js again). Flip asked for a
+   flip's photo, its song and its paper once, as it opened, and when that one answer was late or refused "Media missing" stood for the whole visit over
+   bytes that were kept. Not by itself where the store has ANSWERED that it has none. */
 const _saidNone = { photo: false, song: false };      // (the paper's own is _storeSaid)
-// Another flip on the pages: its own three askings.
-function askAfresh(){ if(_askGen === flipDocGen) return; _askGen = flipDocGen; clearTimeout(_askT); _askT = _askN = 0; _saidNone.photo = _saidNone.song = false; }
 // What is owed still, and might come: `sure`, somebody is looking, so it is asked whatever it said before.
 function owes(sure){
   return { photo: !bgImage && (sure || !_saidNone.photo) ? pendingPhotoMeta : null, musicMeta: !musicData && (sure || !_saidNone.song) ? pendingMusicMeta : null,
            paper: flipWrap.owed() && !flipWrap.seeking() && (sure || !_storeSaid) };
 }
-function askAgain(sure, timed){
-  if(!flipBytes || _mediaFetchPending || (!sure && !timed && performance.now() - _askWhen < 30000)) return;
-  if(!_flipDirty && flipSlot.wouldMove()) return;
-  if(timed && drawing){ _askT = setTimeout(() => { _askT = 0; askAgain(false, true); }, 400); return; }
-  const o = owes(sure);
-  _askWhen = performance.now();
-  if(o.photo || o.musicMeta) bringFiles({ mediaInIdb: true, photo: o.photo, musicMeta: o.musicMeta });
-  if(o.paper) flipWrap.seek();
-}
-function askLater(){
-  askAfresh();
-  const o = owes();
-  if(_askN >= 3 || _askT || !(o.photo || o.musicMeta || o.paper)) return;
-  _askT = setTimeout(() => { _askT = 0; askAgain(false, true); }, [2000, 8000, 30000][_askN++]);
-}
-document.addEventListener('skribl:opened', () => askAgain(true));
+const _again = (window.SkriblOtherTab && SkriblOtherTab.again || (() => ({ now() {}, later() {}, afresh() {} })))({
+  may: () => !!flipBytes && !_mediaFetchPending,
+  moved: () => !_flipDirty && flipSlot.wouldMove(),
+  down: () => drawing,
+  ask: (sure) => {
+    const o = owes(sure);
+    if(o.photo || o.musicMeta) bringFiles({ mediaInIdb: true, photo: o.photo, musicMeta: o.musicMeta });
+    if(o.paper) flipWrap.seek();
+  }
+});
+// Another flip on the pages: its own three askings.
+let _askedGen = -1;
+function flipAsking(){ if(_askedGen === flipDocGen) return; _askedGen = flipDocGen; _again.afresh(); _saidNone.photo = _saidNone.song = false; }
+// Something of it did not come: asked for again, where it might.
+function flipMissing(){ flipAsking(); const o = owes(); if(o.photo || o.musicMeta || o.paper) _again.later(); }
 // The flip this browser kept, brought back as Flip opens. The settings of a
 // photo or a song it names survive whatever becomes of the bytes: until those are
 // back the drawers show a "Re-add" card, the Pad's.

@@ -2755,7 +2755,7 @@ with sync_playwright() as p:
         until(pg, "() => !!pendingPhotoMeta && !_picked.photo && _none.photo === 'bad'", timeout=8000)
         n1 = pg.evaluate("() => +sessionStorage.getItem('__failDecode')")
         for _ in range(3):
-            pg.evaluate("() => { document.dispatchEvent(new Event('visibilitychange')); document.dispatchEvent(new CustomEvent('skribl:opened')); _againAt = -1e12; scheduleAutosave(); }")
+            pg.evaluate("() => { document.dispatchEvent(new Event('visibilitychange')); document.dispatchEvent(new CustomEvent('skribl:opened')); _again.at = -1e12; scheduleAutosave(); }")
             pg.wait_for_timeout(1700)
         n2, asks = pg.evaluate("() => [+sessionStorage.getItem('__failDecode'), SkriblDraftStore.__asks.filter(a => a[0] === 'photo').length]")
         said = pg.evaluate(PILL)
@@ -2766,7 +2766,7 @@ with sync_playwright() as p:
         # AN OLDER TAB LOOKED AT DOES NOT MAKE ITS DRAWING THE NEWEST. Its photo has not come back; another tab has it, and draws on.
         ctx, pg, errs, made, keys = owed(["pad:photo"], wrap=False)
         until(pg, "() => _missed.photo && !!window.askLater", timeout=8000)
-        pg.evaluate("() => { clearTimeout(_againTimer); _againTimer = 0; _againN = 3; _againAt = performance.now(); }")
+        pg.evaluate("() => { _again.afresh(); _again.n = 3; _again.at = performance.now(); }")
         pg.wait_for_timeout(1600); kept(pg)
         two = open_pad(ctx)
         until(two, PHOTO_ON, timeout=8000)
@@ -2787,10 +2787,10 @@ with sync_playwright() as p:
         pg.click("#addTakePill"); pg.wait_for_timeout(200)
         bx = pg.locator("#canvas").bounding_box()
         pg.mouse.move(bx["x"] + 60, bx["y"] + 90); pg.mouse.down(); pg.mouse.move(bx["x"] + 66, bx["y"] + 92)
-        pg.evaluate("() => { window.__refuse({}); _againAt = performance.now(); clearTimeout(_againTimer); _againTimer = _againN = 0; askLater(); }")
+        pg.evaluate("() => { window.__refuse({}); _again.at = performance.now(); _again.afresh(); askLater(); }")
         for i in range(30):
             pg.mouse.move(bx["x"] + 60 + i * 4, bx["y"] + 90 + i % 3 * 2); pg.wait_for_timeout(90)
-        down = [pg.evaluate("() => drawing"), pg.evaluate(HAS)["photo"], pg.evaluate("() => performance.now() > 0 && _againN")]
+        down = [pg.evaluate("() => drawing"), pg.evaluate(HAS)["photo"], pg.evaluate("() => performance.now() > 0 && _again.n")]
         pg.mouse.up()
         came = until(pg, "() => !!(photoBgImg && photoBgImg._fileName) && !pendingPhotoMeta", timeout=6000)
         check("the store is not asked again by itself while the pen is down: the line first, and the photo as it lifts", down == [True, False, 1] and came,
@@ -2820,7 +2820,7 @@ with sync_playwright() as p:
         for how, act in (("looked at again", "() => document.dispatchEvent(new Event('visibilitychange'))"), ("a drawer opened", "() => document.dispatchEvent(new CustomEvent('skribl:opened'))")):
             ctx, pg, errs, made, keys = owed(KINDS)
             until(pg, "() => _missed.photo && _missed.music && _missed.wrap && !!window.askLater", timeout=8000)
-            pg.evaluate("() => { clearTimeout(_againTimer); _againTimer = 0; _againN = 3; _againAt = performance.now(); window.__refuse({}); }")     # (its own three askings, spent, and a save's too)
+            pg.evaluate("() => { _again.afresh(); _again.n = 3; _again.at = performance.now(); window.__refuse({}); }")     # (its own three askings, spent, and a save's too)
             pg.wait_for_timeout(2600)
             still = pg.evaluate(HAS)
             pg.evaluate(act)
@@ -2834,7 +2834,7 @@ with sync_playwright() as p:
         ctx, pg, errs, made, keys = owed(KINDS)
         until(pg, "() => _missed.photo && _missed.music && _missed.wrap && !!window.askLater", timeout=8000)
         pg.wait_for_timeout(2600)                                                  # (the page's first save, gone by)
-        pg.evaluate("() => { clearTimeout(_againTimer); _againTimer = 0; _againN = 3; _againAt = -1e12; window.__refuse({}); }")
+        pg.evaluate("() => { _again.afresh(); _again.n = 3; _again.at = -1e12; window.__refuse({}); }")
         ink(pg, 60)
         until(pg, "() => !!(photoBgImg && photoBgImg._fileName) && !!(audioEl && audioEl._fileName) && !pendingPhotoMeta && !pendingMusicMeta && !!(" + PAPER_IS + ")()", timeout=6000)
         then = pg.evaluate(HAS)
@@ -2844,8 +2844,8 @@ with sync_playwright() as p:
         # ANOTHER DRAWING OPENED: what was missed was the last one's, and it has three askings of its own.
         ctx, pg, errs, made, keys = owed(KINDS, wrap=False)
         until(pg, "() => _missed.photo && _missed.music && !!window.askLater", timeout=8000)
-        got = pg.evaluate("""() => { _againN = 3; const d = serializeSkribl({ draft: true }); d.title = 'Another'; d.frames[0].photo = d.frames[0].music = null;
-          loadSkribl(d); return [_missed.photo, _missed.music, _none.photo, _none.music, _againN]; }""")
+        got = pg.evaluate("""() => { _again.n = 3; const d = serializeSkribl({ draft: true }); d.title = 'Another'; d.frames[0].photo = d.frames[0].music = null;
+          loadSkribl(d); return [_missed.photo, _missed.music, _none.photo, _none.music, _again.n]; }""")
         check("another drawing opened over one that is owed its files: nothing of that is this one's, and it has askings of its own", got == [False, False, False, False, 0], str(got))
         ctx.close()
 
@@ -2867,7 +2867,7 @@ with sync_playwright() as p:
         # NEW, THEN ITS UNDO, WHILE THE STORE STILL OWES THE DRAWING ITS FILES.
         ctx, pg, errs, made, keys = owed(KINDS)
         until(pg, "() => _missed.photo && _missed.music && _missed.wrap && !!window.askLater", timeout=8000)
-        pg.evaluate("() => { clearTimeout(_againTimer); _againTimer = 0; _againN = 3; clearAllWithUndo(); }")
+        pg.evaluate("() => { _again.afresh(); _again.n = 3; clearAllWithUndo(); }")
         pg.wait_for_timeout(1500)
         blank = pg.evaluate("() => strokes.length")
         pg.evaluate("() => padBytes.sweep()")                                    # its own tidying, while Undo is offered

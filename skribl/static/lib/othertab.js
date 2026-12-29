@@ -940,11 +940,34 @@
       function (e) { say((e && e.message) || STAYS); return false; });
   }
 
+  /* WHAT THE STORE STILL OWES IS ASKED FOR AGAIN, AND WHEN (Dec 25 for the Pad's drawing; both editors' since Dec 29). A drawing's photo, its song and
+     its paper are asked for as it opens, and one answer late or refused (a phone's store can take its time) stood for the whole visit over bytes that
+     were kept. So while something is owed it is asked for again: three times by itself, after a save (half a minute apart), when the page is looked at
+     again, and as somebody goes to see about it (a drawer, a sheet; lib/opensurfaces.js).
+     NOT in a tab whose drawing another tab has gone on with, nothing new here (`moved`): a file come back is a save, and only looking at the older tab
+     made its drawing the newest again and set the other aside. NOR by itself with the pen down (`down`): a photo opened then holds the line up.
+     WHAT is owed, and what the store has already answered, is each editor's own: `ask(sure)`; `sure` where somebody is looking, so it is asked whatever it
+     said before. `may`: whether there is anything here to ask for at all. What it returns is open: how many times by itself (n), when last (at), what waits (t). */
+  function again(o) {
+    var me = { n: 0, at: -1e12, t: 0, now: now, later: later, afresh: function () { clearTimeout(me.t); me.t = me.n = 0; } };
+    function now(sure, timed) {
+      if (!o.may() || (!sure && !timed && performance.now() - me.at < 30000) || o.moved()) return;
+      if (timed && o.down()) { wait(400); return; }
+      me.at = performance.now();
+      o.ask(!!sure);
+    }
+    function wait(ms) { me.t = setTimeout(function () { me.t = 0; now(false, true); }, ms); }
+    function later() { if (me.n < 3 && !me.t) wait([2000, 8000, 30000][me.n++]); }
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState !== 'hidden') now(true); });
+    document.addEventListener('skribl:opened', function () { now(true); });
+    return me;
+  }
+
   /* `line()`: the question's line itself ({ bar, words, open, later, x }), for a
      keeper with a store of its own; `words(at)` and `noRoom`, what it says. */
   global.SkriblOtherTab = { slot: slot, done: function () { if (page) page.done(); }, heard: function () { return !!page && page.heard(); },
                             park: function () { return page ? page.park() : ''; },
                             unpark: function (k) { try { ls().removeItem(k); } catch (_) {} },
                             line: line, words: waitingWords, noRoom: NO_ROOM,
-                            keepLater: keepLater, keepShown: keepShown, wordsAway: wordsAway, bytes: bytes };
+                            keepLater: keepLater, keepShown: keepShown, wordsAway: wordsAway, bytes: bytes, again: again };
 })(window);
