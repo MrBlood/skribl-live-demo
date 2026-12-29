@@ -70,9 +70,8 @@ person's own, and every state-changing request shows the site's token and
 Origin, and is limited per person (security.LIMITS), before it reads anything
 through the request's session (security.over).
 """
-from datetime import datetime, timezone
-
 import json
+from datetime import datetime, timezone
 
 import sqlalchemy as sa
 from flask import jsonify, redirect, render_template, request, url_for

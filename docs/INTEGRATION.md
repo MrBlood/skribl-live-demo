@@ -2110,6 +2110,10 @@ The page a drawing's link opens (`/s/<id>`) is Skribl's, and asks you for it:
 app=app)`, `fn(public_id)` answering the same or None. It is asked in the request,
 for a drawing whose words this viewer may read, so you can answer by who is looking.
 With nothing set, and for None, the page has the two tabs.
+
+A name that changes while its page is up (somebody signs it there): dispatch
+`skribl:name` to its button (`[data-skribl-name]`), `detail` the same `name`, and it
+is that one from then on, in its place and in the ink that place asks for.
 (`harness/verify_signed.py`.)
 
 `skribl:turned` comes from the box, bubbling, as it lands on its other side,
