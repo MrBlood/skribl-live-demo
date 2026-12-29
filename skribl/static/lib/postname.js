@@ -62,7 +62,10 @@
     function next() { if (want !== up) turn(want); else if (!up && again) { again = false; if (!name.hidden) turn(1); } }
     // Back to the drawing at once: it is another, or the sheet has been opened again.
     function reset() { want = 0; page = null; again = false; if (going) return; up = 0; box.hidden = true; N.say(0); N.reset(); }
-    name.addEventListener('click', function (e) { if (slid) { slid = false; e.preventDefault(); return; } turn(want ? 0 : 1); });
+    // (A touch is answered as the finger comes up, below: a tap that follows a slide by less than a quarter of a second is one a browser keeps to itself, as
+    //  the stopping of a scroll, and there is no click. One that does come after is the same touch's, whatever it was; a key's has no pointer: `detail` 0.)
+    var answered = -1e9;
+    name.addEventListener('click', function (e) { if (!e.detail || e.timeStamp - answered > 700) turn(want ? 0 : 1); });
 
     /* ---- Where it stands ---- */
     /* SLID, by whatever has hold of it: a few px on, a press is a slide and no touch of the name; it goes where the finger goes, its own hold on it kept, and
@@ -81,15 +84,16 @@
       if (!slid) { slid = true; name.classList.add('is-held'); }
       N.put(hold.at = at(e));
     });
-    function let_(e) {
+    function lifted(e) {
       if (!hold || e.pointerId !== hold.id) return;
       var p = hold.at;
-      hold = null; name.classList.remove('is-held');
+      hold = null; slid = false; name.classList.remove('is-held');
       if (p) { o.keep().put(p); N.shade(); }
-      // (A slide has no click of its own everywhere: what is not eaten by one is not left to eat the next.)
-      global.setTimeout(function () { slid = false; }, 60);
+      if (e.type === 'pointercancel') return;
+      answered = e.timeStamp;
+      if (!p) turn(want ? 0 : 1);
     }
-    name.addEventListener('pointerup', let_); name.addEventListener('pointercancel', let_);
+    name.addEventListener('pointerup', lifted); name.addEventListener('pointercancel', lifted);
     name.addEventListener('touchstart', function (e) { e.stopPropagation(); }, { passive: true });
     // (A mouse that goes along over a picture is a browser's way of carrying the picture off, and it would take the name's hold with it.)
     frame.addEventListener('dragstart', function (e) { if (hold) e.preventDefault(); });
@@ -134,11 +138,28 @@
       K.lean(null);
       if (by) return;
       K.ready().then(function () {
-        if (name.hidden || hold || K.place() || !(to = quietest())) return;
+        if (name.hidden || hold || K.place()) return;
+        if (!(to = quietest())) return tell();
         K.lean(to);
         name.classList.add('is-going'); N.put(to); N.shade();      // (it is seen to go there)
-        global.setTimeout(function () { name.classList.remove('is-going'); }, 420);
+        global.setTimeout(function () { name.classList.remove('is-going'); tell(); }, 420);
       });
+    }
+    // THAT IT SLIDES IS SAID ONCE, EVER (lib/hints.js), its arrow on the name, when the sheet has stopped rising: and the name slides a little and back, to
+    // show what is meant. Whatever is pressed next, it has been read.
+    var TIP = 'name-slides';
+    function untell() { if (global.SkriblHints) global.SkriblHints.hide(TIP); }
+    function tell() {
+      var last = null, H = global.SkriblHints;
+      if (H) (function look() {
+        var r = name.getBoundingClientRect(), at = r.left + ' ' + r.top;
+        if (name.hidden || !r.width || hold || want || N.flying()) return;
+        if (at !== last) { last = at; return void global.requestAnimationFrame(look); }
+        if (!H.show(TIP, 'Slide your name anywhere on it.', { under: name, into: name.closest('.menu-sheet') })) return;
+        doc.addEventListener('pointerdown', untell, { capture: true, once: true });
+        var f = frame.getBoundingClientRect(), by = (r.left + r.width / 2 > f.left + f.width / 2 ? -22 : 22) + 'px ' + (r.top + r.height / 2 > f.top + f.height / 2 ? -7 : 7) + 'px';
+        if (name.animate && !global.matchMedia('(prefers-reduced-motion: reduce)').matches) name.animate({ translate: ['0 0', by, by, '0 0'], offset: [0, .4, .55, 1] }, { duration: 1100, delay: 350, easing: 'ease-in-out' });
+      })();
     }
 
     /* ---- How they come ---- */
@@ -168,6 +189,7 @@
       var K = o.keep(), any = open && !!(K && K.kept());
       reset();
       name.hidden = !any;
+      if (!any) untell();
       if (field) field.hidden = !any;
       if (!any) return;
       N.dress(); N.place(); N.shade();

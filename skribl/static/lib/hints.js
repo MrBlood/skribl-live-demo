@@ -102,7 +102,10 @@
    * opts.icon - raw SVG markup shown before the text, aria-hidden. Lift it from
    *        the control being described rather than drawing it again.
    * opts.under - an element: the toast hangs just below it with its caret on
-   *        the element's middle (styles.css .skribl-hint--under). */
+   *        the element's middle (styles.css .skribl-hint--under).
+   * opts.into - the open sheet that element is in: the toast is put in it, so
+   *        it is over what the sheet holds. One of the page's own stays under
+   *        every sheet (styles.css .skribl-hint), and would be said to nobody. */
   function show(key, text, opts) {
     if (!key || !text || !isEnabled()) return false;
     var s = seen();
@@ -112,7 +115,8 @@
 
     var action = opts && opts.action;
     onHide = (opts && typeof opts.onHide === 'function') ? opts.onHide : null;
-    var node = ensure();
+    var node = ensure(), home = (opts && opts.into) || document.body;
+    if (node.parentNode !== home) home.appendChild(node);
     node.classList.remove('skribl-hint-panel');   // v205 variant, retired
     // Anchored hints hang under the header's right edge (the ⋯ / info cluster
     // they point at) instead of floating over the canvas. Toggled per show()

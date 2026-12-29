@@ -7,7 +7,8 @@ bottom right, or in the quietest corner where something is there already, or whe
   3. slid by a finger and by a mouse: it is under it all the way, and never off the paper; the sheet stays where it is; a touch is still a touch.
   4. kept with the drawing: the sheet closed and opened again, the editor opened again; and by the arrow keys.
   5. on the post, on Home and on a link it stands where it was put, and the pill that says how long it took steps out of its way.
-  6. no page error.
+  6. that it slides is said once, ever, in the sheet and on the name, which slides a little to show it; and gone at whatever is pressed next.
+  7. no page error.
 
 NAMEPLACE_ONLY=<n>[,<m>] runs those parts (calibration). NAMEPLACE_ENGINE=webkit asks another engine.
 """
@@ -39,9 +40,13 @@ AT = """() => { const n = document.getElementById('postName'), f = document.getE
 
 class Sheet:
     """The Pad's Post sheet over a drawing with words, as somebody who has names meets it."""
-    def __init__(self, b, lines=BARE, bloob=None, scheme="light", path="/skribl-pad", **kw):
-        self.s = See(b, scheme=scheme, **kw) if "scheme" in See.__init__.__code__.co_varnames else See(b, **kw)
+    def __init__(self, b, lines=BARE, bloob=None, path="/skribl-pad", tips=False, watch=None, **kw):
+        self.s = See(b, **kw)
         self.pg = self.s.pg
+        if not tips:      # (what is said once has been, so nothing stands over the sheet but what a row asks for)
+            self.s.ctx.add_init_script("try { localStorage.setItem('skribl_hints_off_v1', '1'); } catch (e) {}")
+        if watch:
+            self.s.ctx.add_init_script("document.addEventListener('DOMContentLoaded', " + watch + ");")
         self.pg.goto(BASE + path)
         self.pg.wait_for_function(waits.EDITOR_UP)
         payload = {k: v for k, v in drawing(lines).items() if not k.startswith("thumb")}
@@ -59,10 +64,16 @@ class Sheet:
         self.pg.wait_for_timeout(650)      # (it has gone to its corner)
         return self
 
+    def shut(self):
+        self.pg.evaluate("() => { const o = document.getElementById('postOverlay'); (document.getElementById('postCancelBtn') || o.querySelector('[data-close], .menu-handle')).click(); }")
+        self.pg.wait_for_function("() => !document.getElementById('postOverlay').classList.contains('open')")
+        self.pg.wait_for_timeout(500)
+        return self
+
     def at(self):
         return self.pg.evaluate(AT)
 
-    def slide(self, x, y, touch=True, steps=8, drop=True):
+    def slide(self, x, y, touch=True, steps=8, drop=True, rest=120):
         """Its middle taken hold of and carried to that place on the paper, in shares of it; where it was at each step, against the finger."""
         z = self.at()
         a, f = z["mid"], z["frame"]
@@ -82,7 +93,7 @@ class Sheet:
             gap.append(max(abs(m[0] - px), abs(m[1] - py)) if k > 1 else 0)
         if drop:
             cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []}) if touch else self.pg.mouse.up()
-        self.pg.wait_for_timeout(120)
+        self.pg.wait_for_timeout(rest)
         return [round(g, 1) for g in gap]
 
     def post(self):
@@ -182,7 +193,22 @@ with sync_playwright() as pw:
             (s.pg.touchscreen.tap if touch else s.pg.mouse.click)(*m)
             s.pg.wait_for_function("() => !document.querySelector('.post-words').hidden && !document.querySelector('#postPreview .skribl-lift')", timeout=15000)
             s.pg.wait_for_timeout(200)
-            check("...and touched where it stands, its words come", True)
+            back = lambda: (s.pg.evaluate("() => document.getElementById('postName').click()"), s.pg.wait_for_function("() => document.querySelector('.post-words').hidden", timeout=15000), s.pg.wait_for_timeout(120))  # noqa: E731
+            back()
+            # AT ONCE AFTER A SLIDE: a quarter of a second in which Chrome gives a tap no click (it is the stopping of a scroll to it).
+            soon = []
+            for k in range(3):
+                s.slide(.3 if k % 2 else .6, .5, touch, steps=5, rest=0)
+                m = s.at()["mid"]
+                (s.pg.touchscreen.tap if touch else s.pg.mouse.click)(*m)
+                s.pg.wait_for_timeout(500)
+                soon.append(s.pg.evaluate("() => !document.querySelector('.post-words').hidden || !!document.querySelector('#postPreview .skribl-lift') || document.getElementById('postName').matches('[aria-busy]')"))
+                s.pg.wait_for_function("() => !document.querySelector('.post-words').hidden && !document.querySelector('#postPreview .skribl-lift')", timeout=15000) if soon[-1] else None
+                back() if soon[-1] else None
+            check("...and touched where it stands, its words come, once for one touch; at once after a slide too", soon == [True] * 3, json.dumps(soon))
+            m = s.at()["mid"]
+            (s.pg.touchscreen.tap if touch else s.pg.mouse.click)(*m)
+            s.pg.wait_for_function("() => !document.querySelector('.post-words').hidden && !document.querySelector('#postPreview .skribl-lift')", timeout=15000)
             s.slide(.5, .9, touch)
             z = [s.at()["at"], s.pg.evaluate("() => !document.querySelector('.post-words').hidden")]
             check("...it is slid over them too, and they stay", abs(z[0][1] - 1) < .12 and .3 < z[0][0] < .7 and z[1], json.dumps(z))
@@ -195,10 +221,7 @@ with sync_playwright() as pw:
         auto = s.at()
         s.slide(.75, .3, touch)
         z = [auto["at"], auto["kept"], s.at()["at"]]
-        s.pg.evaluate("() => { const o = document.getElementById('postOverlay'); (document.getElementById('postCancelBtn') || o.querySelector('[data-close], .menu-handle')).click(); }")
-        s.pg.wait_for_function("() => !document.getElementById('postOverlay').classList.contains('open')")
-        s.pg.wait_for_timeout(500)
-        s.open()
+        s.shut().open()
         z.append(s.at()["at"])
         s.pg.wait_for_function("() => { const d = JSON.parse(localStorage.getItem('skribl_autosave_v1') || 'null'); return d && d.bloob && d.bloob.place; }", timeout=9000)
         s.pg.goto(BASE + "/skribl-pad")
@@ -243,7 +266,32 @@ with sync_playwright() as pw:
         s.close()
         check("...at the bottom left, what says how long it took, and what offers to draw back, have stepped to the other end, and the name is touched there as anywhere", z["in"][0] <= 12 and z["in"][3] <= 22 and z["pill"] and z["pill"][0] > 358 / 3 and not z["clash"] and z["hit"] == [True] * 3 and y["ends"] >= 1 and not y["clash"], json.dumps([z, y]))
 
+    @part(6)
+    def _():
+        SAID = "() => { const h = document.querySelector('.skribl-hint'), n = document.getElementById('postName').getBoundingClientRect(); if (!h || h.hidden || +getComputedStyle(h).opacity < .99) return null; const r = h.getBoundingClientRect(), a = getComputedStyle(h, '::after'), q = h.querySelector('.skribl-hint-text'), z = q.getBoundingClientRect(); h.style.pointerEvents = 'auto'; const top = document.elementFromPoint(z.left + z.width / 2, z.top + z.height / 2); h.style.pointerEvents = ''; return { says: q.textContent, seen: h.contains(top), in: [r.left, innerWidth - r.right, innerHeight - r.bottom].map(Math.round), under: Math.round(r.top - n.bottom), on: Math.round(r.left + parseFloat(a.left) + parseFloat(a.width) / 2 - (n.left + n.width / 2)) }; }"  # noqa: E731
+        MOVES = "() => { window.MV = []; new MutationObserver(() => { const h = document.querySelector('.skribl-hint'); if (h && !h.hidden && !MV.length) { const n = document.getElementById('postName'), x = n.getBoundingClientRect().left; MV.push(0); (function look() { MV.push(Math.round((n.getBoundingClientRect().left - x) * 10) / 10); if (MV.length < 160) requestAnimationFrame(look); })(); } }).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden', 'class'] }); }"
+        got = {}
+        for name, lines, kw in (("a phone", BARE, PHONE), ("at the other end", FOOT, PHONE), ("held still", BARE, dict(PHONE, reduced_motion="reduce")), ("a desk", BARE, DESK)):
+            s = Sheet(b, lines, mine, tips=True, watch=MOVES, **kw)
+            s.pg.wait_for_function("(js) => !!eval(js)()", arg="(" + SAID + ")", timeout=4000)
+            s.pg.wait_for_function("() => MV.length >= 160", timeout=9000)      # (the name has slid and is back)
+            z = s.pg.evaluate(SAID)
+            z["slides"] = s.pg.evaluate("() => [Math.min(...MV), Math.max(...MV), MV[MV.length - 1]]")
+            got[name] = z
+            if name == "a phone":
+                (s.pg.touchscreen.tap if kw is PHONE else s.pg.mouse.click)(200, 430)
+                s.pg.wait_for_function("() => { const h = document.querySelector('.skribl-hint'); return !h || h.hidden; }", timeout=2000)
+                focus = s.pg.evaluate("() => document.activeElement && document.activeElement.nodeName")
+                s.shut().open()
+                s.pg.wait_for_timeout(500)
+                again = s.pg.evaluate(SAID)
+            s.s.close()
+        good = all(v["says"] == "Slide your name anywhere on it." and v["seen"] and min(v["in"]) >= 14 and 8 <= v["under"] <= 14 and abs(v["on"]) <= 2 for v in got.values())
+        check("that it slides is said in the sheet, over what is there, its arrow on the name", good, json.dumps(got))
+        check("...the name slides a little and back as it is said, towards the paper's middle; and not where motion is held still", got["a phone"]["slides"][0] < -15 and got["at the other end"]["slides"][1] > 15 and got["held still"]["slides"] == [0, 0, 0] and all(abs(v["slides"][2]) < .6 for v in got.values()), json.dumps({k: v["slides"] for k, v in got.items()}))
+        check("...a press goes through it to what is under it, and puts it away; and it is not said again", focus == "INPUT" and again is None, json.dumps([focus, again]))
+
     pen.close()
     b.close()
 
-rows.end(6)
+rows.end(7)
