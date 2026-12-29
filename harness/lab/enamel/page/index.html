@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>The pill, in enamel</title>
-<meta name="claude:search" content="Finishes to choose between for a small sliding switch in a drawing app's top bar. Each one is a working slider at its true size, shown on a light screen and a dark one side by side: two violets, a lilac and a midnight enamel, beside an earlier try. Below them, the switch working on a pictured phone, and pictures of the same bar on a computer.">
+<meta name="claude:search" content="Finishes to choose between for a small sliding switch in a drawing app's top bar. Each one is a working slider at its true size, shown on a light screen and a dark one side by side: two violets, a lilac and a midnight enamel, beside the one before. Below them, the switch working on a pictured phone, and pictures of the same bar on a computer.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
 :root{color-scheme:light;--bg:#f7f5fa;--ink:#14171d;--soft:#4b5563;--line:#dcd4f3;--card:#fff;--lilac:#e2d9ff;--deep:#6d4cf0;--focus-ring:#6d4cf0}
@@ -35,7 +35,40 @@ p{margin:0;padding:8px 0 0;text-wrap:pretty}.lead{font-size:18px;line-height:1.4
 .ph .side-pill{position:absolute;margin:0;left:50px;top:27px}
 .wide{max-width:760px;margin:0 auto;padding:0 16px}.wide img{display:block;width:100%;height:auto;border-radius:12px;margin-top:10px;box-shadow:0 0 0 1px var(--line)}
 @media(min-width:640px){.ph{border-radius:34px;box-shadow:0 0 0 1px var(--line)}}
-.side-pill { --sp-w: 144px; position: relative; flex: 0 1 var(--sp-w); width: var(--sp-w); min-width: 99px; height: 34px; margin-left: 6px; font-size: 14px; font-weight: 600; line-height: 1; letter-spacing: .005em; cursor: grab; container-type: inline-size;
+.side-pill { --sp-w: 144px; --sp-1: 1px; position: relative; flex: 0 1 var(--sp-w); width: var(--sp-w); min-width: 99px; height: 34px; margin-left: 6px; font-size: 14px; font-weight: 600; line-height: 1; letter-spacing: .005em; cursor: grab; container-type: inline-size;
+  touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+  --sp-wall: linear-gradient(180deg, #a294d6, #aa9dda 50%, #b0a4de); --sp-gap: #eae3fc;
+  --sp-floor: linear-gradient(180deg, #dbd2f2, #e9e2fe); --sp-shade: rgba(143, 125, 208, .70); --sp-rim: rgba(143, 125, 208, .35);
+  --sp-word: #55459b; --sp-word-edge: 0 .5px 0 rgba(255, 255, 255, .85), 0 -.4px 0 rgba(48, 30, 120, .45);
+    --sp-line: linear-gradient(180deg, #9b87f8, #8c76f6 50%, #7e67f4);
+  --sp-top: linear-gradient(180deg, rgba(255, 255, 255, .10), rgba(255, 255, 255, 0) 44px), linear-gradient(180deg, #7350f3, #6b48ee 50%, #6340e6); --sp-ink: #fff; }
+.dark .side-pill { --sp-wall: linear-gradient(180deg, #3d3763, #413b69 50%, #453e70); --sp-gap: #08060f;
+  --sp-floor: linear-gradient(180deg, #0b0914, #15122a); --sp-shade: rgba(0, 0, 3, .8); --sp-rim: rgba(0, 0, 3, .5);
+  --sp-word: #b9afe4; --sp-word-edge: 0 .5px 0 rgba(255, 255, 255, .13), 0 -.5px 0 rgba(0, 0, 0, .9); }
+@supports (width: round(1px, 1px)) { .halves .side-pill, .ph .side-pill { --sp-1: round(1px, var(--edge, 1px)); height: round(34px, var(--edge, 1px)); } }
+.side-pill:active { cursor: grabbing; }
+.sp-art { position: absolute; left: 0; top: 0; width: 300%; height: 300%; transform: scale(calc(1 / 3)); transform-origin: 0 0; border-radius: 999px; pointer-events: none; }
+.sp-groove { background: var(--sp-wall); }
+.sp-groove::before { content: ''; position: absolute; inset: calc(3 * var(--sp-1)); border-radius: inherit; background: var(--sp-floor); box-shadow: inset 0 10px 9px var(--sp-shade), inset 0 0 6px var(--sp-rim); }
+.sp-side { position: absolute; top: 0; bottom: 0; left: calc(2 * var(--sp-1)); width: calc(50% - 2 * var(--sp-1)); margin: 0; padding: 0; border: 0; background: none; font: inherit; letter-spacing: inherit; color: var(--sp-word); text-shadow: var(--sp-word-edge); cursor: inherit; -webkit-tap-highlight-color: transparent; }
+.sp-side + .sp-side { left: 50%; }
+.sp-side::after { content: ''; position: absolute; inset: -5px 0; }
+.sp-side > span, .sp-said > span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+.sp-side > span > span, .sp-said > span > span { display: block; text-box: trim-both cap alphabetic; }
+.sp-side:focus-visible { outline: 2px solid transparent; }
+.sp-side:focus-visible::before { content: ''; position: absolute; z-index: 1; inset: -4px -1px -4px calc(-3px - 2 * var(--sp-1)); border: 2px solid var(--focus-ring); border-radius: 21px; }
+.sp-side + .sp-side:focus-visible::before { inset: -4px calc(-3px - 2 * var(--sp-1)) -4px -1px; }
+.sp-well { position: absolute; inset: var(--sp-1); border-radius: 999px; overflow: hidden; pointer-events: none; }
+.sp-card { position: absolute; left: var(--sp-1); top: var(--sp-1); bottom: var(--sp-1); width: calc(50% - var(--sp-1)); }
+.sp-face { background: var(--sp-line); box-shadow: 0 0 0 calc(3 * var(--sp-1)) var(--sp-gap); }
+.sp-face::before { content: ''; position: absolute; inset: 3px; border-radius: inherit; background: var(--sp-top); }
+.sp-lens { position: absolute; inset: 0; border-radius: 999px; overflow: hidden; }
+.sp-said { position: absolute; left: 0; top: 0; bottom: 0; width: 200%; color: var(--sp-ink); }
+.sp-said > span { right: 50%; }
+.sp-said > span + span { left: 50%; right: 0; }
+@container (max-width: 119px) { .sp-side, .sp-said { font-size: 13px; } }
+@container (max-width: 107px) { .sp-side, .sp-said { font-size: 12px; } }      
+.old .side-pill { --sp-w: 144px; position: relative; flex: 0 1 var(--sp-w); width: var(--sp-w); min-width: 99px; height: 34px; margin-left: 6px; font-size: 14px; font-weight: 600; line-height: 1; letter-spacing: .005em; cursor: grab; container-type: inline-size;
   touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
   --sp-floor: linear-gradient(180deg, #dad2f0, #eae2ff); --sp-shade: rgba(158, 141, 218, .92); --sp-rim: rgba(158, 141, 218, .36);
   --sp-wall: linear-gradient(90deg, rgba(120, 101, 190, .42), rgba(120, 101, 190, 0) 27px), linear-gradient(180deg, #7865be 9px, #b6abdc 51px, #f5f3fd 93px);
@@ -44,108 +77,74 @@ p{margin:0;padding:8px 0 0;text-wrap:pretty}.lead{font-size:18px;line-height:1.4
     --sp-bevel: linear-gradient(90deg, rgba(196, 185, 164, 0) calc(100% - 27px), rgba(196, 185, 164, .5)), linear-gradient(180deg, #fffffd 9px, #dfd8c8 44px, #c4b9a4 79px);
   --sp-top: linear-gradient(180deg, #fbf8f0, #f9f6ee 50%, #f6f3eb); --sp-top-edge: rgba(150, 136, 110, .55);
   --sp-ink: #1f1b2e; --sp-ink-edge: 0 .5px 0 rgba(255, 255, 255, .95), 0 -.3px 0 rgba(60, 45, 20, .4); }
-.dark .side-pill { --sp-floor: linear-gradient(180deg, #171427, #19162b); --sp-shade: rgba(3, 3, 8, .96); --sp-rim: rgba(3, 3, 8, .42);
+.old .dark .side-pill { --sp-floor: linear-gradient(180deg, #171427, #19162b); --sp-shade: rgba(3, 3, 8, .96); --sp-rim: rgba(3, 3, 8, .42);
   --sp-wall: linear-gradient(90deg, rgba(3, 3, 8, .82), rgba(3, 3, 8, 0) 30px), linear-gradient(180deg, #020206 12px, #37314f 51px, #564e7f 93px);
   --sp-lip: 0 2.2px 1.6px rgba(255, 255, 255, .30), 0 -1.8px 1.6px rgba(0, 0, 0, .5); --sp-gap: rgba(0, 0, 2, .88); --sp-cast: rgba(0, 0, 2, .85);
   --sp-word: #b9afe4; --sp-word-edge: 0 .5px 0 rgba(255, 255, 255, .13), 0 -.5px 0 rgba(0, 0, 0, .9); }
-.side-pill:active { cursor: grabbing; }
-.sp-art { position: absolute; left: 0; top: 0; width: 300%; height: 300%; transform: scale(calc(1 / 3)); transform-origin: 0 0; border-radius: 999px; pointer-events: none; }
-.sp-groove { background: var(--sp-wall); box-shadow: var(--sp-lip); }
-.sp-groove::before { content: ''; position: absolute; inset: 4px; border-radius: inherit; background: var(--sp-floor); box-shadow: inset 4px 9.5px 4.4px var(--sp-shade), inset 0 0 10px var(--sp-rim); }
-.sp-side { position: absolute; top: 0; bottom: 0; left: 2.3px; width: calc(50% - 2.3px); margin: 0; padding: 0; border: 0; background: none; font: inherit; letter-spacing: inherit; color: var(--sp-word); text-shadow: var(--sp-word-edge); cursor: inherit; -webkit-tap-highlight-color: transparent; }
-.sp-side + .sp-side { left: 50%; }
-.sp-side::after { content: ''; position: absolute; inset: -5px 0; }
-.sp-side > span, .sp-said > span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
-.sp-side > span > span, .sp-said > span > span { display: block; text-box: trim-both cap alphabetic; }
-.sp-side:focus-visible { outline: 2px solid transparent; }
-.sp-side:focus-visible::before { content: ''; position: absolute; z-index: 1; inset: -4px -1px -4px -5.3px; border: 2px solid var(--focus-ring); border-radius: 21px; }
-.sp-side + .sp-side:focus-visible::before { inset: -4px -3px -4px -1px; }
-.sp-well { position: absolute; inset: 1.333px; border-radius: 999px; overflow: hidden; pointer-events: none; }
-.sp-card { position: absolute; left: .967px; top: .967px; bottom: .967px; width: calc(50% - .967px); }
-.sp-face { background: var(--sp-bevel); box-shadow: 0 0 6px 1.2px var(--sp-gap), 8px 4.5px 20px var(--sp-cast); }
-.sp-face::before { content: ''; position: absolute; inset: 4px; border-radius: inherit; background: var(--sp-top); box-shadow: 0 0 1px var(--sp-top-edge); }
-.sp-lens { position: absolute; inset: 0; border-radius: 999px; overflow: hidden; }
-.sp-said { position: absolute; left: 0; top: 0; bottom: 0; width: 200%; color: var(--sp-ink); text-shadow: var(--sp-ink-edge); }
-.sp-said > span { right: 50%; }
-.sp-said > span + span { left: 50%; right: 0; }
-@container (max-width: 119px) { .sp-side, .sp-said { font-size: 13px; } }
-@container (max-width: 107px) { .sp-side, .sp-said { font-size: 12px; } }      
-.violet .side-pill { --sp-wall: linear-gradient(180deg, #7865be 9px, #a99cd6 51px, #efebfb 93px); --sp-in: inset 0 9px 5px var(--sp-shade), inset 0 0 9px var(--sp-rim); --sp-ink: #fff; --sp-ink-edge: none; }
-.violet .sp-groove::before { box-shadow: var(--sp-in) !important; }
-.violet .sp-face { background: linear-gradient(180deg, #a896fb, #8169f4 50%, #6d4ff0) !important; box-shadow: 0 1px 4px rgba(20,8,70,.45) !important; }
-.violet .sp-face::before { inset: 3px !important; background: linear-gradient(180deg, #7350f3, #6b48ee 50%, #6340e6) !important; box-shadow: none !important; }
-.violet .sp-face::after { content: ''; position: absolute; inset: 3px; border-radius: inherit; background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,0) 44px); box-shadow: none; }
-.violet .dark .side-pill { --sp-wall: linear-gradient(180deg, #020206 12px, #2f2a45 51px, #564e7f 93px); --sp-in: inset 0 9px 5px var(--sp-shade), inset 0 0 9px var(--sp-rim); --sp-ink: #fff; --sp-ink-edge: none; }
-.violet.dark .side-pill { --sp-wall: linear-gradient(180deg, #020206 12px, #2f2a45 51px, #564e7f 93px); --sp-in: inset 0 9px 5px var(--sp-shade), inset 0 0 9px var(--sp-rim); --sp-ink: #fff; --sp-ink-edge: none; }
-.violet .dark .sp-groove::before { box-shadow: var(--sp-in) !important; }
-.violet.dark .sp-groove::before { box-shadow: var(--sp-in) !important; }
-.violet .dark .sp-face { background: linear-gradient(180deg, #a896fb, #8169f4 50%, #6d4ff0) !important; box-shadow: 0 1px 4px rgba(20,8,70,.45) !important; }
-.violet.dark .sp-face { background: linear-gradient(180deg, #a896fb, #8169f4 50%, #6d4ff0) !important; box-shadow: 0 1px 4px rgba(20,8,70,.45) !important; }
-.violet .dark .sp-face::before { inset: 3px !important; background: linear-gradient(180deg, #7350f3, #6b48ee 50%, #6340e6) !important; box-shadow: none !important; }
-.violet.dark .sp-face::before { inset: 3px !important; background: linear-gradient(180deg, #7350f3, #6b48ee 50%, #6340e6) !important; box-shadow: none !important; }
-.violet .dark .sp-face::after { content: ''; position: absolute; inset: 3px; border-radius: inherit; background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,0) 44px); box-shadow: none; }
-.violet.dark .sp-face::after { content: ''; position: absolute; inset: 3px; border-radius: inherit; background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,0) 44px); box-shadow: none; }
-.flat .side-pill { --sp-wall: linear-gradient(180deg, #7865be 9px, #a99cd6 51px, #efebfb 93px); --sp-in: inset 0 9px 5px var(--sp-shade), inset 0 0 9px var(--sp-rim); --sp-ink: #fff; --sp-ink-edge: none; }
-.flat .sp-groove::before { box-shadow: var(--sp-in) !important; }
-.flat .sp-face { background: #8f7af6 !important; box-shadow: 0 0 3px rgba(20,8,70,.4) !important; }
-.flat .sp-face::before { inset: 2px !important; background: linear-gradient(180deg, #714ef2, #6845ec) !important; box-shadow: none !important; }
-.flat .sp-face::after { content: ''; position: absolute; inset: 2px; border-radius: inherit; background: none; box-shadow: none; }
-.flat .dark .side-pill { --sp-wall: linear-gradient(180deg, #020206 12px, #2f2a45 51px, #564e7f 93px); --sp-in: inset 0 9px 5px var(--sp-shade), inset 0 0 9px var(--sp-rim); --sp-ink: #fff; --sp-ink-edge: none; }
-.flat.dark .side-pill { --sp-wall: linear-gradient(180deg, #020206 12px, #2f2a45 51px, #564e7f 93px); --sp-in: inset 0 9px 5px var(--sp-shade), inset 0 0 9px var(--sp-rim); --sp-ink: #fff; --sp-ink-edge: none; }
-.flat .dark .sp-groove::before { box-shadow: var(--sp-in) !important; }
-.flat.dark .sp-groove::before { box-shadow: var(--sp-in) !important; }
-.flat .dark .sp-face { background: #8f7af6 !important; box-shadow: 0 0 3px rgba(20,8,70,.4) !important; }
-.flat.dark .sp-face { background: #8f7af6 !important; box-shadow: 0 0 3px rgba(20,8,70,.4) !important; }
-.flat .dark .sp-face::before { inset: 2px !important; background: linear-gradient(180deg, #714ef2, #6845ec) !important; box-shadow: none !important; }
-.flat.dark .sp-face::before { inset: 2px !important; background: linear-gradient(180deg, #714ef2, #6845ec) !important; box-shadow: none !important; }
-.flat .dark .sp-face::after { content: ''; position: absolute; inset: 2px; border-radius: inherit; background: none; box-shadow: none; }
-.flat.dark .sp-face::after { content: ''; position: absolute; inset: 2px; border-radius: inherit; background: none; box-shadow: none; }
-.first .side-pill { --sp-bevel: linear-gradient(180deg, #e2d8ff 5px, #9b83f6 34px, #43269f 82px); --sp-top: linear-gradient(180deg, #7853f6, #6a47ee 48%, #5935dc); --en-light: inset 0 2.6px .6px rgba(255,255,255,.74), inset 0 -3px 5px -1px rgba(190,170,255,.65), inset 0 0 10px rgba(40,12,150,.50); --en-sheen: linear-gradient(180deg, rgba(255,255,255,.27), rgba(255,255,255,.09) 20px, rgba(255,255,255,0) 40px); --sp-ink: #fff; --sp-ink-edge: 0 -.5px 0 rgba(40,16,130,.6); --sp-top-edge: transparent;  }
-.first .sp-face::after { content: ''; position: absolute; inset: 4px; border-radius: inherit; background: var(--en-sheen); box-shadow: var(--en-light); }
-.first .dark .side-pill { --sp-bevel: linear-gradient(180deg, #e2d8ff 5px, #9b83f6 34px, #43269f 82px); --sp-top: linear-gradient(180deg, #7853f6, #6a47ee 48%, #5935dc); --en-light: inset 0 2.6px .6px rgba(255,255,255,.74), inset 0 -3px 5px -1px rgba(190,170,255,.65), inset 0 0 10px rgba(40,12,150,.50); --en-sheen: linear-gradient(180deg, rgba(255,255,255,.27), rgba(255,255,255,.09) 20px, rgba(255,255,255,0) 40px); --sp-ink: #fff; --sp-ink-edge: 0 -.5px 0 rgba(40,16,130,.6); --sp-top-edge: transparent;  }
-.first.dark .side-pill { --sp-bevel: linear-gradient(180deg, #e2d8ff 5px, #9b83f6 34px, #43269f 82px); --sp-top: linear-gradient(180deg, #7853f6, #6a47ee 48%, #5935dc); --en-light: inset 0 2.6px .6px rgba(255,255,255,.74), inset 0 -3px 5px -1px rgba(190,170,255,.65), inset 0 0 10px rgba(40,12,150,.50); --en-sheen: linear-gradient(180deg, rgba(255,255,255,.27), rgba(255,255,255,.09) 20px, rgba(255,255,255,0) 40px); --sp-ink: #fff; --sp-ink-edge: 0 -.5px 0 rgba(40,16,130,.6); --sp-top-edge: transparent;  }
-.first .dark .sp-face::after { content: ''; position: absolute; inset: 4px; border-radius: inherit; background: var(--en-sheen); box-shadow: var(--en-light); }
-.first.dark .sp-face::after { content: ''; position: absolute; inset: 4px; border-radius: inherit; background: var(--en-sheen); box-shadow: var(--en-light); }
-.lilac .side-pill { --sp-wall: linear-gradient(180deg, #7865be 9px, #a99cd6 51px, #efebfb 93px); --sp-in: inset 0 9px 5px var(--sp-shade), inset 0 0 9px var(--sp-rim); --sp-ink: #22104e; --sp-ink-edge: none; }
-.lilac .sp-groove::before { box-shadow: var(--sp-in) !important; }
-.lilac .sp-face { background: linear-gradient(180deg, #efe8ff, #d6c8ff 50%, #c2affc) !important; box-shadow: 0 1px 4px rgba(20,8,70,.45) !important; }
-.lilac .sp-face::before { inset: 3px !important; background: linear-gradient(180deg, #c7b6ff, #bca7fe 50%, #b19af9) !important; box-shadow: none !important; }
-.lilac .sp-face::after { content: ''; position: absolute; inset: 3px; border-radius: inherit; background: linear-gradient(180deg, rgba(255,255,255,.20), rgba(255,255,255,0) 44px); box-shadow: none; }
-.lilac .dark .side-pill { --sp-wall: linear-gradient(180deg, #020206 12px, #2f2a45 51px, #564e7f 93px); --sp-in: inset 0 9px 5px var(--sp-shade), inset 0 0 9px var(--sp-rim); --sp-ink: #22104e; --sp-ink-edge: none; }
-.lilac.dark .side-pill { --sp-wall: linear-gradient(180deg, #020206 12px, #2f2a45 51px, #564e7f 93px); --sp-in: inset 0 9px 5px var(--sp-shade), inset 0 0 9px var(--sp-rim); --sp-ink: #22104e; --sp-ink-edge: none; }
-.lilac .dark .sp-groove::before { box-shadow: var(--sp-in) !important; }
-.lilac.dark .sp-groove::before { box-shadow: var(--sp-in) !important; }
-.lilac .dark .sp-face { background: linear-gradient(180deg, #efe8ff, #d6c8ff 50%, #c2affc) !important; box-shadow: 0 1px 4px rgba(20,8,70,.45) !important; }
-.lilac.dark .sp-face { background: linear-gradient(180deg, #efe8ff, #d6c8ff 50%, #c2affc) !important; box-shadow: 0 1px 4px rgba(20,8,70,.45) !important; }
-.lilac .dark .sp-face::before { inset: 3px !important; background: linear-gradient(180deg, #c7b6ff, #bca7fe 50%, #b19af9) !important; box-shadow: none !important; }
-.lilac.dark .sp-face::before { inset: 3px !important; background: linear-gradient(180deg, #c7b6ff, #bca7fe 50%, #b19af9) !important; box-shadow: none !important; }
-.lilac .dark .sp-face::after { content: ''; position: absolute; inset: 3px; border-radius: inherit; background: linear-gradient(180deg, rgba(255,255,255,.20), rgba(255,255,255,0) 44px); box-shadow: none; }
-.lilac.dark .sp-face::after { content: ''; position: absolute; inset: 3px; border-radius: inherit; background: linear-gradient(180deg, rgba(255,255,255,.20), rgba(255,255,255,0) 44px); box-shadow: none; }
-.midnight .side-pill { --sp-wall: linear-gradient(180deg, #7865be 9px, #a99cd6 51px, #efebfb 93px); --sp-in: inset 0 9px 5px var(--sp-shade), inset 0 0 9px var(--sp-rim); --sp-ink: #f5f1ff; --sp-ink-edge: none; }
-.midnight .sp-groove::before { box-shadow: var(--sp-in) !important; }
-.midnight .sp-face { background: linear-gradient(180deg, #8672da, #6652bd 50%, #503f9f) !important; box-shadow: 0 1px 4px rgba(20,8,70,.45) !important; }
-.midnight .sp-face::before { inset: 3px !important; background: linear-gradient(180deg, #3f2f8d, #36287e 50%, #2f226f) !important; box-shadow: none !important; }
-.midnight .sp-face::after { content: ''; position: absolute; inset: 3px; border-radius: inherit; background: linear-gradient(180deg, rgba(200,184,255,.10), rgba(200,184,255,0) 44px); box-shadow: none; }
-.midnight .dark .side-pill { --sp-wall: linear-gradient(180deg, #020206 12px, #2f2a45 51px, #564e7f 93px); --sp-in: inset 0 9px 5px var(--sp-shade), inset 0 0 9px var(--sp-rim); --sp-ink: #f5f1ff; --sp-ink-edge: none; }
-.midnight.dark .side-pill { --sp-wall: linear-gradient(180deg, #020206 12px, #2f2a45 51px, #564e7f 93px); --sp-in: inset 0 9px 5px var(--sp-shade), inset 0 0 9px var(--sp-rim); --sp-ink: #f5f1ff; --sp-ink-edge: none; }
-.midnight .dark .sp-groove::before { box-shadow: var(--sp-in) !important; }
-.midnight.dark .sp-groove::before { box-shadow: var(--sp-in) !important; }
-.midnight .dark .sp-face { background: linear-gradient(180deg, #8672da, #6652bd 50%, #503f9f) !important; box-shadow: 0 1px 4px rgba(20,8,70,.45) !important; }
-.midnight.dark .sp-face { background: linear-gradient(180deg, #8672da, #6652bd 50%, #503f9f) !important; box-shadow: 0 1px 4px rgba(20,8,70,.45) !important; }
-.midnight .dark .sp-face::before { inset: 3px !important; background: linear-gradient(180deg, #3f2f8d, #36287e 50%, #2f226f) !important; box-shadow: none !important; }
-.midnight.dark .sp-face::before { inset: 3px !important; background: linear-gradient(180deg, #3f2f8d, #36287e 50%, #2f226f) !important; box-shadow: none !important; }
-.midnight .dark .sp-face::after { content: ''; position: absolute; inset: 3px; border-radius: inherit; background: linear-gradient(180deg, rgba(200,184,255,.10), rgba(200,184,255,0) 44px); box-shadow: none; }
-.midnight.dark .sp-face::after { content: ''; position: absolute; inset: 3px; border-radius: inherit; background: linear-gradient(180deg, rgba(200,184,255,.10), rgba(200,184,255,0) 44px); box-shadow: none; }
+.old.dark .side-pill { --sp-floor: linear-gradient(180deg, #171427, #19162b); --sp-shade: rgba(3, 3, 8, .96); --sp-rim: rgba(3, 3, 8, .42);
+  --sp-wall: linear-gradient(90deg, rgba(3, 3, 8, .82), rgba(3, 3, 8, 0) 30px), linear-gradient(180deg, #020206 12px, #37314f 51px, #564e7f 93px);
+  --sp-lip: 0 2.2px 1.6px rgba(255, 255, 255, .30), 0 -1.8px 1.6px rgba(0, 0, 0, .5); --sp-gap: rgba(0, 0, 2, .88); --sp-cast: rgba(0, 0, 2, .85);
+  --sp-word: #b9afe4; --sp-word-edge: 0 .5px 0 rgba(255, 255, 255, .13), 0 -.5px 0 rgba(0, 0, 0, .9); }
+.old .side-pill:active { cursor: grabbing; }
+.old .sp-art { position: absolute; left: 0; top: 0; width: 300%; height: 300%; transform: scale(calc(1 / 3)); transform-origin: 0 0; border-radius: 999px; pointer-events: none; }
+.old .sp-groove { background: var(--sp-wall); box-shadow: var(--sp-lip); }
+.old .sp-groove::before { content: ''; position: absolute; inset: 4px; border-radius: inherit; background: var(--sp-floor); box-shadow: inset 4px 9.5px 4.4px var(--sp-shade), inset 0 0 10px var(--sp-rim); }
+.old .sp-side { position: absolute; top: 0; bottom: 0; left: 2.3px; width: calc(50% - 2.3px); margin: 0; padding: 0; border: 0; background: none; font: inherit; letter-spacing: inherit; color: var(--sp-word); text-shadow: var(--sp-word-edge); cursor: inherit; -webkit-tap-highlight-color: transparent; }
+.old .sp-side + .sp-side { left: 50%; }
+.old .sp-side::after { content: ''; position: absolute; inset: -5px 0; }
+.old .sp-side > span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+.old .sp-said > span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+.old .sp-side > span > span { display: block; text-box: trim-both cap alphabetic; }
+.old .sp-said > span > span { display: block; text-box: trim-both cap alphabetic; }
+.old .sp-side:focus-visible { outline: 2px solid transparent; }
+.old .sp-side:focus-visible::before { content: ''; position: absolute; z-index: 1; inset: -4px -1px -4px -5.3px; border: 2px solid var(--focus-ring); border-radius: 21px; }
+.old .sp-side + .sp-side:focus-visible::before { inset: -4px -3px -4px -1px; }
+.old .sp-well { position: absolute; inset: 1.333px; border-radius: 999px; overflow: hidden; pointer-events: none; }
+.old .sp-card { position: absolute; left: .967px; top: .967px; bottom: .967px; width: calc(50% - .967px); }
+.old .sp-face { background: var(--sp-bevel); box-shadow: 0 0 6px 1.2px var(--sp-gap), 8px 4.5px 20px var(--sp-cast); }
+.old .sp-face::before { content: ''; position: absolute; inset: 4px; border-radius: inherit; background: var(--sp-top); box-shadow: 0 0 1px var(--sp-top-edge); }
+.old .sp-lens { position: absolute; inset: 0; border-radius: 999px; overflow: hidden; }
+.old .sp-said { position: absolute; left: 0; top: 0; bottom: 0; width: 200%; color: var(--sp-ink); text-shadow: var(--sp-ink-edge); }
+.old .sp-said > span { right: 50%; }
+.old .sp-said > span + span { left: 50%; right: 0; }
+.old .halves .side-pill, .old.ph .side-pill { height: 34px; }
+.old .half .side-pill { margin: 0; }
+.before .side-pill { --sp-wall: linear-gradient(180deg, #7865be 9px, #a99cd6 51px, #efebfb 93px); --sp-in: inset 0 9px 5px var(--sp-shade), inset 0 0 9px var(--sp-rim); --sp-ink: #fff; --sp-ink-edge: none; }
+.before .sp-groove::before { box-shadow: var(--sp-in) !important; }
+.before .sp-face { background: linear-gradient(180deg, #a896fb, #8169f4 50%, #6d4ff0) !important; box-shadow: 0 1px 4px rgba(20,8,70,.45) !important; }
+.before .sp-face::before { inset: 3px !important; background: linear-gradient(180deg, #7350f3, #6b48ee 50%, #6340e6) !important; box-shadow: none !important; }
+.before .sp-face::after { content: ''; position: absolute; inset: 3px; border-radius: inherit; background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,0) 44px); box-shadow: none; }
+.before .dark .side-pill { --sp-wall: linear-gradient(180deg, #020206 12px, #2f2a45 51px, #564e7f 93px); --sp-in: inset 0 9px 5px var(--sp-shade), inset 0 0 9px var(--sp-rim); --sp-ink: #fff; --sp-ink-edge: none; }
+.before.dark .side-pill { --sp-wall: linear-gradient(180deg, #020206 12px, #2f2a45 51px, #564e7f 93px); --sp-in: inset 0 9px 5px var(--sp-shade), inset 0 0 9px var(--sp-rim); --sp-ink: #fff; --sp-ink-edge: none; }
+.before .dark .sp-groove::before { box-shadow: var(--sp-in) !important; }
+.before.dark .sp-groove::before { box-shadow: var(--sp-in) !important; }
+.before .dark .sp-face { background: linear-gradient(180deg, #a896fb, #8169f4 50%, #6d4ff0) !important; box-shadow: 0 1px 4px rgba(20,8,70,.45) !important; }
+.before.dark .sp-face { background: linear-gradient(180deg, #a896fb, #8169f4 50%, #6d4ff0) !important; box-shadow: 0 1px 4px rgba(20,8,70,.45) !important; }
+.before .dark .sp-face::before { inset: 3px !important; background: linear-gradient(180deg, #7350f3, #6b48ee 50%, #6340e6) !important; box-shadow: none !important; }
+.before.dark .sp-face::before { inset: 3px !important; background: linear-gradient(180deg, #7350f3, #6b48ee 50%, #6340e6) !important; box-shadow: none !important; }
+.before .dark .sp-face::after { content: ''; position: absolute; inset: 3px; border-radius: inherit; background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,0) 44px); box-shadow: none; }
+.before.dark .sp-face::after { content: ''; position: absolute; inset: 3px; border-radius: inherit; background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,0) 44px); box-shadow: none; }
+
+
+.flat .side-pill { --sp-line: #8f7af6; --sp-top: linear-gradient(#6d4cf0, #6d4cf0); --sp-ink: #fff; }
+.flat .dark .side-pill { --sp-line: #8f7af6; --sp-top: linear-gradient(#6d4cf0, #6d4cf0); --sp-ink: #fff; }
+.flat.dark .side-pill { --sp-line: #8f7af6; --sp-top: linear-gradient(#6d4cf0, #6d4cf0); --sp-ink: #fff; }
+.lilac .side-pill { --sp-line: linear-gradient(180deg, #e4daff, #d8cbff 50%, #cdbdfe); --sp-top: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,0) 44px), linear-gradient(180deg, #c6b5ff, #bca7fe 50%, #b39cfa); --sp-ink: #22104e; }
+.lilac .dark .side-pill { --sp-line: linear-gradient(180deg, #e4daff, #d8cbff 50%, #cdbdfe); --sp-top: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,0) 44px), linear-gradient(180deg, #c6b5ff, #bca7fe 50%, #b39cfa); --sp-ink: #22104e; }
+.lilac.dark .side-pill { --sp-line: linear-gradient(180deg, #e4daff, #d8cbff 50%, #cdbdfe); --sp-top: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,0) 44px), linear-gradient(180deg, #c6b5ff, #bca7fe 50%, #b39cfa); --sp-ink: #22104e; }
+.midnight .side-pill { --sp-line: linear-gradient(180deg, #7a66cd, #6b58c1 50%, #5e4cb3); --sp-top: linear-gradient(180deg, rgba(200,184,255,.09), rgba(200,184,255,0) 44px), linear-gradient(180deg, #3d2e8a, #36287e 50%, #302472); --sp-ink: #f5f1ff; }
+.midnight .dark .side-pill { --sp-line: linear-gradient(180deg, #7a66cd, #6b58c1 50%, #5e4cb3); --sp-top: linear-gradient(180deg, rgba(200,184,255,.09), rgba(200,184,255,0) 44px), linear-gradient(180deg, #3d2e8a, #36287e 50%, #302472); --sp-ink: #f5f1ff; }
+.midnight.dark .side-pill { --sp-line: linear-gradient(180deg, #7a66cd, #6b58c1 50%, #5e4cb3); --sp-top: linear-gradient(180deg, rgba(200,184,255,.09), rgba(200,184,255,0) 44px), linear-gradient(180deg, #3d2e8a, #36287e 50%, #302472); --sp-ink: #f5f1ff; }
 </style>
 </head>
 <body>
 <main>
-<div class="t"><h1>The pill, in enamel</h1><p class="lead">Toned down, and level. They all work: push them.</p></div>
-<section class="violet"><h2>Violet <span class="tag">My pick</span></h2><div class="halves"><div class="half"><div class="side-pill" role="group" aria-label="Violet, in light"><span class="sp-art sp-groove" aria-hidden="true"></span><button type="button" class="sp-side" data-side="skribl" aria-pressed="true"><span><span>Pad</span></span></button><button type="button" class="sp-side" data-side="bloob" aria-pressed="false"><span><span>Bloob</span></span></button><span class="sp-well" aria-hidden="true"><span class="sp-card"><span class="sp-art sp-face"></span><span class="sp-lens"><span class="sp-said"><span><span>Pad</span></span><span><span>Bloob</span></span></span></span></span></span></div></div><div class="half dark"><div class="side-pill" role="group" aria-label="Violet, in dark"><span class="sp-art sp-groove" aria-hidden="true"></span><button type="button" class="sp-side" data-side="skribl" aria-pressed="true"><span><span>Pad</span></span></button><button type="button" class="sp-side" data-side="bloob" aria-pressed="false"><span><span>Bloob</span></span></button><span class="sp-well" aria-hidden="true"><span class="sp-card"><span class="sp-art sp-face"></span><span class="sp-lens"><span class="sp-said"><span><span>Pad</span></span><span><span>Bloob</span></span></span></span></span></span></div></div></div><p>The light’s straight above now, and the edge is even all the way round. It sits in the slot, level.</p></section>
+<div class="t"><h1>The pill, in enamel</h1><p class="lead">Level, and in the middle of its slot. They all work: push them.</p></div>
+<section class="violet"><h2>Violet <span class="tag">My pick</span></h2><div class="halves"><div class="half"><div class="side-pill" role="group" aria-label="Violet, in light"><span class="sp-art sp-groove" aria-hidden="true"></span><button type="button" class="sp-side" data-side="skribl" aria-pressed="true"><span><span>Pad</span></span></button><button type="button" class="sp-side" data-side="bloob" aria-pressed="false"><span><span>Bloob</span></span></button><span class="sp-well" aria-hidden="true"><span class="sp-card"><span class="sp-art sp-face"></span><span class="sp-lens"><span class="sp-said"><span><span>Pad</span></span><span><span>Bloob</span></span></span></span></span></span></div></div><div class="half dark"><div class="side-pill" role="group" aria-label="Violet, in dark"><span class="sp-art sp-groove" aria-hidden="true"></span><button type="button" class="sp-side" data-side="skribl" aria-pressed="true"><span><span>Pad</span></span></button><button type="button" class="sp-side" data-side="bloob" aria-pressed="false"><span><span>Bloob</span></span></button><span class="sp-well" aria-hidden="true"><span class="sp-card"><span class="sp-art sp-face"></span><span class="sp-lens"><span class="sp-said"><span><span>Pad</span></span><span><span>Bloob</span></span></span></span></span></span></div></div></div><p>In the exact middle, with the same edge and the same gap all the way around. Light and dark each have a slot of their own.</p></section>
+<section class="old before"><h2>The one that rode high</h2><div class="halves"><div class="half"><div class="side-pill" role="group" aria-label="The one that rode high, in light"><span class="sp-art sp-groove" aria-hidden="true"></span><button type="button" class="sp-side" data-side="skribl" aria-pressed="true"><span><span>Pad</span></span></button><button type="button" class="sp-side" data-side="bloob" aria-pressed="false"><span><span>Bloob</span></span></button><span class="sp-well" aria-hidden="true"><span class="sp-card"><span class="sp-art sp-face"></span><span class="sp-lens"><span class="sp-said"><span><span>Pad</span></span><span><span>Bloob</span></span></span></span></span></span></div></div><div class="half dark"><div class="side-pill" role="group" aria-label="The one that rode high, in dark"><span class="sp-art sp-groove" aria-hidden="true"></span><button type="button" class="sp-side" data-side="skribl" aria-pressed="true"><span><span>Pad</span></span></button><button type="button" class="sp-side" data-side="bloob" aria-pressed="false"><span><span>Bloob</span></span></button><span class="sp-well" aria-hidden="true"><span class="sp-card"><span class="sp-art sp-face"></span><span class="sp-lens"><span class="sp-said"><span><span>Pad</span></span><span><span>Bloob</span></span></span></span></span></span></div></div></div><p>In the dark only its bottom edge showed. And it did sit a hair high: more gap below it than above.</p></section>
 <section class="flat"><h2>Violet, flatter still</h2><div class="halves"><div class="half"><div class="side-pill" role="group" aria-label="Violet, flatter still, in light"><span class="sp-art sp-groove" aria-hidden="true"></span><button type="button" class="sp-side" data-side="skribl" aria-pressed="true"><span><span>Pad</span></span></button><button type="button" class="sp-side" data-side="bloob" aria-pressed="false"><span><span>Bloob</span></span></button><span class="sp-well" aria-hidden="true"><span class="sp-card"><span class="sp-art sp-face"></span><span class="sp-lens"><span class="sp-said"><span><span>Pad</span></span><span><span>Bloob</span></span></span></span></span></span></div></div><div class="half dark"><div class="side-pill" role="group" aria-label="Violet, flatter still, in dark"><span class="sp-art sp-groove" aria-hidden="true"></span><button type="button" class="sp-side" data-side="skribl" aria-pressed="true"><span><span>Pad</span></span></button><button type="button" class="sp-side" data-side="bloob" aria-pressed="false"><span><span>Bloob</span></span></button><span class="sp-well" aria-hidden="true"><span class="sp-card"><span class="sp-art sp-face"></span><span class="sp-lens"><span class="sp-said"><span><span>Pad</span></span><span><span>Bloob</span></span></span></span></span></span></div></div></div><p>One color and one thin line. No shading at all.</p></section>
-<section class="first"><h2>The first one</h2><div class="halves"><div class="half"><div class="side-pill" role="group" aria-label="The first one, in light"><span class="sp-art sp-groove" aria-hidden="true"></span><button type="button" class="sp-side" data-side="skribl" aria-pressed="true"><span><span>Pad</span></span></button><button type="button" class="sp-side" data-side="bloob" aria-pressed="false"><span><span>Bloob</span></span></button><span class="sp-well" aria-hidden="true"><span class="sp-card"><span class="sp-art sp-face"></span><span class="sp-lens"><span class="sp-said"><span><span>Pad</span></span><span><span>Bloob</span></span></span></span></span></span></div></div><div class="half dark"><div class="side-pill" role="group" aria-label="The first one, in dark"><span class="sp-art sp-groove" aria-hidden="true"></span><button type="button" class="sp-side" data-side="skribl" aria-pressed="true"><span><span>Pad</span></span></button><button type="button" class="sp-side" data-side="bloob" aria-pressed="false"><span><span>Bloob</span></span></button><span class="sp-well" aria-hidden="true"><span class="sp-card"><span class="sp-art sp-face"></span><span class="sp-lens"><span class="sp-said"><span><span>Pad</span></span><span><span>Bloob</span></span></span></span></span></span></div></div></div><p>What you saw before. Its light came from the left and its bottom edge was dark, so it looked tilted.</p></section>
 <section class="lilac"><h2>Lilac</h2><div class="halves"><div class="half"><div class="side-pill" role="group" aria-label="Lilac, in light"><span class="sp-art sp-groove" aria-hidden="true"></span><button type="button" class="sp-side" data-side="skribl" aria-pressed="true"><span><span>Pad</span></span></button><button type="button" class="sp-side" data-side="bloob" aria-pressed="false"><span><span>Bloob</span></span></button><span class="sp-well" aria-hidden="true"><span class="sp-card"><span class="sp-art sp-face"></span><span class="sp-lens"><span class="sp-said"><span><span>Pad</span></span><span><span>Bloob</span></span></span></span></span></span></div></div><div class="half dark"><div class="side-pill" role="group" aria-label="Lilac, in dark"><span class="sp-art sp-groove" aria-hidden="true"></span><button type="button" class="sp-side" data-side="skribl" aria-pressed="true"><span><span>Pad</span></span></button><button type="button" class="sp-side" data-side="bloob" aria-pressed="false"><span><span>Bloob</span></span></button><span class="sp-well" aria-hidden="true"><span class="sp-card"><span class="sp-art sp-face"></span><span class="sp-lens"><span class="sp-said"><span><span>Pad</span></span><span><span>Bloob</span></span></span></span></span></span></div></div></div><p>Softer. In the dark it’s still the brightest thing up there.</p></section>
-<section class="midnight"><h2>Midnight</h2><div class="halves"><div class="half"><div class="side-pill" role="group" aria-label="Midnight, in light"><span class="sp-art sp-groove" aria-hidden="true"></span><button type="button" class="sp-side" data-side="skribl" aria-pressed="true"><span><span>Pad</span></span></button><button type="button" class="sp-side" data-side="bloob" aria-pressed="false"><span><span>Bloob</span></span></button><span class="sp-well" aria-hidden="true"><span class="sp-card"><span class="sp-art sp-face"></span><span class="sp-lens"><span class="sp-said"><span><span>Pad</span></span><span><span>Bloob</span></span></span></span></span></span></div></div><div class="half dark"><div class="side-pill" role="group" aria-label="Midnight, in dark"><span class="sp-art sp-groove" aria-hidden="true"></span><button type="button" class="sp-side" data-side="skribl" aria-pressed="true"><span><span>Pad</span></span></button><button type="button" class="sp-side" data-side="bloob" aria-pressed="false"><span><span>Bloob</span></span></button><span class="sp-well" aria-hidden="true"><span class="sp-card"><span class="sp-art sp-face"></span><span class="sp-lens"><span class="sp-said"><span><span>Pad</span></span><span><span>Bloob</span></span></span></span></span></span></div></div></div><p>The quietest. In the dark it nearly sinks into the slot.</p></section>
+<section class="midnight"><h2>Midnight</h2><div class="halves"><div class="half"><div class="side-pill" role="group" aria-label="Midnight, in light"><span class="sp-art sp-groove" aria-hidden="true"></span><button type="button" class="sp-side" data-side="skribl" aria-pressed="true"><span><span>Pad</span></span></button><button type="button" class="sp-side" data-side="bloob" aria-pressed="false"><span><span>Bloob</span></span></button><span class="sp-well" aria-hidden="true"><span class="sp-card"><span class="sp-art sp-face"></span><span class="sp-lens"><span class="sp-said"><span><span>Pad</span></span><span><span>Bloob</span></span></span></span></span></span></div></div><div class="half dark"><div class="side-pill" role="group" aria-label="Midnight, in dark"><span class="sp-art sp-groove" aria-hidden="true"></span><button type="button" class="sp-side" data-side="skribl" aria-pressed="true"><span><span>Pad</span></span></button><button type="button" class="sp-side" data-side="bloob" aria-pressed="false"><span><span>Bloob</span></span></button><span class="sp-well" aria-hidden="true"><span class="sp-card"><span class="sp-art sp-face"></span><span class="sp-lens"><span class="sp-said"><span><span>Pad</span></span><span><span>Bloob</span></span></span></span></span></span></div></div></div><p>The quietest.</p></section>
 <div class="t"><h2>In your Pad</h2><p>The one you choose here goes on the phone below, and on the computer under it. Flip wears the same one.</p></div>
 <div class="pick"><div><div class="seg" id="fin" role="group" aria-label="Which finish"><button type="button" data-v="violet" aria-pressed="false">Violet</button><button type="button" data-v="flat" aria-pressed="false">Flatter</button><button type="button" data-v="lilac" aria-pressed="false">Lilac</button><button type="button" data-v="midnight" aria-pressed="false">Midnight</button><button type="button" data-v="now" aria-pressed="false">Now</button></div><div class="seg" id="th" role="group" aria-label="Light or dark"><button type="button" data-v="light" aria-pressed="false">Light</button><button type="button" data-v="dark" aria-pressed="false">Dark</button></div></div></div>
 <div class="fit"><div class="ph" id="ph"><img id="a" alt="The Pad with a drawing of a cat"><img id="b" alt="" style="opacity:0"><div class="side-pill" role="group" aria-label="The two sides of the paper"><span class="sp-art sp-groove" aria-hidden="true"></span><button type="button" class="sp-side" data-side="skribl" aria-pressed="true"><span><span>Pad</span></span></button><button type="button" class="sp-side" data-side="bloob" aria-pressed="false"><span><span>Bloob</span></span></button><span class="sp-well" aria-hidden="true"><span class="sp-card"><span class="sp-art sp-face"></span><span class="sp-lens"><span class="sp-said"><span><span>Pad</span></span><span><span>Bloob</span></span></span></span></span></span></div></div></div>
@@ -294,7 +293,7 @@ window.makePill = (function (global) {
     g.skriblSide = (to) => { const k = to === 'bloob' ? 1 : 0; if (k !== side) { P().to(k); run(k, side); } return Promise.resolve(true); }; makePill(g); return g; };
   document.querySelectorAll('.half .side-pill').forEach((e) => pill(e)); pill($('#ph .side-pill'), (o) => { $('#b').style.opacity = o; });
   const S = { fin: 'violet', th: 'dark' };
-  const show = () => { $('#a').src = `img/pad-bare-0-${S.th}.webp`; $('#b').src = `img/pad-bare-1-${S.th}.webp`; $('#ph').className = 'ph ' + S.fin + (S.th === 'dark' ? ' dark' : ''); $('#d1').src = `img/desk-${S.fin}-light.webp`; $('#d2').src = `img/desk-${S.fin}-dark.webp`;
+  const show = () => { $('#a').src = `img/pad-bare-0-${S.th}.webp`; $('#b').src = `img/pad-bare-1-${S.th}.webp`; $('#ph').className = 'ph ' + (S.fin === 'now' ? 'old' : S.fin) + (S.th === 'dark' ? ' dark' : ''); $('#d1').src = `img/desk-${S.fin}-light.webp`; $('#d2').src = `img/desk-${S.fin}-dark.webp`;
     for (const k of ['fin', 'th']) document.querySelectorAll(`#${k} button`).forEach((e) => e.setAttribute('aria-pressed', e.dataset.v === S[k])); };
   for (const k of ['fin', 'th']) $('#' + k).onclick = (e) => { const t = e.target.closest('button'); if (t) { S[k] = t.dataset.v; show(); } }; show();
   const fit = () => $('.fit').style.setProperty('--fit', innerWidth < 402 ? innerWidth / 402 : 1); addEventListener('resize', fit); fit(); }
