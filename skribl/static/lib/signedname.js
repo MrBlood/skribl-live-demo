@@ -231,14 +231,14 @@
     function trace(B, picture, L) {
       var was = B.box.querySelector('.skribl-words-trace'), c;
       if (was) { was.remove(); was.width = was.height = 0; }
-      if (!picture || !I || !B.laid) return;
+      if (!(picture || L) || !I || !B.laid) return;
       c = L ? L.rest() : I.breath(picture, B.laid.page, css(paper), el.clientWidth * Math.min(2, global.devicePixelRatio || 1));
       c.className = 'skribl-words-trace'; if (c.alpha) c.style.opacity = c.alpha;
       B.box.insertBefore(c, B.box.firstChild);
     }
     function turn(k, landed) {
       var B = o.words(), q;
-      function there(s) { if (way && s && lift) trace(B, q.picture, lift); if (way) { wide = sized(full()); if (!s && sky) { way.beyond(sky, css(paper), 0); sky = null; } nights(s); } going = false; lift = null; worded = s; shade(); if (!s) { trace(B); el.classList.remove('is-worded'); } landed(s); }
+      function there(s) { if (way && s && lift) trace(B, null, lift); if (way) { wide = sized(full()); if (!s && sky) { way.beyond(sky, css(paper), 0); sky = null; } nights(s); } going = false; lift = null; worded = s; shade(); if (!s) { trace(B); el.classList.remove('is-worded'); } landed(s); }
       if (going) { if (lift) lift.to(k, there); return; }
       going = true;
       el.classList.add('is-worded');      // (what stands on the drawing alone, its play button, steps aside as they set out and is back once they are: signed.css)
@@ -249,7 +249,7 @@
         return lift.to(k, there);
       }
       // No motion wanted, or words whose writing was not kept: one gives way to the other where it stands.
-      if (k && way && I && B.laid) trace(B, q.picture, lifter(B, q));
+      if (k && way && I && B.laid) trace(B, null, lifter(B, q));
       worded = k; shade();
       if (!B.box.animate) return there(k);
       var a = B.box.animate([{ opacity: 1 - k }, { opacity: k }], { duration: 260, easing: 'ease', fill: 'forwards' });

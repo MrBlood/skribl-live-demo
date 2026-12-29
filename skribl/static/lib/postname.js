@@ -13,7 +13,7 @@
   'use strict';
   var doc = global.document;
   function on(o) {
-    var frame = o.frame, img = o.img, name = o.name, field = o.field, box = doc.createElement('div'), W = global.SkriblBloobWatch, up = 0, want = 0, going = false, B = null, page = null, is = '', tiles = field ? [].slice.call(field.querySelectorAll('[data-comes]')) : [];
+    var frame = o.frame, img = o.img, name = o.name, field = o.field, box = doc.createElement('div'), W = global.SkriblBloobWatch, up = 0, want = 0, going = false, again = false, B = null, page = null, is = '', tiles = field ? [].slice.call(field.querySelectorAll('[data-comes]')) : [];
     box.className = 'post-words'; box.hidden = true; frame.appendChild(box);
     frame.parentNode.insertBefore(name, frame);
     frame.classList.add('is-signed');
@@ -50,15 +50,17 @@
       var slow = global.setTimeout(function () { name.setAttribute('aria-busy', 'true'); }, 200);
       (k ? lay() : Promise.resolve()).then(function () {
         global.clearTimeout(slow); name.removeAttribute('aria-busy');
-        if (want !== k || !frame.isConnected) { going = false; if (want !== up) turn(want); return; }
+        if (want !== k || !frame.isConnected) { going = false; return next(); }
         box.hidden = false;
         if (k && B.view) B.view.scrollTop = 0;
         N.turn(k, landed);
       });
     }
-    function landed(k) { going = false; up = k; N.say(k); box.hidden = !k; if (want !== k) turn(want); }
+    function landed(k) { going = false; up = k; N.say(k); box.hidden = !k; next(); }
+    // (Another way was picked while one was being shown: back at the drawing, it has its turn.)
+    function next() { if (want !== up) turn(want); else if (!up && again) { again = false; if (!name.hidden) turn(1); } }
     // Back to the drawing at once: it is another, or the sheet has been opened again.
-    function reset() { want = 0; page = null; if (going) return; up = 0; box.hidden = true; N.say(0); N.reset(); }
+    function reset() { want = 0; page = null; again = false; if (going) return; up = 0; box.hidden = true; N.say(0); N.reset(); }
     name.addEventListener('click', function () { turn(want ? 0 : 1); });
 
     /* ---- How they come ---- */
@@ -72,14 +74,13 @@
         if (!as || !W) { field.hidden = true; return; }      // (without how they are written there is nothing to come any way at all)
         N.dress();
         tiles.reduce(function (then, b) {
-          return then.then(function () { return N.small(b.getAttribute('data-comes'), as, 104); }).then(function (c) { var at = b.querySelector('.post-comes-pic'); at.textContent = ''; at.appendChild(c); });
+          return then.then(function () { return N.small(b.getAttribute('data-comes'), as, 104); }).then(function (c) { if (is !== of) return; var at = b.querySelector('.post-comes-pic'); at.textContent = ''; at.appendChild(c); });
         }, Promise.resolve());
       });
     }
     tiles.forEach(function (b) { b.addEventListener('click', function () {
-      var K = o.keep();
-      if (going) return;
-      K.come(b.getAttribute('data-comes')); pressed();
+      o.keep().come(b.getAttribute('data-comes')); pressed();
+      if (going) { again = true; want = 0; if (N.flying()) N.turn(0, landed); return; }
       // (Shown as it is picked, from the drawing: up already, the paper is the drawing's again first.)
       if (up) { up = 0; want = 0; box.hidden = true; }
       if (!name.hidden) turn(1);

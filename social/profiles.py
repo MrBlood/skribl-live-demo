@@ -513,8 +513,9 @@ def register(bp, skribl_blueprint="skribl"):
         name = names.check(body.get("name"))
         if "name" not in body or name is None and body["name"] is not None:
             return _json_error("bad", 400)
-        was = names.signed_as(me.id)
-        (names.keep(me.id, name) if name else names.drop(me.id))
+        was = names.keep(me.id, name) if name else names.signed_as(me.id)
+        if not name:
+            names.drop(me.id)
         names.asked(me)
         return jsonify({"ok": True, **names.standing(me), "was": json.loads(was) if was else None})
 
