@@ -65,6 +65,9 @@
     keep.disabled = ink() < LEAST; over.hidden = !lines.length;
   }
   strip.addEventListener('pointerup', lift); strip.addEventListener('pointercancel', lift);
+  // (The touch is the pen's own, as the Pad's canvas has it (editor_draw.js): an iPhone zooms the page under one that is not, and Chrome takes a name that
+  // ends with a flourish for a flick, and the next tap for a hand that stops the page: "Use this one", pressed at once, did nothing.)
+  strip.addEventListener('touchstart', function (e) { if (!e.target.closest('button') && e.cancelable) e.preventDefault(); }, { passive: false });
   function ink() { return lines.reduce(function (n, l) { for (var i = 1; i < l.length; i++) n += Math.hypot(l[i][0] - l[i - 1][0], l[i][1] - l[i - 1][1]); return n; }, 0); }
   function clear() {
     lines = []; cur = id = null; t0 = 0;

@@ -6,7 +6,7 @@
     it; then the newest.
     A comment's card (phase 2) shows whose face, its words and the link to
     it on its page, its post's or its drawing's.
-    Each says what was reported and whose it is, why (each reason, how many),
+    Each says what was reported and whose it is, the name they signed if they did, why (each reason, how many),
     what reporters wrote and who they are (seen only here), and two answers:
     Keep it, or Take it down (hidden for everybody at once, a copy kept). The
     page's own script (reports.js) only lifts the blur and says the times in
@@ -14,6 +14,7 @@
 {% extends 'social/base.html' %}
 {% import 'social/_icons.html' as ic %}
 {% from 'social/_post.html' import face with context %}
+{% from 'social/_sign.html' import name_svg %}
 
 {% block title %}{{ brand.page_title('Reports') }}{% endblock %}
 {% block scripts %}<script src="{{ social_asset('reports.js') }}" defer></script>{% endblock %}
@@ -33,6 +34,7 @@
   </div>
   {% if note == 'down' %}<p class="note" role="status">Taken down. It’s hidden for everybody, and a copy is kept.</p>
   {% elif note == 'kept' %}<p class="note" role="status">Kept. Its reports are closed.</p>
+  {% elif note == 'unsigned' %}<p class="note" role="status">Their signature is off. Their name is in Skribl’s hand now, and a copy is kept.</p>
   {% elif note == 'gone' %}<p class="note" role="status">That one isn’t there anymore.</p>{% endif %}
 
   <ul class="rep-list">
@@ -65,6 +67,17 @@
       </div>
       {#- WHAT THE BACK OF ITS PAPER SAYS (its Bloob, FUTURE.md 6az), whole: it is read here, not only looked at. #}
       {% if c.bloob %}<p class="rep-note"{% if c.child %} hidden data-veil-show{% endif %}><span>On the back of it:</span>{% for line in c.bloob.split('\n') %}<br>{{ line }}{% endfor %}</p>{% endif %}
+      {#- THE NAME THEY SIGNED (signature.py), as it stands on their drawings, and a way to take it off alone. #}
+      {% if c.signed %}
+      <div class="rep-signed"{% if c.child %} hidden data-veil-show{% endif %}>
+        <span>Their signature:</span>
+        <span class="sign-paper">{{ name_svg(c.signed) }}</span>
+        <form method="post" action="{{ url_for('social.reports_unsign') }}">
+          <input type="hidden" name="csrf" value="{{ token }}"><input type="hidden" name="who" value="{{ c.who.public_id }}">
+          <button class="btn btn-small" type="submit">Take it off</button>
+        </form>
+      </div>
+      {% endif %}
       {% for who, said in c.notes %}<p class="rep-note"><span>{{ who or 'Somebody' }} wrote:</span> {{ said }}</p>{% endfor %}
       <p class="rep-by">Reported by {{ c.reporters|join(', ') }}</p>
       {% if c.child %}<p class="rep-law">Look before anything else. Taking it down hides it at once and keeps a copy; the lawyer will say what the law asks of you next.</p>{% endif %}

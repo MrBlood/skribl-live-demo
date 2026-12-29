@@ -5026,7 +5026,7 @@ body.wt-quiet .wt-slide.is-on .db-peek, body.wt-quiet .wt-slide.is-on .post-row 
 
 /* SIGNING YOUR NAME (_sign.html, sign.js): the strip is a drawing's own paper in either light, since that is what it is signed on; so its colours are one
    set in both. The name 5.9 to 1 on it, "Sign here" 5.2, Start over 7 on its own lilac. */
-.sign, .sign-panel { --sign-paper: var(--blooby-paper); --sign-ink: #5d3ce0; --sign-line: #cbbef4; --sign-say: #6b6178; --sign-lilac: #e7e0fb; --sign-lilac-ink: #4527c4; }
+.sign, .sign-panel, .rep-signed { --sign-paper: var(--blooby-paper); --sign-ink: #5d3ce0; --sign-line: #cbbef4; --sign-say: #6b6178; --sign-lilac: #e7e0fb; --sign-lilac-ink: #4527c4; }
 .sign-svg { display: block; overflow: visible; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
 .sign-card { max-width: 520px; }
 .sign-title { margin: 2px 4px 4px; font-size: 22px; font-weight: 750; line-height: 1.25; letter-spacing: -0.01em; }
@@ -5043,5 +5043,9 @@ body.wt-quiet .wt-slide.is-on .db-peek, body.wt-quiet .wt-slide.is-on .post-row 
 .sign .btn:disabled { opacity: 0.45; cursor: default; }
 .sign-paper { display: grid; place-items: center; height: 124px; border-radius: 14px; background: var(--sign-paper); color: var(--sign-ink); box-shadow: 0 0 0 var(--edge) var(--card-edge); }
 .sign-paper .sign-svg { width: calc(var(--w) * 0.62px); height: calc(var(--h) * 0.62px); }
+.rep-signed { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; font-size: 15px; color: var(--ink-2); }
+.rep-signed[hidden] { display: none; }
+.rep-signed .sign-paper { flex: 0 1 150px; height: 64px; border-radius: 10px; }
+.rep-signed .sign-svg { width: calc(var(--w) * 0.32px); height: calc(var(--h) * 0.32px); }
 .sign-back { margin: 0; padding: 4px 0; border: 0; background: none; color: var(--accent-ink); font: 650 15px/1.3 var(--font); cursor: pointer; }
 .sign-back[hidden] { display: none; }

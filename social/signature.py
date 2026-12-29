@@ -242,6 +242,12 @@ def bring(ids):
         have[row.person_id] = row.lines
 
 
+def signed_marks(ids):
+    """{person id: what a page draws of the name they signed}, for whoever answers a report; those who have not are not in it."""
+    bring(ids)
+    return {i: _signed_mark(_seen()[i]) for i in ids if _seen()[i]}
+
+
 def signed_as(person_id):
     """What is kept of somebody's name, or None: they have not signed."""
     bring([person_id])

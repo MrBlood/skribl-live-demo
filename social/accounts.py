@@ -424,9 +424,11 @@ def _what_goes(person):
     """What the page that deletes `person`'s account counts before anything
     goes: their passkeys, the invite links they made that nobody used, their
     posts, their drafts in the Studio and their drawings in no post (B: the
-    owner's "All yes", Dec 16; gallery.loose_count)."""
+    owner's "All yes", Dec 16; gallery.loose_count); and whether they have
+    signed their name (signature.py)."""
     from skribl import list_drafts
     from .gallery import loose_count
+    from .signature import signed_as
     sess = site().session()
     return {
         "n_keys": sess.execute(sa.select(sa.func.count()).select_from(Passkey)
@@ -437,6 +439,7 @@ def _what_goes(person):
                                 .where(Post.person_id == person.id)).scalar(),
         "n_drafts": len(list_drafts(person.public_id)),
         "n_loose": loose_count(person),
+        "signed": signed_as(person.id) is not None,
     }
 
 
