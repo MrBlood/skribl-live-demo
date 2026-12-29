@@ -4803,9 +4803,9 @@ body.player-mode #canvasEmptyHint { display: none !important; }
      How it comes up, the tallest, and what the sheet keeps clear of the window;
      180 is as small as a drawing gets. (The rows were one under the other
      until Dec 29, and it was 591, and 160.) */
-  #postSheet:has(.post-speed) .post-preview { --post-cap-was: max(180px, min(300px, calc(100dvh - 562px))); }
+  #postSheet:has(.post-choices) .post-preview { --post-cap-was: max(180px, min(300px, calc(100dvh - 562px))); }
   /* (...but not under what its words are read at, where it has some: at 160 they were 8px tall.) */
-  #postSheet:has(.post-speed) #postTabs:not([hidden]) + .post-preview { --post-cap-was: max(240px, min(300px, calc(100dvh - 686px))); }
+  #postSheet:has(.post-choices) #postTabs:not([hidden]) + .post-preview { --post-cap-was: max(240px, min(300px, calc(100dvh - 686px))); }
   #postSheet .post-submit { padding: 14px; font-size: 15px; margin: 4px 12px 8px; }
 }
 
@@ -5037,17 +5037,13 @@ body.tune-mode .media-card { margin-top: 12px; }
 .tune-lead-sub { margin: 4px 0 0; font-size: 15px; line-height: 1.35; color: var(--text-secondary); }
 /* THE CHOICES, FIVE BUTTONS (lib/postchoices.js; the owner's pick B, Dec 29): each
    its mark, its name and what is picked, the one whose row is up in the pill's own
-   tint with the accent round it. One that comes or goes takes its room with it, over
-   the sheet's own glide, so the others are never put anywhere at once. */
-.post-choices { display: flex; min-width: 0; }
-.post-choices[hidden], .post-room[hidden] { display: none; }
-.post-choice { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 0; min-height: 68px; margin: 0 3px;
+   tint with the accent round it. */
+.post-choices { display: flex; gap: 6px; min-width: 0; }
+.post-choices[hidden], .post-choice[hidden], .post-room[hidden] { display: none; }
+.post-rooms { position: relative; min-width: 0; }
+.post-choice { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 0; min-height: 68px;
   padding: 5px 2px; border: 0; border-radius: 14px; background: var(--menu-card); color: var(--text-primary); box-shadow: 0 0 0 var(--edge) var(--menu-card-line);
-  font: inherit; font-size: 13px; line-height: 1.3; cursor: pointer; -webkit-tap-highlight-color: transparent;
-  transition: flex-grow 0.38s cubic-bezier(0.32, 0.72, 0, 1), margin 0.38s cubic-bezier(0.32, 0.72, 0, 1), padding 0.38s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.2s ease; }
-.post-choice:first-child { margin-left: 0; }
-.post-choice:last-child { margin-right: 0; }
-.post-choice.is-out { flex-grow: 0.0001; margin-inline: 0; padding-inline: 0; opacity: 0; pointer-events: none; }
+  font: inherit; font-size: 13px; line-height: 1.3; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .post-choice > svg { flex: none; width: 22px; height: 22px; margin-bottom: 1px; fill: none; stroke: var(--text-secondary); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 .post-choice > b, .post-choice-says { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .post-choice > b { font-weight: 600; }
@@ -5055,7 +5051,6 @@ body.tune-mode .media-card { margin-top: 12px; }
 .post-choice[aria-selected="true"] { background: var(--seg-on-fill); color: var(--seg-on-ink); box-shadow: 0 0 0 1.5px var(--accent); }
 .post-choice[aria-selected="true"] > svg { stroke: var(--seg-on-ink); }
 .post-choice[aria-selected="true"] > .post-choice-says { color: var(--seg-on-ink); }
-@media (prefers-reduced-motion: reduce) { .post-choice { transition: none; } }
 /* (Every room fits a phone's sheet whole, its last line too: verify_postchoices. The Wrap row's own gaps are the other rows' here, and the body's
    foot gives what is left.) */
 .post-room > .post-wrap { gap: 5px; }
@@ -10503,10 +10498,11 @@ body.replaying .media-card { pointer-events: none; }
   }
 }
 @media (forced-colors: active) {
-  .seg button, .smooth-btn, .gif-seg-btn, .photo-fit-btn, .media-tab {
+  .seg button, .smooth-btn, .gif-seg-btn, .photo-fit-btn, .media-tab, .post-choice {
     outline: 1px solid ButtonText; outline-offset: -1px;
   }
   :is(.seg button, .smooth-btn, .gif-seg-btn, .photo-fit-btn, .tool-btn, .tool-tray-btn):is(.on, .active),
+  .post-choice[aria-selected="true"],
   .media-tab[aria-selected="true"], .onion-tint.active, [role="switch"][aria-checked="true"] {
     outline: 3px solid Highlight; outline-offset: -3px;
   }

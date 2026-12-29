@@ -419,14 +419,17 @@
      * ON A DESK ITS TOP HOLDS STILL: it opens centred, as it always has, then
      * keeps its top where it opened while it is up, so a choice grows or
      * shrinks it at its foot (each part gliding, settle()) and nothing above
-     * the change moves. ON A PHONE IT TAKES THE SCREEN'S ROOM (styles.css, THE
+     * the change moves. Centred, that is, on the tallest of its five rows
+     * (lib/postchoices.js), so whichever is up has the window's room to grow
+     * down into. ON A PHONE IT TAKES THE SCREEN'S ROOM (styles.css, THE
      * SHEET HOLDS STILL): one height, as an iPhone's own sheets do. Read again
      * when the window changes; let go as the sheet goes. */
     var DESK = window.matchMedia ? window.matchMedia('(min-width: 641px)') : null;
     function holdTop() {
       letGo();
       if (!sheet || !DESK || !DESK.matches || overlay.hidden) return;
-      sheet.style.setProperty('--post-top', sheet.offsetTop + 'px');   // where it stands centred: a transform is not a place
+      var more = window.SkriblPostChoices ? window.SkriblPostChoices.more() : 0;
+      sheet.style.setProperty('--post-top', Math.max(12, sheet.offsetTop - more / 2) + 'px');   // where it stands centred: a transform is not a place
       sheet.classList.add('is-held');
     }
     function letGo() {

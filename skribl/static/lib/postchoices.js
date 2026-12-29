@@ -5,8 +5,9 @@
    Comes, Wrap, Speed, Plays), and under them is the row of whichever is up, the same row it always was, in one place. Every control stays the sheet's own
    (lib/postsheet.js, lib/postname.js, each editor's): this only says which row is up, and reads what each has picked off the row itself.
 
-   A BUTTON IS THERE WHERE ITS ROW IS: words on the back or none, a name or none, the Pad's speeds (a Flip has none). One that comes or goes, glides. Where
-   fewer than two are there (a wrap done again: lib/rewrap.js) there is nothing to pick between, and the row stands alone.
+   A BUTTON IS THERE WHERE ITS ROW IS: words on the back or none, a name or none, the Pad's speeds (a Flip has none); what is there is known as the sheet
+   opens, and does not change while it is up. Where fewer than two are (a wrap done again: lib/rewrap.js) there is nothing to pick between, and the row
+   stands alone.
    They are tabs: one stop for Tab, the arrows between them. */
 (function (global) {
   'use strict';
@@ -31,7 +32,7 @@
     var key = b.getAttribute('data-post-choice'), room = doc.getElementById('postRoom-' + key);
     return { key: key, btn: b, room: room, field: room.firstElementChild, says: b.querySelector('.post-choice-says') };
   });
-  var up = null;
+  var up = null, picked = false;      // (picked: by somebody; until then the first that is there is up, whichever comes)
   function there(c) { return !c.field.hidden && (c.key === 'wrap' || !sheet.classList.contains('is-rewrap')); }
 
   /* What each says, and which are there. */
@@ -39,11 +40,11 @@
     var here = all.filter(there);
     row.hidden = here.length < 2;
     all.forEach(function (c) {
-      var t = SAYS[c.key](), out = !there(c);
+      var t = SAYS[c.key]();
       if (c.says.textContent !== t) c.says.textContent = t;
-      if (c.btn.classList.contains('is-out') !== out) { c.btn.classList.toggle('is-out', out); c.btn.toggleAttribute('inert', out); }
+      if (c.btn.hidden === there(c)) c.btn.hidden = !there(c);
     });
-    if (!up || !there(up)) pick(here[0] || null, !up || overlay.hidden);
+    if (!picked || !up || !there(up)) { picked = picked && !!up && there(up); pick(here[0] || null, !picked || overlay.hidden); }
   }
   function pick(c, now) {
     if (c === up && (!c || !c.room.hidden)) return;
@@ -57,12 +58,13 @@
   }
   row.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('.post-choice');
-    all.forEach(function (c) { if (c.btn === b) pick(c); });
+    all.forEach(function (c) { if (c.btn === b) { picked = true; pick(c); } });
   });
   row.addEventListener('keydown', function (e) {
     var here = all.filter(there), i = here.indexOf(up), to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: here.length - 1 }[e.key];
     if (to === undefined || i < 0) return;
     e.preventDefault();
+    picked = true;
     pick(here[(to + here.length) % here.length]);
     up.btn.focus();
   });
@@ -72,5 +74,16 @@
     new MutationObserver(look).observe(sheet, { attributes: true, attributeFilter: ['class'] });
   }
   look();
-  global.SkriblPostChoices = { up: function () { return up && up.key; }, pick: function (key) { all.forEach(function (c) { if (c.key === key && there(c)) pick(c); }); } };
+  /* How much taller the tallest of the rows is than the one that is up, as they stand (lib/postsheet.js holdTop). */
+  function more() {
+    var most = 0;
+    look();      // (the sheet is taking its place: the buttons are in it first)
+    all.filter(there).forEach(function (c) {
+      if (c.room.hidden) c.room.style.cssText = 'display: block !important; position: absolute; left: 0; right: 0; visibility: hidden';
+      most = Math.max(most, c.room.offsetHeight);
+      c.room.style.cssText = '';
+    });
+    return Math.max(0, most - rooms.offsetHeight);
+  }
+  global.SkriblPostChoices = { more: more, up: function () { return up && up.key; }, pick: function (key) { all.forEach(function (c) { if (c.key === key && there(c)) pick(c); }); } };
 })(window);
