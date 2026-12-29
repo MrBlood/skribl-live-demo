@@ -20,7 +20,7 @@
     window.SKRIBL_API_BASE = "/api/skribls";
     
     
-  window.SKRIBL_CSRF_TOKEN = "UhxCLb5JsU0zE5AedACjxtwEy21fLNTi.c0e8492ea9d63a682b4eb68174cb35d5486cf35e";
+  window.SKRIBL_CSRF_TOKEN = "bGNlssPvD9VaACr7D5ayds0mxWNoFJYY.eee3cf3b4ebac5f0da0636d49ba903c4a362eb17";
     window.SKRIBL_PLAYER_BASE = "/s";
   window.SKRIBL_PLAYER_TARGET = "_blank";
   window.SKRIBL_HOME = null;
