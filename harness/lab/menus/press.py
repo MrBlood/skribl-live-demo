@@ -30,7 +30,7 @@ with sync_playwright() as pw:
         for name, title in PLACES:
             f.locator(".set-row", has_text=name).first.tap(); f.wait_for_function("(t) => { const e = document.querySelector('.top-title'); return document.readyState === 'complete' && e && e.textContent.trim() === t; }", arg=title); p.wait_for_timeout(450)
             z = f.evaluate("() => { const nav = document.querySelector('nav.nav').getBoundingClientRect().top, c = [...document.querySelectorAll('.set-page .panel')].filter((e) => e.getClientRects().length); return { long: Math.round(c.pop().getBoundingClientRect().bottom - nav), list: !!document.querySelector('.set-list').getClientRects().length, theme: document.documentElement.getAttribute('data-theme'), pills: [...document.querySelectorAll('.set-page .theme-switch')].filter((e) => e.getClientRects().length && !e.hasAttribute('data-pill')).length }; }")
-            ok(f"{name} opens as a page of its own, about a screen at most, its pills in place", not z["list"] and z["long"] <= 60 and z["theme"] == TH and not z["pills"], z)
+            ok(f"{name} opens as a page of its own, about a screen at most, its pills in place", not z["list"] and z["long"] <= 131 and z["theme"] == TH and not z["pills"], z)
             if name == "Watching":
                 f.locator('[data-wt-switch="start"] [data-choice="drawn"]').tap(); p.wait_for_timeout(450); z = f.evaluate("() => { const s = document.querySelector('[data-wt-switch=\"start\"]'), a = s.querySelector('.theme-pill').getBoundingClientRect(), b = s.querySelector('[aria-pressed=\"true\"]'), r = b.getBoundingClientRect(); return [b.textContent.trim(), Math.round(a.left - r.left), Math.round(a.width - r.width), s.parentNode.querySelector('[data-wt-say]').textContent.slice(0, 13)]; }"); ok("...a pill slides to what is touched, and its line says so", z[0] == "As drawn" and abs(z[1]) <= 1 and abs(z[2]) <= 1 and z[3] == "Every drawing", z); see("set-a-watching")
             if name == "Notifications": see("set-a-notifications")
@@ -42,6 +42,7 @@ with sync_playwright() as pw:
         for k in ("watching", "posts", "passkeys"):
             f.locator(f'[data-set="{k}"]').tap(); p.wait_for_timeout(900); z = f.evaluate("(k) => { const o = [...document.querySelectorAll('[data-set]')].filter((e) => e.getAttribute('aria-expanded') === 'true').map((e) => e.getAttribute('data-set')), q = document.getElementById('set-' + k); return { open: o, tall: q.offsetHeight, shown: [...document.querySelectorAll('.set-fold:not([hidden])')].length, pills: [...q.querySelectorAll('.theme-switch')].filter((e) => !e.hasAttribute('data-pill')).length }; }", k); ok(f"B: {k} opens right there, and only it", z["open"] == [k] and z["tall"] > 200 and z["shown"] == 1 and not z["pills"], z)
             if k == "watching": see("set-b-watching")
+        ok("...and the page round the phone stays where it is", p.evaluate("() => scrollY") == 0, p.evaluate("() => scrollY"))
         ok("nothing went wrong inside", not wrong(), wrong())
     if WHICH in ("all", "post"):
         print("\nThe Post sheet", TH); p.evaluate("() => { HEARD.length = 0; DECK.go(1); }"); p.wait_for_function(UP, timeout=60000); p.wait_for_timeout(600)

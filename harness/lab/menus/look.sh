@@ -9,7 +9,8 @@ open(sys.argv[1] + "/look.html", "w").write(s[:i] + """<script>
 { const q = new URLSearchParams(location.search), t = q.get('text'), nap = (ms) => new Promise((ok) => setTimeout(ok, ms)), on = () => [...document.querySelectorAll('.phone iframe')].filter((e) => e.style.display !== 'none')[0];
   const big = (d) => { d.documentElement.style.webkitTextSizeAdjust = d.body.style.webkitTextSizeAdjust = t + '%'; }; if (t) big(document);
   (async () => { DECK.go(+q.get('scene') || 0); if (q.get('way')) DECK.scene().show(q.get('way')); if (DECK.scene().ways) { while (!(on() && on().style.opacity === '1')) await nap(100); await nap(700); if (t) big(on().contentDocument);
-    for (const x of (q.get('press') || '').split('~').filter(Boolean)) { const e = on().contentDocument.querySelector(x); if (e) e.click(); await nap(1700); if (t) big(on().contentDocument); } }
+    const AT = { watching: "a[href='/you/watching']", notifications: "a[href='/you/notifications']", posts: '[data-set=posts]', words: '[data-line=words]', wrap: '[data-line=wrap]', speed: '[data-line=speed]', tide: '[data-comes=tide]', paper: '[data-mode=paper]' };      // (named: an address with brackets in it is spelled another way by the time Safari has it)
+    for (const x of (q.get('press') || '').split('.').filter(Boolean)) { const e = on().contentDocument.querySelector(AT[x]); if (e) e.click(); await nap(1700); if (t) big(on().contentDocument); } }
     scrollTo(0, q.get('y') === 'p' ? document.querySelector('.phone').getBoundingClientRect().top + scrollY - 58 + (+q.get('down') || 0) : (+q.get('down') || 0)); document.title = 'ready ' + q.get('n'); new Image().src = 'ready?n=' + q.get('n') + '&'; })(); }
 </script>""" + s[i:])
 PY
@@ -23,9 +24,9 @@ sleep 1; n=0
 shot() { n=$((n + 1)); [ -n "${3:-}" ] && xcrun simctl ui "$UDID" appearance "$3"; xcrun simctl openurl "$UDID" "http://localhost:8765/look.html?n=$n&$2" || { sleep 5; xcrun simctl openurl "$UDID" "http://localhost:8765/look.html?n=$n&$2"; }
   for i in $(seq 90); do grep -q "ready?n=$n&" /tmp/lab/said.txt && break; sleep 1; done; sleep 2; [ "$1" = - ] || { xcrun simctl io "$UDID" screenshot "/tmp/lab/$1.png" > /dev/null 2>&1; echo "$1 after ${SECONDS}s"; }; }
 shot - "text=124" light
-shot a1 "text=124" light; shot a2 "text=124&y=p" light; shot a3 "text=124&y=p&press=a[href%3D'/you/watching']" light; shot a4 "text=124&y=p&way=b&press=[data-set%3Dposts]" light
-shot b1 "text=124&scene=1&y=p" light; shot b2 "text=124&scene=1&y=p&down=120" light; shot b3 "text=124&scene=1&y=p&down=120&press=[data-line%3Dwords]~[data-comes%3Dtide]" light; shot b4 "text=124&scene=1&y=p&down=120&press=[data-line%3Dwrap]~[data-mode%3Dpaper]" light
-shot c1 "text=124&dark=1&scene=1&y=p&down=120&press=[data-line%3Dspeed]" dark; shot c2 "text=124&dark=1&y=p&press=a[href%3D'/you/notifications']" dark; shot c3 "text=124&dark=1&scene=3" dark; shot c4 "text=124&dark=0&scene=2" light
+shot a1 "text=124&y=p" light; shot a2 "text=124&y=p&press=watching" light; shot a3 "text=124&y=p&press=notifications&down=100" light; shot a4 "text=124&y=p&way=b&press=posts" light
+shot b1 "text=124&scene=1&y=p&down=120" light; shot b2 "text=124&scene=1&y=p&down=120&press=words.tide" light; shot b3 "text=124&scene=1&y=p&down=120&press=wrap.paper" light; shot b4 "text=124&scene=1&y=p&down=120&press=speed" light
+shot c1 "text=124&dark=1&scene=1&y=p&down=120&press=words" dark; shot c2 "text=124&dark=1&y=p&press=watching" dark; shot c3 "text=124&dark=1&scene=3&down=420" dark; shot c4 "text=124&dark=1&scene=1&way=b&y=p&down=120" dark
 kill $SERVE; wait $PIP; grep -E '" (4|5)[0-9][0-9] ' /tmp/lab/said.txt | grep -v "ready?" | sort | uniq -c | head; python3 - <<'PY'
 import base64, glob, io, os
 from PIL import Image

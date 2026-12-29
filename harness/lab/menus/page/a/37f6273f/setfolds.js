@@ -12,5 +12,5 @@ h = f.scrollHeight;
 if (still || !f.animate) { f.hidden = !open; return; }
 f.animate(open ? [{ height: 0, opacity: 0 }, { height: h + 'px', opacity: 1 }] : [{ height: h + 'px', opacity: 1 }, { height: 0, opacity: 0 }], EASE).onfinish = function () { f.hidden = b.getAttribute('aria-expanded') !== 'true'; };
 }
-all.forEach(function (b) { b.addEventListener('click', function () { var open = b.getAttribute('aria-expanded') !== 'true'; all.forEach(function (o) { set(o, o === b && open); }); if (open) setTimeout(function () { b.scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' }); }, 330); }); });
+all.forEach(function (b) { b.addEventListener('click', function () { var open = b.getAttribute('aria-expanded') !== 'true'; all.forEach(function (o) { set(o, o === b && open); }); if (open) setTimeout(function () { var s = doc.documentElement.classList.contains('is-app') ? doc.body : doc.scrollingElement; s.scrollBy({ top: b.getBoundingClientRect().top - 62, behavior: still ? 'auto' : 'smooth' }); }, 330); }); });
 })();
