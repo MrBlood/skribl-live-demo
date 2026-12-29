@@ -74,7 +74,7 @@ class Sheet:
         self.pg.wait_for_function("() => { const n = document.getElementById('postName'); return n && !n.hidden && n.getBoundingClientRect().width > 0; }")
         self.pg.wait_for_function("() => [...document.querySelectorAll('#postComes .post-comes-pic')].every((e) => e.firstElementChild)")
         self.pg.wait_for_timeout(650)      # (it has gone to its corner)
-        # ...and the sheet has risen: a desk's comes up from 0.97 of its size, and a slow engine was still at it (WebKit, Dec 29: where the name stands read as .806, .821 of what was kept as .846).
+        # ...and its sheet has risen: a desk's comes up from 0.97 of its size.
         self.pg.wait_for_function("() => { const t = getComputedStyle(document.getElementById('postSheet')).transform; return t === 'none' || /^matrix\\(1, 0, 0, 1, 0, -?0(\\.0\\d*)?\\)$/.test(t); }")
         return self
 
@@ -266,6 +266,17 @@ with sync_playwright() as pw:
 
     @part(4)
     def _():
+        near = lambda p, q: max(abs(x - y) for x, y in zip(p, q)) < .012  # noqa: E731
+        # ON A DESK, whose sheet comes up from 0.97 of its size: where it was put, and as big as it was, the sheet opened again. (Until Dec 29 it measured itself on the way
+        # up: .845 .262 was shown at .805 .239 and a thirtieth smaller, and what was kept and posted was right all along. A phone's sheet only slides, so the row below never saw it.)
+        s = Sheet(b, FOOT, mine, **DESK)
+        s.slide(.75, .3, touch=False)
+        SIZE = "() => { const n = document.getElementById('postName').getBoundingClientRect(), f = document.getElementById('postPreview').getBoundingClientRect(); return Math.round(n.width / f.width * 10000) / 10000; }"
+        z = [s.at()["at"], s.pg.evaluate(SIZE)]
+        s.shut().open()
+        z += [s.at()["at"], s.pg.evaluate(SIZE)]
+        s.s.close()
+        check("on a desk, whose sheet grows as it comes up: opened again, it stands to the px where it was put, and is as big as it was", max(abs(x - y) for x, y in zip(z[0], z[2])) < .004 and abs(z[1] - z[3]) < .0015, json.dumps(z))
         touch = rows.engine == "chromium"
         s = Sheet(b, FOOT, mine, **(PHONE if touch else DESK))
         auto = s.at()
@@ -279,7 +290,6 @@ with sync_playwright() as pw:
         s.pg.wait_for_function("() => (window.bloob || bloob).kept()")
         s.open()
         z.append(s.at()["at"])
-        near = lambda p, q: max(abs(x - y) for x, y in zip(p, q)) < .012  # noqa: E731
         check("slid, it is kept with the drawing: the sheet closed and opened again, and the Pad opened again, it stands where it was put, not in the corner it was given", z[0] == [0, 1] and z[1] is None and near(z[2], z[3]) and near(z[2], z[4]) and not near(z[2], z[0]), json.dumps(z))
         s.pg.locator("#postName").focus()
         was = s.at()["at"]

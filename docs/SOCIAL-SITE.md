@@ -8822,66 +8822,9 @@ the post. EVENING (`lib/evening.js`): the sky goes through its colours over the
 drawing, any drawing, a photo too; the drawing is a silhouette; the stars come out,
 one for each line of the writing, and each goes out as its letter is written from it.
 In full screen the whole glass goes dark. Touched again it is morning.
-THE TIDE (`lib/tide.js`): the water comes in over the drawing, two waves with their
-white edges, and goes out from the words, on a paper washed clean; touched again it
-comes in over them. In full screen it is one sea, from edge to edge.
 
 Checks: `verify_signed.py`, `verify_ways.py` for the ways and the Post sheet,
-`verify_tide.py` for the tide, `verify_nameplace.py` for where it stands, and `verify_signing.py` for the signing
+`verify_nameplace.py` for where it stands, and `verify_signing.py` for the signing
 and the first one met. Skribl's side of it: docs/INTEGRATION.md, "Their maker's
 name, in place of the tabs".
 
-## 164. Report a problem, and it arrives (Dec 29)
-
-The owner, that morning: "When I hit report a problem, then copy info, where do
-I report the problem?", and of what they had met, "Just that dead end". It copied
-the details and said to send them, and never where.
-
-    GET  /problems         a page to say it on, for anywhere that is not the Pad
-    POST /problems         told: {words, details, place}
-    POST /reports/problem  an admin marks one done
-
-**In the Pad and Flip**, on their own pages and in a post: the ••• menu's Report a
-problem is a sheet with one question, "What happened?", a row that opens on
-everything that goes with it, and Send. It opens calm (no keyboard until the field
-is touched), says that it was sent where Send was, and where it could not go keeps
-the words, closed and opened again too. Never the drawing, its title or its sound.
-
-**Anywhere else**: Settings' foot, the page somebody joins on, and the menu of a
-drawing's link go to the site's own page for it. Signed out too, since not getting
-in is a problem to have; ten a day from one person, or from one address.
-
-**Where it lands**: Your Reports, after what people have reported, since that can be
-hurting somebody. Who told it and where they were, their words, what their phone or
-computer says folded under them, Write to them (a letter), and Mark it done. Running
-Blooby and Settings count it with what waits. Done, it is deleted a month later; with
-its teller's account it goes at once. Privacy says all of it.
-
-No token is asked for, only that the page is the site's own: what is written is a line
-in a queue that only admins read, and a page a phone has kept for no signal has an old
-token, on the one day somebody needs this most.
-
-Checks: `verify_problem.py`; and `verify_report.py` for the sheet where a host has said
-nowhere. Skribl's side of it: docs/INTEGRATION.md, "Report a problem: where it goes".
-
-## 165. Make says whether a drawing's words go with it (Dec 29)
-
-Seen by Cal on Dec 28, a drawing with words showing no sign of them in Make itself,
-and left for the owner as a question of look; drawn two ways on Dec 29, and the
-owner's "Yes" was to the first. A drawing with words, attached in Make, has one more
-quiet line under it, over who can draw back:
-"Its words go with it · Change", or "Its words are just for you · Change". It says
-what was left on the Post sheet, new or in an edit, and after a page is left and
-come back to. A drawing with none says nothing, and nor does one posted before,
-brought from Yours: it is posted as it is.
-
-**Change** opens the editor over the sheet with its own Post sheet up, at that very
-choice (`skribl:compose:sheet`, `on: 'words'`; `lib/postsheet.js` onWords), and what
-is chosen comes back with the drawing. One place for the choice: a second one here
-could have said another thing than the drawing's own.
-
-**A drawing that is in the post already stays in it**: the sheet it is opened again on
-starts at Add to a post, written words or none. It started at Post as art where nothing
-was written yet, so its button would have posted the drawing there and then.
-
-Check: `verify_bloobpost.py` 13.

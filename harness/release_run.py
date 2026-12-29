@@ -344,7 +344,6 @@ BATCHES = [
     ["verify_socialbloobs.py"],            # measures -- the site in a browser: a lit word against its ink, in five styles
     ["verify_signed.py"],                  # measures -- the site in a browser: a flight's own clock, painted ink a frame at a time, a page held up
     ["verify_signing.py"],                 # in process, a database of its own
-    ["verify_problem.py"],                 # in process, a database of its own
     ["verify_nameplace.py"],               # measures -- a name under a finger's touch, move by move, and what a tap after a flick is
     ["verify_ways.py"],                    # measures -- the site in a browser: a flight's own clock, painted ink a frame at a time, on browsers at three scales
     ["verify_latestore.py"],               # measures -- a store that refuses what a flip kept there, and each save after it
