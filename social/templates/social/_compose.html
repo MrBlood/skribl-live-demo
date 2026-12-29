@@ -125,6 +125,12 @@
             <button class="btn btn-small" type="button" data-compose-wrap hidden>{{ ic.gift() }}<span>Wrap it again</span></button>
           </div>
         </div>
+        {#- ITS OWN WORDS, AND WHO THEY ARE FOR (the owner's "Yes" to A, Dec 29, "as in the pictures"; asked for with search, Dec 28): a drawing that has
+            words says so while the post is being written, over who can draw back on it and in the same quiet line. Its Change opens the editor's own Post
+            sheet at that choice, where it was made (compose.js itsFit). Nothing is said of a drawing with none. #}
+        <div class="cmp-who-wrap" data-compose-its hidden>
+          <button class="cmp-who" type="button" data-compose-its-line>{{ ic.words() }}<span><span data-compose-its-words data-says-all="Its words go with it" data-says-me="Its words are just for you"></span> · <b>Change</b></span></button>
+        </div>
         <div class="cmp-who-wrap" data-compose-who hidden>
           <button class="cmp-who" type="button" data-compose-who-line aria-expanded="false" aria-controls="composeWho">{{ ic.drawback() }}<span><span data-compose-who-words data-says-everyone="Anyone can draw back" data-says-follow="People you follow can draw back" data-says-nobody="Nobody else can draw back">Anyone can draw back</span> · <b>Change</b></span></button>
           <div class="cmp-who-open" id="composeWho" data-compose-who-card hidden>{{ who_switch('composeWhoTitle') }}</div>

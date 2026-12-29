@@ -81586,6 +81586,16 @@ MENDED: the picture is measured as it is laid out, whatever it is seen at, and o
 TWO OLDER ROWS MENDED BESIDE IT, neither of them about names. `verify_sociallikes`, red on main after #1598 (PostgreSQL 1): a glide read after a frame five frames long is five frames on, and is judged so now (made to happen here by holding the page as the glide set out; a real snap is still red). `verify_musicthree`, red on a branch, here and on main alike: a beat tapped by a timer is as fast as it was really tapped, 118 where the timer had been asked for 120.
 FLIP: shared, the one Post sheet.
 
+## After v331 -- Make says whether a drawing's words go with it (Dec 29, morning; THE OWNER: "Yes", to the first of two ways drawn)
+
+WHAT WAS MISSING, seen by Cal on Dec 28 and kept as a question of look: a drawing with words, added to a post, showed no sign of them in Make. Whoever had said "Just for me" on the Post sheet had only their memory for it.
+AS IN THE PICTURE: one more quiet line under the drawing, over who can draw back on it. "Its words go with it · Change"; "Its words are just for you · Change". The other way drawn was the maker's name on the picture, as on the post: it says that there are words, and not who they are for.
+CHANGE IS THE EDITOR'S OWN SHEET, AT THAT CHOICE, and not a second pill in Make: a choice in two places can say two things, and this one is who may read somebody's words.
+FOUND BY PRESSING IT, and mended for Edit drawing too: a drawing already in the post, opened again before anything was written, had its sheet start at Post as art (the rule was: art where nothing is written yet), so its big button would have posted the drawing there and then, and in the check it did. A drawing that is in the post starts at Add to a post.
+AGAINST THE PILLARS: powerful, not touched; playful, not touched; simple, it says it where you are looking; kind, nobody finds out after posting who can read them. DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? What is private stays so on purpose, and not by luck.
+FLIP: the same.
+CHECKED: `verify_bloobpost.py` 13. NOT TESTED: a phone.
+
 ## After v331 -- Four loose ends of the keeping (Dec 29, 7 to 8 AM; THE OWNER, of what was started and not finished: "Then finish all those things")
 
 1. FLIP GOES ON ASKING FOR A PHOTO THAT CAME LATE, as the Pad has since Dec 25. It asked its store once, as it opened, and where that one answer was late or refused, "Media missing" stood for the whole visit over a photo, a song or a paper that was kept. It asks three times by itself now, after a save, as the page is looked at again and as a drawer opens; not where the store has answered that it has none, not with the pen down, and not in a tab whose flip another tab has gone on with. WHEN IT IS ASKED IS ONE PIECE NOW, for both editors (`lib/othertab.js` again); what is owed stays each one's own. It was first written for Flip a second time over, and the rule that counts what the two editors have twice (`verify_surfaces`) said no.
