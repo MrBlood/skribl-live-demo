@@ -12,6 +12,8 @@ bottom right, or in the quietest corner where something is there already, or whe
 
 NAMEPLACE_ONLY=<n>[,<m>] runs those parts (calibration). NAMEPLACE_ENGINE=webkit asks another engine.
 """
+import base64
+import io
 import json
 import pathlib
 import re
@@ -19,7 +21,7 @@ import sys
 
 sys.path[:0] = [str(pathlib.Path(__file__).resolve().parent)]
 
-from namesite import (Asks, BASE, INK, OWN, PHONE, POEM, Pen, Rows, See, STAND, VIOLET, app, db, drawing, juno, line, owner, post, sa,  # noqa: E402
+from namesite import (Asks, BASE, INK, Image, OWN, PHONE, POEM, Pen, Rows, See, STAND, VIOLET, app, db, drawing, juno, line, owner, post, sa,  # noqa: E402
                       sync_playwright, waits)
 from skribl import bloobs  # noqa: E402
 
@@ -38,9 +40,17 @@ AT = """() => { const n = document.getElementById('postName'), f = document.getE
   return { at: [(r.left - f.left - 3) / w, (r.top - f.top - 2) / h].map((v) => Math.round(v * 1000) / 1000), off: Math.round(Math.max(f.left - r.left, f.top - r.top, r.right - f.right, r.bottom - f.bottom) * 10) / 10, kept: (window.bloob || bloob).place(), mid: [r.left + r.width / 2, r.top + r.height / 2], frame: [f.left, f.top, f.width, f.height] }; }"""
 
 
+def busy():
+    """A picture with something everywhere in it."""
+    im = Image.effect_noise((320, 240), 90).convert("RGB")
+    o = io.BytesIO()
+    im.save(o, "PNG")
+    return o.getvalue()
+
+
 class Sheet:
     """The Pad's Post sheet over a drawing with words, as somebody who has names meets it."""
-    def __init__(self, b, lines=BARE, bloob=None, path="/skribl-pad", tips=False, watch=None, **kw):
+    def __init__(self, b, lines=BARE, bloob=None, path="/skribl-pad", tips=False, watch=None, before=None, **kw):
         self.s = See(b, **kw)
         self.pg = self.s.pg
         if not tips:      # (what is said once has been, so nothing stands over the sheet but what a row asks for)
@@ -55,6 +65,8 @@ class Sheet:
         else:
             self.pg.evaluate("(p) => { loadSkribl(p); }", {**payload, "bloob": bloob})
         self.pg.wait_for_function("() => (window.bloob || bloob).kept()")
+        if before:
+            self.pg.evaluate(*before)
         self.open()
 
     def open(self):
@@ -123,7 +135,7 @@ with sync_playwright() as pw:
         C, c = post("At the bottom right, said.", {**poem, "place": [1, 1]})
         o = Asks(owner, names=True)
         kept = {k: OWN.connect().execute("select place from skribl_post_bloobs b join skribl_posts p on p.id = b.post_id where p.public_id = ?", (i,)).fetchone()[0] for k, i in (("slid", a), ("not", b_), ("said", c))}
-        check("where it was slid to is kept with the words, and the bottom right is nothing said", kept == {"slid": "0 1", "not": None, "said": None}, json.dumps(kept))
+        check("where it was slid to is kept with the words, the bottom right too where somebody put it there; and nothing where nobody did", kept == {"slid": "0 1", "not": None, "said": "1 1"}, json.dumps(kept))
         bad = {}
         for name, v in (("a word", "0 1"), ("three", [0, 1, 1]), ("off the paper", [0, 1.2]), ("under it", [-0.1, 0]), ("true and false", [True, False]), ("nothing", []), ("a map", {"0": 0})):
             bad[name] = bloobs.check_bloob({**{k: w for k, w in poem.items()}, "place": v})["place"]
@@ -131,7 +143,7 @@ with sync_playwright() as pw:
         check("...and what is not a place is none", set(bad.values()) == {None} and fine == ["0.1235 0.5", "0 0", "1 0.25"], json.dumps([bad, fine]))
         t = {"a post": o.page("/p/" + A), "its link": o.page("/s/" + a), "a profile": o.page("/@juno"), "Home": o.page("/?feed=everyone")}
         z = {k: [told(v), named(v)] for k, v in t.items()}
-        check("...a card, a post and a link are told of it, and say nothing for one that nobody moved", z["a post"][0] == ["0 1"] and z["its link"][0] == ["0 1"] and z["a profile"][0] == ["0 1"] and z["Home"][0] == ["0 1"] and z["Home"][1] == 3
+        check("...a card, a post and a link are told of it, and say nothing for one that nobody moved", z["a post"][0] == ["0 1"] and z["its link"][0] == ["0 1"] and z["a profile"][0] == ["1 1", "0 1"] and z["Home"][0] == ["1 1", "0 1"] and z["Home"][1] == 3
               and told(o.page("/p/" + B)) == [] and named(o.page("/p/" + B)) == 1, json.dumps(z))
         me = Asks(juno).c.get(f"/s/{a}/bloob.json", base_url=BASE).get_json()
         other = Asks(owner).c.get(f"/s/{a}/bloob.json", base_url=BASE).get_json()
@@ -172,6 +184,37 @@ with sync_playwright() as pw:
         z = s.at()
         s.s.close()
         check("...in Flip the same", z["at"] == [1, 1] and z["off"] <= 0, json.dumps(z["at"]))
+        # OF THE FINISHED DRAWING, whatever the picture there shows before Play: an earlier moment of it, or a wrapping paper.
+        noise = "data:image/png;base64," + base64.b64encode(busy()).decode()
+        got = {}
+        for name, js in (("an earlier moment", "() => { wrapAt = strokeGroups[0]; }"),
+                         ("a wrapping paper", "(u) => Promise.resolve(SkriblWrapPaper.fresh({ picture: u, drawing: { version: 2, frames: [{ strokes: [] }] } }))")):
+            s = Sheet(b, BARE + FOOT, mine, before=(js, noise), **PHONE)
+            got[name] = s.at()["at"] + [s.pg.evaluate("() => Object.keys(serializeSkribl().wrap || {})")]
+            s.s.close()
+        check("...and it is the finished drawing's corner, where the picture there is of an earlier moment or of a wrapping paper", got["an earlier moment"][:2] == [0, 1] and got["a wrapping paper"][:2] == [0, 1] and got["an earlier moment"][2] and "paper" in got["a wrapping paper"][2], json.dumps(got))
+        # NOTHING PRESSED ON THE SHEET MOVES IT.
+        s = Sheet(b, BARE + FOOT, mine, **PHONE)
+        was = s.at()["at"]
+        s.pg.evaluate("() => { window.WH = []; (function look() { const r = document.getElementById('postName').getBoundingClientRect(), f = document.getElementById('postPreview').getBoundingClientRect(); if (r.width) WH.push(Math.round((r.left - f.left) * 10) / 10); if (WH.length < 2000) requestAnimationFrame(look); })(); }")
+        pressed = []
+        for sel in ('#postItsBloobSeg [data-who="me"]', '#postItsBloobSeg [data-who="all"]', "#postWrapBack", "#postWrapOn"):
+            e = s.pg.locator(sel)
+            if e.count() and e.is_visible():
+                e.scroll_into_view_if_needed()
+                e.click()
+                pressed.append(sel)
+                s.pg.wait_for_timeout(350)
+        s.shut().open()
+        s.pg.evaluate("() => { document.getElementById('postBody').scrollTop = 0; }")      # (the presses had scrolled it)
+        lefts = s.pg.evaluate("() => [Math.min(...WH), Math.max(...WH), WH.length]")
+        check("...and nothing pressed there moves it, nor the sheet closed and opened again", len(pressed) == 4 and s.at()["at"] == was == [0, 1] and lefts[1] - lefts[0] < 1 and lefts[2] > 60, json.dumps([pressed, was, s.at()["at"], lefts]))
+        # SLID TO THE BOTTOM RIGHT, over what is drawn there: that is where it is wanted, on the post and in its editor after.
+        s.slide(1.06, 1.4) if rows.engine == "chromium" else s.slide(1.06, 1.4, False)
+        pid, sid = s.post()
+        s.s.close()
+        back = (Asks(owner, names=True).c.get(f"/api/skribls/{sid}?for=edit", base_url=BASE).get_json().get("skribl") or {}).get("bloob", {}).get("place")
+        check("...slid to the bottom right over what is drawn there, it is kept there, and is there when the drawing is opened again", told(Asks(owner, names=True).page("/p/" + pid)) == ["1 1"] and back == [1, 1], json.dumps([told(Asks(owner, names=True).page("/p/" + pid)), back]))
 
     @part(3)
     def _():

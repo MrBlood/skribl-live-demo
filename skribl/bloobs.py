@@ -27,7 +27,7 @@ of a drawing, and a page can show one with no player beside it.
                COMES, or nothing said, out of the drawing's own ink
       "place": where their maker's name stands on the drawing, [across, down]
                of the room it has: [0, 1] is the bottom left; nothing said,
-               the bottom right. It is a card's to know before anybody touches
+               where nobody put it, the bottom right. It is a card's to know before anybody touches
                the name, so it is kept beside `who`, in a column of its own
       "for":   "all" or "me" }
 
@@ -255,11 +255,11 @@ def _writing(way, text):
 
 
 def _place(said):
-    """Where a name stands, as it is kept, "0.25 1"; None for the bottom right, and for anything that is not a place."""
+    """Where a name stands, as it is kept, "0.25 1"; None for anything that is not a place, which is the bottom right."""
     if not (isinstance(said, (list, tuple)) and len(said) == 2 and all(type(v) in (int, float) and 0 <= v <= 1 for v in said)):
         return None
     x, y = (f"{v:.4f}".rstrip("0").rstrip(".") for v in said)
-    return None if x == y == "1" else f"{x} {y}"
+    return f"{x} {y}"
 
 
 def place_of(kept):

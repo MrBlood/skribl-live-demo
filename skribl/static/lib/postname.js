@@ -108,7 +108,8 @@
     });
 
     /* THE QUIETEST CORNER: how much there is in each, of the drawing and of its words, in the name's own size. The bottom right is where a name is looked for,
-       so it has it until there is something in it; then the one with the least, the foot of the paper before its head. */
+       so it has it until there is something in it; then the one with the least, the foot of the paper before its head. OF THE FINISHED DRAWING, which is
+       what it stands on: where the picture here is of an earlier moment, or of a wrapping paper, the drawing's own lines are laid on it, or on its ground. */
     var CORNERS = [[1, 1], [0, 1], [1, 0], [0, 0]], WIDE = 220;
     function busy(d, w, x0, y0, x1, y1) {
       var lights = [], x, y, i, mid, n = 0;
@@ -118,11 +119,20 @@
       return n / Math.max(1, lights.length);
     }
     function quietest() {
-      var f = frame.getBoundingClientRect(), q = me.now(), as = o.keep().written(), w = WIDE, h = Math.round(WIDE * f.height / f.width), c = doc.createElement('canvas'), g, d, L, R = N.free(), W = name.offsetWidth, H = name.offsetHeight, k = w / f.width, best = 0, all;
+      var f = frame.getBoundingClientRect(), q = me.now(), as = o.keep().written(), w = WIDE, h = Math.round(WIDE * f.height / f.width), c = doc.createElement('canvas'), g, d, L, R = N.free(), W = name.offsetWidth, H = name.offsetHeight, k = w / f.width, best = 0, all, part = page.wrap, s;
       if (!q.picture || !f.width || !h) return null;
       c.width = w; c.height = h; g = c.getContext('2d', { willReadFrequently: true });
       try {
-        g.drawImage(q.picture.of, 0, 0, w, h);
+        g.fillStyle = 'rgb(' + N.dress().join() + ')';
+        if (part && part.paper) g.fillRect(0, 0, w, h); else g.drawImage(q.picture.of, 0, 0, w, h);
+        if (part && q.size) {
+          s = w / q.size[0]; g.lineCap = g.lineJoin = 'round';
+          q.strokes.forEach(function (p, i) {
+            var from = p.start || !i ? p : q.strokes[i - 1];
+            g.strokeStyle = p.erase ? g.fillStyle : p.color; g.lineWidth = Math.max(1, p.size * s);
+            g.beginPath(); g.moveTo(from.x * s, from.y * s); g.lineTo(p.x * s, p.y * s + .01); g.stroke();
+          });
+        }
         if (as && global.SkriblBloobWatch) {      // (its words lie on it too, once they are up: as dark as they are, over the drawing)
           L = global.SkriblBloobWatch.lay(as, 0.11);
           if (L) { g.setTransform(w / L.page[0], 0, 0, w / L.page[0], 0, 0); global.SkriblBloobWatch.paint(g, L, 0, Infinity); }
@@ -133,15 +143,21 @@
       if (all[0] > 0.012) all.forEach(function (v, i) { if (v < all[best] - 0.01) best = i; });
       return best ? CORNERS[best] : null;
     }
+    // Looked for once, as the sheet opens (`sought`): whatever is pressed there after, another moment to show before Play, who the words are for, the name
+    // stays where it stands. And it stands where it stood the last time until it is known where it goes now (`leant`).
+    var sought = false, leant = null;
     function stand() {
-      var K = o.keep(), by = K.place(), to;
-      put(by);
-      K.lean(null);
-      if (by) return;
+      var K = o.keep(), by = K.place();
+      put(by || leant);
+      K.lean(by ? null : leant);
+      if (by || sought) return;
+      sought = true;
       K.ready().then(function () {
+        var to;
         if (name.hidden || hold || K.place()) return;
-        if (!(to = quietest())) return tell();
-        K.lean(to);
+        to = quietest();
+        if (String(to) === String(leant)) return tell();
+        K.lean(leant = to);
         name.classList.add('is-going'); put(to); N.shade();      // (it is seen to go there)
         global.setTimeout(function () { name.classList.remove('is-going'); tell(); }, 420);
       });
@@ -189,6 +205,7 @@
     function show(open) {
       var K = o.keep(), any = open && !!(K && K.kept());
       reset();
+      if (name.hidden || !any) sought = false;
       name.hidden = !any;
       if (!any) untell();
       if (field) field.hidden = !any;
