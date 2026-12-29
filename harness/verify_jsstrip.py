@@ -258,6 +258,9 @@ with sync_playwright() as sp:
     # alone below), and verify_player_isolation, which counts what the page
     # really fetches, would disagree with a list that took it in.
     # (NOR WHAT ONLY A DRAWING WITH WORDS ON ITS BACK LOADS, `{% if bloob %}`: weighed by itself below.)
+    # (Nor what only one with its maker's name on it does, `{% if signed %}`: the same.)
+    _named = "".join(re.findall(r"\{%-?\s*if signed\s*-?%\}(<script.*?)\{%-?\s*endif\s*-?%\}", _body, re.S))
+    _body = re.sub(r"\{%-?\s*if signed\s*-?%\}<script.*?\{%-?\s*endif\s*-?%\}", "", _body, flags=re.S)
     _two = "".join(re.findall(r"\{%-?\s*if bloob\s*-?%\}(.*?)\{%-?\s*endif\s*-?%\}", _body, re.S))
     _body = re.sub(r"\{%-?\s*if bloob\s*-?%\}.*?\{%-?\s*endif\s*-?%\}", "", _body, flags=re.S)
     player_js = [a for a in re.findall(r"<script\b[^>]*\bsrc=\"\{\{\s*skribl_asset\('([^']+)'\)\s*\}\}\"", _body)
@@ -629,12 +632,22 @@ with sync_playwright() as sp:
     # A DRAWING WITH WORDS ON ITS BACK (Dec 27): its two tabs, turning over, this page's controls handed to the words, and the
     # laying out of what a post keeps. Loaded for such a drawing alone (with inlineplayer.js, a post's own player, weighed in
     # verify_inline), and by no other page's viewer. 27,141 measured; 29,421 since Dec 28, with a post opened on the words a
-    # search found, lit where their ink is (twosides.js light, bloobwatch.js spot).
+    # search found, lit where their ink is (twosides.js light, bloobwatch.js spot). RAISED by a maker's name (the signature, Dec
+    # 28), +2,662 B, for what has to be here whichever of the two a page has: that one side can turn round on the way, which side
+    # plays as it lands, one height for the two lines (a mend: the page moved as a paper was turned), and this page's own picture
+    # of its drawing, for its lines to be lifted off. 32,083 measured.
     _tw = re.findall(r"skribl_asset\([\"']([^\"']+\.js)[\"']\)", _two)
     _twb = sum(len(strip_bytes((STATIC / f).read_bytes(), f)) for f in _tw if f != "inlineplayer.js")
     check("the modules a drawing with words on its back loads stay under their own ratchet",
-          sorted(_tw) == ["inlineplayer.js", "lib/bloobwatch.js", "lib/linksides.js", "lib/papertabs.js", "lib/twosides.js"] and _twb <= 29_421,
+          sorted(_tw) == ["inlineplayer.js", "lib/bloobwatch.js", "lib/linksides.js", "lib/papertabs.js", "lib/twosides.js"] and _twb <= 32_083,
           f"{_twb:,} B parsed: {', '.join(_tw)}")
+    # ...AND ONE WITH ITS MAKER'S NAME ON IT (the signature, Dec 28): where the name stands and its ink, and the drawing's own
+    # lines become its words. Loaded for such a drawing alone, and nobody pays for it who has the tabs. 22,599 measured.
+    _nm = re.findall(r"skribl_asset\([\"']([^\"']+\.js)[\"']\)", _named)
+    _nmb = sum(len(strip_bytes((STATIC / f).read_bytes(), f)) for f in _nm)
+    check("the modules a maker's name brings stay under their own ratchet",
+          sorted(_nm) == ["lib/inklift.js", "lib/signedname.js"] and _nmb <= 22_599,
+          f"{_nmb:,} B parsed: {', '.join(_nm)}")
     # START-HERE concluded from a function count that reaching 153,600 needs a
     # separate player entry point, and the v199 handoff concluded from a
     # predicted 153,741 that it does not. Both were wrong in opposite

@@ -346,7 +346,8 @@
   <script src="{{ skribl_asset('lib/seekcache.js') }}" defer></script>
   {# lib/capmore.js: the caption at two lines with a more, as the gallery's. #}
   <script src="{{ skribl_asset('lib/capmore.js') }}" defer></script>
-  {% if bloob %}<script src="{{ skribl_asset('lib/papertabs.js') }}" defer></script>{% if signed %}<script src="{{ skribl_asset('lib/inklift.js') }}" defer></script><script src="{{ skribl_asset('lib/signedname.js') }}" defer></script>{% endif %}<script src="{{ skribl_asset('lib/twosides.js') }}" defer></script><script src="{{ skribl_asset('lib/linksides.js') }}" defer></script>
+  {% if signed %}<script src="{{ skribl_asset('lib/inklift.js') }}" defer></script><script src="{{ skribl_asset('lib/signedname.js') }}" defer></script>
+  {% endif %}{% if bloob %}<script src="{{ skribl_asset('lib/papertabs.js') }}" defer></script><script src="{{ skribl_asset('lib/twosides.js') }}" defer></script><script src="{{ skribl_asset('lib/linksides.js') }}" defer></script>
   {% endif %}<script src="{{ skribl_asset('app.js') }}" defer></script>
 </body>
 </html>

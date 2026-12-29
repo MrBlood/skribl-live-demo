@@ -1031,6 +1031,7 @@ rather than a shared rule.
 | `holdtiming.js` | Pad+Flip+player+library+in-post | Per-page timing — the ONE definition of how long a page lasts and how much of a drawing page has been revealed, shared by the Flip editor and every surface that plays one. |
 | `homescreen.js` | Pad+Flip | Getting Skribl onto the Home Screen: the ⋯ row, the one-time banner, and the steps sheet both open. |
 | `immersive.js` | Pad+Flip+player+library+gallery+in-post+host gallery | Full size on the devices that have a Fullscreen API, and on the one that does not. |
+| `inklift.js` | player+in-post | THE INK, LIFTED: a drawing's own lines come off its paper and settle as its words, and go back (FUTURE.md 6az; the signature, the owner's pick of twenty-one ways, Dec 28). |
 | `inkpool.js` | Pad+Flip | Ink's pool: where the pen rests, the ink spreads, wider and darker, as a fountain pen's does (the owner's "All yes", Dec 14: the Ink mock's A). |
 | `inputlog.js` | Pad+Flip | The input log: what the screen said, for a bug only a phone shows. |
 | `inputsamples.js` | Pad+Flip | The points the browser already captured and the handler was throwing away. |
@@ -1108,6 +1109,7 @@ rather than a shared rule.
 | `sheetswipe.js` | Pad+Flip+library+gallery+host gallery | Sheets that go away — one swipe, every bottom sheet. |
 | `sidepill.js` | Pad+Flip | THE PILL: a slider in a groove, in the bar of the Pad and Flip, on the side of the paper that is up (FUTURE.md 6az; the owner's own idea and pick, Dec 28). |
 | `sidetabs.js` | Pad+Flip | TABS DOWN A COMPUTER'S SIDE -- the Pad's and Flip's (FUTURE.md 6bl; the owner's own idea, Dec 28: "tabs on the side to open the drawers so you can click pen or media or text, etc with ease", and their yes to the mock). |
+| `signedname.js` | player+in-post | A MAKER'S NAME, WHERE A POST HAS ONE IN PLACE OF ITS PAPER'S TWO TABS (the signature: the owner's pick of twenty-one ways, Dec 28). |
 | `sizeclass.js` | Flip | One size decision, made once, for the whole app. |
 | `slidernudge.js` | Pad+Flip | - and + beside a range slider, for exact steps a slider alone cannot land on with a finger. |
 | `smartfade.js` | Pad+Flip+player+library+gallery+in-post+host gallery | The smart fade: one reading of a drawing for every bar that lies over it. |
