@@ -225,6 +225,23 @@ with sync_playwright() as pw:
             s.pg.wait_for_timeout(400)
             at[name] = s.run("() => [getComputedStyle(T).color, T.style.getPropertyValue('--name-edge')]")
         s.close()
+        # A photo as light as it is dark, its still a shade lighter than it is: what the name wears as it is met, it wears stopped on the way, and after its words.
+        near_ = post("Neither one nor the other.", poem, photo=photo((141, 141, 141)), lines=one, more=still(one, WIDE, PAPER, photo((148, 148, 148))))[0]
+        s = See(b, **PHONE).home(near_)
+        s.until("T.style.getPropertyValue('--name-edge') && E.querySelector('.skribl-inline-poster').complete")
+        s.pg.wait_for_timeout(300)
+        kept = [s.run("() => getComputedStyle(T).color")]
+        s.run("() => L.play()")
+        s.until("L.state().state === 'playing' && L.state().elapsedMs > 200")
+        s.run("() => L.pause()")
+        s.until("!T.classList.contains('is-away') && !E.querySelector('.skribl-lift')")
+        s.pg.wait_for_timeout(300)
+        kept.append(s.run("() => getComputedStyle(T).color"))
+        s.press("bloob").press("skribl")
+        s.pg.wait_for_timeout(500)
+        kept.append(s.run("() => getComputedStyle(T).color"))
+        s.close()
+        check("...and on one as light as it is dark the ink it has is the ink it keeps", len(set(kept)) == 1, json.dumps(kept))
         check("...read where it stands and nowhere else, whether the still was there before it or came after", all(rgb(v[0]) == ([217, 204, 255] if k.startswith("dark") else [93, 60, 224]) for k, v in at.items()) and at["dark"] == at["dark, come back to"] and at["light"] == at["light, come back to"], json.dumps(at))
         s = See(b, **PHONE).home(F_)
         s.press("bloob")

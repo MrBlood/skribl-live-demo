@@ -45,7 +45,7 @@
   function on(o) {
     var el = o.el, me = o.me, name = o.name, I = global.SkriblInkLift, svg = name.querySelector('svg');
     var said = name.getAttribute('data-say') || '', put = (name.getAttribute('data-place') || '').split(' ').map(Number);
-    var paper = null, away = false, room = -1, worded = 0, lift = null, going = false, stirred = false, stage = null, stood = '', way = null;
+    var paper = null, away = false, room = -1, worded = 0, lift = null, going = false, stirred = false, stage = null, stood = '', had = null, way = null;
 
     /* ---- Its ink ---- */
     function dress() { paper = rgb(name.getAttribute('data-ground') || global.getComputedStyle(el).backgroundColor); shade(); return paper; }
@@ -53,8 +53,10 @@
        only as far from its ink as it needs to read, so grass or a table's grain stops short of it, as it does of a painter's. On bare paper nobody sees it. */
     function shade() {
       if (!paper) return;      // (a wrapped one's still can come before anybody has opened it: dress asks again)
-      var g = worded ? way ? way.ground : paper : under() || paper, dark = ratio(PALE, g) > ratio(VIOLET, g), ink = dark ? PALE : VIOLET, to = dark ? [18, 14, 32] : ratio(VIOLET, paper) > READS ? paper : [255, 255, 255], s = 0, c = g;
+      // (On a photo as light as it is dark either would do: the one it has is the one it keeps, until the other is plainly the better.)
+      var g = worded ? way ? way.ground : paper : under() || paper, dark = ratio(PALE, g) > ratio(VIOLET, g) * (worded || had === null ? 1 : had ? 0.84 : 1.19), ink = dark ? PALE : VIOLET, to = dark ? [18, 14, 32] : ratio(VIOLET, paper) > READS ? paper : [255, 255, 255], s = 0, c = g;
       while (s < 1 && ratio(ink, c) < READS) c = mix(g, to, s += 0.1);
+      if (!worded) had = dark;
       name.style.setProperty('--name-ink', css(ink)); name.style.setProperty('--name-edge', css(c));
     }
     /* WHAT THERE IS TO SEE OF THE DRAWING NOW: its size, its picture and where in it the drawing is (the still it rests on, or the player's canvas), and
