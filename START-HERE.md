@@ -1105,7 +1105,7 @@ rather than a shared rule.
 | `shapes.js` | Pad+Flip | Shapes — line, rectangle and ellipse, expressed as ordinary stroke points. |
 | `sharecard.js` | Pad+Flip+library+face | /s/<id>/card.png: WHERE THE DRAWING SITS INSIDE IT. |
 | `sheetswipe.js` | Pad+Flip+library+gallery+host gallery | Sheets that go away — one swipe, every bottom sheet. |
-| `sidepill.js` | Pad+Flip | THE PILL: a card of paper in a groove, in the bar of the Pad and Flip, on the side of the paper that is up (FUTURE.md 6az; the owner's own idea and pick, Dec 28). |
+| `sidepill.js` | Pad+Flip | THE PILL: a slider in a groove, in the bar of the Pad and Flip, on the side of the paper that is up (FUTURE.md 6az; the owner's own idea and pick, Dec 28). |
 | `sidetabs.js` | Pad+Flip | TABS DOWN A COMPUTER'S SIDE -- the Pad's and Flip's (FUTURE.md 6bl; the owner's own idea, Dec 28: "tabs on the side to open the drawers so you can click pen or media or text, etc with ease", and their yes to the mock). |
 | `sizeclass.js` | Flip | One size decision, made once, for the whole app. |
 | `slidernudge.js` | Pad+Flip | - and + beside a range slider, for exact steps a slider alone cannot land on with a finger. |

@@ -170,6 +170,14 @@ with sync_playwright() as pw:
             reads[scheme] += pill.painted(p.pg)
             p.ctx.close()
         check("...both words read on what is painted behind them at 4.5 to 1 or more, light and dark, whichever side is up", all(min(v) >= 4.5 for v in reads.values()), json.dumps(reads))
+        # THE SLIDER IS IN THE MIDDLE OF ITS SLOT: dot for dot at one, two and three dots a pixel, light and dark.
+        lies = {}
+        for scheme in ("light", "dark"):
+            for dots in (1, 2, 3):
+                p = Flip(b, **dict(PHONE, color_scheme=scheme, device_scale_factor=dots))
+                lies[f"{scheme}, {dots}"] = pill.middle(p.pg)
+                p.ctx.close()
+        check("...the slider lies in the exact middle of its slot, as painted, light and dark, at one, two and three dots a pixel and at both ends; the slot's edge can be seen above it as it can below, and the gap round it is one color", all(pill.level(m) for m in lies.values()), json.dumps(lies))
         # The bar at every width, on Flip's own page and in a post: one page, two (so Play is there too), and on the words. AND THE PAPER KEEPS CLEAR OF THE BAR, the tallest too.
         tight, seen = [], []
         for query in ("", "?compose=1&bloob=1"):

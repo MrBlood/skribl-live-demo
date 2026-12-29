@@ -1,4 +1,4 @@
-/* THE PILL: a card of paper in a groove, in the bar of the Pad and Flip, on the side of the paper that is up (FUTURE.md 6az; the owner's own idea and pick,
+/* THE PILL: a slider in a groove, in the bar of the Pad and Flip, on the side of the paper that is up (FUTURE.md 6az; the owner's own idea and pick,
  * Dec 28). The markup is _skribl_side_pill.html, the look sidepill.css. This file moves the card, and says which side is wanted.
  *
  * TWO WAYS TO MOVE IT. A word pressed is where it goes. Or the card is pushed, and THE PAPER GOES WITH IT: a third of the way across, the drawing is a third

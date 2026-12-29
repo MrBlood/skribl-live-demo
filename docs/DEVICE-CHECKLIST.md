@@ -957,21 +957,23 @@ In the Blooby app, signed in, with a post of your own that has words.
 ## The pill, in the Pad and Flip (Dec 28; Apple's simulator has it right, a finger has not tried it)
 
 In the Blooby app: Make, Draw. THE TELL for the new build: at the top left, where
-"blooby." was, a cream card in a groove, **Pad** and **Bloob**, and nothing
-standing on the paper.
+"blooby." was, a violet slider in a groove, **Pad** and **Bloob**, and nothing
+standing on the paper. (A cream one is the build before.)
 
-- [ ] Push the card with your thumb, slowly: your words come over the drawing as
+- [ ] Push the slider with your thumb, slowly: your words come over the drawing as
       far as you push, and go back as you push back. Let go early: nothing has
       happened. Let go past the middle, or flick it: it goes.
 - [ ] Tap the word it is on: it moves a little, the way it goes, and comes back.
-- [ ] Push it while you write: the keyboard stays until the card has gone over.
+- [ ] Push it while you write: the keyboard stays until the slider has gone over.
 - [ ] Pull the page down to reload, starting on the pill: it reloads, and the
-      card has not moved.
+      slider has not moved.
 - [ ] Draw a line: the pill gives its place to the timer and Done, fading, and
       is there again once you tap Done.
 - [ ] `•••` → **Tune**: the menu goes and Tune drops from the bar, as it did.
       **Done** puts it away. The same in Flip.
-- [ ] Dark: the card is cream there too, and both words are easy to read.
+- [ ] Dark, then light: the slider lies in the very middle of its slot, the same
+      gap above it as below, and level; the slot's edge shows all the way round;
+      and both words are easy to read.
 - [ ] Flip, a new one: the paper is square, as it was, and stands clear of the
       bar. (On a phone with more room than yours a new flip may open tall now:
       the shape that shows largest is picked, and the paper has more room.)
