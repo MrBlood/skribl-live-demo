@@ -26,7 +26,7 @@ import sys
 sys.path[:0] = [str(pathlib.Path(__file__).resolve().parent)]
 
 from namesite import (AT, Asks, BASE, HOUSE, INK, Image, NIGHT, OWN, PAPER, PHONE, POEM, Pen, RED, Rows, See, TALL, VIOLET, WIDE, at_scale, contrast, drawing,  # noqa: E402
-                      juno, line, owner, photo, post, rgb, shade, sync_playwright, unlike, waits)
+                      juno, landing, line, owner, photo, post, rgb, shade, sync_playwright, unlike, waits)
 
 rows = Rows("WAYS", __file__)
 part, check = rows.part, rows.check
@@ -144,16 +144,7 @@ with sync_playwright() as pw:
         s.press()
         s.until("!!E.querySelector('.skribl-lift')")
         on(s, 3060)
-        s.pg.evaluate("() => { for (let i = 0; i < 6; i++) frame(16); }")
-        s.until("T._two.side() === 'bloob'")      # (it has landed, and what flew is still going from over it: a picture a frame too soon has its last word half written)
-        s.pg.wait_for_timeout(20)
-        dips = []
-        for _k in range(5):
-            dips.append(unlike(there, s.shot(), 60))
-            s.pg.wait_for_timeout(30)
-            s.pg.evaluate("() => frame(16)")
-        s.pg.evaluate("() => letGo()")
-        s.lands("bloob")
+        dips = landing(s, there)
         s.close()
         check("...nothing on it goes out, or lights up, as it lands", max(dips) < (.15 if rows.engine == "chromium" else .4), json.dumps(dips))
 

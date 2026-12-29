@@ -390,3 +390,19 @@ class Pen:
 
     def close(self):
         self.see.close()
+
+
+def landing(s, there, by=60):
+    """The end of a flight whose frames are held, as it comes to its words: what flew still over what it came to, going from it. That is a real animation's
+    time, so it is held too, and looked at from its first moment to its last: how unlike `there` each is. (Looked at as it went, a busy machine saw a frame
+    too soon, its last word half written, or was too late to see anything.)"""
+    s.run("() => { for (let i = 0; i < 40 && T._two.side() !== 'bloob'; i++) frame(16); const st = E.querySelector('.skribl-lift'); if (st) st.getAnimations().forEach((a) => a.pause()); }")
+    out = []
+    for t in (0, 45, 90, 135):
+        s.run("(t) => { const st = E.querySelector('.skribl-lift'); if (st) st.getAnimations().forEach((a) => { a.currentTime = t; }); }", t)
+        s.pg.wait_for_timeout(50)
+        out.append(unlike(there, s.shot(), by))
+    held_ = s.run("() => !!E.querySelector('.skribl-lift')")
+    s.run("() => { const st = E.querySelector('.skribl-lift'); if (st) st.getAnimations().forEach((a) => a.play()); letGo(); }")
+    s.lands("bloob")
+    return out if held_ else [99]
