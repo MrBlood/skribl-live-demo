@@ -206,7 +206,7 @@ with sync_playwright() as pw:
                 pressed.append(sel)
                 s.pg.wait_for_timeout(350)
         s.shut().open()
-        s.pg.evaluate("() => { document.getElementById('postBody').scrollTop = 0; }")      # (the presses had scrolled it)
+        s.pg.evaluate("() => { document.getElementById('postSheet').scrollTop = 0; }")      # (the presses had scrolled it)
         lefts = s.pg.evaluate("() => [Math.min(...WH), Math.max(...WH), WH.length]")
         check("...and nothing pressed there moves it, nor the sheet closed and opened again", len(pressed) == 4 and s.at()["at"] == was == [0, 1] and lefts[1] - lefts[0] < 1 and lefts[2] > 60, json.dumps([pressed, was, s.at()["at"], lefts]))
         # SLID TO THE BOTTOM RIGHT, over what is drawn there: that is where it is wanted, on the post and in its editor after.
@@ -222,7 +222,7 @@ with sync_playwright() as pw:
             if rows.engine != "chromium" and touch:
                 continue      # (a finger that goes along is Chromium's to make here)
             s = Sheet(b, BARE, mine, **kw)
-            SHEET = "() => { const q = document.getElementById('postSheet') || document.querySelector('#postOverlay .menu-sheet'), r = q.getBoundingClientRect(), c = document.getElementById('postBody'); return [Math.round(r.top), c ? c.scrollTop : 0, document.querySelector('#postOverlay').classList.contains('open')]; }"
+            SHEET = "() => { const q = document.getElementById('postSheet') || document.querySelector('#postOverlay .menu-sheet'), r = q.getBoundingClientRect(), c = document.getElementById('postSheet'); return [Math.round(r.top), c.scrollTop, document.querySelector('#postOverlay').classList.contains('open')]; }"
             was = s.pg.evaluate(SHEET)
             gap = s.slide(.3, .62, touch)
             mid = s.at()
