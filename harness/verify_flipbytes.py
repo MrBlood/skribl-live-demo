@@ -36,6 +36,8 @@ no page holds and no copy names is swept by the one keeper both use (lib/otherta
      will not take a thing: it is the paper that is kept already, and it comes back.
  14. room for one photo and no more, and the old record in it: once no flip names it it goes, and the photo that would not fit
      is taken with nothing done.
+ 15. a store that would not answer as Flip opened is asked again (Dec 29; the Pad's own, verify_ownbytes 19): what it owed is back by itself; not
+     with the pen down; not by itself where it has none; and an older tab that asks does not make its flip the newest.
 
 FLIPBYTES_ONLY=<n>[,<m>] runs those rows (calibration).
 """
@@ -776,6 +778,89 @@ with sync_playwright() as p:
         check("...and in the Pad, an old photo of its own from before there were keys, named by nothing: it goes, and the new one is taken with"
               " nothing done", state == "durable" and "pad:photo" not in keys and len(keys) == 1 and not errs, json.dumps({"in the store": keys, "the photo": state, "errors": errs[:2]}))
         ctx.close()
+
+    if row(15):
+        ASKS = """() => { const S = window.SkriblDraftStore; if (S.__asks) return; S.__asks = []; const get = S.get; S.get = function (k) { S.__asks.push(String(k).split(':')[1]); return get.apply(S, arguments); }; }"""
+        AMBER = "() => { const p = document.getElementById('autosaveStatus'); return !!p && !p.hidden && p.classList.contains('partial'); }"
+        # THE STORE REFUSES AS FLIP OPENS, and answers a little later. Nobody does anything.
+        ctx = browser()
+        t = Tab(ctx).photo().song().paper().line()
+        t.pg.wait_for_timeout(600)
+        was, named, keys = t.ask(STATE), t.ask(COPY), t.ask(waits.FLIP_KEYS)
+        t.refuse(get=["flip:"]).go()
+        first = [t.ask(STATE), t.ask(PILL), t.ask(AMBER)]
+        t.pg.wait_for_timeout(1200)          # (past the visit's own first save)
+        t.refuse()
+        came = t.until("() => !!bgImage && !!musicData && !pendingPhotoMeta && !pendingMusicMeta && !flipWrap.owed() && !flipWrap.seeking()", 14000)
+        quiet = t.until("() => !(" + AMBER + ")()", 6000)
+        now = t.ask(STATE)
+        t.line(60)
+        t.pg.wait_for_timeout(500)
+        check("the store refuses a flip's photo, its song and its paper as it opens: the pill says so; and once it answers they are back by themselves, the pill amber no"
+              " longer, nothing written again and every key as it was", first[0]["photo"] is None and first[0]["song"] is None and first[1:] == ["Media missing", True] and came and quiet
+              and now == was and t.ask(waits.FLIP_KEYS) == keys and t.ask(COPY)["photo"] == named["photo"] and t.ask(COPY)["song"] == named["song"],
+              json.dumps({"as it opened": first, "back by itself": came, "the pill": quiet, "the same": now == was, "keys": [keys, t.ask(waits.FLIP_KEYS)]}))
+        end("15, refused", ctx, t)
+
+        # NOT WITH THE PEN DOWN: the line first, and the photo as it lifts.
+        ctx = browser()
+        t = Tab(ctx).photo().line()
+        t.refuse(get=["flip:"]).go()
+        t.ask("() => { clearTimeout(_askT); _askT = 0; _askN = 0; _askWhen = performance.now(); }")
+        bx = t.pg.locator("#pad").bounding_box()
+        t.pg.mouse.move(bx["x"] + 60, bx["y"] + 90)
+        t.pg.mouse.down()
+        t.pg.mouse.move(bx["x"] + 66, bx["y"] + 92)
+        t.refuse()
+        t.ask("() => { _askWhen = performance.now(); askLater(); }")
+        for i in range(30):
+            t.pg.mouse.move(bx["x"] + 60 + i * 4, bx["y"] + 90 + i % 3 * 2)
+            t.pg.wait_for_timeout(90)
+        down = t.ask("() => [drawing, !!bgImage, _askN]")
+        t.pg.mouse.up()
+        came = t.until("() => !!bgImage && !pendingPhotoMeta", 6000)
+        check("...not with the pen down: the line first, and the photo as it lifts", down == [True, False, 1] and came, json.dumps([down, came]))
+        end("15, the pen down", ctx, t)
+
+        # THE STORE THAT HAS NONE is not asked again by itself; looked at again, it is asked once more.
+        ctx = browser()
+        t = Tab(ctx).photo().line()
+        t.ask("() => { flipSlot.write = () => {}; return SkriblDraftStore.keys().then(ks => Promise.all(ks.filter(k => /^flip:photo/.test(k)).map(k => SkriblDraftStore.del(k)))); }")
+        t.go()
+        t.ask(ASKS)
+        t.pg.wait_for_timeout(3000)
+        t.line(40)
+        alone = t.ask("() => SkriblDraftStore.__asks.filter(a => a === 'photo').length")
+        t.ask("() => { document.dispatchEvent(new Event('visibilitychange')); }")
+        t.pg.wait_for_timeout(500)
+        looked = t.ask("() => SkriblDraftStore.__asks.filter(a => a === 'photo').length")
+        check("...a store that has answered that it has none is not asked again by itself, and once more as the page is looked at", [alone, looked] == [0, 1] and t.ask(PILL) in ("Media missing", "Saved without media"),
+              json.dumps([alone, looked, t.ask(PILL)]))
+        end("15, there is none", ctx, t)
+
+        # AN OLDER TAB LOOKED AT DOES NOT MAKE ITS FLIP THE NEWEST.
+        ctx = browser()
+        t = Tab(ctx).photo().line()
+        t.refuse(get=["flip:"]).go()
+        t.ask("() => { clearTimeout(_askT); _askT = 0; _askN = 3; _askWhen = performance.now(); }")
+        t.pg.wait_for_timeout(1500)
+        t.refuse()
+        two = Tab(ctx)
+        two.line(60)
+        SLOT = "(k) => [JSON.parse(localStorage.getItem(k)).savedAt, Object.keys(localStorage).filter(x => x.indexOf(k + ':waiting:') === 0).length]"
+        before = t.ask(SLOT, K)
+        t.ask("() => { document.dispatchEvent(new Event('visibilitychange')); }")
+        t.pg.wait_for_timeout(2400)
+        after = t.ask(SLOT, K)
+        check("...and an older tab whose photo has not come back, looked at after another has drawn on, sets nothing aside: the newest stays the newest", before == after and before[1] == 0, json.dumps([before, after]))
+        # ...as somebody goes to see about it, in the newest one.
+        two.refuse(get=["flip:"]).go()
+        two.ask("() => { clearTimeout(_askT); _askT = 0; _askN = 3; _askWhen = performance.now(); }")
+        gone = two.ask("() => !!bgImage")
+        two.refuse()
+        two.ask("() => { document.dispatchEvent(new CustomEvent('skribl:opened')); }")
+        check("...a drawer opened to see about it asks at once", gone is False and two.until("() => !!bgImage && !pendingPhotoMeta", 4000), json.dumps(gone))
+        end("15, two tabs", ctx, t, two)
     b.close()
 
 bad = [r for r in results if not r[0]]
