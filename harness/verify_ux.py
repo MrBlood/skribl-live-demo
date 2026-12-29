@@ -2523,9 +2523,10 @@ _LINE = """() => { const h = document.querySelector('.skribl-hint'), d = documen
     const at = document.elementFromPoint(D.left + D.width / 2, D.top + D.height / 2);
     return { shown: true, text: h.textContent, below: Math.round(H.top - D.bottom), caret: Math.round((caret - D.left - D.width / 2) * 10) / 10,
              inside: H.left >= 15.5 && H.right <= innerWidth - 15.5, donePainted: !!at && d.contains(at) }; }"""
-_BREATH = """() => new Promise(done => { const d = document.querySelector('#recIndicator .dot'), out = [], t0 = performance.now();
-    (function tick() { out.push(new DOMMatrix(getComputedStyle(d, '::before').transform).a);
-      if (performance.now() - t0 < 2700) requestAnimationFrame(tick); else done(out); })(); })"""
+# (Each frame's own time with it: a step is judged for a frame of ordinary length, and a page held up for a third of a second is no jump.)
+_BREATH = """() => new Promise(done => { const d = document.querySelector('#recIndicator .dot'), out = []; let t0 = null;
+    requestAnimationFrame(function tick(t) { if (t0 === null) t0 = t; out.push([t, new DOMMatrix(getComputedStyle(d, '::before').transform).a]);
+      if (t - t0 < 2700) requestAnimationFrame(tick); else done(out); }); })"""
 
 
 def _stroke(pg, dy=0):
@@ -2600,8 +2601,9 @@ with _sp204() as _dn:
         _dc = _dnb.new_context(viewport={"width": 402, "height": 874}, reduced_motion=_rm)
         _dp = _dc.new_page(); browsing.goto(_dp, BASE, "/skribl-pad")
         _stroke(_dp)
-        _s = _dp.evaluate(_BREATH)
-        _breath[_rm] = {"min": round(min(_s), 3), "max": round(max(_s), 3), "step": round(max(abs(a - b) for a, b in zip(_s, _s[1:])), 4), "frames": len(_s)}
+        _f = _dp.evaluate(_BREATH); _s = [v for _t, v in _f]
+        _breath[_rm] = {"min": round(min(_s), 3), "max": round(max(_s), 3), "frames": len(_s),
+                        "step": round(max(abs(a[1] - b[1]) * 16.7 / max(16.7, b[0] - a[0]) for a, b in zip(_f, _f[1:])), 4)}
         _dc.close()
     _dnb.close()
 _bm = _breath["no-preference"]
