@@ -432,10 +432,10 @@ def _():
     check("so are a post's own words, a piece's title, and what somebody made by their name", all(got.values()), str(got))
     got = {q: has(q, w) for q, w in (("reverie d", f"/p/{art}"), ("etoiles", f"/p/{art}"), (".toile", f"/p/{art}"), ("%", f"/p/{art}"), ("[e]toile", f"/p/{art}"), ("(", f"/p/{post}"), ("\\", f"/p/{post}"))}
     check("...and nothing is found that was not looked for, whatever its signs mean to a pattern", not any(got.values()) and juno.get("/search?q=" + urllib.parse.quote("[(*+?{\\")).status_code == 200, str(got))
-    pairs = [("elka", "\u0401lka"), ("\u0435\u043b\u043a\u0430", "\u0401\u043b\u043a\u0430"), ("\u03ba\u03b1\u03bb\u03b7\u03bc\u03b5\u03c1\u03b1", "\u039a\u03b1\u03bb\u03b7\u03bc\u03ad\u03c1\u03b1"), ("istanbul", "\u0130stanbul"), ("viet", "Vi\u1ec7t"), ("\u6771", "\u6771\u4eac"), ("\ud55c", "\ud55c\uad6d"), ("stra\u00dfe", "STRA\u1e9eE")]
+    pairs = [("elka", "\u0401lka"), ("\u0435\u043b\u043a\u0430", "\u0401\u043b\u043a\u0430"), ("\u03ba\u03b1\u03bb\u03b7\u03bc\u03b5\u03c1\u03b1", "\u039a\u03b1\u03bb\u03b7\u03bc\u03ad\u03c1\u03b1"), ("istanbul", "\u0130stanbul"), ("viet", "Vi\u1ec7t"), ("\u6771", "\u6771\u4eac"), ("\ud55c", "\ud55c\uad6d"), ("stra\u00dfe", "STRA\u1e9eE"), ("m\u0302e", "Me"), ("me", "m\u0302e")]
     got = [_re.search(any_accent(q), t) is not None for q, t in pairs]
     unlike = [_re.search(any_accent(q), t) is not None for q, t in (("o", "\u00f8"), ("l", "\u0142"), ("\ud55c", "\ud558"), ("a.b", "axb"))]
-    check("...in Greek, Russian, Turkish, Vietnamese, German, Japanese and Korean, and a letter that is another one stays another", got == [False] + [True] * 7 and unlike == [False] * 4 and "any_accent" in skribl.__all__, str([got, unlike]))
+    check("...in Greek, Russian, Turkish, Vietnamese, German, Japanese and Korean, and a letter that is another one stays another", got == [False] + [True] * 9 and unlike == [False] * 4 and "any_accent" in skribl.__all__, str([got, unlike]))
     asked = []
     with app.app_context():
         engine = db.engine
@@ -475,6 +475,15 @@ def _():
     begun = "One begun" in page, "Pages" in page, "Another begun" in page, "Something else" in page
     check("...pieces in progress as well, from the Pad and from Flip, whatever the accent", begun == (True, True, False, False) and "\u201ca h\u00e9ron, half drawn\u201d" in html.unescape(page), str([begun, got, easel(page)]))
     check("...and never anybody else's", "Not hers" not in page and "somebody else" not in page and "Not hers" in look(mira, "heron"))
+    with app.test_request_context("/"):
+        hers, his = skribl.search_drafts("heron", rue.pid), skribl.search_drafts("heron", mira.pid)
+        nothing = skribl.search_drafts("", rue.pid), skribl.search_drafts(" ,.", rue.pid), skribl.search_drafts("begun", rue.pid)
+        try:
+            nobodys = skribl.search_drafts("heron", None)
+        except Exception as e:  # noqa: BLE001 -- the refusal is what is asked
+            nobodys = type(e).__name__
+    check("...the read itself gives each person their own drafts and nobody else's, by their words alone, and asked for nobody it refuses", sorted(hers.values()) == ["a h\u00e9ron, half drawn", "the heron flies"] and list(his.values()) == ["her heron"] and nothing == ({}, {}, {})
+          and nobodys == "DraftRejected" and "search_drafts" in skribl.__all__, str([hers, his, nothing, nobodys]))
     none = look(rue, "cormorants")
     check("nothing found says so, and by its name alone a piece is found as ever", "Nothing here says \u201ccormorants\u201d." in html.unescape(none) and [t[0] for t in tiles(look(rue, "somethi"))] == ["Something else"], str(tiles(look(rue, "somethi"))))
     said = []
