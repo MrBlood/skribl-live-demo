@@ -105,10 +105,10 @@ with sync_playwright() as pw:
         s.press()
         s.until("!!E.querySelector('.skribl-lift')")
         on(s, 2656)
-        dips = [unlike(there, s.shot(), 24)]      # (the water out of sight, and it has not landed yet)
+        dips = [unlike(there, s.shot(), 36)]      # (the water out of sight, and it has not landed yet)
         s.pg.evaluate("() => { for (let i = 0; i < 6; i++) frame(16); }")
         for _k in range(5):
-            dips.append(unlike(there, s.shot(), 24))
+            dips.append(unlike(there, s.shot(), 36))
             s.pg.wait_for_timeout(30)
             s.pg.evaluate("() => frame(16)")
         s.pg.evaluate("() => letGo()")
