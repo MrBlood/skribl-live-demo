@@ -81454,3 +81454,23 @@ AND THE RUN BEFORE THAT would have been the one, had the last screen not been ne
 Its source: `cal/lab-iphone-engine`, harness/lab/museum/posts (`[webkit-signed]`, `[iphone-signed]`).
 AGAINST THE PILLARS: powerful, any drawing, any photo, any words; playful, your lines get up and turn into what you meant; simple, one thing to touch, and it is the name of whoever made it; kind, nothing is taken off a drawing, and what comes back is the drawing to the pixel. DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? They sign it.
 
+
+## After v331 -- The signature on posts, built: its first piece (Dec 28, 8 to 11:15 PM; NOT MERGED, waiting on the owner's yes)
+
+THE FIRST OF FOUR PIECES, of what the entry before this one drew: a maker's name in the corner of a drawing that has words, and touched, the drawing's own lines become them. Written while the owner had not yet answered, so the only things in it that hang on an answer are Cal's own picks, each a line to change: signed last; Skribl's hand until somebody signs; touching the words writes them again; bottom right.
+NOBODY SEES IT BUT THE OWNER, and only once they have picked it: Settings, Watching, "Drawings with words: Two tabs | A name", a row nobody else has, kept on that browser alone (`social_try_names`; `signature.trying`). Everybody else has the two tabs, whose code is as it was but for one mend below. When the owner has seen the real thing and said so, the row, the tabs and `trying` go together.
+
+WHERE IT IS: Home, a post's page, a profile, BloobToob, full screen, and the page a link opens. WHAT MAKES IT: `skribl_inline(..., signed=)` and `set_signature_resolver` (Skribl knows of nobody, so a name is a host's to give: docs/INTEGRATION.md); `social/signature.py` (whose, and in the Skribl hand); `lib/signedname.js` (where it stands and in what ink; written as the drawing ends; then its ink stirs, once); `lib/inklift.js` (the flight); `signed.css`. They come only with a page that has one: nobody pays for it who has the tabs.
+
+FOUND BY BUILDING IT, each with a row that was red first:
+- A TOUCH ON THE WAY turns it round where it is. A drawing that is slow to come is waited for, and not for ever; one watched half way lifts only what has been drawn; words held half way through being written go back as far as they had got.
+- FULL STOPS AND THE DOTS OF AN i have hardly any ink to be given, so they came all at once at the landing: they are set down as the writing round them lands.
+- A NAME IS A FINGER'S 44px however small it is written. On a narrow paper with a long name the play pill has no room beside it and stands over it.
+- WHAT STANDS ON THE DRAWING ALONE, its Play and how long it took, lay over the words: it steps aside as they set out.
+- WITH THE TWO TABS TOO, what is under a paper went up by a line when it was turned (words have no "long pauses skipped"), and a link's paper came out 14px bigger. The two sides' lines are one height now, for everybody. This is the one thing in it that anybody but the owner could see, and it is something that no longer moves.
+- A name read the ground before it stood on it (light where it lands, dark where it is), and one that is away while a drawing draws itself could be come to with a key. Both found by reading it cold.
+
+CHECKED. `verify_signed.py`, 87 rows, a site of its own in a browser, light and dark. FORTY-ONE BREAKS, each one thing taken away in a copy of the tree: 34 were red at once; seven got past, and the rows were made stricter until all seven were red too. WHOLE, ON THE BRANCH, on GitHub (52455551895, 76bc58c): 29 jobs, all green, both databases, Firefox's and the iPhone's engine with them; and here, what it touches.
+SPEED: a touch is answered in about 60 ms here, and in half a second on a machine six times slower with the two-hour oak.
+NOT TESTED: the owner's own phone; an iPhone at all but for the page they were sent (the same code, pressed in its engine and looked at on Apple's simulator) and the site's own walk in that engine, which is green.
+WHAT WAITS ON THE OWNER: whether it may be merged behind that switch; the six questions on the page.

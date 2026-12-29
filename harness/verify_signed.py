@@ -555,6 +555,31 @@ with sync_playwright() as pw:
 
     @part(11)
     def _():
+        # ITS PAPER'S CORNERS, wherever it is watched: cut round, and what is there is the page's, as its ink flies too.
+        cut = {}
+        for where, go in (("a post", lambda s: s.page(A).end(calm=False)), ("Home", lambda s: s.home(A).end(calm=False)), ("BloobToob", lambda s: s.toob(A).end(calm=False)), ("a link", lambda s: s.link(a_sid))):
+            for screen, kw in (("phone", PHONE), ("desk", DESK)):
+                s = go(See(b, **kw))
+                s.pg.wait_for_timeout(500)
+                s.run("() => { const p = document.getElementById('playerPlayBtn'); if (p && p.getAttribute('aria-label') === 'Pause') p.click(); }")
+                s.until("!T.classList.contains('is-away') && !E.querySelector('.skribl-lift')")
+                s.pg.wait_for_timeout(300)
+
+                def ends():
+                    im = s.shot()
+                    return [im.getpixel(p) for p in ((2, 2), (im.width - 3, 2), (2, im.height - 3), (im.width - 3, im.height - 3))]
+                was = ends()
+                s.pg.evaluate("() => { HOLD = true; }")
+                s.press()
+                s.until("!!E.querySelector('.skribl-lift')")
+                s.pg.evaluate("() => { for (let i = 0; i < 40; i++) frame(16); }")
+                s.pg.wait_for_timeout(120)
+                far = max(abs(x - y) for p, q in zip(was, ends()) for x, y in zip(p, q))
+                s.pg.evaluate("() => letGo()")
+                s.lands("bloob")
+                cut[f"{where}, {screen}"] = [far, max(abs(x - y) for p, q in zip(was, ends()) for x, y in zip(p, q))]
+                s.close()
+        check("the paper's round corners are the page's all the while, wherever it is: as its ink flies, and with its words up", all(max(v) <= 12 for v in cut.values()), json.dumps(cut))
         # (A drawing with a long rest in it, so its line says a second thing under the first, "long pauses skipped", and its words' own does not.)
         R_, r_sid = post("With a rest in it.", poem, rest=9000)
         s = See(b, **PHONE).link(r_sid)
