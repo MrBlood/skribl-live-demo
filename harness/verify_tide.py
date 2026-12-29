@@ -108,7 +108,7 @@ with sync_playwright() as pw:
         s.pg.evaluate("() => { for (let i = 0; i < 6; i++) frame(16); }")
         dips = []
         for _k in range(5):
-            dips.append(unlike(there, s.shot(), 60))
+            dips.append(unlike(there, s.shot(), 24))
             s.pg.wait_for_timeout(30)
             s.pg.evaluate("() => frame(16)")
         s.pg.evaluate("() => letGo()")
@@ -238,10 +238,11 @@ with sync_playwright() as pw:
         s.run("() => L.load().then(() => L.seek(1e9))")
         s.pg.wait_for_timeout(300)
         was = s.shot()
+        s.run("() => { window.FLEW = 0; new MutationObserver((l) => l.forEach((m) => m.addedNodes.forEach((n) => { if (n.classList && n.classList.contains('skribl-lift')) FLEW++; }))).observe(E, { childList: true, subtree: true }); }")
         s.press()
         s.until("T._two.side() === 'bloob'")
         s.pg.wait_for_timeout(400)
-        z = [s.run("() => E.querySelectorAll('.skribl-words-trace').length"), sea(s.shot()), light(s.shot())]
+        z = [s.run("() => E.querySelectorAll('.skribl-words-trace').length + FLEW"), sea(s.shot()), light(s.shot())]
         s.press("skribl")
         s.pg.wait_for_timeout(400)
         z.append(unlike(was, s.shot()))
