@@ -531,7 +531,7 @@ def delete_person(sess, person_id):
     # Their name as they signed it, and any an admin took down (signature:
     # said here too, never left to the cascade).
     from .signature import drop as drop_signature
-    drop_signature(person_id, down=True)
+    drop_signature(person_id, down=True, sess=sess)
     # Answers to them, by people who stay, stay too, answering nobody now
     # (notifications: Activity's "replied to your comment" reads whom).
     from .models import Comment

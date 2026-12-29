@@ -5030,6 +5030,7 @@ body.wt-quiet .wt-slide.is-on .db-peek, body.wt-quiet .wt-slide.is-on .post-row 
 .sign-svg { display: block; overflow: visible; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
 .sign-card { max-width: 520px; }
 .sign-title { margin: 2px 4px 4px; font-size: 22px; font-weight: 750; line-height: 1.25; letter-spacing: -0.01em; }
+.sign-title:focus { outline: none; }
 .sign-why { margin: 0 4px 14px; color: var(--ink-2); font-size: 16px; line-height: 1.45; }
 .sign-strip { position: relative; height: 176px; margin: 0 0 14px; border-radius: 16px; background: var(--sign-paper); color: var(--sign-ink); box-shadow: 0 0 0 var(--edge) var(--card-edge); touch-action: none; cursor: crosshair; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; overflow: hidden; }
 .sign-strip canvas { position: absolute; inset: 0; width: 100%; height: 100%; }

@@ -216,7 +216,7 @@ def drawn(kept):
     return [[((x - x0) * k, (y - foot) * k, w * k * pen) for x, y, w in r] for r in rows]
 
 
-@functools.lru_cache(maxsize=2048)
+@functools.lru_cache(maxsize=512)
 def _signed_mark(kept):
     return mark(drawn(kept), up=7)
 
@@ -254,13 +254,13 @@ def signed_as(person_id):
     return _seen()[person_id]
 
 
-def drop(person_id, down=False):
+def drop(person_id, down=False, sess=None):
     """Their name goes, and they are written in the Skribl hand; `down`, the ones taken down too: they are leaving."""
     import sqlalchemy as sa
     from .models import Signature
     from .security import site
     q = sa.delete(Signature).where(Signature.person_id == person_id)
-    site().session().execute(q if down else q.where(Signature.taken_down_at.is_(None)))
+    (sess or site().session()).execute(q if down else q.where(Signature.taken_down_at.is_(None)))
     _seen().pop(person_id, None)
 
 
@@ -311,10 +311,14 @@ def signature_of(who):
 
 
 def standing(me):
-    """{"name": what a page draws of your name now, "own": whether you signed it}, for Edit profile and the strip it is signed on; None where the
-    two tabs are what you have."""
-    made = signature_of(me)
-    return {"name": made, "own": signed_as(me.id) is not None} if made else None
+    """{"name": what a page draws of your name now, "own": whether you signed it, "off": or did, and an admin took it off}, for Edit profile and the
+    strip it is signed on; None where the two tabs are what you have."""
+    import sqlalchemy as sa
+    from .models import Signature
+    from .security import site
+    made, own = signature_of(me), signed_as(me.id) is not None
+    off = bool(made) and not own and site().session().execute(sa.select(sa.exists().where(Signature.person_id == me.id))).scalar_one()
+    return {"name": made, "own": own, "off": off} if made else None
 
 
 def asks(me):

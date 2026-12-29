@@ -12,7 +12,8 @@ How a name brings a drawing's words is verify_signed.py's; this is whose lines i
   7. Edit profile, with a finger and with a mouse: the strip, starting over, keeping it, putting the old one back, and what cannot be kept.
   8. the first drawing of theirs with words: its page asks, once; signed, it goes to its corner; not now, and the drawing draws itself.
   9. the strip: its colours, its room for a finger, a narrow phone, and a swipe that signs and does not close.
- 10. no page error, and nothing the page's own policy refused.
+ 10. what a hand really does: runs off the paper, is lifted and nobody says so, slips, turns the phone, puts the sheet away while it is on its way.
+ 11. no page error, and nothing the page's own policy refused.
 
 SIGNING_ONLY=<n>[,<m>] runs those parts (calibration). SIGNING_ENGINE=webkit asks another engine.
 """
@@ -361,6 +362,21 @@ class See:
                 self.pg.mouse.up()
         return self
 
+    def finger(self, pts, lift=True):
+        """One line, in the strip's own pixels, by a real touch; `lift` False: the finger goes and the page is not told."""
+        r = self.pg.locator("[data-sign-strip]").bounding_box()
+        cdp = self.ctx.new_cdp_session(self.pg)
+        way = [(x0 + (x1 - x0) * k / 6, y0 + (y1 - y0) * k / 6) for (x0, y0), (x1, y1) in zip(pts, pts[1:]) for k in range(6)] + [pts[-1]]
+        for i, (x, y) in enumerate(way):
+            cdp.send("Input.dispatchTouchEvent", {"type": "touchMove" if i else "touchStart", "touchPoints": [{"x": r["x"] + x, "y": r["y"] + y}]})
+        if not lift:
+            self.pg.evaluate("() => { const no = (e) => e.stopImmediatePropagation(), all = ['pointerup', 'pointercancel', 'touchend', 'touchcancel', 'lostpointercapture']; window.__deaf = () => all.forEach((k) => window.removeEventListener(k, no, true)); all.forEach((k) => window.addEventListener(k, no, true)); }")
+        cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+        if not lift:
+            self.pg.wait_for_timeout(60)
+            self.pg.evaluate("() => __deaf()")
+        return self
+
     def up(self, on=True):
         self.pg.wait_for_function("(on) => { const e = document.getElementById('signSheet'), c = e.querySelector('.make-sheet'); return on ? !e.hidden && !c.getAnimations().length && c.getBoundingClientRect().bottom <= innerHeight + 1 : e.hidden; }", arg=on)
         if on:
@@ -501,6 +517,16 @@ with sync_playwright() as pw:
         s.pg.wait_for_timeout(300)
         s.close()
         check("...put away with a key it is the same answer", asked_of(pat) is not None)
+        c = post(person("rex", "Rex Alder"))
+        rex = OWN.connect().execute("select id, public_id, handle from social_people where handle = 'rex'").fetchone()
+        s = See(b, rex, **PHONE).go(c["go"])
+        s.up().sign(STROKES[:1])
+        s.pg.touchscreen.tap(200, 60)
+        s.up(False)
+        s.pg.wait_for_timeout(300)
+        s.close()
+        d = post(rex)
+        check("...but put away by a slip, a name on it, is no answer: the next one asks again", asked_of(rex) is None and d["go"].endswith("#sign"), d["go"])
         quinn = person("quinn", "Quinn Ives")
         c = post(quinn)
         who = Asks(owner).page("/p/" + c["post"])
@@ -542,10 +568,111 @@ with sync_playwright() as pw:
         s.close()
         check("...and a line drawn straight down on it signs, and does not pull the sheet away", z == [False, ""] and ink > .2, json.dumps([z, ink]))
 
+    @part(10)
+    def _():
+        TWO = [[(60, 40), (62, 120), (40, 140)], [(90, 90), (92, 120), (120, 118)]]
+        who = person("tia", "Tia Vale")
+        s = See(b, who, **PHONE).go("/you/edit")
+        s.press("[data-sign-open]").up()
+        w, h = s.pg.evaluate("() => [document.querySelector('[data-sign-strip]').clientWidth, document.querySelector('[data-sign-strip]').clientHeight]")
+        s.finger([(60, 120), (90, 40), (120, -90), (170, -90), (190, 60), (w - 20, 90), (w + 25, 60)])
+        s.press("[data-sign-keep]").up(False)
+        got = signature._lines(json.loads(kept_of(who)[0][0]))
+        on = [(round(x), round(y)) for r in got for x, y, _w, _t in r]
+        check("a flourish that runs off the paper ends at its edge, begins there again as it comes back, and the name is kept", len(got) == 2 and all(0 <= x <= w and 0 <= y <= h for x, y in on) and on[-1][0] >= w - 4 and min(y for _x, y in on) <= 4, json.dumps([len(got), on[-1], w, min(y for _x, y in on)]))
+        s.press("[data-sign-open]").up()
+        s.finger(TWO[0], lift=False)
+        one = s.ink()
+        s.finger(TWO[1])
+        two = s.ink()
+        s.press("[data-sign-keep]").up(False)
+        got = signature._lines(json.loads(kept_of(who)[-1][0]))
+        check("a finger that has gone and nobody said so does not stop the next: it draws, a line of its own", len(got) == 2 and two > one * 1.2, json.dumps([len(got), one, two]))
+
+        # Put away by a slip, and not.
+        s.press("[data-sign-open]").up()
+        s.sign(TWO)
+        was = s.ink()
+        s.pg.touchscreen.tap(200, 40)      # (outside it)
+        s.up(False)
+        s.press("[data-sign-open]").up()
+        back = [s.ink(), s.pg.evaluate("() => [document.querySelector('[data-sign-keep]').disabled, document.querySelector('[data-sign-over]').hidden, document.querySelector('[data-sign-here]').classList.contains('is-gone')]")]
+        s.press("[data-sign-not]").up(False)
+        s.press("[data-sign-open]").up()
+        clean = s.ink()
+        check("put away by a slip, the name on the strip is there when it comes up again; not now, and it is clean", was > .3 and back == [was, [False, False, True]] and clean == 0, json.dumps([was, back, clean]))
+        s.press("[data-sign-not]").up(False)
+
+        # Put away while it is on its way.
+        n = len(json.loads(kept_of(who)[-1][0])["lines"])
+        for how in ("went", "did not"):
+            held = []
+            s.pg.route("**/you/signature", lambda r: held.append(r))      # noqa: B023 -- (this time round's)
+            s.press("[data-sign-open]").up()
+            s.sign(TWO + [[(200, 60), (240, 100)]] if how == "went" else TWO[:1])
+            s.press("[data-sign-keep]")
+            s.pg.wait_for_function("() => document.querySelector('[data-sign-keep]').hasAttribute('aria-busy')")
+            s.pg.keyboard.press("Escape")
+            s.up(False)
+            while not held:
+                s.pg.wait_for_timeout(20)
+            (held[0].continue_ if how == "went" else held[0].abort)()
+            if how == "went":
+                s.pg.wait_for_function("() => !document.querySelector('[data-sign-said]').hidden && !document.querySelector('[data-sign-back]').hidden")
+                s.pg.wait_for_timeout(100)
+                z = [s.pg.evaluate("() => [document.querySelector('[data-sign-saying]').textContent, document.getElementById('signSheet').hidden]"), len(json.loads(kept_of(who)[-1][0])["lines"])]
+                check("put away while it was on its way, it is kept and says so", z == [["That’s on all of them now.", True], 3] and n == 2, json.dumps([z, n]))
+            else:
+                s.up()
+                z = s.pg.evaluate("() => [document.querySelector('[data-sign-fail]').hidden, document.querySelector('[data-sign-keep]').disabled]")
+                check("...and what did not go brings the strip up again, the name on it, and says so", z == [False, False] and s.ink() > .2 and len(json.loads(kept_of(who)[-1][0])["lines"]) == 3, json.dumps([z, s.ink()]))
+            s.pg.unroute("**/you/signature")
+        s.press("[data-sign-not]").up(False)
+        s.close()
+
+        # A phone turned with a name on the strip.
+        s = See(b, who, **{**PHONE, "viewport": {"width": 812, "height": 402}}).go("/you/edit")
+        s.press("[data-sign-open]").up()
+        wide = s.pg.evaluate("() => document.querySelector('[data-sign-strip]').clientWidth")
+        s.finger([(30, 60), (60, 130), (wide - 30, 60)]).finger([(wide - 90, 100), (wide - 12, 124)])
+        s.pg.set_viewport_size({"width": 402, "height": 812})
+        s.pg.wait_for_function("(w) => { const e = document.querySelector('[data-sign-strip]'); return e.clientWidth < w && e.querySelector('canvas').width === Math.round(e.clientWidth * 2); }", arg=wide)
+        s.press("[data-sign-keep]").up(False)
+        got = json.loads(kept_of(who)[-1][0])
+        far = max(p[0] for r in signature._lines(got) for p in r)
+        s.close()
+        check("a phone turned with a name on it: all of it is still on the paper, and is kept", wide > 402 and got["wide"] < 402 and got["wide"] - 24 < far <= got["wide"], json.dumps([wide, got["wide"], far]))
+
+        # A long rest, and more lines than a name has.
+        s = See(b, who, **PHONE).go("/you/edit")
+        s.press("[data-sign-open]").up()
+        s.pg.evaluate("""() => { const e = document.querySelector('[data-sign-strip]'), r = e.getBoundingClientRect(), at = (k, x, y, t) => { const v = new PointerEvent(k, { pointerId: 1, pointerType: 'mouse', isPrimary: true, bubbles: true, cancelable: true, clientX: r.left + x, clientY: r.top + y }); Object.defineProperty(v, 'timeStamp', { value: t }); e.dispatchEvent(v); };
+          for (let n = 0; n < 75; n++) { const t = 1000 + n * 20 * 60000; at('pointerdown', 20 + 4 * n, 60, t); at('pointermove', 20 + 4 * n, 90, t + 30); at('pointerup', 20 + 4 * n, 90, t + 40); } }""")
+        s.press("[data-sign-keep]").up(False)
+        got = signature._lines(json.loads(kept_of(who)[-1][0]))
+        s.close()
+        check("twenty minutes between two lines, and more of them than a name may have: it is kept, all a name can be", len(got) == 60 and got[-1][-1][3] <= signature.LONGEST, json.dumps([len(got), got[-1][-1][3]]))
+
+        # Where the focus goes, and what somebody is told whose name was taken off.
+        s = See(b, who, **DESK).go("/you/edit")
+        s.press("[data-sign-open]").up()
+        z = [s.pg.evaluate("() => document.activeElement.id")]
+        s.pg.keyboard.press("Escape")
+        s.up(False)
+        z.append(s.pg.evaluate("() => document.activeElement.hasAttribute('data-sign-open')"))
+        s.close()
+        check("the focus goes to the strip's sheet as it comes up, and back to the button as it goes", z == ["signTitle", True], json.dumps(z))
+        with app.test_request_context("/"):
+            signature.put_down(who[0])
+            db.session.commit()
+        t = Asks(who).page("/you/edit")
+        t2 = Asks(person("uma", "Uma Dell")).page("/you/edit")
+        check("one whose name was taken off is told so where they sign, and somebody who never signed is not", "The one you signed was taken off" in t and "Sign it yourself" in t and "taken off" not in t2 and "You haven’t signed yet" in t2)
+
     b.close()
 
-if not ONLY or "10" in ONLY:
-    print("\n10")
+if not ONLY or "11" in ONLY:
+    print("\n11")
     check("no page error, no error on the console, and nothing the page's own policy refused", not ERRS, "; ".join(ERRS)[:900])
 
 SRV.shutdown()
