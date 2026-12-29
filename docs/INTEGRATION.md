@@ -2024,7 +2024,7 @@ them, and its maker says who they are for: everybody who sees the drawing, or
 **just its maker**.
 
 The editor hands them back in the payload, `payload["bloob"]`:
-`{"v": 1, "text", "look", "as", "for"}`, `"for"` being `"all"` or `"me"`
+`{"v": 1, "text", "look", "as", "for", "comes"}`, `"for"` being `"all"` or `"me"`
 (`skribl/bloobs.py` says what each part is). **They are taken only where you
 say your posts take them:**
 
@@ -2110,6 +2110,15 @@ The page a drawing's link opens (`/s/<id>`) is Skribl's, and asks you for it:
 app=app)`, `fn(public_id)` answering the same or None. It is asked in the request,
 for a drawing whose words this viewer may read, so you can answer by who is looking.
 With nothing set, and for None, the page has the two tabs.
+
+**How the words come** is their maker's to pick: out of the drawing's own ink, or
+another way (`skribl/bloobs.py` COMES; so far `"evening"`, `lib/evening.js`: the sky
+goes dark over the drawing and each word is written from its own star). It is the
+words' `comes`, told to whoever may read them, and its file is fetched for a
+drawing that has one and a paper that has a name. In the editors it is picked on the
+Post sheet, whose picture has the name of whoever is posting in the tabs' place:
+your `fn(None)`, asked as the editor's page is made, is that name
+(`lib/postname.js`). (`harness/verify_ways.py`.)
 
 A name that changes while its page is up (somebody signs it there): dispatch
 `skribl:name` to its button (`[data-skribl-name]`), `detail` the same `name`, and it
