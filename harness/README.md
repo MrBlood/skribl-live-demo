@@ -570,9 +570,7 @@ stays a sleep.
   their own quietly; a store that refuses, hangs, or is emptied under an open
   page; a file picked again for the one the store would not give back; New and
   its Undo, with the files late and with them in hand; a paper's settings moved
-  ten times; a store that was late asked again (15); and in both editors a long
-  drawing kept packed, and a visit the packer's file does not come to (16).
-  FLIPBYTES_ONLY=<n> runs a row's section.
+  ten times. FLIPBYTES_ONLY=<n> runs a row's section.
 - **WHAT THE STUDIO WAS PROMISED REACHES IT, AND A SAVE TELLS THE PIECE IT WAS
   MADE OF** (Dec 26): `verify_tostudio.py` (the Pad) and `verify_tostudio2.py`
   (Flip), section 27 of verify_studio.py. A drawing kept with no signal, then

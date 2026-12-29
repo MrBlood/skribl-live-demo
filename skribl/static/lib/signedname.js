@@ -12,6 +12,7 @@
  *   SkriblSignedName.on(o) -> { dress(), place(), ready(), turn(side, landed), flying(), watch() }
  *       o.el, o.me, o.name    the drawing's box, its player, the name
  *       o.side()              which side is up: 0 the drawing, 1 its words; o.busy(), whether it is being turned over
+ *       o.box()               its paper's size and place as they are laid out, where that is not what is seen (lib/postname.js)
  *       o.words()             lib/twosides.js's own of the words, once they are laid: { box, view, laid, as }
  *       o.bring()             a promise of them laid, whoever asked first
  *   `skribl:name` to the name, { d, box, wide, high }: another in its place, as somebody signs it
@@ -85,10 +86,12 @@
     }
 
     /* ---- Where it stands ---- */
-    // The room it has on its paper: from where, and how far, a hair of it left at each edge.
-    function free(f) { f = el.getBoundingClientRect(); return [3, 2, f.width - name.offsetWidth - 6, f.height - name.offsetHeight - 4]; }
+    // Its paper; `o.box`, where whoever has it knows better than what is seen (lib/postname.js: a sheet still on its way up).
+    function box() { return o.box ? o.box() : el.getBoundingClientRect(); }
+    // The room it has on it: from where, and how far, a hair of it left at each edge.
+    function free(f) { f = box(); return [3, 2, f.width - name.offsetWidth - 6, f.height - name.offsetHeight - 4]; }
     function place() {
-      var by = name.offsetParent, f = el.getBoundingClientRect(), s = name.style;
+      var by = name.offsetParent, f = box(), s = name.style;
       if (!by || !f.width) return;
       var cap = Math.max(LEAST, Math.min(MOST, f.width * SHARE)) / CAP, w = name.getAttribute('data-wide') * cap, h = name.getAttribute('data-high') * cap;
       if (w > f.width * WIDE) { h *= f.width * WIDE / w; w = f.width * WIDE; }

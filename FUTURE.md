@@ -4312,10 +4312,8 @@ THE FOURTEEN, by the audit's own numbers:
      drawing without it meanwhile.
    - FIXED Dec 26: **Saved, said early**: a draft, a file or Undo opened with a big song
      says Saved at its first save, before its bytes are written.
-   - FIXED Dec 29: **the list of where the old one keys went** was written
-     whole, so two tabs tidying in the same instant could drop a place, and
-     the file it was for went at the next sweep. Each place has a key of its
-     own beside the list.
+   - The list of where the old one keys went is written whole: two tabs
+     tidying in the same instant could drop a place (a key for each place).
    - A ROLLBACK KEEPS EVERYTHING ONLY WHILE THE PERSON JUST DRAWS under the
      version put back: to that code every keyed photo and song is "asked
      for again", and its own Open it, New then Undo and the pill's x drop
@@ -4361,10 +4359,9 @@ THE FOURTEEN, by the audit's own numbers:
    `lib/ownfile.js`, `lib/wrapbytes.js`, `verify_flipbytes.py`): a key each for
    its photo, its song and its paper, written once, and a save is the slot's
    copy alone. WHAT IT LEAVES, none of it a loss:
-   - FIXED Dec 29: **Flip goes on asking the store** for a photo, a song or a
-     paper that came late, as the Pad does. WHEN it is asked is one piece for
-     both (`lib/othertab.js` again); WHAT is owed stays each editor's own
-     (`editor_owed.js`; flip.js `owes`), since each speaks to its own records.
+   - Flip asks the store for a file as it opens, and again at New's Undo; the
+     Pad goes on asking by itself (`editor_owed.js`: at a save, as the page is
+     looked at, as a drawer opens). That could be one module for both.
    - The Pad's photo and song could be kept by `lib/ownfile.js` too: its picks
      (a file held aside while the editor looks at it) are what keeps them apart.
    - The record from before is moved and kept for thirty days beside the new
@@ -4421,10 +4418,9 @@ ITS SPEED NOTES (PERF.md), and where each stands:
   its rig, and the first thing seen a little later). Our own "eight files" of
   Dec 20, measured with our own rig. The owner, Dec 24, asked again: "Yes,
   stay on drawing first" (18b, above).
-- ~~**The Pad's save stutters just under 20,000 points**, where packing begins
-  (75 ms against 19 at 4x slower).~~ **FIXED Dec 29**: packed from 4,000, in
-  both editors (`SkriblPointPack.FROM`; DECISIONS.md, "Three loose ends of the
-  keeping").
+- **The Pad's save stutters just under 20,000 points**, where packing begins
+  (75 ms against 19 at 4x slower): try packing from 8,000 to 10,000 points,
+  then measure the restore and two tabs. OPEN.
 - **Hot's reads**: its own word is "profile separately". Counted with the
   Gallery's, above: no more than newest.
 

@@ -693,22 +693,6 @@ with sync_playwright() as p:
               const went = [].concat((JSON.parse(localStorage.getItem(NAME + ':old') || '{}') || {})['pad:photo'] || []);
               const f1 = await B.find('pad:photo', null, 'old.png'), f2 = await B.find('pad:photo', null, 'later.png');
               return { places: went.map((e) => e.name), first: f1 ? f1.rec.blob : null, second: f2 ? f2.rec.blob : null, under: s.m.has('pad:photo') }; } });
-          // two pages tidy in the same instant, a photo by one and a song by the other: the second had read the list of places before the first wrote it
-          clear();
-          { const T = made({ 'pad:photo': photo, 'pad:music': { name: 'song.wav', savedAt: now, blob: 'SONG' } });
-            const page = (base) => SkriblOtherTab.bytes({ name: NAME, store: T, bases: [base], texts: () => [], held: () => [], live: () => [] });
-            const one = page('pad:photo'), two = page('pad:music'), get = Storage.prototype.getItem;
-            await one.sweep();
-            const before = null; let stale = true;
-            Storage.prototype.getItem = function (k) { return stale && k === NAME + ':old' ? before : get.call(this, k); };
-            const keyAt = Storage.prototype.key; Storage.prototype.key = function (i) { const k = keyAt.call(this, i); return stale && String(k).indexOf(NAME + ':old:') === 0 ? 'x' : k; };
-            await two.sweep(); stale = false; Storage.prototype.getItem = get; Storage.prototype.key = keyAt;
-            const third = SkriblOtherTab.bytes({ name: NAME, store: T, bases: ['pad:photo', 'pad:music'], texts: () => [], held: () => [], live: () => [] });
-            const taken = await third.sweep(), f1 = await third.find('pad:photo', null, 'old.png'), f2 = await third.find('pad:music', null, 'song.wav');
-            // ...and a month on nobody is asking: the places go, their own keys with them, and the bytes at the sweep after
-            const real = Date.now; Date.now = () => real() + 31 * DAY; await third.sweep(); const keys = Object.keys(localStorage).filter((x) => x.indexOf(NAME + ':old') === 0).length;
-            await third.sweep(); Date.now = real;
-            out.twoTabs = { taken, photo: f1 && f1.rec.blob, song: f2 && f2.rec.blob, placesAMonthOn: keys, bytesThen: T.m.size }; }
           // another page wrote there between the copy and the delete: the delete finds another record, and leaves it
           out.oldChanged = tidy(await run({ recs: { 'pad:photo': photo }, store: (s) => { const put = s.put; s.put = async (k, v) => { const r = await put(k, v);
             if (k.indexOf('pad:photo:') === 0) s.m.set('pad:photo', { name: 'newer.png', savedAt: now, blob: 'NEWER' }); return r; }; } }));
@@ -821,9 +805,6 @@ with sync_playwright() as p:
               " the old one key",
               (rule["oldTwice"].get("then") or {}) == {"places": ["later.png", "old.png"], "first": "BYTES", "second": "LATER", "under": False},
               json.dumps(rule["oldTwice"].get("then")))
-        check("two pages tidying in the same instant, a photo moved by one and a song by the other, the second not having seen the first's list: both places are remembered,"
-              " each file is found by its name and none is taken; a month on, the places go, and at the sweep after the bytes",
-              rule["twoTabs"] == {"taken": [], "photo": "BYTES", "song": "SONG", "placesAMonthOn": 0, "bytesThen": 0}, json.dumps(rule["twoTabs"]))
         check("where an old one key's bytes went is remembered a month, and they are kept that long whoever names them; after a month"
               " the place is forgotten and they go, unless a copy still names a file of that kind with no key",
               "pad:photo:WENT" in rule["placeNew"]["left"] and "pad:photo:WENT" in rule["placeOld"]["taken"] and rule["placeOld"]["place"] in (None, {})
@@ -2755,7 +2736,7 @@ with sync_playwright() as p:
         until(pg, "() => !!pendingPhotoMeta && !_picked.photo && _none.photo === 'bad'", timeout=8000)
         n1 = pg.evaluate("() => +sessionStorage.getItem('__failDecode')")
         for _ in range(3):
-            pg.evaluate("() => { document.dispatchEvent(new Event('visibilitychange')); document.dispatchEvent(new CustomEvent('skribl:opened')); _again.at = -1e12; scheduleAutosave(); }")
+            pg.evaluate("() => { document.dispatchEvent(new Event('visibilitychange')); document.dispatchEvent(new CustomEvent('skribl:opened')); _againAt = -1e12; scheduleAutosave(); }")
             pg.wait_for_timeout(1700)
         n2, asks = pg.evaluate("() => [+sessionStorage.getItem('__failDecode'), SkriblDraftStore.__asks.filter(a => a[0] === 'photo').length]")
         said = pg.evaluate(PILL)
@@ -2766,7 +2747,7 @@ with sync_playwright() as p:
         # AN OLDER TAB LOOKED AT DOES NOT MAKE ITS DRAWING THE NEWEST. Its photo has not come back; another tab has it, and draws on.
         ctx, pg, errs, made, keys = owed(["pad:photo"], wrap=False)
         until(pg, "() => _missed.photo && !!window.askLater", timeout=8000)
-        pg.evaluate("() => { _again.afresh(); _again.n = 3; _again.at = performance.now(); }")
+        pg.evaluate("() => { clearTimeout(_againTimer); _againTimer = 0; _againN = 3; _againAt = performance.now(); }")
         pg.wait_for_timeout(1600); kept(pg)
         two = open_pad(ctx)
         until(two, PHOTO_ON, timeout=8000)
@@ -2787,10 +2768,10 @@ with sync_playwright() as p:
         pg.click("#addTakePill"); pg.wait_for_timeout(200)
         bx = pg.locator("#canvas").bounding_box()
         pg.mouse.move(bx["x"] + 60, bx["y"] + 90); pg.mouse.down(); pg.mouse.move(bx["x"] + 66, bx["y"] + 92)
-        pg.evaluate("() => { window.__refuse({}); _again.at = performance.now(); _again.afresh(); askLater(); }")
+        pg.evaluate("() => { window.__refuse({}); _againAt = performance.now(); clearTimeout(_againTimer); _againTimer = _againN = 0; askLater(); }")
         for i in range(30):
             pg.mouse.move(bx["x"] + 60 + i * 4, bx["y"] + 90 + i % 3 * 2); pg.wait_for_timeout(90)
-        down = [pg.evaluate("() => drawing"), pg.evaluate(HAS)["photo"], pg.evaluate("() => performance.now() > 0 && _again.n")]
+        down = [pg.evaluate("() => drawing"), pg.evaluate(HAS)["photo"], pg.evaluate("() => performance.now() > 0 && _againN")]
         pg.mouse.up()
         came = until(pg, "() => !!(photoBgImg && photoBgImg._fileName) && !pendingPhotoMeta", timeout=6000)
         check("the store is not asked again by itself while the pen is down: the line first, and the photo as it lifts", down == [True, False, 1] and came,
@@ -2820,7 +2801,7 @@ with sync_playwright() as p:
         for how, act in (("looked at again", "() => document.dispatchEvent(new Event('visibilitychange'))"), ("a drawer opened", "() => document.dispatchEvent(new CustomEvent('skribl:opened'))")):
             ctx, pg, errs, made, keys = owed(KINDS)
             until(pg, "() => _missed.photo && _missed.music && _missed.wrap && !!window.askLater", timeout=8000)
-            pg.evaluate("() => { _again.afresh(); _again.n = 3; _again.at = performance.now(); window.__refuse({}); }")     # (its own three askings, spent, and a save's too)
+            pg.evaluate("() => { clearTimeout(_againTimer); _againTimer = 0; _againN = 3; _againAt = performance.now(); window.__refuse({}); }")     # (its own three askings, spent, and a save's too)
             pg.wait_for_timeout(2600)
             still = pg.evaluate(HAS)
             pg.evaluate(act)
@@ -2834,7 +2815,7 @@ with sync_playwright() as p:
         ctx, pg, errs, made, keys = owed(KINDS)
         until(pg, "() => _missed.photo && _missed.music && _missed.wrap && !!window.askLater", timeout=8000)
         pg.wait_for_timeout(2600)                                                  # (the page's first save, gone by)
-        pg.evaluate("() => { _again.afresh(); _again.n = 3; _again.at = -1e12; window.__refuse({}); }")
+        pg.evaluate("() => { clearTimeout(_againTimer); _againTimer = 0; _againN = 3; _againAt = -1e12; window.__refuse({}); }")
         ink(pg, 60)
         until(pg, "() => !!(photoBgImg && photoBgImg._fileName) && !!(audioEl && audioEl._fileName) && !pendingPhotoMeta && !pendingMusicMeta && !!(" + PAPER_IS + ")()", timeout=6000)
         then = pg.evaluate(HAS)
@@ -2844,8 +2825,8 @@ with sync_playwright() as p:
         # ANOTHER DRAWING OPENED: what was missed was the last one's, and it has three askings of its own.
         ctx, pg, errs, made, keys = owed(KINDS, wrap=False)
         until(pg, "() => _missed.photo && _missed.music && !!window.askLater", timeout=8000)
-        got = pg.evaluate("""() => { _again.n = 3; const d = serializeSkribl({ draft: true }); d.title = 'Another'; d.frames[0].photo = d.frames[0].music = null;
-          loadSkribl(d); return [_missed.photo, _missed.music, _none.photo, _none.music, _again.n]; }""")
+        got = pg.evaluate("""() => { _againN = 3; const d = serializeSkribl({ draft: true }); d.title = 'Another'; d.frames[0].photo = d.frames[0].music = null;
+          loadSkribl(d); return [_missed.photo, _missed.music, _none.photo, _none.music, _againN]; }""")
         check("another drawing opened over one that is owed its files: nothing of that is this one's, and it has askings of its own", got == [False, False, False, False, 0], str(got))
         ctx.close()
 
@@ -2867,7 +2848,7 @@ with sync_playwright() as p:
         # NEW, THEN ITS UNDO, WHILE THE STORE STILL OWES THE DRAWING ITS FILES.
         ctx, pg, errs, made, keys = owed(KINDS)
         until(pg, "() => _missed.photo && _missed.music && _missed.wrap && !!window.askLater", timeout=8000)
-        pg.evaluate("() => { _again.afresh(); _again.n = 3; clearAllWithUndo(); }")
+        pg.evaluate("() => { clearTimeout(_againTimer); _againTimer = 0; _againN = 3; clearAllWithUndo(); }")
         pg.wait_for_timeout(1500)
         blank = pg.evaluate("() => strokes.length")
         pg.evaluate("() => padBytes.sweep()")                                    # its own tidying, while Undo is offered

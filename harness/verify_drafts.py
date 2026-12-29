@@ -730,7 +730,7 @@ with sync_playwright() as p:
       return { pages: frames.length, pts, off, first, groups, photo: !!bgImage }; }"""
     for _n, _pages, _photo, _label in ((120000, 40, False, "Flip, a long animation (120,000 points on 39 pages)"),
                                        (60000, 12, True, "Flip, a long animation with a photo (60,000 points)"),
-                                       (3000, 6, False, "Flip, a short animation (3,000 points)")):
+                                       (6000, 6, False, "Flip, a short animation (6,000 points)")):
         ctx = b.new_context()
         pg = ctx.new_page()
         errors = []
