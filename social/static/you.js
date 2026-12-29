@@ -77,15 +77,18 @@
     var e = doc.querySelector('[data-set-line="' + place + '"]');
     if (e && j && j.line) e.textContent = j.line;
   }
-  /* ...and a list the browser brings back as it was left (its own copy, the
-     back button's) reads its rows again. */
+  /* ...and a page of Settings the browser brings back as it was left (its own
+     copy, the back button's) is asked for again: its rows, and the switches
+     beside them, may have changed since. Never over a name half typed. */
   window.addEventListener('pageshow', function (e) {
-    if (!e.persisted || !doc.querySelector('.set-list') || !window.fetch) return;
-    fetch(window.location.pathname, { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
-      var now = new DOMParser().parseFromString(t, 'text/html').querySelectorAll('[data-set-line]');
-      for (var i = 0; i < now.length; i++) row(now[i].getAttribute('data-set-line'), { line: now[i].textContent });
-    }, function () { /* as they were */ });
+    if (!e.persisted || !doc.querySelector('.set')) return;
+    if (!Array.prototype.some.call(doc.querySelectorAll('.set-page input[type="text"]'), function (i) { return i.value !== i.defaultValue; })) window.location.reload();
   });
+  /* BESIDE THE LIST, THE KEYS GO ON INTO THE PLACE that was just opened, or
+     come back to: the rail and the list stand before it, twenty-odd stops. */
+  var opened = doc.querySelector('.set.is-in > .set-page');
+  if (opened && window.matchMedia && window.matchMedia('(min-width: 1150px)').matches && doc.activeElement === doc.body
+      && doc.referrer.indexOf(window.location.origin + '/') === 0) opened.focus({ preventScroll: true });
 
   /* NEW POSTS START AS… (Talking, mocked): the pills, who can draw back,
      who can comment (B06) and who can quote, each a tap and done; a failure
@@ -261,6 +264,8 @@
   }
 
   show(T.mode(), true);
+  /* (Not on the screen as the page came, a place had it: its tint goes in as the window is widened.) */
+  if (window.ResizeObserver) new ResizeObserver(function () { if (!sw.hasAttribute('data-pill') && sw.getBoundingClientRect().width) place(true); }).observe(sw);
   T.onChange(function () { if (!fading) show(T.mode(), false); });
   sw.addEventListener('click', function (e) {
     var b = e.target.closest ? e.target.closest('button[data-choice]') : null;

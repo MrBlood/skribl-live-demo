@@ -1539,6 +1539,7 @@ body.focus .top { justify-content: center; }
 button.set-row { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .set-list > .legal-foot { gap: 0 18px; margin-top: 6px; }
 .set-gone { margin: 0; text-align: center; }
+.set-page:focus { outline: none; }      /* (where the keys go on from: you.js) */
 .set-page > .np-panel, .set-page > .mv-panel { gap: 0; padding-block: 4px; }
 .set-page > :is(.np-panel, .mv-panel) > .panel-title { padding-top: 14px; }
 .set-page > :is(.np-panel, .mv-panel) .who-block { padding: 14px 0 15px; }
@@ -1640,7 +1641,6 @@ button.set-row { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 /* Send me a test nudge: under the last switch, past the rows' thin line. */
 .push-test { padding: 12px 0 6px; border-top: 1px solid transparent; box-shadow: 0 calc(-1 * var(--edge)) 0 0 var(--rule); }
 .push-sw { width: 144px; }
-.push-fold.is-now, .push-fold.is-now > .push-fold-in, .push-fold.is-now .panel { transition: none; }
 @media (prefers-reduced-motion: reduce) {
   .push-fold, .push-fold > .push-fold-in { transition: none; }
   .push-fold .panel { transition: none; }

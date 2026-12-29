@@ -8906,10 +8906,16 @@ the rules, Report a problem and Delete my account.
 
 **A place, `/you/<place>`**, is a page of its own: the cards that were in Settings, with
 their words, none lost and none in two places. "New posts start as" and "Moving on your
-page" are Your posts; "Signing out" is Signed in. Its arrow is the list's, however it was
-come to; a form in it comes back to it, saying what it did, and the arrow there is still
-the list's (`social.js`: a page a form came back to, `?note=`, was come to from itself).
-A way-back link lands on Passkeys, where the new one is, and the lost one to remove.
+page" are Your posts; "Signing out" is Signed in. A form in it comes back to it, saying
+what it did. A way-back link lands on Passkeys, where the new one is, and the lost one to
+remove.
+
+**The way back** (`social.js`, BACK GOES WHERE YOU WERE; `data-within` on the arrow). A
+place's arrow is the list, always: Back, where the list is the page before it; and else (a
+form came back to it, a nudge opened it) the list takes its place. The list's own arrow
+never leads into one of its places: come to from one, it goes where Settings itself was
+come to from. And any arrow of the site that is its own address takes the place of the
+page it leaves, so no two screens can send somebody round and round.
 
 **On a desk** from 1150px the list stands at the left, 372px, and the place beside it, its
 row lit; before any is opened, Watching. From 900 to 1149px there is not the room for
@@ -8917,11 +8923,12 @@ both: it is one or the other, the rail's Settings the way back.
 
 **What a row says** is `social/places.py`'s to say, and nowhere else's. The page writes it;
 the answer to a switch in Watching or Your posts carries it (`line`), so the list beside it
-says the new one at once; a list the browser brings back as it was left reads its rows
-again (`you.js`). Notifications' alone is `push.js`'s, from words the row carries, since
+says the new one at once; a page of Settings the browser brings back as it was left is
+asked for again (`you.js`), unless a name is half typed in it. Notifications' alone is `push.js`'s, from words the row carries, since
 they are this device's: the kinds that are on, or Off on this phone, Turned off in this
 browser, They come to the Home Screen app, Not in this browser. It says what it said the
-last time from the first frame, and is put right when the site has answered. A browser that
+last time from the first frame, and is put right when the site has answered; where it does
+not answer, the row stays as it was. A browser that
 cannot be nudged used to be shown nothing; its row and its place say so now.
 
 Checks: `verify_socialsettings.py` 1, 9, 13 and 16, `verify_socialauth.py` 4, 8, 19 and 22,

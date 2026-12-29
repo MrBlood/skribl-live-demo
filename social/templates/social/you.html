@@ -33,8 +33,8 @@
     own switch (On, Off), starting at the dot's rule (Replies and comments,
     Mentions, Letters (the owner's yes, Nov 26) and the number on the icon
     on; Likes, New followers, Reposts and quotes off). The choices are this device's, as the permission is
-    (push.py). It is there hidden, and push.js shows the one state this
-    device is in: its switches; Turn on; told no (where to allow it); or, on
+    (push.py). Its card is there from the first, and push.js shows in it the
+    one state this device is in: its switches; Turn on; told no (where to allow it); or, on
     an iPhone or an iPad in a browser tab, the way to the Home Screen app
     (_homescreen.html's steps), where nudges come. A browser that cannot be
     nudged is told so. A state known at once is there as the page is
@@ -53,8 +53,8 @@
 
 {% block top %}
   {#- THE WAY BACK (the owner's "All yes", Nov 20, to its mock, A): the arrow and the screen's name, as a post's
-      top; it goes where you were (social.js), and opened from anywhere else, to this address: a place's, the list. #}
-  <a class="icon-btn top-back" href="{{ url_for('social.you') if place else url_for('social.profile', handle=me.handle) }}" aria-label="Back">{{ ic.back() }}</a>
+      top; the list's goes where you were (social.js), and opened from anywhere else, to this address; a place's is the list, always. #}
+  <a class="icon-btn top-back" href="{{ url_for('social.you') if place else url_for('social.profile', handle=me.handle) }}" data-within="{{ url_for('social.you') }}" aria-label="Back">{{ ic.back() }}</a>
   <span class="top-title">{{ places[place] if place else 'Settings' }}</span>
 {% endblock %}
 
@@ -124,7 +124,7 @@
   </div>
 
   {#- THE PLACE: its cards, as they always were. What a form did is said first, in the place it was done. #}
-  <div class="set-page">
+  <div class="set-page" tabindex="-1">
   {% if note == 'added' %}<p class="note" role="status">Your new passkey is ready. It signs you in here from now on.</p>
   {% elif note == 'renamed' %}<p class="note" role="status">Renamed.</p>
   {% elif note == 'removed' %}<p class="note" role="status">That passkey is removed. It won’t sign you in anymore.</p>
@@ -190,13 +190,14 @@
   </section>
 
   {%- elif at == 'notifications' %}
-  <div class="push-fold" data-push-panel hidden>
+  <div class="push-fold is-open is-still" data-push-panel>
     <div class="push-fold-in">
       <section class="panel push-panel" aria-labelledby="pushTitle">
         <div class="push-head">
           <h2 class="panel-title" id="pushTitle">On this <span data-push-device data-phone="phone" data-tablet="tablet" data-computer="computer">phone</span></h2>
           <p class="panel-sub">What may nudge you when {{ brand.app_name }} isn’t open.</p>
         </div>
+        <noscript><p class="panel-text">Turning them on needs scripts, and they’re off in this browser.</p></noscript>
         <button class="btn btn-primary btn-wide" type="button" data-push-when="off" data-push-on hidden>Turn on</button>
         <p class="panel-text" data-push-when="denied" hidden>This browser was told not to show {{ brand.app_name }}’s notifications. To turn them on, allow notifications for this site in the browser’s settings, then come back here.</p>
         <p class="panel-text" data-push-when="cannot" hidden>This browser can’t show {{ brand.app_name }}’s notifications. Another one on this <span data-push-device data-phone="phone" data-tablet="tablet" data-computer="computer">phone</span> may.</p>

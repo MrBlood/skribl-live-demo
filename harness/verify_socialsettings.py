@@ -2087,6 +2087,77 @@ with sync_playwright() as p:
                   " as it was before", named["at"] == "/you/passkeys" and named["note"] == "Renamed." and [after.path, after.query] == ["/you", ""],
                   f"{named['at']} {named['note']!r}; then {after.path}?{after.query}")
 
+            # THE ARROW NEVER GOES ROUND AND ROUND (a cold read of this change, Dec 29: it did, for ever, between the list and a place a form had
+            # come back to): from each way into Settings, a form or a nudge later, two presses are out of it, and where they came from.
+            at = lambda: urllib.parse.urlsplit(pg.url).path  # noqa: E731
+
+            def back():
+                with pg.expect_navigation(timeout=15000):
+                    press(pg, ".top-back")
+                ready(pg)
+                return at()
+            round_ = {}
+            for name, start, door in (("your profile", f"/@{plain.handle}", "a.top-gear"), ("Home's menu", "/", None)):
+                ctx, pg = browser_as(b, plain, "phone", "light")
+                go(pg, start)
+                if door is None:
+                    press(pg, "[data-site-menu]")
+                    pg.wait_for_timeout(600)
+                    door = "#siteMenu a.post-act:has-text('Settings')"
+                with pg.expect_navigation(timeout=15000):
+                    press(pg, door)
+                ready(pg)
+                with pg.expect_navigation(timeout=15000):
+                    press(pg, ".set-list a[href$='/you/passkeys']")
+                ready(pg)
+                press(pg, ".key:first-child .key-more summary")
+                pg.fill(".key:first-child .key-form input[name=nickname]", f"Named from {name}")
+                with pg.expect_navigation(timeout=15000):
+                    press(pg, ".key:first-child .key-form button[type=submit]")
+                ready(pg)
+                round_[name] = [start, back(), back()]
+                close_ctx(ctx, pg)
+            ctx, pg = browser_as(b, plain, "phone", "light")      # (as a nudge opens it: a window of its own, no page before it)
+            go(pg, "/you/notifications")
+            round_["a nudge"] = [f"/@{plain.handle}", back(), back()]
+            close_ctx(ctx, pg)
+            check("the arrow never goes round and round: a passkey renamed, or Settings opened by a nudge, one press is the list and the next is where Settings"
+                  " was come to from (your profile, Home; your profile, from nowhere)", all(v[1:] == ["/you", v[0]] for v in round_.values()), json.dumps(round_))
+
+            # A PLACE WITHOUT SCRIPTS says what it is and why it cannot; a switch that was off the screen as the page came has its tint once it is on it;
+            # and on a desk the keys go on into the place that was opened.
+            ctx, pg = browser_as(b, plain, "phone", "light", theme="nothing", js=False)
+            pg.goto(BASE + "/you/notifications")
+            bare = pg.evaluate("() => document.querySelector('.set-page').innerText.replace(/\\s+/g, ' ').trim()")
+            ctx.close()
+            check("without scripts Notifications is not an empty screen: its card, and why nothing can be turned on", "What may nudge you when Blooby" in bare and "scripts" in bare, bare)
+            TINT = """(q) => [...document.querySelectorAll(q)].map((sw) => { const p = sw.querySelector('.theme-pill'), o = sw.querySelector('[aria-pressed="true"]'), a = p.getBoundingClientRect(), z = o.getBoundingClientRect();
+              return sw.hasAttribute('data-pill') && +getComputedStyle(p).opacity > .9 && a.width > 20 && Math.abs(a.left - z.left) < 1 && Math.abs(a.width - z.width) < 1; })"""
+            tints = {}
+            for name, path, was, now, q in (("Theme's, from a place on an iPad turned", "/you/people", (820, 1180), (1180, 820), "[data-theme-switch]"), ("Watching's, from the list in a window widened", "/you", (1024, 768), (1504, 744), "[data-wt-switch]")):
+                ctx = b.new_context(viewport={"width": was[0], "height": was[1]}, extra_http_headers={"X-Forwarded-For": plain.xff})
+                ctx.add_cookies(plain.ctx.cookies(BASE))
+                pg = ctx.new_page()
+                go(pg, path)
+                pg.set_viewport_size({"width": now[0], "height": now[1]})
+                pg.wait_for_timeout(700)
+                tints[name] = pg.evaluate(TINT, q)
+                ctx.close()
+            check("a switch that was not on the screen as the page came has its tint under its choice once it is", all(v and all(v) for v in tints.values()), json.dumps(tints))
+            ctx = b.new_context(viewport={"width": 1504, "height": 744}, extra_http_headers={"X-Forwarded-For": plain.xff})
+            ctx.add_cookies(plain.ctx.cookies(BASE))
+            pg = ctx.new_page()
+            go(pg, "/you")
+            pg.focus(".set-list a[href$='/you/passkeys']")
+            with pg.expect_navigation(timeout=15000):
+                pg.keyboard.press("Enter")
+            ready(pg)
+            pg.wait_for_timeout(300)
+            pg.keyboard.press("Tab")
+            keys_at = pg.evaluate("() => [!!document.activeElement.closest('.set-page'), document.activeElement.textContent.trim(), getComputedStyle(document.querySelector('.set-page')).outlineStyle]")
+            ctx.close()
+            check("on a desk a place opened with the keyboard has the next stop, past the rail and the list", keys_at[0] is True and keys_at[1] == "Rename", json.dumps(keys_at))
+
             # ON A DESK, SIDE BY SIDE (the owner's own window), and one or the other where there is not the room.
             desk = {}
             for w, h in ((1504, 744), (1150, 800), (1149, 800), (1024, 768), (900, 700)):
@@ -2157,8 +2228,9 @@ with sync_playwright() as p:
             token = pg.get_attribute("meta[name=social-csrf]", "content")
             for who, verb in ((others[0], "mute"), (others[1], "block")):
                 pg.request.post(BASE + f"/@{who.handle}/{verb}", data="{}", headers={"Origin": BASE, "X-Social-CSRF": token, "Content-Type": "application/json"})
-            pg.evaluate("() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }))")
-            pg.wait_for_timeout(900)
+            with pg.expect_navigation(timeout=15000):
+                pg.evaluate("() => { setTimeout(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })), 20); }")
+            ready(pg)
             q.append(says("people"))
             go(pg, "/you/people")
             for who, verb in ((others[0], "unmute"), (others[1], "unblock")):
@@ -2167,7 +2239,7 @@ with sync_playwright() as p:
                 ready(pg)
                 q += [urllib.parse.urlsplit(pg.url).path, says("people")]
             ctx.close()
-            check("somebody muted and somebody blocked since: a list the browser brings back as it was left reads its rows again, and Unmute and"
+            check("somebody muted and somebody blocked since: a list the browser brings back as it was left is asked for again, and Unmute and"
                   " Unblock come back to their place, its row right each time", q == ["Nobody", "1 muted · 1 blocked", "/you/people", "1 blocked", "/you/people", "Nobody"], json.dumps(q, ensure_ascii=False))
         except Exception as exc:  # noqa: BLE001
             stopped(16, exc)

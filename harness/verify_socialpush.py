@@ -1307,6 +1307,27 @@ with sync_playwright() as p:
             pg.wait_for_timeout(200)
             said7["none"] = pg.evaluate(ROW7)
             close_ctx(ctx, pg)
+            # THE SITE NOT REACHED, OR A SWITCH REFUSED, and the row says nothing it does not know: what it said stays, and is not kept as off.
+            db_write("delete from social_push_subscriptions where endpoint = ?", (ep_h,))
+            ctx, pg = browser_as(b, hal, "desk", "light", init=[stub], grant=True)
+            go(pg, "/you/notifications", wait=1200)
+            pg.click('[data-push-panel] [data-push-on]')
+            pg.wait_for_function("() => !document.querySelector('[data-push-when=\"on\"]').hidden", timeout=10000)
+            pg.wait_for_timeout(400)
+            # (two pressed in one breath, the second refused after the first has gone: the row had counted both)
+            pg.route("**/push/prefs", lambda r: (pg.wait_for_timeout(300), r.abort()) if "follows" in (r.request.post_data or "") else r.continue_())
+            pg.evaluate("() => { document.querySelector('[data-push-kind=likes] [data-choice=on]').click(); document.querySelector('[data-push-kind=follows] [data-choice=on]').click(); }")
+            pg.wait_for_timeout(1300)
+            lost7 = [pg.evaluate(ROW7)]
+            pg.unroute("**/push/prefs")
+            pg.route("**/push/state", lambda r: r.abort())
+            for _ in range(2):
+                go(pg, "/you", wait=1000)
+                lost7.append(pg.evaluate(ROW7))
+            pg.unroute("**/push/state")
+            close_ctx(ctx, pg)
+            check("...and where the site was not reached, or a switch sprang back, the row stays at what is true, that time and the next",
+                  lost7 == ["Replies, mentions and 2 more"] * 3, json.dumps(lost7))
             for name, kw in (("told no", dict(init=[stub, DENIED])), ("an iPhone's browser tab", dict(init=[NO_PUSH], ua=IPHONE_UA)), ("a browser that cannot", dict(init=[NO_PUSH]))):
                 ctx, pg = browser_as(b, hal, "phone" if "ua" in kw else "desk", "light", **kw)
                 go(pg, "/you", wait=900)

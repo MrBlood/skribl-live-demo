@@ -240,14 +240,8 @@
   }
   /* now: put there as the page is first drawn (a state known at once),
      never gliding in under the person's eyes. */
-  function open(fold, now) {
+  function open(fold) {
     fold.hidden = false;
-    if (now) {
-      fold.classList.add('is-now', 'is-open', 'is-still');
-      void fold.offsetHeight;
-      fold.classList.remove('is-now');
-      return;
-    }
     void fold.offsetHeight;
     fold.classList.add('is-open');
     settle(fold, 'grid-template-rows', function () { if (fold.classList.contains('is-open')) fold.classList.add('is-still'); });
@@ -364,7 +358,7 @@
     if (Notification.permission === 'denied') return Promise.resolve(['denied']);
     return mine().then(function (d) {
       return state(d).then(function (on) { return on ? ['on', on, d] : ['off']; });
-    }).catch(function () { return ['off']; });
+    }).catch(function () { return ['off', null, null, true]; });      // (true: not told; the site was not reached. The row says nothing it does not know)
   }
 
   /* Theme's pill under the pressed choice (you.js's place, for these rows). */
@@ -402,16 +396,10 @@
     var parts = panel.querySelectorAll('[data-push-when]');
     for (var i = 0; i < parts.length; i++) parts[i].hidden = parts[i].getAttribute('data-push-when') !== which;
   }
-  function becomes(which, on, now) {
-    var first = panel.hidden;
-    if (first) {
-      show(which);
-      open(panel, now);
-    } else {
-      resize(panel, function () { show(which); });
-    }
+  function becomes(which, on, now, unsure) {
+    if (now) show(which); else resize(panel, function () { show(which); });
     if (on) switches(on, true);
-    tells(which, on);
+    if (!unsure) tells(which, on);
   }
 
   if (panel) {
@@ -421,7 +409,7 @@
     // at once is there as the page is drawn; the rest glides in.
     if (!can) becomes(apple() && !installed() ? 'install' : 'cannot', null, true);
     else if (Notification.permission === 'denied') becomes('denied', null, true);
-    else where().then(function (w) { device = w[2] || null; becomes(w[0], w[1]); });
+    else where().then(function (w) { device = w[2] || null; becomes(w[0], w[1], false, w[3]); });
     var turnHere = panel.querySelector('[data-push-on]');
     turnHere.addEventListener('click', function () {
       if (turnHere.getAttribute('aria-busy') === 'true') return;
@@ -461,6 +449,7 @@
           return;
         }
         press(sw, was ? was.getAttribute('data-choice') : (want ? 'off' : 'on'));
+        tells('on', pressed());
         say(panel, 'failed');
       });
     });
@@ -513,7 +502,7 @@
 
   // ---- every other page: the device follows the sign-in ----------------------------
 
-  if (line && !panel) where().then(function (w) { tells(w[0], w[1]); });
+  if (line && !panel && line.getClientRects().length) where().then(function (w) { if (!w[3]) tells(w[0], w[1]); });
   if (!ask && !panel && !line && can && Notification.permission === 'granted' && kept(SEEN) !== MARK) {
     mine().then(state).catch(function () { /* asked again next page */ });
   }

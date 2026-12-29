@@ -1087,7 +1087,7 @@ def register(bp):
             return redirect(url_for("social.you", place="invite", note="limited"), 303)
         from .comments import may_comment
         if person.is_admin or not may_comment(person):
-            return redirect(url_for("social.you"), 303)
+            return redirect(url_for("social.you", place="invite"), 303)
         sess = site().session()
         have = member_invites(sess, person)
         if have is None or have["held"] >= MEMBER_INVITES:
