@@ -153,9 +153,8 @@ with sync_playwright() as pw:
 
     @part(3)
     def _():
-        got = {}
-        shapes = {}
-        for name, kw in (("paper", {}), ("photo", dict(photo=photo((150, 120, 96)))), ("a bright photo", dict(photo=photo((236, 226, 214)), lines=[line("#ffffff", (.2, .3), (.4, .2), (.6, .34))])), ("dark paper", dict(ground=NIGHT, lines=[line("#fff4d6", (.06, .3), (.94, .3), size=16), line("#8f7bff", (.1, .5), (.9, .52), size=16)])), ("pink paper", dict(ground="#ffc9d8")), ("red ink", dict(lines=[line(RED, (.05, .28), (.95, .28), size=40), line(VIOLET, (.05, .5), (.95, .5), size=40), line("#ffd400", (.05, .7), (.95, .7), size=40)]))):
+        got, shapes, seen = {}, {}, {}
+        for name, kw in (("paper", {}), ("photo", dict(photo=photo((150, 120, 96), (244, 236, 226)))), ("a bright photo", dict(photo=photo((236, 226, 214)), lines=[line("#ffffff", (.2, .3), (.4, .2), (.6, .34))])), ("a photo on dark paper", dict(photo=photo((120, 96, 80), (244, 236, 226)), ground=NIGHT, lines=[line("#ffffff", (.2, .3), (.4, .2), (.6, .34))])), ("dark paper", dict(ground=NIGHT, lines=[line("#fff4d6", (.06, .3), (.94, .3), size=16), line("#8f7bff", (.1, .5), (.9, .52), size=16)])), ("pink paper", dict(ground="#ffc9d8")), ("red ink", dict(lines=[line(RED, (.05, .28), (.95, .28), size=40), line(VIOLET, (.05, .5), (.95, .5), size=40), line("#ffd400", (.05, .7), (.95, .7), size=40)]))):
             pid, _s = post(name, eve, **kw)
             s = See(b, **PHONE).page(pid).end().press("bloob")
             under, ink, one = s.run(UNDER)
@@ -163,7 +162,10 @@ with sync_playwright() as pw:
             # What was drawn is still there: along its own lines it is not what is beside them.
             shapes[name] = s.run("""() => { const c = E.querySelector('.skribl-words-trace'), g = c.getContext('2d', { willReadFrequently: true }), o = LIFTS[LIFTS.length - 1], q = o.lines[0].pts, k = c.width / o.size[0], w = q[0].size, d = [];
               for (let i = 6; i < q.length - 6; i += 3) { const a = g.getImageData(Math.round(q[i].x * k), Math.round(q[i].y * k), 1, 1).data, b = g.getImageData(Math.round(q[i].x * k), Math.round((q[i].y + w * .5 + 9) * k), 1, 1).data; d.push(Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2])); } d.sort((x, y) => x - y); return d[d.length >> 1]; }""")
+            if "photo" in name:      # (what is in it: a light corner, and the rest of it)
+                seen[name] = s.run("""() => { const c = E.querySelector('.skribl-words-trace'), g = c.getContext('2d', { willReadFrequently: true }), at = (x, y) => { const d = g.getImageData(Math.round(c.width * x), Math.round(c.height * y), 12, 12).data; let n = 0; for (let i = 0; i < d.length; i += 4) n += d[i] + d[i + 1] + d[i + 2]; return n * 4 / d.length; }; return [at(.8, .84), at(.6, .84)].map(Math.round); }""")
             s.close()
+        check("a photo is still to be seen in the dark, on whatever paper it lies", all(v[0] > 40 and (k == "a bright photo" or v[0] > v[1] * 1.4) for k, v in seen.items()) and len(seen) == 3, json.dumps(seen))
         check("the words read over whatever is under them, on any drawing: 4.5 to 1 at the least of it", all(v >= 4.5 for v in got.values()), json.dumps(got))
         check("...and what was drawn is there still, to be seen in the dark", all(v >= 18 for k, v in shapes.items() if "photo" not in k), json.dumps(shapes))
         pid, _s = post("A tall one.", {**pen.write("You can let go\nof almost\nanything.", {"style": "skribl", "size": .085}, TALL), "comes": "evening"}, size=TALL)
