@@ -81535,3 +81535,21 @@ WHOLE, ON GITHUB, THREE TIMES. The first (52487301383) was red in its own landin
 AGAINST THE PILLARS: powerful, any drawing has a night; playful, your letters were stars; simple, one thing to press and it shows you; kind, nothing is taken off the drawing. DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? They choose how their words are met.
 ON APPLE'S OWN iPHONE 17 (the simulator; harness/lab/iphone/names.sh on `cal/lab-names`), with a finger, light and dark: a post, its full screen, and the Post sheet, each way pressed: all right. ONCE THE MAC STOOD STILL FOR HALF A MINUTE as the name was touched: the way's file did not come in time, and the words came out of the ink, as they are meant to.
 NOT TESTED: a phone.
+
+## After v331 -- The Pad and Flip are ready sooner: every button is read before any is written (written Dec 26, run and measured Dec 29, merged that morning; THE OWNER, of what was started and not finished: "Then finish all those things")
+
+A BUTTON'S WORDS ARE WRAPPED AS A PAGE OPENS (`lib/labels.js`, so that they can be centred by their own letters). It read one button's style and wrote to it, then the next, and each write made the next read work the whole page's style out again. Now every one is read, and then every one written.
+COUNTED, on a phone's page with the CPU 4x slower: the Pad works its style out 54 times as it opens where it was 202, and Flip 100 times where it was 245; a tenth to an eighth of a second less before it can be drawn on. Nothing looks different.
+WRITTEN DEC 26 AND LEFT ("not run yet", `cal/less-to-do-at-the-start`) as the words came first. Run whole on GitHub Dec 29, every job green.
+
+## After v331 -- Search puts the accents aside, and the Studio's box looks through your words (Dec 29, 7 to 8 AM; THE OWNER: "All yes")
+
+THE TWO SMALL QUESTIONS THAT HAD WAITED SINCE DEC 28 ("Finding a Bloob"), asked again this morning in a list and answered: let the Studio's search look through your words, and let Search ignore accents.
+THE ACCENTS, IN ALL OF SEARCH AT ONCE: a drawing's own words, a post's words, a piece's title, whose it is; Search and the Gallery's box. People were found so already. Cafe finds Café, and café finds Cafe: an accent is looked past, never looked for.
+ONE PATTERN AND NOT A COLUMN. What was thought of on Dec 28 was a folded copy of every word, in a column with an index: a migration, a backfill, and a copy to keep true. A search of a small site reads every row anyway, so the pattern does it instead: each letter spelled as every one that is that letter, with an accent or without, in both cases (`skribl/finding.py`). TIMED ON POSTGRESQL over 20,000 posts of up to fifty words: 12 to 66 ms, where the old way was 34 to 49. For a drawing's words it takes the place of twenty-five replacements, one inside the other.
+AND A QUESTION THAT HAD NEVER BEEN ASKED NEED NOT BE: whether the live database knows that É is é. One made in no language does not, and `ilike` would have found neither from the other. Nothing is left to it now.
+A LETTER THAT IS ANOTHER LETTER STAYS ITSELF (ø, ł, ß, đ): what a name's own language calls a letter is not an accent on one.
+THE STUDIO'S BOX, "Find a piece by its name or words": what is in progress and what is released, by what is on the back of it as well as by its name, the ones just for you too, since it is yours. One found by its words says the line that has them in place of "Released 3 days ago", so nobody wonders why it is there. The words of a draft are read where they lie, in the database, and only by a search: the page itself reads nobody's.
+SKRIBL'S OWN OLD LIST (`/api/skribls?q=`) is as it was: nothing new is built for it.
+AGAINST THE PILLARS: powerful, what you wrote is a way back to what you drew; playful, not touched; simple, type what you remember; kind, nobody has to know how it was spelled. DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? Their own words, found again when they need them.
+CHECKED: `verify_findbloob.py` 9 and 10, on SQLite and on PostgreSQL.

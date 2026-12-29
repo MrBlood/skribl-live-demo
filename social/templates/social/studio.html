@@ -224,7 +224,7 @@ body:has(.st-view.is-open) .mu-toasts { z-index: 65; }
       released alike (studio.py, ?q=); while it finds, Start something steps
       aside, and the page is the answer. #}
   {% if find %}<div class="gal-bar st-find"><form class="gal-find" role="search" action="{{ url_for('social.studio') }}" method="get">
-    <input type="search" name="q" value="{{ q }}" placeholder="Find a piece by its name" aria-label="Find a piece by its name"
+    <input type="search" name="q" value="{{ q }}" placeholder="Find a piece by its name or words" aria-label="Find a piece by its name or words"
            autocomplete="off" maxlength="80" enterkeyhint="search">
   </form></div>{% endif %}
 
@@ -275,7 +275,7 @@ body:has(.st-view.is-open) .mu-toasts { z-index: 65; }
   {% endif %}
 
   {% if q and not easel and not released %}
-  <p class="st-empty">Nothing here is called “{{ q }}”.<br><a class="st-clear" href="{{ url_for('social.studio') }}">Show everything</a></p>
+  <p class="st-empty">Nothing here says “{{ q }}”.<br><a class="st-clear" href="{{ url_for('social.studio') }}">Show everything</a></p>
   {% elif easel and not q %}
   <h2 class="st-h">Start something</h2>
   {{ doors() }}
