@@ -44,7 +44,7 @@
       of the body (player.css, THE APP'S TOP EDGE). -#}
   {% include 'skribl/_skribl_app_boot.html' %}
 </head>
-<body class="player-mode{% if skribl_home %} has-home{% endif %}{% if bloob %} has-{{ 'name' if signed else 'two' }}{% endif %}">
+<body class="player-mode{% if skribl_home %} has-home{% endif %}{% if bloob %}{{ ' has-name' if signed else ' has-two' }}{% endif %}">
   {#- THE APP'S TOP EDGE: a strip of the page's own ground, from the Home
       Screen alone, so iOS 26 lays no glass blur over the top of the page. -#}
   <div class="app-edge" aria-hidden="true"></div>
