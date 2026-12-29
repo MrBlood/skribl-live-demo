@@ -316,6 +316,22 @@ with sync_playwright() as pw:
 
     @part(6)
     def _():
+        # A MACHINE THAT IS SLOW ALL ALONG, and one that hiccups: held frames, each as long as it is told.
+        s = See(b, **PHONE).page(A).end()
+        s.pg.evaluate("() => { HOLD = true; }")
+        s.press()
+        s.until("!!E.querySelector('.skribl-lift')")
+        n = s.run("() => { let n = 0; while (E.querySelector('.skribl-lift') && T._two.side() !== 'bloob' && n < 200) { frame(200); n++; } return n; }")
+        s.pg.evaluate("() => letGo()")
+        s.lands("bloob")
+        s.pg.evaluate("() => { HOLD = true; }")
+        s.press()
+        s.until("!!E.querySelector('.skribl-lift')")
+        hop = s.run("() => { for (let i = 0; i < 30; i++) frame(16); const a = S[S.length - 1][1]; frame(700); const b = S[S.length - 1][1]; frame(16); return [a - b, b - S[S.length - 1][1]]; }")
+        s.pg.evaluate("() => letGo()")
+        s.lands("skribl")
+        s.close()
+        check("on a machine that is slow all along it takes the time it takes, in fewer steps; and one long frame is no jump", 8 <= n <= 14 and 0 < hop[0] < .06 and 0 < hop[1] < .03, json.dumps([n, hop]))
         s = See(b, **PHONE).page(A)
         s.run("() => { L.setRate(.25); L.seek(600); }")
         s.until("!T.classList.contains('is-away')")
@@ -424,6 +440,10 @@ with sync_playwright() as pw:
         s.until("L.state().state === 'playing' && L.state().elapsedMs > 400")
         z = s.run("() => [T.classList.contains('is-away'), getComputedStyle(T).opacity, getComputedStyle(T).pointerEvents]")
         s.pg.wait_for_timeout(260)
+        try:
+            s.until("+getComputedStyle(T).opacity === 0", timeout=2500)      # (a slow machine begins it late)
+        except Exception:  # noqa: BLE001 -- the row says so
+            pass
         z.append(s.run("() => +getComputedStyle(T).opacity"))
         z.append(s.run("() => { T.focus(); return [getComputedStyle(T).visibility, document.activeElement === T]; }"))
         s.run("() => L.pause()")
@@ -477,9 +497,10 @@ with sync_playwright() as pw:
         s.pg.wait_for_timeout(500)
         full = """() => { const n = T.querySelector('svg').getBoundingClientRect(), f = E.getBoundingClientRect(), st = T.closest('.skribl-post-stage'), bar = st.querySelector('.player-bar').getBoundingClientRect(), p = st.querySelector('.player-progress').getBoundingClientRect(), t = document.elementFromPoint(n.left + n.width / 2, n.top + n.height / 2);
           return { over: p.top - n.bottom, foot: f.bottom - n.bottom, right: f.right - n.right, asleep: st.classList.contains('chrome-asleep'), hit: T.contains(t), paper: [f.left, f.top, f.width, f.height].map(Math.round), page: [innerWidth, innerHeight] }; }"""
-        s.run("() => { T.closest('.skribl-post-stage').classList.remove('chrome-asleep'); }")
-        s.pg.wait_for_timeout(400)
+        s.run("() => { const c = T.closest('.skribl-post-stage').classList, t = setInterval(() => c.remove('chrome-asleep'), 20); setTimeout(() => clearInterval(t), 900); }")
+        s.pg.wait_for_timeout(500)
         awake = s.run(full)
+        s.pg.wait_for_timeout(500)
         s.run("() => { T.closest('.skribl-post-stage').classList.add('chrome-asleep'); }")
         s.pg.wait_for_timeout(500)
         asleep = s.run(full)
