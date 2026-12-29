@@ -271,6 +271,21 @@ with sync_playwright() as pw:
         gone = s.run(SKY)
         s.close()
         check("...and back to the drawing there is no sky anywhere", gone is None, json.dumps(gone))
+        # On a computer the controls are up as it is pressed, and what lies under them is the drawing's own colours, on the drawing alone.
+        T_, _t = post("Tall, in full.", {**pen.write("You can let go\nof almost\nanything.", {"style": "skribl", "size": .085}, TALL), "comes": "evening"}, size=TALL)
+        s = See(b, viewport={"width": 900, "height": 620}).page(T_).end()
+        s.pg.locator(".post-page [aria-label*='ull screen']").first.click()
+        s.until("E.classList.contains('is-immersive') && !!document.querySelector('.player-bar.is-smart')")
+        s.pg.wait_for_timeout(500)
+        held(s, 1500)
+        s.pg.wait_for_timeout(400)
+        im = Image.open(io.BytesIO(s.pg.screenshot())).convert("RGB")
+        x = s.run("() => { const r = E.getBoundingClientRect(); return [r.left, r.right]; }")
+        z = [max(abs(p - q) for p, q in zip(im.getpixel((round(e - 4), y)), im.getpixel((round(e + 4), y)))) for e in x for y in (400, 430, 445)]
+        s.pg.evaluate("() => letGo()")
+        s.lands("bloob")
+        s.close()
+        check("...nor is what lies under the controls a haze on it, on the way, the width of the paper", max(z) <= 6, json.dumps(z))
 
     @part(7)
     def _():
