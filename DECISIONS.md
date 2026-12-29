@@ -81553,3 +81553,9 @@ THE STUDIO'S BOX, "Find a piece by its name or words": what is in progress and w
 SKRIBL'S OWN OLD LIST (`/api/skribls?q=`) is as it was: nothing new is built for it.
 AGAINST THE PILLARS: powerful, what you wrote is a way back to what you drew; playful, not touched; simple, type what you remember; kind, nobody has to know how it was spelled. DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? Their own words, found again when they need them.
 CHECKED: `verify_findbloob.py` 9 and 10, on SQLite and on PostgreSQL.
+
+## After v331 -- The clips in How it works, filmed again (Dec 29, morning; THE OWNER, of what was started and not finished: "Then finish all those things")
+
+TWENTY-NINE OF THEM, light and dark, still had the old bar: "skribl pad" written in it, and Tune's button, which went with the pill (Dec 28). Filmed again in the real Pad and Flip as each was, by the same script; the lesson and the pace are what they were.
+EACH LOOKED AT, three moments of every one, and two beside the old ones, twelve moments each. They weigh 38.8 MB in all where they were 37.9, and a page loads the one it plays.
+CHECKED: `verify_helpdemos.py`, `verify_helpclaims.py`, `verify_learncard.py`.
