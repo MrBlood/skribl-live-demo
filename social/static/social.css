@@ -1553,7 +1553,7 @@ button.set-row { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .acct.set { display: grid; grid-template-columns: 372px minmax(0, 1fr); column-gap: 24px; align-items: start; max-width: 956px; }
   .set > .page-head { grid-column: 1 / -1; }
   .set-row:is([aria-current="page"], [data-first]) b { color: var(--accent-ink); }
-  .set-row:is([aria-current="page"], [data-first]) > .key-ic { background: var(--fill); color: var(--on-fill, #fff); }
+  .set-row:is([aria-current="page"], [data-first]) > .key-ic { background: var(--fill); color: var(--on-fill); }
 }
 /* THE THEME ROW, first on Settings (the Settings mock; the owner's "Yes to
    all", Nov 13): Pad's own settings row, in Pad's words and order, its

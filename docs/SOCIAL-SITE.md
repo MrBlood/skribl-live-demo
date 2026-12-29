@@ -535,7 +535,7 @@ comments, no pinned skribl.
 | `/you/edit` | **Edit profile**: your name, a few lines about you and your link (section 131), a form that works without a script, the server's limits said kindly under each field. |
 | `/you/face` | **Draw your face**: the real Pad over your profile, in its face mode (`?compose=1&face=1`, through `lib/composehost.js`: square, a face's words, no Flip), and "Use this face" sends the drawing here (JSON, the site's token). The site posts it through Skribl's `create_post`, UNLISTED, in the same transaction as your row that names it; a redraw deletes the old one through `delete_post`. |
 | `/you` | **Settings** now (the gear's): since section 166 a list, Theme's switch and a row for each place, which says what it is set to. |
-| `/you/<place>` | **A place of Settings** (section 166; `social/places.py`): `notifications`, `watching`, `posts`, `people` (muted and blocked), `passkeys`, `signed-in`, and a member's `invite`. |
+| `/you/<any(invite, notifications, watching, posts, people, passkeys, 'signed-in'):place>` | **A place of Settings** (section 166; `social/places.py`): `notifications`, `watching`, `posts`, `people` (muted and blocked), `passkeys`, `signed-in`, and a member's `invite`. |
 
 **You is your profile.** The bar's You and the rail's foot lead to
 `/@<handle>` and wear your face, still and small; before you have
