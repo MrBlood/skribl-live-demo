@@ -8,6 +8,9 @@
   try { ['skribl.hello.v1', 'skribl_homescreen_hint_v1'].forEach(function (k) { localStorage.setItem(k, '1'); }); sessionStorage.setItem('blooby.splash.launch', '1'); if (/[?&]tip/.test(q)) localStorage.removeItem('blooby.nameTip'); else localStorage.setItem('blooby.nameTip', '1'); } catch (e) {}
   if (document.cookie.indexOf('social_try_names=') < 0) { document.cookie = 'social_try_names=names; path=/; max-age=86400'; location.reload(); return; }
   var flights = [], going = null, corners = 0;
+  // Each picture made of a canvas: its size, how long it took, how long it came out (the first sheet of a cold Mac had no drawing on its paper, Dec 29).
+  var made = [], was = HTMLCanvasElement.prototype.toDataURL;
+  HTMLCanvasElement.prototype.toDataURL = function () { var t = performance.now(), r = was.apply(this, arguments); made.push(Math.round(t / 100) / 10 + 's ' + this.width + 'x' + this.height + ' ' + Math.round(performance.now() - t) + 'ms ' + r.length); return r; };
   requestAnimationFrame(function look() {
     var l = document.querySelector('.skribl-lift');
     if (l && !going) { going = { n: 0, t: performance.now(), far: 0, last: performance.now() }; flights.push(going); }
@@ -42,7 +45,9 @@
     var tip = document.querySelector('.name-tip.is-up'); if (tip) { put('tip', tip); d.said = tip.textContent; }
     if (kept) put('post', document.getElementById('postBtn'));
     [].forEach.call(document.querySelectorAll('#postComes [data-comes]'), function (e) { put('s:' + e.getAttribute('data-comes'), e); if (e.getAttribute('aria-pressed') === 'true') d.comes = e.getAttribute('data-comes'); });
-    d.flights = flights.map(function (g) { return g.n + 'f ' + (g.ms || 0) + 'ms, the longest ' + Math.round(g.far); }).join('; ');
+    var im = document.getElementById('postPreviewImg'), pad = document.getElementById('canvas');
+    d.pics = 'the sheet\u2019s ' + (im ? im.naturalWidth + 'x' + im.naturalHeight + ' ' + (im.src || '').length : '-') + '; the Pad\u2019s ink ' + (pad ? ink(pad) : '-') + '; made ' + made.slice(-8).join(', ');
+    d.flights = flights.map(function (g) { return g.n + 'f ' + (g.ms || 0) + 'ms, the longest ' + Math.round(g.far); }).join('; '); d.flights += ' | ' + d.pics;
     return JSON.stringify(d);
   }
 })();
