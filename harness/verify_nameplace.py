@@ -351,6 +351,18 @@ with sync_playwright() as pw:
             s.s.close()
         good = all(v["says"] == "Slide your name anywhere on it." and v["seen"] and min(v["in"]) >= 14 and 8 <= v["under"] <= 14 and abs(v["on"]) <= 2 for v in got.values())
         check("that it slides is said in the sheet, over what is there, its arrow on the name", good, json.dumps(got))
+        # A MACHINE HELD UP AS THE SHEET RISES (red once on main, Dec 29: the arrow 3px off on a desk): its rise stands still a while half way, frame after
+        # frame the same, and goes on.
+        HELD_UP = "() => { const s = document.getElementById('postSheet'), o = document.getElementById('postOverlay'); new MutationObserver(() => { const a = !window.__held && o.classList.contains('open') && s.getAnimations().filter((x) => x.transitionProperty === 'transform')[0]; if (!a) return; window.__held = 1; a.pause(); a.currentTime = 60; setTimeout(() => { a.play(); window.__held = 2; }, 500); }).observe(o, { attributes: true }); }"
+        late = {}
+        for name, kw in (("a desk", DESK), ("a phone", PHONE)):
+            s = Sheet(b, BARE, mine, tips=True, watch=HELD_UP, **kw)
+            s.pg.wait_for_function(SAID, timeout=6000)
+            s.pg.wait_for_timeout(1600)      # (the name has slid and is back)
+            late[name] = {k: v for k, v in s.pg.evaluate(SAID).items() if k in ("under", "on")}
+            late[name]["held"] = s.pg.evaluate("() => window.__held || 0")
+            s.s.close()
+        check("...on a machine held up half way through the sheet's rise too: the arrow is on the name where it comes to stand", all(v["held"] == 2 and abs(v["on"]) <= 2 and 8 <= v["under"] <= 14 for v in late.values()), json.dumps(late))
         check("...the name slides a little and back as it is said, towards the paper's middle; and not where motion is held still", got["a phone"]["slides"][0] < -15 and got["at the other end"]["slides"][1] > 15 and got["held still"]["slides"] == [0, 0, 0] and all(abs(v["slides"][2]) < .6 for v in got.values()), json.dumps({k: v["slides"] for k, v in got.items()}))
         check("...a press goes through it to what is under it, and puts it away; and it is not said again", focus == "INPUT" and again is None, json.dumps([focus, again]))
 

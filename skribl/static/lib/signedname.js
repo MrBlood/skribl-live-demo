@@ -47,7 +47,7 @@
   function on(o) {
     var el = o.el, me = o.me, name = o.name, I = global.SkriblInkLift, svg = name.querySelector('svg');
     var said = name.getAttribute('data-say') || '';
-    var paper = null, away = false, room = -1, worded = 0, lift = null, going = false, stirred = false, stage = null, stood = '', had = null, way = null;
+    var paper = null, away = false, room = -1, worded = 0, lies = null, lift = null, going = false, stirred = false, stage = null, stood = '', had = null, way = null;
 
     /* ---- Its ink ---- */
     function dress() { paper = rgb(name.getAttribute('data-ground') || global.getComputedStyle(el).backgroundColor); shade(); return paper; }
@@ -56,9 +56,9 @@
     function shade() {
       if (!paper) return;      // (a wrapped one's still can come before anybody has opened it: dress asks again)
       // (On a photo as light as it is dark either would do: the one it has is the one it keeps, until the other is plainly the better.)
-      var g = worded ? way ? way.ground : paper : under() || paper, dark = ratio(PALE, g) > ratio(VIOLET, g) * (worded || had === null ? 1 : had ? 0.84 : 1.19), ink = dark ? PALE : VIOLET, to = dark ? [18, 14, 32] : ratio(VIOLET, paper) > READS ? paper : [255, 255, 255], s = 0, c = g;
+      var g = lies || under() || paper, dark = ratio(PALE, g) > ratio(VIOLET, g) * (lies || had === null ? 1 : had ? 0.84 : 1.19), ink = dark ? PALE : VIOLET, to = dark ? [18, 14, 32] : ratio(VIOLET, paper) > READS ? paper : [255, 255, 255], s = 0, c = g;
       while (s < 1 && ratio(ink, c) < READS) c = mix(g, to, s += 0.1);
-      if (!worded) had = dark;
+      if (!lies) had = dark;
       name.style.setProperty('--name-ink', css(ink)); name.style.setProperty('--name-edge', css(c));
     }
     /* WHAT THERE IS TO SEE OF THE DRAWING NOW: its size, its picture and where in it the drawing is (the still it rests on, or the player's canvas), and
@@ -127,7 +127,7 @@
     function sized(st) { return st ? [st.clientWidth, st.clientHeight, el.clientWidth].join() : ''; }
     function again() {
       var st = full(), B = o.words(), q;
-      if (!way || !worded || lift || going || !B || !B.laid || wide === (wide = sized(st))) return;
+      if (!way || !way.over(1) || !worded || lift || going || !B || !B.laid || wide === (wide = sized(st))) return;
       nights(0); q = now(); nights(1);      // (the drawing as it is by day)
       if (sky && sky !== st) way.beyond(sky, css(paper), 0);
       trace(B, q.picture, lifter(B, q));
@@ -135,7 +135,7 @@
     if (global.ResizeObserver) new global.ResizeObserver(again).observe(el);
     // (A link's page reads what stands round its paper off the paper: lib/smartfade.js.)
     var plain = null;
-    function nights(k) { if (!me.now || !el.style) return; if (plain === null) plain = el.style.backgroundColor; el.style.backgroundColor = k ? css(way.ground) : plain; if (!k) plain = null; }
+    function nights(k) { if (!me.now || !el.style || !way.over(1)) return; if (plain === null) plain = el.style.backgroundColor; el.style.backgroundColor = k ? css(way.over(1)) : plain; if (!k) plain = null; }
 
     /* ---- Signed ---- */
     function watch() {
@@ -212,9 +212,9 @@
         global.setTimeout(then, LINES_WAIT);
       });
     }
-    function comes(d) { return find(d && d.comes).then(function (w) { way = w; return d; }); }
+    function comes(d) { return find(d && d.comes).then(function (w) { way = w; name.style.setProperty('--name-turns', w && w.turns ? w.turns + 'ms' : ''); return d; }); }
     // Written in its own ink, wherever they are drawn from here on; and what they lie on.
-    function tint(w, L) { if (w && L) { L.ink = w.ink; L.strokes.forEach(function (s) { s.color = w.ink; }); } return w && w.ink; }
+    function tint(w, L) { if (w && w.ink && L) { L.ink = w.ink; L.strokes.forEach(function (s) { s.color = w.ink; }); } return w && w.ink; }
     function laid(L) { return tint(way, L); }
     // A small picture of one of them at its own moment, `wide` px, to pick it by: this drawing, and these words.
     function small(which, as, wide) {
@@ -224,13 +224,19 @@
         return I.make({ way: w, wide: wide, size: L.page, ground: css(paper), picture: q.picture, lines: lines(q, L.page[0]), source: own, words: L, wrote: 1 / 0, pace: as.pace }).picture(w ? w.at : 0.5);
       });
     }
+    // What a name lies on, once that is not the drawing: what their way has brought over it, or their paper.
+    // (Asked at every frame, and where it stands is measured once for each.)
+    var stands = [0, 1];
+    function over(s) { return way ? way.over(s, stands[0], stands[1]) || (s > 0.5 ? paper : null) : s > 0.14 ? paper : null; }
+    function measured() { var f = (full() || el).getBoundingClientRect(), a = svg.getBoundingClientRect(); stands = [(a.top + a.bottom) / 2 - f.top, f.height]; }
     function lifter(B, q) {
       // (Held on their way to being written out, there are only so many words to fly, or to come back to.)
       var L = B.laid, page = B.view.firstElementChild, at = B.player.state();
       var st = full(), a = st && st.getBoundingClientRect(), b = st && (st === el ? B.box : el).getBoundingClientRect();
       if (way && st) sky = st;
-      return I.make({ way: way, beyond: way && st, span: st && [(a.top - b.top) / b.height, (a.bottom - b.top) / b.height], box: el, size: L.page, ground: css(paper), picture: q.picture, lines: lines(q, L.page[0]), source: own, words: L, wrote: at.elapsedMs > 0 && at.elapsedMs < at.totalMs ? at.elapsedMs : 1 / 0, top: page.clientWidth ? B.view.scrollTop * L.page[0] / page.clientWidth : 0, pace: B.as.pace,
-        on: function (s) { var w = s > (way ? way.from : 0.14) ? 1 : 0; if (w !== worded) { worded = w; shade(); } } });
+      measured();
+      return I.make({ way: way, beyond: way && st, span: st && [(a.top - b.top) / b.height, (a.bottom - b.top) / b.height], glass: st && [a.left - b.left, a.top - b.top, a.width, a.height], box: el, size: L.page, ground: css(paper), picture: q.picture, lines: lines(q, L.page[0]), source: own, words: L, wrote: at.elapsedMs > 0 && at.elapsedMs < at.totalMs ? at.elapsedMs : 1 / 0, top: page.clientWidth ? B.view.scrollTop * L.page[0] / page.clientWidth : 0, pace: B.as.pace,
+        on: function (s) { var g = over(s); if (g !== lies) { lies = g; shade(); } } });
     }
     // THE DRAWING STAYS UNDER ITS WORDS, a breath of itself; none is kept once it is back.
     function trace(B, picture, L) {
@@ -238,12 +244,13 @@
       if (was) { was.remove(); was.width = was.height = 0; }
       if (!(picture || L) || !I || !B.laid) return;
       c = L ? L.rest() : I.breath(picture, B.laid.page, css(paper), el.clientWidth * Math.min(2, global.devicePixelRatio || 1));
+      if (!c) return;
       c.className = 'skribl-words-trace'; if (c.alpha) c.style.opacity = c.alpha;
       B.box.insertBefore(c, B.box.firstChild);
     }
     function turn(k, landed) {
       var B = o.words(), q;
-      function there(s) { if (way && s && lift) trace(B, null, lift); if (way) { wide = sized(full()); if (!s && sky) { way.beyond(sky, css(paper), 0); sky = null; } nights(s); } going = false; lift = null; worded = s; shade(); if (!s) { trace(B); el.classList.remove('is-worded'); } landed(s); }
+      function there(s) { if (way && s && lift) trace(B, null, lift); if (way) { wide = sized(full()); if (sky && (!s || !way.over(1))) { way.beyond(sky, css(paper), 0); sky = null; } nights(s); } going = false; lift = null; worded = s; lies = over(s); shade(); if (!s) { trace(B); el.classList.remove('is-worded'); } landed(s); }
       if (going) { if (lift) lift.to(k, there); return; }
       going = true;
       el.classList.add('is-worded');      // (what stands on the drawing alone, its play button, steps aside as they set out and is back once they are: signed.css)
@@ -255,7 +262,7 @@
       }
       // No motion wanted, or words whose writing was not kept: one gives way to the other where it stands.
       if (k && way && I && B.laid) trace(B, null, lifter(B, q));
-      worded = k; shade();
+      worded = k; lies = over(k); shade();
       if (!B.box.animate) return there(k);
       var a = B.box.animate([{ opacity: 1 - k }, { opacity: k }], { duration: 260, easing: 'ease', fill: 'forwards' });
       a.onfinish = function () { there(k); a.cancel(); };
@@ -283,9 +290,9 @@
     name.addEventListener('transitionend', function (e) { if (e.propertyName === 'transform') shade(); });      // (...and so is what is over the controls)
 
     // The drawing's side at once, and nothing flies: it is another drawing, or somebody has come back to it.
-    function reset() { if (going) return; worded = 0; if (o.words()) trace(o.words()); el.classList.remove('is-worded'); shade(); }
-    // The ground of what is up, for whatever stands round it (lib/fullbar.js): the night's, once it is one.
-    function ground(was) { return function () { return way && worded ? css(way.ground) : was.call(me); }; }
+    function reset() { if (going) return; worded = 0; lies = null; if (o.words()) trace(o.words()); el.classList.remove('is-worded'); shade(); }
+    // The ground of what is up, for whatever stands round it (lib/fullbar.js): the night's, from when it is one, on the way to it too.
+    function ground(was) { return function () { var g = way && way.over(1); return g && lies === g ? css(g) : was.call(me); }; }
     return { dress: dress, place: place, free: free, ground: ground, ready: ready, comes: comes, laid: laid, small: small, shade: shade, reset: reset, turn: turn, watch: watch, flying: function () { return !!lift; },
              say: function (k) { name.setAttribute('aria-label', k ? 'Back to the drawing' : 'Read what ' + (said || 'its maker') + ' wrote'); } };
   }

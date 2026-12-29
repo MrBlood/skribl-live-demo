@@ -8822,9 +8822,12 @@ the post. EVENING (`lib/evening.js`): the sky goes through its colours over the
 drawing, any drawing, a photo too; the drawing is a silhouette; the stars come out,
 one for each line of the writing, and each goes out as its letter is written from it.
 In full screen the whole glass goes dark. Touched again it is morning.
+THE TIDE (`lib/tide.js`): the water comes in over the drawing, two waves with their
+white edges, and goes out from the words, on a paper washed clean; touched again it
+comes in over them. In full screen it is one sea, from edge to edge.
 
 Checks: `verify_signed.py`, `verify_ways.py` for the ways and the Post sheet,
-`verify_nameplace.py` for where it stands, and `verify_signing.py` for the signing
+`verify_tide.py` for the tide, `verify_nameplace.py` for where it stands, and `verify_signing.py` for the signing
 and the first one met. Skribl's side of it: docs/INTEGRATION.md, "Their maker's
 name, in place of the tabs".
 

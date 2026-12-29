@@ -26,7 +26,7 @@ import sys
 sys.path[:0] = [str(pathlib.Path(__file__).resolve().parent)]
 
 from namesite import (AT, Asks, BASE, HOUSE, INK, Image, NIGHT, OWN, PAPER, PHONE, POEM, Pen, RED, Rows, See, TALL, VIOLET, WIDE, at_scale, contrast, drawing,  # noqa: E402
-                      juno, landing, line, owner, photo, post, rgb, shade, sync_playwright, unlike, waits)
+                      held, juno, landing, light, line, on, owner, photo, post, rgb, shade, sync_playwright, unlike, waits)
 
 rows = Rows("WAYS", __file__)
 part, check = rows.part, rows.check
@@ -34,23 +34,6 @@ comes_of = lambda pid, who=owner: (Asks(who).c.get(f"/s/{pid}/bloob.json", base_
 hue = lambda c: [int(c[i:i + 2], 16) for i in (1, 3, 5)] if c.startswith("#") else rgb(c)  # noqa: E731
 # (The least of it, but for one point in a hundred: a speck of a star that is nobody's.)
 least = lambda ink, under: round(sorted(contrast(hue(ink), u) for u in under)[len(under) // 100], 2) if len(under) > 60 else 0  # noqa: E731
-light = lambda im: round(sum(im.convert("L").histogram()[k] * k for k in range(256)) / (im.width * im.height), 1)  # noqa: E731
-
-
-def held(s, ms):
-    """The page's frames held from here, a flight begun, and it `ms` on."""
-    s.pg.evaluate("() => { HOLD = true; }")
-    s.press()
-    s.until("!!E.querySelector('.skribl-lift')")
-    return on(s, ms)
-
-
-def on(s, ms):
-    s.pg.evaluate("(ms) => { for (let t = 0; t < ms; t += 16) frame(16); }", ms)
-    s.pg.wait_for_timeout(60)
-    return s
-
-
 # Under each point of the words' own ink, what is painted there without it: the night, and what is drawn in it. And what a word's own ink is.
 UNDER = """() => { const c = E.querySelector('.skribl-words-trace'), L = W.laid, k = c.width / L.page[0], g = c.getContext('2d'), out = [];
   L.strokes.forEach((q) => q.pts.forEach((p, i) => { if (i % 3 || p.y * k >= c.height || p.y < 0) return; out.push([...g.getImageData(Math.round(p.x * k), Math.round(p.y * k), 1, 1).data].slice(0, 3)); }));
@@ -398,9 +381,9 @@ with sync_playwright() as pw:
 
             def pic(sel):
                 return Image.open(io.BytesIO(s.pg.locator(sel).screenshot())).convert("RGB")
-            tiles = {k: light(pic(f'#postComes [data-comes="{k}"] .post-comes-pic')) for k in ("ink", "evening")}
+            tiles = {k: light(pic(f'#postComes [data-comes="{k}"] .post-comes-pic')) for k in ("ink", "evening")}      # (each other way's own is its own suite's)
             on_ = s.pg.evaluate("() => [...document.querySelectorAll('#postComes [data-comes]')].map((e) => [e.dataset.comes, e.getAttribute('aria-pressed'), e.textContent.trim(), Math.round(e.getBoundingClientRect().height)])")
-            check("...each way the words can come is a small picture of this drawing and these words, the ink's the one there is until another is picked", tiles["ink"] > 200 and tiles["evening"] < 90 and [x[:3] for x in on_] == [["ink", "true", "Ink"], ["evening", "false", "Evening"]] and min(x[3] for x in on_) >= 44, json.dumps([tiles, on_]))
+            check("...each way the words can come is a small picture of this drawing and these words, the ink's the one there is until another is picked", tiles["ink"] > 200 and tiles["evening"] < 90 and [x[:3] for x in on_] == [["ink", "true", "Ink"], ["evening", "false", "Evening"], ["tide", "false", "Tide"]] and min(x[3] for x in on_) >= 44, json.dumps([tiles, on_]))
             day = light(pic("#postPreview"))
             s.pg.locator('#postComes [data-comes="evening"]').tap()
             s.pg.wait_for_function("() => !document.querySelector('.post-words').hidden && !document.querySelector('#postPreview .skribl-lift')", timeout=15000)
