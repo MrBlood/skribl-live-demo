@@ -24,6 +24,7 @@ sys.path[:0] = [str(pathlib.Path(__file__).resolve().parent)]
 
 from namesite import (AT, Asks, BASE, HOUSE, Image, NIGHT, OWN, PAPER, PHONE, POEM, Pen, Rows, See, TALL, at_scale, contrast, drawing, held, landing, light, line,  # noqa: E402
                       on, owner, photo, post, rgb, shade, sync_playwright, unlike, waits)
+import browsing  # noqa: E402
 
 rows = Rows("TIDE", __file__)
 part, check = rows.part, rows.check
@@ -280,6 +281,7 @@ with sync_playwright() as pw:
         s.pg.locator("#postBtn").tap()
         s.pg.wait_for_function("() => { const n = document.getElementById('postName'); return n && !n.hidden && n.getBoundingClientRect().width > 0; }")
         s.pg.wait_for_function("() => [...document.querySelectorAll('#postComes .post-comes-pic')].every((e) => e.firstElementChild)")
+        browsing.post_row(s.pg, "comes")
         s.pg.wait_for_timeout(500)
         pic = lambda sel: Image.open(io.BytesIO(s.pg.locator(sel).screenshot())).convert("RGB")  # noqa: E731
         tile = sea(pic('#postComes [data-comes="tide"] .post-comes-pic'))

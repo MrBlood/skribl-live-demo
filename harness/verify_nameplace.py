@@ -23,6 +23,7 @@ sys.path[:0] = [str(pathlib.Path(__file__).resolve().parent)]
 
 from namesite import (Asks, BASE, INK, Image, OWN, PHONE, POEM, Pen, Rows, See, STAND, VIOLET, app, db, drawing, juno, line, owner, post, sa,  # noqa: E402
                       sync_playwright, waits)
+import browsing  # noqa: E402
 from skribl import bloobs  # noqa: E402
 
 rows = Rows("NAMEPLACE", __file__)
@@ -201,6 +202,7 @@ with sync_playwright() as pw:
         s.pg.evaluate("() => { window.WH = []; (function look() { const r = document.getElementById('postName').getBoundingClientRect(), f = document.getElementById('postPreview').getBoundingClientRect(); if (r.width) WH.push(Math.round((r.left - f.left) * 10) / 10); if (WH.length < 2000) requestAnimationFrame(look); })(); }")
         pressed = []
         for sel in ('#postItsBloobSeg [data-who="me"]', '#postItsBloobSeg [data-who="all"]', "#postWrapBack", "#postWrapOn"):
+            browsing.post_row(s.pg, "words" if "Bloob" in sel else "wrap")
             e = s.pg.locator(sel)
             if e.count() and e.is_visible():
                 e.scroll_into_view_if_needed()

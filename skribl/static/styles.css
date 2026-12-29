@@ -4896,9 +4896,9 @@ body.player-mode #canvasEmptyHint { display: none !important; }
 .post-preview { position: relative; }
 /* A TALL PAPER IS GIVEN THE HEIGHT TO BE READ AT: held to 240 it was 136 wide on a phone, narrower than its own two tabs, its words 8px tall. As
    wide as they are with a round corner each side (--post-wide: lib/postsheet.js); one taller than that still keeps that width, its own ground
-   beside the drawing. */
+   beside the drawing. AND WHO ITS WORDS ARE FOR STAYS IN SIGHT, over Post (the 548: everything else in a phone's sheet with that row up). */
 #postSheet #postTabs:not([hidden]) + .post-preview { min-width: min(calc(100% - 2px), var(--post-wide, 191px));
-  --post-cap: max(var(--post-cap-was, 240px), min(344px, calc(var(--post-wide, 191px) / var(--post-ratio, 1.6) + 2px))); }
+  --post-cap: max(var(--post-cap-was, 240px), min(344px, calc(var(--post-wide, 191px) / var(--post-ratio, 1.6) + 2px), calc(100dvh - 548px))); }
 .post-words { position: absolute; inset: 0; box-sizing: border-box; padding: 24px 8%; overflow: auto; font-size: 16px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: break-word; }
 .post-words:has(.bw-view) { padding: 0; overflow: hidden; }
 .post-words[hidden] { display: none; }
