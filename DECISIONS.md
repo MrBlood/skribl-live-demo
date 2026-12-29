@@ -81535,3 +81535,18 @@ WHOLE, ON GITHUB, THREE TIMES. The first (52487301383) was red in its own landin
 AGAINST THE PILLARS: powerful, any drawing has a night; playful, your letters were stars; simple, one thing to press and it shows you; kind, nothing is taken off the drawing. DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? They choose how their words are met.
 ON APPLE'S OWN iPHONE 17 (the simulator; harness/lab/iphone/names.sh on `cal/lab-names`), with a finger, light and dark: a post, its full screen, and the Post sheet, each way pressed: all right. ONCE THE MAC STOOD STILL FOR HALF A MINUTE as the name was touched: the way's file did not come in time, and the words came out of the ink, as they are meant to.
 NOT TESTED: a phone.
+
+## After v331 -- Your name, slid where you like as you post (Dec 29, 6:30 to 8 AM; THE OWNER: "All yes, but what does this mean: Sliding your name when you post isn't built yet")
+
+WHAT IT IS. On the Post sheet a finger takes hold of your name on the drawing's picture and carries it anywhere on the paper; there it stands on the post, on Home, in BloobToob, in full screen and on its link. Behind the same switch as the rest of the signature: only the owner has names.
+WHERE IT STARTS. The bottom right, where a name is looked for. Where something is drawn there, or the words will lie there once they are up, it goes by itself to the quietest corner, in sight (how much there is in each corner is counted in the name's own size, the foot of the paper before its head). That is sent with the post and never kept with the drawing: the drawing may have changed by the next time, and nobody chose it. What somebody slid is kept, with the words, and comes back with the drawing, a draft, Back to your Studio and Post it again.
+KEPT AS HOW FAR ACROSS AND HOW FAR DOWN, OF THE ROOM IT HAS ("0 1" is the bottom left), and not as a point on the paper: a name is as wide as its owner's hand made it, and is another size on every screen, so a corner is a corner everywhere. A small column of its own beside who the words are for (`skribl_post_bloobs.place`; a nullable column, no data work), because a card draws a name before anybody touches it and never opens the words.
+SAID ONCE, EVER, on the name, in the tips' own bubble: "Slide your name anywhere on it."; and the name slides a little and back to show what is meant. Tips stay under every sheet by an old rule (one lay on top of the Post sheet once), so this one is put IN the sheet (`hints.js`, `into`), solid, since it lies over the sheet's own words.
+A TOUCH IS STILL A TOUCH, AND IS ANSWERED AS THE FINGER COMES UP. A tap that comes within a quarter of a second of a slide is one Chrome keeps to itself (it takes it for the stopping of a scroll): the finger goes down and up and there is no click, five times in eight. FOUND BY A ROW THAT WAS RED ONCE IN A WHILE, and would have been a name that now and then does not answer.
+AND WITH A MOUSE the picture under the name began to be carried off (a browser's own way with a picture), and the name with it was let go: found the same way.
+THE KEYS: the arrows move it, a little at a time, for whoever has no finger on it.
+WHAT ELSE STANDS ON A DRAWING STEPS ASIDE wherever the name is: how long it took, Draw back, the player's bar.
+FLIP: shared, the one Post sheet.
+AGAINST THE PILLARS: powerful, anywhere; playful, it is under your finger; simple, it is already where it should be; kind, it never lands on what you drew, and nobody has to do a thing. DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? A painter signs where the picture asks for it.
+CHECKED: `verify_nameplace.py`; each of thirty-one things taken away in turn, its rows red.
+NOT TESTED: a phone.

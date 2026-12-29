@@ -361,7 +361,8 @@ viewer_id=...)` hands back, by public id, the listing's own item for each
 (`id`, `title`, `caption`, `kind`, `pages`, `canvas_w`, `canvas_h`, `line`,
 `views`, `user_id`, `visibility`, `created_at`), its `ground`, its
 `on_photo`, its `wrap`, its `comes_off`, its `sharp` and its `bloob`
-(whether there are words on its back for this viewer, below), so a page of
+(whether there are words on its back for this viewer, below; and `name_at`,
+where their maker's name stands on it), so a page of
 your feed reads its drawings' sizes, lines, plays, grounds, pictures and
 papers in one query without importing Skribl's models:
 
@@ -2024,7 +2025,7 @@ them, and its maker says who they are for: everybody who sees the drawing, or
 **just its maker**.
 
 The editor hands them back in the payload, `payload["bloob"]`:
-`{"v": 1, "text", "look", "as", "for", "comes"}`, `"for"` being `"all"` or `"me"`
+`{"v": 1, "text", "look", "as", "for", "comes", "place"}`, `"for"` being `"all"` or `"me"`
 (`skribl/bloobs.py` says what each part is). **They are taken only where you
 say your posts take them:**
 
@@ -2101,9 +2102,18 @@ as it is paused.
  "box": "0 0 236 124",              # their viewBox: a capital is 73.44 tall in it
  "wide": 236, "high": 124,
  "say": "Juno",                     # for whoever hears the page
- "at": [0.8, 0.9]}                  # the middle of it, in shares of the drawing;
-                                    # None: the corner at the bottom right
+ "at": [0, 1]}                      # across and down, of the room it has on the
+                                    # paper: this is the bottom left. None: the
+                                    # bottom right, where a name is looked for
 ```
+
+**Where it stands** is its maker's to say: on the Post sheet they slide their name
+to wherever it should be, and until they do it stands at the bottom right, or, where
+something is drawn or written there already, in the quietest corner
+(`lib/postname.js`). It is kept with the words (their `place`), and
+`describe_posts` tells a card of it (`name_at`), so give it back:
+`signed=dict(name, at=sk.name_at)`. The page a link opens does so itself.
+(`harness/verify_nameplace.py`.)
 
 The page a drawing's link opens (`/s/<id>`) is Skribl's, and asks you for it:
 `init_skribl(app, ..., signature_resolver=fn)`, or `skribl.set_signature_resolver(fn,
