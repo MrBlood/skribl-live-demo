@@ -4362,9 +4362,9 @@ THE FOURTEEN, by the audit's own numbers:
    its photo, its song and its paper, written once, and a save is the slot's
    copy alone. WHAT IT LEAVES, none of it a loss:
    - FIXED Dec 29: **Flip goes on asking the store** for a photo, a song or a
-     paper that came late, by the Pad's rule (`askAgain`, flip.js; the Pad's
-     is `editor_owed.js`). Two of them still, not one module: each speaks to
-     its own editor's records, and what they share is the rule.
+     paper that came late, as the Pad does. WHEN it is asked is one piece for
+     both (`lib/othertab.js` again); WHAT is owed stays each editor's own
+     (`editor_owed.js`; flip.js `owes`), since each speaks to its own records.
    - The Pad's photo and song could be kept by `lib/ownfile.js` too: its picks
      (a file held aside while the editor looks at it) are what keeps them apart.
    - The record from before is moved and kept for thirty days beside the new
