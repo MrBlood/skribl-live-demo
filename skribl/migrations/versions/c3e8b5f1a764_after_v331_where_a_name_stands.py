@@ -34,5 +34,4 @@ def upgrade():
 
 
 def downgrade():
-    with op.batch_alter_table("skribl_post_bloobs") as batch:
-        batch.drop_column("place")
+    op.drop_column("skribl_post_bloobs", "place")
