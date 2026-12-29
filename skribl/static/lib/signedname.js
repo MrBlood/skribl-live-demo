@@ -286,8 +286,8 @@
 
     // The drawing's side at once, and nothing flies: it is another drawing, or somebody has come back to it.
     function reset() { if (going) return; worded = 0; lies = null; if (o.words()) trace(o.words()); el.classList.remove('is-worded'); shade(); }
-    // The ground of what is up, for whatever stands round it (lib/fullbar.js): the night's, once it is one.
-    function ground(was) { return function () { var g = way && worded && way.over(1); return g ? css(g) : was.call(me); }; }
+    // The ground of what is up, for whatever stands round it (lib/fullbar.js): the night's, from when it is one, on the way to it too.
+    function ground(was) { return function () { var g = way && way.over(1); return g && lies === g ? css(g) : was.call(me); }; }
     return { dress: dress, place: place, ground: ground, ready: ready, comes: comes, laid: laid, small: small, shade: shade, reset: reset, turn: turn, watch: watch, flying: function () { return !!lift; },
              say: function (k) { name.setAttribute('aria-label', k ? 'Back to the drawing' : 'Read what ' + (said || 'its maker') + ' wrote'); } };
   }
