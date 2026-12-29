@@ -74,6 +74,8 @@ class Sheet:
         self.pg.wait_for_function("() => { const n = document.getElementById('postName'); return n && !n.hidden && n.getBoundingClientRect().width > 0; }")
         self.pg.wait_for_function("() => [...document.querySelectorAll('#postComes .post-comes-pic')].every((e) => e.firstElementChild)")
         self.pg.wait_for_timeout(650)      # (it has gone to its corner)
+        # ...and the sheet has risen: a desk's comes up from 0.97 of its size, and a slow engine was still at it (WebKit, Dec 29: where the name stands read as .806, .821 of what was kept as .846).
+        self.pg.wait_for_function("() => { const t = getComputedStyle(document.getElementById('postSheet')).transform; return t === 'none' || /^matrix\\(1, 0, 0, 1, 0, -?0(\\.0\\d*)?\\)$/.test(t); }")
         return self
 
     def shut(self):
