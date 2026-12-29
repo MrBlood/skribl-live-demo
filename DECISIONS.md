@@ -81536,16 +81536,6 @@ AGAINST THE PILLARS: powerful, any drawing has a night; playful, your letters we
 ON APPLE'S OWN iPHONE 17 (the simulator; harness/lab/iphone/names.sh on `cal/lab-names`), with a finger, light and dark: a post, its full screen, and the Post sheet, each way pressed: all right. ONCE THE MAC STOOD STILL FOR HALF A MINUTE as the name was touched: the way's file did not come in time, and the words came out of the ink, as they are meant to.
 NOT TESTED: a phone.
 
-## After v331 -- Four loose ends of the keeping (Dec 29, 7 to 8 AM; THE OWNER, of what was started and not finished: "Then finish all those things")
-
-1. FLIP GOES ON ASKING FOR A PHOTO THAT CAME LATE, as the Pad has since Dec 25. It asked its store once, as it opened, and where that one answer was late or refused, "Media missing" stood for the whole visit over a photo, a song or a paper that was kept. It asks three times by itself now, after a save, as the page is looked at again and as a drawer opens; not where the store has answered that it has none, not with the pen down, and not in a tab whose flip another tab has gone on with. WHEN IT IS ASKED IS ONE PIECE NOW, for both editors (`lib/othertab.js` again); what is owed stays each one's own. It was first written for Flip a second time over, and the rule that counts what the two editors have twice (`verify_surfaces`) said no.
-2. A LONG DRAWING SAVES IN A MOMENT. A save writes each of a drawing's points out in letters until there are so many that they are packed (`lib/pointpack.js`), and that began at 20,000, for room alone: so a drawing just under it was the slowest there is to save, and the next line felt it. It begins at 4,000 now, about three minutes of drawing, in both editors. MEASURED with the CPU 4x slower: one of 19,000 points is saved in 19 ms where it took 74, and read back in 5 where it took 39; and the most a plain one costs now is 12, inside one frame of the screen. It takes a fifteenth of the room. Everything that opens a kept drawing has read a packed one since they came.
-   AND A DRAWING THAT COULD NOT BE OPENED IS SAID. Where the packer's own file does not come (a weak signal), a packed drawing cannot be read that visit: it is kept, and set aside whole if somebody draws, but the canvas was empty and nothing said why. "Your last drawing is safe. It couldn't be opened just now.", and Try again. In Flip too.
-3. TWO TABS TIDYING IN THE SAME INSTANT. Where an old photo's bytes were moved to was written down in one list, read and written whole: two pages at once each wrote it without the other's, and the photo was nobody's, for the next sweep to take. Each place has a key of its own beside the list. MADE TO HAPPEN on the code before: the photo went.
-4. THE POST SHEET OPENS AT ITS HEAD. Closed scrolled down and opened again, it opened scrolled down, its picture out of sight; seen while sliding a name was being checked.
-PAD AND FLIP: one code for both in all four, but for what each has that can be owed.
-CHECKED: `verify_flipbytes.py` 15 and 16, `verify_ownbytes.py` 6, `verify_sheetstill.py`; each part taken away in turn, its rows red.
-
 ## After v331 -- The Pad and Flip are ready sooner: every button is read before any is written (written Dec 26, run and measured Dec 29, merged that morning; THE OWNER, of what was started and not finished: "Then finish all those things")
 
 A BUTTON'S WORDS ARE WRAPPED AS A PAGE OPENS (`lib/labels.js`, so that they can be centred by their own letters). It read one button's style and wrote to it, then the next, and each write made the next read work the whole page's style out again. Now every one is read, and then every one written.
@@ -81564,16 +81554,6 @@ SKRIBL'S OWN OLD LIST (`/api/skribls?q=`) is as it was: nothing new is built for
 AGAINST THE PILLARS: powerful, what you wrote is a way back to what you drew; playful, not touched; simple, type what you remember; kind, nobody has to know how it was spelled. DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? Their own words, found again when they need them.
 CHECKED: `verify_findbloob.py` 9 and 10, on SQLite and on PostgreSQL.
 
-## After v331 -- Make says whether a drawing's words go with it (Dec 29, morning; THE OWNER: "Yes", to the first of two ways drawn)
-
-WHAT WAS MISSING, seen by Cal on Dec 28 and kept as a question of look: a drawing with words, added to a post, showed no sign of them in Make. Whoever had said "Just for me" on the Post sheet had only their memory for it.
-AS IN THE PICTURE: one more quiet line under the drawing, over who can draw back on it. "Its words go with it · Change"; "Its words are just for you · Change". The other way drawn was the maker's name on the picture, as on the post: it says that there are words, and not who they are for.
-CHANGE IS THE EDITOR'S OWN SHEET, AT THAT CHOICE, and not a second pill in Make: a choice in two places can say two things, and this one is who may read somebody's words.
-FOUND BY PRESSING IT, and mended for Edit drawing too: a drawing already in the post, opened again before anything was written, had its sheet start at Post as art (the rule was: art where nothing is written yet), so its big button would have posted the drawing there and then, and in the check it did. A drawing that is in the post starts at Add to a post.
-AGAINST THE PILLARS: powerful, not touched; playful, not touched; simple, it says it where you are looking; kind, nobody finds out after posting who can read them. DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? What is private stays so on purpose, and not by luck.
-FLIP: the same.
-CHECKED: `verify_bloobpost.py` 13. NOT TESTED: a phone.
-
 ## After v331 -- Your name, slid where you like as you post (Dec 29, 6:30 to 8 AM; THE OWNER: "All yes, but what does this mean: Sliding your name when you post isn't built yet")
 
 WHAT IT IS. On the Post sheet a finger takes hold of your name on the drawing's picture and carries it anywhere on the paper; there it stands on the post, on Home, in BloobToob, in full screen and on its link. Behind the same switch as the rest of the signature: only the owner has names.
@@ -81591,6 +81571,32 @@ CHECKED: `verify_nameplace.py`; each of thirty-six things taken away in turn, it
 ON APPLE'S OWN iPHONE 17 (the simulator; `cal/lab-names`), with a finger, light and dark: slid, it stands where it was let go, and the sheet under it does not move; a tap straight after a flick is answered; carried off the paper it stops at its edge; and what is said once is said, once. ONE THING THERE WAS NOT RIGHT AND IS NOT EXPLAINED: the first sheet of the first run, in the first minute of a cold Mac, had their name on a paper with no drawing on it. The three sheets after it had the drawing, and so had all three of a second run. The Pad has no answer for a canvas an iPhone lets go of, which is one way it could be (FUTURE 6bm).
 TWO CHECKS OLDER THAN IT MENDED ON THE WAY: `verify_sheetstill` took a glide that sets out again for a hop (red once on GitHub, on this branch: the wrapping paper's own picture coming one frame after the glide began; made to happen here, and the old real hop put back is still caught); and `verify_ways` 10 read where the name stands while the tip was nudging it (red once in the iPhone's engine).
 NOT TESTED: the owner's own phone.
+
+## After v331 -- Four loose ends of the keeping (Dec 29, 7 to 8 AM; THE OWNER, of what was started and not finished: "Then finish all those things")
+
+1. FLIP GOES ON ASKING FOR A PHOTO THAT CAME LATE, as the Pad has since Dec 25. It asked its store once, as it opened, and where that one answer was late or refused, "Media missing" stood for the whole visit over a photo, a song or a paper that was kept. It asks three times by itself now, after a save, as the page is looked at again and as a drawer opens; not where the store has answered that it has none, not with the pen down, and not in a tab whose flip another tab has gone on with. WHEN IT IS ASKED IS ONE PIECE NOW, for both editors (`lib/othertab.js` again); what is owed stays each one's own. It was first written for Flip a second time over, and the rule that counts what the two editors have twice (`verify_surfaces`) said no.
+2. A LONG DRAWING SAVES IN A MOMENT. A save writes each of a drawing's points out in letters until there are so many that they are packed (`lib/pointpack.js`), and that began at 20,000, for room alone: so a drawing just under it was the slowest there is to save, and the next line felt it. It begins at 4,000 now, about three minutes of drawing, in both editors. MEASURED with the CPU 4x slower: one of 19,000 points is saved in 19 ms where it took 74, and read back in 5 where it took 39; and the most a plain one costs now is 12, inside one frame of the screen. It takes a fifteenth of the room. Everything that opens a kept drawing has read a packed one since they came.
+   AND A DRAWING THAT COULD NOT BE OPENED IS SAID. Where the packer's own file does not come (a weak signal), a packed drawing cannot be read that visit: it is kept, and set aside whole if somebody draws, but the canvas was empty and nothing said why. "Your last drawing is safe. It couldn't be opened just now.", and Try again. In Flip too.
+3. TWO TABS TIDYING IN THE SAME INSTANT. Where an old photo's bytes were moved to was written down in one list, read and written whole: two pages at once each wrote it without the other's, and the photo was nobody's, for the next sweep to take. Each place has a key of its own beside the list. MADE TO HAPPEN on the code before: the photo went.
+4. THE POST SHEET OPENS AT ITS HEAD. Closed scrolled down and opened again, it opened scrolled down, its picture out of sight; seen while sliding a name was being checked.
+PAD AND FLIP: one code for both in all four, but for what each has that can be owed.
+CHECKED: `verify_flipbytes.py` 15 and 16, `verify_ownbytes.py` 6, `verify_sheetstill.py`; each part taken away in turn, its rows red.
+
+## After v331 -- The clips in How it works, filmed again (Dec 29, morning; THE OWNER, of what was started and not finished: "Then finish all those things")
+
+TWENTY-NINE OF THEM, light and dark, still had the old bar: "skribl pad" written in it, and Tune's button, which went with the pill (Dec 28). Filmed again in the real Pad and Flip as each was, by the same script; the lesson and the pace are what they were.
+EACH LOOKED AT, three moments of every one, and two beside the old ones, twelve moments each. They weigh 38.8 MB in all where they were 37.9, and a page loads the one it plays.
+CHECKED: `verify_helpdemos.py`, `verify_helpclaims.py`, `verify_learncard.py`.
+
+## After v331 -- Make says whether a drawing's words go with it (Dec 29, morning; THE OWNER: "Yes", to the first of two ways drawn)
+
+WHAT WAS MISSING, seen by Cal on Dec 28 and kept as a question of look: a drawing with words, added to a post, showed no sign of them in Make. Whoever had said "Just for me" on the Post sheet had only their memory for it.
+AS IN THE PICTURE: one more quiet line under the drawing, over who can draw back on it. "Its words go with it · Change"; "Its words are just for you · Change". The other way drawn was the maker's name on the picture, as on the post: it says that there are words, and not who they are for.
+CHANGE IS THE EDITOR'S OWN SHEET, AT THAT CHOICE, and not a second pill in Make: a choice in two places can say two things, and this one is who may read somebody's words.
+FOUND BY PRESSING IT, and mended for Edit drawing too: a drawing already in the post, opened again before anything was written, had its sheet start at Post as art (the rule was: art where nothing is written yet), so its big button would have posted the drawing there and then, and in the check it did. A drawing that is in the post starts at Add to a post.
+AGAINST THE PILLARS: powerful, not touched; playful, not touched; simple, it says it where you are looking; kind, nobody finds out after posting who can read them. DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? What is private stays so on purpose, and not by luck.
+FLIP: the same.
+CHECKED: `verify_bloobpost.py` 13. NOT TESTED: a phone.
 
 ## After v331 -- Report a problem, and it arrives (Dec 29, morning; THE OWNER: "When I hit report a problem, then copy info, where do I report the problem?", "Just that dead end", and "Yes" to it as in the pictures)
 
