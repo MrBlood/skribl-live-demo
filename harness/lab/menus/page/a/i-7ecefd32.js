@@ -1,0 +1,2 @@
+
+(function(){try{var r=document.referrer,u=r?new URL(r):null,h=document.documentElement;if(u&&u.origin===location.origin&&u.pathname+u.search!==location.pathname+location.search&&history.length>1){h.setAttribute('data-skribl-back','');document.addEventListener('click',function(e){var b=e.target&&e.target.closest?e.target.closest('.editor-back'):null;if(!b||e.defaultPrevented)return;e.preventDefault();history.back();});}}catch(e){}})();

@@ -1,0 +1,50 @@
+.lc-card { position: fixed; z-index: 140; width: min(300px, calc(100vw - 24px)); padding: 12px;
+  background: var(--menu-card); border: 1px solid transparent; border-radius: 16px;
+  box-shadow: var(--card-ring), var(--chip-lift); color: var(--text-primary); }
+.lc-card::after { content: ""; position: absolute; left: var(--lc-ax, 50%); bottom: calc(-1px - 7px / var(--hair, 1));
+  width: calc(14px / var(--hair, 1)); height: calc(14px / var(--hair, 1)); margin-left: calc(-7px / var(--hair, 1));
+  background: var(--menu-card); border-right: 1px solid var(--menu-card-line); border-bottom: 1px solid var(--menu-card-line);
+  transform: rotate(45deg) scale(var(--hair, 1)); }
+.lc-card.lc-below::after { bottom: auto; top: calc(-1px - 7px / var(--hair, 1)); transform: rotate(225deg) scale(var(--hair, 1)); }
+.lc-card.lc-beside::after { left: auto; margin-left: 0; right: calc(-1px - 7px / var(--hair, 1)); bottom: auto; top: calc(var(--lc-ay, 50%) - 7px / var(--hair, 1)); transform: rotate(-45deg) scale(var(--hair, 1)); }
+.lc-pic { margin-bottom: 12px; }
+.lc-stage { position: relative; aspect-ratio: 4 / 3; border-radius: 12px; overflow: hidden; }
+.lc-stage .skribl-inline { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; border: 0; border-radius: 0; background: transparent; cursor: default; }
+.lc-stage .skribl-inline-veil, .lc-stage .skribl-inline-dur { display: none !important; }
+.lc-phone { position: relative; height: 270px; border-radius: 12px; overflow: hidden; background: color-mix(in srgb, var(--accent) 8%, var(--menu-card)); }
+.lc-phone video { position: absolute; left: 50%; top: 50%; box-sizing: content-box; width: 110px; aspect-ratio: 600 / 984; transform: translate(-50%, -50%); object-fit: contain;
+  border-radius: 16px; border: 1px solid transparent; box-shadow: 0 0 0 var(--edge) var(--menu-card-line); }
+.lc-clip { aspect-ratio: auto; border: 1px solid transparent; box-shadow: var(--card-ring); }
+.lc-clip video { display: block; width: 100%; height: auto; object-fit: cover; }
+.lc-body { padding: 0 4px 2px; }
+.lc-card .lc-t, .lc-banner .lc-t { margin: 0 0 4px; font-size: 20px; font-weight: 700; letter-spacing: -.01em; }
+.lc-card .lc-line, .lc-banner .lc-line, .lc-note .lc-line { margin: 0; font-size: 14px; line-height: 1.4; color: var(--text-secondary); }
+.lc-do { display: grid; gap: 6px; margin: 10px 0 0; padding-top: 8px; border-top: 1px solid transparent;
+  box-shadow: 0 calc(-1 * var(--edge)) 0 0 var(--menu-card-edge); }
+.lc-do > div { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: baseline; }
+.lc-do dt { font-size: 13px; font-weight: 700; color: var(--accent-ink); white-space: nowrap; }
+.lc-do dd { margin: 0; font-size: 14px; line-height: 1.35; color: var(--text-primary); }
+.lc-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
+.lc-more { min-height: 44px; padding: 0 4px; border: 0; background: transparent; color: var(--accent-ink); font: inherit; font-size: 15px; font-weight: 650; cursor: pointer; }
+.lc-hint { font-size: 14px; color: var(--text-secondary); }
+.lc-card, .lc-tags, .lc-banner, .lc-note { --lc-on-fill: #fff; }
+.lc-ok { flex: none; min-height: 44px; padding: 0 18px; border: 0; border-radius: 12px; background: var(--accent-fill); color: var(--lc-on-fill);
+  font: inherit; font-size: 16px; font-weight: 650; cursor: pointer; }
+.lc-more:focus-visible, .lc-ok:focus-visible, .lc-tag:focus-visible { outline: 2px solid var(--ui-hi); outline-offset: 2px; }
+.lc-target { outline: 3px solid var(--accent); outline-offset: 3px; }
+.lc-tags { position: fixed; inset: 0; z-index: 140; pointer-events: none; }
+.lc-tag { position: fixed; pointer-events: auto; padding: 4px 10px; min-height: 28px; border-radius: 999px; white-space: nowrap;
+  background: var(--menu-card); border: 1px solid transparent; box-shadow: var(--card-ring), var(--menu-card-drop);
+  color: var(--text-primary); font: inherit; font-size: 13px; font-weight: 650; cursor: pointer; }
+.lc-tag::before { content: ""; position: absolute; inset: -8px -2px; }
+.lc-banner, .lc-note { position: fixed; z-index: 141; left: 50%; transform: translateX(-50%); width: min(440px, calc(100vw - 32px));
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; pointer-events: auto;
+  background: var(--menu-card); border: 1px solid transparent; border-radius: 16px; box-shadow: var(--card-ring), var(--chip-lift); }
+.lc-banner { top: calc(140px + 0px); }
+.lc-note { z-index: 85; }
+body.lc-open .skribl-tip { display: none !important; }
+.lc-banner .lc-t { font-size: 17px; font-weight: 650; margin-bottom: 2px; }
+.lc-note .lc-line { flex: 1; font-size: 16px; font-weight: 600; color: var(--text-primary); }
+.lc-note-ic { width: 36px; height: 36px; flex: none; display: grid; place-items: center; border-radius: 10px; background: var(--seg-on-fill); color: var(--seg-on-ink); }
+.lc-note-ic svg { width: 18px; height: 18px; }
+[data-lc-hold] { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }

@@ -1,0 +1,184 @@
+
+(function (global) {
+'use strict';
+function $(id) { return document.getElementById(id); }
+function fmt(sec) {
+var m = Math.floor(sec / 60), s = Math.floor(sec % 60);
+return m + ':' + String(s).padStart(2, '0');
+}
+var FIT = { cover: 'Fill', contain: 'Fit', fill: 'Stretch', stretch: 'Stretch' };
+function musicMeta(m) {
+if (m.trimStart == null || m.trimEnd == null) return 'Loop saved';
+return 'Loop ' + fmt(m.trimStart) + '–' + fmt(m.trimEnd) + ' · '
++ (m.trimEnd - m.trimStart).toFixed(1) + 's';
+}
+function photoMeta(p) {
+var parts = [];
+if (p.fit) parts.push(FIT[p.fit] || p.fit);
+if (p.opacity != null) parts.push(Math.round(p.opacity * 100) + '% opacity');
+if (p.blur) parts.push(p.blur + 'px blur');
+if (p.zoom && p.zoom !== 1) parts.push(Math.round(p.zoom * 100) + '% zoom');
+return parts.length ? parts.join(' · ') : 'Adjustments saved';
+}
+function one(kind, st, fallbackName, describe) {
+var card = $(kind + 'Pending');
+if (!card) return;
+var up = $(kind + 'UploadBtn'), dot = $(kind + 'TabDot');
+if (st.meta && !st.loaded) {
+var name = $(kind + 'PendingName'), meta = $(kind + 'PendingMeta');
+if (name) name.textContent = st.meta.name || fallbackName;
+if (meta) meta.textContent = describe(st.meta);
+card.hidden = false;
+if (up) up.hidden = true;
+if (dot) { dot.hidden = false; dot.classList.add('pending'); }
+} else {
+card.hidden = true;
+if (up) up.hidden = false;
+if (dot) { dot.classList.remove('pending'); dot.hidden = !st.has; }
+}
+}
+function render(s) {
+one('music', s.music, 'Your track', musicMeta);
+one('photo', s.photo, 'Your image', photoMeta);
+}
+var FALLBACK = { photo: 'Photo from draft', music: 'Music from draft' };
+var lastIn = { photo: null, music: null };
+var arms = {};
+function rowMeta(kind, st) {
+var on = st.on !== false;
+if (kind === 'photo') {
+var pp = $('photoPanel'), guide = pp && pp.dataset.guide;
+if (guide) return on ? guide : 'Hidden';
+return (on ? 'Behind the drawing' : 'Hidden') + ' · ' + (FIT[st.fit] || 'Fill');
+}
+var d = st.dur, t = (typeof d === 'number' && isFinite(d) && d > 0) ? fmt(d) : '';
+var panel = $('musicPanel'), work = (panel && panel.dataset.work) || 'drawing';
+if (panel && panel.hasAttribute('data-once')) return 'Plays once' + (t ? ' · ' + t : '');
+return (!on ? 'Muted' : st.song === 'whole' ? 'The whole song' : st.song ? 'Plays under the ' + work : 'Loops under the ' + work) + (t ? ' · ' + t : '');
+}
+function renderRow(kind, st) {
+var zone = $(kind + 'UploadBtn');
+if (!zone) return;
+st = st || {};
+var loaded = zone.classList.contains('loaded');
+var name = $(kind + 'BtnLabel'), meta = $(kind + 'BtnMeta'), thumb = $(kind + 'Thumb');
+if (name) name.textContent = loaded ? (st.name || FALLBACK[kind]) : '';
+if (meta) meta.textContent = loaded ? rowMeta(kind, st) : '';
+if (thumb) {
+if (loaded && st.src) { if (thumb.getAttribute('src') !== st.src) thumb.setAttribute('src', st.src); }
+else thumb.removeAttribute('src');
+}
+if (!loaded && arms[kind]) arms[kind]();
+handFocus(kind, loaded);
+}
+function handFocus(kind, loaded) {
+var a = document.activeElement, lost = !a || a === document.body;
+var add = $(kind + 'AddBtn'), bin = $(kind + 'Remove'), sw = $(kind + 'Toggle');
+var from = (a && (a === add || a === bin)) ? a : (lost ? lastIn[kind] : null);
+if (loaded && from && from === add && sw) { lastIn[kind] = null; sw.focus(); }
+else if (!loaded && from && from === bin && add) { lastIn[kind] = null; add.focus(); }
+}
+var ARM_MS = 20000;
+var bypass = false;
+function announce(text) {
+var st = $('confirmStatus');
+if (st) { st.textContent = ''; st.textContent = text; }
+}
+function wireBin(kind) {
+var zone = $(kind + 'UploadBtn'), bin = $(kind + 'Remove');
+if (!zone || !bin || arms[kind]) return;
+var label = bin.getAttribute('aria-label') || '', armed = false, timer = null;
+function outside(e) { if (!bin.contains(e.target)) disarm(); }
+function disarm() {
+if (!armed) return;
+armed = false;
+clearTimeout(timer);
+bin.classList.remove('armed');
+bin.setAttribute('aria-label', label);
+document.removeEventListener('pointerdown', outside, true);
+}
+arms[kind] = disarm;
+bin.addEventListener('focusout', disarm);
+zone.addEventListener('click', function (e) {
+if (!bin.contains(e.target)) return;
+if (bypass || armed) { disarm(); return; }
+e.stopPropagation();
+e.preventDefault();
+armed = true;
+var n = ($(kind + 'BtnLabel') || {}).textContent || (kind === 'photo' ? 'the photo' : 'the track');
+var say = 'Tap again to remove ' + n;
+bin.classList.add('armed');
+bin.setAttribute('aria-label', say);
+announce(say);
+timer = setTimeout(disarm, ARM_MS);
+document.addEventListener('pointerdown', outside, true);
+}, true);
+}
+function removeNow(kind) {
+var bin = $(kind + 'Remove');
+if (!bin) return;
+bypass = true;
+try { bin.click(); } finally { bypass = false; }
+}
+function refusal(kind, file) {
+var M = global.SkriblMedia;
+if (!M) return null;
+if (kind === 'photo') return M.isImageFile(file) ? null : 'Please drop an image file — jpg, png, gif, or webp';
+return M.validateAudioFile(file);
+}
+function bindDrops(o) {
+var card = $(o.card);
+if (!card || card.hasAttribute('data-drops')) return;
+card.setAttribute('data-drops', '');
+function open() {
+var k = o.current ? o.current() : null;
+return (k === 'photo' || k === 'music') ? k : null;
+}
+function clear() {
+['photo', 'music'].forEach(function (k) { var z = $(k + 'UploadBtn'); if (z) z.classList.remove('drag-over'); });
+}
+card.addEventListener('dragover', function (e) {
+e.preventDefault();
+var k = open(), z = k && $(k + 'UploadBtn');
+if (z && !z.hidden && !z.classList.contains('loaded')) z.classList.add('drag-over');
+});
+card.addEventListener('dragleave', function (e) {
+if (e.relatedTarget && card.contains(e.relatedTarget)) return;
+clear();
+});
+card.addEventListener('drop', function (e) {
+e.preventDefault();
+clear();
+var k = open();
+var file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+if (!k || !file) return;
+var zone = $(k + 'UploadBtn');
+if (zone && zone.classList.contains('loaded')) {
+if (o.say) o.say(k === 'photo' ? 'Remove the photo first to add another' : 'Remove the track first to add another', zone);
+return;
+}
+var why = refusal(k, file);
+if (why) { if (o.say) o.say(why, zone && !zone.hidden ? zone : card); return; }
+var input = $(o.inputs[k]);
+if (!input) return;
+var dt = new DataTransfer();
+dt.items.add(file);
+input.files = dt.files;
+input.dispatchEvent(new Event('change', { bubbles: true }));
+});
+}
+['photo', 'music'].forEach(function (kind) {
+wireBin(kind);
+var zone = $(kind + 'UploadBtn');
+if (zone) zone.addEventListener('focusin', function (e) { lastIn[kind] = e.target; });
+});
+function forget(e) {
+['photo', 'music'].forEach(function (kind) {
+var zone = $(kind + 'UploadBtn');
+if (zone && !zone.contains(e.target)) lastIn[kind] = null;
+});
+}
+document.addEventListener('focusin', forget);
+document.addEventListener('pointerdown', forget, true);
+global.SkriblPendingCards = { render: render, renderRow: renderRow, removeNow: removeNow, bindDrops: bindDrops };
+})(window);

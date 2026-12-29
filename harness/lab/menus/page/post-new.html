@@ -1,0 +1,1274 @@
+
+<!DOCTYPE html>
+
+<html lang="en">
+<head><script src="a/shim-post-new-c36948a2.js"></script>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Blooby Pad</title>
+<link href="a/styles-ae6f5cf5.css" rel="stylesheet"/>
+<link href="a/sidepill-4782314b.css" rel="stylesheet"/><link href="a/sidetabs-3ce1a24c.css" rel="stylesheet"/><link href="a/papertabs-432647ac.css" rel="stylesheet"/><link href="a/signed-b9fde8c6.css" rel="stylesheet"/>
+<link href="a/learncard-135e401f.css" rel="stylesheet"/>
+<link href="a/posted-234e4d4e.css" rel="stylesheet"/>
+
+<meta content="#0b0d12" data-dark="#0b0d12" data-light="#fbfcfd" name="theme-color"/>
+
+
+<script data-build="cdb4b2d4c756" data-build-url="/build.json" data-scope="/skribl-pad /flip /library" data-sw="/sw.js" defer="" src="a/5cc38d4f/lib/offline.js"></script>
+<script src="a/i-b50f83eb.js"></script>
+<script src="a/i-6216933d.js"></script>
+<script src="a/i-10d0233b.js"></script>
+<script src="a/i-7ecefd32.js"></script>
+<style>
+  .canvas-empty-hint > span:first-child { animation: canvas-empty-late 0.3s ease 1.2s backwards; }
+  .canvas-empty-hint:is(.is-hand, .is-typed) > span:first-child { animation: none; }
+  @keyframes canvas-empty-late { from { color: transparent; } }
+  html[data-hello-comes] .canvas-empty-hand:not([data-state]) { animation: canvas-hand-late 0.3s ease 9s backwards; }
+  @keyframes canvas-hand-late { from { opacity: 0; } }
+</style>
+<script src="a/56910e11/lib/canvassizes.js"></script>
+<script src="a/56f302de/lib/chromefit.js"></script>
+<style>
+  html:not(.skribl-fit) :is(.flip-stage .flip-wrap, body:not(.letters-mode) .canvas-area .canvas-wrap) {
+    visibility: hidden; animation: skribl-fit-late 0s linear 4s forwards;
+  }
+  
+  @media (min-width: 900px) and (min-height: 520px) {
+    html:not(.skribl-fit) body:not(.letters-mode) :is(#toolBar, .flip-tools) { visibility: hidden; animation: skribl-fit-late 0s linear 4s forwards; }
+  }
+  @keyframes skribl-fit-late { to { visibility: visible; } }
+  
+  
+</style>
+<script src="a/i-7f3ca584.js"></script>
+<style>html,body,html *{-webkit-text-size-adjust:100%!important;text-size-adjust:100%!important}html.is-app body{overscroll-behavior:auto!important}html,body{scrollbar-width:none}::-webkit-scrollbar{display:none}.mock-cover{position:fixed;inset:0;z-index:99999;background:#f7f5fa;transition:opacity .24s ease}:root[data-theme=dark] .mock-cover{background:#0f1218}.mock-cover.is-gone{opacity:0}</style></head>
+<body>
+<div aria-hidden="true" class="app-edge"></div>
+<h1 class="vis-hidden">Blooby Pad</h1>
+<div aria-hidden="true" class="pull-gap" data-pull="app" data-pull-from=".header" data-pull-moves=".app" data-pull-src="a/087879ae/lib/pullrefresh.js" hidden=""><svg aria-hidden="true" class="pull-ring" focusable="false" viewbox="0 0 24 24"><circle class="pull-arc" cx="12" cy="12" r="9" transform="rotate(-90 12 12)"></circle></svg></div>
+<div class="app">
+<div class="header">
+<div class="compose-lead editor-lead">
+<button aria-label="Back" class="icon-btn compose-close editor-back" id="editorBackBtn" title="Back" type="button">
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewbox="0 0 24 24"><path d="M15 18l-6-6 6-6"></path></svg>
+</button>
+<div aria-label="The two sides of the paper" class="side-pill" id="sidePill" role="group">
+<span aria-hidden="true" class="sp-art sp-groove"></span>
+<button aria-pressed="true" class="sp-side" data-side="skribl" type="button"><span><span>Pad</span></span></button>
+<button aria-label="Bloob, the words on the back of your drawing" aria-pressed="false" class="sp-side" data-side="bloob" type="button"><span><span>Bloob</span></span></button>
+<span aria-hidden="true" class="sp-well"><span class="sp-card" id="sideCard"><span class="sp-art sp-face"></span><span class="sp-lens"><span class="sp-said"><span><span>Pad</span></span><span><span>Bloob</span></span></span></span></span></span>
+</div>
+<template id="ownMark">
+<svg aria-hidden="true" class="brand-mark brand-blooby" fill="none" focusable="false" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.3" viewbox="0 0 57 34" xmlns="http://www.w3.org/2000/svg"><g transform="skewX(-8)"><path d="M 5.6,23.6 C 7.6,20.6 9.7,12.2 9.2,6.4 C 8.8,2.8 7.0,3.9 7.3,7.8 C 7.6,12.6 8.2,19.6 8.8,23.4 C 9.1,20.2 10.8,17.0 12.6,16.8 C 14.4,16.6 15.0,19.3 13.8,21.5 C 12.8,23.4 10.8,24.3 9.3,23.2 C 10.8,24.4 13.0,24.2 14.3,23.0 C 15.2,22.2 16.0,21.2 16.8,19.8 C 18.6,16.4 20.1,8.8 19.5,4.8 C 19.1,1.6 17.3,2.9 17.6,6.8 C 18.0,11.8 18.8,19.6 19.8,22.6 C 20.6,24.6 22.8,24.6 24.2,22.9 C 25.4,21.3 26.2,17.2 27.8,16.3 C 26.3,16.30 24.9,17.96 24.9,20.00 C 24.9,22.04 26.1,23.70 27.6,23.70 C 29.1,23.70 30.3,22.04 30.3,20.00 C 30.3,17.96 29.7,16.40 28.2,16.40 C 29.6,17.2 32.2,17.0 34.4,16.3 C 32.9,16.30 31.5,17.96 31.5,20.00 C 31.5,22.04 32.7,23.70 34.2,23.70 C 35.7,23.70 36.9,22.04 36.9,20.00 C 36.9,17.96 36.3,16.40 34.8,16.40 C 36.0,17.0 37.6,16.8 38.8,15.6 C 40.0,13.6 41.4,10.0 41.2,6.4 C 41.0,2.8 39.0,3.9 39.3,7.8 C 39.6,12.6 40.2,19.6 40.8,23.4 C 41.1,20.2 42.8,17.0 44.6,16.8 C 46.4,16.6 47.0,19.3 45.8,21.5 C 44.8,23.4 42.8,24.3 41.3,23.2 C 42.8,24.4 45.0,24.2 46.3,23.0 C 47.2,21.8 47.8,18.6 48.2,16.4 C 48.0,19.4 48.2,22.8 49.8,23.5 C 51.2,24.0 52.2,20.8 52.8,16.4 C 52.6,21.0 52.4,26.6 51.5,29.6 C 50.6,32.6 47.5,32.8 47.8,30.0 C 48.1,27.4 51.6,25.4 54.8,23.2"></path><path class="brand-period" d="M 57.0,23.0 C 57.4,22.5 57.9,22.8 57.6,23.3" stroke="#ff6f91"></path></g></svg></template>
+</div>
+<div class="rec-indicator" hidden="" id="recIndicator">
+<span class="dot"></span>
+<button aria-label="Let it dry" class="wet-drop" hidden="" id="wetDrop" type="button"><svg aria-hidden="true" viewbox="0 0 12 16"><path d="M6 1.2C6 1.2 1.4 6.9 1.4 10.1A4.6 4.6 0 0 0 10.6 10.1C10.6 6.9 6 1.2 6 1.2Z"></path></svg></button>
+<span aria-hidden="true" class="rec-bars"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+<span class="rec-timer" id="recTimer">0:00</span>
+<span class="rec-plays" id="recPlays">plays 0:00</span>
+</div>
+<div class="actions" id="actions">
+<button class="btn record" hidden="" id="recordBtn" title="Start recording" type="button">
+<svg aria-hidden="true" fill="currentColor" viewbox="0 0 24 24"><circle cx="12" cy="12" r="8"></circle></svg>
+<span class="btn-label">Record</span>
+</button>
+<div class="play-wrap" hidden="" id="playWrap">
+<button aria-label="Play" class="btn play btn-icon" id="playBtn" title="Play" type="button">
+<svg aria-hidden="true" fill="currentColor" viewbox="0 0 24 24"><path d="M6 4l14 8-14 8z"></path></svg>
+<span class="btn-label">Play</span>
+</button>
+<span class="duration-badge" hidden="" id="durationBadge">0:00</span>
+<span class="speed-only pad-speed" id="padSpeed"></span>
+</div>
+<button class="btn post" disabled="" id="postBtn" title="Post it and get a link anyone can open" type="button">
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" viewbox="0 0 24 24"><line x1="22" x2="11" y1="2" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+<span class="btn-label">Post<span class="post-long"> to Blooby</span></span>
+</button>
+<button aria-controls="menuSheet" aria-expanded="false" aria-haspopup="dialog" aria-label="More options" class="icon-btn" id="menuBtn" title="More" type="button">
+<svg aria-hidden="true" fill="currentColor" viewbox="0 0 24 24"><circle cx="5" cy="12" r="2"></circle><circle cx="12" cy="12" r="2"></circle><circle cx="19" cy="12" r="2"></circle></svg>
+</button>
+</div>
+</div>
+<div aria-hidden="true" class="name-shell" id="nameShell" inert="">
+<div class="name-clip">
+<div class="name-panel" id="namePanel">
+<input aria-label="Name your drawing" autocomplete="off" class="name-input" id="skriblName" maxlength="80" placeholder="Untitled" spellcheck="false" type="text"/>
+<button class="name-done" id="nameDone" type="button">Done</button>
+</div>
+</div>
+</div>
+<div aria-hidden="true" class="tune-shell" id="tuneShell" inert="">
+<div class="tune-clip">
+<div class="tune-panel" id="tunePanel">
+<div class="tune-head"><span class="tune-title" id="tuneTitle">Tune</span><button class="tune-done" id="tuneDone" type="button">Done</button></div>
+<div class="tune-row" id="tuneGridRow"><span class="tune-label"><span class="tune-name">Grid</span><span class="tune-hint">alignment guides</span></span><button aria-checked="false" aria-label="Grid overlay" class="onion-tint" id="gridBtn" role="switch" title="Overlay alignment guides on the canvas" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" viewbox="0 0 24 24"><rect height="16" rx="1.5" width="16" x="4" y="4"></rect><line x1="4" x2="20" y1="10.7" y2="10.7"></line><line x1="4" x2="20" y1="17.3" y2="17.3"></line><line x1="10.7" x2="10.7" y1="4" y2="20"></line><line x1="17.3" x2="17.3" y1="4" y2="20"></line></svg></button><span class="onion-group" hidden="" id="gridDensityGroup"><span aria-label="Grid density" class="seg onion-seg" id="gridDensitySeg" role="group" title="How fine the alignment grid is"><span class="seg-slider"></span><button data-density="coarse" title="Fewer, larger cells" type="button">Coarse</button><button class="on" data-density="medium" title="The default grid" type="button">Medium</button><button data-density="fine" title="More, smaller cells" type="button">Fine</button></span></span></div>
+<div class="tune-row" id="tuneLayersRow"><span class="tune-label"><span class="tune-name">Stroke layers</span><span class="tune-hint">no dark spots where see-through ink overlaps</span></span><button aria-checked="true" aria-label="Stroke layers" class="onion-tint" id="strokeLayersBtn" role="switch" title="Draw each see-through stroke on its own layer, so overlaps inside one stroke do not stack into dark spots" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24"><path d="M12 5.25 3 9.75l9 4.5 9-4.5-9-4.5z"></path><path d="M3 14.25l9 4.5 9-4.5"></path></svg></button></div>
+<div class="tune-row" id="tuneMirrorRow"><span class="tune-label"><span class="tune-name">Mirror</span><span class="tune-hint">reflects across the canvas centre</span></span><span aria-label="Mirror drawing" class="seg onion-seg" id="mirrorSeg" role="group"><span class="seg-slider"></span><button class="on" data-mirror="off" title="No mirroring" type="button">Off</button><button aria-label="Mirror left to right" data-mirror="vertical" title="Mirror left to right" type="button"><svg aria-hidden="true" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24" width="18"><path d="M12 3v18" opacity=".75" stroke-dasharray="2.5 2.5"></path><path d="M9.5 8 5 12l4.5 4"></path><path d="M14.5 8 19 12l-4.5 4"></path></svg></button><button aria-label="Mirror top to bottom" data-mirror="horizontal" title="Mirror top to bottom" type="button"><svg aria-hidden="true" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24" width="18"><path d="M3 12h18" opacity=".75" stroke-dasharray="2.5 2.5"></path><path d="M8 9.5 12 5l4 4.5"></path><path d="M8 14.5 12 19l4-4.5"></path></svg></button><button aria-label="Four-way mirror" data-mirror="both" title="Four-way mirror" type="button"><svg aria-hidden="true" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24" width="18"><path d="M12 3v18M3 12h18" opacity=".75" stroke-dasharray="2.5 2.5"></path><path d="M9 5.5H5.5V9M15 5.5h3.5V9M9 18.5H5.5V15M15 18.5h3.5V15"></path></svg></button></span></div>
+<div class="tune-row" id="tunePauseRow"><span class="tune-label"><span class="tune-name">Pauses</span><span class="tune-hint">idle gaps between strokes</span></span><span aria-label="Pause handling" class="seg onion-seg" id="pauseSeg" role="group"><span class="seg-slider"></span><button data-pause="keep" title="Replay every pause exactly as you drew it" type="button">Keep</button><button data-pause="trim" title="Shorten long pauses to a quarter second" type="button">Trim</button><button class="on" data-pause="tight" title="Squeeze pauses right down (the default)" type="button">Tight</button></span></div>
+<div class="tune-row" id="tuneSpeedRow"><span class="tune-label"><span class="tune-name">Watching speed</span><span class="tune-hint">how fast Play shows your drawing</span></span><span class="speed-only tune-speed" id="tuneSpeed"></span></div>
+</div>
+</div>
+</div>
+<div class="menu-overlay" hidden="" id="menuOverlay">
+<div aria-label="More options" aria-modal="true" class="menu-sheet" id="menuSheet" role="dialog">
+<div class="menu-handle"></div>
+<div class="menu-page" data-menu-page="main">
+<span aria-label="Editor" class="seg menu-editor-seg" role="group"><span class="seg-slider"></span><button aria-label="Pad, the editor you are in" class="menu-editor on" type="button"><svg aria-hidden="true" class="nib-ic" focusable="false" viewbox="-28.78 -11.21 39.99 23.85">
+<path class="nib-line" d="M -27.18 10.18 C -20.18 7.18 -16.18 13.18 -10.18 10.18" fill="none" pathlength="1" stroke="#7c5cff" stroke-linecap="round" stroke-width="2"></path>
+<g class="nib-pen"><path class="nib-body" d="M 2.19 -7.71 L 7.71 -2.19 L 3.18 4.31 C -0.57 7.07 -5.3 8.56 -10.18 10.18 C -8.56 5.3 -7.07 0.57 -4.31 -3.18 Z" fill="currentColor"></path>
+<path class="nib-collar" d="M 4.38 -10.61 L 10.61 -4.38 L 8.98 -2.76 L 2.76 -8.98 Z" fill="currentColor"></path>
+<path class="nib-dip" d="M -5.12 8.46 C -6.77 9.06 -8.47 9.61 -10.18 10.18 C -9.61 8.47 -9.06 6.77 -8.46 5.12 Z" fill="#7c5cff"></path>
+<path class="nib-slit" d="M -1.84 1.84 L -6.79 6.79" fill="none" stroke="#7c5cff" stroke-width="1.25"></path>
+<circle class="nib-hole" cx="-1.13" cy="1.13" fill="#7c5cff" r="1.75"></circle></g>
+</svg><span>Pad</span></button>
+<a aria-label="Blooby Flip: make an animation page by page, a separate draft from this one" class="menu-editor" href="/flip" id="flipBtn"><svg aria-hidden="true" class="book-ic" focusable="false" viewbox="1.85 4.09 20.3 16.71">
+<path class="book-page" d="M 11.25 6.75 C 8.85 5.3 6.1 4.95 3 5.45 L 3 18.35 C 6.1 17.85 8.85 18.2 11.25 19.65 Z" fill="#fff" stroke="currentColor" stroke-linejoin="round" stroke-width="1.1"></path>
+<path class="book-page" d="M 12.75 6.75 C 15.15 5.3 17.9 4.95 21 5.45 L 21 18.35 C 17.9 17.85 15.15 18.2 12.75 19.65 Z" fill="#fff" stroke="currentColor" stroke-linejoin="round" stroke-width="1.1"></path>
+<path class="book-trail" d="M 5.6 15.2 C 6.9 9.4 10.9 8.4 14.1 12.4" fill="none" opacity=".75" pathlength="1" stroke="#7c5cff" stroke-dasharray="0.001 0.12" stroke-linecap="round" stroke-width="1.5"></path>
+<circle class="book-ball" cx="16" cy="14.1" fill="#7c5cff" r="2.05"></circle>
+</svg><span>Flip</span></a></span>
+<div class="menu-tiles">
+<button class="menu-tile" data-menu-go="new" id="menuNewTile" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><line x1="12" x2="12" y1="5" y2="19"></line><line x1="5" x2="19" y1="12" y2="12"></line></svg><span>New</span></button>
+<button aria-label="Save draft to your account" class="menu-tile" id="saveCloudDraftItem" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="M17.5 19a4.5 4.5 0 1 0-1.4-8.8A6 6 0 0 0 4.5 13 3 3 0 0 0 6 19z"></path><path d="M12 12v6"></path><path d="M9.5 14.5 12 12l2.5 2.5"></path></svg><span>Save</span></button>
+<button class="menu-tile" id="exportItem" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" x2="12" y1="15" y2="3"></line></svg><span>Export</span></button>
+<a aria-label="Your Studio" class="menu-tile" data-studio-tile="" href="/studio" id="postedItem"><svg aria-hidden="true" class="nib-ic" focusable="false" viewbox="-28.78 -11.21 39.99 23.85">
+<path class="nib-line" d="M -27.18 10.18 C -20.18 7.18 -16.18 13.18 -10.18 10.18" fill="none" pathlength="1" stroke="#7c5cff" stroke-linecap="round" stroke-width="2"></path>
+<g class="nib-pen"><path class="nib-body" d="M 2.19 -7.71 L 7.71 -2.19 L 3.18 4.31 C -0.57 7.07 -5.3 8.56 -10.18 10.18 C -8.56 5.3 -7.07 0.57 -4.31 -3.18 Z" fill="currentColor"></path>
+<path class="nib-collar" d="M 4.38 -10.61 L 10.61 -4.38 L 8.98 -2.76 L 2.76 -8.98 Z" fill="currentColor"></path>
+<path class="nib-dip" d="M -5.12 8.46 C -6.77 9.06 -8.47 9.61 -10.18 10.18 C -9.61 8.47 -9.06 6.77 -8.46 5.12 Z" fill="#7c5cff"></path>
+<path class="nib-slit" d="M -1.84 1.84 L -6.79 6.79" fill="none" stroke="#7c5cff" stroke-width="1.25"></path>
+<circle class="nib-hole" cx="-1.13" cy="1.13" fill="#7c5cff" r="1.75"></circle></g>
+</svg><span>Studio</span></a>
+</div>
+<div class="menu-list">
+<button class="menu-item menu-feature" id="helpItem" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" viewbox="0 0 24 24"><circle cx="12" cy="12" r="9.5"></circle><path d="M10 8.6v6.8l5.6-3.4z" fill="currentColor"></path></svg><span class="menu-item-text">How the Pad works<span class="menu-item-sub">Ask in your own words</span></span><svg aria-hidden="true" class="menu-chev" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewbox="0 0 24 24"><path d="M9 6l6 6-6 6"></path></svg></button>
+<button aria-controls="tunePanel" aria-expanded="false" class="menu-item" id="tuneBtn" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewbox="0 0 24 24"><line x1="4" x2="20" y1="8" y2="8"></line><circle cx="15" cy="8" fill="var(--menu-card)" r="2.6"></circle><line x1="4" x2="20" y1="16" y2="16"></line><circle cx="9" cy="16" fill="var(--menu-card)" r="2.6"></circle></svg><span class="menu-item-text">Tune<span class="menu-item-sub">Grid, mirror, pauses and speed</span></span><svg aria-hidden="true" class="menu-chev" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewbox="0 0 24 24"><path d="M9 6l6 6-6 6"></path></svg></button>
+<button class="menu-item" hidden="" id="homeScreenItem" type="button">
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="18" rx="4" width="18" x="3" y="3"></rect><path d="M12 8v8M8 12h8"></path></svg>
+<span class="menu-item-text">Add to Home Screen<span class="menu-item-sub">Open Blooby like an app</span></span>
+</button><button class="menu-item" hidden="" id="reloadAppItem" type="button">
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path></svg>
+<span class="menu-item-text">Reload<span class="menu-item-sub">Get the newest version</span></span>
+</button>
+<button class="menu-item" id="openCloudDraftItem" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="16" rx="2" width="18" x="3" y="4"></rect><path d="M3 9h18"></path><path d="M8 13h8M8 16h5"></path></svg><span class="menu-item-text">Your drafts<span class="menu-item-sub">Open, rename, keep as a file</span></span><svg aria-hidden="true" class="menu-chev" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewbox="0 0 24 24"><path d="M9 6l6 6-6 6"></path></svg></button>
+<a class="menu-item" href="/explore" id="galleryItem"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="7" rx="1.5" width="7" x="3" y="3"></rect><rect height="7" rx="1.5" width="7" x="14" y="3"></rect><rect height="7" rx="1.5" width="7" x="3" y="14"></rect><rect height="7" rx="1.5" width="7" x="14" y="14"></rect></svg><span class="menu-item-text">Gallery<span class="menu-item-sub">Everyone’s art on Blooby</span></span><svg aria-hidden="true" class="menu-chev" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewbox="0 0 24 24"><path d="M9 6l6 6-6 6"></path></svg></a>
+<button class="menu-item" data-menu-go="settings" id="menuSettingsItem" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="M10.09 2.59 L13.91 2.59 L14.13 5.12 L15.36 5.63 L17.30 4.00 L20.00 6.70 L18.37 8.64 L18.88 9.87 L21.41 10.09 L21.41 13.91 L18.88 14.13 L18.37 15.36 L20.00 17.30 L17.30 20.00 L15.36 18.37 L14.13 18.88 L13.91 21.41 L10.09 21.41 L9.87 18.88 L8.64 18.37 L6.70 20.00 L4.00 17.30 L5.63 15.36 L5.12 14.13 L2.59 13.91 L2.59 10.09 L5.12 9.87 L5.63 8.64 L4.00 6.70 L6.70 4.00 L8.64 5.63 L9.87 5.12Z"></path><circle cx="12" cy="12" r="3"></circle></svg><span class="menu-item-text">Settings<span class="menu-item-sub">Theme, tips and canvas</span></span><svg aria-hidden="true" class="menu-chev" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewbox="0 0 24 24"><path d="M9 6l6 6-6 6"></path></svg></button>
+</div>
+<div class="menu-foot">
+<button class="menu-foot-link" data-skribl-report="" id="reportItem" type="button">Report a problem</button>
+<span class="menu-version">Blooby Pad · v331</span>
+</div>
+<div class="menu-movers" hidden="">
+<button class="sdrafts-this-name" data-drafts-slot="name" id="nameItem" type="button"><span class="sdrafts-this-k">This drawing</span><span class="sdrafts-this-v"><span id="nameItemSub">Untitled</span><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"></path></svg></span></button>
+<button class="menu-item" data-drafts-slot="file" id="saveDraftItem" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg><span class="menu-item-text">Save as a file<span class="menu-item-sub">A .skribl file to keep or move</span></span></button>
+<button class="menu-item" data-drafts-slot="file" id="loadDraftItem" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg><span class="menu-item-text">Open a file…<span class="menu-item-sub">A .skribl file you saved</span></span></button>
+</div>
+</div>
+<div class="menu-page" data-menu-page="new" hidden="">
+<div class="menu-page-head"><button aria-label="Back" class="menu-back" data-menu-go="main" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewbox="0 0 24 24"><path d="M15 6l-6 6 6 6"></path></svg></button><h2 class="menu-page-title">New drawing</h2></div>
+<div class="menu-label" id="newSizeLbl">Canvas shape</div>
+<span aria-labelledby="newSizeLbl" class="seg menu-shape-seg" id="newSizeSeg" role="group"><span class="seg-slider"></span><button class="on" data-size="classic" type="button"><i aria-hidden="true" class="menu-shape" style="width:24px;height:18px"></i><span class="menu-shape-lbl">4:3</span></button><button data-size="wide" type="button"><i aria-hidden="true" class="menu-shape" style="width:28px;height:16px"></i><span class="menu-shape-lbl">16:9</span></button><button data-size="square" type="button"><i aria-hidden="true" class="menu-shape" style="width:20px;height:20px"></i><span class="menu-shape-lbl">1:1</span></button><button data-size="tall" type="button"><i aria-hidden="true" class="menu-shape" style="width:16px;height:28px"></i><span class="menu-shape-lbl">9:16</span></button></span>
+<button class="menu-start" id="clearMenuItem" type="button"><span class="new-label">Start a new drawing</span></button>
+<p class="menu-page-note" id="newSkriblNote">This one isn’t lost: Undo brings it back.</p>
+</div>
+<div class="menu-page" data-menu-page="settings" hidden="">
+<div class="menu-page-head"><button aria-label="Back" class="menu-back" data-menu-go="main" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewbox="0 0 24 24"><path d="M15 6l-6 6 6 6"></path></svg></button><h2 class="menu-page-title">Settings</h2></div>
+<div class="menu-row">
+<span class="menu-row-label">Theme</span>
+<span aria-label="Interface theme" class="seg theme-seg" id="themeSeg" role="group"><span class="seg-slider"></span><button data-theme="system" title="Follow the device's appearance setting" type="button">System</button><button data-theme="dark" type="button">Dark</button><button data-theme="light" type="button">Light</button></span>
+</div>
+<div class="menu-row">
+<span class="menu-row-label">Tips<span class="menu-row-sub">First-time notes</span></span>
+<span aria-label="First-use tips" class="seg hint-seg" id="hintSeg" role="group"><span class="seg-slider"></span><button data-hints="on" type="button">On</button><button data-hints="off" type="button">Off</button></span>
+</div>
+<div class="menu-row">
+<span class="menu-row-label">Help cards<span class="menu-row-sub" id="cardSegSub">Hold a button</span></span>
+<span aria-label="Help cards" class="seg hint-seg" id="cardSeg" role="group"><span class="seg-slider"></span><button class="on" data-cards="on" type="button">On</button><button data-cards="off" type="button">Off</button></span>
+</div>
+<div class="menu-row">
+<span class="menu-row-label">Canvas</span>
+<span aria-label="Canvas shape" class="seg canvas-seg" id="canvasSeg" role="group"><span class="seg-slider"></span><button data-size="classic" type="button">4:3</button><button data-size="wide" type="button">16:9</button><button data-size="square" type="button">1:1</button><button data-size="tall" type="button">9:16</button></span>
+</div>
+<div class="menu-row-note" id="canvasSegNote"></div>
+</div>
+</div>
+</div>
+<input accept=".skribl,application/json,text/plain,application/octet-stream,text/*" aria-label="Open a saved .skribl file" id="draftInput" style="display:none" type="file"/>
+<div class="menu-overlay" hidden="" id="exportOverlay">
+<div aria-label="Export your drawing" aria-modal="true" class="menu-sheet export-sheet" id="exportSheet" role="dialog">
+<div class="menu-handle"></div>
+<div class="export-head">Export your drawing</div>
+<div class="export-sub" id="exportSub">Choose a format</div>
+<div class="export-ready" data-kind-gif="GIF" data-kind-picture="Image" data-kind-video="Video" data-ready-gif="Your GIF is ready" data-ready-picture="Your picture is ready" data-ready-video="Your video is ready" data-verb-image="Save Image" data-verb-video="Save Video" hidden="" id="exportReady">
+<div class="export-list export-ready-file">
+<div class="export-opt">
+<div class="export-opt-icon export-ready-pic"><img alt="" id="exportReadyPic"/></div>
+<div class="export-opt-text"><span class="export-opt-title" id="exportReadyName"></span><span class="export-opt-desc" id="exportReadySize"></span></div>
+</div>
+</div>
+<button class="post-submit export-ready-save" id="exportReadySave" type="button">Save to Photos</button>
+<p class="export-opt-desc export-ready-say">Your phone’s own sheet opens next: tap <b id="exportReadyVerb">Save Image</b>.</p>
+<button class="export-opt export-ready-other" id="exportReadyOther" type="button"><span class="export-opt-title">Choose another format</span></button>
+</div>
+<div class="export-nameblock">
+<label class="export-optlbl" for="exportName">File name</label>
+<div class="export-namerow">
+<input aria-describedby="exportNameExt" autocomplete="off" class="export-nameinput" id="exportName" placeholder="Untitled drawing" spellcheck="false" type="text"/>
+<span class="export-nameext" id="exportNameExt">.gif / .png / .mp4</span>
+</div>
+</div>
+<div class="export-list">
+<button class="export-opt" id="exportPng" title="Save a still image" type="button">
+<div class="export-opt-icon">
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="18" rx="2" width="18" x="3" y="3"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><path d="M21 15l-5-5L5 21"></path></svg>
+</div>
+<div class="export-opt-text">
+<span class="export-opt-title">Image (PNG)</span>
+<span class="export-opt-desc">The final drawing as a still image</span>
+</div>
+</button>
+<button class="export-opt" id="exportVideo" title="Save it as a video file" type="button">
+<div class="export-opt-icon">
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"></polygon><rect height="14" rx="2" width="15" x="1" y="5"></rect></svg>
+</div>
+<div class="export-opt-text">
+<span class="export-opt-title">Video</span>
+<span class="export-opt-desc" id="exportVideoDesc">Replay of your drawing with music</span>
+</div>
+</button>
+<div class="export-opt-group">
+<button class="export-opt" id="exportGif" title="Save a silent looping GIF — good for chat and forums" type="button">
+<div class="export-opt-icon">
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z"></path></svg>
+</div>
+<div class="export-opt-text">
+<span class="export-opt-title">GIF</span>
+<span class="export-opt-desc" id="exportGifDesc">Just the strokes — loops, no sound</span>
+</div>
+</button>
+<div class="export-gif-toggle" id="exportGifToggle">
+<span class="export-optlbl" id="exportGifBgLbl">Background</span>
+<div aria-labelledby="exportGifBgLbl" class="gif-seg" role="group">
+<button class="gif-seg-btn active" data-gif-bg="color" type="button">Solid</button>
+<button class="gif-seg-btn" data-gif-bg="transparent" type="button">Transparent</button>
+</div>
+</div>
+</div>
+</div>
+<div class="export-gif-toggle export-end" data-credit-icon="a/blooby-icon-192-fe96eb35.png" data-credit-label="Blooby" data-credit-name="You" data-credit-who="@owner" id="exportEnd">
+<span class="export-optlbl" id="exportEndLbl">Ending</span>
+<div aria-labelledby="exportEndLbl" class="gif-seg" role="group">
+<button aria-pressed="true" class="gif-seg-btn active" data-end="credit" type="button">Credit</button>
+<button aria-pressed="false" class="gif-seg-btn" data-end="none" type="button">None</button>
+</div>
+</div>
+<p class="export-end-note" id="exportEndNote"><span data-end-says="credit">Video and GIF end with <b>drawn on Blooby · @owner</b>, after the drawing.</span><span data-end-off="" data-end-says="none">Video and GIF end with the drawing.</span></p>
+<div class="vid" hidden="" id="videoPage">
+<div class="menu-page-head"><button aria-label="Back" class="menu-back" id="videoBack" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewbox="0 0 24 24"><path d="M15 6l-6 6 6 6"></path></svg></button><h2 class="menu-page-title">Your video</h2></div>
+<div class="vid-stage" id="videoStage"><span aria-hidden="true" class="vid-play"><svg aria-hidden="true" fill="currentColor" viewbox="0 0 24 24"><path d="M6 4l14 8-14 8z"></path></svg></span></div>
+<div class="vid-time"><span id="videoNow">0:00</span><input aria-label="Where you are in the video" class="slider" id="videoSeek" max="1000" min="0" type="range" value="0"/><span id="videoAll">0:00</span></div>
+<div aria-label="Shape" class="dp-choices vid-shapes" role="group">
+<button aria-pressed="false" class="dp-choice" data-shape="drawn" type="button"><svg aria-hidden="true" class="vid-ic" fill="none" height="24" stroke="currentColor" stroke-width="2" viewbox="0 0 34 24" width="34"><rect height="19" rx="3" width="26" x="4.0" y="2.5"></rect></svg><span class="dp-k">As drawn</span></button>
+<button aria-pressed="false" class="dp-choice" data-shape="tall" type="button"><svg aria-hidden="true" class="vid-ic" fill="none" height="24" stroke="currentColor" stroke-width="2" viewbox="0 0 34 24" width="34"><rect height="21" rx="3" width="11" x="11.5" y="1.5"></rect></svg><span class="dp-k">Tall</span></button>
+<button aria-pressed="false" class="dp-choice" data-shape="wide" type="button"><svg aria-hidden="true" class="vid-ic" fill="none" height="24" stroke="currentColor" stroke-width="2" viewbox="0 0 34 24" width="34"><rect height="16" rx="3" width="29" x="2.5" y="4.0"></rect></svg><span class="dp-k">Wide</span></button>
+<button aria-pressed="false" class="dp-choice" data-shape="square" type="button"><svg aria-hidden="true" class="vid-ic" fill="none" height="24" stroke="currentColor" stroke-width="2" viewbox="0 0 34 24" width="34"><rect height="19" rx="3" width="19" x="7.5" y="2.5"></rect></svg><span class="dp-k">Square</span></button>
+</div>
+<div class="vid-card">
+<div class="crossfade-row"><label class="crossfade-label" for="videoSize">Size</label><input class="slider" id="videoSize" max="300" min="100" step="1" type="range" value="100"/><span class="crossfade-val" id="videoSizeVal">100%</span></div>
+<div class="mt-switch"><span class="mt-switch-words"><span class="mt-k">Its name at the start</span> <span class="mt-v">Its name and yours, in your hand.</span></span><button aria-checked="false" aria-label="Its name at the start" class="layer-toggle" id="videoName" role="switch" type="button"><span class="layer-toggle-knob"></span></button></div>
+<div class="vid-names" hidden="" id="videoNames"><input aria-label="Its name" autocomplete="off" class="export-nameinput" id="videoWords" maxlength="48" placeholder="Its name" type="text"/><input aria-label="Your name" autocomplete="off" class="export-nameinput" id="videoBy" maxlength="40" placeholder="Your name" type="text"/></div>
+</div>
+<div class="vid-act" id="videoAct"><button class="post-submit" id="videoMake" type="button">Make the video</button>
+<p class="export-end-note vid-foot" id="videoFoot" role="status"></p></div>
+</div>
+<div class="export-progress" hidden="" id="exportProgress">
+<div class="export-progress-bar"><div class="export-progress-fill" id="exportProgressFill"></div></div>
+<span class="export-progress-label" id="exportProgressLabel">Recording…</span>
+<button aria-label="Cancel export" class="export-cancel" id="exportCancel" type="button">
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.2" viewbox="0 0 24 24"><line x1="18" x2="6" y1="6" y2="18"></line><line x1="6" x2="18" y1="6" y2="18"></line></svg>
+</button>
+</div>
+</div>
+</div>
+<div class="menu-overlay" hidden="" id="postOverlay">
+<div aria-label="Post your drawing" aria-modal="true" class="menu-sheet post-sheet" id="postSheet" role="dialog">
+<div class="menu-handle"></div>
+<div class="post-top">
+<div class="post-top-words">
+<div class="export-head"><span class="post-head-words">Post your drawing</span><span class="post-sound" hidden="" id="postSound"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24">
+<path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle>
+</svg><span class="tab-dot" id="postSoundDot"></span><span class="post-sound-sr" id="postSoundText"></span></span></div>
+<span aria-label="Post it how" class="seg post-wrap-mode post-as" hidden="" id="postAs" role="group"><span class="seg-slider"></span><button data-as="art" data-bold="Post as art" type="button">Post as art</button><button class="on" data-as="post" data-bold="Add to a post" type="button">Add to a post</button></span>
+<div class="export-sub" id="postSub">Add a title and share it to Blooby</div>
+</div>
+</div>
+<div class="post-body" id="postBody">
+<template data-files="a/4a6c5141/lib/bloobwatch.js a/bdf581a2/lib/inklift.js a/99a11d5f/lib/signedname.js a/4529c46e/lib/postname.js" id="postNameTpl"><button aria-label="Read what You wrote" class="skribl-name" data-high="122.7" data-say="You" data-skribl-name="" data-ways="a/820a21c0/lib/evening.js a/8d74a864/lib/tide.js" data-wide="196.4" hidden="" id="postName" type="button"><svg aria-hidden="true" focusable="false" viewbox="0 0 196.4 122.7"><path d="M4.3 14.3l8.6 11 7.5 7.5 19.6 13.2" stroke-width="6.6"></path><path d="M63.7 4.3l-3.2 0.2 -1.1 1.5 -7 21 -12.2 20.8 0.2 3.5 -5.4 32.7 -0.6 15.4" stroke-width="6.6"></path><path d="M111.9 31.7l-2.5 -2.8 -5.5 -2 -3.2 -0.1 -2.9 1.3 -10.5 10.4 -4.4 6.4 -2.5 6.1 -0.1 9.1 2 2.8 8 6 6.3 2.3 13.6 1.5 6.2 -0.3 3.4 -1.1 2.8 -2.9 3.2 -5.4 1.4 -6.9 -1.1 -22 -2.4 -7.2 -3 -4.2 -3.6 -2.5 -4.5 -0.3 -4.5 2 -7 6.1" stroke-width="6.6"></path><path d="M139.1 24.8l1.9 30.8 1.6 7.2 3.4 8.1 4.4 3.8 3.6 1 5.5 -0.6 2.8 -2.3 7.5 -12.5 3.3 -9.3 3.2 -14.9 -0.4 -10.9 -1.7 0.7 -2.8 11.4 -0.6 5.6 1.3 16.1 5.4 12.6 4.1 3.3 4.2 1.2" stroke-width="6.6"></path><path d="M7.3 119.5l12.5 -1.5" stroke-width="5.3"></path><path d="M19.8 118l82 -8.4 30.1 -4" stroke-width="7.0"></path><path d="M131.9 105.6l26.3 -4.3 18 -3.9" stroke-width="8.7"></path><path d="M176.2 97.4l6.6 -2.1 7.2 -3.7" stroke-width="10.2"></path></svg></button></template>
+<div class="post-preview" id="postPreview">
+<img alt="Preview of your drawing" class="post-preview-img" id="postPreviewImg"/>
+</div>
+<div class="post-fields">
+<div class="post-field post-its-bloob" hidden="" id="postItsBloob">
+<span class="post-field-label" id="postItsBloobLabel">Bloob <span class="post-field-optional">its words</span></span>
+<span aria-labelledby="postItsBloobLabel" class="seg" id="postItsBloobSeg" role="group"><span class="seg-slider"></span><button class="on" data-who="all" type="button">Goes with it</button><button data-who="me" type="button">Just for me</button></span>
+<span class="post-speed-hint" data-all="Anyone who can see the drawing can read it." data-me="Only you can read it. Nobody else is told it’s there." id="postItsBloobHint">Anyone who can see the drawing can read it.</span>
+</div>
+<div class="post-field post-comes" hidden="" id="postComes">
+<span class="post-field-label" id="postComesLabel">How it comes <span class="post-field-optional">when your name is touched</span></span>
+<span aria-labelledby="postComesLabel" class="post-comes-row" role="group">
+<button aria-pressed="true" data-comes="ink" type="button"><span aria-hidden="true" class="post-comes-pic"></span>Ink</button>
+<button aria-pressed="false" data-comes="evening" type="button"><span aria-hidden="true" class="post-comes-pic"></span>Evening</button>
+<button aria-pressed="false" data-comes="tide" type="button"><span aria-hidden="true" class="post-comes-pic"></span>Tide</button>
+</span>
+<span class="post-speed-hint" data-evening="It gets dark, the stars come out, and your words are written from them." data-hint="" data-ink="The lines you drew get up and become your words." data-tide="The water comes in over your drawing, and goes out from your words." role="status"></span>
+</div>
+<div class="post-field post-wrap" hidden="" id="postWrap">
+<span class="post-field-label" id="postWrapLabel">Wrap <span class="post-field-optional">what shows before Play</span></span>
+<span aria-labelledby="postWrapLabel" class="seg post-wrap-mode" id="postWrapMode" role="group"><span class="seg-slider"></span><button class="on" data-mode="moment" type="button">A moment</button><button data-mode="paper" type="button">Wrapping paper</button></span>
+<span class="post-wrap-paper" hidden="" id="postWrapPaper">
+<span aria-label="Wrapping paper" class="post-wrap-shelf" role="group"><span class="post-wrap-group" id="postWrapNewGroup"><span class="post-wrap-cap">New</span><span class="post-wrap-tiles"><button aria-label="Draw a new paper" class="post-wrap-tile post-wrap-plus" id="postWrapPlus" type="button"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg></button><button aria-label="The paper you just drew" aria-pressed="false" class="post-wrap-tile" data-paper="new" hidden="" id="postWrapFresh" type="button"><img alt="" decoding="async"/></button></span></span><span class="post-wrap-group" hidden="" id="postWrapMineGroup"><span class="post-wrap-cap">Yours</span><span class="post-wrap-tiles" id="postWrapMine"></span></span><span class="post-wrap-group"><span class="post-wrap-cap">Ready-made</span><span class="post-wrap-tiles" id="postWrapReady"><button aria-label="Confetti" aria-pressed="false" class="post-wrap-tile" data-paper="confetti" type="button"><img alt="" decoding="async" loading="lazy" src="a/confetti-8564216e.webp"/></button><button aria-label="Stars" aria-pressed="false" class="post-wrap-tile" data-paper="stars" type="button"><img alt="" decoding="async" loading="lazy" src="a/stars-0b56f5de.webp"/></button><button aria-label="Plaid" aria-pressed="false" class="post-wrap-tile" data-paper="plaid" type="button"><img alt="" decoding="async" loading="lazy" src="a/plaid-9f276fb3.webp"/></button><button aria-label="Blooby stars" aria-pressed="false" class="post-wrap-tile" data-paper="blooby" type="button"><img alt="" decoding="async" loading="lazy" src="a/blooby-34159efd.webp"/></button><button aria-label="Hearts" aria-pressed="false" class="post-wrap-tile" data-paper="hearts" type="button"><img alt="" decoding="async" loading="lazy" src="a/hearts-d235ef71.webp"/></button><button aria-label="Kraft with string" aria-pressed="false" class="post-wrap-tile" data-paper="kraft" type="button"><img alt="" decoding="async" loading="lazy" src="a/kraft-dba22db8.webp"/></button></span></span></span>
+<span class="post-wrap-see"><label for="postWrapSee">See-through</label><input class="slider" id="postWrapSee" max="100" min="0" step="1" type="range" value="0"/><output for="postWrapSee" id="postWrapSeeN">0%</output></span>
+<span class="post-wrap-off post-wrap-before"><span class="post-field-label" id="postWrapBeforeLabel">Before Play</span><span aria-labelledby="postWrapBeforeLabel" class="seg post-wrap-befores" id="postWrapBefore" role="group"><span class="seg-slider"></span><button class="on" data-before="still" type="button">Still</button><button data-before="draws" type="button">Draws itself</button></span></span>
+<span class="post-wrap-off"><span class="post-field-label" id="postWrapOffLabel">Comes off</span><span aria-labelledby="postWrapOffLabel" class="seg post-wrap-offs" id="postWrapOff" role="group"><span class="seg-slider"></span><button data-off="lift" type="button">Lift</button><button data-off="slide" type="button">Slide</button><button class="on" data-off="peel" type="button">Peel</button><button data-off="unwrap" type="button">Unwrap</button></span></span>
+<span class="post-wrap-off post-wrap-tune" hidden="" id="postWrapTune"><span class="post-field-label" id="postWrapTuneLabel">Opening music</span><button aria-describedby="postWrapTuneLabel" class="post-wrap-act post-tune-add" id="postTuneAdd" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24">
+<path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle>
+</svg>Add a tune</button><span aria-labelledby="postWrapTuneLabel" class="post-tune-card" hidden="" id="postTuneCard" role="group"><span aria-hidden="true" class="post-tune-tile"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24">
+<path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle>
+</svg></span><span class="post-tune-words"><span class="post-tune-name" id="postTuneName"></span><span class="post-tune-meta" id="postTuneMeta"></span></span><button aria-label="Change the tune" class="post-tune-change" id="postTuneChange" type="button">Change</button><button aria-label="Take the tune off" class="post-tune-x" id="postTuneX" type="button"><svg aria-hidden="true" class="mk mk-close" fill="none" focusable="false" height="1em" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="1em"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></span><span class="post-wrap-see post-wrap-fade" hidden="" id="postWrapFadeRow"><label for="postWrapFade">Fade</label><input aria-valuetext="1.8 seconds" class="slider" id="postWrapFade" max="4" min="0" step="0.1" type="range" value="1.8"/><output for="postWrapFade" id="postWrapFadeN">1.8s</output></span></span>
+</span>
+<span class="post-wrap-scrub" hidden="" id="postWrapScrub"><button aria-label="One line back" class="post-wrap-nudge" id="postWrapBack" type="button"><svg aria-hidden="true" viewbox="0 0 16 16"><path d="M10 3 5 8l5 5"></path></svg></button><input aria-describedby="postWrapHint" aria-labelledby="postWrapLabel" class="slider post-wrap-range" id="postWrapRange" max="1" min="1" step="1" type="range" value="1"/><button aria-label="One line on" class="post-wrap-nudge" id="postWrapOn" type="button"><svg aria-hidden="true" viewbox="0 0 16 16"><path d="M6 3l5 5-5 5"></path></svg></button></span>
+<span aria-labelledby="postWrapLabel" class="post-wrap-pages" hidden="" id="postWrapPages" role="group"></span>
+<span aria-live="polite" class="post-speed-hint" id="postWrapHint"></span>
+<span class="post-wrap-acts" hidden="" id="postWrapActs"><button class="post-wrap-act" id="postWrapDraw" type="button"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"></path><path d="m13.5 6.5 4 4"></path></svg>Draw on it</button><button class="post-wrap-act" hidden="" id="postWrapSave" type="button"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"></path></svg>Save to your papers</button><button aria-label="Delete this paper" class="post-wrap-act post-wrap-del" hidden="" id="postWrapDel" type="button"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="M19 6l-1 14H6L5 6"></path><path d="M10 11v6M14 11v6"></path></svg>Delete</button></span>
+</div>
+<label class="post-field" hidden="">
+<span class="post-field-label">Title</span>
+<input autocomplete="off" class="post-input" id="postTitleInput" maxlength="80" placeholder="Untitled drawing" type="text"/>
+</label>
+<label class="post-field" hidden="" id="postCaptionField">
+<span class="post-field-label">Caption <span class="post-field-optional">optional</span></span>
+<span class="post-textarea-wrap"><textarea aria-describedby="postCharCount" class="post-input post-textarea" id="postCaptionInput" maxlength="300" placeholder="Say something about it…" rows="3"></textarea><span aria-hidden="true" class="post-grip" id="postCaptionGrip"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.6" viewbox="0 0 14 14"><path d="M12.5 4.5l-8 8M12.5 8.5l-4 4"></path></svg></span></span>
+<span aria-hidden="true" class="post-char-count" id="postCharCount">0 / 300</span>
+</label>
+<div class="post-field post-speed">
+<span class="post-field-label" id="postSpeedLabel">Viewers start at</span>
+<span aria-labelledby="postSpeedLabel" class="seg" id="postSpeedSeg" role="group"><span class="seg-slider"></span><button class="on" data-speed="auto" type="button">Auto</button><button data-speed="drawn" type="button">As drawn</button><button data-speed="fit" type="button">Fit</button><button aria-controls="postSpeedChips" aria-expanded="false" data-speed="pick" id="postSpeedPick" type="button"><span>Speed</span><svg aria-hidden="true" class="post-speed-caret" viewbox="0 0 12 12"><path d="M2.5 4.5 6 8l3.5-3.5"></path></svg></button></span>
+<span aria-label="Speed" class="post-speed-chips" hidden="" id="postSpeedChips" role="group"><button data-rate="0.25" type="button">¼×</button><button data-rate="0.5" type="button">½×</button><button data-rate="1" type="button">1×</button><button data-rate="2" type="button">2×</button><button data-rate="4" type="button">4×</button><button data-rate="8" type="button">8×</button><button data-rate="16" type="button">16×</button></span>
+<span class="post-speed-hint" id="postSpeedHint"></span>
+</div>
+<div class="post-field post-plays" id="postPlays">
+<span class="post-field-label" id="postPlaysLabel">Plays</span>
+<span aria-labelledby="postPlaysLabel" class="seg" id="postPlaysSeg" role="group"><span class="seg-slider"></span><button class="on" data-plays="once" type="button">Once</button><button data-plays="loop" type="button">On a loop</button></span>
+<span class="post-speed-hint" data-forever="Forever, because of the Loop on its pages. Anyone watching can stop it." data-loop="Draws itself again, until somebody stops it." data-once="Plays once, then rests on the finished drawing." id="postPlaysHint">Plays once, then rests on the finished drawing.</span>
+</div>
+</div>
+</div>
+<div class="post-foot" id="postFoot">
+<button class="post-submit" id="postSubmitBtn" type="button">
+<svg aria-hidden="true" fill="none" id="postSubmitIcon" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><line x1="22" x2="11" y1="2" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+<svg aria-hidden="true" fill="none" hidden="" id="postBackupIcon" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+<span id="postSubmitLabel">Add to post</span>
+</button>
+<div aria-atomic="true" aria-live="polite" class="post-status" hidden="" id="postStatus" role="status">
+<div class="export-progress-bar"><div class="export-progress-fill" id="postProgressFill"></div></div>
+<span class="export-progress-label" id="postStatusLabel">Posting…</span>
+</div>
+</div>
+<div class="post-done" data-player-css="a/inlineplayer-5890647c.css" data-player-js="a/f70127f1/inlineplayer.js" hidden="" id="postDone">
+<div class="post-band">
+<button aria-label="Close" class="post-x" id="postCloseBtn" type="button">
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.4" viewbox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+</button>
+<span aria-label="Blooby, his hands in the air" class="post-jump" role="img"><img alt="" data-src="a/blooby-jump-bf32da09.webp" height="80" id="postJump" width="560"/></span>
+<div class="post-band-head" id="postDoneHead">Posted!</div>
+<div class="post-band-line" id="postDoneLine">Anyone with the link can watch it draw itself.</div>
+</div>
+<div class="post-card">
+<div class="post-card-media" id="postCardMedia">
+<img alt="" class="post-card-pic" id="postCardPic"/>
+<template id="postCardTpl">
+<div class="skribl-inline is-muted is-silent is-plain" id="postCardPlayer">
+<canvas class="skribl-inline-canvas" hidden=""></canvas>
+<div class="skribl-inline-veil">
+<div class="skribl-inline-play">
+<svg aria-hidden="true" viewbox="0 0 24 24"><path d="M8 5v14l11-7z"></path></svg>
+</div>
+</div>
+<div class="skribl-inline-dur" hidden="">
+<span class="skribl-inline-dur-text"></span>
+</div>
+<div class="skribl-inline-prog" hidden=""></div>
+<div class="skribl-inline-nib"></div>
+<div class="skribl-inline-err" hidden=""></div></div></template>
+</div>
+<div class="post-card-words">
+<div class="post-card-title" id="postCardTitle"></div>
+<div class="post-card-caption" hidden="" id="postCardCaption"></div>
+<button class="post-card-more" hidden="" id="postCardMore" type="button">more</button>
+<div class="post-card-meta" id="postCardMeta"></div>
+</div>
+</div>
+</div>
+<div class="post-result" hidden="" id="postResult">
+<button class="post-submit post-watch" hidden="" id="postWatchBtn" type="button">
+<span class="play-badge"><svg aria-hidden="true" fill="currentColor" viewbox="0 0 24 24"><path d="M8 5v14l11-7z"></path></svg></span>
+<span>Watch</span>
+</button>
+<button class="post-submit post-watch post-result-soft" hidden="" id="postCopyBtn" type="button">
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+<span aria-live="polite">Copy link</span>
+</button>
+<button class="post-submit post-watch post-result-soft" hidden="" id="postShareBtn" type="button">
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"></path><polyline points="16 6 12 2 8 6"></polyline><line x1="12" x2="12" y1="2" y2="15"></line></svg>
+<span>Share</span>
+</button>
+</div>
+<p class="post-said" hidden="" id="postSaid" role="status"></p>
+<div class="post-next" hidden="" id="postNext">
+<button class="post-quiet" hidden="" id="postHomeBtn" type="button">
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="M15 18l-6-6 6-6"></path></svg>
+<span id="postHomeLabel">Back</span>
+</button>
+<button class="post-quiet" id="postAnotherBtn" type="button">
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg>
+<span>Make another</span>
+</button>
+</div>
+</div>
+</div>
+<div class="canvas-area has-sides" role="main">
+<div class="canvas-wrap">
+<div class="zoom-layer" id="zoomLayer">
+<img alt="" class="photo-bg-img" id="photoBgImg" style="display:none"/>
+<canvas aria-describedby="canvasDesc" aria-label="Drawing canvas" aria-roledescription="drawing canvas" id="canvas" role="img"></canvas>
+<p class="vis-hidden" id="canvasDesc">Draw here with a finger, mouse or stylus;
+      the drawing is recorded with its timing and replays. Drawing itself is not
+      available from the keyboard; every tool, setting and action is.</p>
+<canvas aria-hidden="true" class="flip-grid" id="padGrid"></canvas>
+<div class="canvas-empty-hint is-hand" id="canvasEmptyHint">
+<span style="width: 164px"><svg aria-hidden="true" class="canvas-empty-hand" focusable="false" viewbox="0 0 530 91.4"><path d="M10.9 8.4L10.5 11.4L10.5 14.4L10.5 17.6L10.5 20.9L10.5 23.5L10.5 26L10.5 28.6L10.5 31.4L10.5 33.9L10.5 36.5L10.5 39.1L10.7 41.6L10.7 44.2L10.9 46.5L10.9 49.1L11.3 51.4L11.6 54.6L11.9 58.4L12.1 61.4L12.1 62.8M9.3 9.1L11.9 7.7L14.9 7.7L17.7 7.7L20.9 7.9L24.4 8.4L28.1 8.8L32.1 9.5L36 10.9L38.9 12.3L41.9 13.9L44.4 15.7L47 17.7L49.4 19.5L51.6 21.4L54.2 24.4L56 27.4L57 30.9L57.2 34.6L57 38.6L55.8 41.8L54.6 43.9L53 46L51.4 48.4L49.5 50.7L47.4 52.8L45.1 54.6L42.8 56.5L40.2 57.9L37.7 59.1L35.3 60.2L33 61.1L30.5 61.6L27.9 62.1L24.6 62.1L22.3 62.1L19.2 62.1L16.3 62.1L12.8 61.6L10 60.7L7 59.8L6.5 59.5M67.7 22.3L68.1 25.1L68.1 27.9L68.4 31.4L68.4 34.5L68.4 37.8L68.4 41.1L68.4 44.3L68.4 47.4L67.9 51.4L67.7 55.1L67.7 58.4L67.7 61.1L67.7 58.1L67.9 54.9L68.1 51.4L68.2 48.7L68.6 45.8L69.3 42.7L70 39.5L70.7 37.2L72.1 33.5L73.9 30.2L76.3 27.9L78.8 26.3L81.6 25.3L84.2 24.9L87.4 25.3L89.1 27.4L90 30.4M102.3 34.4L103.2 32.1L104.9 30.2L107 28.8L109.3 27.7L111.6 26.7L114.2 26.3L117.2 26L120 26L122.3 27L123.7 28.8L124.9 31.4L125.6 33.9L125.8 36.5L125.8 39.1L125.8 41.8L125.8 44.4L125.8 47L126 49.5L126 52.1L126.5 54.6L126.5 57.2L126.7 60L126.7 57.4L127 54.6L127 52.1L127 49.3L126 46.7L125.1 44.4L122.8 43.2L120 43.2L117 43.2L114.2 43.7L111.4 44.6L108.4 46L105.6 47.9L103.2 49.5L101.6 51.4L100.7 53.7L100.5 56.3L100.7 59.1L102.1 61.1L104.6 62.1L107.4 62.3L110.7 62.1L113.9 61.1L116.5 60.2L119.1 59.1L121.4 57.9L123.7 57L126.5 55.8L128.8 54.9L130.2 54.2M140.7 28.8L141.4 31.4L141.6 34.2L142.8 37.7L144.2 40.9L145.3 43.5L146.7 45.8L148.4 49.3L150.2 52.8L151.6 56L152.8 58.6L154.4 60.9L155.3 57.9L156.3 54.6L157.2 50.9L158.4 47.7L159.2 45.4L160.4 42.3L161.2 40.1L162.1 38L163.5 35.1L164.9 31.8L166.3 29.5L166.7 32.3L166.5 34.6L166.3 37.4L166.3 40.4L166.3 43.7L166.7 47.2L167.9 50.2L169.1 53L170.4 55.1L172.3 57.2L174.4 58.8L176.7 58.6L177.7 55.8L178.4 52.6L179.4 49.6L180.1 47.4L180.8 45.2L181.6 42.8L182.6 40.4L183.5 37.9L184.4 35.6L185.3 33L186.5 30.7L187.4 28.6L188.7 26.5L190.2 23.7L191.4 21.8M229.3 32.3L230.7 30.3L232.3 28.6L235.1 27L237.9 25.8L240.2 24.9L242.8 23.9L245.3 23.2L247.9 22.8L251.2 22.8L253.9 23.2L255.6 25.1L256.7 27.2L257.4 29.8L258.1 32.3L258.1 35.3L258.1 38.4L258.1 41.8L257.9 45.3L257.2 48.6L257 51.4L256.7 54.2L256.5 57.4L256.3 60L255.1 57.4L254.9 54.4L254.6 51.6L254.4 49.1L253.9 46.3L253.2 43.7L252.6 41.1L250.7 38.4L247.9 37L245.1 37L242.1 37.7L238.8 39.3L235.8 40.9L232.6 42.6L229.8 44.4L227.2 46.3L224.9 48.8L223.5 51.1L222.8 53.7L223.7 56L226.5 56.7L229.3 57L232.6 57L236.3 56.7L239.2 56.3L241.4 55.8L244.6 54.9L247.2 54.2L249.8 53.2L252.1 52.6L254.9 51.6L257.4 50.7L258.6 50.2M269.1 23.5L269.1 26.3L269.1 29.8L269.1 33L269.1 36.7L269.1 40.2L269.1 43.9L269.1 47.4L269.1 50.9L269.1 54.2L269.1 57.2L269.1 60.2L269.3 62.6L269.5 60L269.8 57.4L270 54.2L270.7 50.4L271.4 47.2L272 45L272.6 42.8L273.5 40.2L274.2 37.9L275.1 35.3L276 33L277.2 30.7L278.4 28.6L279.8 26.7L282.6 23.7L285.6 22.3L288.1 21.8L290.5 22.1L292.6 23.7L293.9 26.3L295.1 29.3L295.3 32.8L295.6 36L295.6 39.3L295.6 42.8L295.6 46.3L295.3 49.8L295.1 53.2L294.9 56.7L294.9 59.5L294.9 62.1L294.9 62.6M311.6 26L311.2 29.1L311.6 31.4L312.6 33.7L313.9 36.5L315.3 38.8L317 41.4L318.5 44.2L320.2 47L321.6 48.8L323.4 51.6L325.1 54.2L327.2 57L329.5 59.1L333.5 60L336 60L337.2 60M345.6 26.5L343.7 28.8L342.6 32.1L341.5 35L340.7 38.1L339.6 41.3L338.8 44.4L338 47.4L337.4 49.8L336.5 53L335.6 56.3L334.9 58.6L333.9 61.1L333 63.7L331.9 66.3L330.5 69.1L329.3 71.6L327.7 73.9L326 76.3L324.4 78.4L322.6 80.2L320.5 81.6L318.4 83L316.3 83.9L312.6 84.9L308.8 84.4L306 82.1M369.3 17L369.3 20L369.3 23L369.3 26.5L369.2 29.4L369.1 32.8L368.8 35.1L368.6 37.7L368.4 40.2L368.1 42.8L368.1 45.1L367.9 47.4L367.7 49.8L367.4 53L367.4 57L367.4 60.2L368.1 62.8L370.5 63.7L373 63.2L374.9 61.3L377 58.8L378.4 56.7L379.8 54.6L380.5 53.7M356 25.3L358.6 24.4L361.9 24.4L364.8 24.4L367.9 24.4L371 24.4L374.4 24.4L377 24.4L380.5 24.6L382.5 24.6M398.6 6.5L398.4 9.5L398.1 12.6L398.1 15.8L397.8 18.9L397.7 21.3L397.5 23.7L397.2 26.3L397 28.6L396.9 30.9L396.5 33.2L396.3 35.6L395.8 38.8L395.5 42L395.1 45.1L394.9 48.8L394.4 52.3L393.9 55.6L393.5 58.4L393.2 61.1L393 58.4L393.7 55.8L394.4 53L395.3 49.8L396.5 46L397.4 42.6L398.4 38.6L399.5 34.9L400.7 31.4L402.1 28.6L403.7 26.3L406.3 24.6L409.5 24.2L412.8 24.2L415.3 25.6L417.2 27L419.3 28.6L421.1 30.2L422.8 32.1L424.2 34.2L425.3 36.7L426.5 39.1L426.7 42.3L427 45.8L426.9 48.7L426 51.6L425.1 54.6L424.2 56.7L423.2 58.8L422.1 62.3L421.6 65.3L421.6 68.4L421.9 68.6M438.8 27.4L438.4 30.2L438.4 33.7L438.4 37L438.4 39.3L438.4 41.8L438.4 44.2L438.1 46.5L437.9 49.8L437.7 52.9L437.4 55.8L437.4 58.8L437.4 62.1L437.9 64.9L438.4 66.3M438.8 13.7L438.8 13.7M451.9 23L450 25.6L450 28.4L450 31.1L450 34.6L450 38.1L450.3 41.3L450.5 44.4L450.5 48.4L450.5 51.5L450.5 54.6L450.2 58.1L449.8 60.9L449.3 63.5L449.3 60.7L449.5 57.2L450.7 53.2L451.3 50.9L452 48.7L452.8 46.5L453.7 43.4L454.9 40.2L455.8 38.1L457 35.1L457.9 33L459.3 30.2L460.7 27.7L462.3 24.9L464.4 23.2L466.7 22.3L469.8 22.1L472.3 22.1L475.1 23L477.2 24.9L478.8 27.4L480.2 30.2L481.1 33.7L482.3 37L483 40.4L483.7 44.4L483.7 47.3L483.7 50.4L483.7 53.6L483.7 56.7L483.5 59.6L483 62.6L482.1 66L481.6 69.3L481.4 71.1M523.5 34.2L522.5 31.1L522.1 28.8L520.7 26.5L518.4 25.1L515.3 24.2L512.3 24.2L510 24.2L507.2 25.6L504.6 27.7L502.1 30L499.8 32.8L497.9 35.8L496.7 38.4L496 40.9L496 43.7L496 46.3L496 49.3L496.7 52.3L497.7 55.1L498.6 58.1L499.5 60.4L500.7 62.8L503 64.2L505.6 64.2L508.1 62.8L510.2 60.9L512.5 58.6L514.9 55.8L517 53L518.6 49.8L520 46.7L520.9 43.5L521.9 40L522.5 36.7L522.8 33.5L523 30.4L523.2 27.7L521.6 30.4L521.1 33.5L520.9 37L520.9 40.4L520.9 43.9L521.1 47.4L521.6 50.9L522.1 54.4L522.5 57.7L522.8 61.1L522.8 64.2L522.8 67.2L522.8 70L521.9 72.8L520.2 75.6L518.4 78.1L516 80.2L513.7 81.8L511.4 83.2L507.9 83.7L505.6 83.7L502.5 83.2L500.2 81.6L498.1 80L496.3 77.9L494.6 75.8L494.2 75.3" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="9"></path></svg><span class="vis-hidden">Draw anything</span></span>
+<span class="canvas-empty-sub">Blooby records as you go — Done keeps it in your Studio</span>
+<div aria-label="Paper" class="paper-pick" data-on-canvas="" data-paper-pick="" role="group">
+<div class="paper-row">
+<button aria-pressed="false" class="paper-opt" data-paper="#0d0f14" type="button"><span aria-hidden="true" class="paper-dot" style="background:#0d0f14;"></span><span class="paper-name">Dark</span></button>
+<button aria-pressed="false" class="paper-opt" data-paper="#f6f2ea" type="button"><span aria-hidden="true" class="paper-dot" style="background:#f6f2ea;"></span><span class="paper-name">Paper</span></button>
+<button aria-pressed="false" class="paper-opt" data-paper="#ffffff" type="button"><span aria-hidden="true" class="paper-dot" style="background:#ffffff;"></span><span class="paper-name">White</span></button>
+<label class="paper-opt paper-any" data-paper-any=""><input aria-label="Any color for the paper" type="color" value="#2d1b4e"/><span aria-hidden="true" class="paper-dot paper-rainbow"></span><span class="paper-name">Color</span></label>
+</div>
+<p class="paper-say">This paper stays with your drawing</p>
+</div>
+</div>
+</div>
+<button class="addtake-pill" hidden="" id="addTakePill" type="button">
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.2" viewbox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg>
+<span>Keep drawing</span>
+</button>
+<div class="zoom-hud" data-corner="br" hidden="" id="zoomHud">
+<div aria-label="Move zoom controls" class="zoom-grip" id="zoomGrip" title="Drag to move">
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20"></path></svg>
+</div>
+<button aria-label="Zoom in" class="zoom-btn" id="zoomInBtn" title="Zoom in — then scroll or hold Space and drag to move around" type="button"><svg aria-hidden="true" class="mk mk-plus" fill="none" focusable="false" height="1em" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="1em"><path d="M12 5v14M5 12h14"></path></svg></button>
+<div aria-live="polite" class="zoom-val" id="zoomVal">100%</div>
+<button aria-label="Zoom out" class="zoom-btn" id="zoomOutBtn" title="Zoom out" type="button"><svg aria-hidden="true" class="mk mk-minus" fill="none" focusable="false" height="1em" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="1em"><path d="M5 12h14"></path></svg></button>
+<button aria-label="Fit to screen" class="zoom-fit" id="zoomFitBtn" title="Fit to screen" type="button">
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"></path></svg>
+</button>
+</div>
+</div>
+<div aria-label="Playback scrubber" aria-valuemax="100" aria-valuemin="0" class="play-scrub" hidden="" id="playScrub" role="slider"><div class="play-scrub-fill" id="playScrubFill"></div></div>
+<div hidden="" id="padLine"></div>
+</div>
+<div aria-label="Blooby's signature" class="skribl-hello" data-hello="a/blooby-hello-2784918c.json" data-hello-key="blooby.hello.v1" data-hold-js="a/0ca69e06/lib/holdtiming.js" data-player-css="a/inlineplayer-5890647c.css" data-player-js="a/f70127f1/inlineplayer.js" hidden="" id="skriblHello" role="img">
+<div class="skribl-hello-stage">
+<div class="skribl-inline is-muted is-silent is-plain" id="skriblHelloBox">
+<canvas class="skribl-inline-canvas" hidden=""></canvas>
+<div class="skribl-inline-veil">
+<div class="skribl-inline-play">
+<svg aria-hidden="true" viewbox="0 0 24 24"><path d="M8 5v14l11-7z"></path></svg>
+</div>
+</div>
+<div class="skribl-inline-dur" hidden="">
+<span class="skribl-inline-dur-text"></span>
+</div>
+<div class="skribl-inline-prog" hidden=""></div>
+<div class="skribl-inline-nib"></div>
+<div class="skribl-inline-err" hidden=""></div></div>
+</div>
+</div>
+<script defer="" src="a/cd39ff5f/lib/hello.js"></script>
+<script async="" src="a/934d57ba/lib/handwords.js"></script>
+<div aria-label="How the Pad works" aria-modal="true" class="help-drawer" hidden="" id="helpDrawer" role="dialog">
+<div class="help-backdrop" id="helpBackdrop"></div>
+<div class="help-drawer-inner">
+<div class="help-drawer-head">
+<span>What would you like to do?</span>
+<button aria-label="Close help drawer" class="help-close" id="helpClose" type="button"><svg aria-hidden="true" class="mk mk-close" fill="none" focusable="false" height="1em" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="1em"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+</div>
+<div class="help-learn" id="helpLost"><div class="learn-fail">
+<svg aria-hidden="true" class="learn-fail-ic" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="M3 3l18 18"></path><path d="M8.5 8.6A5 5 0 0 0 6.5 18H17a3.5 3.5 0 0 0 1.9-.6M20.7 14.6A3.5 3.5 0 0 0 17.5 10h-.3A6 6 0 0 0 10.4 5.6"></path></svg>
+<div class="learn-fail-words"><div role="status">Help couldn’t load.</div><div class="learn-fail-sub">Check your connection, then try again.</div></div>
+<button class="learn-retry" id="helpRetry" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path></svg>Retry</button>
+</div></div>
+</div>
+</div>
+<div class="menu-overlay report-overlay" hidden="" id="reportOverlay">
+<div aria-labelledby="reportHead" aria-modal="true" class="menu-sheet report-sheet tells" data-tell="/problems" id="reportSheet" role="dialog">
+<div aria-hidden="true" class="menu-handle"></div>
+<form class="report-form" id="reportForm" novalidate="">
+<div class="export-head" id="reportHead">Report a problem</div>
+<div class="export-sub">It goes to the people who make Blooby.</div>
+<label class="report-label" for="reportWords">What happened?</label>
+<textarea class="report-words" id="reportWords" maxlength="1000" placeholder="What you did, and what it did" rows="4"></textarea>
+<details class="report-more">
+<summary><span><b>What goes with it</b><span><span data-what="">Your browser</span>, this page and any errors. Never your drawing, its title or its sound.</span></span><svg aria-hidden="true" viewbox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg></summary>
+<pre class="report-details" id="reportDetails" tabindex="0"></pre>
+</details>
+<p class="report-say" hidden="" id="reportSay" role="status"></p>
+<div class="report-actions">
+<button class="panel-btn" id="reportClose" type="button">Cancel</button>
+<button class="panel-btn report-primary" id="reportSend" type="submit">Send</button>
+</div>
+</form>
+<div class="report-sent" hidden="" id="reportSent" tabindex="-1">
+<svg aria-hidden="true" viewbox="0 0 56 56"><circle cx="28" cy="28" r="28"></circle><path d="M17.5 29.2l7.2 7 14-15.6"></path></svg>
+<b>Sent. Thank you.</b>
+<p>A person reads every one.<span data-named="" hidden=""> If we have a question, it comes to you as a letter.</span></p>
+<button class="panel-btn report-primary" id="reportDone" type="button">Done</button>
+</div>
+</div>
+</div>
+<div class="autosave-status" hidden="" id="autosaveStatus"><span class="autosave-dot"></span><span id="autosaveStatusText">Saved</span></div>
+<div aria-atomic="true" aria-live="polite" class="vis-hidden" id="confirmStatus" role="status"></div>
+<div aria-atomic="true" aria-live="polite" class="toast" hidden="" id="toast" role="status"></div>
+<div class="player-shell" hidden="" id="playerShell">
+<div class="player-meta">
+<div class="player-title" id="playerTitle">Untitled drawing</div>
+<div class="player-caption" hidden="" id="playerCaption"></div>
+<button class="player-capmore" hidden="" id="playerCapMore" type="button">more</button>
+</div><div class="player-bar" id="playerBar">
+<div aria-label="Scrub" class="player-progress" id="playerProgress"><div class="player-progress-fill" id="playerProgressFill"></div></div><div aria-hidden="true" class="player-time"><span id="playerAt">0:00</span><span id="playerDur">0:00</span></div><div id="playerLine"></div>
+<div class="player-controls">
+<button aria-label="Restart" class="player-btn" id="playerRestartBtn" type="button">
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path></svg>
+</button>
+<button aria-label="Play" class="player-btn primary" id="playerPlayBtn" type="button">
+<svg aria-hidden="true" fill="currentColor" viewbox="0 0 24 24"><path d="M8 5v14l11-7z"></path></svg>
+</button>
+<button aria-label="Loop" aria-pressed="false" class="player-btn" id="playerLoopBtn" type="button">
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z"></path></svg>
+</button>
+<button aria-label="Mute" aria-pressed="false" class="player-btn" hidden="" id="playerMuteBtn" type="button">
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4z"></path><path d="M15.5 8.5a5 5 0 0 1 0 7"></path><path d="M19 5a9 9 0 0 1 0 14"></path></svg>
+</button><button aria-label="Full screen" aria-pressed="false" class="player-btn" hidden="" id="playerFullBtn" type="button">
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3"></path><path d="M16 3h3a2 2 0 0 1 2 2v3"></path><path d="M8 21H5a2 2 0 0 1-2-2v-3"></path><path d="M16 21h3a2 2 0 0 0 2-2v-3"></path></svg>
+</button><div class="player-more">
+<button aria-controls="playerMenu" aria-expanded="false" aria-label="More" class="player-btn" id="playerMoreBtn" type="button"><svg aria-hidden="true" fill="currentColor" viewbox="0 0 24 24"><circle cx="5" cy="12" r="2"></circle><circle cx="12" cy="12" r="2"></circle><circle cx="19" cy="12" r="2"></circle></svg></button>
+<div class="player-menu" hidden="" id="playerMenu"><button class="menu-item" id="playerShareBtn" type="button"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"></path><path d="m16 6-4-4-4 4"></path><path d="M12 2v13"></path></svg>Share…</button>
+<button class="menu-item" id="playerCopyBtn" type="button"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>Copy link</button>
+<a class="menu-item" href="/gallery" id="playerGalleryLink"><svg aria-hidden="true" fill="currentColor" viewbox="0 0 24 24"><path d="M4 4h6v6H4zm10 0h6v6h-6zM4 14h6v6H4zm10 0h6v6h-6z"></path></svg>Public gallery</a>
+</div>
+</div>
+</div>
+</div><a class="player-cta" data-flip="/flip" data-pad="/skribl-pad" href="/skribl-pad">
+<span aria-hidden="true" class="cta-star">✶</span>
+      Make your own drawing
+    </a>
+<div class="player-brand">made with <span aria-label="Blooby" class="brand-own-foot" role="img" style="--brand-own-units: 34">
+<svg aria-hidden="true" class="brand-mark brand-blooby" fill="none" focusable="false" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.3" viewbox="0 0 57 34" xmlns="http://www.w3.org/2000/svg"><g transform="skewX(-8)"><path d="M 5.6,23.6 C 7.6,20.6 9.7,12.2 9.2,6.4 C 8.8,2.8 7.0,3.9 7.3,7.8 C 7.6,12.6 8.2,19.6 8.8,23.4 C 9.1,20.2 10.8,17.0 12.6,16.8 C 14.4,16.6 15.0,19.3 13.8,21.5 C 12.8,23.4 10.8,24.3 9.3,23.2 C 10.8,24.4 13.0,24.2 14.3,23.0 C 15.2,22.2 16.0,21.2 16.8,19.8 C 18.6,16.4 20.1,8.8 19.5,4.8 C 19.1,1.6 17.3,2.9 17.6,6.8 C 18.0,11.8 18.8,19.6 19.8,22.6 C 20.6,24.6 22.8,24.6 24.2,22.9 C 25.4,21.3 26.2,17.2 27.8,16.3 C 26.3,16.30 24.9,17.96 24.9,20.00 C 24.9,22.04 26.1,23.70 27.6,23.70 C 29.1,23.70 30.3,22.04 30.3,20.00 C 30.3,17.96 29.7,16.40 28.2,16.40 C 29.6,17.2 32.2,17.0 34.4,16.3 C 32.9,16.30 31.5,17.96 31.5,20.00 C 31.5,22.04 32.7,23.70 34.2,23.70 C 35.7,23.70 36.9,22.04 36.9,20.00 C 36.9,17.96 36.3,16.40 34.8,16.40 C 36.0,17.0 37.6,16.8 38.8,15.6 C 40.0,13.6 41.4,10.0 41.2,6.4 C 41.0,2.8 39.0,3.9 39.3,7.8 C 39.6,12.6 40.2,19.6 40.8,23.4 C 41.1,20.2 42.8,17.0 44.6,16.8 C 46.4,16.6 47.0,19.3 45.8,21.5 C 44.8,23.4 42.8,24.3 41.3,23.2 C 42.8,24.4 45.0,24.2 46.3,23.0 C 47.2,21.8 47.8,18.6 48.2,16.4 C 48.0,19.4 48.2,22.8 49.8,23.5 C 51.2,24.0 52.2,20.8 52.8,16.4 C 52.6,21.0 52.4,26.6 51.5,29.6 C 50.6,32.6 47.5,32.8 47.8,30.0 C 48.1,27.4 51.6,25.4 54.8,23.2"></path><path class="brand-period" d="M 57.0,23.0 C 57.4,22.5 57.9,22.8 57.6,23.3" stroke="#ff6f91"></path></g></svg></span></div>
+</div>
+<aside aria-label="Add Blooby to your Home Screen" class="hs-banner" hidden="" id="homeScreenBanner">
+<button class="hs-banner-open" id="homeScreenBannerOpen" type="button">
+<img alt="" height="40" loading="lazy" src="a/blooby-home-180-ce0791e5.png" width="40"/>
+<span class="hs-banner-text"><b>Keep Blooby on your Home Screen</b>
+<span class="hs-banner-sub">Tap <span aria-hidden="true">⋯</span><span class="vis-hidden">More</span>, then <svg aria-hidden="true" class="hs-share" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="M12 3v12"></path><path d="M8 7l4-4 4 4"></path><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"></path></svg> Share, then Add to Home Screen</span></span>
+</button>
+<button aria-label="Not now" class="hs-banner-x" id="homeScreenBannerClose" title="Not now" type="button">
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.2" viewbox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+</button>
+</aside><div class="hs-scrim" hidden="" id="homeScreenScrim">
+<div aria-labelledby="homeScreenTitle" aria-modal="true" class="hs-steps" id="homeScreenSteps" role="dialog">
+<div class="hs-steps-head">
+<img alt="" height="52" loading="lazy" src="a/blooby-home-180-ce0791e5.png" width="52"/>
+<div><h2 id="homeScreenTitle">Add Blooby to your Home Screen</h2>
+<p>It opens full screen, like an app.</p></div>
+</div>
+<ol class="hs-list">
+<li>Tap <b><span aria-hidden="true">⋯</span><span class="vis-hidden">More</span></b> in Safari’s bar, then <svg aria-hidden="true" class="hs-share" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="M12 3v12"></path><path d="M8 7l4-4 4 4"></path><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"></path></svg> <b>Share</b></li>
+<li>Scroll down and tap <b>Add to Home Screen</b></li>
+<li>Keep <b>Open as Web App</b> on, and tap <b>Add</b></li>
+</ol>
+<button class="btn hs-done" id="homeScreenDone" type="button">Got it</button>
+</div>
+</div>
+<div class="toolbar" id="toolBar">
+<div aria-label="Shape kind" class="shape-pop" hidden="" id="shapePop" role="dialog">
+<div aria-hidden="true" class="pop-grip"><div class="pop-grip-pill"></div></div>
+<div aria-label="Shape kind" class="smooth-seg" id="shapeSeg" role="group">
+<span class="seg-slider"></span>
+<button aria-pressed="true" class="smooth-btn active" data-shape="line" title="Straight line" type="button">Line</button>
+<button aria-pressed="false" class="smooth-btn" data-shape="rect" title="Rectangle — hold Shift for a square" type="button">Rect</button>
+<button aria-pressed="false" class="smooth-btn" data-shape="ellipse" title="Ellipse — hold Shift for a circle" type="button">Oval</button>
+<button aria-pressed="false" class="smooth-btn" data-shape="poly" title="Regular polygon — hold Shift to keep it regular" type="button">Poly</button>
+<button aria-pressed="false" class="smooth-btn" data-shape="text" title="Words that write themselves" type="button">Text</button>
+</div>
+<div class="shape-knob" hidden="" id="shapeSidesRow">
+<label for="shapeSides">Sides</label>
+<input aria-label="Number of sides" class="slider" id="shapeSides" max="12" min="3" step="1" type="range" value="5"/>
+<output id="shapeSidesOut">5</output>
+</div>
+<div class="shape-knob" hidden="" id="shapeRadiusRow">
+<label for="shapeRadius">Rounding</label>
+<input aria-label="Corner rounding" class="slider" id="shapeRadius" max="60" min="0" step="2" type="range" value="0"/>
+<output id="shapeRadiusOut">Sharp</output>
+</div>
+<div aria-hidden="true" class="shape-preview" hidden=""><svg aria-hidden="true" viewbox="0 0 64 64"><polyline points=""></polyline></svg></div>
+</div>
+<div class="tool-group" id="toolGroup">
+<div class="tool-slider" id="toolSlider"></div>
+<button aria-label="Pen — tap again for colour and brush, drag sideways for size" class="tool-btn active pen-swoosh-btn" data-tool="pen" id="penToolBtn" title="Draw — tap again for colour and brush, drag sideways for size; shortcut P" type="button">
+<canvas aria-hidden="true" class="pen-swoosh" id="penSwoosh"></canvas>
+<span class="tool-btn-label">Pen</span>
+</button><button aria-label="Eraser" class="tool-btn" data-tool="eraser" id="eraserToolBtn" title="Erase — scales with your brush size (2×, 3× or 5×, set in the Draw menu); shortcut E" type="button">
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewbox="0 0 24 24"><g transform="translate(-0.4 -1.5)"><path d="m7 21-4.3-4.3a2 2 0 0 1 0-2.8l9.6-9.6a2 2 0 0 1 2.8 0l5.6 5.6a2 2 0 0 1 0 2.8L13 21"></path><path d="M22 21H7"></path><path d="m5.3 11.3 8.7 8.7"></path></g></svg>
+<span class="tool-btn-label">Eraser</span>
+</button><button aria-label="Shape" class="tool-btn" data-tool="shape" id="shapeToolBtn" title="Draw a line, rectangle, oval, polygon or words — the kind picker opens above the tool; hold Shift for square/circle" type="button">
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="M8.3 10a.7.7 0 0 1-.626-1.079L11.4 3a.7.7 0 0 1 1.198-.043L16.3 8.9a.7.7 0 0 1-.572 1.1Z"></path><rect height="7" rx="1" width="7" x="3" y="14"></rect><path d="M14 14h7M17.5 14v7"></path></svg>
+<span class="tool-btn-label">Shape</span>
+</button><button aria-controls="toolTray" aria-expanded="false" aria-haspopup="dialog" aria-label="More tools" class="tool-btn tool-more" hidden="" id="toolMoreBtn" title="More tools" type="button">
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewbox="0 0 24 24"><path d="M6 14.5 12 8.5l6 6"></path></svg>
+<span class="tool-btn-label">Tools</span>
+</button> </div>
+<div aria-label="All tools" class="tool-tray" hidden="" id="toolTray" role="dialog"></div>
+<button aria-label="Undo last stroke" class="undo-btn bar-undo" id="undoBtn" title="Undo last stroke" type="button">
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="M9 14L4 9l5-5"></path><path d="M4 9h10a6 6 0 0 1 0 12h-1"></path></svg>
+<span class="undo-label">Undo</span>
+</button>
+<button aria-label="Redo last stroke" class="undo-btn bar-undo" id="redoBtn" title="Redo last stroke" type="button">
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="M15 14l5-5-5-5"></path><path d="M20 9H10a6 6 0 0 0 0 12h1"></path></svg>
+<span class="undo-label">Redo</span>
+</button>
+<button aria-expanded="false" aria-label="Photo and music" class="tool-open" id="mediaOpenBtn" title="Photo and music behind your drawing" type="button">
+<svg aria-hidden="true" class="media-glyph" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.35" viewbox="0 0 24 24"><rect height="17" rx="3.5" width="20" x="2" y="3.5"></rect><circle cx="7" cy="8.3" fill="currentColor" r="1.5" stroke="none"></circle><path d="M2.4 15.5h2.4l1.4-3.4 1.7 6 1.8-8.4 1.8 7.6 1.6-4.8 1.5 3.6 1.5-2.4 1.3 1.8h4.4"></path></svg>
+<span class="tab-dot" hidden="" id="mediaTabDot"></span>
+</button>
+<button aria-label="Toggle magnify controls" aria-pressed="false" class="tool-open magnify-tool" id="magnifyBtn" title="Magnify — zoom centres, so scroll or hold Space and drag to aim it" type="button">
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewbox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><line x1="21" x2="16.5" y1="21" y2="16.5"></line></svg>
+</button>
+<button aria-label="Draw in full screen" aria-pressed="false" class="tool-open draw-full-tool" hidden="" id="drawFullBtn" title="Draw in full screen" type="button">
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3"></path><path d="M16 3h3a2 2 0 0 1 2 2v3"></path><path d="M8 21H5a2 2 0 0 1-2-2v-3"></path><path d="M16 21h3a2 2 0 0 0 2-2v-3"></path></svg>
+</button>
+</div>
+<div aria-label="Drawers" class="side-tabs" id="sideTabs" role="group">
+<span aria-hidden="true" class="sd-tile"></span>
+<div class="sd-set" data-side="skribl">
+<button aria-controls="drawPanel" aria-expanded="false" class="sd-tab" data-drawer="draw" type="button"><svg aria-hidden="true" class="nib-ic" focusable="false" viewbox="-28.78 -11.21 39.99 23.85">
+<path class="nib-line" d="M -27.18 10.18 C -20.18 7.18 -16.18 13.18 -10.18 10.18" fill="none" pathlength="1" stroke="#7c5cff" stroke-linecap="round" stroke-width="2"></path>
+<g class="nib-pen"><path class="nib-body" d="M 2.19 -7.71 L 7.71 -2.19 L 3.18 4.31 C -0.57 7.07 -5.3 8.56 -10.18 10.18 C -8.56 5.3 -7.07 0.57 -4.31 -3.18 Z" fill="currentColor"></path>
+<path class="nib-collar" d="M 4.38 -10.61 L 10.61 -4.38 L 8.98 -2.76 L 2.76 -8.98 Z" fill="currentColor"></path>
+<path class="nib-dip" d="M -5.12 8.46 C -6.77 9.06 -8.47 9.61 -10.18 10.18 C -9.61 8.47 -9.06 6.77 -8.46 5.12 Z" fill="#7c5cff"></path>
+<path class="nib-slit" d="M -1.84 1.84 L -6.79 6.79" fill="none" stroke="#7c5cff" stroke-width="1.25"></path>
+<circle class="nib-hole" cx="-1.13" cy="1.13" fill="#7c5cff" r="1.75"></circle></g>
+</svg><span>Pen</span></button>
+<button aria-controls="txSheet" aria-expanded="false" class="sd-tab" data-drawer="text" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="M5 7V5h14v2"></path><path d="M12 5v14"></path><path d="M9 19h6"></path></svg><span>Text</span></button>
+<button aria-controls="photoPanel" aria-expanded="false" class="sd-tab" data-drawer="photo" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="18" rx="2" width="18" x="3" y="3"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><path d="M21 15l-5-5L5 21"></path></svg><i class="tab-dot" data-mirrors="photoTabDot" hidden=""></i><span>Photo</span></button>
+<button aria-controls="musicPanel" aria-expanded="false" class="sd-tab" data-drawer="music" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg><i class="tab-dot" data-mirrors="musicTabDot" hidden=""></i><span>Music</span></button>
+</div>
+<div class="sd-set" data-side="bloob">
+<button aria-controls="blStyle" aria-expanded="false" class="sd-tab" data-drawer="blstyle" type="button"><span>Style</span></button>
+<button aria-controls="blSize" aria-expanded="false" class="sd-tab" data-drawer="blsize" type="button"><span>Size</span></button>
+<button aria-controls="blInk" aria-expanded="false" class="sd-tab" data-drawer="blink" type="button"><span>Ink</span></button>
+</div>
+<span aria-hidden="true" class="sd-join"></span>
+</div>
+<script src="a/i-47b66cb6.js"></script>
+<div class="tab-panel" hidden="" id="drawPanel">
+<div aria-label="Close the drawer (drag up for more)" class="drawer-detent-handle" role="button" tabindex="0"><div class="drawer-detent-pill"></div></div>
+<div class="color-section">
+<span class="draw-section-label">Color</span>
+<div aria-label="What to colour" class="paint-target smooth-seg" id="paintTargetSeg" role="group">
+<span class="seg-slider"></span>
+<button aria-pressed="true" class="smooth-btn active" data-target="stroke" type="button">Pen</button>
+<button aria-pressed="false" class="smooth-btn" data-target="background" type="button">Background</button>
+</div>
+<span class="color-tools" data-target="stroke" id="colorTools">
+<button aria-label="Pick a color from the canvas" class="eyedropper-btn" id="eyedropperBtn" title="Pick a color from the canvas" type="button">
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="M11 7l6 6"></path><path d="M4 20l4.5-1L18 9.5a2.12 2.12 0 0 0-3-3L5.5 16 4 20z"></path></svg>
+</button>
+<button aria-label="Recolor lines" class="eyedropper-btn recolor-btn" id="recolorBtn" title="Recolor: tap lines on the canvas to give them this color" type="button">
+<svg aria-hidden="true" class="rc-inks" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewbox="0 0 24 24"><path class="rc-edge" d="M9 17c2 3 4 3 6 0s4-3 6 0"></path><path d="M3 17c2-3 4-3 6 0"></path><path class="rc-ink" d="M9 17c2 3 4 3 6 0s4-3 6 0"></path><path class="rc-ink-drop" d="M9 2.2c-2.3 3.5-3.4 5.1-3.4 6.1a3.4 3.4 0 0 0 6.8 0c0-1-1.1-2.6-3.4-6.1z"></path></svg>
+</button>
+</span>
+<div class="color-group" data-target="stroke" id="colorGroup">
+<span class="color-custom-wrap" title="Custom color">
+<span class="color-dot color-custom" id="customColorBtn"></span>
+<input aria-label="Custom drawing color" id="customColorInput" type="color" value="#ff6b6b"/>
+</span>
+</div>
+<div aria-label="Paints" class="color-group paint-group" data-target="stroke" id="paintGroup" role="group"></div>
+<div class="paint-more" data-target="stroke" id="paintMore">
+<div aria-label="Tins" class="paint-tins" id="paintTins" role="group"></div>
+<p class="paint-say" id="paintSay"></p>
+<div class="dp-ink-row paint-share" hidden="" id="paintShare"><label class="draw-section-label" for="paintShareRange">Second paint</label><span class="prop-val">30%</span><input class="slider" id="paintShareRange" max="90" min="10" step="5" type="range" value="30"/></div>
+</div>
+<div class="recent-row" hidden="" id="recentRow">
+<span class="draw-section-label recent-label">Recent</span>
+<div class="recent-colors" id="recentColors"></div>
+</div>
+</div>
+<div class="bg-section">
+<div class="bg-group" data-target="background" hidden="" id="bgGroup">
+<button aria-label="Background dark" class="bg-swatch active" data-bg="#0d0f14" style="background:#0d0f14;" type="button"></button>
+<button aria-label="Background white" class="bg-swatch" data-bg="#ffffff" style="background:#ffffff;" type="button"></button>
+<button aria-label="Background paper" class="bg-swatch" data-bg="#f6f2ea" style="background:#f6f2ea;" type="button"></button>
+<button aria-label="Background navy" class="bg-swatch" data-bg="#1a1a2e" style="background:#1a1a2e;" type="button"></button>
+<button aria-label="Background midnight blue" class="bg-swatch" data-bg="#0a1628" style="background:#0a1628;" type="button"></button>
+<button aria-label="Background dark red" class="bg-swatch" data-bg="#1a0a0a" style="background:#1a0a0a;" type="button"></button>
+<button aria-label="Background dark purple" class="bg-swatch" data-bg="#2d1b4e" style="background:#2d1b4e;" type="button"></button>
+<span class="bg-custom-wrap" title="Custom background">
+<span class="bg-swatch bg-custom" id="customBgBtn"></span>
+<input aria-label="Custom canvas background" id="customBgInput" type="color" value="#2d1b4e"/>
+</span>
+</div>
+<div class="bg-paper" data-target="background" hidden="" id="grainGroup">
+<span class="draw-section-label">Paper</span>
+<div aria-label="Paper" class="dp-choices dp-four bg-papers" id="grainSeg" role="group">
+<button aria-pressed="true" class="dp-choice active" data-grain="" data-say="Flat and even, the paper every drawing has had." data-spec="No grain" type="button"><canvas aria-hidden="true" class="dp-art"></canvas><span class="dp-v">Plain</span></button>
+<button aria-pressed="false" class="dp-choice" data-grain="cold" data-pens="Ink feathers a little; the Pencil catches its tooth." data-say="The classic watercolour paper, with a medium tooth." data-spec="300 gsm · 100% cotton · cold pressed" type="button"><canvas aria-hidden="true" class="dp-art"></canvas><span class="dp-v">Cold press</span></button>
+<button aria-pressed="false" class="dp-choice" data-grain="hot" data-pens="Ink and the Pencil stay crisp." data-say="Smooth as a plate, with the faintest tooth." data-spec="300 gsm · 100% cotton · hot pressed" type="button"><canvas aria-hidden="true" class="dp-art"></canvas><span class="dp-v">Hot press</span></button>
+<button aria-pressed="false" class="dp-choice" data-grain="rough" data-pens="The Pencil is grainy here; Ink feathers a little." data-say="A deep tooth, its hills catching the light." data-spec="300 gsm · 100% cotton · rough" type="button"><canvas aria-hidden="true" class="dp-art"></canvas><span class="dp-v">Rough</span></button>
+<button aria-pressed="false" class="dp-choice" data-grain="hemp" data-pens="Ink feathers out along its strands." data-say="Fibrous: you can see its strands." data-spec="290 gsm · hemp and cotton · natural" type="button"><canvas aria-hidden="true" class="dp-art"></canvas><span class="dp-v">Hemp</span></button>
+<button aria-pressed="false" class="dp-choice" data-grain="sketch" data-pens="Ink feathers out; the Pencil goes on smooth." data-say="A drawing book's paper, with a light grain." data-spec="200 gsm · cellulose · lightly sized" type="button"><canvas aria-hidden="true" class="dp-art"></canvas><span class="dp-v">Sketchbook</span></button>
+<button aria-pressed="false" class="dp-choice" data-grain="parch" data-pens="Ink and the Pencil stay crisp." data-say="Smooth, on its own warm mottle." data-spec="hard sized · smooth vellum finish" type="button"><canvas aria-hidden="true" class="dp-art"></canvas><span class="dp-v">Parchment</span></button>
+</div>
+<p class="bg-paper-spec" id="grainSpec">No grain</p>
+<p class="bg-paper-say" id="grainSay">Flat and even, the paper every drawing has had. Any colour above, Dark too.</p>
+<p class="bg-paper-say" hidden="" id="grainPens"></p>
+</div>
+</div>
+<div class="dp" id="drawTiles">
+<div aria-label="Brush, size, feel and eraser" class="dp-tiles" role="group">
+<button aria-controls="dpBrush" aria-expanded="false" class="dp-tile" data-dp="brush" type="button"><canvas aria-hidden="true" class="dp-art" data-art="brush"></canvas><span class="dp-k">Brush</span> <span class="dp-v">Pen</span></button>
+<button aria-controls="dpSize" aria-expanded="false" class="dp-tile" data-dp="size" type="button"><canvas aria-hidden="true" class="dp-art" data-art="size"></canvas><span class="dp-k">Size</span> <span class="dp-v">5px</span></button>
+<button aria-controls="dpFeel" aria-expanded="false" class="dp-tile" data-dp="feel" type="button"><canvas aria-hidden="true" class="dp-art" data-art="feel"></canvas><span class="dp-k">Feel</span> <span class="dp-v">Off</span></button>
+<button aria-controls="dpEraser" aria-expanded="false" class="dp-tile" data-dp="eraser" type="button"><canvas aria-hidden="true" class="dp-art" data-art="eraser"></canvas><span class="dp-k">Eraser</span> <span class="dp-v">3× pen</span></button>
+</div>
+<div class="dp-panel" data-dp="brush" hidden="" id="dpBrush">
+<div aria-label="Brush" class="dp-choices dp-two" id="brushSeg" role="group">
+<button aria-pressed="true" class="dp-choice active" data-brush="pen" type="button"><canvas aria-hidden="true" class="dp-art" data-art="brush:pen"></canvas><span class="dp-k">Pen</span> <span class="dp-v">Your width, your opacity</span></button>
+<button aria-pressed="false" class="dp-choice" data-brush="marker" type="button"><canvas aria-hidden="true" class="dp-art" data-art="brush:marker"></canvas><span class="dp-k">Marker</span> <span class="dp-v">Wide, a little see-through</span></button>
+<button aria-pressed="false" class="dp-choice" data-brush="pencil" type="button"><canvas aria-hidden="true" class="dp-art" data-art="brush:pencil"></canvas><span class="dp-k">Pencil</span> <span class="dp-v">Thin, lighter when fast</span></button>
+<button aria-pressed="false" class="dp-choice" data-brush="airbrush" type="button"><canvas aria-hidden="true" class="dp-art" data-art="brush:airbrush"></canvas><span class="dp-k">Air</span> <span class="dp-v">Soft, builds up</span></button>
+<button aria-pressed="false" class="dp-choice dp-wide" data-brush="ink" type="button"><canvas aria-hidden="true" class="dp-art" data-art="brush:ink"></canvas><span class="dp-k">Ink</span> <span class="dp-v">Like a fountain pen: swells as you slow, pools where you rest</span></button>
+<button aria-pressed="false" class="dp-choice dp-wide" data-brush="watercolor" type="button"><canvas aria-hidden="true" class="dp-art" data-art="brush:watercolor"></canvas><span class="dp-k">Watercolor</span> <span class="dp-v">Wet paint that bleeds into wet paint, and dries with a rim</span></button>
+</div>
+<div class="dp-ink" hidden="" id="inkSets">
+<div class="dp-ink-row"><label class="draw-section-label" for="inkSwell">Swell</label><span class="prop-val" id="inkSwellVal">55%</span><input class="slider" id="inkSwell" max="100" min="0" step="1" type="range" value="55"/></div>
+<div class="dp-ink-row"><label class="draw-section-label" for="inkRate">Bleed rate</label><span class="prop-val" id="inkRateVal">0.8 s</span><input class="slider" id="inkRate" max="100" min="0" step="1" type="range" value="60"/></div>
+<div class="dp-ink-row"><label class="draw-section-label" for="inkPool">Pool size</label><span class="prop-val" id="inkPoolVal">3.6×</span><input class="slider" id="inkPool" max="50" min="10" step="1" type="range" value="36"/></div>
+<div class="dp-ink-row"><label class="draw-section-label" for="inkDeepen">Deepen</label><span class="prop-val" id="inkDeepenVal">45%</span><input class="slider" id="inkDeepen" max="100" min="0" step="1" type="range" value="45"/></div>
+</div>
+<div class="dp-ink" hidden="" id="wcSets">
+<div class="dp-ink-row"><label class="draw-section-label" for="wcW">Water</label><span class="prop-val" id="wcWVal">moves for about 2.2 s</span><input class="slider" id="wcW" max="12" min="1" step="1" type="range" value="5"/></div>
+<div class="dp-ink-row"><label class="draw-section-label" for="wcB">Bleed</label><span class="prop-val" id="wcBVal">55%</span><input class="slider" id="wcB" max="100" min="0" step="1" type="range" value="55"/></div>
+<div class="dp-ink-row"><label class="draw-section-label" for="wcG">Pigment</label><span class="prop-val" id="wcGVal">65%</span><input class="slider" id="wcG" max="100" min="10" step="1" type="range" value="65"/></div>
+<div class="dp-ink-row"><label class="draw-section-label" for="wcE">Edges</label><span class="prop-val" id="wcEVal">45%</span><input class="slider" id="wcE" max="100" min="0" step="1" type="range" value="45"/></div>
+<div class="wc-paper">
+<div aria-label="The paper" class="dp-acts" role="group">
+<button class="dp-choice" id="wcWet" type="button"><span class="dp-k">Wet paper</span> <span class="dp-v">Soak it first</span></button>
+<button class="dp-choice" id="wcDry" type="button"><span class="dp-k">Dry paper</span> <span class="dp-v">Set what’s there</span></button>
+<button class="dp-choice" disabled="" id="wcLetDry" type="button"><span class="dp-k">Let it dry</span> <span class="dp-v">Rims and all</span></button>
+<button aria-pressed="false" class="dp-choice" id="wcWetness" type="button"><span class="dp-k">Wetness</span> <span class="dp-v">Show the wet</span></button>
+</div>
+<div class="dp-ink-row"><label class="draw-section-label" for="wcTilt">Tilt</label><span class="prop-val" id="wcTiltVal">flat</span><input class="slider" id="wcTilt" max="60" min="0" step="1" type="range" value="0"/></div>
+</div>
+</div>
+</div>
+<div class="dp-panel" data-dp="size" hidden="" id="dpSize">
+<div class="tool-row">
+<span class="draw-section-label" id="brushSizeLabel">Brush size</span>
+<div class="brush-slider-line">
+<input aria-label="Brush size" class="slider" id="brushSizeRange" max="30" min="1" step="1" type="range" value="5"/>
+<span class="prop-val" id="brushSizeVal">5px</span>
+<span class="brush-dot-cell"><span class="brush-dot" id="brushSizeDot" style="width:5px;height:5px"></span></span>
+</div>
+</div>
+<div aria-label="Quick sizes" class="dp-choices dp-four dp-sizes" role="group">
+<button class="dp-choice" data-size="2" type="button"><canvas aria-hidden="true" class="dp-art" data-art="size:2"></canvas><span class="dp-v">Fine</span></button>
+<button class="dp-choice" data-size="5" type="button"><canvas aria-hidden="true" class="dp-art" data-art="size:5"></canvas><span class="dp-v">Medium</span></button>
+<button class="dp-choice" data-size="12" type="button"><canvas aria-hidden="true" class="dp-art" data-art="size:12"></canvas><span class="dp-v">Bold</span></button>
+<button class="dp-choice" data-size="24" type="button"><canvas aria-hidden="true" class="dp-art" data-art="size:24"></canvas><span class="dp-v">Huge</span></button>
+</div>
+<div class="prop-row" id="opacityRow">
+<span class="draw-section-label">Opacity</span>
+<canvas aria-hidden="true" class="dp-art dp-opacity-art" data-art="opacity"></canvas>
+<div class="dp-opacity-line">
+<input aria-label="Stroke opacity" class="slider" id="opacitySlider" max="100" min="10" step="1" type="range" value="100"/>
+<span class="prop-val" id="opacityVal">100%</span>
+</div>
+</div>
+</div>
+<div class="dp-panel" data-dp="feel" hidden="" id="dpFeel">
+<span class="draw-section-label">Smoothing</span>
+<div aria-label="Stroke smoothing" class="dp-choices dp-three" id="smoothSeg" role="group">
+<button aria-pressed="true" class="dp-choice active" data-smooth="off" type="button"><canvas aria-hidden="true" class="dp-art" data-art="smooth:off"></canvas><span class="dp-k">Off</span> <span class="dp-v">As you drew it</span></button>
+<button aria-pressed="false" class="dp-choice" data-smooth="low" type="button"><canvas aria-hidden="true" class="dp-art" data-art="smooth:low"></canvas><span class="dp-k">Low</span> <span class="dp-v">A little steadier</span></button>
+<button aria-pressed="false" class="dp-choice" data-smooth="high" type="button"><canvas aria-hidden="true" class="dp-art" data-art="smooth:high"></canvas><span class="dp-k">High</span> <span class="dp-v">Smooth curves</span></button>
+</div>
+<span class="draw-section-label">Pressure <span class="dp-aside">· with a stylus; a finger draws one width</span></span>
+<div aria-label="Stylus pressure" class="dp-choices dp-two" id="pressureSeg" role="group">
+<button aria-pressed="false" class="dp-choice" data-pressure="off" type="button"><canvas aria-hidden="true" class="dp-art" data-art="press:off"></canvas><span class="dp-k">Off</span> <span class="dp-v">Every line one width</span></button>
+<button aria-pressed="true" class="dp-choice active" data-pressure="on" type="button"><canvas aria-hidden="true" class="dp-art" data-art="press:on"></canvas><span class="dp-k">On</span> <span class="dp-v">Press harder, draw wider</span></button>
+</div>
+</div>
+<div class="dp-panel" data-dp="eraser" hidden="" id="dpEraser">
+<div aria-label="Eraser width" class="dp-choices dp-three" id="eraserSeg" role="group">
+<button aria-pressed="false" class="dp-choice" data-eraser="2" type="button"><canvas aria-hidden="true" class="dp-art" data-art="eraser:2"></canvas><span class="dp-v">2× the pen</span></button>
+<button aria-pressed="true" class="dp-choice active" data-eraser="3" type="button"><canvas aria-hidden="true" class="dp-art" data-art="eraser:3"></canvas><span class="dp-v">3× the pen</span></button>
+<button aria-pressed="false" class="dp-choice" data-eraser="5" type="button"><canvas aria-hidden="true" class="dp-art" data-art="eraser:5"></canvas><span class="dp-v">5× the pen</span></button>
+</div>
+</div>
+</div>
+<div class="drawer-divider dp-foot-divider"></div>
+<div class="more-drawer" id="moreDrawer">
+<div class="drawer-actions">
+<button class="clear-drawer-btn" id="clearDrawerBtn" type="button">
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="M19 6l-1 14H6L5 6"></path><path d="M10 11v6M14 11v6"></path></svg>
+<span>Clear drawing</span>
+</button>
+<button aria-label="Undo clear" class="clear-drawer-btn clear-undo-btn" disabled="" id="clearUndoBtn" title="Undo clear — bring it back" type="button">
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="M9 14L4 9l5-5"></path><path d="M4 9h10a6 6 0 0 1 0 12h-1"></path></svg>
+<span>Undo</span>
+</button>
+</div>
+</div>
+</div>
+<div aria-hidden="true" class="tx-spacer" hidden="" id="txSpacer"></div>
+<div aria-label="Text" class="tab-panel tx-drawer" data-blooby="a/text-blooby-d28d8a7a.json" data-hand="/skribl-pad?letters=1&amp;back=pad" data-print="a/text-print-5b2135cc.json" data-script="a/text-script-36e40516.json" data-skribl="a/text-skribl-c10e2a9e.json" hidden="" id="txSheet" role="region">
+<div aria-label="Close Text" class="drawer-detent-handle" role="button" tabindex="0"><div class="drawer-detent-pill"></div></div>
+<div class="tx-top">
+<input aria-label="Your words" autocapitalize="sentences" autocomplete="off" class="tx-field" enterkeyhint="done" id="txField" placeholder="Type your words" spellcheck="true" type="text"/>
+<button class="tx-go" disabled="" id="txGo" type="button">Write it</button>
+</div>
+<p class="tx-skip" hidden="" id="txSkip">Emoji and some symbols aren’t written.</p>
+<span class="tx-k" id="txStyleLabel">Style</span>
+<div aria-labelledby="txStyleLabel" class="tx-styles" id="txStyles" role="group">
+<button class="tx-style" data-style="yours" type="button">Yours</button>
+<button class="tx-style" data-style="skribl" type="button">Skribl</button>
+<button class="tx-style" data-style="blooby" type="button">Blooby</button>
+<button class="tx-style" data-style="print" type="button">Print</button>
+<button class="tx-style" data-style="script" type="button">Script</button>
+</div>
+<div class="tx-under" hidden="" id="txUnder">
+<span class="tx-note" id="txNote"></span>
+<a class="tx-link" href="/skribl-pad?letters=1&amp;back=pad" id="txEdit">Edit your hand</a>
+</div>
+<div class="dp tx-tiles" id="txTiles">
+<div aria-label="Size, thickness and speed" class="dp-tiles" role="group">
+<button aria-controls="txSizePanel" aria-expanded="false" class="dp-tile" data-dp="size" type="button"><canvas aria-hidden="true" class="dp-art tx-art" data-art="size"></canvas><span class="dp-k">Size</span> <span class="dp-v" id="txSizeTile"></span></button>
+<button aria-controls="txWeightPanel" aria-expanded="false" class="dp-tile" data-dp="weight" type="button"><canvas aria-hidden="true" class="dp-art tx-art" data-art="weight"></canvas><span class="dp-k">Thickness</span> <span class="dp-v" id="txWeightTile"></span></button>
+<button aria-controls="txSpeedPanel" aria-expanded="false" class="dp-tile" data-dp="speed" type="button"><canvas aria-hidden="true" class="dp-art tx-art" data-art="speed"></canvas><span class="dp-k">Speed</span> <span class="dp-v" id="txSpeedTile"></span></button>
+</div>
+<div class="dp-panel" data-dp="size" hidden="" id="txSizePanel">
+<div class="tx-dials"><div class="tx-row">
+<span class="tx-k tx-k2"><label for="txSize" id="txSizeLabel">Size</label></span>
+<span class="tx-ctl"><input class="slider" id="txSize" max="200" min="25" step="1" type="range" value="65"/></span>
+<output class="tx-val" for="txSize" id="txSizeOut"></output>
+</div></div>
+</div>
+<div class="dp-panel" data-dp="weight" hidden="" id="txWeightPanel">
+<div class="tx-dials"><div class="tx-row">
+<span class="tx-k tx-k2"><label for="txWeight" id="txWeightLabel">Thickness</label><span class="tx-hint" id="txWeightHint">for the words only</span></span>
+<span class="tx-ctl"><input aria-describedby="txWeightHint" class="slider" id="txWeight" max="34" min="1" step="1" type="range" value="5"/></span>
+<output class="tx-val" for="txWeight" id="txWeightOut"></output>
+</div></div>
+</div>
+<div class="dp-panel" data-dp="speed" hidden="" id="txSpeedPanel">
+<div class="tx-dials"><div class="tx-row tx-speed">
+<span class="tx-k tx-k2"><label for="txSpeed" id="txSpeedLabel">Speed</label><span class="tx-hint" id="txSpeedHint">1× is your own speed</span></span>
+<span class="tx-speed-ctl"><input aria-describedby="txSpeedHint" class="slider" id="txSpeed" max="12" min="0" step="1" type="range" value="4"/></span>
+<output aria-live="polite" class="tx-val" for="txSpeed" id="txSpeedOut">1×</output>
+</div></div>
+</div>
+</div>
+</div>
+<div class="media-card" id="mediaCard">
+<div aria-label="Photo or music" class="media-tabs" hidden="" id="mediaTabs" role="tablist">
+<span aria-hidden="true" class="seg-slider"></span>
+<button aria-selected="false" class="media-tab" data-media-tab="photo" id="mediaTabPhoto" role="tab" type="button">
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="18" rx="2" width="18" x="3" y="3"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><path d="M21 15l-5-5L5 21"></path></svg>
+    Photo<span class="tab-dot" hidden="" id="photoTabDot"></span>
+</button>
+<button aria-selected="false" class="media-tab" data-media-tab="music" id="mediaTabMusic" role="tab" type="button">
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24">
+<path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle>
+</svg>
+    Music<span class="tab-dot" hidden="" id="musicTabDot"></span>
+</button>
+</div>
+<div class="tab-panel" data-work="drawing" hidden="" id="musicPanel">
+<div class="music-dropzone" id="musicUploadBtn">
+<button class="dz-add" id="musicAddBtn" type="button">
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24">
+<path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle>
+</svg>
+<span class="dz-title">Add music</span>
+<span class="dz-hint">A song you made, or one you’re allowed to use</span>
+<span class="dz-hint">MP3, WAV, M4A or OGG</span>
+</button>
+<span aria-hidden="true" class="dz-lead dz-tile"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24">
+<path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle>
+</svg></span>
+<div class="dz-file"><span class="dz-name" id="musicBtnLabel"></span><span class="dz-meta" id="musicBtnMeta"></span><span class="dz-ask">Tap the bin again to remove</span></div>
+<button aria-checked="true" aria-label="Toggle music on or off" class="layer-toggle on" id="musicToggle" role="switch" type="button"><span class="layer-toggle-knob"></span></button>
+<button aria-label="Remove the track" class="dropzone-remove" hidden="" id="musicRemove" title="Remove the track" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="M19 6l-1 14H6L5 6"></path><path d="M10 11v6M14 11v6"></path></svg></button>
+</div>
+<input accept="audio/wav,audio/x-wav,audio/mpeg,audio/mp4,audio/x-m4a,audio/aac,audio/ogg,audio/opus,audio/flac,audio/webm,.mp3,.m4a,.mp4,.wav,.ogg,.opus,.aac,.flac,.webm" aria-label="Choose an audio file" id="musicInput" style="display:none" type="file"/>
+<div class="pending-card" hidden="" id="musicPending">
+<div class="pending-icon">
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24">
+<path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle>
+</svg>
+</div>
+<div class="pending-text">
+<span class="pending-name" id="musicPendingName">song.mp3</span>
+<span class="pending-meta" id="musicPendingMeta">Loop saved · tap to re-add</span>
+</div>
+<button class="pending-btn" id="musicPendingBtn" type="button">Re-add</button>
+<button aria-label="Dismiss" class="pending-dismiss" id="musicPendingDismiss" type="button"><svg aria-hidden="true" class="mk mk-close" fill="none" focusable="false" height="1em" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="1em"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+</div><div class="music-detail" data-door="none" hidden="" id="musicDetail">
+<div class="music-trim"><div class="mt-tl" id="musicTimeline"><div class="mt-tl-head">
+<div class="mt-tl-namebox"><p class="mt-tl-name" id="musicTlName"></p></div>
+<span aria-label="Magnify the timeline" class="mt-tl-mag" role="group">
+<button aria-label="Zoom the timeline out" class="mt-tl-mag-btn" data-mag="-1" disabled="" id="musicTlOut" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" viewbox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" x2="16.65" y1="21" y2="16.65"></line><line x1="8" x2="14" y1="11" y2="11"></line></svg></button>
+<span aria-live="polite" class="mt-tl-mag-val" id="musicTlMag">1×</span>
+<button aria-label="Zoom the timeline in" class="mt-tl-mag-btn" data-mag="1" id="musicTlIn" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" viewbox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" x2="16.65" y1="21" y2="16.65"></line><line x1="11" x2="11" y1="8" y2="14"></line><line x1="8" x2="14" y1="11" y2="11"></line></svg></button>
+</span>
+<span class="mt-tl-snapbox">
+<button aria-label="Snap to the beat" aria-pressed="false" class="mt-tl-mag-btn mt-tl-snap" disabled="" id="musicSnap" title="Snap to the beat, once there is a beat" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="M5 4h4v7a3 3 0 0 0 6 0V4h4v7a7 7 0 0 1-14 0z"></path><path d="M5 8h4M15 8h4"></path></svg></button>
+</span>
+<span class="mt-tl-tallbox">
+<button aria-label="Make the box taller" aria-pressed="false" class="mt-tl-mag-btn mt-tl-tall" disabled="" id="musicTlTall" title="Taller, to see more of the wave" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="17" rx="3" width="14" x="5" y="3.5"></rect><path d="M12 7.5v9M9.5 10 12 7.5l2.5 2.5M9.5 14l2.5 2.5 2.5-2.5"></path></svg></button>
+</span>
+</div>
+<div class="mt-tl-stage" id="musicTlStage">
+<canvas aria-hidden="true" class="mt-tl-canvas" id="musicTlCanvas"></canvas><div aria-hidden="true" class="mt-tl-listen"><i></i></div>
+<div aria-hidden="true" class="mt-tl-handle" data-which="start" id="tlStart"><span class="mt-tl-grip"><svg aria-hidden="true" fill="currentColor" viewbox="0 8 18 16"><path d="M7.2 11 3 16l4.2 5zM10.8 11 15 16l-4.2 5z"></path></svg></span><span class="trim-bubble" id="bubbleStart">0:00.00</span></div>
+<div aria-hidden="true" class="mt-tl-handle" data-which="end" id="tlEnd"><span class="mt-tl-grip"><svg aria-hidden="true" fill="currentColor" viewbox="0 8 18 16"><path d="M7.2 11 3 16l4.2 5zM10.8 11 15 16l-4.2 5z"></path></svg></span><span class="trim-bubble right" id="bubbleEnd">0:00.00</span></div>
+<div class="music-playhead" hidden="" id="playhead"></div>
+</div>
+<div aria-hidden="true" class="mt-tl-whole" id="musicTlWhole"><span class="mt-tl-part" id="musicTlPart"></span></div>
+</div><button aria-label="Back up to the timeline" class="mt-follow" id="musicFollow" type="button">
+<span class="mt-follow-head"><span class="mt-follow-words" id="musicFollowWords"></span><span class="mt-follow-up"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewbox="0 0 24 24"><path d="M6 15l6-6 6 6"></path></svg>Timeline</span></span>
+<canvas aria-hidden="true" class="mt-follow-canvas" id="musicFollowCanvas"></canvas>
+</button><div class="mt-pick" id="musicPickLine">
+<span class="mt-pick-text" id="musicPickText"></span>
+<span aria-label="Undo and Redo for the loop" class="mt-tl-mag mt-undo" role="group">
+<button aria-label="Undo a change to the loop" class="mt-tl-mag-btn" disabled="" id="musicUndo" title="Undo a change to the loop" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="M9 14L4 9l5-5"></path><path d="M4 9h10a6 6 0 0 1 0 12h-1"></path></svg></button>
+<button aria-label="Redo a change to the loop" class="mt-tl-mag-btn" disabled="" id="musicRedo" title="Redo a change to the loop" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="M15 14l5-5-5-5"></path><path d="M20 9H10a6 6 0 0 0 0 12h1"></path></svg></button>
+</span>
+</div><div class="mt-intime" hidden="" id="musicInTime">
+<div class="mt-switch">
+<span class="mt-switch-words"><span class="mt-k">Follow the music</span> <span class="mt-v" id="musicInTimeSub">Your drawing keeps its own pace.</span></span>
+<button aria-checked="false" aria-label="Follow the music" class="layer-toggle" id="musicInTimeOn" role="switch" type="button"><span class="layer-toggle-knob"></span></button>
+</div>
+<div class="mt-intime-more" hidden="" id="musicInTimeMore">
+<div class="crossfade-row" id="musicInTimeNearRow"><span class="crossfade-label">On the beat</span><input aria-label="On the beat" class="slider" id="musicInTimeNear" max="100" min="0" step="5" type="range" value="100"/><span class="crossfade-val" id="musicInTimeVal">100%</span></div>
+<div class="crossfade-row mt-intime-times" hidden="" id="musicInTimeTimesRow"><span class="crossfade-label" id="musicInTimeTimesLbl">Goes round</span><span aria-labelledby="musicInTimeTimesLbl" class="mt-intime-count" role="group"><button aria-label="One time fewer" class="slider-nudge-btn" id="musicInTimeFewer" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.4" viewbox="0 0 24 24"><path d="M5 12h14"></path></svg></button><span aria-live="polite" class="mt-intime-n" id="musicInTimeTimes">1 time</span><button aria-label="One time more" class="slider-nudge-btn" id="musicInTimeAgain" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.4" viewbox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg></button></span></div><div class="mt-intime-line" hidden="" id="musicInTimeLine">
+<span aria-live="polite" class="mt-intime-at" id="musicInTimeAt"></span>
+<button aria-label="Earlier" class="slider-nudge-btn" id="musicInTimeEarlier" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.4" viewbox="0 0 24 24"><path d="M5 12h14"></path></svg></button><button aria-label="Later" class="slider-nudge-btn" id="musicInTimeLater" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.4" viewbox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg></button>
+<button class="mt-intime-free" id="musicInTimeFree" type="button">Let go</button>
+</div>
+<p class="mt-v mt-intime-hint" id="musicInTimeHint"></p>
+<button class="mt-intime-pick" id="musicInTimePick" type="button">Choose a line</button>
+</div>
+</div><div class="mt-transport">
+<button class="mt-play" id="musicPlayBtn" type="button"><svg aria-hidden="true" class="mt-play-icon" fill="currentColor" viewbox="0 0 24 24"><path d="M6 4l14 8-14 8z"></path></svg><svg aria-hidden="true" class="mt-stop-icon" fill="currentColor" viewbox="0 0 24 24"><rect height="12" rx="2" width="12" x="6" y="6"></rect></svg><span class="tp" id="musicPlayLabel"><span class="tp-k">Play</span> <span class="tp-v">with my drawing</span></span></button><div class="mt-hear">
+<button class="mt-play mt-loop" id="previewLoopBtn" type="button"><svg aria-hidden="true" class="mt-play-icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewbox="0 0 24 24"><path d="M17 2l4 4-4 4"></path><path d="M3 11V9a3 3 0 0 1 3-3h15"></path><path d="M7 22l-4-4 4-4"></path><path d="M21 13v2a3 3 0 0 1-3 3H3"></path></svg><svg aria-hidden="true" class="mt-stop-icon" fill="currentColor" viewbox="0 0 24 24"><rect height="12" rx="2" width="12" x="6" y="6"></rect></svg><span class="tp" id="musicHearLabel"><span class="tp-k">Hear</span> <span class="tp-v">the loop</span></span></button>
+<button aria-label="Click on each beat" aria-pressed="false" class="mt-click" disabled="" id="musicClickBtn" title="A soft click on each beat while Hear the loop plays" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" viewbox="0 0 24 24"><path d="M8.5 20.5h7L13.3 4.5h-2.6z"></path><path d="M12 15l5.5-8.5"></path></svg></button>
+</div>
+</div><div class="dp mt-doors" id="musicDoors">
+<div aria-label="The loop's length, beat, restart and exact times" class="dp-tiles" role="group">
+<button aria-controls="musicDoorLength" aria-expanded="false" class="dp-tile" data-dp="length" type="button"><span aria-hidden="true" class="dp-art mt-door-art"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" viewbox="0 0 24 24"><path d="M4 5v14M20 5v14"></path><path d="M8 12h.01M10.5 9v6M13 7v10M15.5 10v4"></path></svg><span class="mt-door-spark" hidden="" id="musicLengthSpark"><svg aria-hidden="true" class="mt-spark" fill="currentColor" viewbox="0 0 24 24"><path d="M12 2l1.8 5.6L19.5 9l-5.7 1.5L12 16l-1.8-5.5L4.5 9l5.7-1.4z"></path><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"></path></svg></span></span><span class="dp-k">Length</span> <span class="dp-v"></span></button>
+<button aria-controls="musicDoorBeat" aria-expanded="false" class="dp-tile" data-dp="beat" type="button"><span aria-hidden="true" class="dp-art mt-door-art"><svg aria-hidden="true" class="mt-beat-dots" fill="currentColor" viewbox="0 0 24 24"><circle cx="4.5" cy="12" r="2.6"></circle><circle cx="10.5" cy="12" r="1.7"></circle><circle cx="15.5" cy="12" r="1.7"></circle><circle cx="20.5" cy="12" r="1.7"></circle></svg><svg aria-hidden="true" class="mt-beat-meter" fill="none" stroke="currentColor" stroke-linecap="round" viewbox="0 0 24 24"><line stroke-width="5.2" vector-effect="non-scaling-stroke" x1="4.5" x2="4.5" y1="11.6" y2="12.4"></line><line stroke-width="3.4" vector-effect="non-scaling-stroke" x1="10.5" x2="10.5" y1="11.6" y2="12.4"></line><line stroke-width="3.4" vector-effect="non-scaling-stroke" x1="15.5" x2="15.5" y1="11.6" y2="12.4"></line><line stroke-width="3.4" vector-effect="non-scaling-stroke" x1="20.5" x2="20.5" y1="11.6" y2="12.4"></line></svg></span><span class="dp-k">Beat</span> <span class="dp-v"></span></button>
+<button aria-controls="musicDoorRestart" aria-expanded="false" class="dp-tile" data-dp="restart" type="button"><span aria-hidden="true" class="dp-art mt-door-art"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" viewbox="0 0 24 24"><path d="M3 7c5 0 6 10 11 10h7"></path><path d="M3 17c5 0 6-10 11-10h7"></path></svg></span><span class="dp-k">Restart</span> <span class="dp-v"></span></button>
+<button aria-controls="musicDoorExact" aria-expanded="false" class="dp-tile" data-dp="exact" type="button"><span aria-hidden="true" class="dp-art mt-door-art"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" viewbox="0 0 24 24"><circle cx="12" cy="13.5" r="7"></circle><path d="M12 13.5V10M10 3h4M18.5 6.5l1-1"></path></svg></span><span class="dp-k">Exact</span> <span class="dp-v"></span></button>
+</div><div class="dp-panel" data-dp="length" hidden="" id="musicDoorLength">
+<div aria-label="How long the loop is" class="dp-choices dp-three mt-lengths" role="group">
+<button aria-pressed="false" class="dp-choice" id="musicPickCard" type="button"><span class="dp-k">Blooby's pick</span> <span class="dp-v"><svg aria-hidden="true" class="mt-spark" fill="currentColor" viewbox="0 0 24 24"><path d="M12 2l1.8 5.6L19.5 9l-5.7 1.5L12 16l-1.8-5.5L4.5 9l5.7-1.4z"></path><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"></path></svg><span id="musicPickSub"></span></span></button>
+<button aria-pressed="false" class="dp-choice" id="matchDrawingBtn" type="button"><span class="dp-k">As long as my drawing</span> <span class="dp-v" id="musicFitSub">as long as your drawing</span></button>
+<button aria-pressed="false" class="dp-choice" id="musicWholeBtn" type="button"><span class="dp-k" id="musicWholeName">Whole song</span> <span class="dp-v" id="musicWholeSub">0:00</span></button>
+</div><div class="mt-step mt-beats" hidden="" id="musicBeatsRow">
+<span class="edge-name" id="musicBeatsLbl">Beats</span>
+<span aria-labelledby="musicBeatsLbl" class="seg mt-step-seg" data-free="" id="musicBeatsSeg" role="group"><span class="seg-slider"></span><button data-beats="4" type="button">4</button><button data-beats="8" type="button">8</button><button data-beats="16" type="button">16</button><button data-beats="32" type="button">32</button></span>
+</div>
+<div class="mt-switch">
+<span class="mt-switch-words"><span class="mt-k">Lock the length</span> <span class="mt-v" id="musicLockSub">When on, moving one end moves the other.</span></span>
+<button aria-checked="false" aria-label="Lock the length" class="layer-toggle" id="musicLock" role="switch" type="button"><span class="layer-toggle-knob"></span></button>
+</div>
+</div><div class="dp-panel" data-dp="beat" hidden="" id="musicDoorBeat">
+<div class="mt-beat" id="musicBeat">
+<div class="mt-tap-row">
+<button class="mt-tap" id="musicTapBtn" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24">
+<path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle>
+</svg><span id="musicTapWords">Tap the beat</span></button>
+<span class="mt-tempo" id="musicTempo" role="status"></span>
+</div>
+<div class="mt-step mt-bar" hidden="" id="musicBarRow">
+<span class="edge-name" id="musicBarLbl">Beats in a bar</span>
+<span aria-labelledby="musicBarLbl" class="seg mt-step-seg" id="musicBarSeg" role="group"><span class="seg-slider"></span><button class="on" data-bar="4" type="button">4</button><button data-bar="3" type="button">3</button></span>
+<span class="mt-v mt-bar-says" id="musicBarSays"></span>
+</div>
+</div>
+</div><div class="dp-panel" data-dp="restart" hidden="" id="musicDoorRestart">
+<div class="mt-smooth">
+<div class="mt-switch">
+<span class="mt-switch-words"><span class="mt-k">Smooth restart</span> <span class="mt-v" id="musicSmoothSub">A clean cut back to the start.</span></span>
+<button aria-checked="false" aria-label="Smooth restart" class="layer-toggle" id="musicSmooth" role="switch" type="button"><span class="layer-toggle-knob"></span></button>
+</div>
+<div class="mt-rv" id="musicRestart">
+<canvas aria-hidden="true" class="mt-rv-canvas" id="musicRvCanvas"></canvas>
+<span aria-hidden="true" class="mt-rv-tag">the end</span><span aria-hidden="true" class="mt-rv-tag start">the start</span>
+<div aria-hidden="true" class="mt-rv-dot" id="musicBlendDot"></div>
+<div class="music-playhead" hidden="" id="musicRvPlayhead"></div>
+</div>
+<p class="mt-rv-hint" id="musicRvHint"></p>
+<div class="crossfade-row"><span class="crossfade-label">Length</span><input aria-label="Smooth restart length" class="slider" id="crossfadeSlider" max="500" min="0" step="5" type="range" value="0"/><span class="crossfade-val" id="crossfadeVal">Off</span></div>
+<button class="loop-btn subtle" id="testSeamBtn" type="button">Hear the restart</button>
+</div>
+<div class="mt-switch">
+<span class="mt-switch-words"><span class="mt-k">Cut on silence</span> <span class="mt-v" id="musicCutSub"></span></span>
+<button aria-checked="false" aria-label="Cut on silence" class="layer-toggle" id="musicCut" role="switch" type="button"><span class="layer-toggle-knob"></span></button>
+</div>
+</div><div class="dp-panel" data-dp="exact" hidden="" id="musicDoorExact">
+<div class="finetune-panel">
+<div class="finetune-grid">
+<div class="edge-group">
+<label class="edge-name" for="startReadout">Start of loop</label>
+<div class="edge-controls">
+<button aria-label="Start of loop, earlier" class="nudge-btn" data-amount="-1" data-which="start" type="button"><svg aria-hidden="true" class="mk mk-minus" fill="none" focusable="false" height="1em" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="1em"><path d="M5 12h14"></path></svg></button>
+<input autocomplete="off" class="edge-readout mt-time" data-edge="start" id="startReadout" inputmode="decimal" spellcheck="false" type="text"/>
+<button aria-label="Start of loop, later" class="nudge-btn" data-amount="1" data-which="start" type="button"><svg aria-hidden="true" class="mk mk-plus" fill="none" focusable="false" height="1em" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="1em"><path d="M12 5v14M5 12h14"></path></svg></button>
+</div>
+</div>
+<div class="edge-group">
+<label class="edge-name" for="endReadout">End of loop</label>
+<div class="edge-controls">
+<button aria-label="End of loop, earlier" class="nudge-btn" data-amount="-1" data-which="end" type="button"><svg aria-hidden="true" class="mk mk-minus" fill="none" focusable="false" height="1em" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="1em"><path d="M5 12h14"></path></svg></button>
+<input autocomplete="off" class="edge-readout mt-time" data-edge="end" id="endReadout" inputmode="decimal" spellcheck="false" type="text"/>
+<button aria-label="End of loop, later" class="nudge-btn" data-amount="1" data-which="end" type="button"><svg aria-hidden="true" class="mk mk-plus" fill="none" focusable="false" height="1em" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="1em"><path d="M12 5v14M5 12h14"></path></svg></button>
+</div>
+</div>
+</div>
+<div class="mt-step">
+<span class="edge-name" id="musicStepLbl">Each press</span>
+<span aria-labelledby="musicStepLbl" class="seg mt-step-seg" id="musicStepSeg" role="group"><span class="seg-slider"></span><button data-step="0.01" type="button">0.01s</button><button class="on" data-step="0.1" type="button">0.1s</button><button data-step="bar" disabled="" hidden="" type="button">a bar</button></span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="tab-panel" hidden="" id="photoPanel">
+<div class="music-dropzone" id="photoUploadBtn">
+<button class="dz-add" id="photoAddBtn" type="button">
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="18" rx="2" width="18" x="3" y="3"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><path d="M21 15l-5-5L5 21"></path></svg>
+<span class="dz-title">Add a photo</span>
+<span class="dz-hint">JPG, PNG, GIF or WebP<span class="dz-drop"> · or drop one here</span></span>
+</button>
+<img alt="" class="dz-lead dz-thumb" decoding="async" id="photoThumb"/>
+<div class="dz-file"><span class="dz-name" id="photoBtnLabel"></span><span class="dz-meta" id="photoBtnMeta"></span><span class="dz-ask">Tap the bin again to remove</span></div>
+<button aria-checked="true" aria-label="Toggle image on or off" class="layer-toggle on" id="photoToggle" role="switch" type="button"><span class="layer-toggle-knob"></span></button>
+<button aria-label="Remove the photo" class="dropzone-remove" hidden="" id="photoRemove" title="Remove the photo" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="M19 6l-1 14H6L5 6"></path><path d="M10 11v6M14 11v6"></path></svg></button>
+</div>
+<input accept="image/jpeg,image/png,image/gif,image/webp" aria-label="Choose an image file" id="photoInput" style="display:none" type="file"/>
+<div class="pending-card" hidden="" id="photoPending">
+<div class="pending-icon">
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="18" rx="2" width="18" x="3" y="3"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><path d="M21 15l-5-5L5 21"></path></svg>
+</div>
+<div class="pending-text">
+<span class="pending-name" id="photoPendingName">photo.jpg</span>
+<span class="pending-meta" id="photoPendingMeta">Adjustments saved · tap to re-add</span>
+</div>
+<button class="pending-btn" id="photoPendingBtn" type="button">Re-add</button>
+<button aria-label="Dismiss" class="pending-dismiss" id="photoPendingDismiss" type="button"><svg aria-hidden="true" class="mk mk-close" fill="none" focusable="false" height="1em" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="1em"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+</div>
+<div hidden="" id="photoDetail">
+<div aria-label="How the image fits" class="photo-fit-group" id="photoFitGroup" role="group">
+<div class="photo-fit-slider" id="photoFitSlider"></div>
+<button class="photo-fit-btn active" data-fit="cover" type="button">Fill</button><button class="photo-fit-btn" data-fit="contain" type="button">Fit</button><button class="photo-fit-btn" data-fit="stretch" type="button">Stretch</button>
+</div>
+<button aria-pressed="false" class="reposition-btn" hidden="" id="repositionBtn" type="button">
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20"></path></svg>
+<span>Reposition image</span>
+</button>
+<p class="reposition-hint" hidden="" id="repositionHint">In Fill, parts of your image may be cropped. Drag the image to choose which part shows behind your drawing.</p>
+<div class="photo-opacity-row" hidden="" id="photoZoomRow">
+<label class="size-label slider-label" for="photoZoom">Zoom</label>
+<input class="slider" id="photoZoom" max="300" min="100" title="Scale the photo without moving your drawing" type="range" value="100"/>
+<span class="size-label slider-val" id="photoZoomVal">100%</span>
+</div>
+<div class="photo-opacity-row">
+<label class="size-label slider-label" for="photoOpacity">Opacity</label>
+<input class="slider" id="photoOpacity" max="100" min="10" title="Fade the photo back so your lines read clearly" type="range" value="100"/>
+<span class="size-label slider-val" id="photoOpacityVal">100%</span>
+</div>
+<div class="photo-opacity-row">
+<label class="size-label slider-label" for="photoBlur">Blur</label>
+<input class="slider" id="photoBlur" max="40" min="0" title="Soften the photo so it does not compete with the drawing" type="range" value="0"/>
+<span class="size-label slider-val" id="photoBlurVal">0px</span>
+</div>
+<button class="panel-btn" id="resetPhotoBtn" type="button">Reset adjustments</button>
+</div>
+</div>
+</div>
+<script src="a/i-2bb70329.js"></script>
+</div>
+<script src="a/i-8114fa58.js"></script>
+<script src="a/i-d72bb3d7.js"></script>
+<script src="a/i-e87f91a9.js"></script>
+<script src="a/i-f1880e21.js"></script>
+<script defer="" src="a/e1f4c261/lib/marks.js"></script>
+<script defer="" src="a/95c62293/lib/slidernudge.js"></script>
+<script defer="" src="a/251fd517/lib/media_validation.js"></script>
+<script defer="" src="a/ee4827f3/lib/audioloop.js"></script>
+<script defer="" src="a/cf034a09/lib/mp4export.js"></script>
+<script defer="" src="a/a5046360/lib/exportcredit.js"></script>
+<script defer="" src="a/3cb8fdc6/lib/opensurfaces.js"></script>
+<script defer="" src="a/eb03d748/lib/sheetswipe.js"></script>
+<script defer="" src="a/6252ece9/lib/wrappaper.js"></script>
+<script defer="" src="a/597633b0/lib/composehost.js"></script>
+<script data-pad="/skribl-pad?compose=1&amp;paper=1" data-tune="/skribl-pad?compose=1&amp;tune=1" defer="" src="a/c04ca6b6/lib/drawpaper.js"></script>
+<script defer="" src="a/1e87e3da/lib/postsheet.js"></script>
+<script defer="" src="a/8129b785/lib/postlines.js"></script>
+<script defer="" src="a/38416372/lib/tappause.js"></script>
+<script defer="" src="a/b55a7153/lib/immersive.js"></script>
+<script defer="" src="a/c0de7caa/lib/drawfull.js"></script>
+<script defer="" src="a/3aee7ae0/lib/chromefade.js"></script>
+<script defer="" src="a/0b1d067e/lib/smartfade.js"></script>
+<script defer="" src="a/d06c9b29/lib/watchfull.js"></script>
+<script defer="" src="a/70ad5e31/lib/labels.js"></script>
+<script defer="" src="a/9e7617da/lib/report.js"></script>
+<script defer="" src="a/da4d470a/lib/segslider.js"></script>
+<script defer="" src="a/d0d059bd/lib/menupages.js"></script>
+<script defer="" src="a/330f0a94/lib/painttarget.js"></script>
+<script defer="" src="a/24790b94/lib/pendingcards.js"></script>
+<script defer="" src="a/f55d635f/lib/drawers.js"></script>
+<script defer="" src="a/c018ff0e/lib/headerglass.js"></script>
+<script defer="" src="a/3a9f8d97/lib/sidepill.js"></script>
+<script defer="" src="a/83a2cbfd/lib/sidetabs.js"></script>
+<script defer="" src="a/486f196a/lib/papertabs.js"></script>
+<script defer="" src="a/b2f50154/lib/autosavepill.js"></script>
+<script defer="" src="a/9f8fa66d/lib/toolshelf.js"></script>
+<script defer="" src="a/3246ddbf/lib/gridoverlay.js"></script>
+<script defer="" src="a/d211bbb0/lib/grain.js"></script>
+<script defer="" src="a/02897154/lib/grainrow.js"></script>
+<script defer="" src="a/0f0beeb8/lib/recentcolors.js"></script>
+<script defer="" src="a/c1a453d2/lib/eyedropper.js"></script>
+<script defer="" src="a/b6016dee/lib/recolorplay.js"></script>
+<script defer="" src="a/851ad302/lib/nib.js"></script>
+<script defer="" src="a/43bb7ad3/lib/recolor.js"></script>
+<script defer="" src="a/674d7b15/lib/shapecard.js"></script>
+<script defer="" src="a/1e39ef09/lib/drawerdetent.js"></script>
+<script defer="" src="a/21a38140/lib/drawtiles.js"></script>
+<script defer="" src="a/bb05196e/lib/smoothing.js"></script>
+<script defer="" src="a/4268eafc/lib/nametab.js"></script>
+<script defer="" src="a/c074b0c2/lib/savefile.js"></script>
+<script defer="" src="a/639abba4/lib/erasersize.js"></script>
+<script defer="" src="a/c8a76ebe/lib/pressure.js"></script>
+<script defer="" src="a/8c2383f5/lib/inputsamples.js"></script>
+<script defer="" src="a/229da781/lib/eventpoint.js"></script>
+<script defer="" src="a/fa923e18/lib/scrubkeys.js"></script>
+<script defer="" src="a/8003bab5/lib/replayline.js"></script>
+<script defer="" src="a/8bec1c8e/lib/modalfocus.js"></script>
+<script defer="" src="a/525da7ba/lib/recoverykey.js"></script>
+<script defer="" src="a/c4db1dc2/lib/pinchgesture.js"></script>
+<script defer="" src="a/9dc2f6b5/lib/lostlift.js"></script>
+<script defer="" src="a/544ecc7a/lib/inputlog.js"></script>
+<script defer="" src="a/99286138/lib/canvaszoom.js"></script>
+<script defer="" src="a/f25b4a7c/lib/dragtrack.js"></script>
+<script defer="" src="a/80ed9544/lib/toolscroll.js"></script>
+<script defer="" src="a/4b6bd493/lib/postedaudio.js"></script>
+<script defer="" src="a/ef871fd8/lib/sharecard.js"></script>
+<script defer="" src="a/ecdd42ad/lib/postedcard.js"></script>
+<script defer="" src="a/eff3adbe/lib/constrain.js"></script>
+<script defer="" src="a/c7dd515d/lib/strokelayers.js"></script>
+<script defer="" src="a/a2b71c24/lib/shapes.js"></script>
+<script defer="" src="a/d279c2ad/lib/mirror.js"></script>
+<script defer="" src="a/dfd0c152/lib/brushes.js"></script>
+<script defer="" src="a/e6f348ef/lib/inkpool.js"></script>
+<script defer="" src="a/f56e0733/lib/watercolor.js"></script>
+<script defer="" src="a/3969745b/lib/paintrow.js"></script>
+<script defer="" src="a/c0a58667/lib/wetsign.js"></script>
+<script defer="" src="a/b7afc623/lib/penswoosh.js"></script>
+<script defer="" src="a/a52beccf/lib/mediatabs.js"></script>
+<script defer="" src="a/35779695/lib/selection.js"></script>
+<script defer="" src="a/a8446cf1/lib/colorselect.js"></script>
+<script defer="" src="a/2d0e7ecb/lib/photofit.js"></script>
+<script defer="" src="a/3e4ab3f6/lib/photoblur.js"></script>
+<script defer="" src="a/f8a7ced6/lib/artwork.js"></script>
+<script defer="" src="a/e4ccc5b7/lib/looptrim.js"></script>
+<script defer="" src="a/f2306a78/lib/musictimeline.js"></script>
+<script defer="" src="a/f5ea237d/lib/musicrestart.js"></script>
+<script defer="" src="a/842f1c77/lib/musicfit.js"></script>
+<script defer="" src="a/04ff5bcb/lib/songtext.js"></script>
+<script defer="" src="a/f6c69f35/lib/musicdrawer.js"></script>
+<script defer="" src="a/ef7f10ca/lib/newundo.js"></script>
+<link href="a/tooltip-90dbc218.css" rel="stylesheet"/>
+<link href="a/labels-d27aa79a.css" rel="stylesheet"/>
+<script defer="" src="a/1b9516b6/lib/tooltip.js"></script>
+<script defer="" src="a/a9edbd7f/lib/hints.js"></script>
+<script defer="" src="a/10536257/lib/homescreen.js"></script>
+<script defer="" src="a/cc5cb04d/lib/theme.js"></script>
+<script defer="" src="a/202730b2/lib/canvasground.js"></script>
+<script defer="" src="a/9ee2599f/lib/paperpick.js"></script>
+<script defer="" src="a/6621d5e0/lib/palette.js"></script>
+<script defer="" src="a/dea58060/lib/pillfit.js"></script>
+<script defer="" src="a/f2d365e3/lib/audiosession.js"></script>
+<script defer="" src="a/2102f535/lib/posted.js"></script>
+<script defer="" src="a/d50e7a36/lib/learncard.js"></script>
+<script defer="" src="a/8e48f1c1/lib/editorswitch.js"></script>
+<script defer="" src="a/4d6d28b5/lib/draftstore.js"></script>
+<script defer="" src="a/b661b59a/lib/othertab.js"></script>
+<script defer="" src="a/6ceb959c/lib/wrapbytes.js"></script>
+<script defer="" src="a/bfbcebf2/lib/savedrafts.js"></script>
+<script defer="" src="a/0ca69e06/lib/holdtiming.js"></script>
+<script defer="" src="a/b98c7402/lib/pointwrite.js"></script>
+<script defer="" src="a/b3119272/lib/pointpack.js"></script>
+<script defer="" src="a/73181cc6/lib/pointbudget.js"></script>
+<script defer="" src="a/b6d5b45d/lib/seekcache.js"></script>
+<script defer="" src="a/e48ce437/lib/capmore.js"></script>
+<script defer="" src="a/b2272a14/app.js"></script>
+<script defer="" src="a/3de863fe/editor_bar.js"></script>
+<script defer="" src="a/da081700/editor_tools.js"></script>
+<script defer="" src="a/46e83cf9/editor_menu.js"></script>
+<script defer="" src="a/cba85b43/editor_tune.js"></script>
+<script defer="" src="a/8f9669cb/editor_draw.js"></script>
+<script defer="" src="a/a159f4dc/editor_shapes.js"></script>
+<div class="tx-place" hidden="" id="txPlace">
+<span aria-hidden="true" class="tx-drag">Drag to move</span>
+<canvas aria-hidden="true" class="tx-preview" id="txPreview"></canvas>
+</div>
+<script defer="" src="a/d2d88106/lib/textwrite.js"></script>
+<script defer="" src="a/7496a91a/editor_text.js"></script>
+<script defer="" src="a/68f51df9/editor_music.js"></script>
+<script defer="" src="a/d254e22f/editor_photo.js"></script>
+<script defer="" src="a/eeb97a02/editor_export.js"></script>
+<script defer="" src="a/7610d1ad/editor_post.js"></script>
+<script id="skriblPostTarget" type="application/json">{"add_url": "/?make=handed", "bloob": true, "post_url": "/posts", "signed_in": true, "signin_url": "/signin?next=/skribl-pad?post%3D1", "token": {"header": "X-Social-CSRF", "value": "sr3DqtTt270IAV4D8ieQRPJhKN2X3U8rUhQHXRRe6vA"}, "words": {"art": "Post as art", "busy": "Posting\u2026", "button": "Post as art", "keep": "Keep drawing", "line": "It goes on Home and in the Gallery, on its own", "post": "Add to a post", "post_line": "It goes into Make, where you add your words", "refused": {"failed": "That didn\u2019t go through. Try again?", "limited": "Lots of posts in a short while. Wait a little, then try again.", "network": "That didn\u2019t reach us. Check your connection and try again.", "no_drawing": "That drawing didn\u2019t come through. Draw it again, or pick one you made.", "signed_out": "You\u2019ve been signed out. Sign in again to post.", "stale": "This page went stale. Reload it, then post again.", "taken_down": "Your account was taken down, so nothing new can be shared from it.", "title_chars": "That title has a character we can\u2019t show. Try another?", "title_long": "That title\u2019s a little long: 80 characters at most.", "too_big": "That drawing is too big to post. Try it without a photo or music?"}, "signin_button": "Sign in with a passkey", "signin_how": "Face ID, Touch ID or Windows Hello. No password.", "signin_line": "Sign in first. Your drawing stays right here while you do.", "signin_new": "New to Blooby? It\u2019s invite-only for now: a friend on Blooby can send you a link.", "signin_title": "Post it on Blooby", "untitled": "Untitled"}}</script>
+<script defer="" src="a/8158f094/lib/handoff.js"></script>
+<script defer="" src="a/59c56398/lib/posttarget.js"></script>
+<script defer="" src="a/5de57f52/editor_draft.js"></script>
+<template id="skriblMark-plus"><svg aria-hidden="true" class="mk mk-plus" fill="none" focusable="false" height="1em" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="1em"><path d="M12 5v14M5 12h14"></path></svg></template><template id="skriblMark-minus"><svg aria-hidden="true" class="mk mk-minus" fill="none" focusable="false" height="1em" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="1em"><path d="M5 12h14"></path></svg></template><template id="skriblMark-close"><svg aria-hidden="true" class="mk mk-close" fill="none" focusable="false" height="1em" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="1em"><path d="M6 6l12 12M18 6L6 18"></path></svg></template><template id="skriblMark-check"><svg aria-hidden="true" class="mk mk-check" fill="none" focusable="false" height="1em" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="1em"><path d="M5 12.5l4.5 4.5L19 7"></path></svg></template><template id="skriblMark-arrow"><svg aria-hidden="true" class="mk mk-arrow" fill="none" focusable="false" height="1em" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="1em"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></template><template id="skriblMark-chev"><svg aria-hidden="true" class="mk mk-chev" fill="none" focusable="false" height="1em" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="1em"><path d="M8.5 5l7 7-7 7"></path></svg></template>
+<script defer="" src="a/sheetup-1-e276073e.js"></script></body>
+</html>
+<div class="leave-scrim" hidden="" id="leaveScrim"></div>
+<div aria-labelledby="leaveSheetTitle" aria-modal="true" class="leave-sheet" hidden="" id="leaveSheet" role="dialog">
+<h2 class="leave-title" id="leaveSheetTitle">Leave Pad?</h2>
+<p class="leave-body">This drawing couldn’t be saved to your browser’s storage — if you leave now, it may be lost.</p>
+<div class="leave-actions">
+<button class="leave-btn" id="leaveCancel" type="button">Keep drawing</button>
+<button class="leave-btn danger" id="leaveGo" type="button">Leave</button>
+</div>
+</div>

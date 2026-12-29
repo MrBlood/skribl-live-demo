@@ -1,0 +1,5 @@
+@supports (text-box: trim-both cap alphabetic) {
+  .lbl { display: inline-block; max-width: 100%; text-box: trim-both cap alphabetic;
+    padding-block: calc((1lh - 1cap) / 2); vertical-align: top; overflow: inherit; text-overflow: inherit; }
+  .lbl-own { text-box: trim-both cap alphabetic; padding-block: calc((1lh - 1cap) / 2); }
+}

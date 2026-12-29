@@ -1,0 +1,43 @@
+.side-tabs { display: none; }
+html.side-tabs-on .side-tabs {
+  display: block; position: fixed; z-index: 46; top: var(--tabs-top, 76px); right: var(--tabs-r, 0px); box-sizing: border-box; width: 64px; height: calc(var(--sd-n, 4) * 56px + 10px);
+  border: 1px solid transparent; background-clip: border-box;
+  border-radius: 16px; background-color: var(--menu-paper); box-shadow: var(--paper-ring), var(--menu-card-drop); color: var(--text-tool);
+  -webkit-user-select: none; user-select: none; transition: opacity .25s ease, height .28s cubic-bezier(.22, .8, .24, 1);
+}
+.sd-set { position: absolute; left: 5px; right: 5px; top: 4px; transition: opacity .2s ease, visibility .2s; }
+.sd-tab { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; box-sizing: border-box; width: 52px; height: 54px; margin: 1px 0 2px; padding: 0;
+  border: 0; border-radius: 12px; background: none; box-shadow: none; color: inherit; font-size: 13px; font-weight: 600; line-height: 1; letter-spacing: normal; text-shadow: var(--label-edge); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.sd-tab > span { display: block; text-box: trim-both cap alphabetic; }
+.sd-tab svg { display: block; width: 22px; height: 22px; }
+.sd-tab svg.nib-ic { width: 34px; height: 20px; }
+.sd-tab::after { content: ''; position: absolute; inset: -1px -6px; }
+.sd-tab[aria-expanded="true"] { color: var(--seg-on-ink); }
+@media (hover: hover) { .sd-tab:hover:not([aria-expanded="true"]) { color: var(--text-strong); } }
+.sd-tab:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -1px; }
+.sd-tab .tab-dot { position: absolute; top: 6px; right: 9px; }
+.sd-tile { position: absolute; left: 5px; top: 5px; width: 52px; height: 54px; border-radius: 12px; opacity: 0; transform: translateY(calc(var(--sd-at, 0) * 56px)); transition: opacity .16s ease;
+  background: linear-gradient(var(--seg-on-fill), var(--seg-on-fill)), var(--surface-raised); }
+.side-tabs.has-open .sd-tile { opacity: 1; }
+.side-tabs.sd-glide .sd-tile { transition: opacity .16s ease, transform .28s cubic-bezier(.22, .8, .24, 1); }
+html.side-tabs-on body.drawers-beside :is(#drawPanel, #mediaCard, #txSheet, .bl-drawer).drawer-side, html.side-tabs-on :is(#drawPanel, #mediaCard, #txSheet, .bl-drawer).drawer-leaving {
+  right: calc(var(--tabs-r, 0px) + 64px); border-radius: 16px 0 var(--sd-foot, 0px) 16px; }
+html.side-tabs-on .side-tabs.is-out { border-top-left-radius: 0; }
+html.side-tabs-on .side-tabs.is-out.is-short { border-bottom-left-radius: 0; }
+.sd-join { position: absolute; left: -3px; top: -1px; top: calc(-1 * round(down, 1.001px, var(--edge, 1px))); box-sizing: border-box; width: 4px; height: var(--sd-join, 0px); border-top: 1px solid transparent; background-clip: border-box; background-color: var(--menu-paper); box-shadow: var(--menu-card-drop); visibility: hidden; }
+:root[data-theme="light"] .sd-join { box-shadow: none; }
+.side-tabs.is-out .sd-join { visibility: visible; }
+html.side-tabs-on body.drawers-beside .tune-shell { position: relative; left: calc(-1 * var(--side-shift, 0px)); }
+html.side-tabs-on :is(.toolbar, .flip-tools) #mediaOpenBtn, html.side-tabs-on body.drawers-beside .drawer-side #mediaTabs { display: none; }
+html.side-tabs-on body.on-bloob :is(#blStyleBtn, #blSizeBtn, #blInkBtn) { display: none; }
+.sd-set[data-side="bloob"], body.on-bloob .sd-set[data-side="skribl"] { opacity: 0; visibility: hidden; }
+body.on-bloob .sd-set[data-side="bloob"] { opacity: 1; visibility: visible; }
+body.on-bloob .side-tabs { --sd-n: 3; }
+body:is(.drawback, .compose-aside-media) .sd-tab:is([data-drawer="photo"], [data-drawer="music"]) { opacity: .4; }
+body.stroking .side-tabs { opacity: .1; transition: opacity .3s ease .12s; }
+body:is(.replaying, .playing) .side-tabs { pointer-events: none; }
+body:is(.replaying, .playing) .side-tabs:not(.is-out) { opacity: 0; }
+body:is(.replaying, .playing) .side-tabs.is-out > * { opacity: var(--drawer-rest); }
+body:is(.replaying, .playing) .side-tabs.is-out > .sd-join { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { html.side-tabs-on .side-tabs, .sd-set, .sd-tile, .side-tabs.sd-glide .sd-tile { transition: none; } }
+@media (forced-colors: active) { .sd-tab[aria-expanded="true"] { outline: 2px solid Highlight; outline-offset: -2px; } html.side-tabs-on .side-tabs { border: 1px solid CanvasText; } }
