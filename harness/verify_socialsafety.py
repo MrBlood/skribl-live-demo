@@ -1801,8 +1801,8 @@ with sync_playwright() as p:
         pg.goto(BASE + "/you")
         pg.wait_for_timeout(500)
         settings = pg.evaluate(FOOT)
-        want = [[n, path] for path, n in RULES]
-        check("Join (from an invite) and Settings each link all three, at their foot", joined == want and settings == want,
+        want = [[n, path] for path, n in RULES] + [["Report a problem", "/problems"]]      # (and where to say that something went wrong, Dec 29)
+        check("Join (from an invite) and Settings each link all three, and Report a problem, at their foot", joined == want and settings == want,
               f"join {joined}; settings {settings}")
 
     # ------------------------------------------------------------------ 16
