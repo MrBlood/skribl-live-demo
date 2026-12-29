@@ -104,22 +104,31 @@
        step back (lib/chromefade.js) it goes down to its corner again. */
     function clear(foot) {
       var st = full(), bar = st && st.querySelector('.player-bar'), up = 0;
-      if (way && worded && !lift && !going && wide !== (wide = room(st))) again(st);
       if (st && st !== stage) { stage = st; new global.MutationObserver(place).observe(st, { attributes: true, attributeFilter: ['class'] }); }
       if (bar && !st.classList.contains('chrome-asleep') && bar.getClientRects().length)
         up = Math.min(0, (bar.querySelector('.player-progress:not([hidden])') || bar).getBoundingClientRect().top - 6 - (el.getBoundingClientRect().top + foot));
       name.style.transform = up ? 'translateY(' + up.toFixed(1) + 'px)' : '';
     }
 
-    function full() { return el.classList.contains('is-immersive') && el.closest('.skribl-post-stage'); }
+    // What it has the whole screen of: a post's stage, or the paper of the page a link opens, which is the screen itself there.
+    function full() {
+      var st = el.classList.contains('is-immersive') && el.closest('.skribl-post-stage');
+      return st || (el.classList.contains('is-immersive-page') || doc.fullscreenElement === el ? el : null);
+    }
     // (Its words up as it takes the whole screen, gives it back, or is turned on its side there: what is under them is made again for where they are.)
-    var wide = '';
-    function room(st) { return st ? [st.clientWidth, st.clientHeight, el.clientWidth].join() : ''; }
-    function again(st) {
-      var B = o.words(), q = now();
-      if (stage && stage !== st) way.beyond(stage, css(paper), 0);
+    var wide = '', sky = null;
+    function sized(st) { return st ? [st.clientWidth, st.clientHeight, el.clientWidth].join() : ''; }
+    function again() {
+      var st = full(), B = o.words(), q;
+      if (!way || !worded || lift || going || !B || !B.laid || wide === (wide = sized(st))) return;
+      nights(0); q = now(); nights(1);      // (the drawing as it is by day)
+      if (sky && sky !== st) way.beyond(sky, css(paper), 0);
       trace(B, q.picture, lifter(B, q));
     }
+    if (global.ResizeObserver) new global.ResizeObserver(again).observe(el);
+    // (A link's page reads what stands round its paper off the paper: lib/smartfade.js.)
+    var plain = null;
+    function nights(k) { if (!me.now || !el.style) return; if (plain === null) plain = el.style.backgroundColor; el.style.backgroundColor = k ? css(way.ground) : plain; if (!k) plain = null; }
 
     /* ---- Signed ---- */
     function watch() {
@@ -211,7 +220,8 @@
     function lifter(B, q) {
       // (Held on their way to being written out, there are only so many words to fly, or to come back to.)
       var L = B.laid, page = B.view.firstElementChild, at = B.player.state();
-      var st = full(), a = st && st.getBoundingClientRect(), b = st && el.getBoundingClientRect();
+      var st = full(), a = st && st.getBoundingClientRect(), b = st && (st === el ? B.box : el).getBoundingClientRect();
+      if (way && st) sky = st;
       return I.make({ way: way, beyond: way && st, span: st && [(a.top - b.top) / b.height, (a.bottom - b.top) / b.height], box: el, size: L.page, ground: css(paper), picture: q.picture, lines: lines(q, L.page[0]), source: own, words: L, wrote: at.elapsedMs > 0 && at.elapsedMs < at.totalMs ? at.elapsedMs : 1 / 0, top: page.clientWidth ? B.view.scrollTop * L.page[0] / page.clientWidth : 0, pace: B.as.pace,
         on: function (s) { var w = s > (way ? way.from : 0.14) ? 1 : 0; if (w !== worded) { worded = w; shade(); } } });
     }
@@ -226,7 +236,7 @@
     }
     function turn(k, landed) {
       var B = o.words(), q;
-      function there(s) { if (way && s && lift) trace(B, q.picture, lift); if (way) { wide = room(full()); if (!s && full()) way.beyond(full(), css(paper), 0); } going = false; lift = null; worded = s; shade(); if (!s) { trace(B); el.classList.remove('is-worded'); } landed(s); }
+      function there(s) { if (way && s && lift) trace(B, q.picture, lift); if (way) { wide = sized(full()); if (!s && sky) { way.beyond(sky, css(paper), 0); sky = null; } nights(s); } going = false; lift = null; worded = s; shade(); if (!s) { trace(B); el.classList.remove('is-worded'); } landed(s); }
       if (going) { if (lift) lift.to(k, there); return; }
       going = true;
       el.classList.add('is-worded');      // (what stands on the drawing alone, its play button, steps aside as they set out and is back once they are: signed.css)

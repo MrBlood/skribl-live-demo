@@ -323,6 +323,18 @@ with sync_playwright() as pw:
         s.press("bloob")
         s.pg.wait_for_timeout(300)
         dark = light(s.shot())
+        # Its own full screen, with the words up: the glass is the paper there.
+        s.pg.evaluate("() => { [...document.querySelectorAll('button')].find((b) => /full screen/i.test(b.getAttribute('aria-label') || '') && b.getClientRects().length).click(); }")
+        s.until("E.classList.contains('is-immersive-page') || document.fullscreenElement === E")
+        s.pg.wait_for_timeout(900)
+        im = Image.open(io.BytesIO(s.pg.screenshot())).convert("RGB")
+        r = s.run("() => { const r = W.box.getBoundingClientRect(); return [r.top * devicePixelRatio, r.bottom * devicePixelRatio]; }")
+        seam = [max(abs(p - q) for p, q in zip(im.getpixel((4, round(y) - 4)), im.getpixel((4, round(y) + 4)))) for y in r]
+        tone = s.run("() => [getComputedStyle(E).backgroundColor, getComputedStyle([...document.querySelectorAll('#playerBar .rl-drawn')].find((e) => e.getClientRects().length)).color]")
+        check("in a link's own full screen the night goes to the edges of the glass, with no edge at the paper's, and what stands on it reads", light(im) < 70 and r[0] > 60 and max(seam) <= 6 and contrast(rgb(tone[1]), rgb(tone[0])) >= 4.5, json.dumps([light(im), r, seam, tone]))
+        s.pg.evaluate("() => { const b = document.getElementById('playerFullExit'); (b && b.getClientRects().length ? b : [...document.querySelectorAll('button')].find((b) => /exit|leave|close/i.test(b.getAttribute('aria-label') || '') && b.getClientRects().length)).click(); }")
+        s.until("!E.classList.contains('is-immersive-page') && !document.fullscreenElement && !T.hidden")
+        s.pg.wait_for_timeout(500)
         s.press("skribl")
         s.pg.wait_for_timeout(300)
         back = unlike(was, s.shot())
