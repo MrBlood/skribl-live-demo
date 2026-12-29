@@ -1104,7 +1104,7 @@ rather than a shared rule.
 | `shapes.js` | Pad+Flip | Shapes — line, rectangle and ellipse, expressed as ordinary stroke points. |
 | `sharecard.js` | Pad+Flip+library+face | /s/<id>/card.png: WHERE THE DRAWING SITS INSIDE IT. |
 | `sheetswipe.js` | Pad+Flip+library+gallery+host gallery | Sheets that go away — one swipe, every bottom sheet. |
-| `sidepill.js` | Pad+Flip | THE PILL: a card of paper in a groove, in the bar of the Pad and Flip, on the side of the paper that is up (FUTURE.md 6az; the owner's own idea and pick, Dec 28). |
+| `sidepill.js` | Pad+Flip | THE PILL: a slider in a groove, in the bar of the Pad and Flip, on the side of the paper that is up (FUTURE.md 6az; the owner's own idea and pick, Dec 28). |
 | `sizeclass.js` | Flip | One size decision, made once, for the whole app. |
 | `slidernudge.js` | Pad+Flip | - and + beside a range slider, for exact steps a slider alone cannot land on with a finger. |
 | `smartfade.js` | Pad+Flip+player+library+gallery+in-post+host gallery | The smart fade: one reading of a drawing for every bar that lies over it. |

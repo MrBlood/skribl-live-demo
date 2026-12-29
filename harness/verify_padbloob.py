@@ -190,6 +190,15 @@ with sync_playwright() as pw:
                     p.ctx.close()
                 wide.close()
             check("...and on a computer's screen at 125, 150 and 175%", all(pill.level(m) for m in lies.values()), json.dumps(lies))
+            tells = {}
+            for scheme in ("light", "dark"):      # (Chromium's: the iPhone's engine has no such thing to ask for)
+                p = Pad(b, **dict(DESK, color_scheme=scheme, forced_colors="active"))
+                tells[scheme] = pill.told(p.pg)
+                p.turn()
+                p.pg.wait_for_timeout(300)
+                tells[scheme] += pill.told(p.pg)
+                p.ctx.close()
+            check("...and in the system's own contrast colors, light and dark, whichever side is up, the slider is told from the slot, both words read, and the slot has an edge", all(min(v) >= 3 and min(v[1:3] + v[5:7]) >= 4.5 for v in tells.values()), json.dumps(tells))
         # The bar at every width, on the Pad's own page and in a post (whose way back is there, and whose button says Add): blank, drawn on, and on the words.
         tight, seen = [], []
         for query in ("", "?compose=1&bloob=1"):

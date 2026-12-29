@@ -126,6 +126,19 @@ def middle(page):
     return dots + [round(contrast(wall[0], col[0]), 2), round(contrast(wall[1], col[-1]), 2), max(abs(a - b) for a, b in zip(*gap))]
 
 
+def told(page):
+    """In a page whose colors are the system's own (a contrast theme): how far the ground under the word it is on stands from the ground under the other, each word's contrast on its own, and whether the slot has an edge."""
+    from PIL import Image
+    waits.until(page, "() => !document.getElementById('sidePill').getAnimations({ subtree: true }).length", "the pill at rest")
+    read = painted(page)
+    r = page.locator("#sidePill").bounding_box()
+    im = Image.open(io.BytesIO(page.screenshot(clip={"x": r["x"] - 6, "y": r["y"] - 6, "width": r["width"] + 12, "height": r["height"] + 12}))).convert("RGB")
+    D = im.width / (r["width"] + 12)
+    at = [im.getpixel((round((6 + r["width"] * k) * D), im.height // 2)) for k in (.09, .91)]
+    down = [im.getpixel((im.width // 2, y)) for y in range(im.height // 2)]
+    return [round(contrast(*at), 2)] + read + [round(max(contrast(c, down[0]) for c in down), 2)]
+
+
 def level(m):
     return max(m[:4]) - min(m[:4]) <= .34 and m[0] > .9 and min(m[4:6]) >= 1.4 and max(m[4:6]) / min(m[4:6]) <= 1.4 and m[6] <= 12
 

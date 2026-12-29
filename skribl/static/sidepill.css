@@ -48,6 +48,14 @@
 .sp-said > span + span { left: 50%; right: 0; }
 @container (max-width: 119px) { .sp-side, .sp-said { font-size: 13px; } }
 @container (max-width: 107px) { .sp-side, .sp-said { font-size: 12px; } }      /* (the narrowest phones, in the widest letters: Bloob keeps 4px clear of the card's ends) */
+/* In a page whose colors are the system's own (a contrast theme), the slider is the highlight, and the slot has an edge: nothing said which side was up. */
+@media (forced-colors: active) {
+  .sp-groove { box-sizing: border-box; border: 3px solid ButtonText; }
+  .sp-face, .sp-said { forced-color-adjust: none; }
+  .sp-face { background: Highlight; }
+  .sp-face::before { background: none; }
+  .sp-said { color: HighlightText; }
+}
 /* While a take records, its timer has this side of a phone's bar (styles.css); on the words' side the pill does, since it is the way back. */
 @media (max-width: 640px) {
   /* (At the same place in both bars, close by the way back, whose box is wider than its arrow: 40px in the Pad's, 36 in Flip's.) */
