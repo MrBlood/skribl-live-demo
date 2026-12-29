@@ -28,6 +28,11 @@
   html:not(.skribl-fit) :is(.flip-stage .flip-wrap, body:not(.letters-mode) .canvas-area .canvas-wrap) {
     visibility: hidden; animation: skribl-fit-late 0s linear 4s forwards;
   }
+  {# So does the row under it, in a window wide enough for the tabs down the side: whether Photo and music is in it is the early fit's to say too
+     (lib/chromefit.js tabs), and a page painted in between showed the button for a frame. #}
+  @media (min-width: 900px) and (min-height: 520px) {
+    html:not(.skribl-fit) body:not(.letters-mode) :is(#toolBar, .flip-tools) { visibility: hidden; animation: skribl-fit-late 0s linear 4s forwards; }
+  }
   @keyframes skribl-fit-late { to { visibility: visible; } }
   {# Over a host's page, a drawing on its way in: the empty canvas's words wait for it (_skribl_fit_early.html). #}
   {% if compose %}html.skribl-coming :is(#canvasEmptyHint, #flipEmptyHint) { opacity: 0 !important; transition: none !important; }{% endif %}

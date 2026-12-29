@@ -911,7 +911,10 @@ def surfaces(name, ids, q, canvas, btn):
     # held sideways): the screen is made 340px tall for this one, and each
     # surface starts at its form's own size again.
     def music_down():
-        q.set_viewport_size({"width": q.viewport_size["width"], "height": 340})
+        w_ = q.viewport_size["width"]
+        q.set_viewport_size({"width": w_, "height": 340})
+        waits.sized(q, w_, 340)      # (a window this short has no tabs down the side: which way in it has is asked once it has the size)
+        waits.settle(q, 300)
         music("exact")()
         q.evaluate("() => { musicTempo = { bpm: 300, phase: 0, heard: true }; trimStart = 0; trimEnd = 1.85;"
                    " loopCrossfadeMs = 250; setCrossfadeUI(); updateTrimUI(); }")

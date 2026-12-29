@@ -191,7 +191,10 @@ with sync_playwright() as p:
             check(f"{name} ({theme}): ...in Magnify's ink",
                   bool(m) and m["ink"] == m["magInk"], str(m and [m["ink"], m["magInk"]]))
             if theme == "light":
-                ink = pg.evaluate(INK, ["#mediaOpenBtn .media-glyph", "#magnifyBtn svg", "#drawFullBtn svg"])
+                # (Photo and music is in the row where there are no tabs down the side: a window too narrow for them.)
+                c_, narrow, _ = editor(b, name, w=880, h=800)
+                ink = narrow.evaluate(INK, ["#mediaOpenBtn .media-glyph", "#magnifyBtn svg", "#drawFullBtn svg"])
+                c_.close()
                 gaps = None if None in ink else [round(ink[1]["L"] - ink[0]["R"], 1), round(ink[2]["L"] - ink[1]["R"], 1)]
                 check(f"{name}: ...as far from Magnify as Magnify is from Media: one rhythm at the right end",
                       bool(gaps) and abs(gaps[0] - gaps[1]) <= 0.5, f"Media to Magnify {gaps and gaps[0]}, Magnify to it {gaps and gaps[1]}")
@@ -206,10 +209,10 @@ with sync_playwright() as p:
         c, pg, errs = editor(b, name)
         tile = pg.evaluate(MAG_ON)
         out_at = None
-        pg.click("#mediaOpenBtn")
+        pg.click(browsing.way_in(pg, "photo"))
         pg.wait_for_timeout(500)
         out_at = pg.evaluate(DRAWER, [DOCK[name], CANVAS[name]])
-        pg.click("#mediaOpenBtn")
+        pg.click(browsing.way_in(pg, "photo"))
         pg.wait_for_timeout(400)
         # A real full screen makes the window the screen's size; headless
         # Chrome keeps the window, so this makes it so. BEFORE the press, not
@@ -233,10 +236,10 @@ with sync_playwright() as p:
         want = FULL[(name, 1920)]
         check(f"{name}: ...and on a 1920x1080 screen the canvas takes the room, at the mock's {want[0]}x{want[1]}",
               abs(got[0] - want[0]) <= 2 and abs(got[1] - want[1]) <= 2, f"shown {got[0]}x{got[1]}")
-        pg.click("#mediaOpenBtn")
+        pg.click(browsing.way_in(pg, "photo"))
         pg.wait_for_timeout(500)
         in_at = pg.evaluate(DRAWER, [DOCK[name], CANVAS[name]])
-        pg.click("#mediaOpenBtn")
+        pg.click(browsing.way_in(pg, "photo"))
         pg.wait_for_timeout(400)
         check(f"{name}: ...a drawer opens where it opens out of full screen: beside the drawing, clear of it, level with its top",
               bool(in_at) and bool(out_at) and in_at["where"] == out_at["where"] == "beside"

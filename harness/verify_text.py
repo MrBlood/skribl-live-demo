@@ -678,7 +678,7 @@ with sync_playwright() as p:
             type_words(q, "Hi")
             settle(q)
             n1 = q.evaluate(COUNT[editor])
-            q.click("#mediaOpenBtn")
+            q.click(browsing.way_in(q, "photo"))
             q.wait_for_timeout(300)
             s = q.evaluate(SHEET)
             other, now = q.evaluate(DRAWER[editor]), q.evaluate(TOOLNOW[editor])

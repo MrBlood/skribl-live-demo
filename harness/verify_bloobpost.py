@@ -37,6 +37,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "harness")]
 
 from assertions import make_check  # noqa: E402
+import browsing  # noqa: E402
 import waits  # noqa: E402
 import owndb  # noqa: E402
 
@@ -802,7 +803,7 @@ with sync_playwright() as pw:
             s.line()
             s.write(back=False)
             at = fr.url
-            fr.click("#blStyleBtn")
+            fr.click(browsing.way_in(fr, "blstyle"))
             fr.click('#blStyles [data-style="yours"]')
             s.pg.wait_for_timeout(600)
             up = fr.evaluate("() => [SkriblHandOver.isOpen(), location.href, !!document.querySelector('#handOver iframe')]")

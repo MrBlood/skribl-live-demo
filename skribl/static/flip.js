@@ -6348,7 +6348,9 @@ const _flipDrawerCtl = skriblDrawers({
 // under the drawer as before, whole (lib/drawers.js sideFit and clearApply;
 // DECISIONS.md, "Flip's page strip under the drawing again").
 _flipDrawerCtl.side({ canvas: 'pad', move: '.flip-stage, .strip-wrap, .flip-tools', row: '.flip-stage',
-                      glide: '.flip-wrap', fit: () => fitPad(), clear: '.strip-wrap' });
+                      glide: '.flip-wrap', over: '.tune-shell', fit: () => fitPad(), clear: '.strip-wrap' });
+// ...and the tabs down a computer's side, a press each for its drawers, as the Pad's (lib/sidetabs.js).
+if(window.SkriblSideTabs) window.SkriblSideTabs.attach({ ctl: _flipDrawerCtl });
 // Only the wrappers with live callers survive the collapse: closePop for the
 // swatch/eyedropper pick handlers, hidePhoto/hideMusic for the outside-click
 // dismisser below. openPop/openPhoto/openMusic/closeMediaDrawers/refitDrawer

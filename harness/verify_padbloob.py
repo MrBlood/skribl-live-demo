@@ -45,6 +45,7 @@ import wave
 BASE = os.environ.get("SKRIBL_BASE", "http://127.0.0.1:5001")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from assertions import make_check  # noqa: E402
+import browsing  # noqa: E402
 import pill  # noqa: E402
 import waits  # noqa: E402
 
@@ -453,7 +454,7 @@ with sync_playwright() as pw:
         sheet.append(p.words())      # (the browser's own Undo, which works on the words' field from anywhere, says so a moment later)
         check("...nor with the menu open over them: Undo takes nothing off the drawing behind nor a word of theirs, and no key picks a tool", sheet == [True, was, "false", "One two", "One two"], json.dumps([sheet[0], sheet[1][:3], sheet[2:]]))
         # A slider of theirs, just moved: it has the keyboard still, and Ctrl+Z takes back what it did.
-        p.pg.click("#blSizeBtn")
+        p.pg.click(browsing.way_in(p.pg, "blsize"))
         waits.settle(p.pg, 500)
         SIZE = "() => [+SkriblSides.words.look().size.toFixed(3), +document.getElementById('blSizeBar').value]"
         sizes, s_ = [p.pg.evaluate(SIZE)], p.pg.locator("#blSizeBar").bounding_box()
@@ -465,7 +466,7 @@ with sync_playwright() as pw:
             p.pg.wait_for_timeout(120)
             sizes.append(p.pg.evaluate(SIZE))
         check("...a slider just moved has the keyboard still, and Undo there takes its run back, and Redo brings it", sizes[1][0] > sizes[0][0] + .02 and sizes[2] == sizes[4] == sizes[0] and sizes[3] == sizes[1] and p.words() == "One two", json.dumps([sizes, p.words()]))
-        p.pg.click("#blSizeBtn")
+        p.pg.click(browsing.way_in(p.pg, "blsize"))
         p.turn("skribl")
         p.pg.keyboard.press("Control+z")
         after = p.pg.evaluate("() => [strokes.length, bloob.kept() && bloob.kept().text]")
@@ -872,7 +873,7 @@ with sync_playwright() as pw:
         p.turn()
         p.write("One two three")
         look = lambda: p.pg.evaluate("() => bloob.kept().look")  # noqa: E731
-        p.pg.click("#blStyleBtn")
+        p.pg.click(browsing.way_in(p.pg, "blstyle"))
         waits.until(p.pg, "() => document.querySelector('#blStyles [data-style=\"blooby\"][data-face=\"drawn\"]')", "the styles, written")
         p.pg.click('#blStyles [data-style="script"]')
         focus = p.pg.evaluate("() => document.activeElement === SkriblSides.words.field")
@@ -883,9 +884,9 @@ with sync_playwright() as pw:
         p.pg.click("#bloOutline .color-dot[data-color='#ff48b0']")
         p.pg.click('#blTiles .dp-tile[data-dp="speed"]')
         p.pg.evaluate("() => { const r = document.getElementById('blSpeed'); r.value = 10; r.dispatchEvent(new Event('input', { bubbles: true })); }")
-        p.pg.click("#blSizeBtn")
+        p.pg.click(browsing.way_in(p.pg, "blsize"))
         p.pg.evaluate("() => { const r = document.getElementById('blSizeBar'); r.value = 90; r.dispatchEvent(new Event('input', { bubbles: true })); }")
-        p.pg.click("#blInkBtn")
+        p.pg.click(browsing.way_in(p.pg, "blink"))
         p.pg.click("#blInks .color-dot[data-color='#0078bf']")
         p.pg.click("#blLineBtn")
         got = look()
@@ -907,7 +908,7 @@ with sync_playwright() as pw:
         # Blooby's own outline is the words', never Text's.
         p.turn(); p.write("Hi")
         p.pg.evaluate("() => localStorage.setItem('skribl.text.v1', JSON.stringify({ style: 'blooby', size: .065, his: { line: 9, edge: '#00a95c' }, rim: { line: null, edge: null }, speed: 4 }))")
-        p.pg.click("#blStyleBtn"); p.pg.click('#blStyles [data-style="blooby"]')
+        p.pg.click(browsing.way_in(p.pg, "blstyle")); p.pg.click('#blStyles [data-style="blooby"]')
         waits.until(p.pg, "() => document.getElementById('blWeightTile').previousElementSibling && /Outline/.test(document.querySelector('#blTiles .dp-tile[data-dp=\"weight\"] .dp-k').textContent)", "his outline")
         p.pg.click('#blTiles .dp-tile[data-dp="weight"]')
         p.pg.click("#bloOutline .color-dot[data-color='#ff6c2f']")
@@ -953,7 +954,7 @@ with sync_playwright() as pw:
             s = stands[0]
             check("...a drawer comes in the keyboard's place, the bar and the pill where they were, the paper over the tools and the tools on the drawer, and the page never moves", s["bar"] == rest["bar"] and s["pressed"] == [True, True] and s["paper"][0] >= s["bar"][1] and not s["over"] and s["dock"][0] >= 300 and s["tray"][0] >= s["dock"][1] and s["tray"][1] <= 812 and all(x["page"] == [0, 402] for x in stands) and p.pg.evaluate("() => WENT") == 0, json.dumps([p.pg.evaluate("() => WENT"), stands]))
             check("...from one drawer to the next the tools stand still (under six pixels), and the next one is there where the last one was, from its first frame: only the first rises", max(x["dock"][0] for x in stands) - min(x["dock"][0] for x in stands) < 6 and at == [True, False, False], json.dumps([[x["dock"] for x in stands], at]))
-            p.pg.click("#blInkBtn")
+            p.pg.click(browsing.way_in(p.pg, "blink"))
             waits.settle(p.pg, 700)
             said.append(p.pg.evaluate(PILL, "saved"))
             check("...\"Saved\" does not lie on the words while they are written; a save that failed is said there all the same, and \"Saved\" again once the keyboard has gone", said == ["0", "1", "0", "1"], json.dumps(said))
@@ -967,7 +968,7 @@ with sync_playwright() as pw:
             check("...shut, everything is where it was", p.pg.evaluate(WHERE) == rest, json.dumps([rest, p.pg.evaluate(WHERE)]))
             if shape == "tall":
                 check("...and each of the words' tools stands just where one of the drawing's does", len(mine) == len(drawn) and max(abs(a - c) for a, c in zip(mine, drawn)) <= .6, json.dumps([[round(a - c, 2) for a, c in zip(mine, drawn)]]))
-                p.pg.click("#blSizeBtn"); waits.settle(p.pg, 600)
+                p.pg.click(browsing.way_in(p.pg, "blsize")); waits.settle(p.pg, 600)
                 r = p.pg.locator("#bloobPaper").bounding_box()
                 p.pg.touchscreen.tap(r["x"] + 120, r["y"] + 60)
                 p.pg.evaluate("() => keysUp(396)")
@@ -1001,7 +1002,7 @@ with sync_playwright() as pw:
         waits.until(p.pg, "() => !document.getElementById('homeScreenBanner').hidden", "Safari's card", 9000)
         card = [p.pg.evaluate("() => document.getElementById('homeScreenBanner').hidden ? 'never came' : getComputedStyle(document.getElementById('homeScreenBanner')).opacity")]
         p.turn()
-        p.pg.click("#blStyleBtn")
+        p.pg.click(browsing.way_in(p.pg, "blstyle"))
         waits.settle(p.pg, 700)
         card += p.pg.evaluate("() => [...document.querySelectorAll('#blStyles [data-style], #blTiles .dp-tile')].map((e) => { const r = e.getBoundingClientRect(), at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!at && e.contains(at); })")
         p.pg.evaluate("() => SkriblSides.turn('skribl')")

@@ -113,6 +113,19 @@
     { sel: '#mediaOpenBtn', name: 'Photo and music', tag: 'Photo and music', clip: 'photo', more: 'Music',
       line: 'A photo under your drawing, or a song that loops while it plays.',
       do: [['Tap', 'Opens Photo and Music']] },
+    // THE TABS DOWN A COMPUTER'S SIDE (lib/sidetabs.js), a card each, and its name tag, at the tabs' left and never over the next one (place, tags).
+    { sel: '#sideTabs [data-drawer="draw"]', name: 'Pen', tag: 'Pen', demo: 'pen', more: 'Pen',
+      line: 'Everything about your line, beside your drawing.',
+      do: [['Click', 'Colour, brush and size'], ['Again', 'Puts them away']] },
+    { sel: '#sideTabs [data-drawer="text"]', name: 'Text', tag: 'Text', more: 'Text',
+      line: 'Words that write themselves in your drawing.',
+      do: [['Click', 'Type them, then place them'], ['Again', 'Puts it away']] },
+    { sel: '#sideTabs [data-drawer="photo"]', name: 'Photo', tag: 'Photo', clip: FLIP ? 'photo-flip' : 'photo', more: 'photo',
+      line: 'A picture behind ' + (FLIP ? 'every page' : 'your drawing') + ', to trace or to draw over.',
+      do: [['Click', 'Choose one, fit it, fade it'], ['Again', 'Puts it away']] },
+    { sel: '#sideTabs [data-drawer="music"]', name: 'Music', tag: 'Music', clip: 'music', more: 'Music',
+      line: 'A song that loops while your ' + (FLIP ? 'flip' : 'drawing') + ' plays.',
+      do: [['Click', 'Choose one, pick its loop'], ['Again', 'Puts it away']] },
     { sel: '#postBtn', name: 'Post', tag: 'Post', clip: 'post',
       line: FLIP ? 'Get a link anyone can open to watch it play.' : 'Get a link anyone can open to watch your drawing draw itself.',
       do: [['Tap', 'A title and caption, then post']] },
@@ -492,16 +505,31 @@
     pic.remove();
     return cardEl.offsetHeight;
   }
+  // Where it is to be seen, whatever the page keeps at its sides for a scrollbar (a desk's 10px each: a fixed left of 0 is the window's 10, so a card and a
+  // tag stood that much right of their button, the arrow past its middle).
+  function at(box, left, top) {
+    box.style.left = left + 'px'; box.style.top = top + 'px';
+    var off = Math.round(box.getBoundingClientRect().left - left);
+    if (off) box.style.left = (left - off) + 'px';
+  }
   function place(el) {
     var b = el.getBoundingClientRect();
     var w = cardEl.offsetWidth, h = cardEl.offsetHeight;
+    // A TAB DOWN THE SIDE has its card at its left: over or under it, the card lay on the next tab, and a mouse on its way there was on the card, which stays.
+    var tabs = el.closest('.side-tabs');
+    if (tabs) {
+      var top = Math.max(8, Math.min(innerHeight - h - 8, b.top + b.height / 2 - 34));
+      cardEl.classList.add('lc-beside');
+      at(cardEl, Math.max(12, tabs.getBoundingClientRect().left - w - 14), top);
+      cardEl.style.setProperty('--lc-ay', Math.max(18, Math.min(h - 18, b.top + b.height / 2 - top)) + 'px');
+      return;
+    }
     var room = Math.max(b.top - 22, innerHeight - b.bottom - 22);
     var pic = cardEl.querySelector('.lc-pic');
     if (h > room && pic && pic.firstChild) h = shrinkPic(pic, h - room);
     var above = b.top - h - 14 >= 8 || b.bottom + h + 14 > innerHeight - 8;
     var left = Math.max(12, Math.min(innerWidth - w - 12, b.left + b.width / 2 - w / 2));
-    cardEl.style.left = left + 'px';
-    cardEl.style.top = Math.max(8, above ? b.top - h - 14 : b.bottom + 14) + 'px';
+    at(cardEl, left, Math.max(8, above ? b.top - h - 14 : b.bottom + 14));
     cardEl.classList.toggle('lc-below', !above);
     cardEl.style.setProperty('--lc-ax', Math.max(18, Math.min(w - 18, b.left + b.width / 2 - left)) + 'px');
   }
@@ -755,15 +783,21 @@
     // above a row the width of the sheet, each tag sat in the row before.
     var rects = [];
     placed.forEach(function (p) {
-      var at = p.spec.tagAt && p.el.querySelector(p.spec.tagAt);
-      if (at) {
-        var n = at.getBoundingClientRect(), tw = p.t.offsetWidth, th = p.t.offsetHeight;
+      var name = p.spec.tagAt && p.el.querySelector(p.spec.tagAt);
+      if (name) {
+        var n = name.getBoundingClientRect(), tw = p.t.offsetWidth, th = p.t.offsetHeight;
         var nl = Math.max(6, Math.min(innerWidth - tw - 6, n.left - 10)), nt = n.bottom + 1 - th;
-        p.t.style.left = nl + 'px'; p.t.style.top = nt + 'px';
+        at(p.t, nl, nt);
         rects.push({ l: nl, r: nl + tw, t: nt, b: nt + th });
         return;
       }
       var b = p.el.getBoundingClientRect(), w = p.t.offsetWidth, h = p.t.offsetHeight;
+      var tabs = p.el.closest('.side-tabs');
+      if (tabs) {
+        var tl = tabs.getBoundingClientRect().left - w - 8, tt = Math.round(b.top + (b.height - h) / 2);
+        at(p.t, tl, tt); rects.push({ l: tl, r: tl + w, t: tt, b: tt + h });
+        return;
+      }
       var below = b.top < innerHeight / 3;
       var left = Math.max(6, Math.min(innerWidth - w - 6, b.left + b.width / 2 - w / 2));
       var top = below ? b.bottom + 6 : b.top - h - 6;
@@ -772,7 +806,7 @@
         if (!hitR) break;
         top += below ? h + 4 : -(h + 4);
       }
-      p.t.style.left = left + 'px'; p.t.style.top = top + 'px';
+      at(p.t, left, top);
       rects.push({ l: left, r: left + w, t: top, b: top + h });
     });
     // THE BANNER GOES WHERE NO TAG IS: under the header's tags as a rule, and
@@ -833,7 +867,11 @@
     e.preventDefault();
     tags();
   }, true);
-  window.addEventListener('resize', function () { close(false); if (tagLayer) tags(false); });
+  // A drawer that opens beside the drawing says resize itself (lib/drawers.js), and the press that opened it may be a Show me step's own: its next step comes.
+  window.addEventListener('resize', function (e) {
+    if (!e.isTrusted && current && current.how === 'step') return;
+    close(false); if (tagLayer) tags(false);
+  });
 
   // IT WIRES ITSELF: How it works' Name every button and the first-time note
   // are hooked up once the page is parsed. Nothing on the page reads

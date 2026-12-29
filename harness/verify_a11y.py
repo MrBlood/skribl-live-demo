@@ -775,7 +775,9 @@ with sync_playwright() as p:
     # calibrated by that mutation (re-parent the strip in lib/mediatabs.js
     # sync), which turns it red on both editors.
     for _path in ("/skribl-pad", "/flip"):
-        _pg = browser.new_page(viewport={"width": 1280, "height": 900})
+        # (A window with no room for the tabs down the side: where they stand
+        # the strip is not there, and theirs is verify_sidetabs'.)
+        _pg = browser.new_page(viewport={"width": 800, "height": 900})
         browsing.goto(_pg, BASE, _path)
         _pg.evaluate("() => window.SkriblHints && window.SkriblHints.hide()")
         _pg.click("#mediaOpenBtn"); _pg.wait_for_timeout(300)
@@ -1930,7 +1932,9 @@ with sync_playwright() as p:
     # each of those two is read at the width that draws it, and the agreement
     # further down is over the controls both widths draw.
     _ICON_ONLY = ["#mediaOpenBtn", "#undo", "#redo", ".strip .del", ".strip .pageops"]
-    _WIDTH = {".strip .del": "fine", ".strip .pageops": "coarse"}
+    # (Photo and music is a phone's now, and a smaller window's: on a desk
+    # each has a tab down the side, in words.)
+    _WIDTH = {".strip .del": "fine", ".strip .pageops": "coarse", "#mediaOpenBtn": "coarse"}
     _by_pointer = {}
     for _label, _vp, _touch in (("fine", {"width": 1280, "height": 900}, False),
                                 ("coarse", {"width": 390, "height": 844}, True)):

@@ -43,6 +43,7 @@ import wave
 BASE = os.environ.get("SKRIBL_BASE", "http://127.0.0.1:5001")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from assertions import make_check  # noqa: E402
+import browsing  # noqa: E402
 import pill  # noqa: E402
 import waits  # noqa: E402
 
@@ -251,7 +252,7 @@ with sync_playwright() as pw:
             p.pg.add_style_tag(content=".flip-chip, .autosave-status { visibility: hidden !important; }")
             p.pg.wait_for_timeout(600)
             p.pg.evaluate("() => { window.hold = (t) => { RUNS.forEach((a) => { a.pause(); a.currentTime = t; }); return new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))); }; }")
-            area = p.pg.evaluate("() => { const f = document.querySelector('.flip-wrap').getBoundingClientRect(), s = document.querySelector('.strip-wrap').getBoundingClientRect(); return { x: 0, y: f.top - 6, width: innerWidth, height: s.bottom - f.top + 8 }; }")
+            area = p.pg.evaluate("() => { const f = document.querySelector('.flip-wrap').getBoundingClientRect(), s = document.querySelector('.strip-wrap').getBoundingClientRect(); const t = document.getElementById('sideTabs'), e = t && t.getClientRects().length ? t.getBoundingClientRect().left - 6 : innerWidth; return { x: 0, y: f.top - 6, width: e, height: s.bottom - f.top + 8 }; }")      # (as far as the tabs down a computer's side, whose own three come by a fade of their own)
             f_ = p.pg.evaluate("() => { const f = document.querySelector('.flip-wrap').getBoundingClientRect(); return [f.left, f.width, f.height]; }")
             shot = lambda: Image.open(io.BytesIO(p.pg.screenshot(clip=area))).convert("RGB")  # noqa: B023, E731
 
@@ -345,7 +346,7 @@ with sync_playwright() as pw:
         rings = p.pg.evaluate("() => [toolBadge, eraserCursor, brushCursor, liquifyCursor].filter((e) => e.getClientRects().length && getComputedStyle(e).opacity !== '0').length")
         p.pg.evaluate("() => document.activeElement.blur()")
         waits.settle(p.pg, 400)
-        seen = p.pg.evaluate("() => { const at = (e) => { const r = e.getBoundingClientRect(), q = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return q; }; const own = [...document.querySelectorAll('.bl-tool')].map((e) => { const q = at(e); return e.disabled || (!!q && e.contains(q)); }), its = [...document.querySelector('.flip-tools').children].filter((e) => e.id !== 'bloobDock' && e.getClientRects().length); return [own.every(Boolean), its.length > 3, its.every((e) => getComputedStyle(e).opacity === '0')]; }")
+        seen = p.pg.evaluate("() => { const at = (e) => { const r = e.getBoundingClientRect(), q = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return q; }; const own = [...document.querySelectorAll('.bl-tool')].map((e) => e.getClientRects().length ? e : document.querySelector('#sideTabs [data-drawer=' + e.id.slice(0, -3).toLowerCase() + ']') || e).map((e) => { const q = at(e); return e.disabled || (!!q && e.contains(q)); }), its = [...document.querySelector('.flip-tools').children].filter((e) => e.id !== 'bloobDock' && e.getClientRects().length); return [own.every(Boolean), its.length > 3, its.every((e) => getComputedStyle(e).opacity === '0')]; }")
         check("on the words' side their own tools are the ones that are seen and pressed, and none of the drawing's", seen == [True, True, True], json.dumps(seen))
         moved = []      # (after each: a page to the right and one to the left again is the page it was)
         for k in ("e", "g", "[", "ArrowRight", "ArrowLeft", "Shift+ArrowRight", "Control+c", "Control+v", "Escape"):
@@ -841,7 +842,7 @@ with sync_playwright() as pw:
             s = stands[0]
             check("...a drawer comes in the keyboard's place, the bar and the pill where they were, the tools on the drawer standing still from one to the next, and the page never moves", s["bar"] == rest["bar"] and s["pressed"] == [True, True] and s["paper"][0] >= s["bar"][1] and not s["over"] and s["tray"][0] >= s["dock"][1] and s["tray"][1] <= 812 and all(x["page"] == [0, 402] for x in stands)
                   and max(x["dock"][0] for x in stands) - min(x["dock"][0] for x in stands) < 6, json.dumps(stands))
-            p.pg.click("#blInkBtn")
+            p.pg.click(browsing.way_in(p.pg, "blink"))
             waits.settle(p.pg, 700)
             check("...shut, everything is where it was", p.pg.evaluate(WHERE) == rest, json.dumps([rest, p.pg.evaluate(WHERE)]))
             said.append(p.pg.evaluate(PILL, "saved"))
@@ -1076,7 +1077,7 @@ with sync_playwright() as pw:
     def _():
         p = Flip(b)
         p.line(); p.page(); p.turn(); p.write()
-        p.pg.click("#blStyleBtn")
+        p.pg.click(browsing.way_in(p.pg, "blstyle"))
         waits.until(p.pg, "() => document.querySelector('#blStyles [data-style=\"yours\"]').getClientRects().length", "the styles")
         p.pg.click('#blStyles [data-style="yours"]')
         p.pg.wait_for_url("**letters=1**", timeout=15000)
@@ -1093,7 +1094,7 @@ with sync_playwright() as pw:
         # ...and where nothing tells the page that it is going (a phone may not), they are kept before it goes all the same.
         p = Flip(b, before=lambda g: g.add_init_script("for (const k of ['pagehide', 'visibilitychange', 'beforeunload', 'freeze']) addEventListener(k, (e) => e.stopImmediatePropagation(), true);"))
         p.turn(); p.write("Kept")
-        p.pg.click("#blStyleBtn")
+        p.pg.click(browsing.way_in(p.pg, "blstyle"))
         waits.until(p.pg, "() => document.querySelector('#blStyles [data-style=\"yours\"]').getClientRects().length", "the styles")
         p.pg.evaluate("() => { bloob.typed({ ...bloob.kept(), text: 'Kept on the way' }); document.querySelector('#blStyles [data-style=\"yours\"]').click(); }")
         p.pg.wait_for_url("**letters=1**", timeout=15000)

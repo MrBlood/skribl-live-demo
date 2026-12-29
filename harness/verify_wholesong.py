@@ -410,7 +410,7 @@ with sync_playwright() as pw:
         pg.evaluate("(d) => applyFlipDraftObject(d)", {"version": 2, "schemaVersion": 2, "playbackMode": "flip", "fps": 4, "canvasSize": {"cssWidth": 320, "cssHeight": 240, "dpr": 1}, "frames": [page(40 + 30 * i) for i in range(8)]})
         pg.set_input_files("#musicInput", SONG)
         pg.wait_for_function("() => !!currentAudioBuffer && audioDuration > 60 && !!musicTempo", timeout=30000)
-        browsing.flip_drawer(pg, "music") if hasattr(browsing, "flip_drawer") else pg.click("#mediaOpenBtn")
+        browsing.pad_drawer(pg, "music")
         pg.wait_for_timeout(500)
         if pg.evaluate("() => document.getElementById('musicPanel').hidden"):
             pg.evaluate("() => document.getElementById('musicTab') && document.getElementById('musicTab').click()"); pg.wait_for_timeout(300)
