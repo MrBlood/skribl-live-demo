@@ -23,7 +23,7 @@
   var still = global.matchMedia ? global.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
   // (A still is the drawing's card, this wide in the units inlineplayer.js fitPoster says its corner in.)
   var CARD = 1200;
-  // Its two inks (signed.css has them too): violet, and a pale one for what is dark. READS is WCAG's own measure for words, as painted.
+  // Its two inks: violet, and a pale one for what is dark. READS is WCAG's own measure for words, as painted.
   var VIOLET = [93, 60, 224], PALE = [217, 204, 255], READS = 4.5;
   // How wide a capital is of the paper, never too small to read nor big enough to shout; and at most how much of the paper a long name has.
   var CAP = 73.44, SHARE = 0.0445, LEAST = 14.5, MOST = 26, WIDE = 0.46;
@@ -52,8 +52,7 @@
       if (!paper) return;      // (a wrapped one's still can come before anybody has opened it: dress asks again)
       var g = worded ? paper : under() || paper, dark = ratio(PALE, g) > ratio(VIOLET, g), ink = dark ? PALE : VIOLET, to = dark ? [18, 14, 32] : ratio(VIOLET, paper) > READS ? paper : [255, 255, 255], s = 0, c = g;
       while (s < 1 && ratio(ink, c) < READS) c = mix(g, to, s += 0.1);
-      name.classList.toggle('on-dark', dark);
-      name.style.setProperty('--name-edge', css(c));
+      name.style.setProperty('--name-ink', css(ink)); name.style.setProperty('--name-edge', css(c));
     }
     /* WHAT THERE IS TO SEE OF THE DRAWING NOW: its size, its picture and where in it the drawing is (the still it rests on, or the player's canvas), and
        its lines, `upto` as many of their points as have been drawn. The link page says its own (lib/linksides.js). */
