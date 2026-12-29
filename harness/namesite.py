@@ -354,9 +354,12 @@ rgb = lambda s: [float(v) for v in re.findall(r"[\d.]+", s or "")[:3]]  # noqa: 
 near = lambda a, b_, by=1: abs(a - b_) <= by  # noqa: E731
 
 
-def at_scale(pw, scale, wide=760, high=900):
-    """A browser that IS at that many dots to a pixel, where one told to imitate it rounds as no screen does: See(at_scale(pw, 2), no_viewport=True)."""
-    return pw.chromium.launch(args=[f"--force-device-scale-factor={scale}", f"--window-size={wide},{high}"])
+def at_scale(pw, scale, engine="chromium", wide=760, high=900):
+    """A browser that IS at that many dots to a pixel, where one told to imitate it rounds as no screen does, and what See wants with it. (Another engine
+    can only be told.)"""
+    if engine != "chromium":
+        return getattr(pw, engine).launch(), dict(viewport={"width": wide, "height": high}, device_scale_factor=scale)
+    return pw.chromium.launch(args=[f"--force-device-scale-factor={scale}", f"--window-size={wide},{high}"]), dict(no_viewport=True)
 
 
 class Pen:

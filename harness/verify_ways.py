@@ -84,8 +84,8 @@ with sync_playwright() as pw:
         # (To the pixel, on a screen as fine as a phone's and on a desk's: a browser that is itself at that scale.)
         PILL, first = (.36, .34, .64, .66), {}      # (its Play, in the middle, which steps aside)
         for scale in (2, 3, 1.25):
-            fine = at_scale(pw, scale)
-            s = See(fine, no_viewport=True).page(A).end()
+            fine, own = at_scale(pw, scale, rows.engine)
+            s = See(fine, **own).page(A).end()
             s.pg.wait_for_timeout(250)
             was = s.shot()
             held(s, 0)
@@ -304,8 +304,8 @@ with sync_playwright() as pw:
         check("touched, they are written out again under the stars, in the same light", unlike(there, half) > .8 and light(half) < 60 and unlike(there, end) < .1, json.dumps([unlike(there, half), light(half), unlike(there, end)]))
         long_ = {**pen.write("\n".join(f"Star number {n} has a name nobody uses." for n in range(1, 15)), {"style": "print", "size": .07}), "comes": "evening"}
         pid, _s = post("A long one.", long_)
-        fine = at_scale(pw, 2)
-        s = See(fine, no_viewport=True).page(pid).end().press("bloob")
+        fine, own = at_scale(pw, 2, rows.engine)
+        s = See(fine, **own).page(pid).end().press("bloob")
         z = [s.run("() => W.view.scrollHeight - W.view.clientHeight"), s.run(STARS, ".skribl-words-trace", 0)]
         s.run("() => { W.view.scrollTop = 1e5; }")
         s.pg.wait_for_timeout(250)
