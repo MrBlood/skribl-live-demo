@@ -666,7 +666,7 @@ with sync_playwright() as pw:
             fresh.pg.wait_for_load_state("load")
             check("a lost passkey's one-time link on a new device: its passkey made, and their Settings (never the"
                   " splash), the link one from before the site was at the top",
-                  bool(link) and fresh.pg.url.endswith("/you") and not is_lock(fresh.pg.content())
+                  bool(link) and fresh.pg.url.endswith("/you/passkeys") and not is_lock(fresh.pg.content())
                   and fresh.pg.locator("[data-make]").count() > 0,
                   f"{link and link.split('#')[0]} {fresh.pg.url}")
             fresh.ctx.close()

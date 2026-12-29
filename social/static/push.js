@@ -18,10 +18,12 @@
  * clears the number on the icon and the nudges already shown: everything in
  * them is seen now.
  *
- * SETTINGS' PANEL shows the one state this device is in: its switches (the
- * device's own, as the permission is), Turn on, told no, or the way to the
- * Home Screen app (an iPhone or an iPad in a browser tab, where no browser
- * can be nudged); a browser that cannot be nudged shows no panel. A state
+ * SETTINGS' PANEL (its place, /you/notifications) shows the one state this
+ * device is in: its switches (the device's own, as the permission is), Turn
+ * on, told no, the way to the Home Screen app (an iPhone or an iPad in a
+ * browser tab, where no browser can be nudged), or that this browser cannot
+ * be. SETTINGS' LIST says the same in a few words on its row, from the words
+ * the row carries, and says it at once from what was true the last time. A state
  * known at once is put there as the page is drawn; one that waits on the
  * site glides in. A switch moves at once and says so to the site; one the
  * site did not take goes back, and says so. Send me a test nudge sends one
@@ -46,7 +48,7 @@
      the top of its address and the worker stayed (social/addresses.py). */
   var SCOPE = meta.getAttribute('data-scope');
   var AT = meta.getAttribute('data-at');
-  var LATER = 'blooby.push.later', SEEN = 'blooby.push.mark', LOOKED = 'blooby.push.looked';
+  var LATER = 'blooby.push.later', SEEN = 'blooby.push.mark', LOOKED = 'blooby.push.looked', SAYS = 'blooby.push.says';
   var can = 'serviceWorker' in nav && 'PushManager' in win && 'Notification' in win;
   var reduce = false;
   try { reduce = win.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { /* none */ }
@@ -238,14 +240,8 @@
   }
   /* now: put there as the page is first drawn (a state known at once),
      never gliding in under the person's eyes. */
-  function open(fold, now) {
+  function open(fold) {
     fold.hidden = false;
-    if (now) {
-      fold.classList.add('is-now', 'is-open', 'is-still');
-      void fold.offsetHeight;
-      fold.classList.remove('is-now');
-      return;
-    }
     void fold.offsetHeight;
     fold.classList.add('is-open');
     settle(fold, 'grid-template-rows', function () { if (fold.classList.contains('is-open')) fold.classList.add('is-still'); });
@@ -329,6 +325,42 @@
   var panel = doc.querySelector('[data-push-panel]');
   var device = null;
 
+  /* THE LIST'S ROW: the kinds that are on, or the state this device is in.
+     Three kinds are named; past that, two and how many more. */
+  var line = doc.querySelector('[data-push-line]');
+  var KINDS = ['replies', 'mentions', 'likes', 'follows', 'reposts', 'letters'];
+  function tells(which, on) {
+    if (!line) return;
+    var w = function (k) { return line.getAttribute('data-' + k) || ''; }, some, small, said;
+    if (which === 'on') {
+      some = KINDS.filter(function (k) { return on && on[k]; }).map(w);
+      small = some.map(function (s, i) { return i ? s.charAt(0).toLowerCase() + s.slice(1) : s; });
+      said = !some.length ? w('none') : some.length === KINDS.length ? w('all')
+        : some.length > 3 ? w('more').replace('{a}', small[0]).replace('{b}', small[1]).replace('{n}', String(some.length - 2))
+          : small.length < 2 ? small[0] : small.slice(0, -1).join(', ') + w('and') + small[small.length - 1];
+    } else {
+      said = w(which);
+    }
+    if (!said) return;
+    line.textContent = said;
+    keep(SAYS, JSON.stringify([MARK, said]));
+  }
+  if (line) {
+    try {
+      var last = JSON.parse(kept(SAYS) || 'null');
+      if (last && last[0] === MARK && typeof last[1] === 'string') line.textContent = last[1];
+    } catch (e) { /* nothing kept */ }
+  }
+  /* The state this device is in: 'on' with its switches, 'off', 'denied',
+     'install' or 'cannot'. */
+  function where() {
+    if (!can) return Promise.resolve([apple() && !installed() ? 'install' : 'cannot']);
+    if (Notification.permission === 'denied') return Promise.resolve(['denied']);
+    return mine().then(function (d) {
+      return state(d).then(function (on) { return on ? ['on', on, d] : ['off']; });
+    }).catch(function () { return ['off', null, null, true]; });      // (true: not told; the site was not reached. The row says nothing it does not know)
+  }
+
   /* Theme's pill under the pressed choice (you.js's place, for these rows). */
   function place(sw, first) {
     var pill = sw.querySelector('.theme-pill');
@@ -354,42 +386,30 @@
     var sws = panel.querySelectorAll('[data-push-kind]');
     for (var i = 0; i < sws.length; i++) press(sws[i], on[sws[i].getAttribute('data-push-kind')] ? 'on' : 'off', first);
   }
+  /* ...and as they are pressed now, for the row. */
+  function pressed() {
+    var on = {}, sws = panel.querySelectorAll('[data-push-kind]');
+    for (var i = 0; i < sws.length; i++) on[sws[i].getAttribute('data-push-kind')] = !!sws[i].querySelector('[data-choice="on"][aria-pressed="true"]');
+    return on;
+  }
   function show(which) {
     var parts = panel.querySelectorAll('[data-push-when]');
     for (var i = 0; i < parts.length; i++) parts[i].hidden = parts[i].getAttribute('data-push-when') !== which;
   }
-  function becomes(which, on, now) {
-    var first = panel.hidden;
-    if (first) {
-      show(which);
-      open(panel, now);
-    } else {
-      resize(panel, function () { show(which); });
-    }
+  function becomes(which, on, now, unsure) {
+    if (now) show(which); else resize(panel, function () { show(which); });
     if (on) switches(on, true);
+    if (!unsure) tells(which, on);
   }
 
   if (panel) {
     name(panel);
-    if (!can) {
-      // A browser that cannot be nudged has nothing to show here, but an
-      // iPhone or an iPad in a browser tab: there nudges come to the Home
-      // Screen app.
-      if (apple() && !installed()) becomes('install', null, true);
-    } else if (Notification.permission === 'denied') {
-      becomes('denied', null, true);
-    } else {
-      mine().then(function (d) {
-        return state(d).then(function (on) {
-          if (on) {
-            device = d;
-            becomes('on', on);
-          } else {
-            becomes('off');
-          }
-        });
-      }).catch(function () { becomes('off'); });
-    }
+    // A browser that cannot be nudged says so, but for an iPhone or an iPad in
+    // a browser tab: there nudges come to the Home Screen app. What is known
+    // at once is there as the page is drawn; the rest glides in.
+    if (!can) becomes(apple() && !installed() ? 'install' : 'cannot', null, true);
+    else if (Notification.permission === 'denied') becomes('denied', null, true);
+    else where().then(function (w) { device = w[2] || null; becomes(w[0], w[1], false, w[3]); });
     var turnHere = panel.querySelector('[data-push-on]');
     turnHere.addEventListener('click', function () {
       if (turnHere.getAttribute('aria-busy') === 'true') return;
@@ -420,6 +440,7 @@
       press(sw, b.getAttribute('data-choice'));
       say(panel, null);
       post('push/prefs', { endpoint: device.sub.endpoint, kind: kind, on: want }).then(function () {
+        tells('on', pressed());
         if (kind === 'badge' && !want && nav.clearAppBadge) nav.clearAppBadge().catch(function () { /* none */ });
       }, function (j) {
         if (j && j.error === 'gone') {
@@ -428,6 +449,7 @@
           return;
         }
         press(sw, was ? was.getAttribute('data-choice') : (want ? 'off' : 'on'));
+        tells('on', pressed());
         say(panel, 'failed');
       });
     });
@@ -480,7 +502,8 @@
 
   // ---- every other page: the device follows the sign-in ----------------------------
 
-  if (!ask && !panel && can && Notification.permission === 'granted' && kept(SEEN) !== MARK) {
+  if (line && !panel && line.getClientRects().length) where().then(function (w) { if (!w[3]) tells(w[0], w[1]); });
+  if (!ask && !panel && !line && can && Notification.permission === 'granted' && kept(SEEN) !== MARK) {
     mine().then(state).catch(function () { /* asked again next page */ });
   }
 })();

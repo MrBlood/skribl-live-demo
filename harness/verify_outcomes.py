@@ -541,7 +541,7 @@ with sync_playwright() as p:
             except Exception as e:  # noqa: BLE001 -- a menu that did not open is a row that says so
                 everything[f"{name}"] = {"did not open": str(e).splitlines()[0][:160]}
         seen = set()
-        for path in ("/", f"/p/{P1}", "/@mira", "/@una", "/you", "/activity", "/explore", "/search", "/invites", "/letters", "/studio", "/bookmarks"):
+        for path in ("/", f"/p/{P1}", "/@mira", "/@una", "/you", "/you/notifications", "/you/watching", "/you/posts", "/you/people", "/you/passkeys", "/you/signed-in", "/activity", "/explore", "/search", "/invites", "/letters", "/studio", "/bookmarks"):
             try:
                 for k, v in walk(pg, path, path, seen=seen).items():
                     everything[f"{path}: {k}"] = v

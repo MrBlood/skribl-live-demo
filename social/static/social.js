@@ -490,13 +490,39 @@
      a post's and Activity's went to Home whatever you had come from, which
      on a phone's Home Screen app, with no browser Back, lost your place.
      One rule now, here, for every arrow. A click with a key held is the
-     browser's (a new tab), as any link's. */
+     browser's (a new tab), as any link's. AND NEVER ROUND AND ROUND (Dec 29,
+     a cold read of Settings' places): an arrow that is its own address takes
+     the place of the page it leaves, so the screen it opens has no way back
+     into it.
+     A SCREEN WITH PLACES IN IT (Settings: data-within, the list's address, on
+     the list's arrow and on each place's). A place's arrow is the list,
+     however the place was come to: Back where the list is the page before it,
+     and else (a form came back to it; a nudge opened it) the list in its
+     stead. The list's own arrow never leads into one of its places: come to
+     from one, it goes where Settings itself was come to from (OUT, this
+     tab's). */
+  var ROOMS = doc.querySelector('a.top-back[data-within]'), OUT = 'blooby.within.from';
+  var WITHIN = ROOMS ? ROOMS.getAttribute('data-within') : null;
+  function ours(u) { return u.indexOf(window.location.origin + '/') === 0 ? u.slice(window.location.origin.length).split(/[?#]/)[0] : null; }
+  function inIt(p) { return !!p && (p === WITHIN || p.indexOf(WITHIN + '/') === 0); }
+  if (ROOMS && !inIt(ours(doc.referrer || ''))) {
+    try { window.sessionStorage.setItem(OUT, ours(doc.referrer || '') ? doc.referrer : ''); } catch (e) { /* its own address, then */ }
+  }
   doc.addEventListener('click', function (e) {
     var a = e.target && e.target.closest ? e.target.closest('a.top-back') : null;
     if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    var from = doc.referrer || '';
-    if (from.indexOf(window.location.origin + '/') !== 0 || window.history.length < 2) return;
+    var from = ours(doc.referrer || ''), out = null;
     e.preventDefault();
+    if (a === ROOMS && window.location.pathname !== WITHIN) {
+      if (from === WITHIN && window.history.length > 1) window.history.back(); else window.location.replace(a.href);
+      return;
+    }
+    if (a === ROOMS && inIt(from)) {
+      try { out = window.sessionStorage.getItem(OUT); } catch (x) { /* none kept */ }
+      window.location.href = out || a.href;
+      return;
+    }
+    if (!from || window.history.length < 2) { window.location.replace(a.href); return; }
     window.history.back();
   });
 
@@ -1480,7 +1506,7 @@
     var wide = 0;
     new ResizeObserver(function () {
       var w = sw.getBoundingClientRect().width;
-      if (w && wide && w !== wide && sw.hasAttribute('data-pill')) swPlace(sw, true);
+      if (w && (sw.hasAttribute('data-pill') ? wide && w !== wide : true)) swPlace(sw, true);      // (or its tint for the first time: it was not on the screen)
       wide = w;
     }).observe(sw);
   }
