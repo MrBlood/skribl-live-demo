@@ -42,7 +42,9 @@ function syncMediaTabs(name) {
 // room comes off its row (.canvas-area's padding, which the fit takes off the
 // room it has), the fit runs again at once, and .canvas-wrap glides between.
 if (_padDrawerCtl) _padDrawerCtl.side({ canvas: 'canvas', move: '.canvas-area, #toolBar', row: '.canvas-area',
-                                        glide: '.canvas-wrap', fit: () => layoutEditorCanvas() });
+                                        glide: '.canvas-wrap', over: '.tune-shell', fit: () => layoutEditorCanvas() });
+// ...and the tabs down a computer's side, a press each for its drawers (lib/sidetabs.js).
+if (_padDrawerCtl && window.SkriblSideTabs) window.SkriblSideTabs.attach({ ctl: _padDrawerCtl });
 // A file dropped anywhere on the media card goes to the open drawer's input,
 // once it is the right kind of file (lib/pendingcards.js bindDrops, which Flip
 // calls too). The rows used to take drops themselves, and a drop that missed

@@ -421,6 +421,14 @@ STILL = """(limit) => new Promise(done => {
     if (still >= 3 || performance.now() - t0 > limit) done(still >= 3); else requestAnimationFrame(tick); })(); })"""
 
 
+def media(pg, name):
+    """Photo's or Music's drawer opened the way this window has it (browsing.way_in), or, with None, put away."""
+    try:
+        browsing.pad_drawer(pg, name) if name else browsing.pad_drawer_close(pg)
+    except Exception:
+        pass
+
+
 def click(pg, sel, wait=350):
     try:
         el = pg.locator(sel).first
@@ -525,12 +533,12 @@ def editor_common(pg, menu, export_item, canvas):
               if (slot) slot.offer({}); }""")
     pg.wait_for_timeout(600); yield "another tab's drawing waiting"
     click(pg, ".othertab-x")
-    click(pg, "#mediaOpenBtn"); click(pg, "#mediaTabPhoto"); yield "media card, no photo"; click(pg, "#mediaOpenBtn")
+    media(pg, "photo"); yield "media card, no photo"; media(pg, None)
     js(pg, "() => { if (typeof pendingPhotoMeta !== 'undefined') { pendingPhotoMeta = { name: 'p.jpg' }; } if (typeof pendingMusicMeta !== 'undefined') { pendingMusicMeta = { name: 'song.mp3', trimStart: 0, trimEnd: 4 }; } if (typeof refreshPendingCards === 'function') refreshPendingCards(); }")
     js(pg, "() => typeof showAutosaveStatus === 'function' && showAutosaveStatus('saved-no-media')"); pg.wait_for_timeout(300)
     yield "media missing"
-    click(pg, "#mediaOpenBtn"); click(pg, "#mediaTabPhoto"); yield "media card, photo to re-add"
-    click(pg, "#mediaTabMusic"); yield "media card, song to re-add"
+    media(pg, "photo"); yield "media card, photo to re-add"
+    media(pg, "music"); yield "media card, song to re-add"
     js(pg, "() => { pendingPhotoMeta = null; pendingMusicMeta = null; if (typeof refreshPendingCards === 'function') refreshPendingCards(); }")
     yield "media card, no song"
     try:
@@ -547,13 +555,13 @@ def editor_common(pg, menu, export_item, canvas):
     yield "media card, song"
     for door in ("length", "beat", "restart", "exact"):
         click(pg, f'#musicDoors .dp-tile[data-dp="{door}"]'); yield f"media card, song ({door} door open)"
-    click(pg, "#mediaTabPhoto")
+    media(pg, "photo")
     try:
         pg.set_input_files("#photoInput, #imageInput", {"name": "p.png", "mimeType": "image/png", "buffer": PNG}); pg.wait_for_timeout(1200)
     except Exception:
         pass
     yield "media card, photo"
-    click(pg, "#mediaOpenBtn"); esc(pg)
+    media(pg, None); esc(pg)
     click(pg, menu); click(pg, "#saveCloudDraftItem", 900); esc(pg)
     click(pg, menu); click(pg, "#openCloudDraftItem, #miOpenDraft", 900); yield "drafts sheet"
     click(pg, ".sdrafts-row .draft-more", 300); yield "drafts sheet, a row's menu"

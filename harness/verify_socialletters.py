@@ -99,6 +99,7 @@ import proving
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "harness"))
+import browsing  # noqa: E402
 sys.path.insert(0, str(ROOT / "harness" / "tools"))
 PART = os.environ.get("SOCIALLETTERS_PART", "")
 results = []
@@ -947,9 +948,10 @@ with sync_playwright() as p:
             ready(pg)
             pg.evaluate("() => SocialLetters.write({ to: 'theo', first: 'Theo' })")
             fe, fr = pad_of(pg)
-            look = fr.evaluate("""() => ({ btn: document.querySelector('#postBtn .btn-label').textContent,
+            media_at = browsing.way_in(fr, "photo")        # (the row's button, or its tab down the side where those stand)
+            look = fr.evaluate("""(sel) => ({ btn: document.querySelector('#postBtn .btn-label').textContent,
               sheet: document.getElementById('postSubmitLabel').textContent,
-              dim: ['mediaOpenBtn', 'flipBtn'].map(i => getComputedStyle(document.getElementById(i)).opacity) })""")
+              dim: [sel, '#flipBtn'].map(i => getComputedStyle(document.querySelector(i)).opacity) })""", media_at)
             look["pill"] = fr.evaluate(PILL)
             check("SocialLetters.write opens the Pad over the page: its button and its sheet's say Send, its pill \"A letter"
                   " to Theo · only the two of you see it\" (A letter in bold), the photo and music drawer and the door to"
@@ -958,9 +960,9 @@ with sync_playwright() as p:
                   and look["pill"]["text"] == "A letter to Theo · only the two of you see it" and "cs-pill" in look["pill"]["cls"]
                   and look["dim"] == ["0.4", "0.4"], json.dumps(look))
             said = {}
-            fr.click("#mediaOpenBtn")
+            fr.click(media_at)
             pg.wait_for_timeout(200)
-            said["media"] = fr.evaluate("() => [document.getElementById('mediaOpenBtn').getAttribute('aria-expanded'), document.getElementById('toast').textContent]")
+            said["media"] = fr.evaluate("(sel) => [document.querySelector(sel).getAttribute('aria-expanded'), document.getElementById('toast').textContent]", media_at)
             fr.evaluate("() => document.getElementById('flipBtn').click()")
             pg.wait_for_timeout(300)
             said["flip"] = fr.evaluate("() => [location.pathname, document.getElementById('toast').textContent]")
@@ -1016,9 +1018,9 @@ with sync_playwright() as p:
             pg.evaluate("(id) => SocialLetters.writeBack({ id, first: 'Ana' })", L14)
             fe, fr = pad_of(pg)
             fr.wait_for_function("() => !!window.SkriblDrawBack && !!SkriblDrawBack.state()", timeout=15000)
-            look = fr.evaluate("""() => ({ size: getCanvasLogicalSize(), ground: String(bgColor).toLowerCase(),
+            look = fr.evaluate("""(sel) => ({ size: getCanvasLogicalSize(), ground: String(bgColor).toLowerCase(),
               under: SkriblDrawBack.state().strokes, btn: document.querySelector('#postBtn .btn-label').textContent,
-              dim: ['eraserToolBtn', 'mediaOpenBtn'].map(i => getComputedStyle(document.getElementById(i)).opacity) })""")
+              dim: ['#eraserToolBtn', sel].map(i => getComputedStyle(document.querySelector(i)).opacity) })""", browsing.way_in(fr, "photo"))
             look["pill"] = fr.evaluate(PILL)
             check("SocialLetters.writeBack opens the Pad on her shape and paper, hers faint under the pen, Draw back's pill"
                   " saying \"Writing back to Ana · only the two of you see it\", Send, the eraser and the drawer aside",

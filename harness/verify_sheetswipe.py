@@ -573,6 +573,7 @@ with sync_playwright() as p:
               kept > 0, f"scrollY {kept}")
         # ...NOR FROM AN OPEN TUNE (Dec 28). On a phone this tall Flip's last row, Onion skin, is under the fold: scrolled to, it slid away
         # again a quarter of a second after the finger had left. Dragged with a real finger here, left a second, then pressed.
+        pg.evaluate("() => { document.body.style.paddingBottom = ''; }")      # (the room lent above: the page is its own height again)
         browsing.pad_drawer_close(pg, settle=700)
         waits.tune(pg)
         pg.wait_for_timeout(500)

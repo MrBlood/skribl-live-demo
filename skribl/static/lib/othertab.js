@@ -7,7 +7,7 @@
  * press a button before closing the tab.
  *
  * Now no save replaces another tab's drawing. The slot remembers who wrote it
- * (`<key>:owner`, { w: writer, at: time }). A tab about to write over a drawing
+ * (`<key>:owner`, { w: writer, at: time, saw: the copies it had seen }). A tab about to write over a drawing
  * it neither wrote nor opened moves that drawing aside first, to
  * `<key>:waiting:<writer>`; a tab that writes the slot takes its own waiting
  * copy back. So the slot always holds the newest drawing, and every other
@@ -98,6 +98,18 @@
  * there an instant before. A page put away with another about leaves its
  * drawing where it would wait as well (write, `away`): whole in the slot at
  * the next visit, as it is but for that, it goes without a word.
+ *
+ * AND ONE CLOSED WHILE THE OTHER STAYS OPEN (Dec 28; a row that was red once in
+ * a hundred, on a slow machine). The same late moment, and the one written over
+ * is there still: closed later, with nothing new, it found its lines in the
+ * newest copy, one being enough, and left; its last line, or the words just
+ * typed on its back, were nowhere. So whoever writes the newest signs it with
+ * the copies it had SEEN (`saw`: who wrote each, and when), and carries on what
+ * the one before it had. A page whose last copy is not among them was written
+ * over by one that did not know (ranOver): it asks for the whole of its drawing
+ * there and not for a line of it, and what is not there waits, at once where
+ * the browser tells it so, else as it goes. (A page from before this signs with
+ * none: it is asked the harder question too, and no more than that.)
  *
  * EACH DRAWING'S OWN BYTES (the developer audit of Dec 24, its fifth: "a
  * drawing can come back over another tab's photo"). A photo, a song and a
@@ -290,7 +302,8 @@
     var HOLDS = key + ':holds:';   // what each open page holds, by its bytes' ids (bytes(), below)
     var DONE = key + ':done';      // drawings kept elsewhere as they stood, the last dozen (done, below)
     var its = null;       // the editor's own word for what its page shows (watch)
-    var wrote = 0;        // when this page last wrote its drawing down
+    var wrote = 0;        // when this page last wrote its drawing down, as it signed it
+    var ran = 0;          // ...and the last of those written over unseen that it has seen to (ranOver)
     var from = null;      // the page whose drawing this one opened, while it shows it
     var opened = null;    // ...and that drawing as it was then, where that page is open too
     var adopted = null;   // the owner record of the drawing this tab opened
@@ -361,6 +374,24 @@
     function owner() {
       try { return JSON.parse(ls().getItem(OWNER) || 'null'); } catch (_) { return null; }
     }
+    // The copies whoever wrote the newest had seen, with that one: what the next signs with (the header, ONE CLOSED WHILE THE OTHER STAYS OPEN).
+    function seen(o) {
+      var had = (o && o.saw) || {}, out = {};
+      Object.keys(had).sort(function (a, b) { return had[b] - had[a]; }).slice(0, 11).forEach(function (w) { out[w] = had[w]; });
+      if (o && o.w) out[o.w] = o.at;
+      return out;
+    }
+    // (Signed all the same where there is no room for the list: a slot under another's name is that one's to write over.)
+    function sign(at, o) {
+      try { ls().setItem(OWNER, JSON.stringify({ w: me, at: at, saw: seen(o) })); } catch (_) {
+        try { ls().setItem(OWNER, JSON.stringify({ w: me, at: at })); } catch (e) {}
+      }
+    }
+    // This page's last copy was written over by one that had not seen it, and so moved nothing aside.
+    function ranOver() {
+      var o = owner();
+      return !!(wrote && o && o.w && o.w !== me && !(((o.saw || {})[me] || 0) >= wrote));
+    }
     // A slot nobody signed (written before this, or empty) is anybody's.
     function mine(o) {
       return !o || !o.w || o.w === me || !!(adopted && o.w === adopted.w && o.at === adopted.at);
@@ -385,9 +416,9 @@
         }
       }
       s.setItem(key, text);
-      try { s.setItem(OWNER, JSON.stringify({ w: me, at: Date.now() })); } catch (_) {}
-      adopted = null;
       wrote = Date.now();
+      sign(wrote, o);
+      adopted = null;
       try {
         if (away && others) s.setItem(WAIT + me, JSON.stringify({ w: me, at: wrote, data: text, let: 1 }));
         else s.removeItem(WAIT + me);
@@ -399,8 +430,8 @@
       its = now;
       page = { done: done, heard: function () { return others; }, park: park };
       // Another tab has emptied the slot (New, Clear, a post): asked now, not only as this page goes. (With a line here
-      // not saved yet, that save is on its way, and takes the copy back.)
-      global.addEventListener('storage', function (e) { if (e.key === key && e.newValue === null) aside(); });
+      // not saved yet, that save is on its way, and takes the copy back.) And so is a copy written over unseen.
+      global.addEventListener('storage', function (e) { if ((e.key === key && e.newValue === null) || (e.key === OWNER && ran !== wrote && ranOver())) aside(); });
       global.addEventListener('pagehide', function (e) { if (chan && !e.persisted) chan.postMessage({ gone: me }); });
     }
     function parsed(k) { try { return JSON.parse(ls().getItem(k)); } catch (_) { return null; } }
@@ -433,9 +464,11 @@
       // (Nor as "Open it" reloads this page: what was here is in Drafts, or waits in the other's place.)
       if (!its || frozen || !ls()) return;
       try {
-        var d = its(), there = parsed(key), had = parsed(WAIT + me), S = global.SkriblSavedDrafts;
-        // (One set aside for it already goes only when all of it is there: a file opened over it may be an early version of it.)
-        if (!d || (there && carries(there, d, !!had)) || elsewhere(d) || (S && S.unchanged && S.unchanged())
+        var d = its(), there = parsed(key), had = parsed(WAIT + me), S = global.SkriblSavedDrafts, over = ranOver();
+        if (over) ran = wrote;      // (once is enough: the other's next save says the same)
+        // (One set aside for it already goes only when all of it is there: a file opened over it may be an early version of it. Nor is a line enough
+        // where whoever wrote the newest had not seen this page's last: ranOver.)
+        if (!d || (there && carries(there, d, !!had || over)) || elsewhere(d) || (S && S.unchanged && S.unchanged())
             // ...or it waits already, left by a tab that had opened it and has gone. (An open tab's copy is that tab's to take away.)
             || among(beside().filter(shut), d)) {
           if (had) ls().removeItem(WAIT + me);   // one copy too many
@@ -480,6 +513,7 @@
       try {
         if (mine(owner())) { s.removeItem(key); s.removeItem(OWNER); }
         s.removeItem(WAIT + me);
+        wrote = 0;      // (its last copy went by its own hand)
       } catch (_) {}
     }
 
@@ -598,7 +632,7 @@
               put.push(WAIT + o.w);
             }
             s.setItem(key, entry.data);
-            s.setItem(OWNER, JSON.stringify({ w: 'opened-' + Date.now().toString(36), at: Date.now() }));
+            s.setItem(OWNER, JSON.stringify({ w: 'opened-' + Date.now().toString(36), at: Date.now(), saw: seen(o) }));
             s.removeItem(entry.key);
           } catch (_) {
             put.forEach(function (k) { try { s.removeItem(k); } catch (e) {} });

@@ -104,6 +104,25 @@
    * is said and moved to sit before whichever drawer is beside; it comes and
    * goes with the drawer, as one piece. */
   var SIDE_TAB = 24;
+  /* THE TABS DOWN A COMPUTER'S SIDE (Dec 28; the owner's own idea, and their
+   * yes to the mock: _skribl_side_tabs.html, lib/sidetabs.js). Where they
+   * stand (lib/chromefit.js tabs says where there is room), a drawer opens
+   * flush with them, the two one piece, level with them and not with the
+   * drawing's top, and has no tab of its own: its tab is theirs. They never
+   * move; the drawing steps aside. Whether they stand is asked with every
+   * decision here, of the drawing with no drawer beside it and no room taken
+   * from it, and, with nothing beside, whenever the drawing changes size. */
+  var tabsOn = false;
+  function askTabs(side) {
+    var CF = window.SkriblChromeFit, paper = side.glide ? document.querySelector(side.glide) : null, m = movers(side);
+    tabsOn = !!(CF && CF.tabs && paper && CF.tabs(paper, rowOf(side), m.length ? -(parseFloat(getComputedStyle(m[0]).left) || 0) : 0));
+    return tabsOn;
+  }
+  // What a drawer beside has at its right, and at its left: the tabs, or its own.
+  function flank() {
+    if (!tabsOn) return { right: SIDE_EDGE, left: SIDE_TAB };
+    return { right: (parseFloat(document.documentElement.style.getPropertyValue('--tabs-r')) || 0) + window.SkriblChromeFit.SIDE.tabs, left: 0 };
+  }
   var selfResize = false;
   function still() { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
   function sideBoxOf(panel) { return (panel.closest && panel.closest('.media-card')) || panel; }
@@ -129,8 +148,8 @@
     if (!cv || !cv.getClientRects().length) return null;
     var off = m.length ? (parseFloat(getComputedStyle(m[0]).left) || 0) : 0;
     var r = cv.getBoundingClientRect(), W = fixedRight();
-    var left = r.left - off, right = W - (r.right - off);
-    var shift = Math.max(0, SIDE_W + SIDE_TAB + 2 * SIDE_EDGE - right);
+    var left = r.left - off, right = W - (r.right - off), by = flank();
+    var shift = Math.max(0, by.right + SIDE_W + by.left + SIDE_EDGE - right);
     if (shift > left - SIDE_EDGE) return null;
     // WHAT MUST CLEAR THE DRAWER SLIDES ON UNTIL IT DOES (side.clear, Flip's
     // strip, wider than its drawing on a 1366 desk): the drawing, the strip
@@ -142,7 +161,7 @@
     // it, as both did before Dec 10 (clearApply's `under`). Narrowed to clear
     // the drawer there instead (#1281), the strip lost Under and Delete off its
     // page bar and its left end ran off the screen.
-    var edge = W - SIDE_W - 2 * SIDE_EDGE, under = false, more = shift;
+    var edge = W - by.right - SIDE_W - SIDE_EDGE, under = false, more = shift;
     clears(side).forEach(function (el) {
       var b = el.getBoundingClientRect(), own = b.width;
       clearNow.forEach(function (u) { if (u[0] === el) own = u[1]; });   // its own width, not as clearApply left it
@@ -150,7 +169,8 @@
       if (want > most) under = true; else more = Math.max(more, want);
     });
     if (!under) shift = more;
-    return { shift: Math.ceil(shift), top: Math.round(Math.max(SIDE_EDGE, r.top + (window.scrollY || 0))), under: under };
+    var top = tabsOn ? parseFloat(document.documentElement.style.getPropertyValue('--tabs-top')) || 0 : Math.max(SIDE_EDGE, r.top + (window.scrollY || 0));
+    return { shift: Math.ceil(shift), top: Math.round(top), under: under };
   }
   function clears(side) { return side.clear ? Array.prototype.slice.call(document.querySelectorAll(side.clear)) : []; }
   /* ROOM FOR THE DRAWER (the owner's "All yes", Nov 26, to the Room for the
@@ -199,7 +219,7 @@
   function roomNeed(side) {
     var cv = _el(side.canvas), row = rowOf(side);
     if (!cv || !cv.getClientRects().length || !row) return 0;
-    var w = cv.getBoundingClientRect().width, most = fixedRight() - SIDE_W - SIDE_TAB - 3 * SIDE_EDGE;
+    var w = cv.getBoundingClientRect().width, by = flank(), most = fixedRight() - by.right - SIDE_W - by.left - 2 * SIDE_EDGE;
     if (w <= most) return 0;
     if (most < SIDE_MIN * w) return null;
     var cs = getComputedStyle(row);
@@ -256,7 +276,7 @@
       var W = fixedRight(), top = Infinity;
       els.forEach(function (el) {
         var r = el.getBoundingClientRect(), now = parseFloat(getComputedStyle(el).left) || 0;
-        var reach = Math.max(0, Math.floor(W - SIDE_EDGE - (r.right - now - fit.shift)));
+        var reach = Math.max(0, Math.floor(W - flank().right - (r.right - now - fit.shift)));
         // (a pixel's rounding on a decision without a glide is kept as it was, as the slide's is)
         was.forEach(function (u) { if (!glide && u[0] === el && Math.abs(u[2] - reach) <= 1) reach = u[2]; });
         top = Math.min(top, r.top + (window.scrollY || 0));
@@ -353,6 +373,7 @@
     var from = glide ? inRow(side) : null, roomWas = room;
     // What the drawing needs is read with no room taken; then taken, fitted.
     setRoom(side, 0);
+    askTabs(side);
     var need = box ? roomNeed(side) : null;
     // Decided again without a glide (a resize, or the editor's chrome changing
     // size: Flip's strip narrowing to clear the drawer is one), a pixel or two
@@ -372,9 +393,10 @@
       root.style.setProperty('--side-top', fit.top + 'px');
       root.style.setProperty('--side-w', SIDE_W + 'px');
       // The tab sits just before the drawer, for the keyboard's order.
+      // (With the tabs down the side it has none: theirs is its.)
       if (tab) {
         if (tab.nextSibling !== box) box.parentNode.insertBefore(tab, box);
-        tab.hidden = false;
+        tab.hidden = tabsOn;
       }
       if (!box.classList.contains('drawer-side')) {
         box.classList.add('drawer-side');
@@ -396,13 +418,18 @@
     clearApply(side, fit ? box : null, fit, glide);
     if (prev !== next) slide(side, prev, next, glide);
     // Closed to nothing beside it, the drawer that was there slides away.
-    if (!fit && going && glide && !still() && going.box.animate) leave(going, tab);
+    if (!fit && going && glide && !still() && going.box.animate) leave(going, tabsOn ? null : tab);
+    beside = fit ? box : null;
+    if (side.told) side.told();
   }
+  var beside = null;                    // the drawer beside the drawing now, or null
   // The drawing and what sits under it glide from one slide to the other; at
   // the end (or at once) everything that keeps the drawing's place hears a
   // resize (the brush rings, the eyedropper's lens), as lib/chromefit.js does.
   function slide(side, from, to, glide) {
     var m = movers(side);
+    // (Where the tabs stand, a drawer reaches up beside what is over the drawing too, which goes along: Tune. sidetabs.css.)
+    if (tabsOn && side.over) m = m.concat(Array.prototype.slice.call(document.querySelectorAll(side.over)));
     function done() {
       selfResize = true;
       try { window.dispatchEvent(new Event('resize')); } finally { selfResize = false; }
@@ -499,7 +526,12 @@
         var again = function () {
           if (currentName != null && currentName !== 'tools' && panels[currentName]) sideApply(side, panels[currentName].panel, false);
         };
+        // With nothing beside it, the drawing's own size and the window's are what the tabs' room hangs on.
+        var rest = function () { if (side && (currentName == null || currentName === 'tools') && !room) { var was = tabsOn; if (askTabs(side) !== was && side.told) side.told(); } };
+        var paper = s.glide ? document.querySelector(s.glide) : null;
+        if (paper && window.ResizeObserver) new ResizeObserver(rest).observe(paper);
         window.addEventListener('resize', function () {
+          if (!selfResize) rest();
           if (selfResize || currentName == null || currentName === 'tools') return;
           var wait = glidingTill - Date.now();
           clearTimeout(later);
@@ -525,7 +557,9 @@
                          onOpen: d.onOpen || null, onClose: d.onClose || null };
         order.push(name);
       },
-      side: sideOn
+      side: sideOn,
+      // The tabs down the side ask to hear of each decision: which drawer is open, and the one beside the drawing, if it is (lib/sidetabs.js).
+      watch: function (fn) { if (side) { side.told = function () { fn({ name: currentName, box: beside, tabs: tabsOn }); }; side.told(); } }
     };
     machines.push(api);
     return api;

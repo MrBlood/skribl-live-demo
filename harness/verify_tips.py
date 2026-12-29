@@ -121,8 +121,9 @@ with sync_playwright() as p:
         # by v219's own argument, and it is flagged rather than answered here —
         # a tooltip suite is not the place to decide it. This assertion is about
         # tooltips, so it hovers any real tooltip-bearing control on the surface.
-        # (#imageBtn went with the dock redesign; Media is Flip's bar control now.)
-        pg.hover("#mediaOpenBtn" if surface == "Flip" else "#menuBtn")
+        # (#imageBtn went with the dock redesign, and Media, which took its
+        # place here, is a tab down the side in this window since Dec 28.)
+        pg.hover("#magnifyBtn" if surface == "Flip" else "#menuBtn")
         pg.wait_for_timeout(700)
         check(f"{surface}: hovering shows a tooltip", pg.is_visible(".skribl-tip"))
         radius = pg.evaluate("() => { const t = document.querySelector('.skribl-tip');"

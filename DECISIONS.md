@@ -81244,3 +81244,66 @@ WHAT IS BUILT, IN CAL'S ORDER, one at a time, each shown before it is live. THE 
 STILL OPEN FROM BEFORE, IN THE OWNER'S ORDER: what they say of the Bloob on their phone (asked once this morning; nothing said yet) comes before any of it; the two small questions (the Studio's own box looking through words; accents put aside in all of Search); no sign of words in Make; leaving full screen on a tall drawing's page goes back to the top; the trimming (`cal/less-to-do-at-the-start`), and Flip asking the store again.
 TWO BRANCHES ARE NOT TO BE DELETED: `cal/lab-iphone-engine` (never merged: every mock's source and both iPhone labs) and `cal/less-to-do-at-the-start`.
 LEARNED, AND IN WORKING-AGREEMENTS: the owner's phone sets an artifact's words a quarter larger; a picture they send is read for what makes it good.
+
+## After v331 -- The pill, built: a card of paper in a groove, in the bar of the Pad and Flip (Dec 28, 1:20 to 4:45 PM; THE OWNER: "Yes to all")
+
+A session of its own, opened at max on the handoff before this one. THE PILL WAS DRAWN WHERE THE OWNER HAD NOT SEEN IT, OF THE REAL THING, AND BUILT FIRST FOR IT: the page "The pill, in the Pad and Flip"
+(https://claude.ai/artifact/FvZz9YSccu3pDGsYbiEq3c) has the pill itself, to push, over pictures of the branch: a blank paper, the ⋯ with Tune in it, Tune open, the keyboard up, a computer; both editors, light and dark, every word at its own size on their phone.
+ASKED UNDER IT, in one: "When the checks are green, shall I put it live on blooby.app: the pill in the Pad and Flip, the two tabs gone, and Tune in the ⋯?" THE OWNER, about 2:05 PM: "Yes to all".
+
+WHAT THERE IS NOW. In the Pad's bar and in Flip's, and in a post's own editor where the site takes the words, where the word blooby. stood: a cream card in a groove, 144 by 34, Pad (or Flip) and Bloob. Nothing stands on the paper.
+- A WORD PRESSED is where it goes. THE CARD PUSHED takes the paper with it: a third of the way across, the words are a quarter there; past the middle, or flicked, it goes on; short of it, it goes back and nothing has happened: no drawer shut, no clock stopped, the keyboard where it was. The word it is on, pressed, moves the card a little the way it goes.
+- NOTHING LEAVES THE PAPER (as they had it in the mock): the words' own paper comes over the drawing, which stays under them, pale; in Flip its pages fade as it goes.
+- TUNE IS THE SECOND ROW OF THE ⋯, on every page with a ⋯. It drops from the bar as it did, and Done in it is the way out, since what opened it has gone by then.
+- BEHIND THE SAME PILL: `_skribl_side_pill.html`, `sidepill.css` (all css, no picture is fetched: the mock's own numbers, drawn at three times the size and shown at a third, so a third of a px is a whole one), `lib/sidepill.js` (the card, a finger's push, and the paper on whole pixels), `lib/bloobside.js` (the paper turned by how far). One module, both editors.
+- A POST, THE LINK PAGE AND THE POST SHEET'S LITTLE PICTURE keep their two tabs until the signature takes their place. Where the Pad draws for something else (a comment, a face, a wrapping paper, Your hand) there is no other side: the bar says blooby. there and the one small tab says PAD, as ever.
+
+DECIDED ON THE WAY, Cal's, until the owner says otherwise.
+1. THE BAR STAYS while somebody writes, so the pill is there to go back by. It used to slip away for a line more of the poem. It still does where it would leave less than 120px to write in (a phone on its side).
+2. IT GIVES WAY FROM 144 TO 99 where the bar is short (Play and Post's word beside it on a narrow phone), and is never put away for room; in Flip at 350 and under, with Play there, Post is its arrow.
+3. WHILE A TAKE RECORDS on a phone the timer and Done have its place, as they had blooby.'s, and it fades out and in as the rest of the bar does; on the words' side it stays, since it is the way back.
+4. TUNE'S SECOND LINE SAYS WHAT IS IN IT: "Grid, mirror, pauses and speed" in the Pad, "Speed, onion skin and grid" in Flip.
+5. THE HELP'S CARD FOR TUNE IS GONE with its button (a row in words needs none); its rows' own cards stay. The nine clips that opened Tune from the bar are filmed again, on Blooby's own name ("Blooby records as you go"); a take stops now if a press in Tune changed nothing. THE OTHER CLIPS STILL SHOW THE OLD BAR, with skribl pad
+   written in it: they teach what they taught, and are filmed again on a quiet afternoon (FUTURE.md 6az).
+
+FOUND BY USING IT AND BY THE CHECKS, each mended before anybody met it.
+- The bar's buttons had bunched up on a desk; the pill pressed before the page's own files had run did nothing for good; Flip's paper touched the bar's own box on a narrow phone, and at 320 Post lay on Play.
+- A SHORT POEM'S PAPER SLID BY A PIXEL under a finger, at the size the paper has now.
+- COME TO FROM NOWHERE (the app opened on the Pad, no ‹) the pill stood 14px too far to the left: it was still making room for an arrow that was not there.
+- THE PILL BLINKED OUT as a take began where the rest of the bar fades (verify_motion).
+- FLIP'S TUNE ran its top edge along the foot of the pill and of Post, and its Done was two px short of a finger: it is drawn 5px lower, where the Pad's has it.
+- A POST'S LINK PICTURE HAD LOST ITS NAME: it said "Skribl Pad" at its foot, and not blooby., since it reads the mark off the bar and the bar has the pill (verify_socialart). The mark is kept in the page for it (`#ownMark`, in the pill's own partial; `lib/postedcard.js` hostMark).
+- THE KEYBOARD'S RING went round the whole pill, so nobody could see which word was held: it is round the word.
+- A WIDE DRAWING'S DRAWER OPENED BELOW IT AGAIN on a 1440 by 900 window, the paper being taller by what the tabs had: beside it once more (`lib/drawers.js` SIDE_MIN .72); and the paper no longer steps half a pixel as that glide ends.
+- FLIP'S DROP OF WATER lay against Play from 351 to 366 across: there the page's own tile carries it, as at 360 before. The word Bloob came within a hair of the card's end on the narrowest phones in the widest letters: a size smaller there.
+- A NEW DRAWING WOULD HAVE STARTED IN ANOTHER SHAPE on some screens, the last thing found and the one most worth keeping. The shape is the one that shows largest in the column, the paper reaches out past the column, and 26px more to stand in tipped the pick: a new Pad on a 1440 by 789 window started square, 621px across, where it starts 4:3 and shows 828;
+  a new Flip on a big phone (430 by 850, 440 by 874) started tall, 308 across where it is 406. The shape is picked as it was, under the tabs' 34px (`lib/chromefit.js` asItWas), and only the size gains. Read beside main's at 48 windows, phones, tablets and desks, in both editors: the same shape at every one, the drawing as large or larger.
+  (Two rows of `verify_bigcanvas` said it, by failing at something else.)
+- ONION SKIN COULD NOT BE REACHED ON A SHORT PHONE, and that was on blooby.app before the pill. On a phone the page goes back to its top when nothing is open (the owner's "header menu is gone"), and Tune did not count as open: on one under about 700px tall (an iPhone in Safari, not the app) Flip's last row, scrolled to,
+  slid away a quarter of a second after the finger had left. It counts now (`lib/drawers.js` somethingOpen; `verify_sheetswipe`, dragged with a real finger). A help clip showed it: its finger went under the edge of the picture to press the row, and the drawing after it had no onion skin.
+
+THE CHECKS.
+- THE WHOLE BATTERY ON THE BRANCH, three times, on GitHub, for nothing. The first (52387091562): twenty suites red, most of them a row that still asked for a tab or for Tune's old button, and among them the link picture's name, the wide drawing's drawer, the drop and the ring, above. The second (52395153440): two, `verify_bigcanvas` (the starting shape) and
+  one of `verify_letitdry`'s own lines. The third, on the finished tree (52401976275): green, every job: sixteen shards on sqlite, ten on PostgreSQL, the MP4, Firefox and the iPhone's engine.
+- WHAT THE PILL ITSELF ANSWERS TO: `harness/pill.py`, asked of both editors by `verify_padbloob` (96) and `verify_flipbloob` (89): where it stands and what a finger meets, pressed, pushed a third and let go, flicked by the events' own clock, both ends of the glide held on a frame, its room at every width from 320, its keyboard ring.
+- FORTY-FOUR BREAKS on copies of the tree, one thing taken away in each, and each red in its own row; three slipped through at first and the rows that let them were mended. The two rules added last (the starting shape, Tune under a finger) were shown red the same way.
+- THE iPHONE'S OWN ENGINE (WebKit on GitHub, 52401546382, the real suites on the finished tree): 178 rows of 179; the one is the rig's own (a file it holds back is never let go there), red the day before the pill too. AND APPLE'S OWN iPHONE 17, in its simulator (52390940998): the Pad's cases and Flip's all passed, the pill pushed with the keyboard up among them, and the pictures looked at.
+- AN OLD PAGE LEFT OPEN AS IT GOES LIVE (main's page up, this tree started in its place on the same address): its two tabs go on working, a line typed there is kept, and the pill is there when it is next opened, on the words. Where its late files had never come it says "Your Bloob didn't reach us", loses nothing, and is right once opened again.
+- LOOKED AT, first-hand, on a practice Blooby: a phone in the owner's own frame and a 1440 by 789 desk, light and dark, blank, drawn on, the words, the ⋯ and Tune, both editors.
+- A LOSS FOUND ON THE WAY, on main since tabs share a drawing and not the pill's, has its own entry and its own pull request: a tab closed a moment after another's save.
+NOT TESTED: on the owner's phone, or under any finger; Windows' own letters (Segoe UI); a screen reader. `docs/DEVICE-CHECKLIST.md`, "The pill, in the Pad and Flip", says what only a phone can.
+
+AND AN IDEA OF THE OWNER'S, about 2:10 PM, while this was being checked (as typed): "One idea I had is on desktop is there should be tabs on the side to open the drawers so you can click pen or media or text, etc with ease.  After this work now, maybe ask some probing questions and do some mocks." Filed whole in FUTURE.md 6bl; it is what comes next, and was drawn while the last of these checks ran.
+
+## After v331 -- A tab closed a moment after another's save wrote over it (Dec 28, afternoon; a fix, found by a row that was red once in a hundred)
+
+FOUND WHILE THE PILL WAS BEING CHECKED, AND NOT THE PILL'S: `verify_flipbloob`, "one flip open in two tabs, words typed in both", red once on GitHub (52387091562, one PostgreSQL shard of ten) and green everywhere else. Not put down to the box:
+the step was looped here on a slowed page, saying what each tab left, and on about the ninetieth time a word was gone. It is on main, and has been since the slot was given an owner (v321's T1, Dec 25's fix on top of it).
+WHAT HAPPENS. One drawing in two tabs. The first saved a moment ago; the second types and saves; the first is closed before the browser has told it (some tens of milliseconds, on a busy machine). It closes as if the newest copy were still its own,
+writes its older drawing over the second's, and moves nothing aside, since it knows of nothing. The second is still open, with nothing new to write. Closed later, it asks whether anything of its drawing is still in the newest copy, and ONE LINE IS ENOUGH for that, since drawn on with it is the same drawing
+further along; the lines are there, so it leaves. Its last line, or the words just typed on its back, are nowhere. (Both closed in one breath was found and mended on Dec 27. This is the one that stays open.)
+MENDED (`lib/othertab.js`). Whoever writes the newest signs it with the copies it had seen (`saw`: who wrote each, and when), carrying on what the one before it had. A tab whose last copy is not among them was written over by one that did not know: it asks for the WHOLE of its drawing there, and what is not there waits beside it,
+at once where the browser tells it so, else as it goes; the next visit offers it, as any other tab's. Nothing more is asked of anybody whose copy was seen.
+OLD AND NEW TOGETHER: a page from before this signs with no list, so a new page beside it asks the harder question of what the old one wrote: at worst one offer more of a drawing it has already, and nothing lost. An old page reads the new signature and does not mind what is in it.
+WHAT IS LEFT: a tab the browser had already put to sleep, or killed, in that same moment.
+THE CHECK, `verify_twotabs` part 7 (the Pad; `verify_twotabs2` Flip): the late moment made on purpose, by leaving the first tab with what it last read. A line, and words, each kept beside the newest and offered; and a tab whose last save another had opened and drawn on is not kept twice. Red on main for both editors, three rows of four, before the mend.

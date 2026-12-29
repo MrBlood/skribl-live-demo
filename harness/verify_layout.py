@@ -1396,8 +1396,11 @@ with sync_playwright() as p:
         return { undoRedo: Math.round((d.L - u.R) * 10) / 10, mediaMag: Math.round((g.L - m.R) * 10) / 10 }; }"""
     for _path in ("/skribl-pad", "/flip"):
         # 600 twice: a phone, and a narrow window with a mouse, where Magnify
-        # still shows and the phone tier's old 22px rule used to reach it.
-        for _w, _phone in ((390, True), (600, True), (600, False), (800, False), (1280, False)):
+        # still shows and the phone tier's old 22px rule used to reach it. 880
+        # is as wide as a window is with Media in its row: from 900 Photo and
+        # Music are tabs down the side (lib/sidetabs.js), and there Magnify is
+        # asked of Redo, below.
+        for _w, _phone in ((390, True), (600, True), (600, False), (800, False), (880, False)):
             _ctx = browser.new_context(viewport={"width": _w, "height": 844}, is_mobile=_phone, has_touch=_phone)
             _pg = _ctx.new_page()
             browsing.goto(_pg, BASE, _path)
@@ -1430,7 +1433,7 @@ with sync_playwright() as p:
                 # (no slack in that row -- +10 clipped it at 440 -- and Undo and
                 # Redo are spaced on that tier's own rhythm). The row's clip
                 # checks above cover it there.
-                if _w.startswith(("1280", "800")):
+                if _w.startswith(("880", "800")):
                     _gap = _pg.evaluate(INK_GAPS)
                     check(f"{_path} @{_w}: Media and Magnify sit as far apart as Undo and Redo",
                           _gap is not None and abs(_gap["mediaMag"] - _gap["undoRedo"]) <= 1.5, str(_gap))
