@@ -81542,7 +81542,7 @@ A BUTTON'S WORDS ARE WRAPPED AS A PAGE OPENS (`lib/labels.js`, so that they can 
 COUNTED, on a phone's page with the CPU 4x slower: the Pad works its style out 54 times as it opens where it was 202, and Flip 100 times where it was 245; a tenth to an eighth of a second less before it can be drawn on. Nothing looks different.
 WRITTEN DEC 26 AND LEFT ("not run yet", `cal/less-to-do-at-the-start`) as the words came first. Run whole on GitHub Dec 29, every job green.
 
-## After v331 -- Search puts the accents aside, and the Studio's box looks through your words (Dec 29, 7 to 8:30 AM; THE OWNER: "All yes")
+## After v331 -- Search puts the accents aside, and the Studio's box looks through your words (Dec 29, 7 to 8 AM; THE OWNER: "All yes")
 
 THE TWO SMALL QUESTIONS THAT HAD WAITED SINCE DEC 28 ("Finding a Bloob"), asked again this morning in a list and answered: let the Studio's search look through your words, and let Search ignore accents.
 THE ACCENTS, IN ALL OF SEARCH AT ONCE: a drawing's own words, a post's words, a piece's title, whose it is; Search and the Gallery's box. People were found so already. Cafe finds Café, and café finds Cafe: an accent is looked past, never looked for.
