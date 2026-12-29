@@ -635,20 +635,27 @@ with sync_playwright() as sp:
     # search found, lit where their ink is (twosides.js light, bloobwatch.js spot). RAISED by a maker's name (the signature, Dec
     # 28), +2,720 B, for what has to be here whichever of the two a page has: that one side can turn round on the way, which side
     # plays as it lands, one height for the two lines (a mend: the page moved as a paper was turned), and this page's own picture
-    # of its drawing, for its lines to be lifted off. 32,141 measured.
+    # of its drawing, for its lines to be lifted off. 32,141 measured. AND BY THE WAYS THE WORDS COME (evening, Dec 29), +235 B: a
+    # paper asks its name what it wears while its words are up, and what stands on it follows. 32,376 measured.
     _tw = re.findall(r"skribl_asset\([\"']([^\"']+\.js)[\"']\)", _two)
     _twb = sum(len(strip_bytes((STATIC / f).read_bytes(), f)) for f in _tw if f != "inlineplayer.js")
     check("the modules a drawing with words on its back loads stay under their own ratchet",
-          sorted(_tw) == ["inlineplayer.js", "lib/bloobwatch.js", "lib/linksides.js", "lib/papertabs.js", "lib/twosides.js"] and _twb <= 32_141,
+          sorted(_tw) == ["inlineplayer.js", "lib/bloobwatch.js", "lib/linksides.js", "lib/papertabs.js", "lib/twosides.js"] and _twb <= 32_376,
           f"{_twb:,} B parsed: {', '.join(_tw)}")
     # ...AND ONE WITH ITS MAKER'S NAME ON IT (the signature, Dec 28): where the name stands and its ink, and the drawing's own
     # lines become its words; and, +426 B, that it is another one from the moment somebody signs it, its page still up. Loaded for
-    # such a drawing alone, and nobody pays for it who has the tabs. 24,233 measured.
+    # such a drawing alone, and nobody pays for it who has the tabs. 24,233 measured. RAISED by the ways the words come (Dec 29),
+    # +3,690 B: lib/inklift.js is the clock of all of them now (what a way says of itself, its time there and back, one moment of
+    # it held, what stays under the words), and lib/signedname.js finds one, waits for its file and follows its night over a whole
+    # screen. 27,923 measured. A way itself is a file of its own, for a drawing whose words come so, each under a ceiling of its own.
     _nm = re.findall(r"skribl_asset\([\"']([^\"']+\.js)[\"']\)", _named)
     _nmb = sum(len(strip_bytes((STATIC / f).read_bytes(), f)) for f in _nm)
     check("the modules a maker's name brings stay under their own ratchet",
-          sorted(_nm) == ["lib/inklift.js", "lib/signedname.js"] and _nmb <= 24_233,
+          sorted(_nm) == ["lib/inklift.js", "lib/signedname.js"] and _nmb <= 27_923,
           f"{_nmb:,} B parsed: {', '.join(_nm)}")
+    _ways = {"evening": 7_453}
+    _wb = {w: len(strip_bytes((STATIC / "lib" / f"{w}.js").read_bytes(), f"lib/{w}.js")) for w in _ways}
+    check("...and each way the words can come stays under its own", all(_wb[w] <= _ways[w] for w in _ways), json.dumps(_wb))
     # START-HERE concluded from a function count that reaching 153,600 needs a
     # separate player entry point, and the v199 handoff concluded from a
     # predicted 153,741 that it does not. Both were wrong in opposite
