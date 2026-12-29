@@ -73,8 +73,9 @@ class Sheet:
     def at(self):
         return self.pg.evaluate(AT)
 
-    def slide(self, x, y, touch=True, steps=8, drop=True, rest=120):
-        """Its middle taken hold of and carried to that place on the paper, in shares of it; where it was at each step, against the finger."""
+    def slide(self, x, y, touch=True, steps=8, drop=True, rest=120, flick=False):
+        """Its middle taken hold of and carried to that place on the paper, in shares of it; where it was at each step, against the finger. A `flick` is as
+        fast as a finger goes, and lifted while it is still going."""
         z = self.at()
         a, f = z["mid"], z["frame"]
         to = [f[0] + f[2] * x, f[1] + f[3] * y]
@@ -88,6 +89,8 @@ class Sheet:
                 self.pg.mouse.move(px, py)
                 if not k:
                     self.pg.mouse.down()
+            if flick:
+                continue
             self.pg.evaluate("() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)))")      # (a finger's moves come with the frames)
             m = self.at()["mid"]
             gap.append(max(abs(m[0] - px), abs(m[1] - py)) if k > 1 else 0)
@@ -110,7 +113,7 @@ with sync_playwright() as pw:
     b = getattr(pw, rows.engine).launch()
     pen = Pen(b)
     poem = pen.write(POEM, {"style": "script", "size": .058})
-    high = pen.write("Up here.", {"style": "skribl", "size": .07})
+    long_ = pen.write("Short.\n" + "\n".join(["and a line that goes from one side to the other"] * 9), {"style": "print", "size": .062})
     mine = {k: v for k, v in poem.items() if k != "as"}
 
     @part(1)
@@ -154,7 +157,7 @@ with sync_playwright() as pw:
     @part(2)
     def _():
         got = {}
-        for name, lines, words in (("clear", BARE, mine), ("something at the bottom right", FOOT, mine), ("and at the bottom left", BOTH, mine), ("...and words at the head", BOTH, {k: v for k, v in high.items() if k != "as"})):
+        for name, lines, words in (("clear", BARE, mine), ("something at the bottom right", FOOT, mine), ("and at the bottom left", BOTH, mine), ("words down to its foot", BARE, {k: v for k, v in long_.items() if k != "as"})):
             s = Sheet(b, lines, words, **PHONE)
             z = s.at()
             got[name] = z["at"] + [z["off"], z["kept"]]
@@ -162,8 +165,8 @@ with sync_playwright() as pw:
                 pid, _sid = s.post()
                 got["posted"] = told(Asks(owner, names=True).page("/p/" + pid))
             s.s.close()
-        check("it starts at the bottom right; where the drawing is there already, in the quietest corner of the paper, and nobody has moved it", got["clear"][:2] == [1, 1] and got["something at the bottom right"][:2] == [0, 1] and got["and at the bottom left"][:2] == [1, 0]
-              and all(v[2] <= 0 and v[3] is None for k, v in got.items() if k != "posted"), json.dumps(got))
+        check("it starts at the bottom right; where the drawing is there already, or its words will be, in the quietest corner of the paper, and nobody has moved it", got["clear"][:2] == [1, 1] and got["something at the bottom right"][:2] == [0, 1] and got["and at the bottom left"][:2] == [1, 0]
+              and got["words down to its foot"][:2] == [1, 0] and all(v[2] <= 0 and v[3] is None for k, v in got.items() if k != "posted"), json.dumps(got))
         check("...and that is where it stands on the post", got["posted"] == ["0 1"], json.dumps(got["posted"]))
         s = Sheet(b, BARE, mine, path="/flip", **PHONE)
         z = s.at()
@@ -180,14 +183,16 @@ with sync_playwright() as pw:
             was = s.pg.evaluate(SHEET)
             gap = s.slide(.3, .62, touch)
             mid = s.at()
-            now = s.pg.evaluate(SHEET)
             up = s.pg.evaluate("() => !document.querySelector('.post-words').hidden || !!document.querySelector('#postPreview .skribl-lift')")
             check(f"{name}: slid, it is under it all the way, and stands where it is let go", max(gap) <= 2 and abs(mid["mid"][0] - mid["frame"][0] - mid["frame"][2] * .3) < 2.5 and abs(mid["mid"][1] - mid["frame"][1] - mid["frame"][3] * .62) < 2.5 and mid["kept"] == mid["at"] or max(gap) <= 2 and mid["kept"] and max(abs(p - q) for p, q in zip(mid["kept"], mid["at"])) < .01, json.dumps([gap, mid]))
-            check("...the sheet under it stays where it is, open, and a slide is no touch: its words have not come", now == was and not up, json.dumps([was, now, up]))
             s.slide(1.06, 1.4, touch)      # (as far as the glass goes)
             z = [s.at()]
+            now = [s.pg.evaluate(SHEET)]
             s.slide(-.1, -.4, touch)
             z.append(s.at())
+            now.append(s.pg.evaluate(SHEET))
+            up = up or s.pg.evaluate("() => !document.querySelector('.post-words').hidden || !!document.querySelector('#postPreview .skribl-lift')")
+            check("...the sheet under it stays where it is, open, carried up or down; and a slide is no touch: its words have not come", now == [was, was] and not up, json.dumps([was, now, up]))
             check("...carried off the paper it stops at its edge, whole", z[0]["at"] == [1, 1] and z[1]["at"] == [0, 0] and z[0]["off"] <= 0 and z[1]["off"] <= 0, json.dumps([[q["at"], q["off"]] for q in z]))
             m = s.at()["mid"]
             (s.pg.touchscreen.tap if touch else s.pg.mouse.click)(*m)
@@ -197,15 +202,15 @@ with sync_playwright() as pw:
             back()
             # AT ONCE AFTER A SLIDE: a quarter of a second in which Chrome gives a tap no click (it is the stopping of a scroll to it).
             soon = []
-            for k in range(3):
-                s.slide(.3 if k % 2 else .6, .5, touch, steps=5, rest=0)
+            for k in range(5):
+                s.slide(.3 if k % 2 else .6, .5, touch, steps=5, rest=0, flick=True)
                 m = s.at()["mid"]
                 (s.pg.touchscreen.tap if touch else s.pg.mouse.click)(*m)
                 s.pg.wait_for_timeout(500)
                 soon.append(s.pg.evaluate("() => !document.querySelector('.post-words').hidden || !!document.querySelector('#postPreview .skribl-lift') || document.getElementById('postName').matches('[aria-busy]')"))
                 s.pg.wait_for_function("() => !document.querySelector('.post-words').hidden && !document.querySelector('#postPreview .skribl-lift')", timeout=15000) if soon[-1] else None
                 back() if soon[-1] else None
-            check("...and touched where it stands, its words come, once for one touch; at once after a slide too", soon == [True] * 3, json.dumps(soon))
+            check("...and touched where it stands, its words come, once for one touch; at once after a slide too", soon == [True] * 5, json.dumps(soon))
             m = s.at()["mid"]
             (s.pg.touchscreen.tap if touch else s.pg.mouse.click)(*m)
             s.pg.wait_for_function("() => !document.querySelector('.post-words').hidden && !document.querySelector('#postPreview .skribl-lift')", timeout=15000)
@@ -256,7 +261,8 @@ with sync_playwright() as pw:
             s.pg.wait_for_timeout(350)
             saw[name] = s.run(ON)
             s.close()
-        check("on a post, on Home and on a link it stands in the one place", all(v[0] == "0.2 0.3" for v in saw.values()) and max(v[1] for v in saw.values()) - min(v[1] for v in saw.values()) < .05 and max(v[2] for v in saw.values()) - min(v[2] for v in saw.values()) < .05, json.dumps(saw))
+        check("on a post, on Home and on a link it stands in the one place", all(v[0] == "0.2 0.3" for v in saw.values()) and max(v[1] for v in saw.values()) - min(v[1] for v in saw.values()) < .05 and max(v[2] for v in saw.values()) - min(v[2] for v in saw.values()) < .05
+              and max(v[1] for v in saw.values()) < .42 and max(v[2] for v in saw.values()) < .42, json.dumps(saw))
         s = See(b, **PHONE).home(B)
         s.pg.wait_for_timeout(300)
         z = s.run(STAND)
