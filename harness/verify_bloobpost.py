@@ -1142,9 +1142,16 @@ with sync_playwright() as pw:
         s.pg.wait_for_function("() => !!SocialComposer.attached()")
         s.pg.wait_for_timeout(500)
         again = s.pg.evaluate(ITS)
+        s.pg.click("[data-compose-its-line]")
+        fr = s.frame("composePad")
+        fr.wait_for_function("() => document.activeElement && document.activeElement.closest('#postItsBloobSeg')", timeout=20000)
+        at = fr.evaluate("() => [document.activeElement.dataset.who, bloob.kept().text]")
+        fr.click("#postSubmitBtn")
+        back(s, "composePad")
         s.pg.click("[data-compose-remove]")
         s.pg.wait_for_timeout(200)
-        check("...a post left and come back to still says it, and with the drawing taken out nothing is said", again and again[0].startswith("Its words are just for you") and s.pg.evaluate(ITS) is None, json.dumps(again))
+        check("...a post left and come back to still says it, its Change has the drawing and what was chosen, and with the drawing taken out nothing is said", again and again[0].startswith("Its words are just for you") and at == ["me", POEM]
+              and s.pg.evaluate(ITS) is None, json.dumps([again, at]))
         s.close()
         # An edit: what the post has, changed there.
         pid = Asks(mira).post({"words": "By the river", "key": os.urandom(16).hex(), "payload": pad(bloob={"v": 1, "text": POEM, "look": LOOK, "for": "me"})})["post"]

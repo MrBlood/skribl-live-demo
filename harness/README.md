@@ -570,7 +570,9 @@ stays a sleep.
   their own quietly; a store that refuses, hangs, or is emptied under an open
   page; a file picked again for the one the store would not give back; New and
   its Undo, with the files late and with them in hand; a paper's settings moved
-  ten times. FLIPBYTES_ONLY=<n> runs a row's section.
+  ten times; a store that was late asked again (15); and in both editors a long
+  drawing kept packed, and a visit the packer's file does not come to (16).
+  FLIPBYTES_ONLY=<n> runs a row's section.
 - **WHAT THE STUDIO WAS PROMISED REACHES IT, AND A SAVE TELLS THE PIECE IT WAS
   MADE OF** (Dec 26): `verify_tostudio.py` (the Pad) and `verify_tostudio2.py`
   (Flip), section 27 of verify_studio.py. A drawing kept with no signal, then
@@ -2257,7 +2259,8 @@ stays a sleep.
   second tab in Make's Pad and Flip and nowhere a
   drawing is made for something else, the Post sheet's "Goes with it" or "Just
   for me", the words read over on its picture, posted both ways, changed after,
-  and nothing let go of here until the answer says they are kept.
+  and nothing let go of here until the answer says they are kept; and Make's own
+  line for them (part 13).
   BLOOBPOST_ONLY=<n>[,<m>]; BLOOBPOST_ENGINE=webkit where there is one.
   AND READING THEM, `verify_bloobread.py`: on a post, Home, BloobToob, in full
   screen and on the page a link opens: who has the second tab at all, the ink
@@ -2293,8 +2296,11 @@ stays a sleep.
   `verify_ways.py`: evening on a paper, a photo, dark paper and a tall one, to
   the pixel on browsers that are themselves at 2, 3 and 1.25 dots; its stars;
   what reads over what; in full screen, on a link; and the Post sheet, where it
-  is picked. WAYS_ONLY=<n>[,<m>]. The site, the people and the flights these
-  two and `verify_signed.py` lean on are `harness/namesite.py`.
+  is picked. WAYS_ONLY=<n>[,<m>]. And where it stands, `verify_nameplace.py`:
+  the corner it is given and the place it is slid to, with a real finger, a
+  mouse and the keys, kept with the drawing and on every page that shows it.
+  NAMEPLACE_ONLY=<n>[,<m>]. The site, the people and the flights these and
+  `verify_signed.py` lean on are `harness/namesite.py`.
 - **Report a problem, and it arrives**, `verify_problem.py`: who may tell one
   and how many a day, what is kept and for how long, who sees it; the sheet in
   the Pad and in Flip and the site's own page, pressed; and a host that has said

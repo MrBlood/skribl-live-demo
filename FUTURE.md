@@ -3419,8 +3419,8 @@ of any drawing that has words, turns its lines into them), to the first time som
 THE PILL IS BUILT, the same day (their pick of the eight, "I like the pill (paper)"; DECISIONS.md, "The pill, built"): a slider in a groove (cream paper at first; violet enamel, level in its slot, since that evening: "The pill in violet enamel"), in the bar of the Pad and of Flip and of a post's own editor, pushed or pressed, the words coming over the drawing as far as it goes (`_skribl_side_pill.html`, `sidepill.css`, `lib/sidepill.js`, `lib/bloobside.js`);
 Tune is in the ⋯. A post, the link page and the Post sheet's little picture keep the two tabs until the signature takes their place.
 THE SIGNATURE IS LIVE, FOR THE OWNER ALONE (Dec 29, on their yes). ITS FIRST PIECE (Dec 28, evening; DECISIONS.md, "The signature on posts, built: its first piece"): the name on a post, on Home, in BloobToob, in full screen and on the page a link opens, in the Skribl hand, for the owner alone, who picks it in Settings. AND THE SECOND AND THIRD (the same night; "Signing it, once, with a finger; and the first name anybody meets"): behind the same switch. EVENING, the first of the six ways, with the place a maker picks one, is live the same way ("Evening, the first of the ways the words can come"). AND SLIDING IT WHEN IT IS POSTED ("Your name, slid where you like as you post"). NEXT: the tabs go, once the owner has seen the real thing and said so. THE DAY IT IS EVERYBODY'S, with the tabs' going and not after it: Privacy's "What we keep" says the signature (and its date moves: `social/rules.py`), the words written behind a drawing with it if they are not there by then; How it works says what a name does and how to sign one; `signature.trying`, the row in Settings and the cookie go; the first name's tip is anybody's; and a person who has posted words already is asked to sign at their next one, not all at once.
-LEFT OF IT: the clips in How it works that do not open Tune still show the old bar (skribl pad written in it, and Tune's button). They teach what they taught. `SKRIBL_BASE=http://localhost:<a practice Blooby's port> python3 harness/tools/make_help_clips.py <names>` films them again, about a minute each with nothing else
-running on the box, and each is looked at before it goes in; the music drawer's want their song.
+THE CLIPS IN HOW IT WORKS SHOW TODAY'S BAR, all of them, since Dec 29 (`SKRIBL_BASE=http://localhost:<a practice Blooby's port> python3
+harness/tools/make_help_clips.py <names>`, with nothing else running on the box, and each looked at before it goes in).
 KEPT FOR ANOTHER DAY, by the owner's word ("don't totally scuttle the rest - some decent ideas we may come back too"): the flipbook, the wash, the violet light, the leaf, the scroll, the label, the note, two panels, the door, the walk. Every one of them works, on "Yes or no" (https://claude.ai/artifact/LPJW8ASs1jrZcps3QeisXr), and their source is on the branch
 `cal/lab-iphone-engine`, under harness/lab/museum: yes (all of them), pad, signed, own, more. THAT BRANCH IS NOT TO BE DELETED while they are kept.
 
@@ -4312,8 +4312,10 @@ THE FOURTEEN, by the audit's own numbers:
      drawing without it meanwhile.
    - FIXED Dec 26: **Saved, said early**: a draft, a file or Undo opened with a big song
      says Saved at its first save, before its bytes are written.
-   - The list of where the old one keys went is written whole: two tabs
-     tidying in the same instant could drop a place (a key for each place).
+   - FIXED Dec 29: **the list of where the old one keys went** was written
+     whole, so two tabs tidying in the same instant could drop a place, and
+     the file it was for went at the next sweep. Each place has a key of its
+     own beside the list.
    - A ROLLBACK KEEPS EVERYTHING ONLY WHILE THE PERSON JUST DRAWS under the
      version put back: to that code every keyed photo and song is "asked
      for again", and its own Open it, New then Undo and the pill's x drop
@@ -4359,9 +4361,10 @@ THE FOURTEEN, by the audit's own numbers:
    `lib/ownfile.js`, `lib/wrapbytes.js`, `verify_flipbytes.py`): a key each for
    its photo, its song and its paper, written once, and a save is the slot's
    copy alone. WHAT IT LEAVES, none of it a loss:
-   - Flip asks the store for a file as it opens, and again at New's Undo; the
-     Pad goes on asking by itself (`editor_owed.js`: at a save, as the page is
-     looked at, as a drawer opens). That could be one module for both.
+   - FIXED Dec 29: **Flip goes on asking the store** for a photo, a song or a
+     paper that came late, as the Pad does. WHEN it is asked is one piece for
+     both (`lib/othertab.js` again); WHAT is owed stays each editor's own
+     (`editor_owed.js`; flip.js `owes`), since each speaks to its own records.
    - The Pad's photo and song could be kept by `lib/ownfile.js` too: its picks
      (a file held aside while the editor looks at it) are what keeps them apart.
    - The record from before is moved and kept for thirty days beside the new
@@ -4418,9 +4421,10 @@ ITS SPEED NOTES (PERF.md), and where each stands:
   its rig, and the first thing seen a little later). Our own "eight files" of
   Dec 20, measured with our own rig. The owner, Dec 24, asked again: "Yes,
   stay on drawing first" (18b, above).
-- **The Pad's save stutters just under 20,000 points**, where packing begins
-  (75 ms against 19 at 4x slower): try packing from 8,000 to 10,000 points,
-  then measure the restore and two tabs. OPEN.
+- ~~**The Pad's save stutters just under 20,000 points**, where packing begins
+  (75 ms against 19 at 4x slower).~~ **FIXED Dec 29**: packed from 4,000, in
+  both editors (`SkriblPointPack.FROM`; DECISIONS.md, "Three loose ends of the
+  keeping").
 - **Hot's reads**: its own word is "profile separately". Counted with the
   Gallery's, above: no more than newest.
 

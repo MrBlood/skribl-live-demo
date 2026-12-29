@@ -8863,3 +8863,25 @@ token, on the one day somebody needs this most.
 
 Checks: `verify_problem.py`; and `verify_report.py` for the sheet where a host has said
 nowhere. Skribl's side of it: docs/INTEGRATION.md, "Report a problem: where it goes".
+
+## 165. Make says whether a drawing's words go with it (Dec 29)
+
+Seen by Cal on Dec 28, a drawing with words showing no sign of them in Make itself,
+and left for the owner as a question of look; drawn two ways on Dec 29, and the
+owner's "Yes" was to the first. A drawing with words, attached in Make, has one more
+quiet line under it, over who can draw back:
+"Its words go with it · Change", or "Its words are just for you · Change". It says
+what was left on the Post sheet, new or in an edit, and after a page is left and
+come back to. A drawing with none says nothing, and nor does one posted before,
+brought from Yours: it is posted as it is.
+
+**Change** opens the editor over the sheet with its own Post sheet up, at that very
+choice (`skribl:compose:sheet`, `on: 'words'`; `lib/postsheet.js` onWords), and what
+is chosen comes back with the drawing. One place for the choice: a second one here
+could have said another thing than the drawing's own.
+
+**A drawing that is in the post already stays in it**: the sheet it is opened again on
+starts at Add to a post, written words or none. It started at Post as art where nothing
+was written yet, so its button would have posted the drawing there and then.
+
+Check: `verify_bloobpost.py` 13.

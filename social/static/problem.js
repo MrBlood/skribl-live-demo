@@ -27,7 +27,7 @@
     e.preventDefault();
     if (send.disabled) return;
     if (!words.value.trim()) { tell('nothing'); words.focus(); return; }
-    send.disabled = true; send.textContent = 'Sending…'; say.hidden = true;
+    send.disabled = true; send.textContent = send.getAttribute('data-sending'); say.hidden = true;
     var stop = window.AbortController ? new AbortController() : null, late = setTimeout(function () { if (stop) stop.abort(); }, 20000);
     var done = function () { send.disabled = false; send.textContent = 'Send'; clearTimeout(late); };
     fetch(form.action, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, signal: stop ? stop.signal : undefined, body: JSON.stringify({ words: words.value, details: pre.textContent, place: 'site' }) })
