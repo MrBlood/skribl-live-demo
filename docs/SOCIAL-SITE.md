@@ -8796,8 +8796,8 @@ draws itself: it is written as it ends, or is stopped.
 **Sliding it** (`lib/postname.js`; the owner's "All yes", Dec 29). On the Post sheet
 a finger takes hold of the name and carries it anywhere on the paper, and there it
 stands on the post. It starts at the bottom right, and where something is drawn
-there, or the words will lie there, it goes to the quietest corner by itself, in
-sight. A tip says once, ever, that it slides, and the name slides a little and back
+there, or the words will lie there, it goes to the quietest corner of the finished
+drawing by itself, in sight, and nothing else pressed on the sheet moves it. A tip says once, ever, that it slides, and the name slides a little and back
 to show it. Where it was put is kept with the drawing; where it only went by itself
 is found again the next time. The arrow keys move it too.
 
