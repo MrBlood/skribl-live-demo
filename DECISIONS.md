@@ -81544,4 +81544,5 @@ FOUND BY IT, in evening: in full screen on a computer the controls' own fade lay
 
 CHECKED. `verify_tide.py`, twenty rows, on browsers at 2, 3 and 1.25 dots. SIXTEEN BREAKS, every one red; two got past at first, one because no motion had been asked by its end alone, one because what it broke could not be seen.
 AGAINST THE PILLARS: powerful, any drawing has a sea; playful, a wave; simple, one thing to touch; kind, it washes nothing away: the drawing is there when it goes out. DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? One more way for their words to be theirs.
-NOT TESTED: an iPhone's engine; a phone.
+IN THE iPHONE'S ENGINE (WebKit on GitHub): every row, at the first asking. WHOLE, ON GITHUB (52502470960, 7593014): 27 jobs green, every suite of the ways on both databases, and two rows elsewhere that a busy machine trips (the entry before this one).
+NOT TESTED: a phone.
