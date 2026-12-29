@@ -208,6 +208,7 @@ paper = I.rgba(c); fill = 'rgb(' + paper.slice(0, 3).join(', ') + ')'; ink = T.i
 shade();
 }
 function shade() {
+if (!paper) return;
 var q = over ? null : under(), g = q ? q.ground : paper, c = tabs.classList, dark = q ? q.dark : I.night(fill);
 c.toggle('on-dark', dark);
 tabs.style.setProperty('--name-edge', 'rgb(' + g.slice(0, 3).map(Math.round).join() + ')');
