@@ -20,7 +20,8 @@
  *       o.source(size)   lines to run the ink out of, in the same units, where the drawing has none to give
  *       o.words     lib/bloobwatch.js lay's; o.top, how far down them their paper is pushed, in units; o.wrote, up to which moment of theirs, in ms
  *       o.on(s)     how far it has come, at every frame: 0 the drawing, 1 its words
- *       o.beyond, o.span   where it has the whole screen: what is round the box, and from where to where of it that is, in the box's own heights
+ *       o.beyond, o.span, o.glass   where it has the whole screen: what is round the box; from where to where of it that is, in the box's own heights;
+ *                   and where the screen's corner is from the box's, and how big it is, in px
  *       o.way       another way for them to come (lib/evening.js), none and it is the ink's own: { ms, back (how much of that going back takes), ease(x), stir (how
  *                   far that goes), dress(o, stage, w, h) -> { put(s), all: its canvases, empty, rest() } }
  *   to(1) is the words, to(0) the drawing, and done(side) as it lands; asked again on the way, it turns round where it is
@@ -259,7 +260,7 @@
 
     function dress(aside) {
       stage = doc.createElement('div');
-      stage.className = 'skribl-lift';
+      stage.className = o.way ? 'skribl-lift is-way' : 'skribl-lift';
       stage.style.cssText = 'position:absolute;inset:0;z-index:12;background:' + o.ground;      // (its paper cuts its corners for it: cut twice, a computer's Chrome left them black)
       stage.setAttribute('aria-hidden', 'true');
       if (!aside) box.appendChild(stage);

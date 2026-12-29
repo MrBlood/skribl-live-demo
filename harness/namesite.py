@@ -1,4 +1,4 @@
-"""A SITE OF ITS OWN, AND SOMEBODY ON IT IN A BROWSER, for the suites about a maker's name and the words behind it (verify_signed.py, verify_ways.py):
+"""A SITE OF ITS OWN, AND SOMEBODY ON IT IN A BROWSER, for the suites about a maker's name and the words behind it (verify_signed.py, verify_ways.py, verify_tide.py):
 two people, drawings made to be looked at, words written by the Pad itself, a page whose frames can be held, and a flight heard at each of them.
 
   Rows(prefix, suite)      its parts and its rows;  .part(n), .check, .end(n)
@@ -40,11 +40,12 @@ os.environ.update({"DATABASE_URL": OWN.url, "SECRET_KEY": "harness-signed-suite"
 for _k in ("SKRIBL_URL_PREFIX", "SKRIBL_FORCE_SECURE_COOKIES", "SKRIBL_SOCIAL_BLOOBS"):
     os.environ.pop(_k, None)
 
+import sqlalchemy as sa  # noqa: E402
 from werkzeug.serving import make_server  # noqa: E402
 from app import app, db  # noqa: E402
 import social.security as security  # noqa: E402
 import social.signature as signature  # noqa: E402
-from social.models import Follow, Person, new_person_id, utcnow  # noqa: E402
+from social.models import Follow, Person, Post, new_person_id, utcnow  # noqa: E402
 
 for _bucket in list(security.LIMITS):
     security.LIMITS[_bucket] = (10 ** 9, security.LIMITS[_bucket][1])
@@ -258,6 +259,11 @@ class See:
     def home(self, pid, ready=True):
         self.pg.goto(BASE + "/?feed=everyone")
         self.q = f'.post-card[data-post="{pid}"]'
+        if not self.pg.locator(self.q).count():      # (Home has twenty at a time, and what is posted here goes past that: it is the newest again)
+            with app.app_context():
+                db.session.execute(sa.update(Post).where(Post.public_id == pid).values(created_at=utcnow()))
+                db.session.commit()
+            self.pg.goto(BASE + "/?feed=everyone")
         if ready:
             self.ready()
         self.pg.evaluate("(q) => document.querySelector(q).scrollIntoView({ block: 'center' })", self.q)
@@ -384,3 +390,21 @@ class Pen:
 
     def close(self):
         self.see.close()
+
+
+# How light a picture is all over; and a flight held by the page's own clock, `ms` on from where it was.
+light = lambda im: round(sum(im.convert("L").histogram()[k] * k for k in range(256)) / (im.width * im.height), 1)  # noqa: E731
+
+
+def held(s, ms):
+    """The page's frames held from here, a flight begun, and it `ms` on."""
+    s.pg.evaluate("() => { HOLD = true; }")
+    s.press()
+    s.until("!!E.querySelector('.skribl-lift')")
+    return on(s, ms)
+
+
+def on(s, ms):
+    s.pg.evaluate("(ms) => { for (let t = 0; t < ms; t += 16) frame(16); }", ms)
+    s.pg.wait_for_timeout(60)
+    return s
