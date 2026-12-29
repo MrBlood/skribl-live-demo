@@ -1311,6 +1311,9 @@ since the paper is what shows before Play), and post `skribl:compose:sheet`
 with `on: 'paper'` from it: the sheet opens with its Wrap row on Wrapping
 paper, the shelf in view (the Skribl site's comment box and Draw back: its
 owner's "C for the wrapper", Dec 12; `docs/SOCIAL-SITE.md` section 107).
+A post of the person's own that has words (`payload.bloob`) can say who they
+are for in the same way (`for` is `"me"` where they are just for its maker), and
+its button posts `on: 'words'`: the sheet opens at that choice, the keys on it.
 Without `lines` the sheet asks them,
 as ever: a host that does not show them never loses them. The Skribl site's
 Draw back does this (the owner's 2A, Dec 11; `docs/SOCIAL-SITE.md` section
@@ -1378,7 +1381,8 @@ you are not using the module:
                                              without the Post sheet
     host   -> editor skribl:compose:sheet    {on} open the Post sheet on the
                                              drawing laid in; on: 'paper',
-                                             its Wrap row on Wrapping paper
+                                             its Wrap row on Wrapping paper;
+                                             'words', at who its words are for
     editor -> host   skribl:compose:cancel   closed without attaching
     host   -> editor skribl:compose:guide    {file} a face's photo to trace
     host   -> editor skribl:compose:help     open the editor's How it works

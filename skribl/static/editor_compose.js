@@ -91,7 +91,8 @@
  *   host   -> editor skribl:compose:sheet    open the Post sheet on the
  *                                            drawing laid in (a host's Edit
  *                                            post: Wrap it again, inside it;
- *                                            a Change under a draw-back)
+ *                                            a Change under a draw-back, or
+ *                                            of who its words are for)
  *   host   -> editor skribl:compose:keep     {key, since} what this editor is
  *                                            for: what was drawn for it and
  *                                            never handed over is laid in
