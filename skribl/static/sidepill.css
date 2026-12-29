@@ -1,46 +1,49 @@
 /* THE PILL: which side of the paper is up, in the bar of the Pad and Flip (FUTURE.md 6az). The owner's own idea ("Maybe where it says Blooby could be a pill?",
-   Dec 28), and their pick of eight: a card of paper in a groove, long ("I like the pill (paper)"). It stands where the word blooby. stood; nothing stands on the
-   paper any more. lib/sidepill.js moves it, and the paper goes with it (lib/bloobside.js).
-   IT IS SHAPED BY LIGHT, from above and a little from the left, and drawn at three times its size and shown at a third, so that a third of a px is a whole one
-   and every edge falls the same on every screen: a wall that is dark above and lit below, its shadow on the floor, a card with a bevel that is lit above and in
-   shade below, and the shadow the card casts. No picture is fetched for it. The mock's own numbers: harness/lab/museum/way/cut.py on cal/lab-iphone-engine.
-   THE CARD IS CREAM in light and in dark and on every paper: it is a thing in the bar, not a piece of the drawing's own. */
-.side-pill { --sp-w: 144px; position: relative; flex: 0 1 var(--sp-w); width: var(--sp-w); min-width: 99px; height: 34px; margin-left: 6px; font-size: 14px; font-weight: 600; line-height: 1; letter-spacing: .005em; cursor: grab; container-type: inline-size;
+   Dec 28), and their pick of eight: a slider in a groove, long. It stands where the word blooby. stood; nothing stands on the paper any more. lib/sidepill.js
+   moves it, and the paper goes with it (lib/bloobside.js).
+   THE SLIDER IS VIOLET ENAMEL, LEVEL IN ITS SLOT. It was a card of cream paper, and that evening, of it in the dark: "the white drowns out the cool pill slider.
+   The pill has to be cool in light and dark mode"; of the first enamel, "it's sticking out and at an angle"; of the next, "it rides high in dark, and prob in
+   light it's just less noticeable". So: an edge you can see all the way round, one even gap, and the slider in the exact middle, with a breath of light along
+   its top and no shadow. What is deep is the floor, in the half that is empty.
+   EACH THEME HAS ITS OWN NUMBERS, because an edge that cannot be seen holds nothing: the wall that was black above and lit below was, on a dark bar, only a
+   line under the slider.
+   ON WHOLE DOTS OF THE SCREEN, AT ANY SCALE. The edge and the gap are 1px, or the nearest whole number of dots to it (--edge is one dot, styles.css), and so is
+   the height: thirds of a px, which it was drawn in, a browser rounds up and to the left, and the slider sat a dot high. What is round is drawn at three times
+   its size and shown at a third, so its curves fall the same everywhere. No picture is fetched for any of it. */
+.side-pill { --sp-w: 144px; --sp-1: 1px; position: relative; flex: 0 1 var(--sp-w); width: var(--sp-w); min-width: 99px; height: 34px; margin-left: 6px; font-size: 14px; font-weight: 600; line-height: 1; letter-spacing: .005em; cursor: grab; container-type: inline-size;
   touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
-  --sp-floor: linear-gradient(180deg, #dad2f0, #eae2ff); --sp-shade: rgba(158, 141, 218, .92); --sp-rim: rgba(158, 141, 218, .36);
-  --sp-wall: linear-gradient(90deg, rgba(120, 101, 190, .42), rgba(120, 101, 190, 0) 27px), linear-gradient(180deg, #7865be 9px, #b6abdc 51px, #f5f3fd 93px);
-  --sp-lip: 0 2.2px 1.6px rgba(255, 255, 255, .95), 0 -1.8px 1.6px rgba(84, 66, 150, .27); --sp-gap: rgba(58, 40, 128, .70); --sp-cast: rgba(58, 40, 128, .60);
+  --sp-wall: linear-gradient(180deg, #a294d6, #aa9dda 50%, #b0a4de); --sp-gap: #eae3fc;
+  --sp-floor: linear-gradient(180deg, #dbd2f2, #e9e2fe); --sp-shade: rgba(143, 125, 208, .70); --sp-rim: rgba(143, 125, 208, .35);
   --sp-word: #55459b; --sp-word-edge: 0 .5px 0 rgba(255, 255, 255, .85), 0 -.4px 0 rgba(48, 30, 120, .45);
-  /* The card, the same in both themes: its bevel, its top, the line between them, and the ink on it. */
-  --sp-bevel: linear-gradient(90deg, rgba(196, 185, 164, 0) calc(100% - 27px), rgba(196, 185, 164, .5)), linear-gradient(180deg, #fffffd 9px, #dfd8c8 44px, #c4b9a4 79px);
-  --sp-top: linear-gradient(180deg, #fbf8f0, #f9f6ee 50%, #f6f3eb); --sp-top-edge: rgba(150, 136, 110, .55);
-  --sp-ink: #1f1b2e; --sp-ink-edge: 0 .5px 0 rgba(255, 255, 255, .95), 0 -.3px 0 rgba(60, 45, 20, .4); }
-:root[data-theme="dark"] .side-pill { --sp-floor: linear-gradient(180deg, #171427, #19162b); --sp-shade: rgba(3, 3, 8, .96); --sp-rim: rgba(3, 3, 8, .42);
-  --sp-wall: linear-gradient(90deg, rgba(3, 3, 8, .82), rgba(3, 3, 8, 0) 30px), linear-gradient(180deg, #020206 12px, #37314f 51px, #564e7f 93px);
-  --sp-lip: 0 2.2px 1.6px rgba(255, 255, 255, .30), 0 -1.8px 1.6px rgba(0, 0, 0, .5); --sp-gap: rgba(0, 0, 2, .88); --sp-cast: rgba(0, 0, 2, .85);
+  /* The slider, the same in both themes: its edge, what light there is on it over its own color, and the ink. */
+  --sp-line: linear-gradient(180deg, #9b87f8, #8c76f6 50%, #7e67f4);
+  --sp-top: linear-gradient(180deg, rgba(255, 255, 255, .10), rgba(255, 255, 255, 0) 44px), linear-gradient(180deg, #7350f3, #6b48ee 50%, #6340e6); --sp-ink: #fff; }
+:root[data-theme="dark"] .side-pill { --sp-wall: linear-gradient(180deg, #3d3763, #413b69 50%, #453e70); --sp-gap: #08060f;
+  --sp-floor: linear-gradient(180deg, #0b0914, #15122a); --sp-shade: rgba(0, 0, 3, .8); --sp-rim: rgba(0, 0, 3, .5);
   --sp-word: #b9afe4; --sp-word-edge: 0 .5px 0 rgba(255, 255, 255, .13), 0 -.5px 0 rgba(0, 0, 0, .9); }
+@supports (width: round(1px, 1px)) { .side-pill { --sp-1: round(1px, var(--edge, 1px)); height: round(34px, var(--edge, 1px)); } }
 .side-pill:active { cursor: grabbing; }
 /* Three times its size, at a third. */
 .sp-art { position: absolute; left: 0; top: 0; width: 300%; height: 300%; transform: scale(calc(1 / 3)); transform-origin: 0 0; border-radius: 999px; pointer-events: none; }
-.sp-groove { background: var(--sp-wall); box-shadow: var(--sp-lip); }
-.sp-groove::before { content: ''; position: absolute; inset: 4px; border-radius: inherit; background: var(--sp-floor); box-shadow: inset 4px 9.5px 4.4px var(--sp-shade), inset 0 0 10px var(--sp-rim); }
+.sp-groove { background: var(--sp-wall); }
+.sp-groove::before { content: ''; position: absolute; inset: calc(3 * var(--sp-1)); border-radius: inherit; background: var(--sp-floor); box-shadow: inset 0 10px 9px var(--sp-shade), inset 0 0 6px var(--sp-rim); }
 /* A word each side, each a whole finger tall. */
-.sp-side { position: absolute; top: 0; bottom: 0; left: 2.3px; width: calc(50% - 2.3px); margin: 0; padding: 0; border: 0; background: none; font: inherit; letter-spacing: inherit; color: var(--sp-word); text-shadow: var(--sp-word-edge); cursor: inherit; -webkit-tap-highlight-color: transparent; }
+.sp-side { position: absolute; top: 0; bottom: 0; left: calc(2 * var(--sp-1)); width: calc(50% - 2 * var(--sp-1)); margin: 0; padding: 0; border: 0; background: none; font: inherit; letter-spacing: inherit; color: var(--sp-word); text-shadow: var(--sp-word-edge); cursor: inherit; -webkit-tap-highlight-color: transparent; }
 .sp-side + .sp-side { left: 50%; }
 .sp-side::after { content: ''; position: absolute; inset: -5px 0; }
 .sp-side > span, .sp-said > span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
 .sp-side > span > span, .sp-said > span > span { display: block; text-box: trim-both cap alphabetic; }
 /* A keyboard's ring is round the word it is on, over the card and not under it. (The outline is for a page whose colours are the system's own, which shows it.) */
 .sp-side:focus-visible { outline: 2px solid transparent; }
-.sp-side:focus-visible::before { content: ''; position: absolute; z-index: 1; inset: -4px -1px -4px -5.3px; border: 2px solid var(--focus-ring); border-radius: 21px; }
-.sp-side + .sp-side:focus-visible::before { inset: -4px -3px -4px -1px; }
-/* The card, over the word it is on, and its shadow, which the groove's wall cuts off. The word is on the card in ink, and stays where it stands as the card goes by. */
-.sp-well { position: absolute; inset: 1.333px; border-radius: 999px; overflow: hidden; pointer-events: none; }
-.sp-card { position: absolute; left: .967px; top: .967px; bottom: .967px; width: calc(50% - .967px); }
-.sp-face { background: var(--sp-bevel); box-shadow: 0 0 6px 1.2px var(--sp-gap), 8px 4.5px 20px var(--sp-cast); }
-.sp-face::before { content: ''; position: absolute; inset: 4px; border-radius: inherit; background: var(--sp-top); box-shadow: 0 0 1px var(--sp-top-edge); }
+.sp-side:focus-visible::before { content: ''; position: absolute; z-index: 1; inset: -4px -1px -4px calc(-3px - 2 * var(--sp-1)); border: 2px solid var(--focus-ring); border-radius: 21px; }
+.sp-side + .sp-side:focus-visible::before { inset: -4px calc(-3px - 2 * var(--sp-1)) -4px -1px; }
+/* The slider, over the word it is on, and the gap round it, which goes where it goes. The word is on it in ink, and stays where it stands as the slider goes by. */
+.sp-well { position: absolute; inset: var(--sp-1); border-radius: 999px; overflow: hidden; pointer-events: none; }
+.sp-card { position: absolute; left: var(--sp-1); top: var(--sp-1); bottom: var(--sp-1); width: calc(50% - var(--sp-1)); }
+.sp-face { background: var(--sp-line); box-shadow: 0 0 0 calc(3 * var(--sp-1)) var(--sp-gap); }
+.sp-face::before { content: ''; position: absolute; inset: 3px; border-radius: inherit; background: var(--sp-top); }
 .sp-lens { position: absolute; inset: 0; border-radius: 999px; overflow: hidden; }
-.sp-said { position: absolute; left: 0; top: 0; bottom: 0; width: 200%; color: var(--sp-ink); text-shadow: var(--sp-ink-edge); }
+.sp-said { position: absolute; left: 0; top: 0; bottom: 0; width: 200%; color: var(--sp-ink); }
 .sp-said > span { right: 50%; }
 .sp-said > span + span { left: 50%; right: 0; }
 @container (max-width: 119px) { .sp-side, .sp-said { font-size: 13px; } }
