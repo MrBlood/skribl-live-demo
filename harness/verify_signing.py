@@ -735,7 +735,7 @@ with sync_playwright() as pw:
         # A hand that has not stopped is not stopped for; and one that finds a name first is told nothing.
         s = home()
         for _k in range(8):
-            s.pg.mouse.wheel(0, 3)
+            s.pg.mouse.wheel(0, 3) if ENGINE == "chromium" else s.pg.evaluate("() => window.scrollBy(0, 3)")      # (WebKit has no wheel for a phone)
             s.pg.wait_for_timeout(350)
         z = [s.pg.evaluate(TIP)["up"], s.pg.evaluate(TIP)["kept"]]      # (up, and sent away again by the next move, it would have been kept as shown)
         s.press(".post-card .skribl-name")
