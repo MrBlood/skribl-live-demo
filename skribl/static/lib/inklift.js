@@ -3,6 +3,7 @@
  *
  * ONE INK IN TWO SHAPES. The first line drawn is the first words written, and so on to the last: each line is given as much of the writing as its share of
  * all the ink, and is cut only where the pen left one word for the next. In the air a line is a smooth line, and its letters rise from it as it settles.
+ * A full stop or the dot of an i is hardly longer than the pen is wide, too short to be given any ink by: it is set down as the writing round it lands.
  *
  * A REAL DRAWING IS NOT ONLY LINES, so what is seen is two things at once:
  *   ITS PICTURE, as it stands on the screen (the player's canvas, or the still a post rests on): paint, a photo, a paper's grain, rubbing out, whatever it
@@ -79,11 +80,13 @@
   function length(pts) { for (var i = 1, l = 0; i < pts.length; i++) l += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y); return l; }
   function measured(list) {
     var L = 0, out = [];
+    out.dots = [];
     list.forEach(function (s) {
       var q = { col: s.color, x: [], y: [], w: [], l: [], from: L, t0: s.t0, t1: s.t1 };
       s.pts.forEach(function (p, i) { if (i) L += Math.hypot(p.x - s.pts[i - 1].x, p.y - s.pts[i - 1].y); q.x.push(p.x); q.y.push(p.y); q.w.push(p.size); q.l.push(L); });
       q.to = L;
-      if (L > q.from) out.push(q);
+      if (L - q.from > q.w[0] * 0.8) out.push(q);
+      else { L = q.from; out.dots.push({ q: q, l: L }); }
     });
     out.long = L;
     return out;
@@ -100,8 +103,9 @@
   /* WHICH LINES FLY: the ones there are to see. A line rubbed out, or painted over since, is not in the picture, and would come up out of nowhere: so each is
      asked of the picture itself, a point at a time, and only the runs of it that show are taken. */
   function showing(list, p, size) {
-    var W = Math.round(size[0]), H = Math.round(size[1]), k = Math.min(2, Math.sqrt(2.4e6 / (W * H))), e, d;
+    var W = Math.round(size[0]), H = Math.round(size[1]), k, e, d;
     if (!p) return list;
+    k = Math.min(1.5, Math.max(0.5, p.w / W));      // (no finer than it is: reading it back is most of what a touch waits for)
     try {
       e = canvas(W * k, H * k); var c = e.getContext('2d', { willReadFrequently: true });
       lay(c, p, e.width, e.height);
@@ -138,6 +142,7 @@
   /* THREADS: each knows where every one of its points is in the drawing, where in the words, and where along the line of writing before a letter rises. */
   function threads(D, W, pace) {
     var words = [], out = [], F = function (n) { return new Float32Array(n); };
+    out.dots = W.dots.map(function (d) { return { q: d.q, u: W.long ? d.l / W.long : 0 }; });
     if (!D.long || !W.long) return out;
     W.forEach(function (q, i) {
       if (!i || q.t0 - W[i - 1].t1 > 160 / pace || Math.abs(q.y[0] - W[i - 1].y[0]) > W.high) words.push({ from: q.from, to: q.to, S: [] });
@@ -187,6 +192,10 @@
   function weave(c, list, s) {
     var F = s * (1 + BAND);
     c.lineCap = c.lineJoin = 'round';
+    list.dots.forEach(function (d) {
+      var q = d.q, k = q.x.length - 1, w = q.w[0] * smooth(part(clamp((F - d.u) / BAND), 0.7, 1));
+      if (w > 0.2) { c.strokeStyle = q.col; c.lineWidth = w; c.beginPath(); c.moveTo(q.x[0], q.y[0]); c.lineTo(q.x[k] + 0.01, q.y[k]); c.stroke(); }
+    });
     for (var t = 0; t < list.length; t++) {
       var T = list[t], px = 0, py = 0, pq = 0, wide = -1, ink = '', open = false;
       for (var j = 0; j < T.n; j++) {

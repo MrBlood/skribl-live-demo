@@ -25,7 +25,8 @@
   var VIOLET = [93, 60, 224], PALE = [217, 204, 255], READS = 4.5;
   // How wide a capital is of the paper, never too small to read nor big enough to shout; and at most how much of the paper a long name has.
   var CAP = 73.44, SHARE = 0.0445, LEAST = 14.5, MOST = 26, WIDE = 0.46;
-  var LINES_WAIT = 2600;
+  // The least that says how long a drawing took, and its margins ("7 min": inlineplayer.js fitSays); and how long a drawing's own lines are waited for.
+  var PILL = 114, LINES_WAIT = 2600;
 
   function lum(c) { return [0.2126, 0.7152, 0.0722].reduce(function (t, w, i) { var v = c[i] / 255; return t + w * (v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)); }, 0); }
   function ratio(a, b) { a = lum(a); b = lum(b); return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); }
@@ -77,9 +78,10 @@
       var W = name.offsetWidth, H = name.offsetHeight, x = f.width - W - 3, y = f.height - H - 2, r = by.getBoundingClientRect();
       if (put.length > 1) { x = Math.max(0, Math.min(f.width - W, put[0] * f.width - W / 2)); y = Math.max(0, Math.min(f.height - H, put[1] * f.height - H / 2)); }
       s.left = (f.left + x - r.left - by.clientLeft + by.scrollLeft).toFixed(2) + 'px'; s.top = (f.top + y - r.top - by.clientTop + by.scrollTop).toFixed(2) + 'px';
-      // What says how long it took to draw stands on that foot too: it steps to the end the name is not at (signed.css).
+      // What says how long it took to draw stands on that foot too: it steps to the end the name is not at, or over it where there is no room beside (signed.css).
       var low = y + H > f.height - 58, left = x + W / 2 < f.width / 2, has = low ? left ? x + W - 4 : f.width - x - 4 : 0;
       el.classList.toggle('name-left', low && left);
+      el.classList.toggle('name-crowds', low && f.width - has < PILL);
       if (room !== has) el.style.setProperty('--name-room', (room = has).toFixed(1) + 'px');
       el.style.setProperty('--name-high', H + 'px');
       name.classList.add('is-placed');

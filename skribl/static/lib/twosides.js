@@ -265,10 +265,14 @@
       if (write) (k ? B.player : me).play();
       if (!back) el.dispatchEvent(new CustomEvent('skribl:turned', { bubbles: true, detail: { side: k ? 'bloob' : 'skribl' } }));
     }
+    function says(l) { return l.querySelector('.skribl-inline-say') || l.querySelector('#playerLine') || l; }
     // The line under the paper is the side's that is up: one gives way to the other where it stands, and both are open once one is.
     function lineTo(k) {
-      var a = k ? line : B.row, b = k ? B.row : line, to = k ? B.player : me;
+      var a = k ? line : B.row, b = k ? B.row : line, to = k ? B.player : me, tall = says(a).getBoundingClientRect().height;
       if (!a.classList.contains('is-waiting')) { if (to) to.open(); else b.classList.remove('is-waiting'); }
+      // (No shorter than the one it follows: a drawing's may say a second thing under the first, "long pauses skipped", and words have none, so all that is
+      // under them went up by a line, and the link page's paper, which has the room that is left, came out bigger.)
+      if (tall) says(b).style.minHeight = tall.toFixed(2) + 'px';
       a.hidden = true; b.hidden = false;
       if (!still.matches && b.animate) b.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: 'ease-out' });
     }
