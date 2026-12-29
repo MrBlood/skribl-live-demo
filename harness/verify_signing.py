@@ -546,8 +546,8 @@ with sync_playwright() as pw:
             s = See(b, who, color_scheme=scheme, **PHONE).go("/you/edit")
             s.press("[data-sign-open]").up()
             saw[scheme] = s.pg.evaluate("""() => { const q = (x) => document.querySelector(x), c = (e) => getComputedStyle(e), g = c(q('[data-sign-strip]')).backgroundColor; q('[data-sign-over]').hidden = false;
-              const r = (e) => { const b = e.getBoundingClientRect(), a = c(e, '::after'); return b.height; }, o = c(q('[data-sign-over]'));
-              return { here: [c(q('[data-sign-here]')).color, g], name: [c(q('[data-sign-strip]')).color, g], over: [o.color, o.backgroundColor], tall: [q('[data-sign-keep]').getBoundingClientRect().height, q('[data-sign-not]').getBoundingClientRect().height, q('[data-sign-over]').getBoundingClientRect().height + 12] }; }""")
+              const reach = (e) => { const b = e.getBoundingClientRect(), x = b.left + b.width / 2; let n = 0; for (let y = b.top - 30; y < b.bottom + 30; y++) if (document.elementFromPoint(x, y) === e) n++; return n; }, o = c(q('[data-sign-over]'));
+              return { here: [c(q('[data-sign-here]')).color, g], name: [c(q('[data-sign-strip]')).color, g], over: [o.color, o.backgroundColor], tall: [q('[data-sign-keep]').getBoundingClientRect().height, reach(q('[data-sign-not]')), reach(q('[data-sign-over]'))] }; }""")
             s.close()
         reads = {f"{k} {n}": round(contrast(rgb(v[n][0]), rgb(v[n][1])), 1) for k, v in saw.items() for n in ("here", "name", "over")}
         check("the strip is a drawing's own paper in either light, and all that is on it reads, 4.5 to 1 or more", all(v >= 4.5 for v in reads.values()) and saw["light"]["name"] == saw["dark"]["name"], json.dumps(reads))
@@ -651,7 +651,7 @@ with sync_playwright() as pw:
         s.press("[data-sign-keep]").up(False)
         got = signature._lines(json.loads(kept_of(who)[-1][0]))
         s.close()
-        check("twenty minutes between two lines, and more of them than a name may have: it is kept, all a name can be", len(got) == 60 and got[-1][-1][3] <= signature.LONGEST, json.dumps([len(got), got[-1][-1][3]]))
+        check("twenty minutes between two lines, and more of them than a name may have: it is kept, all a name can be", len(got) == 60 and got[-1][-1][3] < 60 * 1600, json.dumps([len(got), got[-1][-1][3]]))
 
         # Where the focus goes, and what somebody is told whose name was taken off.
         s = See(b, who, **DESK).go("/you/edit")

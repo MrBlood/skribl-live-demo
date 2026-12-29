@@ -2282,6 +2282,12 @@ stays a sleep.
   and lands where the words lie, every dot with them), turned round on the way,
   which lines fly, and what comes of it where a drawing, words or a file do
   not come. SIGNED_ONLY=<n>[,<m>]; SIGNED_ENGINE=webkit where there is one.
+  And signing it, `verify_signing.py`: what is kept of a name and what a page
+  draws of it, who may, everywhere it goes and that nothing is left of it; the
+  strip, with a real finger and a mouse (off the paper's edge, a lift nobody
+  hears of, a slip, a phone turned, put away while it is on its way); and the
+  first drawing of somebody's with words, which asks once. SIGNING_ONLY=
+  <n>[,<m>]; SIGNING_ENGINE=webkit where there is one.
 
 ## Where a suite's rationale lives
 
