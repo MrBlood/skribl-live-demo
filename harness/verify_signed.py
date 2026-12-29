@@ -29,17 +29,10 @@ import sys
 
 sys.path[:0] = [str(pathlib.Path(__file__).resolve().parent)]
 
-from namesite import (app, Asks, BASE, contrast, cookie, db, DESK, drawing, HOUSE, Image, INK, juno, line, near, new_person_id, NIGHT, OWN, owner, PAPER, Pen, Person, PHONE, photo, POEM, post, RED, rgb, Rows, security, See, signature, SQUARE, still, sync_playwright, TALL, unlike, url, utcnow, VIOLET, waits, WIDE)  # noqa: E402
+from namesite import (app, Asks, BASE, contrast, cookie, db, DESK, drawing, HOUSE, Image, INK, juno, line, near, new_person_id, NIGHT, OWN, owner, PAPER, Pen, Person, PHONE, photo, POEM, post, RED, rgb, Rows, security, See, signature, SQUARE, STAND, still, sync_playwright, TALL, unlike, url, utcnow, VIOLET, waits, WIDE)  # noqa: E402
 
 rows = Rows("SIGNED", __file__)
 part, check = rows.part, rows.check
-
-# Where the name is, and all it could be in the way of; `hit`, what a finger in the middle of it, and at each end of it, comes down on.
-STAND = """() => { const n = T.querySelector('svg').getBoundingClientRect(), f = E.getBoundingClientRect(), a = getComputedStyle(T, '::after'), r = T.getBoundingClientRect(), v = (e) => { const c = e && e.getClientRects()[0]; return c && c.width && getComputedStyle(e).visibility !== 'hidden' && +getComputedStyle(e).opacity > .05 ? c : null; };
-  const veil = E.querySelector('.skribl-inline-veil'), pill = E.classList.contains('is-says') && v(veil && (veil.querySelector('.skribl-inline-play') || veil.firstElementChild)), ends = [...E.querySelectorAll('.db-end.is-up button')].map(v).filter(Boolean);
-  const over = (c) => c && Math.min(c.right, n.right) - Math.max(c.left, n.left) > 0 && Math.min(c.bottom, n.bottom) - Math.max(c.top, n.top) > 0, hit = (x) => T.contains(document.elementFromPoint(n.left + n.width * x, n.top + n.height * .5));
-  return { in: [n.left - f.left, f.right - n.right, n.top - f.top, f.bottom - n.bottom].map((x) => +x.toFixed(1)), wide: +(n.width / f.width).toFixed(3), high: +n.height.toFixed(1), reach: [r.width - parseFloat(a.left) - parseFloat(a.right), r.height - parseFloat(a.top) - parseFloat(a.bottom)].map(Math.round),
-    pill: pill && [pill.left, pill.right].map((x) => Math.round(x - f.left)), clash: !!over(pill) || ends.some(over), ends: ends.length, hit: [.15, .5, .85].map(hit), up: T._two.side() }; }"""
 
 # How much ink is in the air where each of the writing's own dots goes.
 DOTS = """() => { const o = LIFTS[LIFTS.length - 1], c = E.querySelector('.skribl-lift').lastElementChild, k = c.width / o.size[0], g = c.getContext('2d');
@@ -176,13 +169,13 @@ with sync_playwright() as pw:
         z = s.run(STAND)
         check("...and of what a finished drawing offers", z["ends"] >= 1 and well(z), json.dumps(z))
         s.close()
-        # What a page puts where its maker put it.
+        # What a page puts where its maker put it: how far across and how far down, of the room it has.
         s = See(b, **PHONE)
         s.pg.route("**/p/" + A, lambda r: r.fulfill(response=(got := r.fetch()), body=got.text().replace('data-wide="', 'data-place="0.2 0.12" data-wide="', 1)))
         s.page(A).end()
-        z = s.run("() => { const n = T.getBoundingClientRect(), f = E.getBoundingClientRect(); return [(n.left + n.width / 2 - f.left) / f.width, (n.top + n.height / 2 - f.top) / f.height, E.classList.contains('name-left'), E.style.getPropertyValue('--name-room')]; }")
+        z = s.run("() => { const n = T.getBoundingClientRect(), f = E.getBoundingClientRect(); return [(n.left - f.left - 3) / (f.width - n.width - 6), (n.top - f.top - 2) / (f.height - n.height - 4), E.classList.contains('name-left'), E.style.getPropertyValue('--name-room')]; }")
         s.close()
-        check("...or where its maker put it, and up there it asks no room of anything at the foot", near(z[0], .2, .02) and near(z[1], .12, .02) and z[2] is False and z[3] == "0.0px", json.dumps(z))
+        check("...or where its maker put it, and up there it asks no room of anything at the foot", near(z[0], .2, .005) and near(z[1], .12, .005) and z[2] is False and z[3] == "0.0px", json.dumps(z))
         s = See(b, **PHONE).page(A).end()
         at = []
         for w_ in (375, 430, 402):

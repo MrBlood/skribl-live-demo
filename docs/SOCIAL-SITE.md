@@ -8801,8 +8801,17 @@ already is told nothing.
 
 **Where.** On every drawing that has words and is watched: Home, a post's page,
 a profile, BloobToob, full screen, and the page its link opens. In the corner at
-the bottom right; what says how long it took to draw steps to the other end. Not
-there while a drawing draws itself: it is written as it ends, or is stopped.
+the bottom right, or where its maker slid it as they posted; what says how long it
+took to draw steps to whichever end the name is not at. Not there while a drawing
+draws itself: it is written as it ends, or is stopped.
+
+**Sliding it** (`lib/postname.js`; the owner's "All yes", Dec 29). On the Post sheet
+a finger takes hold of the name and carries it anywhere on the paper, and there it
+stands on the post. It starts at the bottom right, and where something is drawn
+there, or the words will lie there, it goes to the quietest corner of the finished
+drawing by itself, in sight, and nothing else pressed on the sheet moves it. A tip says once, ever, that it slides, and the name slides a little and back
+to show it. Where it was put is kept with the drawing; where it only went by itself
+is found again the next time. The arrow keys move it too.
 
 **How the words come** (`skribl/bloobs.py` COMES; the owner's yes to six ways, one
 at a time, evening first). On the Post sheet the drawing has their name on it, in its
@@ -8814,7 +8823,8 @@ drawing, any drawing, a photo too; the drawing is a silhouette; the stars come o
 one for each line of the writing, and each goes out as its letter is written from it.
 In full screen the whole glass goes dark. Touched again it is morning.
 
-Checks: `verify_signed.py`, `verify_ways.py` for the ways and the Post sheet, and
-`verify_signing.py` for the signing and the first one met. Skribl's side of it: docs/INTEGRATION.md, "Their maker's name, in place of
-the tabs".
+Checks: `verify_signed.py`, `verify_ways.py` for the ways and the Post sheet,
+`verify_nameplace.py` for where it stands, and `verify_signing.py` for the signing
+and the first one met. Skribl's side of it: docs/INTEGRATION.md, "Their maker's
+name, in place of the tabs".
 

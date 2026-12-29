@@ -1258,7 +1258,9 @@ class SkriblPostBloob(SkriblBase):
     words as they were typed, a column of its own because they are words: to be
     read by whoever looks at a report, and one day found by a search. `doc_json`
     is the rest of it: how they are written, to be opened again, and how they
-    were, for whoever watches them.
+    were, for whoever watches them. `place` is where their maker's name stands
+    on the drawing, where a host gives one (bloobs.py place_of): "1 1", or
+    nothing said, is the bottom right.
 
     It goes with its post: deletion.py deletes it explicitly, and the ON
     DELETE CASCADE is the net. A post with no words has no row, and a version
@@ -1269,6 +1271,7 @@ class SkriblPostBloob(SkriblBase):
     text = Column(Text, nullable=False)
     doc_json = Column(JSON, nullable=False)
     who = Column(String(8), nullable=False)
+    place = Column(String(16), nullable=True)
     created_at = Column(DateTime(timezone=True),
                         default=lambda: datetime.now(timezone.utc), nullable=False)
 

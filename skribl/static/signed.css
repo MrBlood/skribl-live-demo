@@ -30,7 +30,16 @@ body.has-name .canvas-wrap > .skribl-inline.is-words.is-words { border-radius: 0
 /* IN FULL SCREEN its box is the drawing and no more, in the middle, so its words and its name lie on it and not on the screen; its ground runs out to the
    edges behind it, as any drawing's does. */
 .skribl-inline.is-signed.is-immersive { --tall: min(calc(100vw / var(--skribl-ar, 1.7778)), 100dvh); width: calc(var(--tall) * var(--skribl-ar, 1.7778)); height: auto; margin: auto; border-radius: 0; background: none; box-shadow: none; }
-/* ON THE POST SHEET (lib/postname.js): the name on the picture there, and how the words come, each way a small picture of this drawing and these words. */
+/* ON THE POST SHEET (lib/postname.js): the name on the picture there, and how the words come, each way a small picture of this drawing and these words.
+   The name is slid by a finger, whose touch is its own; held, it is lifted a little, and it is seen to go to the corner it is given. */
+#postName { touch-action: none; cursor: grab; }
+#postName.is-held { cursor: grabbing; }
+#postName > svg { transition: transform .16s ease; }
+#postName.is-held > svg { transform: scale(1.09); }
+#postName.is-going { transition: left .38s cubic-bezier(.4, 0, .2, 1), top .38s cubic-bezier(.4, 0, .2, 1), color .3s ease; }
+/* (What says that it slides is a tip of the sheet's own, over the sheet's words: the tips' glass, laid on the sheet's paper so that nothing shows through
+   it, and its arrow the same.) */
+#postSheet > .skribl-hint, #postSheet > .skribl-hint::after { background: linear-gradient(var(--chip-glass), var(--chip-glass)), var(--menu-paper); }
 .post-words > .skribl-words-trace { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .post-preview.is-signed { isolation: isolate; }
 .post-comes[hidden] { display: none; }
@@ -47,4 +56,4 @@ body.has-name .canvas-wrap > .skribl-inline.is-words.is-words { border-radius: 0
    haze on it, so it steps aside, and is there again, in what has come, as it lands. */
 .player-bar.is-smart::before { transition: opacity .2s ease; }
 :is(.skribl-post-stage, .canvas-wrap):has(.is-way) .player-bar.is-smart::before { opacity: 0; }
-@media (prefers-reduced-motion: reduce) { .skribl-name { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .skribl-name, #postName.is-going, #postName > svg { transition: none; } }
