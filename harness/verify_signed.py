@@ -87,7 +87,8 @@ def part(n):
             f()
         except Exception:  # noqa: BLE001 -- said as a row
             import traceback
-            check(f"part {n} came to its end", False, traceback.format_exc()[-1100:])
+            at = [f"{f.lineno}: {f.line}" for f in traceback.extract_tb(sys.exc_info()[2]) if f.filename == __file__][1:]
+            check(f"part {n} came to its end", False, " < ".join(reversed(at))[:700] + " | " + traceback.format_exc().strip().splitlines()[-1][:300])
     return run
 
 
