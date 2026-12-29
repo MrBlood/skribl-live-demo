@@ -268,6 +268,7 @@
     /* ITS INK, AND A HAIR OF THE PAPER ROUND IT: violet, or a pale one on what is dark, whichever is the plainer on what it stands on, and each of its lines
        lies on a wider one of its own ground, so grass or a table's grain stops short of it, as it does of a painter's. On bare paper nobody sees it. */
     function shade() {
+      if (!paper) return;      // (a wrapped one's: its still can come before anybody has opened it, and ground() asks again)
       var q = over ? null : under(), g = q ? q.ground : paper, c = tabs.classList, dark = q ? q.dark : I.night(fill);
       c.toggle('on-dark', dark);
       tabs.style.setProperty('--name-edge', 'rgb(' + g.slice(0, 3).map(Math.round).join() + ')');
