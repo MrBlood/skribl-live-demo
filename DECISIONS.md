@@ -81571,3 +81571,9 @@ CHECKED: `verify_nameplace.py`; each of thirty-six things taken away in turn, it
 ON APPLE'S OWN iPHONE 17 (the simulator; `cal/lab-names`), with a finger, light and dark: slid, it stands where it was let go, and the sheet under it does not move; a tap straight after a flick is answered; carried off the paper it stops at its edge; and what is said once is said, once. ONE THING THERE WAS NOT RIGHT AND IS NOT EXPLAINED: the first sheet of the first run, in the first minute of a cold Mac, had their name on a paper with no drawing on it. The three sheets after it had the drawing, and so had all three of a second run. The Pad has no answer for a canvas an iPhone lets go of, which is one way it could be (FUTURE 6bm).
 TWO CHECKS OLDER THAN IT MENDED ON THE WAY: `verify_sheetstill` took a glide that sets out again for a hop (red once on GitHub, on this branch: the wrapping paper's own picture coming one frame after the glide began; made to happen here, and the old real hop put back is still caught); and `verify_ways` 10 read where the name stands while the tip was nudging it (red once in the iPhone's engine).
 NOT TESTED: the owner's own phone.
+
+## After v331 -- The clips in How it works, filmed again (Dec 29, morning; THE OWNER, of what was started and not finished: "Then finish all those things")
+
+TWENTY-NINE OF THEM, light and dark, still had the old bar: "skribl pad" written in it, and Tune's button, which went with the pill (Dec 28). Filmed again in the real Pad and Flip as each was, by the same script; the lesson and the pace are what they were.
+EACH LOOKED AT, three moments of every one, and two beside the old ones, twelve moments each. They weigh 38.8 MB in all where they were 37.9, and a page loads the one it plays.
+CHECKED: `verify_helpdemos.py`, `verify_helpclaims.py`, `verify_learncard.py`.
