@@ -1,6 +1,7 @@
 /* AN EVENING, one of the ways a drawing's words can come once its maker's name is touched (FUTURE.md 6az; the owner's yes of Dec 28, "evening first").
  * The sky goes through its colours over the paper and the drawing is a silhouette against it; as the night comes the stars are out, one for each line of the
- * writing, and each is written from its own. While the words are up it is night. Touched again, it is morning, and the drawing is there as it was.
+ * writing, and each is written from its own, which goes out as it is. While the words are up it is night. Touched again the words go back to being stars, it
+ * is morning, and the drawing is there as it was.
  *
  * ANY DRAWING. The sky is laid over its picture, as light is, and not under its lines: so paint, a photo, water and a paper of any colour have their evening
  * too, and it begins as the very picture that was there. What is drawn on a paper keeps its shape at night, in the night's own colours; a photo, which has no
@@ -33,11 +34,11 @@
     c.fillStyle = g; c.fillRect(0, 0, w, h);
   }
   // Nobody's stars: over the head of what is painted, and as many as it is tall.
-  function some(w, h, z, n) { return [(20 * z + (w - 40 * z) * any(n * 3 + 1)), 14 * z + h * 0.54 * Math.pow(any(n * 5 + 2), 1.3), (0.8 + 0.9 * any(n * 2 + 9)) * z, 0.5 + 0.4 * any(n + 60), false]; }
-  function star(c, q, k, z) {
+  function some(w, h, z, n) { return [(20 * z + (w - 40 * z) * any(n * 3 + 1)), 14 * z + h * 0.54 * Math.pow(any(n * 5 + 2), 1.3), (0.8 + 0.9 * any(n * 2 + 9)) * z, 0.5 + 0.4 * any(n + 60)]; }
+  function star(c, q, k, z, much) {
     var a = part(k, q[3], q[3] + 0.1), r = q[2], j, t, d;
-    if (a <= 0) return;
-    c.fillStyle = 'rgba(' + STAR.join() + ',' + (a * (q[4] ? 1 : 0.62)).toFixed(2) + ')';
+    if (a * much <= 0.01) return;
+    c.fillStyle = 'rgba(' + STAR.join() + ',' + (a * much).toFixed(2) + ')';
     c.beginPath();
     if (r > 2.6 * z) { r *= 2.3 * (2 - smooth(a)); for (j = 0; j < 8; j++) { t = j * Math.PI / 4; d = j % 2 ? r * 0.26 : j % 4 ? r * 0.72 : r; c[j ? 'lineTo' : 'moveTo'](q[0] + Math.sin(t) * d, q[1] - Math.cos(t) * d); } c.closePath(); }
     else c.arc(q[0], q[1], r, 0, 7);
@@ -77,12 +78,15 @@
     mine.forEach(function (q, n) {
       for (var j = 1, l = 0; j < q.pts.length; j++) l += Math.hypot(q.pts[j].x - q.pts[j - 1].x, q.pts[j].y - q.pts[j - 1].y);
       from = Math.min(from, q.pts[0].t); to = Math.max(to, Math.min(o.wrote, q.pts[q.pts.length - 1].t));
-      if (l > 0.14 * L.cap) stars.push([q.pts[0].x * z, (q.pts[0].y - V) * z, (1.5 + 2.1 * Math.pow(any(n), 2)) * z, 0.56 + 0.34 * any(n * 7), true]);
+      if (l > 0.14 * L.cap) stars.push([q.pts[0].x * z, (q.pts[0].y - V) * z, (1.5 + 2.1 * Math.pow(any(n), 2)) * z, 0.56 + 0.34 * any(n * 7), q.pts[0].t]);
     });
     // (Nobody's letters: over the head of the paper, and never on a photo, where they would be on whoever is in it.)
-    if (!photo) for (var n = 0; n < Math.round(SOME * o.size[1] / 612); n++) stars.push(some(w, h, z, n));
+    var others = [], wrote = from, last = 0, seenBy = 1, soon = (to - from) * 0.05;
+    if (!photo) for (var n = 0; n < Math.round(SOME * o.size[1] / 612); n++) others.push(some(w, h, z, n));
 
-    function light(k, own) { stars.forEach(function (q) { if (q[4] === own) star(c, q, k, z); }); }
+    function light(k) { others.forEach(function (q) { star(c, q, k, z, 0.62); }); }
+    // (A letter's own is there until it is written; and again, as much as the words have gone.)
+    function letters(k) { stars.forEach(function (q) { star(c, q, k, z, 1 - (wrote > q[4] ? seenBy * clamp((wrote - q[4]) / Math.max(1, Math.min(soon, to - q[4]))) : 0)); }); }
     // The sky, and the drawing against it.
     function night(k) {
       c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
@@ -95,23 +99,24 @@
         c.globalCompositeOperation = 'multiply'; c.globalAlpha = left; c.drawImage(pic, 0, 0);
       }
       c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
-      light(k, false);
+      light(k);
       if (at) { c.globalAlpha = dark ? smooth(part(k, 0, 0.3)) : part(q, 0, 0.6); c.drawImage(at, 0, 0, w, h); c.globalAlpha = 1; }
-      light(k, true);
     }
-    var wrote = from, last = 0, seenBy = 1;
+    function said() { if (wrote > from) { c.globalAlpha = clamp(seenBy); c.drawImage(ink, 0, 0); c.globalAlpha = 1; } }
     return { all: [pic, out, ink].concat(at || []), empty: false,
       put: function (s) {
         var w1 = part(s, WRITES, 1), t = from + (to - from) * w1;
-        night(part(s, 0, DUSK));
-        if (o.beyond) beyond(o.beyond, o.ground, s, photo);
         if (w1 > 0 && t > wrote) { i.setTransform(z, 0, 0, z, 0, -V * z); W.paint(i, L, wrote, s >= 1 ? Infinity : t, V, seen); wrote = t; }
         // (Going back they are not unwritten: they go out as the sky does.)
         seenBy = s < last ? Math.min(seenBy, smooth(part(s, WRITES - 0.1, 0.98))) : Math.min(1, seenBy + (s - last) * 6);
         last = s;
-        if (wrote > from) { c.globalAlpha = clamp(seenBy); c.drawImage(ink, 0, 0); c.globalAlpha = 1; }
+        night(part(s, 0, DUSK));
+        if (o.beyond) beyond(o.beyond, o.ground, s, photo);
+        letters(part(s, 0, DUSK));
+        said();
       },
-      rest: function () { var e = I.canvas(w, h); night(1); e.getContext('2d').drawImage(out, 0, 0); return e; } };
+      // (Made on the one that is up, which goes on showing its words as it goes.)
+      rest: function () { var e = I.canvas(w, h); night(1); e.getContext('2d').drawImage(out, 0, 0); said(); return e; } };
   }
 
   /* THE WHOLE SCREEN HAS ITS EVENING: where the paper is all there is on it, the sky goes on past its edges to the glass's, behind it and under whatever
@@ -128,7 +133,7 @@
     if (dark) c.globalAlpha = 1 - smooth(part(k, 0, 0.3)); else { c.globalCompositeOperation = 'multiply'; c.globalAlpha = day(k, photo); }
     if (c.globalAlpha > 0) c.fillRect(0, 0, e.width, e.height);
     c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
-    for (n = 0; n < Math.round(SOME * a.height / 460); n++) star(c, some(e.width, e.height, d, n + 101), k, d);
+    for (n = 0; n < Math.round(SOME * a.height / 460); n++) star(c, some(e.width, e.height, d, n + 101), k, d, 0.62);
   }
 
   global.SkriblWays = global.SkriblWays || {};

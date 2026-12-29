@@ -77,7 +77,7 @@ class Rows:
                 f()
             except Exception:  # noqa: BLE001 -- said as a row
                 import traceback
-                at = [f"{f.lineno}: {f.line}" for f in traceback.extract_tb(sys.exc_info()[2]) if f.filename == self.suite][1:]
+                at = [f"{f.lineno}: {f.line}" for f in traceback.extract_tb(sys.exc_info()[2]) if f.filename == self.suite]
                 self.check(f"part {n} came to its end", False, " < ".join(reversed(at))[:700] + " | " + traceback.format_exc().strip().splitlines()[-1][:300])
         return run
 
@@ -237,7 +237,7 @@ AT = "const T = [...document.querySelectorAll(q + ' [data-skribl-name]')].filter
 class See:
     """Somebody on the site, in a browser of their own: the owner, with names, unless it is said."""
     def __init__(self, b, who=owner, names=True, before=None, **kw):
-        self.ctx = b.new_context(**{**DESK, **kw})
+        self.ctx = b.new_context(**(kw if kw.get("no_viewport") else {**DESK, **kw}))      # (no_viewport: a browser that is itself at its scale, at_scale)
         self.ctx.set_default_timeout(15000)
         self.ctx.set_default_navigation_timeout(60000)
         self.touch = bool(kw.get("has_touch"))
@@ -344,6 +344,11 @@ def unlike(a, b_, by=48, leave=None):
 
 rgb = lambda s: [float(v) for v in re.findall(r"[\d.]+", s or "")[:3]]  # noqa: E731
 near = lambda a, b_, by=1: abs(a - b_) <= by  # noqa: E731
+
+
+def at_scale(pw, scale, wide=760, high=900):
+    """A browser that IS at that many dots to a pixel, where one told to imitate it rounds as no screen does: See(at_scale(pw, 2), no_viewport=True)."""
+    return pw.chromium.launch(args=[f"--force-device-scale-factor={scale}", f"--window-size={wide},{high}"])
 
 
 class Pen:
