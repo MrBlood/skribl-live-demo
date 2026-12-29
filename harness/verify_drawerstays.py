@@ -183,7 +183,7 @@ with sync_playwright() as pw:
             seen["tap"] = pg.evaluate(OP)
             pg.mouse.up()
             pg.wait_for_timeout(400)
-            check(f"{ed}: while the pen is down the drawer and its tab (here those down the side) fade to a tenth, as the header and the dock do, and are whole again"
+            check(f"{ed}: while the pen is down the drawer and its tab fade to a tenth, as the header and the dock do (its tab is one of those down the side here), and are whole again"
                   " once it lifts", seen["down"]["drawer"] <= 0.15 and seen["down"]["tab"] is not None and seen["down"]["tab"] <= 0.15
                   and seen["lifted"]["drawer"] == 1 and seen["lifted"]["tab"] == 1, json.dumps(seen))
             check(f"{ed}: a quick tap (60ms) does not blink it: the same short delay as the header's", seen["tap"]["drawer"] >= 0.9, json.dumps(seen["tap"]))

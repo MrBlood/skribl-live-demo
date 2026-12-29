@@ -191,7 +191,10 @@ with sync_playwright() as p:
             check(f"{name} ({theme}): ...in Magnify's ink",
                   bool(m) and m["ink"] == m["magInk"], str(m and [m["ink"], m["magInk"]]))
             if theme == "light":
-                ink = pg.evaluate(INK, ["#mediaOpenBtn .media-glyph", "#magnifyBtn svg", "#drawFullBtn svg"])
+                # (Photo and music is in the row where there are no tabs down the side: a window too narrow for them.)
+                c_, narrow, _ = editor(b, name, w=880, h=800)
+                ink = narrow.evaluate(INK, ["#mediaOpenBtn .media-glyph", "#magnifyBtn svg", "#drawFullBtn svg"])
+                c_.close()
                 gaps = None if None in ink else [round(ink[1]["L"] - ink[0]["R"], 1), round(ink[2]["L"] - ink[1]["R"], 1)]
                 check(f"{name}: ...as far from Magnify as Magnify is from Media: one rhythm at the right end",
                       bool(gaps) and abs(gaps[0] - gaps[1]) <= 0.5, f"Media to Magnify {gaps and gaps[0]}, Magnify to it {gaps and gaps[1]}")
