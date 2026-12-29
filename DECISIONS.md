@@ -81527,3 +81527,20 @@ SPEED: 60 frames a second here, 30 on a machine four times slower with no graphi
 AGAINST THE PILLARS: powerful, any drawing has a night; playful, your letters were stars; simple, one thing to press and it shows you; kind, nothing is taken off the drawing. DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? They choose how their words are met.
 ON APPLE'S OWN iPHONE 17 (the simulator; harness/lab/iphone/names.sh on `cal/lab-names`), with a finger, light and dark: a post, its full screen, and the Post sheet, each way pressed: all right. ONCE THE MAC STOOD STILL FOR HALF A MINUTE as the name was touched: the way's file did not come in time, and the words came out of the ink, as they are meant to.
 NOT TESTED: a phone.
+
+## After v331 -- The tide, the second of the ways the words can come (Dec 29, 2 to 3 AM; NOT MERGED, NOT SHOWN YET)
+
+THE OWNER'S YES to the tide was given on "Yes or no" (Dec 28), one of six, "one at a time", evening first. It was made while the pieces before it were run whole and waited on their yes: it is shown after evening is, and not with it.
+
+WHAT IT IS. Their name touched, the water comes in over the drawing from the foot of the paper to its head, two waves, the far one paler, each with a white edge; and goes out again from the words, which are on a paper washed clean, in their own ink. Touched again it comes in over them, and goes out from the drawing. Under three seconds each way. As the drawing is signed, one small wave laps at its foot.
+WHAT CHANGED FROM THE MOCK:
+- IT IS LAID OVER THE PICTURE, as evening is, so a photo has it: a coffee with a little boat in it goes under.
+- ONE SEA. In full screen it is the glass's, and not the paper's: painted once behind the paper and once on it, from one corner, so there is no seam where they meet.
+- NO DINGE. On dark paper the wet shine it leaves was grey; it is violet.
+- THE NAME'S INK TURNS AS THE WATER PASSES IT, and as quickly: at the pace of evening's it wore a violet haze on bare paper for a third of a second.
+WHAT A WAY SAYS OF ITSELF is one thing more general for it: what lies over the paper at each moment (`over(s, y, h)`), and nothing at the end, where evening has its night.
+FOUND BY IT, in evening: in full screen on a computer the controls' own fade lay over the night as a pale haze (mended there).
+
+CHECKED. `verify_tide.py`, twenty rows, on browsers at 2, 3 and 1.25 dots. SIXTEEN BREAKS, every one red; two got past at first, one because no motion had been asked by its end alone, one because what it broke could not be seen.
+AGAINST THE PILLARS: powerful, any drawing has a sea; playful, a wave; simple, one thing to touch; kind, it washes nothing away: the drawing is there when it goes out. DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? One more way for their words to be theirs.
+NOT TESTED: an iPhone's engine; a phone.

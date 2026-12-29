@@ -1,4 +1,4 @@
-"""A SITE OF ITS OWN, AND SOMEBODY ON IT IN A BROWSER, for the suites about a maker's name and the words behind it (verify_signed.py, verify_ways.py):
+"""A SITE OF ITS OWN, AND SOMEBODY ON IT IN A BROWSER, for the suites about a maker's name and the words behind it (verify_signed.py, verify_ways.py, verify_tide.py):
 two people, drawings made to be looked at, words written by the Pad itself, a page whose frames can be held, and a flight heard at each of them.
 
   Rows(prefix, suite)      its parts and its rows;  .part(n), .check, .end(n)
