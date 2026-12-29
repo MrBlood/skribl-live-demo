@@ -234,6 +234,13 @@ HEAR = """window.LIFTS = []; window.S = []; Object.defineProperty(window, 'Skrib
 # `q` the post, `T` the name on it, `E` its paper, `W` its words once they came, `L` the drawing's player, `P` the words'.
 AT = "const T = [...document.querySelectorAll(q + ' [data-skribl-name]')].filter((e) => e.getClientRects().length || !e.offsetParent)[0], E = T && T.nextElementSibling, W = T && T._two && T._two.words(), P = W && W.player, L = E && E._skriblInline;"
 
+# Where the name is, and all it could be in the way of; `hit`, what a finger in the middle of it, and at each end of it, comes down on.
+STAND = """() => { const n = T.querySelector('svg').getBoundingClientRect(), f = E.getBoundingClientRect(), a = getComputedStyle(T, '::after'), r = T.getBoundingClientRect(), v = (e) => { const c = e && e.getClientRects()[0]; return c && c.width && getComputedStyle(e).visibility !== 'hidden' && +getComputedStyle(e).opacity > .05 ? c : null; };
+  const veil = E.querySelector('.skribl-inline-veil'), pill = E.classList.contains('is-says') && v(veil && (veil.querySelector('.skribl-inline-play') || veil.firstElementChild)), ends = [...E.querySelectorAll('.db-end.is-up button')].map(v).filter(Boolean);
+  const over = (c) => c && Math.min(c.right, n.right) - Math.max(c.left, n.left) > 0 && Math.min(c.bottom, n.bottom) - Math.max(c.top, n.top) > 0, hit = (x) => T.contains(document.elementFromPoint(n.left + n.width * x, n.top + n.height * .5));
+  return { in: [n.left - f.left, f.right - n.right, n.top - f.top, f.bottom - n.bottom].map((x) => +x.toFixed(1)), wide: +(n.width / f.width).toFixed(3), high: +n.height.toFixed(1), reach: [r.width - parseFloat(a.left) - parseFloat(a.right), r.height - parseFloat(a.top) - parseFloat(a.bottom)].map(Math.round),
+    pill: pill && [pill.left, pill.right].map((x) => Math.round(x - f.left)), clash: !!over(pill) || ends.some(over), ends: ends.length, hit: [.15, .5, .85].map(hit), up: T._two.side() }; }"""
+
 
 class See:
     """Somebody on the site, in a browser of their own: the owner, with names, unless it is said."""

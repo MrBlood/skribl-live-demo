@@ -213,7 +213,8 @@
     touched, the drawing's own lines become its words, and touched again they go back (lib/signedname.js, lib/inklift.js, signed.css). Skribl knows of
     nobody, so it is the host's to give, and a name here is lines, never letters:
       {"d": [[a path, how wide a pen], ...], "box": their viewBox, "wide", "high": its size, a capital 73.44 of the same units tall, "say": the name, for
-       whoever hears the page, "at": [x, y], the middle of it in shares of the paper where its maker put it, or none: the corner at the bottom right} #}
+       whoever hears the page, "at": [across, down], where its maker put it, of the room it has on the paper (0 its own edge on the paper's, 1 on the
+       other: describe_posts' `name_at`), or none: the corner at the bottom right} #}
 {% macro name_paths(signed) -%}
 <svg viewBox="{{ signed.box }}" aria-hidden="true" focusable="false">{% for d, w in signed.d %}<path d="{{ d }}" stroke-width="{{ w }}"/>{% endfor %}</svg>
 {%- endmacro %}
