@@ -693,6 +693,22 @@ with sync_playwright() as p:
               const went = [].concat((JSON.parse(localStorage.getItem(NAME + ':old') || '{}') || {})['pad:photo'] || []);
               const f1 = await B.find('pad:photo', null, 'old.png'), f2 = await B.find('pad:photo', null, 'later.png');
               return { places: went.map((e) => e.name), first: f1 ? f1.rec.blob : null, second: f2 ? f2.rec.blob : null, under: s.m.has('pad:photo') }; } });
+          // two pages tidy in the same instant, a photo by one and a song by the other: the second had read the list of places before the first wrote it
+          clear();
+          { const T = made({ 'pad:photo': photo, 'pad:music': { name: 'song.wav', savedAt: now, blob: 'SONG' } });
+            const page = (base) => SkriblOtherTab.bytes({ name: NAME, store: T, bases: [base], texts: () => [], held: () => [], live: () => [] });
+            const one = page('pad:photo'), two = page('pad:music'), get = Storage.prototype.getItem;
+            await one.sweep();
+            const before = null; let stale = true;
+            Storage.prototype.getItem = function (k) { return stale && k === NAME + ':old' ? before : get.call(this, k); };
+            const keyAt = Storage.prototype.key; Storage.prototype.key = function (i) { const k = keyAt.call(this, i); return stale && String(k).indexOf(NAME + ':old:') === 0 ? 'x' : k; };
+            await two.sweep(); stale = false; Storage.prototype.getItem = get; Storage.prototype.key = keyAt;
+            const third = SkriblOtherTab.bytes({ name: NAME, store: T, bases: ['pad:photo', 'pad:music'], texts: () => [], held: () => [], live: () => [] });
+            const taken = await third.sweep(), f1 = await third.find('pad:photo', null, 'old.png'), f2 = await third.find('pad:music', null, 'song.wav');
+            // ...and a month on nobody is asking: the places go, their own keys with them, and the bytes at the sweep after
+            const real = Date.now; Date.now = () => real() + 31 * DAY; await third.sweep(); const keys = Object.keys(localStorage).filter((x) => x.indexOf(NAME + ':old') === 0).length;
+            await third.sweep(); Date.now = real;
+            out.twoTabs = { taken, photo: f1 && f1.rec.blob, song: f2 && f2.rec.blob, placesAMonthOn: keys, bytesThen: T.m.size }; }
           // another page wrote there between the copy and the delete: the delete finds another record, and leaves it
           out.oldChanged = tidy(await run({ recs: { 'pad:photo': photo }, store: (s) => { const put = s.put; s.put = async (k, v) => { const r = await put(k, v);
             if (k.indexOf('pad:photo:') === 0) s.m.set('pad:photo', { name: 'newer.png', savedAt: now, blob: 'NEWER' }); return r; }; } }));
@@ -805,6 +821,9 @@ with sync_playwright() as p:
               " the old one key",
               (rule["oldTwice"].get("then") or {}) == {"places": ["later.png", "old.png"], "first": "BYTES", "second": "LATER", "under": False},
               json.dumps(rule["oldTwice"].get("then")))
+        check("two pages tidying in the same instant, a photo moved by one and a song by the other, the second not having seen the first's list: both places are remembered,"
+              " each file is found by its name and none is taken; a month on, the places go, and at the sweep after the bytes",
+              rule["twoTabs"] == {"taken": [], "photo": "BYTES", "song": "SONG", "placesAMonthOn": 0, "bytesThen": 0}, json.dumps(rule["twoTabs"]))
         check("where an old one key's bytes went is remembered a month, and they are kept that long whoever names them; after a month"
               " the place is forgotten and they go, unless a copy still names a file of that kind with no key",
               "pad:photo:WENT" in rule["placeNew"]["left"] and "pad:photo:WENT" in rule["placeOld"]["taken"] and rule["placeOld"]["place"] in (None, {})

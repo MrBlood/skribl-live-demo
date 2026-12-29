@@ -175,7 +175,11 @@
  * names it: copied to a key of its own, its place written down (`<key>:old`,
  * { base: [{ id, name, at }, ...] }, the newest first), and only then
  * deleted, and only if it is still the record that was copied (store.delIf:
- * another page may have written there meanwhile). A copy that names a file
+ * another page may have written there meanwhile). AND EACH PLACE HAS A KEY OF
+ * ITS OWN BESIDE THAT LIST (`<key>:old:<id>`, Dec 29): the list is read and
+ * written whole, so two pages tidying in the same instant each wrote it
+ * without the other's, and a file moved by one was nobody's, for the next
+ * sweep. Read together, either is enough. A copy that names a file
  * with no key is looked for under the old one key first and then, by the
  * same name, where that key's bytes went (find). Each place is remembered a
  * month, and for as long after as a copy still names that kind with no key.
@@ -751,6 +755,14 @@
           var list = (Array.isArray(o[base]) ? o[base] : [o[base]]).filter(function (e) { return e && e.id; });
           if (list.length) out[base] = list;
         });
+        // ...and each place's own (the header).
+        for (var i = 0, L = ls(), k, e; i < L.length; i++) {
+          k = L.key(i);
+          if (!k || k.indexOf(OLD + ':') !== 0) continue;
+          e = JSON.parse(L.getItem(k));
+          if (!e || !e.id || !e.base || (out[e.base] || []).some(function (x) { return x.id === e.id; })) continue;
+          (out[e.base] = (out[e.base] || []).concat([e])).sort(function (x, y) { return y.at - x.at; });
+        }
         return out;
       } catch (_) { return null; }
     }
@@ -784,7 +796,9 @@
         return store.put(keyOf(base, id), rec).then(function () {
           var o = oldRead();
           if (!o) throw new Error('the old keys\' places cannot be read');
-          o[base] = [{ id: id, name: rec.name || null, at: Date.now() }].concat(o[base] || []);
+          var place = { id: id, name: rec.name || null, at: Date.now() };
+          o[base] = [place].concat(o[base] || []);
+          try { ls().setItem(OLD + ':' + id, JSON.stringify({ base: base, id: id, name: place.name, at: place.at })); } catch (_) { /* the list has it */ }
           if (!oldWrite(o)) throw new Error('no room to write its place down');
           return store.delIf(base, function (cur) { return sameRecord(cur, rec); });
         }).then(function (went) { done(); return went ? base : null; }, function (e) {
@@ -841,7 +855,11 @@
         // Asked once a kind, and only when it matters: it reads every copy through.
         var asked = {}, wanted = function (base) { if (!(base in asked)) asked[base] = wants(base, texts); return asked[base]; };
         Object.keys(old).forEach(function (base) {
-          var keep = old[base].filter(function (e) { return now - e.at < OLD_KEPT || wanted(base); });
+          var keep = old[base].filter(function (e) {
+            if (now - e.at < OLD_KEPT || wanted(base)) return true;
+            try { ls().removeItem(OLD + ':' + e.id); } catch (_) {}
+            return false;
+          });
           if (keep.length !== old[base].length) dropped = true;
           if (keep.length) old[base] = keep; else delete old[base];
         });
