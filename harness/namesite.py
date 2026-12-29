@@ -40,11 +40,12 @@ os.environ.update({"DATABASE_URL": OWN.url, "SECRET_KEY": "harness-signed-suite"
 for _k in ("SKRIBL_URL_PREFIX", "SKRIBL_FORCE_SECURE_COOKIES", "SKRIBL_SOCIAL_BLOOBS"):
     os.environ.pop(_k, None)
 
+import sqlalchemy as sa  # noqa: E402
 from werkzeug.serving import make_server  # noqa: E402
 from app import app, db  # noqa: E402
 import social.security as security  # noqa: E402
 import social.signature as signature  # noqa: E402
-from social.models import Follow, Person, new_person_id, utcnow  # noqa: E402
+from social.models import Follow, Person, Post, new_person_id, utcnow  # noqa: E402
 
 for _bucket in list(security.LIMITS):
     security.LIMITS[_bucket] = (10 ** 9, security.LIMITS[_bucket][1])
@@ -258,6 +259,11 @@ class See:
     def home(self, pid, ready=True):
         self.pg.goto(BASE + "/?feed=everyone")
         self.q = f'.post-card[data-post="{pid}"]'
+        if not self.pg.locator(self.q).count():      # (Home has twenty at a time, and what is posted here goes past that: it is the newest again)
+            with app.app_context():
+                db.session.execute(sa.update(Post).where(Post.public_id == pid).values(created_at=utcnow()))
+                db.session.commit()
+            self.pg.goto(BASE + "/?feed=everyone")
         if ready:
             self.ready()
         self.pg.evaluate("(q) => document.querySelector(q).scrollIntoView({ block: 'center' })", self.q)
