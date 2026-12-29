@@ -1,0 +1,57 @@
+/* TABS DOWN A COMPUTER'S SIDE (FUTURE.md 6bl; the owner's own idea, Dec 28, and their yes): a press each for the drawers. _skribl_side_tabs.html has them,
+   lib/sidetabs.js moves them, lib/chromefit.js tabs() says where there is room (<html class="side-tabs-on">, --tabs-top, --tabs-r).
+   ONE SET OF COLORS ("Colors should match and match the bottom too"): the drawers' own paper and line; the ink, the letters and the tile of the row under the
+   drawing, the same tokens. The tile's tint lies on the page's ground first, as it does down there, and not on the drawers' paper: so it is one color in both.
+   A LINE ALL THE WAY ROUND ("How much would it take to have a right border?"), some 10px in from the window, which would swallow it; and never flush with the
+   strip the page keeps there for a scrollbar, which cuts off whatever is painted past it (--tabs-r is 1px at least).
+   THEY NEVER MOVE: the drawing steps aside for a drawer, and they stand where they stood. */
+.side-tabs { display: none; }
+html.side-tabs-on .side-tabs {
+  display: block; position: fixed; z-index: 46; top: var(--tabs-top, 76px); right: var(--tabs-r, 0px); box-sizing: border-box; width: 62px; height: calc(var(--sd-n, 4) * 56px + 10px);
+  border: 1px solid transparent; background-clip: border-box;      /* (as the drawers have, so the line of light at their top is level with these) */
+  border-radius: 16px; background-color: var(--menu-paper); box-shadow: var(--paper-ring), var(--menu-card-drop); color: var(--text-tool);
+  -webkit-user-select: none; user-select: none; transition: opacity .25s ease, height .28s cubic-bezier(.22, .8, .24, 1);
+}
+.sd-set { position: absolute; left: 4px; right: 4px; top: 4px; transition: opacity .2s ease, visibility .2s; }
+.sd-tab { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; box-sizing: border-box; width: 52px; height: 54px; margin: 1px 0 2px; padding: 0;
+  border: 0; border-radius: 12px; background: none; box-shadow: none; color: inherit; font-size: 13px; font-weight: 600; line-height: 1; letter-spacing: normal; text-shadow: var(--label-edge); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.sd-tab > span { display: block; text-box: trim-both cap alphabetic; }
+.sd-tab svg { display: block; width: 22px; height: 22px; }
+.sd-tab svg.nib-ic { width: 34px; height: 20px; }
+/* (A whole 56 each, so a press between two is on one of them; and to the tabs' own edges, which is how a finger comes at them.) */
+.sd-tab::after { content: ''; position: absolute; inset: -1px -5px; }
+.sd-tab[aria-expanded="true"] { color: var(--seg-on-ink); }
+@media (hover: hover) { .sd-tab:hover:not([aria-expanded="true"]) { color: var(--text-strong); } }
+.sd-tab:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -1px; }
+.sd-tab .tab-dot { position: absolute; top: 6px; right: 9px; }
+/* The tile glides to whichever drawer is out, and is not there when none is. */
+.sd-tile { position: absolute; left: 4px; top: 5px; width: 52px; height: 54px; border-radius: 12px; opacity: 0; transform: translateY(calc(var(--sd-at, 0) * 56px)); transition: opacity .16s ease;
+  background: linear-gradient(var(--seg-on-fill), var(--seg-on-fill)), var(--surface-raised); }
+.side-tabs.has-open .sd-tile { opacity: 1; }
+.side-tabs.sd-glide .sd-tile { transition: opacity .16s ease, transform .28s cubic-bezier(.22, .8, .24, 1); }
+/* ONE PIECE WITH THE DRAWER THAT IS OUT: it stands flush with them, one line round both. Between the two the line is covered (.sd-join), as far down as the shorter goes. */
+html.side-tabs-on body.drawers-beside :is(#drawPanel, #mediaCard, #txSheet, .bl-drawer).drawer-side, html.side-tabs-on :is(#drawPanel, #mediaCard, #txSheet, .bl-drawer).drawer-leaving {
+  right: calc(var(--tabs-r, 0px) + 62px); border-radius: 16px 0 var(--sd-foot, 0px) 16px; }
+html.side-tabs-on .side-tabs.is-out { border-top-left-radius: 0; }
+html.side-tabs-on .side-tabs.is-out.is-short { border-bottom-left-radius: 0; }
+.sd-join { position: absolute; left: -3px; top: -1px; box-sizing: border-box; width: 4px; height: var(--sd-join, 0px); border-top: 1px solid transparent; background-clip: border-box; background-color: var(--menu-paper); box-shadow: var(--menu-card-drop); visibility: hidden; }
+.side-tabs.is-out .sd-join { visibility: visible; }
+/* (Tune opens over the drawing and pushes it down; the drawer stands beside both, so Tune steps aside with the drawing.) */
+html.side-tabs-on body.drawers-beside .tune-shell { position: relative; left: calc(-1 * var(--side-shift, 0px)); }
+/* What has its tab here is not in the row under the drawing as well, nor in the drawer. */
+html.side-tabs-on :is(.toolbar, .flip-tools) #mediaOpenBtn, html.side-tabs-on body.drawers-beside .drawer-side #mediaTabs { display: none; }
+html.side-tabs-on body.on-bloob :is(#blStyleBtn, #blSizeBtn, #blInkBtn) { display: none; }
+/* The words' side has its own three. */
+.sd-set[data-side="bloob"], body.on-bloob .sd-set[data-side="skribl"] { opacity: 0; visibility: hidden; }
+body.on-bloob .sd-set[data-side="bloob"] { opacity: 1; visibility: visible; }
+body.on-bloob .side-tabs { --sd-n: 3; }
+/* What steps aside while drawing back, and for a host (styles.css has the row's): dimmed, still there to say why when tapped. */
+body:is(.drawback, .compose-aside-media) .sd-tab:is([data-drawer="photo"], [data-drawer="music"]) { opacity: .4; }
+/* They recede with the drawers while the pen is down, and while a replay plays they go with the row under the drawing, or rest with the drawer that is out. */
+body.stroking .side-tabs { opacity: .1; transition: opacity .3s ease .12s; }
+body:is(.replaying, .playing) .side-tabs { pointer-events: none; }
+body:is(.replaying, .playing) .side-tabs:not(.is-out) { opacity: 0; }
+body:is(.replaying, .playing) .side-tabs.is-out > * { opacity: var(--drawer-rest); }
+body:is(.replaying, .playing) .side-tabs.is-out > .sd-join { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { html.side-tabs-on .side-tabs, .sd-set, .sd-tile, .side-tabs.sd-glide .sd-tile { transition: none; } }
+@media (forced-colors: active) { .sd-tab[aria-expanded="true"] { outline: 2px solid Highlight; outline-offset: -2px; } html.side-tabs-on .side-tabs { border: 1px solid CanvasText; } }

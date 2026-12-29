@@ -254,7 +254,7 @@
 
   /* ---- what the host is making (skribl:compose:say) --------------------- */
   var aside = {};
-  var ASIDE = { media: '#mediaOpenBtn', editor: '#flipBtn, #padBtn' };
+  var ASIDE = { media: '#mediaOpenBtn, #sideTabs [data-drawer="photo"], #sideTabs [data-drawer="music"]', editor: '#flipBtn, #padBtn' };
   var sayPill = null;
   function tell(words, near) {
     if (typeof global.showToast === 'function') global.showToast(words, near || null);

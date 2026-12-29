@@ -32,14 +32,24 @@
   // picks the same way), this browser otherwise.
   var SIGNED = !!(window.SKRIBL_DRAFTS && window.SKRIBL_DRAFTS.signedIn);
 
+  /* A STEP THAT OPENS A DRAWER says the tab that does, where the tabs stand down a computer's side (lib/sidetabs.js), and lights it; elsewhere, the button in
+     the row. Asked as the answer is shown, since a window can be made wider or narrower while the page is open. */
+  function tabOr(drawer, word, row) {
+    return function () {
+      return document.documentElement.classList.contains('side-tabs-on')
+        ? ['Click <b>' + word + '</b>, down the side.', '#sideTabs [data-drawer=' + drawer + ']', word] : row;
+    };
+  }
+  function stepsOf(a) { return a.steps.map(function (s) { return typeof s === 'function' ? s() : s; }); }
+
   // id, editor ('pad', 'flip' or both), title, the line under it, the words
   // it answers, its example (demo: a real Skribl; clip: a phone recording),
   // its steps (the words, and the button each lights), related answers.
   var ANSWERS = [
     { id: 'music', title: 'Add a song that loops', sub: 'Music under your drawing', clip: 'music',
       words: ['loop', 'song', 'music', 'sound', 'repeat', 'audio'],
-      steps: [['Tap <b>Photo and music</b>, then <b>Music</b>.', '#mediaOpenBtn', 'Photo and music'],
-              ['Pick a song.', '#mediaTabMusic', 'Music'],
+      steps: [tabOr('music', 'Music', ['Tap <b>Photo and music</b>, then <b>Music</b>.', '#mediaOpenBtn', 'Photo and music']),
+              ['Pick a song.', '#mediaTabMusic, #musicAddBtn', 'Music'],
               ['Drag the two handles to choose the part that repeats, then <b>Preview Loop</b> to hear it.']],
       related: ['export', 'post'] },
     { id: 'speed', ed: 'pad', title: 'Replay it faster or slower', sub: 'From a quarter speed to sixteen times', clip: 'speed',
@@ -77,8 +87,8 @@
       related: ['post', 'music'] },
     { id: 'photo', title: 'Put a photo under my drawing', sub: 'Background image', clip: 'photo',
       words: ['photo', 'picture', 'image', 'background', 'trace'],
-      steps: [['Tap <b>Photo and music</b>, then <b>Photo</b>.', '#mediaOpenBtn', 'Photo and music'],
-              ['Pick a picture.', '#mediaTabPhoto', 'Photo'],
+      steps: [tabOr('photo', 'Photo', ['Tap <b>Photo and music</b>, then <b>Photo</b>.', '#mediaOpenBtn', 'Photo and music']),
+              ['Pick a picture.', '#mediaTabPhoto, #photoAddBtn', 'Photo'],
               ['Fill, fit or move it, then draw on top.']],
       related: ['music'] },
     { id: 'undo', title: 'Undo a mistake', sub: 'And Redo', words: ['undo', 'redo', 'mistake', 'oops', 'back'],
@@ -87,7 +97,7 @@
       related: ['new'] },
     { id: 'pen', title: 'Change colour and size', sub: 'Pen', demo: 'pen',
       words: ['colour', 'color', 'size', 'thick', 'thin', 'brush', 'pen'],
-      steps: [['Tap <b>Pen</b> again to open colour and brush.', '#penToolBtn', 'Pen'],
+      steps: [tabOr('draw', 'Pen', ['Tap <b>Pen</b> again to open colour and brush.', '#penToolBtn', 'Pen']),
               ['Drag sideways on Pen to change the size.']],
       related: ['undo'] },
     { id: 'new', title: 'Start a new drawing', sub: 'New', words: ['new', 'start', 'blank', 'fresh', 'clear'],
@@ -171,7 +181,7 @@
     var related = (a.related || []).map(function (r) { return byId[r]; }).filter(Boolean);
     answerEl.innerHTML = '<button type="button" class="ask-back" id="askBack"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Ask</button>'
       + '<h2 class="ask-answer-t" id="askAnswerT" tabindex="-1"></h2><div class="ask-answer-pic"></div>'
-      + '<ol class="ask-steps">' + a.steps.map(function (s) { return '<li' + (s[1] ? ' data-sel="' + s[1] + '"' : '') + '><span>' + s[0] + '</span></li>'; }).join('') + '</ol>'
+      + '<ol class="ask-steps">' + stepsOf(a).map(function (s) { return '<li' + (s[1] ? ' data-sel="' + s[1] + '"' : '') + '><span>' + s[0] + '</span></li>'; }).join('') + '</ol>'
       + '<button type="button" class="ask-go ask-show" data-show="' + a.id + '">Show me</button>'
       + (related.length ? '<h3 class="ask-k">Related</h3><div class="ask-list" role="list">' + related.map(rowHtml).join('') + '</div>' : '');
     answerEl.querySelector('.ask-answer-t').textContent = a.title;
@@ -206,7 +216,7 @@
     if (example) { example.stop(); example = null; }
     if (typeof window.closeHelpDrawer === 'function') window.closeHelpDrawer();
     setTimeout(function () {
-      lc.steps(a.steps.map(function (s) { return { html: s[0], sel: s[1] || null, name: s[2] || a.title }; }), {
+      lc.steps(stepsOf(a).map(function (s) { return { html: s[0], sel: s[1] || null, name: s[2] || a.title }; }), {
         title: a.title,
         back: function () { if (typeof window.openHelpDrawer === 'function') window.openHelpDrawer(); setTimeout(function () { openAnswer(a.id); }, 80); }
       });
