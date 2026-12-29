@@ -490,12 +490,16 @@
      a post's and Activity's went to Home whatever you had come from, which
      on a phone's Home Screen app, with no browser Back, lost your place.
      One rule now, here, for every arrow. A click with a key held is the
-     browser's (a new tab), as any link's. */
+     browser's (a new tab), as any link's. AND A PAGE A FORM CAME BACK TO (a
+     passkey renamed, somebody unmuted: it says what was done, ?note=) was come
+     to from itself: the page before it is this one as it was, the old name on
+     it, so its arrow is its own address (Settings' places, Dec 29). */
   doc.addEventListener('click', function (e) {
     var a = e.target && e.target.closest ? e.target.closest('a.top-back') : null;
     if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     var from = doc.referrer || '';
     if (from.indexOf(window.location.origin + '/') !== 0 || window.history.length < 2) return;
+    if (/[?&]note=/.test(window.location.search) && from.split(/[?#]/)[0] === window.location.origin + window.location.pathname) return;
     e.preventDefault();
     window.history.back();
   });

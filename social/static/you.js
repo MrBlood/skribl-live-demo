@@ -1,4 +1,9 @@
-/* You and Invites (social/templates/social/you.html, invites.html).
+/* Settings and Invites (social/templates/social/you.html, invites.html).
+ *
+ * THE LIST BESIDE A PLACE (places.py): a switch pressed in one changes what its
+ * row on the list says, and on a desk the row is right there, so the answer to
+ * the press carries the row's words (`line`) and they are written at once. On a
+ * phone the list is another page, asked for again as somebody goes back to it.
  *
  * TIMES IN THE PERSON'S OWN ZONE (docs/SOCIAL-SITE.md, section 3, rule 13):
  * the server writes each time as a UTC stamp on a <time>, and its plain UTC
@@ -68,6 +73,11 @@
     });
   });
 
+  function row(place, j) {
+    var e = doc.querySelector('[data-set-line="' + place + '"]');
+    if (e && j && j.line) e.textContent = j.line;
+  }
+
   /* NEW POSTS START AS… (Talking, mocked): the pills, who can draw back,
      who can comment (B06) and who can quote, each a tap and done; a failure
      puts the pill back and says why in the panel. */
@@ -97,7 +107,7 @@
           headers: { 'Content-Type': 'application/json', 'X-Social-CSRF': tokenMeta ? tokenMeta.getAttribute('content') : '' },
           body: JSON.stringify({ which: which, by: want }) })
           .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error(String(r.status))); })
-          .then(function () { panel.setAttribute('data-np-' + which, want); }, function () {
+          .then(function (j) { panel.setAttribute('data-np-' + which, want); row('posts', j); }, function () {
             on = was;
             SW.press(sw, was, false);
             SW.says(says, was);
@@ -185,7 +195,7 @@
           headers: { 'Content-Type': 'application/json', 'X-Social-CSRF': tokenMeta ? tokenMeta.getAttribute('content') : '' },
           body: JSON.stringify({ which: which, to: want }) })
           .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error(String(r.status))); })
-          .then(null, function () {
+          .then(function (j) { row('watching', j); }, function () {
             on = was;
             SW.press(sw, was, false);
             SW.says(says, was);

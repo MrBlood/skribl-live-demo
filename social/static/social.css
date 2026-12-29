@@ -1489,7 +1489,7 @@ body.focus .top { justify-content: center; }
 .check { display: flex; align-items: center; gap: 12px; min-height: 44px; color: var(--ink); font-size: 16px; font-weight: 600; cursor: pointer; }
 .check input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: var(--fill); }
 
-/* YOU, INVITES, DELETE: the account's pages, in the frame. Each part is a
+/* SETTINGS, INVITES, DELETE: the account's pages, in the frame. Each part is a
    card (--menu-card), its rows split by the card's rule. */
 .acct { max-width: 560px; margin: 0 auto; }
 .panel { display: flex; flex-direction: column; gap: 12px; margin: 0 0 16px; padding: 18px 16px;
@@ -1522,6 +1522,39 @@ body.focus .top { justify-content: center; }
 .key-form { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
 .key-form p { margin: 0; color: var(--ink); font-size: 15px; line-height: 1.45; }
 .key-last { margin: 8px 0 0; color: var(--ink-2); font-size: 14px; line-height: 1.45; }
+/* SETTINGS, A LIST OF PLACES (places.py; A of "Two big menus, made small", the
+   owner's yes, Dec 29). The list is Theme's card, How it works' own rows
+   (.how-row: 60px or more, a name at 17px over its line at 14px, a chevron at
+   its end) with each place's mark on the passkeys' tile, signing out, and the
+   rules at its foot. A place is its cards as they always were, its blocks
+   edge to edge with a hairline between two.
+   ON A PHONE THE LIST HAS THE SCREEN, OR THE PLACE THAT WAS OPENED DOES, its
+   name at the top beside the arrow, so its card does not say it again
+   (.set-title). ON A DESK THEY STAND SIDE BY SIDE from 1150px, the list as
+   wide as a phone's, the open one lit; between 900 and that there is not the
+   room for both, and it is one or the other, the rail's Settings the way back. */
+.set-list > .panel, .set-list > nav > .panel { margin-bottom: 12px; }
+.how-rows.set-rows { padding: 3px 16px; }
+.set-row { gap: 14px; }
+button.set-row { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.set-list > .legal-foot { gap: 0 18px; margin-top: 6px; }
+.set-gone { margin: 0; text-align: center; }
+.set-page > .np-panel, .set-page > .mv-panel { gap: 0; padding-block: 4px; }
+.set-page > :is(.np-panel, .mv-panel) > .panel-title { padding-top: 14px; }
+.set-page > :is(.np-panel, .mv-panel) .who-block { padding: 14px 0 15px; }
+.set-page > .mv-panel > .who-block + .who-block, .set-page > .np-panel > div + div > .who-block { box-shadow: 0 calc(-1 * var(--edge)) 0 0 var(--rule); }
+.set-page .set-title + .panel-sub + .keys > .key:first-child { box-shadow: none; }
+@media (max-width: 899.98px) {
+  .set-title { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .set-page > :is(.np-panel, .mv-panel) > .set-title { padding: 0; }
+}
+@media (max-width: 1149.98px) { .set:not(.is-in) > .set-page, .set.is-in > .set-list { display: none; } }
+@media (min-width: 1150px) {
+  .acct.set { display: grid; grid-template-columns: 372px minmax(0, 1fr); column-gap: 24px; align-items: start; max-width: 956px; }
+  .set > .page-head { grid-column: 1 / -1; }
+  .set-row:is([aria-current="page"], [data-first]) b { color: var(--accent-ink); }
+  .set-row:is([aria-current="page"], [data-first]) > .key-ic { background: var(--fill); color: var(--on-fill, #fff); }
+}
 /* THE THEME ROW, first on Settings (the Settings mock; the owner's "Yes to
    all", Nov 13): Pad's own settings row, in Pad's words and order, its
    name and a line under it on the left and the switch on the right, 64px
