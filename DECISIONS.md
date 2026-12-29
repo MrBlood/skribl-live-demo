@@ -81572,6 +81572,12 @@ ON APPLE'S OWN iPHONE 17 (the simulator; `cal/lab-names`), with a finger, light 
 TWO CHECKS OLDER THAN IT MENDED ON THE WAY: `verify_sheetstill` took a glide that sets out again for a hop (red once on GitHub, on this branch: the wrapping paper's own picture coming one frame after the glide began; made to happen here, and the old real hop put back is still caught); and `verify_ways` 10 read where the name stands while the tip was nudging it (red once in the iPhone's engine).
 NOT TESTED: the owner's own phone.
 
+## After v331 -- The clips in How it works, filmed again (Dec 29, morning; THE OWNER, of what was started and not finished: "Then finish all those things")
+
+TWENTY-NINE OF THEM, light and dark, still had the old bar: "skribl pad" written in it, and Tune's button, which went with the pill (Dec 28). Filmed again in the real Pad and Flip as each was, by the same script; the lesson and the pace are what they were.
+EACH LOOKED AT, three moments of every one, and two beside the old ones, twelve moments each. They weigh 38.8 MB in all where they were 37.9, and a page loads the one it plays.
+CHECKED: `verify_helpdemos.py`, `verify_helpclaims.py`, `verify_learncard.py`.
+
 ## After v331 -- Your name on a computer's Post sheet stood a few px off (Dec 29, 9:26 to 10 AM; Cal's own fault, live for the owner alone from 9:08)
 
 WHAT WAS WRONG. On a computer the Post sheet comes up from 0.97 of its size. The name measured itself on the way up, by what was seen then, so it was a thirtieth too small and stood up to a twenty-fifth of the picture away from where it had been put, and stayed so: nothing that is watched changes its size as a scale goes. On a phone the sheet only slides up, so there it was right. WHAT WAS KEPT AND POSTED WAS RIGHT ALL ALONG; the sheet's little picture was not.
