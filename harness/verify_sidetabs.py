@@ -169,7 +169,7 @@ def wav(secs=4):
 PHOTO_IN = "#photoInput, #imageInput"
 
 with sync_playwright() as p:
-    b = waits.instrument(p.chromium.launch())
+    b = waits.instrument(getattr(p, os.environ.get("SIDETABS_ENGINE", "chromium")).launch())      # (webkit: a side branch asks the iPad's and the Mac's engine)
 
     if part(1):
         print("\nWHERE THERE IS ROOM")
@@ -641,7 +641,7 @@ with sync_playwright() as p:
         for ed in ED:
             c, q = boot(b, ed, before=lambda g: g.add_init_script("window.__skriblLearnForce = true; try { localStorage.setItem('skribl.learncard.note.v1', '1'); } catch (e) {}"))
             waits.help_in(q)
-            CARD = """() => { const c = document.querySelector('.lc-card'); if (!c) return null; const r = c.getBoundingClientRect(), t = document.getElementById('sideTabs').getBoundingClientRect(), a = getComputedStyle(c, '::after'), l = document.querySelector('.lc-target').getBoundingClientRect();
+            CARD = """() => { const c = document.querySelector('.lc-card'); if (!c) return null; const r = c.getBoundingClientRect(), t = document.getElementById('sideTabs').getBoundingClientRect(), a = getComputedStyle(c, '::after'), g = document.querySelector('.lc-target'), l = g ? g.getBoundingClientRect() : { top: -999, height: 0 };
               return { name: c.querySelector('.lc-t').textContent, clear: r.right <= t.left - 4 && r.left >= 0 && r.top >= 0 && r.bottom <= innerHeight, arrow: Math.abs(r.top + 1 + parseFloat(a.top) + parseFloat(a.height) / 2 - (l.top + l.height / 2)) < 3 && Math.abs(r.right - 1 - parseFloat(a.right) - parseFloat(a.width) / 2 - r.right) < 3, rows: [...c.querySelectorAll('.lc-do > div')].map((d) => d.textContent), gap: Math.round(t.left - r.right) }; }"""
             cards = []
             for name in FOUR:
@@ -675,7 +675,7 @@ with sync_playwright() as p:
                 q.wait_for_timeout(300)
                 one = q.evaluate(STEP)
                 clear = q.evaluate(CARD)
-                q.click(tab(name))
+                q.evaluate("(s) => document.querySelector(s).click()", tab(name))
                 waits.until(q, "() => { const k = document.querySelector('.lc-card.lc-step .lc-k'); return !!k && / 2 of /.test(k.textContent); }", "the second step", 5000)
                 q.wait_for_timeout(300)
                 steps.append([one, clear and clear["clear"], q.evaluate(STEP), current(q, ed)])
