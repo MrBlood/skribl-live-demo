@@ -56,6 +56,41 @@ from collections.abc import Mapping
 
 from flask import current_app
 
+#: WHERE A PROBLEM IS TOLD (set_problem_url): the process-wide answer.
+_PROBLEM_URL = None
+
+
+def set_problem_url(url, app=None):
+    """WHERE REPORT A PROBLEM SENDS (docs/INTEGRATION.md, "Report a problem"):
+    a path on this site, or a function that answers one (or None) for the
+    request it is asked in. The Pad's and Flip's sheet then has a box for what
+    happened and Send, and POSTs {"words", "details", "place"} there as JSON,
+    answered {"ok": true} (and "named": whether you know who it is from) or
+    {"error": <a word>}; and Skribl's other pages' menus open it (a GET, with
+    ?from=<the page>) as a page of your own. With none, the sheet copies the
+    details for somebody to send themselves, as it always has: Skribl has
+    nobody to send them to. With `app`, for that application alone."""
+    if not callable(url):
+        _own(url)
+    if app is not None:
+        app.extensions.setdefault("skribl", {})["problem_url"] = url
+        return
+    global _PROBLEM_URL
+    _PROBLEM_URL = url
+
+
+def _own(url):
+    if url is not None and not (isinstance(url, str) and url.startswith("/") and not url.startswith("//") and "\\" not in url):
+        raise ValueError("a problem's address is a path on this site, or None")
+    return url
+
+
+def problem_url():
+    """That address for this request, or None (the templates' skribl_problem_url)."""
+    url = current_app.extensions.get("skribl", {}).get("problem_url", _PROBLEM_URL)
+    return _own(url()) if callable(url) else url
+
+
 _KEYS = ("signed_in", "post_url", "token", "signin_url", "add_url", "words")
 _MAY = ("bloob",)
 _WORDS = ("art", "post", "line", "post_line", "button", "busy", "untitled",

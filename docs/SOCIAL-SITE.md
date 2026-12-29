@@ -8831,3 +8831,35 @@ Checks: `verify_signed.py`, `verify_ways.py` for the ways and the Post sheet,
 and the first one met. Skribl's side of it: docs/INTEGRATION.md, "Their maker's
 name, in place of the tabs".
 
+## 164. Report a problem, and it arrives (Dec 29)
+
+The owner, that morning: "When I hit report a problem, then copy info, where do
+I report the problem?", and of what they had met, "Just that dead end". It copied
+the details and said to send them, and never where.
+
+    GET  /problems         a page to say it on, for anywhere that is not the Pad
+    POST /problems         told: {words, details, place}
+    POST /reports/problem  an admin marks one done
+
+**In the Pad and Flip**, on their own pages and in a post: the ••• menu's Report a
+problem is a sheet with one question, "What happened?", a row that opens on
+everything that goes with it, and Send. It opens calm (no keyboard until the field
+is touched), says that it was sent where Send was, and where it could not go keeps
+the words, closed and opened again too. Never the drawing, its title or its sound.
+
+**Anywhere else**: Settings' foot, the page somebody joins on, and the menu of a
+drawing's link go to the site's own page for it. Signed out too, since not getting
+in is a problem to have; ten a day from one person, or from one address.
+
+**Where it lands**: Your Reports, after what people have reported, since that can be
+hurting somebody. Who told it and where they were, their words, what their phone or
+computer says folded under them, Write to them (a letter), and Mark it done. Running
+Blooby and Settings count it with what waits. Done, it is deleted a month later; with
+its teller's account it goes at once. Privacy says all of it.
+
+No token is asked for, only that the page is the site's own: what is written is a line
+in a queue that only admins read, and a page a phone has kept for no signal has an old
+token, on the one day somebody needs this most.
+
+Checks: `verify_problem.py`; and `verify_report.py` for the sheet where a host has said
+nowhere. Skribl's side of it: docs/INTEGRATION.md, "Report a problem: where it goes".

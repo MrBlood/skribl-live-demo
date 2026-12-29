@@ -8201,6 +8201,36 @@ body:not(.player-mode) :is(.toolbar, .flip-tools) {
 .report-actions { display: flex; gap: 8px; padding: 0 14px 12px; }
 .report-actions .panel-btn { flex: 1 1 0; text-align: center; }
 .report-primary { background: var(--accent-fill); border-color: transparent; color: #fff; }   /* the action fill every primary button wears: white on --ui-active was 4.35:1 */
+/* WHERE A HOST SAYS A PROBLEM GOES (_skribl_report.html, `tells`): what happened, in a field of its own, what goes with it folded under one row, and Send;
+   and once it has gone, that it has. */
+.tells .report-label { display: block; margin: 14px 16px 6px; font-size: 15px; font-weight: 700; color: var(--text-primary); }
+.report-words {
+  display: block; width: calc(100% - 32px); min-height: 116px; margin: 0 16px; padding: 12px 14px; box-sizing: border-box; resize: none;
+  border: 0; border-radius: 14px; box-shadow: 0 0 0 var(--edge) var(--menu-card-line); outline: none;
+  background: var(--menu-card); color: var(--text-primary); font: inherit; font-size: 17px; line-height: 1.4;
+}
+.report-words::placeholder { color: var(--text-secondary); opacity: 1; }
+.report-words:focus { box-shadow: 0 0 0 2px var(--accent); }
+.report-more { margin: 14px 16px 0; border-radius: 14px; background: var(--menu-card); box-shadow: 0 0 0 var(--edge) var(--menu-card-line); }
+.report-more summary { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 7px 14px; box-sizing: border-box; list-style: none; cursor: pointer; font-size: 15px; color: var(--text-primary); }
+.report-more summary::-webkit-details-marker { display: none; }
+.report-more summary > span { flex: 1; min-width: 0; }
+.report-more summary > span > span { display: block; }
+.report-more b { display: block; font-weight: 600; line-height: 1.25; }
+.report-more summary span span { font-size: 13px; line-height: 1.35; color: var(--text-secondary); }
+.report-more svg { flex: none; width: 18px; height: 18px; fill: none; stroke: var(--text-secondary); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.report-more[open] svg { transform: rotate(180deg); }
+.report-more .report-details { max-height: 150px; margin: 0 14px; padding: 10px 0 12px; border-top: 1px solid var(--menu-card-line); border-radius: 0; background: none; box-shadow: none; }
+.report-say { margin: 12px 18px 0; font-size: 15px; line-height: 1.4; text-align: center; color: var(--text-primary); }
+.tells .report-actions { gap: 10px; padding: 16px 16px 14px; }
+.tells .panel-btn { min-height: 48px; border-radius: 14px; font-size: 16px; font-weight: 700; }
+.report-sent { padding: 30px 26px 16px; text-align: center; outline: none; }
+.report-sent svg { display: block; width: 56px; height: 56px; margin: 0 auto 14px; }
+.report-sent circle { fill: var(--accent-fill); }
+.report-sent path { fill: none; stroke: #fff; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.report-sent b { display: block; font-size: 21px; font-weight: 750; color: var(--text-primary); }
+.report-sent p { max-width: 300px; margin: 8px auto 20px; font-size: 15px; line-height: 1.45; color: var(--text-secondary); }
+.report-sent .panel-btn { width: 100%; }
 
 /* ---- tooltips -------------------------------------------------------------
    IN tooltip.css, NOT HERE. The rules moved out when /library and /gallery

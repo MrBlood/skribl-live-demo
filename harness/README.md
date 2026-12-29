@@ -2293,14 +2293,14 @@ stays a sleep.
   `verify_ways.py`: evening on a paper, a photo, dark paper and a tall one, to
   the pixel on browsers that are themselves at 2, 3 and 1.25 dots; its stars;
   what reads over what; in full screen, on a link; and the Post sheet, where it
-  is picked. WAYS_ONLY=<n>[,<m>]. And `verify_tide.py`, the tide: how far up
-  the paper the water stands, a moment at a time; the words on a paper washed
-  clean; the name's ink as the water passes it; one sea in full screen, with no
-  seam at the paper. TIDE_ONLY=<n>[,<m>]. And where it stands, `verify_nameplace.py`:
-  the corner it is given and the place it is slid to, with a real finger, a
-  mouse and the keys, kept with the drawing and on every page that shows it.
-  NAMEPLACE_ONLY=<n>[,<m>]. The site, the people and the flights these and
-  `verify_signed.py` lean on are `harness/namesite.py`.
+  is picked. WAYS_ONLY=<n>[,<m>]. The site, the people and the flights these
+  two and `verify_signed.py` lean on are `harness/namesite.py`.
+- **Report a problem, and it arrives**, `verify_problem.py`: who may tell one
+  and how many a day, what is kept and for how long, who sees it; the sheet in
+  the Pad and in Flip and the site's own page, pressed; and a host that has said
+  nowhere, whose sheet copies as it always has (`verify_report.py`, which reads
+  what the details hold and leave out). PROBLEM_ONLY=<n>[,<m>];
+  PROBLEM_ENGINE=webkit where there is one.
 
 ## Where a suite's rationale lives
 

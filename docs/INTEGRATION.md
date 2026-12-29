@@ -2235,6 +2235,31 @@ operator lifts it. Both functions use Skribl's session inside your
 transaction: they flush and never commit, as every seam here does. Who may
 call them is yours to decide: Skribl has no notion of an admin.
 
+## Report a problem: where it goes
+
+The Pad's and Flip's menu has **Report a problem**. By itself Skribl has nobody
+to send one to, so its sheet copies the details (the version, the browser, how
+much is on the canvas, its last errors; never a drawing, its title or its sound)
+for somebody to paste where they like. Say where yours go and it asks what
+happened, and sends it:
+
+```python
+skribl.init_skribl(app, ..., problem_url="/problems")      # or skribl.set_problem_url("/problems", app=app)
+```
+
+A path on your site, or a function that answers one (or None) for the request it
+is asked in. The sheet POSTs `{"words", "details", "place"}` there as JSON,
+`place` `"pad"` or `"flip"`, and `details` exactly as the person was shown them.
+Answer `{"ok": true}`, with `"named": true` where you know who it is from, or
+`{"error": <a word>}`: `"nothing"` and `"limited"` are said in words of their
+own, and anything else is "That didn't go", with what they wrote still there.
+There is no token in it: ask for your own `Origin`, and take it from somebody
+signed out too, a few a day (not getting in is a problem to have).
+
+A GET of the same address is a page of your own for the same thing. Skribl's
+other pages (a drawing's link) open it from their menu, `?from=<the page>`.
+(`harness/verify_problem.py`; the Skribl site's is `social/problems.py`.)
+
 ## A face that draws itself: the face player, and the Pad's face mode
 
 A person's picture can be a skribl they drew of themselves, still wherever a

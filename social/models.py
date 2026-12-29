@@ -1318,6 +1318,35 @@ class Report(SocialBase):
     )
 
 
+class Problem(SocialBase):
+    """Something that went wrong, told by whoever met it (Report a problem;
+    problems.py): what they typed, and what their page said of itself, which is
+    never a drawing, its title or its sound. For the admins' eyes only, on their
+    Reports page, until one of them marks it done.
+
+    `person_id` is who told it, so it can be answered; None for somebody signed
+    out. It is theirs: it goes when their account does."""
+    __tablename__ = "social_problems"
+
+    id = sa.Column(BigId, primary_key=True)
+    public_id = sa.Column(sa.String(24), nullable=False)
+    person_id = sa.Column(BigId, sa.ForeignKey("social_people.id", ondelete="CASCADE"), nullable=True)
+    #: Where they were (problems.PLACES).
+    place = sa.Column(sa.String(16), nullable=False)
+    words = sa.Column(sa.Text, nullable=False)
+    details = sa.Column(sa.Text, nullable=False)
+    created_at = sa.Column(sa.DateTime(timezone=True), nullable=False, default=utcnow)
+    done_at = sa.Column(sa.DateTime(timezone=True), nullable=True)
+    done_by_id = sa.Column(BigId, sa.ForeignKey("social_people.id", ondelete="SET NULL"), nullable=True)
+
+    __table_args__ = (
+        sa.Index("ix_social_problems_public_id", "public_id", unique=True),
+        sa.Index("ix_social_problems_open", "done_at", "created_at"),
+        sa.Index("ix_social_problems_person_id", "person_id"),
+        sa.Index("ix_social_problems_done_by_id", "done_by_id"),
+    )
+
+
 #: What a device may be nudged for (push.py), each its own row in Settings,
 #: and what a new one starts with: the dot's rule (the owner's "All yes" to
 #: Blooby's Nudges, Nov 18): what needs an answer buzzes, the rest waits in

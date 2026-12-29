@@ -9,8 +9,8 @@ text size.
 
 Open the live site in **Safari** (not an in-app browser) unless a line says
 otherwise. For each line: do it, and it is right if what follows the arrow
-happens. Anything else is a bug; `•••` → **Report a problem** copies the
-details to send with it.
+happens. Anything else is a bug; `•••` → **Report a problem** takes a line
+about it and sends it, with the details, to your Reports.
 
 ## Ten minutes, first: what only a hand and an ear can tell (Dec 24)
 
@@ -851,9 +851,8 @@ Open Blooby from its Home Screen icon for these.
       keyboard: `DECISIONS.md`, "The moving bottom bar"): take one picture
       scrolled down and one scrolled back up, and say what was done just
       before. Then, before closing the app, open a drawing to edit (or
-      Make → Draw), `•••` → **Report a problem** → Copy details, and paste
-      it with the pictures: its Viewport line says what the phone takes
-      its screen for. Swiping the app away and opening it again puts the
+      Make → Draw), `•••` → **Report a problem**, a word about it, Send:
+      its Viewport line says what the phone takes its screen for. Swiping the app away and opening it again puts the
       bar right.
 
 ## The Pad's files, while the splash plays (Dec 26)
