@@ -444,6 +444,11 @@ with sync_playwright() as pw:
         by_handle = shown("th_park", "th_park")["d"]
         check("...in the Skribl hand, whatever accents it has; in letters no hand here has, it is their @handle that is written, and their name that is said", all(got[k]["d"] == by_handle for k in ("Ольга", "李雷")) and all(got[k]["d"] != by_handle for k in ("José", "ÉMILIE", "Zoë B.", "Theo ☂"))
               and got["José"]["d"] != shown("Jose")["d"], json.dumps({k: len(v["d"]) for k, v in got.items()}, ensure_ascii=False))
+        spare, hand = signature._hand("print")[0], signature._hand("skribl")[0]
+        tops = lambda lines: max(p[1] for r in lines for p in r)  # noqa: E731
+        made = {c: signature._letter(c, False) for c in "áéóúýàèòùäëöüÿãñõç" + "ÁÉÑÜÇ"}
+        check("...an accent over the hand's own letter, a capital's as high as a capital needs it, and Print's where the hand has neither",
+              all(v and v != spare.get(c) for c, v in made.items()) and tops(made["É"]) > tops(hand["E"]) + .05 and tops(made["é"]) > tops(hand["e"]) + .05 and signature._letter("å", False) == spare["å"], json.dumps({c: len(v or []) for c, v in made.items()}, ensure_ascii=False))
         sizes = {k: (v["wide"], v["high"], sum(len(d) for d, _w in v["d"])) for k, v in got.items()}
         check("...a few lines of it, light enough for every card on a page", all(s_[2] < 2600 for s_ in sizes.values()) and sizes["Dr. Ana Ruiz"][0] <= signature.WIDEST + 30, json.dumps(sizes, ensure_ascii=False))
         m = re.search(r'<button type="button" class="skribl-name".*?</svg>', Asks(owner, True).page("/p/" + A), re.S).group(0)
