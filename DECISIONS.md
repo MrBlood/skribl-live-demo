@@ -81524,4 +81524,5 @@ READ COLD, the same night, and two more, each red first: touched to go back, and
 CHECKED. `verify_ways.py`, on browsers at 2, 3 and 1.25 dots to a pixel, and in the iPhone's engine, every row. TWENTY-EIGHT BREAKS: three got past, and their rows were given finer eyes. The words read at 5.1 to 1 at the least of it, over a red line 40 thick.
 SPEED: 60 frames a second here, 30 on a machine four times slower with no graphics chip; it starts within 30 ms.
 AGAINST THE PILLARS: powerful, any drawing has a night; playful, your letters were stars; simple, one thing to press and it shows you; kind, nothing is taken off the drawing. DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? They choose how their words are met.
+ON APPLE'S OWN iPHONE 17 (the simulator; harness/lab/iphone/names.sh on `cal/lab-names`), with a finger, light and dark: a post, its full screen, and the Post sheet, each way pressed: all right. ONCE THE MAC STOOD STILL FOR HALF A MINUTE as the name was touched: the way's file did not come in time, and the words came out of the ink, as they are meant to.
 NOT TESTED: a phone.
