@@ -491,6 +491,14 @@ with sync_playwright() as p:
                 got.append([current(q, ed), z["open"], z["beside"], abs(z["drawer"][2] - z["tabs"][0]) <= .5 and abs(z["drawer"][1] - z["tabs"][1]) <= .5, near(z["tabs"][:3], rest["tabs"][:3], .01)])
             press(q, "blink")
             shut = current(q, ed)
+            # The caret stays in the words, as it does for a press on the row's own tools.
+            q.evaluate("() => SkriblSides.words.start()")
+            q.keyboard.type("Rain on")
+            press(q, "blsize")
+            q.keyboard.type(" the roof")
+            typed = q.evaluate("() => [document.activeElement === SkriblSides.words.field, bloob.kept() && bloob.kept().text]")
+            press(q, "blsize")
+            check(f"{ed}: ...a press on one in the middle of a line leaves the caret where it was, and the line goes on", typed == [True, "Rain on the roof"], json.dumps(typed))
             check(f"{ed}: on the words' side the tabs are the words' own three, Style, Size and Ink, with the row's icons, where the four were and as tall as three; and the row under the words has its other three, in the middle of it",
                   m["words"] == ["Style", "Size", "Ink"] and icons == [True] * 3 and len(row) == 3 and row[0].startswith("Line up") and row[1:] == ["Undo", "Redo"] and box[0] == 178 and abs(box[1]) <= 2, json.dumps([m["words"], icons, row, box]))
             check(f"{ed}: ...each opens its drawer flush with them, and its own puts it away", got == [[n, [n], True, True, True] for n in ("blstyle", "blsize", "blink")] and shut is None, json.dumps([got, shut]))
@@ -520,7 +528,7 @@ with sync_playwright() as p:
         for ed in ED:
             c, q = boot(b, ed)
             down = {}
-            line(q, ed, .3, hold=lambda: (q.wait_for_timeout(650), down.update(q.evaluate(LOOKS, "stroking"))))  # noqa: B023
+            line(q, ed, .3, hold=lambda: (q.wait_for_timeout(300), waits.until(q, "() => +getComputedStyle(document.getElementById('sideTabs')).opacity <= .12", "the tabs to fade", 4000), down.update(q.evaluate(LOOKS, "stroking"))))  # noqa: B023
             q.wait_for_timeout(500)
             up = q.evaluate(LOOKS, "stroking")
             check(f"{ed}: while the pen is down they fade to a tenth with the rest of the bar, and are whole again once it lifts", down.get("on") and down["op"] <= .15 and up["op"] == 1 and not up["on"], json.dumps([down, up]))
@@ -578,20 +586,41 @@ with sync_playwright() as p:
     if part(12):
         print("\nFROM THE FIRST FRAME")
         # Every frame from the first there is anything to see in, read as it is painted: where the tabs are, and whether the row's own button showed. (Before
-        # that the browser asks for frames too, as it reads the page in, and has not been told yet; nobody sees those.)
-        WATCH = """window.__fr = []; (function f() { const t = document.getElementById('sideTabs'), m = document.getElementById('mediaOpenBtn'), r = t && t.getBoundingClientRect(), d = document.querySelector('#toolBar, .flip-tools');
-          if (d && document.body) window.__fr.push([r && r.width ? [r.left, r.top, r.right, r.bottom].map((v) => +v.toFixed(1)).join() : null, !!m && m.getClientRects().length > 0, performance.now()]); if (window.__fr.length < 160) requestAnimationFrame(f); })();
+        # that the browser asks for frames too, as it reads the page in, and has not been told yet; nobody sees those. Nor is the row shown until it
+        # has been told: _skribl_fit_boot.html.)
+        WATCH = """window.__fr = []; (function f() { const t = document.getElementById('sideTabs'), m = document.getElementById('mediaOpenBtn'), r = t && t.getBoundingClientRect(), d = document.querySelector('#toolBar, .flip-tools'), seen = (e) => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility === 'visible';
+          if (d && document.body) window.__fr.push([r && r.width ? [r.left, r.top, r.right, r.bottom].map((v) => +v.toFixed(1)).join() : null, seen(m), performance.now(), seen(d)]); if (window.__fr.length < 160) requestAnimationFrame(f); })();
           window.__shift = 0; try { new PerformanceObserver((l) => { for (const e of l.getEntries()) for (const s of e.sources || []) if (s.node && s.node.closest && s.node.closest('#sideTabs')) window.__shift += e.value; }).observe({ type: 'layout-shift', buffered: true }); } catch (e) {}"""
         for ed in ED:
             c, q = boot(b, ed, before=lambda g: g.add_init_script(WATCH), wait=1500)
             waits.until(q, "() => window.__fr.length >= 110", "a hundred frames and more", 15000)
             fr, shift, seen = q.evaluate("() => [window.__fr, window.__shift, performance.getEntriesByType('paint').map((e) => e.startTime)]")
             early = len(fr)
-            fr = [f for f in fr if seen and f[2] >= min(seen) - 1]
+            fr = [f for f in fr if seen and f[2] >= min(seen) - 1 and f[3]]
             early -= len(fr)
             places = {f[0] for f in fr}
             check(f"{ed}: from the first frame anybody sees to the last of a hundred or so they are in one place, and the row's Photo and music is never seen", len(fr) >= 60 and len(places) == 1 and None not in places and not any(f[1] for f in fr) and shift == 0,
                   json.dumps([early, len(fr), sorted(map(str, places))[:4], sum(f[1] for f in fr), shift, seen]))
+            c.close()
+            # The page in pieces, as a slow line or another browser paints it: held just before the place it is laid out, with all of the row in it already.
+            def pieces(g):
+                g.add_init_script(WATCH)
+
+                def cut(route):
+                    r = route.fetch()
+                    s = r.text()
+                    i = s.rfind("<script", 0, s.index("classList.add('skribl-fit')"))
+                    route.fulfill(response=r, body=s[:i] + '<script src="/static/skribl/lib/held-a-while.js"></script>' + s[i:])
+                g.route(lambda u: u.split("?")[0].endswith(ED[ed]["path"]), cut)  # noqa: B023
+                g.route("**/held-a-while.js", lambda route: (g.wait_for_timeout(500), route.fulfill(content_type="text/javascript", body="")))
+            c, q = boot(b, ed, before=pieces, wait=1500)
+            waits.until(q, "() => window.__fr.length >= 110", "a hundred frames and more", 15000)
+            fr, seen = q.evaluate("() => [window.__fr, performance.getEntriesByType('paint').map((e) => e.startTime)]")
+            after = [f for f in fr if seen and f[2] >= min(seen) - 1]
+            held = [f for f in after if not f[3]]
+            row = [f for f in after if f[3]]
+            check(f"{ed}: ...nor in a page painted in pieces, held before it is laid out: the row under the drawing waits with the paper, and both come with the tabs there and Photo and music not",
+                  len(held) >= 3 and len(row) >= 30 and {f[0] for f in row} == {row[0][0]} and row[0][0] and not any(f[1] for f in row) and not q.errs, json.dumps([len(fr), len(held), len(row), sorted({str(f[0]) for f in row}), sum(f[1] for f in row), q.errs]))
             c.close()
             # A press before their script has come.
             held = {"on": True}
