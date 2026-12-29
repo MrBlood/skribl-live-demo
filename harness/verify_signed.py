@@ -474,7 +474,7 @@ with sync_playwright() as pw:
             wil = long_.id, long_.public_id
         W_, _w = post("A long name on a tall one.", tall_poem, who=wil, size=TALL)
         saw, bad = {}, {}
-        for name, kw in (("own", PHONE), ("small", {**PHONE, "viewport": {"width": 320, "height": 568}}), ("side", {**PHONE, "viewport": {"width": 874, "height": 402}}), ("desk", DESK)):
+        for name, kw in (("own", PHONE), ("small", {**PHONE, "viewport": {"width": 320, "height": 568}}), ("side", {**PHONE, "viewport": {"width": 874, "height": 402}}), ("small side", {**PHONE, "viewport": {"width": 568, "height": 320}}), ("desk", DESK)):
             s = See(b, **kw)
             for pid, shape in ((A, "wide"), (T_, "tall"), (Q_, "square"), (W_, "a long name")):
                 for where in ("home", "page"):
@@ -484,7 +484,7 @@ with sync_playwright() as pw:
                     s.run("() => T.scrollIntoView({ block: 'center' })")
                     s.pg.wait_for_timeout(250)
                     z = saw[f"{name} {where} {shape}"] = s.run(STAND)
-                    if not well(z, small=name == "small" and shape in ("tall", "a long name")):
+                    if not well(z, small=name.startswith("small") and shape in ("tall", "a long name")):
                         bad[f"{name} {where} {shape}"] = z
             s.close()
         check("it stands in the corner of its paper at the bottom right, whole, on any shape and any screen, no wider than its share however long it is, and nothing lies over it", not bad, json.dumps(bad or list(saw.items())[:3]))
