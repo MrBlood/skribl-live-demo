@@ -350,7 +350,7 @@ with sync_playwright() as p:
             q.wait_for_timeout(300)
             t = q.evaluate("""() => [...document.querySelectorAll('.lc-tag')].map(t => { const r = t.getBoundingClientRect(), at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
                                 return [t.textContent, !!at && t.contains(at)]; })""")
-            want = {"Pen", "Eraser", "Undo", "Redo", "Photo and music", "Post", "Menu"}      # (Tune is a row of the menu, in words, and so are the pill's two)
+            want = {"Pen", "Eraser", "Undo", "Redo", "Text", "Photo", "Music", "Post", "Menu"}      # (Tune is a row of the menu, in words, and so are the pill's two; Photo and Music are tabs down the side here)
             check(f"{name}: ? puts a painted name tag on every button ({len(t)})",
                   want <= {x[0] for x in t} and all(x[1] for x in t), str(t))
             q.locator(".lc-tag", has_text="Menu").click()

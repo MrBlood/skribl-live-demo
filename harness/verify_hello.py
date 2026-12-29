@@ -1258,8 +1258,11 @@ def _site_rows(bb, at_site, at_other):
     q.wait_for_timeout(500)
     goes["recording"] = q.evaluate(SEEN)
     q.click("#recordBtn")
-    # (What is said comes in clear of the pill, where there is one: verify_padbloob's.)
+    # (What is said comes in clear of the pill, where there is one: verify_padbloob's.) IT COMES 14ms AFTER THE PRESS, so it is waited for before it is
+    # waited out: asked at once whether it had gone, on a runner quick enough, it had not come, and the row read the tab as it stepped aside for it
+    # (main red after #1589, one shard; made to happen here every time by asking with nothing between).
     try:
+        q.wait_for_function("() => { const s = document.getElementById('toast'); return !s.hidden && s.classList.contains('show'); }", timeout=5000)
         q.wait_for_function("() => { const s = document.getElementById('toast'); return s.hidden || !s.classList.contains('show'); }", timeout=10000)
         q.wait_for_function(TAB_SHOWN, timeout=5000)
     except Exception:  # noqa: BLE001 -- the row says so

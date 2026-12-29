@@ -975,3 +975,23 @@ standing on the paper.
 - [ ] Flip, a new one: the paper is square, as it was, and stands clear of the
       bar. (On a phone with more room than yours a new flip may open tall now:
       the shape that shows largest is picked, and the paper has more room.)
+
+## The side tabs, on your computer (Dec 28; no Windows here, and nobody's own hand has been on them)
+
+In a wide window, Make, Draw. THE TELL for the new build: **Pen**, **Text**,
+**Photo** and **Music** down the right side, and no picture-and-music button in
+the row under the drawing.
+
+- [ ] Press each: its drawer comes out beside the drawing, joined to the tabs
+      with nothing between them. Press the same one again: it goes.
+- [ ] Throw the mouse at the right edge of the window beside a tab, and press:
+      that is the tab too.
+- [ ] Draw with a drawer out: it stays, and the tabs fade while the pen is down.
+- [ ] The words on them are as big and as dark as Pen, Eraser and Shape at the
+      bottom, and none is cut off (Windows' own letters are not in this box).
+- [ ] `•••` → **Tune**, then a tab: the tabs have not moved, and the drawer
+      stands beside Tune.
+- [ ] Turn to **Bloob**: Style, Size and Ink are there. Turn back: the four are.
+- [ ] Make the window narrow: the tabs go and the button is in the row again.
+      Make it wide: they are back.
+- [ ] Flip, the same, with its pages under the drawing.

@@ -18,7 +18,7 @@
 <title>{{ _brand_name }} · Flip</title>
 {# Same design system as the editor: real tokens, .header/.btn/.icon-btn/.slider/.seg-slider. #}
 <link rel="stylesheet" href="{{ skribl_asset('styles.css') }}">
-{% if two_sides %}<link rel="stylesheet" href="{{ skribl_asset('sidepill.css') }}">{% endif %}{% if bloob_goes %}<link rel="stylesheet" href="{{ skribl_asset('papertabs.css') }}">{% endif %}
+{% if two_sides %}<link rel="stylesheet" href="{{ skribl_asset('sidepill.css') }}">{% endif %}<link rel="stylesheet" href="{{ skribl_asset('sidetabs.css') }}">{% if bloob_goes %}<link rel="stylesheet" href="{{ skribl_asset('papertabs.css') }}">{% endif %}
 {# learncard.css: the card on the button (lib/learncard.js), its own sheet so
    the Skribl site can wear the same card; see that sheet's header. #}
 <link rel="stylesheet" href="{{ skribl_asset('learncard.css') }}">
@@ -409,6 +409,8 @@
          (exactly like the Pad's docked tab panels). #}
     <div class="flip-drawers" id="flipDrawers">
       {# Draw drawer (shared partial — Pad + Flip) #}
+      {# The tabs down a computer's side (shared — Pad + Flip). #}
+      {% include 'skribl/_skribl_side_tabs.html' %}
       {% with kind='flip' %}{% include 'skribl/_skribl_draw_drawer.html' %}{% endwith %}
       {# Text's drawer, as on the Pad (lib/textwrite.js). #}
       {% with text_from='flip', part='drawer' %}{% include 'skribl/_skribl_text.html' %}{% endwith %}
@@ -587,6 +589,7 @@
   {# The pill in the bar, where the paper has two sides (lib/sidepill.js); where it has one, the mode's word on its tab, where it stands on the paper and its
      colour (lib/modetab.js: it only watches). lib/papertabs.js: that word's ink, and the two tabs a post's picture has on the Post sheet. #}
   {% if two_sides %}<script src="{{ skribl_asset('lib/sidepill.js') }}" defer></script>{% endif %}
+  <script src="{{ skribl_asset('lib/sidetabs.js') }}" defer></script>
   {% if bloob_goes or not two_sides %}<script src="{{ skribl_asset('lib/papertabs.js') }}" defer></script>{% endif %}
   {% if not two_sides %}<script src="{{ skribl_asset('lib/modetab.js') }}" defer></script>{% endif %}
   <script src="{{ skribl_asset('lib/autosavepill.js') }}" defer></script>

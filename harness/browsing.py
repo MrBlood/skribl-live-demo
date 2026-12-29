@@ -264,6 +264,18 @@ _PAD_CUR = ("() => { const c = (typeof _padDrawerCtl !== 'undefined' && _padDraw
 _TOOL = "() => (typeof flipTool !== 'undefined') ? flipTool : tool"
 
 
+# THE TABS DOWN A COMPUTER'S SIDE (lib/sidetabs.js, Dec 28). In a wide window Pen, Text, Photo and Music have a tab each at the window's right, and on the
+# words' side Style, Size and Ink; the row under the drawing has none of those buttons then, nor the drawer its Photo | Music strip. On a phone, and in a
+# window with no room for them, all of it is where it was. So a suite asks which way in this page has, and presses that one, as a person would.
+_SIDE_TABS = "() => document.documentElement.classList.contains('side-tabs-on')"
+_WAYS_IN = {"draw": "#penToolBtn", "photo": "#mediaOpenBtn", "music": "#mediaOpenBtn", "blstyle": "#blStyleBtn", "blsize": "#blSizeBtn", "blink": "#blInkBtn"}
+
+
+def way_in(page, name):
+    """The control that opens drawer `name` in this window, and puts it away again."""
+    return f'#sideTabs .sd-tab[data-drawer="{name}"]' if page.evaluate(_SIDE_TABS) else _WAYS_IN[name]
+
+
 def ears(page, timeout=20000):
     """Skribl's ears have come (lib/musicears.js): they are asked for once the
     page is idle, not in a first open (lib/musicdrawer.js), so whatever reads
@@ -281,6 +293,8 @@ def pad_drawer(page, name, settle=350):
             page.click("#penToolBtn"); page.wait_for_timeout(120)
         if page.evaluate(_PAD_CUR) != "draw":
             page.click("#penToolBtn")
+    elif page.evaluate(_SIDE_TABS):
+        page.click(way_in(page, name))
     else:
         if page.evaluate(_PAD_CUR) not in ("photo", "music"):
             page.click("#mediaOpenBtn"); page.wait_for_timeout(120)
@@ -310,7 +324,7 @@ def pad_drawer_close(page, settle=300):
     if cur == "draw":
         page.click("#penToolBtn")
     elif cur in ("photo", "music"):
-        page.click("#mediaOpenBtn")
+        page.click(way_in(page, cur))
     else:
         return
     waits.settle(page, settle)

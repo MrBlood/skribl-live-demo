@@ -291,6 +291,15 @@ with sync_playwright() as p:
         c.add_init_script("try{if(!localStorage.getItem('skribl_posted_v1'))localStorage.setItem('skribl_posted_v1'," + _json.dumps(_POSTED) + ")}catch(e){}")
         return c
 
+    def with_strip(q):
+        """Photo's drawer in a window that has its Photo | Music: on a desk wide enough for the tabs down the side each has a tab of its own
+        (lib/sidetabs.js), and the strip, this suite's pill, is not there."""
+        q.set_viewport_size({"width": 880, "height": 900})
+        waits.sized(q, 880, 900)
+        waits.settle(q, 400)
+        browsing.pad_drawer(q, "photo")
+        waits.settle(q, 400)
+
     def settle(q, ms=700):
         # The page settled, not a guessed 700ms: waits.settle ends as soon as
         # nothing the page has in flight (a drawer's slide, a scroll, a timer)
@@ -526,7 +535,7 @@ with sync_playwright() as p:
             if route in ("/skribl-pad", "/flip"):
                 # Photo | Music lives in the media card, not in Tune.
                 waits.tune(q); settle(q, 400)
-                browsing.pad_drawer(q, "photo"); settle(q)
+                with_strip(q); settle(q)
                 fb += [f for f in q.evaluate(FB) if f["key"] == "mediaTabs"]
                 check(f"FALLBACK: {route} had Photo | Music's placed pill to take away",
                       any(f["key"] == "mediaTabs" for f in fb), str([f["key"] for f in fb]))
@@ -561,7 +570,7 @@ with sync_playwright() as p:
                 waits.tune(q); settle(q, 400)
                 browsing.pad_drawer(q, "draw"); settle(q, 400)
                 rows += q.evaluate(EDGE)
-                browsing.pad_drawer(q, "photo"); settle(q, 400)
+                with_strip(q)
                 rows += q.evaluate(EDGE)
                 browsing.pad_drawer_close(q)
                 if route == "/flip":
@@ -806,7 +815,7 @@ with sync_playwright() as p:
                     browsing.pad_drawer(q, "draw"); settle(q, 400)
                     q.click(".dp-tile[data-dp=brush]"); settle(q, 500)
                 if name == "Photo | Music":
-                    browsing.pad_drawer(q, "photo"); settle(q, 400)
+                    with_strip(q)
                 sel = q.evaluate("(s) => { const e = document.querySelector(s); if (!e) return null; e.setAttribute('data-fprobe', ''); return '[data-fprobe]'; }", sel)
                 if not sel:
                     check(f"FOCUS: {route} {name} — a selected option was found to focus", False, "none"); continue
@@ -834,6 +843,7 @@ with sync_playwright() as p:
             q.wait_for_function("() => document.getElementById('photoUploadBtn').classList.contains('loaded')", timeout=20000)
             settle(q, 500)
             results_rows.append(("Fill / Fit / Stretch", ring(q, ".photo-fit-group .photo-fit-btn:nth-of-type(2)")))
+            with_strip(q)
             results_rows.append(("Photo | Music", ring(q, "#mediaTabs > [aria-selected='true']")))
             for name, d in results_rows:
                 check(f"FOCUS: {route} {name} — the focus ring shows on all four sides (no track clips it)",

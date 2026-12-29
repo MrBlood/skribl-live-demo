@@ -191,6 +191,7 @@ from assertions import make_check
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "harness"))
+import browsing  # noqa: E402
 sys.path.insert(0, str(ROOT / "harness" / "tools"))
 PART = os.environ.get("SOCIALDRAWBACK_PART", "")
 # TWO FILES (Dec 24): this one runs every section but the ones LATER names, and
@@ -1209,10 +1210,11 @@ with sync_playwright() as p:
             over = fr.evaluate("""() => { const t = document.getElementById('toast').getBoundingClientRect(), p = document.querySelector('.db-pill').getBoundingClientRect();
               return { hit: t.top < p.bottom && t.bottom > p.top && t.left < p.right && t.right > p.left, toast: [Math.round(t.top), Math.round(t.bottom)],
                        pill: [Math.round(p.top), Math.round(p.bottom)], shown: getComputedStyle(document.getElementById('toast')).visibility !== 'hidden' && t.height > 0 }; }""")
-            fr.click("#mediaOpenBtn")
+            media_at = browsing.way_in(fr, "photo")        # (the row's button, or its tab down the side where those stand)
+            fr.click(media_at)
             pg.wait_for_timeout(150)
-            aside["media"] = fr.evaluate("() => [document.getElementById('mediaOpenBtn').getAttribute('aria-expanded'), document.getElementById('toast').textContent]")
-            aside["dim"] = fr.evaluate("() => ['eraserToolBtn', 'mediaOpenBtn', 'recolorBtn'].map(i => getComputedStyle(document.getElementById(i)).opacity)")
+            aside["media"] = fr.evaluate("(sel) => [document.querySelector(sel).getAttribute('aria-expanded'), document.getElementById('toast').textContent]", media_at)
+            aside["dim"] = fr.evaluate("(sel) => ['#eraserToolBtn', sel, '#recolorBtn'].map(i => getComputedStyle(document.querySelector(i)).opacity)", media_at)
             fr.evaluate("() => document.getElementById('recolorBtn').click()")
             pg.wait_for_timeout(250)
             aside["recolor"] = fr.evaluate("() => SkriblPadRecolor.isArmed()")
@@ -4306,9 +4308,10 @@ with app.app_context():
             fr.evaluate("() => document.querySelector('.bg-swatch[data-bg=\"#0d0f14\"]').click()")
             pg.wait_for_timeout(200)
             aside16["paper"] = [fr.evaluate("() => String(bgColor).toLowerCase()"), fr.evaluate(TOAST)]
-            fr.evaluate("() => document.getElementById('mediaOpenBtn').click()")
+            media16 = browsing.way_in(fr, "music")
+            fr.evaluate("(sel) => document.querySelector(sel).click()", media16)
             pg.wait_for_timeout(200)
-            aside16["media"] = [fr.evaluate("() => document.getElementById('mediaOpenBtn').getAttribute('aria-expanded')"), fr.evaluate(TOAST)]
+            aside16["media"] = [fr.evaluate("(sel) => document.querySelector(sel).getAttribute('aria-expanded')", media16), fr.evaluate(TOAST)]
             aside16["dim"] = fr.evaluate("() => ['addblank', 'addcopy', 'eraserToolBtn'].map(i => getComputedStyle(document.getElementById(i)).opacity)")
             check("while drawing back the pages stay hers: Blank adds none (\"Pages can’t be added, moved or deleted while"
                   " drawing back.\"), a tile's hold keeps hers (\"The timing is Ana’s while drawing back.\"), Paste adds"

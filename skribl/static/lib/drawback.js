@@ -348,7 +348,7 @@
   function shapeWords() { return 'The shape is ' + hers() + ' while drawing back.'; }
   var ASIDE = [
     { sel: '.bg-swatch[data-bg], #customBgBtn, #customBgInput, #grainSeg [data-grain]', words: function () { return 'The background is ' + hers() + '.'; } },
-    { sel: '#mediaOpenBtn', words: function () { return 'The background and music are ' + hers() + '.'; } }
+    { sel: '#mediaOpenBtn, #sideTabs [data-drawer="photo"], #sideTabs [data-drawer="music"]', words: function () { return 'The background and music are ' + hers() + '.'; } }
   ];
   /* A FLIP'S PAGES AND TIMING: every way in (its buttons, keys, the \u22ef, a hold
      on a tile, the menu's shape) is a function of Flip's that asks first and

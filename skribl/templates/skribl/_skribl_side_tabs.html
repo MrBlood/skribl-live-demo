@@ -1,0 +1,35 @@
+{# TABS DOWN A COMPUTER'S SIDE (FUTURE.md 6bl; the owner's own idea, Dec 28: "tabs on the side to open the drawers so you can click pen or media or
+   text, etc with ease", and their yes to the mock). A press each for the four drawers there are, Pen, Text, Photo and Music; on the words' side, its three,
+   Style, Size and Ink. The open one stands on the tile Pen has in the row under the drawing, and the drawer and its tabs are one piece.
+   Shared by the Pad and Flip, right after that row and before the drawers, for the keyboard's order. SHOWN WHERE <html> SAYS side-tabs-on: a computer's
+   window with room for a drawer beside the drawing (lib/chromefit.js tabs, asked by _skribl_fit_early.html before anything paints). There the row under the
+   drawing has no Photo and music, since each has its tab. Elsewhere all of it is as it was. sidetabs.css is their look, lib/sidetabs.js their doing. #}
+{% from 'skribl/_skribl_nib.html' import nib %}
+{% macro sd_tab(drawer, panel, word) %}<button type="button" class="sd-tab" data-drawer="{{ drawer }}" aria-controls="{{ panel }}" aria-expanded="false">{{ caller() }}<span>{{ word }}</span></button>{% endmacro %}
+{% macro sd_icon() %}<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{{ caller() }}</svg>{% endmacro %}
+<div class="side-tabs" id="sideTabs" role="group" aria-label="Drawers">
+  <span class="sd-tile" aria-hidden="true"></span>
+  <div class="sd-set" data-side="skribl">
+    {% call sd_tab('draw', 'drawPanel', 'Pen') %}{{ nib() }}{% endcall %}
+    {% call sd_tab('text', 'txSheet', 'Text') %}{% call sd_icon() %}<path d="M5 7V5h14v2"/><path d="M12 5v14"/><path d="M9 19h6"/>{% endcall %}{% endcall %}
+    {% call sd_tab('photo', 'photoPanel', 'Photo') %}{% call sd_icon() %}<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>{% endcall %}<i class="tab-dot" data-mirrors="photoTabDot" hidden></i>{% endcall %}
+    {% call sd_tab('music', 'musicPanel', 'Music') %}{% call sd_icon() %}<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>{% endcall %}<i class="tab-dot" data-mirrors="musicTabDot" hidden></i>{% endcall %}
+  </div>
+  {# (Their icons are the row's own, put here as the words' side comes: lib/sidetabs.js.) #}
+  {% if two_sides %}<div class="sd-set" data-side="bloob">
+    {% call sd_tab('blstyle', 'blStyle', 'Style') %}{% endcall %}
+    {% call sd_tab('blsize', 'blSize', 'Size') %}{% endcall %}
+    {% call sd_tab('blink', 'blInk', 'Ink') %}{% endcall %}
+  </div>{% endif %}
+  <span class="sd-join" aria-hidden="true"></span>
+</div>
+{# A press before lib/sidetabs.js has come is kept for it, and is a press all the same. AND WHERE IT DOES NOT COME, or sidetabs.css does not (a weak signal,
+   the first open after an update), there are no tabs, and Photo and music is in the row as ever: nobody is left with four tabs that do nothing. #}
+<script nonce="{{ csp_nonce }}">(function (t) {
+  t.addEventListener('click', function (e) { var b = e.target.closest('.sd-tab'); if (b && !window.SkriblSideTabs) t.sdEarly = b; });
+  document.addEventListener('DOMContentLoaded', function () {
+    var s = getComputedStyle(t);
+    if (window.SkriblSideTabs && (s.display === 'none' || s.position === 'fixed')) return;
+    t.remove(); document.documentElement.classList.remove('side-tabs-on');
+  });
+})(document.getElementById('sideTabs'));</script>
