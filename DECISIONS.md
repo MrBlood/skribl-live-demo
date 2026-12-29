@@ -81572,6 +81572,20 @@ ON APPLE'S OWN iPHONE 17 (the simulator; `cal/lab-names`), with a finger, light 
 TWO CHECKS OLDER THAN IT MENDED ON THE WAY: `verify_sheetstill` took a glide that sets out again for a hop (red once on GitHub, on this branch: the wrapping paper's own picture coming one frame after the glide began; made to happen here, and the old real hop put back is still caught); and `verify_ways` 10 read where the name stands while the tip was nudging it (red once in the iPhone's engine).
 NOT TESTED: the owner's own phone.
 
+## After v331 -- The clips in How it works, filmed again (Dec 29, morning; THE OWNER, of what was started and not finished: "Then finish all those things")
+
+TWENTY-NINE OF THEM, light and dark, still had the old bar: "skribl pad" written in it, and Tune's button, which went with the pill (Dec 28). Filmed again in the real Pad and Flip as each was, by the same script; the lesson and the pace are what they were.
+EACH LOOKED AT, three moments of every one, and two beside the old ones, twelve moments each. They weigh 38.8 MB in all where they were 37.9, and a page loads the one it plays.
+CHECKED: `verify_helpdemos.py`, `verify_helpclaims.py`, `verify_learncard.py`.
+
+## After v331 -- Your name on a computer's Post sheet stood a few px off (Dec 29, 9:26 to 10 AM; Cal's own fault, live for the owner alone from 9:08)
+
+WHAT WAS WRONG. On a computer the Post sheet comes up from 0.97 of its size. The name measured itself on the way up, by what was seen then, so it was a thirtieth too small and stood up to a twenty-fifth of the picture away from where it had been put, and stayed so: nothing that is watched changes its size as a scale goes. On a phone the sheet only slides up, so there it was right. WHAT WAS KEPT AND POSTED WAS RIGHT ALL ALONG; the sheet's little picture was not.
+THE CHECK HAD SAID SO, AND IT WAS READ WRONG. The iPhone's engine was red on it before sliding went in, and Cal called it the check's: a sheet read while it was still rising. The check was made to wait, sliding went in, and the same row came back red with the same numbers. #1599's words on it are wrong; this is what it was. Here it had been green because this box's browser is a phone in that row, and that engine a computer.
+MENDED: the picture is measured as it is laid out, whatever it is seen at, and once more as the sheet stops (`lib/postname.js` sizeNow). A row of its own on a computer, in every engine: red on what was live, .845 .262 shown at .805 .239.
+TWO OLDER ROWS MENDED BESIDE IT, neither of them about names. `verify_sociallikes`, red on main after #1598 (PostgreSQL 1): a glide read after a frame five frames long is five frames on, and is judged so now (made to happen here by holding the page as the glide set out; a real snap is still red). `verify_musicthree`, red on a branch, here and on main alike: a beat tapped by a timer is as fast as it was really tapped, 118 where the timer had been asked for 120.
+FLIP: shared, the one Post sheet.
+
 ## After v331 -- Four loose ends of the keeping (Dec 29, 7 to 8 AM; THE OWNER, of what was started and not finished: "Then finish all those things")
 
 1. FLIP GOES ON ASKING FOR A PHOTO THAT CAME LATE, as the Pad has since Dec 25. It asked its store once, as it opened, and where that one answer was late or refused, "Media missing" stood for the whole visit over a photo, a song or a paper that was kept. It asks three times by itself now, after a save, as the page is looked at again and as a drawer opens; not where the store has answered that it has none, not with the pen down, and not in a tab whose flip another tab has gone on with. WHEN IT IS ASKED IS ONE PIECE NOW, for both editors (`lib/othertab.js` again); what is owed stays each one's own. It was first written for Flip a second time over, and the rule that counts what the two editors have twice (`verify_surfaces`) said no.

@@ -26,7 +26,14 @@
         return { size: s.cssWidth ? [s.cssWidth, s.cssHeight] : null, strokes: f.strokes || [], upto: 1 / 0, picture: img.naturalWidth ? { of: img, x: 0, y: 0, w: img.naturalWidth, h: img.naturalHeight } : null };
       }
     };
-    var N = global.SkriblSignedName.on({ el: frame, me: me, name: name, side: function () { return up; }, busy: function () { return going; }, words: function () { return B; } });
+    /* THE PICTURE AS IT IS LAID OUT, not as it is seen on its way: a desk's sheet comes up from 0.97 of its size (styles.css), and a name that measured itself
+       by what was seen then was a little small and stood a little off, and stayed so (Dec 29): nothing watched changes its size as a scale goes. */
+    function sizeNow() {
+      var f = frame.getBoundingClientRect(), w = frame.offsetWidth, k = w ? f.width / w : 1, by = name.offsetParent, r = by ? by.getBoundingClientRect() : f;
+      if (Math.abs(k - 1) < 0.006) return f;      // (a frame's own part of a px, or nothing)
+      return { left: r.left + (f.left - r.left) / k, top: r.top + (f.top - r.top) / k, width: f.width / k, height: f.height / k };
+    }
+    var N = global.SkriblSignedName.on({ el: frame, box: sizeNow, me: me, name: name, side: function () { return up; }, busy: function () { return going; }, words: function () { return B; } });
 
     // The words as they will go, laid on the picture: again wherever they, or how they come, have changed.
     function lay() {
@@ -119,7 +126,7 @@
       return n / Math.max(1, lights.length);
     }
     function quietest() {
-      var f = frame.getBoundingClientRect(), q = me.now(), as = o.keep().written(), w = WIDE, h = Math.round(WIDE * f.height / f.width), c = doc.createElement('canvas'), g, d, L, R = N.free(), W = name.offsetWidth, H = name.offsetHeight, k = w / f.width, best = 0, all, part = page.wrap, s;
+      var f = frame.getBoundingClientRect(), q = me.now(), as = o.keep().written(), w = WIDE, h = Math.round(WIDE * f.height / f.width), c = doc.createElement('canvas'), g, d, L, R = N.free(), W = name.offsetWidth, H = name.offsetHeight, k = w / sizeNow().width, best = 0, all, part = page.wrap, s;
       if (!q.picture || !f.width || !h) return null;
       c.width = w; c.height = h; g = c.getContext('2d', { willReadFrequently: true });
       try {
@@ -216,6 +223,9 @@
     }
     img.addEventListener('load', function () { page = null; if (!name.hidden) { stand(); N.shade(); if (field) pictures(); } });
     if (global.ResizeObserver) new global.ResizeObserver(function () { if (!name.hidden) N.place(); }).observe(frame);
+    // (And to the last px once the sheet has risen: the end of a scale is no size of anything's.)
+    var up_ = frame.closest('.menu-sheet');
+    if (up_) up_.addEventListener('transitionend', function (e) { if (e.target === up_ && !name.hidden) N.place(); });
     return { show: show };
   }
   global.SkriblPostName = { on: on };

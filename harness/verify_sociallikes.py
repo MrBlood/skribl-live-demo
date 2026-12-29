@@ -728,9 +728,9 @@ DOT = r"""(sel) => { const a = document.querySelector(sel); if (!a || !a.getClie
 # box, the heart's width, and where the next thing in its row (Share) starts.
 HSAMPLE = r"""([sel, ms]) => { window.__hf = []; const el = document.querySelector(sel); const t0 = performance.now();
   const after = el.nextElementSibling;
-  const step = () => { const svg = el.querySelector('svg.ic-heart'), r = svg.getBoundingClientRect();
+  const step = (ft) => { const svg = el.querySelector('svg.ic-heart'), r = svg.getBoundingClientRect();
     const g = s => getComputedStyle(svg.querySelector(s)), n = el.querySelector('.lk-n');
-    window.__hf.push({ t: Math.round(performance.now() - t0), off: parseFloat(g('.ht-ink').strokeDashoffset),
+    window.__hf.push({ ts: ft, t: Math.round(performance.now() - t0), off: parseFloat(g('.ht-ink').strokeDashoffset),
       dash: g('.ht-ink').strokeDasharray, ink: +g('.ht-ink').opacity, fill: +g('.ht-fill').opacity,
       line: +g('.ht-line').opacity, x: r.left, y: r.top, w: r.width, h: r.height,
       pw: el.getBoundingClientRect().width, sw: after ? after.getBoundingClientRect().left : null,
@@ -896,12 +896,18 @@ def faded(ops):
     return len([o for o in ops if o is not None and 0.03 < o < 0.97])
 
 
-def glide_of(xs):
+def glide_of(xs, at=None):
     """How a thing moved over frames: the frames it moved on, its largest step,
-    and the whole way (a snap goes the whole way in one frame)."""
+    and the whole way (a snap goes the whole way in one frame). `at`, each
+    frame's own time: then each step is judged for a frame of ordinary length
+    (WORKING-AGREEMENTS, "A step of a glide"), and `frames` is how many of
+    those it moved over: read after a frame five frames long it is five frames
+    on, and has not hopped. (Main red after #1598, a row older than the rule:
+    8.44 of 11.55px in one read, on a runner that held the page up.)"""
     steps = [abs(b - a) for a, b in zip(xs, xs[1:])]
-    return {"frames": len([s for s in steps if s > 0.3]), "step": round(max(steps or [0]), 2),
-            "way": round(abs(xs[-1] - xs[0]), 2) if xs else 0}
+    long = [max(1.0, (q - p) / (1000 / 60)) for p, q in zip(at, at[1:])] if at else [1] * len(steps)
+    return {"frames": round(sum(n for s, n in zip(steps, long) if s > 0.3)), "step": round(max([s / n for s, n in zip(steps, long)] or [0]), 2),
+            "way": round(abs(xs[-1] - xs[0]), 2) if xs else 0, **({"read": round(max(steps or [0]), 2), "longest": round(max(long or [1]), 1)} if at else {})}
 
 
 def spread(fs, key):
@@ -1638,9 +1644,9 @@ with sync_playwright() as p:
                     break
                 print(f"  (the count's glide, look {look6}: the browser painted nothing for {gap6} ms"
                       f"{', looking again' if look6 < 3 else ''})")
-            g = glide_of([f["sw"] for f in fs])
+            g = glide_of([f["sw"] for f in fs], [f["ts"] for f in fs])
             ns = [f["n"] for f in fs if f["n"] is not None]
-            g2 = glide_of([f["sw"] for f in fs2])
+            g2 = glide_of([f["sw"] for f in fs2], [f["ts"] for f in fs2])
             ns2 = [f["n"] for f in fs2 if f["n"] is not None]
             first_move = next((i for i, f in enumerate(fs2) if abs(f["sw"] - fs2[0]["sw"]) > 0.3), None)
             first_fade = next((i for i, f in enumerate(fs2) if f["n"] is not None and f["n"] < 0.97), None)

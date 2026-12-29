@@ -384,12 +384,16 @@ with sync_playwright() as pw:
         c, q, errs = editor(b, path)
         add(q, "waltz")
         door(q, "beat")
-        TAP = """(o) => new Promise((res) => { const b = document.getElementById('musicTapBtn'); let i = 0;
-          const go = () => { b.click(); if (++i < o.n) setTimeout(go, i === 1 ? 600 : o.gap); else setTimeout(res, 2600); }; go(); })"""
-        q.evaluate(TAP, {"n": 7, "gap": 500})
+        # (Against what was TAPPED, and not what the timer was asked for: on a busy box each comes some 8ms late, and 118 is then right where 120 was
+        #  wanted. Red so on GitHub and here, on main too, Dec 29.)
+        TAP = """(o) => new Promise((res) => { const b = document.getElementById('musicTapBtn'), at = []; let i = 0;
+          const go = () => { at.push(performance.now()); b.click(); if (++i < o.n) setTimeout(go, i === 1 ? 600 : o.gap); else setTimeout(() => res(at), 2600); }; go(); })"""
+        at = q.evaluate(TAP, {"n": 7, "gap": 500})
+        gaps = sorted(y - x for x, y in zip(at, at[1:]))
+        tapped = 60000 / gaps[len(gaps) // 2]
         tt = q.evaluate("() => musicTempo") or {}
         check(f"{name}: a beat tapped on the waltz is the taps' own, and still in three",
-              abs(tt.get("bpm", 0) - 120) <= 1 and not tt.get("heard") and tt.get("bar") == 3, f"tempo {tt}")
+              abs(tt.get("bpm", 0) - tapped) <= 1.6 and abs(tapped - 120) < 8 and not tt.get("heard") and tt.get("bar") == 3, f"tempo {tt}; tapped at {tapped:.1f}")
         c.close()
 
     print("\nKEPT -- the bar comes back with the song")
