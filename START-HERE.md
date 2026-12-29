@@ -1084,6 +1084,7 @@ rather than a shared rule.
 | `pointbudget.js` | Pad+Flip | The DOCUMENT's budget — the numbers the editors were spending without being able to see them. |
 | `pointpack.js` | Pad+Flip | A LONG DRAWING, PACKED: the compact form both editors' autosaves keep their points in once a drawing is long (v322 plan, step 1). |
 | `pointwrite.js` | Pad+Flip+face | How a point is WRITTEN — the shared rule for both editors' serializers. |
+| `postchoices.js` | Pad+Flip | THE POST SHEET'S CHOICES, FIVE BUTTONS (skribl/_skribl_post.html, both editors; the owner, Dec 29: "Some of the menus are huge, can they be more manageable?", and of the ways shown them, B, with "your pick of 5 buttons"; DECISIONS.md, "The Post sheet, five buttons"). |
 | `posted.js` | Pad+Flip+library | Your Skribls — a local record of what you have posted. |
 | `postedaudio.js` | Pad+Flip | What a POST stores, which is deliberately not what an EXPORT downloads. |
 | `postedcard.js` | Pad+Flip+face | Compositing /s/<id>/card.png — the post-time half of lib/sharecard.js. |

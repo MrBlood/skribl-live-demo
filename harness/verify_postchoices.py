@@ -10,20 +10,21 @@ manageable?", and "I like your pick of 5 buttons"; docs/SOCIAL-SITE.md section 1
      holds one height: 2). And a wrap done again has the Wrap row alone, no buttons.
   5. THE KEYBOARD: one stop for Tab, the arrows, Home and End between them, each row named by its button; forced colours leave the lit one an edge.
 
-POSTCHOICES_PART=<n>[,<m>] runs those parts only.
+POSTCHOICES_ONLY=<n>[,<m>] runs those parts only (namesite.py).
 """
 import json
 import pathlib
 import sys
 
-sys.path[:0] = [str(pathlib.Path(__file__).resolve().parent)]
+sys.path[:0] = [str(pathlib.Path(__file__).resolve().parent), str(pathlib.Path(__file__).resolve().parent / "tools")]
 
 from namesite import BASE, OWN, PHONE, POEM, Pen, Rows, See, drawing, juno, sync_playwright, waits  # noqa: E402
 import browsing  # noqa: E402
+import ownphone  # noqa: E402
 
 rows = Rows("POSTCHOICES", __file__)
 part, check = rows.part, rows.check
-OWNERS = dict(viewport={"width": 402, "height": 812}, is_mobile=True, has_touch=True)      # the page the owner's phone gives the app (tools/ownphone.py)
+OWNERS = dict(ownphone.SCREEN)      # the page the owner's phone gives the app, its home bar's 34px kept at the foot (sheet() frames it)
 TOLD = lambda s: s.ctx.add_init_script("try { localStorage.setItem('skribl_hints_off_v1', '1'); } catch (e) {}")  # noqa: E731
 
 # What the sheet shows: its buttons (those that are there), the row that is up, and where things stand.
@@ -33,7 +34,7 @@ READ = """() => { const s = document.getElementById('postSheet'), vis = (e) => !
     lit: [...row.children].filter((b) => b.getAttribute('aria-selected') === 'true').map((b) => b.dataset.postChoice), up: up.map((r) => r.id.slice(9)),
     fits: up.length ? Math.round(foot.top - up[0].getBoundingClientRect().bottom) : null, over: s.scrollHeight - s.clientHeight, side: s.scrollWidth - s.clientWidth,
     cut: [...row.querySelectorAll('.post-choice:not([hidden]) > b, .post-choice:not([hidden]) > .post-choice-says')].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent),
-    tall: [...row.children].filter((b) => !b.hidden).map((b) => Math.round(b.getBoundingClientRect().height)), wide: Math.round(document.getElementById('postPreview').getBoundingClientRect().width) }; }"""
+    tall: [...row.children].filter((b) => !b.hidden).map((b) => Math.round(b.getBoundingClientRect().height)), titled: vis(document.getElementById('postTitleInput')) }; }"""
 # Every frame, from now for `ms`: where the drawing, the title and the buttons stand, and how wide each button is.
 FILM = """(ms) => { const at = (e) => e && e.getClientRects().length ? Math.round(e.getBoundingClientRect().top * 10) / 10 : null, t = document.getElementById('postTitleInput');
   window.__film = []; const t0 = performance.now(); (function f() { window.__film.push([at(document.getElementById('postPreview')), at(t), at(document.getElementById('postChoices')),
@@ -47,6 +48,8 @@ with sync_playwright() as pw:
     def sheet(where, words=True, who=None, before=TOLD, **kw):
         """The Post sheet up over a drawing, on the Pad or in Flip."""
         s = See(b, **({"who": who, "names": False} if who else {}), before=before, **(kw or PHONE))
+        if kw.get("viewport") == OWNERS["viewport"]:
+            ownphone.frame(s.pg)
         s.pg.goto(BASE + ("/flip" if where == "Flip" else "/skribl-pad"))
         s.pg.wait_for_function(waits.EDITOR_UP)
         p = {**drawing(), **({"bloob": poem} if words else {})}
@@ -88,7 +91,7 @@ with sync_playwright() as pw:
 
     @part(2)
     def _():
-        out, moved, lit = {}, {}, {}
+        out, moved, lit, room = {}, {}, {}, {}
         for where, name, kw in (("the Pad", "the owner's phone", OWNERS), ("Flip", "the owner's phone", OWNERS), ("the Pad", "their computer", dict(viewport={"width": 1504, "height": 744})),
                                 ("the Pad", "a laptop", dict(viewport={"width": 1280, "height": 800})), ("Flip", "their computer", dict(viewport={"width": 1504, "height": 744}))):
             s = sheet(where, **kw)
@@ -100,6 +103,7 @@ with sync_playwright() as pw:
                 s.pg.wait_for_timeout(760)
                 z, film = s.pg.evaluate(READ), s.pg.evaluate("() => window.__film")
                 k = f"{where}, {name}: {key}"
+                room[k] = [z["fits"], z["over"], z["titled"]]
                 if z["up"] != [key] or z["lit"] != [key]:
                     lit[k] = [z["up"], z["lit"]]
                 if z["fits"] < 0 or z["over"] > 4 or z["side"] > 0:
@@ -110,7 +114,7 @@ with sync_playwright() as pw:
                     moved[k] = [round(gone, 1), len(film)]
             s.close()
         check("each pressed, its row is up alone and its button lit alone", not lit, json.dumps(lit))
-        check("...the whole of it over the foot, nothing to scroll and nothing past the sheet's sides: the owner's phone, their computer's window, a laptop's", not out, json.dumps(out))
+        check("...the whole of it over the foot, nothing to scroll and nothing past the sheet's sides: the owner's phone, their computer's window, a laptop's", not out and all(v[2] for v in room.values()), json.dumps(out or room))
         check("...and the drawing, the title and the buttons never move while it changes, on any frame", not moved, json.dumps(moved))
 
     @part(3)

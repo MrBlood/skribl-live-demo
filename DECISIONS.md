@@ -81676,3 +81676,24 @@ RUN AGAIN ON THE DAY'S MAIN before it went in: its rows, the ways' and the rest 
 MAIN'S RUN AFTER #1603 (52574229986, 6f56eed4) WAS RED ON ONE ROW, `verify_nameplace` 6: on a computer the arrow of "Slide your name anywhere on it." stood 3px off the name. A GUESS MADE TO HAPPEN: the Post sheet comes up from 0.97 of its size there, and the tip waited for two frames that found the name in one place. On a machine held up as the sheet rose, two did, half way: held so on purpose, the arrow was 3, 9 and 11px off, and stayed there.
 MENDED: it asks the sheet itself whether it has stopped (`lib/postname.js` tell). A row of its own, on a computer and on a phone, the rise held half a second half way: red without the mend. (A phone's sheet only slides up, and the tip goes up with it.)
 FLIP: shared, the one Post sheet.
+
+## After v331 -- The Post sheet, five buttons, built (Dec 29, afternoon; the owner's pick B: "Then I like your pick of 5 buttons")
+
+THE ASK AND THE PICKS are in "The big menus, made small", above. This is the second of the two.
+
+AS BUILT it is the picture: under the drawing, Words, Comes, Wrap, Speed and Plays, each saying what is picked, and one place below for the row of whichever is up. The same sheet serves the Pad and Flip, so both have it (a Flip has no Speed). Every control is the one that was there, in the row it was in; nothing a post carries has changed.
+
+WHAT THE PICTURE COULD NOT SAY:
+- THE DRAWING IS THE SIZE IT IS TODAY on the owner's phone, 320 by 240; the picture had it at 352 by 264. At that size the last line under Comes and under Wrap was out of sight, 37 and 47px down; now every row is whole, with nothing to scroll. Said to the owner. On their computer's window it is 248 by 186, where it was 213 by 160.
+- THE FIRST ROW IS THE FIRST THAT IS THERE (Words, where there are some; else Wrap) until somebody picks one; then theirs is the one that is up, the next time too.
+- A DESK'S CARD STANDS WHERE ITS TALLEST ROW FITS. It opened centred on the row that is up, and Flip's then ran 15px past the window as Comes came up. Found by the new check.
+- A TALL DRAWING UNDER ITS TWO TABS (everybody but the owner, for now) gives a little of its height, so that who its words are for stays in sight over Post.
+- HOW IT COMES STAYS under Just for me: they are still words the maker can watch come.
+- THE BUTTONS ARE TABS to a keyboard and a screen reader: one stop, the arrows between them.
+THE FOUR PILLARS: powerful, everything is still there; playful, the drawing keeps the middle of the sheet; simple, five words and what each is at; kind, nothing jumps and nothing hides under Post. DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? A little: less to get through between making it and letting it go.
+
+- A HOST'S "CHANGE" OPENS THE SHEET ON ITS OWN ROW: "Viewers start at Auto · Change" under a draw-back or a comment's drawing goes to Speed, "Before Play · Change" to Wrap. MISSED BY CAL AND FOUND BY THE CHECKS THAT WERE THERE (verify_socialcomments 54, verify_socialdrawback 25): the sheet came up on Wrap whatever was asked, since the whole of it had always been in view.
+
+CHECKED: verify_postchoices, new, 15 rows, on the owner's own phone frame, their computer's window and a laptop's; fifteen breaks in copies of the tree, each caught, TWO OF THEM ONLY AFTER THE CHECK WAS MENDED: its phone had no home bar, so it was 34px kinder than the owner's, and a looser Wrap row still "fitted". A THIRD had broken nothing: a rule of this change's own that did nothing, taken out. The checks that press the sheet's rows press the button first (browsing.post_row).
+AND THE PLAYER'S BUDGET, again: a line for the lit button in the shared forced-colours block went to the player whole, 50 bytes over. It is said on the button instead, as an outline nobody sees until colours are forced.
+NOT TESTED: the owner's own phone and Windows; Segoe UI.
