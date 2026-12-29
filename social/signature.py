@@ -1,14 +1,21 @@
 """A MAKER'S NAME, as it stands in the corner of a drawing that has words (FUTURE.md 6az; the signature: the owner's pick of twenty-one ways,
 Dec 28, DECISIONS.md, "The owner's answers"). Touched, the drawing's own lines become its words (Skribl's skribl_inline `signed`,
-lib/signedname.js). A name is lines, never letters: a first name in the Skribl hand, the owner's own letters, which everybody has in Text.
+lib/signedname.js). A name is lines, never letters: the ones their finger drew, once, on a strip of paper; and until somebody has, their first name
+in the Skribl hand, the owner's own letters, which everybody has in Text.
 
-  * signature_of(who)       what a page draws of it, or None where the person looking has the paper's two tabs
+  * signature_of(who)       what a page draws of it, or None where the person looking has the paper's two tabs. bring(ids) reads a page's at once
+  * check(said)             a name as a browser sends it, made what is kept, or None: nothing past it is trusted
+  * keep, drop, put_down    the one writer of social_signatures (models.Signature)
   * signed_link(skribl_id)  the same for the page a drawing's link opens (Skribl's set_signature_resolver; app.py installs it)
   * trying()                WHO HAS NAMES: the site's admin, once they have picked them in Settings (Watching). Everybody else has the two tabs, until
                             the owner has seen the real thing and said so; then this goes, and the tabs with it
 
-THE MAKING OF ONE is all here and asks nothing of anybody: lettered() sets a first name in a hand, and mark() makes of its lines a few SVG paths, a
-capital CAP of its units tall, y down from the baseline, with the pen's own stroke under them.
+WHAT IS KEPT OF A SIGNED ONE: {"wide": the strip's width, "lines": [[x, y, w, t, dx, dy, dw, dt, ...], ...]}, whole numbers, each point said as how far
+it is from the one before: where (tenths of the strip's own pixels), how wide the pen was (the same) and when (ms from the first touch). So it is as it was
+written, its pace with it, and what a page draws of it can be made again, better.
+
+THE MAKING OF ONE is all here and asks nothing of anybody: lettered() sets a first name in a hand, drawn() takes a signed one's lines, and mark() makes of
+either a few SVG paths, a capital CAP of its units tall, y down from the baseline, with the pen's own stroke under them.
 """
 import functools
 import json
@@ -106,15 +113,15 @@ def _num(v):
     return s[:-2] if s.endswith(".0") else s
 
 
-def mark(lines, slant=0.0):
-    """What a page draws of a name: {"d": [[path, how wide a pen], ...], "box": the viewBox, "wide", "high", "base"}; the last path but none is
+def mark(lines, slant=0.0, up=0.0):
+    """What a page draws of a name (`up`: how much nearer than its own place the stroke under it is): {"d": [[path, how wide a pen], ...], "box": the viewBox, "wide", "high", "base"}; the last path but none is
     the stroke under it. A little aslant, as a name is."""
     lo, hi = min(p[0] - p[2] / 2 for r in lines for p in r), max(p[0] + p[2] / 2 for r in lines for p in r)
     k = min(1.0, WIDEST / (hi - lo))
     lines = [[((x - lo) * k, y * k, w * (k + 1) / 2) for x, y, w in r] for r in lines]
     wide = (hi - lo) * k
     low = max((p[1] for r in lines for p in r), default=0)
-    drop = max(0.0, min(18.0, low - 14))      # (under a tail, a little lower)
+    drop = max(0.0, min(19.0, low - 13)) - up      # (under a tail, a little lower)
     under = [(x * wide / _UNDER[-1][0], y + drop, w) for x, y, w in _UNDER]
     cos, sin, mid = math.cos(slant), math.sin(slant), wide / 2
     turned = [[((x - mid) * cos - y * sin, (x - mid) * sin + y * cos, w) for x, y, w in r] for r in lines + [under]]
@@ -156,6 +163,118 @@ def _lettered_mark(first):
     return mark(lines, slant=-0.06) if lines else None
 
 
+# ---- A name somebody signed --------------------------------------------------
+
+#: At most this many lines, points and minutes, and at least this much ink (in the strip's pixels): a name, not a drawing, and not a dot.
+MOST_LINES, MOST_POINTS, LONGEST, LEAST = 60, 4000, 600_000, 40
+#: As tall as a signed name may be, how much a small one may be magnified, and how wide its pen is then, in CAP's units.
+TALL, GROWS, PEN = 96.0, 1.9, (4.6, 6.8, 1.7)
+
+
+def _lines(said):
+    """The lines of what is kept, [[(x, y, w, t), ...], ...] in the strip's own pixels and ms."""
+    out = []
+    for flat in said["lines"]:
+        at, row = [0, 0, 0, 0], []
+        for i in range(0, len(flat), 4):
+            at = [a + b for a, b in zip(at, flat[i:i + 4])]
+            row.append((at[0] / 10, at[1] / 10, at[2] / 10, at[3]))
+        out.append(row)
+    return out
+
+
+def check(said):
+    """A name as a browser sends it (what is kept, above), made what is kept, one text for one name; None where it is not one."""
+    whole = lambda v: isinstance(v, int) and not isinstance(v, bool) and abs(v) < 10_000_000  # noqa: E731
+    if not isinstance(said, dict) or not whole(said.get("wide")) or not 200 <= said["wide"] <= 1200:
+        return None
+    lines = said.get("lines")
+    if not isinstance(lines, list) or not 1 <= len(lines) <= MOST_LINES:
+        return None
+    if not all(isinstance(r, list) and r and len(r) % 4 == 0 and all(whole(v) for v in r) for r in lines) or sum(map(len, lines)) > 4 * MOST_POINTS:
+        return None
+    got, ink, last = _lines({"lines": lines}), 0.0, 0
+    for row in got:
+        for k, (x, y, w, t) in enumerate(row):
+            if not (-20 <= x <= said["wide"] + 20 and -20 <= y <= 620 and 0.2 <= w <= 24 and last <= t <= LONGEST):
+                return None
+            ink, last = ink + (math.hypot(x - row[k - 1][0], y - row[k - 1][1]) if k else 0), t
+    return json.dumps({"wide": said["wide"], "lines": lines}, separators=(",", ":")) if ink >= LEAST else None
+
+
+def drawn(kept):
+    """A signed name's lines in CAP's units, on their baseline: what most of it stands on, so a tail hangs under it."""
+    rows = [[(x, y, w) for x, y, w, _t in r] for r in _lines(json.loads(kept))]
+    all_ = [p for r in rows for p in r]
+    x0, x1 = min(p[0] - p[2] / 2 for p in all_), max(p[0] + p[2] / 2 for p in all_)
+    ys = sorted(p[1] for p in all_)
+    foot = ys[int(len(ys) * 0.93)]
+    k = min(GROWS, TALL / max(20.0, ys[-1] - ys[0]), WIDEST / max(20.0, x1 - x0))
+    pen = max(1.0, min(PEN[2], PEN[1] / (PEN[0] * k)))
+    return [[((x - x0) * k, (y - foot) * k, w * k * pen) for x, y, w in r] for r in rows]
+
+
+@functools.lru_cache(maxsize=2048)
+def _signed_mark(kept):
+    return mark(drawn(kept), up=7)
+
+
+def _seen():
+    """The names this request has read, {person id: what is kept, or None}."""
+    from flask import g
+    return g.setdefault("social_names", {})
+
+
+def bring(ids):
+    """Read the names of these people at once, for a page of their drawings."""
+    import sqlalchemy as sa
+    from .models import Signature
+    from .security import site
+    have = _seen()
+    want = [i for i in dict.fromkeys(ids) if i not in have]
+    if not want:
+        return
+    have.update(dict.fromkeys(want))
+    t = Signature.__table__
+    for row in site().session().execute(sa.select(t.c.person_id, t.c.lines).where(t.c.person_id.in_(want), t.c.taken_down_at.is_(None)).order_by(t.c.id)):
+        have[row.person_id] = row.lines
+
+
+def signed_as(person_id):
+    """What is kept of somebody's name, or None: they have not signed."""
+    bring([person_id])
+    return _seen()[person_id]
+
+
+def drop(person_id, down=False):
+    """Their name goes, and they are written in the Skribl hand; `down`, the ones taken down too: they are leaving."""
+    import sqlalchemy as sa
+    from .models import Signature
+    from .security import site
+    q = sa.delete(Signature).where(Signature.person_id == person_id)
+    site().session().execute(q if down else q.where(Signature.taken_down_at.is_(None)))
+    _seen().pop(person_id, None)
+
+
+def keep(person_id, kept):
+    """`kept` (check's) is their name now: the one before it goes."""
+    from .models import Signature
+    from .security import site
+    drop(person_id)
+    site().session().add(Signature(person_id=person_id, lines=kept))
+    site().session().flush()
+    _seen()[person_id] = kept
+
+
+def put_down(person_id):
+    """An admin takes it down: kept, and shown to nobody."""
+    import sqlalchemy as sa
+    from .models import Signature, utcnow
+    from .security import site
+    site().session().execute(sa.update(Signature).where(Signature.person_id == person_id, Signature.taken_down_at.is_(None)).values(taken_down_at=utcnow()))
+    _seen().pop(person_id, None)
+
+
 #: Which of the two a browser has, kept on it alone: "names", or nothing for the tabs.
 TRY_COOKIE = "social_try_names"
 
@@ -178,7 +297,8 @@ def signature_of(who):
         return None
     # (A name in letters no hand here has, Ольга or 李, is written as their @handle, which is always in ones it has; and said as it is.)
     first = first_name(who.display_name or "")
-    made = _lettered_mark(first) or _lettered_mark(who.handle)
+    kept = signed_as(who.id)
+    made = _signed_mark(kept) if kept else _lettered_mark(first) or _lettered_mark(who.handle)
     return dict(made, say=first or who.handle)
 
 

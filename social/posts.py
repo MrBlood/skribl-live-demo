@@ -939,7 +939,7 @@ def cards(entries, viewer, words=True, aligned=False):
     from .likes import stats
     from .mutes import muted_ids
     from .reposts import Quoted, makers_of, stats as repost_stats
-    from .signature import signature_of
+    from .signature import bring as bring_names, signature_of, trying
     every = [e if isinstance(e, dict) else _entry(*e) for e in entries]
     # A COMMENT OR A REPLY OUT IN THE WORLD (the comment thread, step 3:
     # reposted, or kept in Bookmarks) is a card of its own, made by
@@ -1009,6 +1009,8 @@ def cards(entries, viewer, words=True, aligned=False):
     # make, or his strokes alone and why (hands_states).
     hands = hands_states([e["post"] for e in entries if e["kind"] == "p"], viewer, drawings)
     both_lines = hands_lines([pid for pid, st in hands.items() if st["view"] == "both"])
+    if trying():
+        bring_names([e["who"].id for e in entries])
     made = {}
     for e in entries:
         who = e["who"]
