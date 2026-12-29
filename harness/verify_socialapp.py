@@ -251,7 +251,9 @@ def part(n, label):
 
 def stopped(n, exc):
     """A section whose steps could not go on says so as a red row, and the run goes on."""
-    check(f"section {n} ran to its end", False, str(exc).splitlines()[0][:200] if str(exc) else repr(exc))
+    import traceback
+    at = [f"{x.lineno}: {x.line}" for x in traceback.extract_tb(exc.__traceback__) if x.filename.endswith("verify_socialapp.py")]      # (which step: "a click timed out" was all it said, Dec 29)
+    check(f"section {n} ran to its end", False, f"{at[-1] if at else ''} | " + (str(exc).splitlines()[0][:200] if str(exc) else repr(exc)))
 
 
 try:

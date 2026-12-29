@@ -403,11 +403,13 @@ def current_person():
         mark = sign_mark(data["s"])
         try:
             row = read_person_row(data["p"], mark)
-        except sa.exc.SQLAlchemyError:
+        except sa.exc.SQLAlchemyError as e:
             row = False
+            # (And why: a table not there and a database busy for a moment read the same without it, Dec 29.)
             site().say_once("unread", "the site could not read its people (social_people, social_signins): "
                                       "nobody is signed in to the site until it can. Are its tables built? "
-                                      "python -m alembic -c social/alembic.ini upgrade head")
+                                      "python -m alembic -c social/alembic.ini upgrade head "
+                                      f"({type(getattr(e, 'orig', None) or e).__name__}: {str(getattr(e, 'orig', None) or e)[:160]})")
         if row:
             if row.session_gen != data.get("g"):
                 _signed_out_here(data)               # signed out everywhere since

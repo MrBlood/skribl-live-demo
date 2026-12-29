@@ -1,8 +1,8 @@
 # Next session: where the handoff is
 
 The handoff is the newest "Handoff" entry at the bottom of `DECISIONS.md`
-(as of Dec 28: "Handoff, Dec 28, evening"; what it does not repeat is in
-"Handoff, Dec 28, early afternoon" and the ones that entry names), and
+(as of Dec 29: "Handoff, Dec 29"; what it does not repeat is in "Handoff,
+Dec 28, evening" and the ones that entry names), and
 how to work is `WORKING-AGREEMENTS.md`.
 Read `docs/MISSION.md` first, then that entry, then `START-HERE.md`, as
 WORKING-AGREEMENTS' read order says.
@@ -20,7 +20,7 @@ WORKING-AGREEMENTS.md, "Max effort, always"): `create_session` with
 back. The level is not handed down from the session that opens it. And the
 note's first paragraph after "new session" is always the one about it.
 
-The first message of the session after Dec 28's evening, whole. It is
+The first message of the session after Dec 29's morning, whole. It is
 written in the owner's voice because that is the note's form. THE OWNER DID
 NOT TYPE IT: their yeses are in the record, quoted and dated, never here.
 (The ones before it are in this file's history: `git log -p
@@ -34,9 +34,7 @@ from the newest handoff:
     first line to me.
 
     READ FIRST: docs/MISSION.md to the end of "Saying it back"; then in
-    DECISIONS.md "Handoff, Dec 28, evening", which has a map for the
-    signature, and the entries it names for it: "The owner's answers: twelve
-    yes, ten kept for another day" and "The signature, in the Pad, mocked".
+    DECISIONS.md "Handoff, Dec 29", and in FUTURE.md 6bn, the menus.
     WORKING-AGREEMENTS.md loads itself. START-HERE.md is long: read the rows
     your change touches. That is all; the rest is looked up.
 
@@ -48,31 +46,36 @@ from the newest handoff:
     Start no helper unless I say so.
 
     BEFORE ANYTHING: `git fetch origin main` (this box opens with an older
-    one). Read main's newest run, every job. Look at blooby.app from
-    outside: strangers should see only the "Coming soon." splash, and its
-    files should be main's.
+    one). Read main's newest runs, every job: two were still going when this
+    was written (6f56eed4 and 819511ad), and whatever came after them. Look
+    at blooby.app from outside: strangers should see only the "Coming soon."
+    splash, and its files should be main's.
 
-    THEN: what I say of the pill, the Bloob or the side tabs, on my phone or
-    my computer: mend that first (docs/DEVICE-CHECKLIST.md). Do not ask for
-    it, just listen. (Both went live on the evening of Dec 28: the side tabs
-    at 7:39 PM, the violet pill at 8:02.)
+    THEN: what I say of the signature on my posts, of evening, or of sliding
+    my name, on my phone or my computer: mend that first. Do not ask for it,
+    just listen. (Settings, Watching, "Drawings with words: A name".)
 
-    THEN: THE SIGNATURE ON POSTS. I sent you a picture of my own post with
-    the two old folder tabs on it (Dec 28, 5:24 PM: "It's this"). What goes
-    there is my name, signed once with my finger, in the drawing's corner;
-    touched, my lines become my words. I picked it that morning. Asked
-    whether to build it next, I said: "Finish what can be ..and set up next
-    session for the next." So begin.
-    Draw it first where I have not seen it: a photo, a very long drawing, a
-    tall one on my phone, BloobToob, full screen, a wrapped post, signing
-    for the first time, changing a name, somebody who hasn't signed. One
-    page, all of it working, every word at the size my phone gives it, and
-    pressed in the iPhone's engine before I see it. Then your questions, in
-    one short list, each with your pick and why. Then build it, a piece at a
-    time. The old tabs stay until I have seen the real thing and said yes.
+    THEN: THE MENUS. I said, Dec 29: "Some of the menus are huge, can they be
+    more manageable?  Like menu with submenu categories, so it more organized
+    and things are more easily reachable.  Make sense?  If not, don't change,
+    but if you can cluster things it might help.  Take your time". You
+    measured them: Settings is four screens long, and the Post sheet runs off
+    the bottom of mine when a drawing has words. Those two, unless I have
+    named others. Draw them first, as I would see them: my phone and a desk,
+    light and dark, "now" beside each, every word at the size my phone gives
+    it, and pressed in the iPhone's engine before I see it. Two or three ways,
+    your pick and why. Nothing I can do there now is taken away. Then ask, and
+    build it once I have said yes.
 
-    AFTER IT: the six ways the words can come, evening first, one at a time.
-    The handoff has the whole order.
+    THE TIDE, beside it: the second of the six ways the words can come. It is
+    written, on cal/tide, and its film was sent to me with the question. If I
+    have said yes, bring it onto the day's main, run it whole, and put it in
+    behind my switch as evening was. If I have not, ask me once, in words,
+    with the film. After it: still water, the wind, the pen, the lamp, one at
+    a time.
+
+    The old tabs stay for everybody until I have lived with the signature and
+    said so.
 
     A merge may be refused by the session's own auto mode until I have said
     yes to it in that session, in my own words. Ask me once, plainly, naming

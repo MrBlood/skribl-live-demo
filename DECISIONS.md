@@ -81617,3 +81617,38 @@ READ THROUGH AGAIN BY CAL before it went up, five things put right: the sheet st
 AGAINST THE PILLARS: powerful, it reaches somebody who can mend it; playful, not touched; simple, one question; kind, nothing typed is lost and nobody has to know what a browser is. DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? No, and it need not: it is what lets somebody say that something is in the way.
 FLIP: the same sheet, one file.
 CHECKED: `verify_problem.py`, 33 rows, on SQLite and on PostgreSQL. The keyboard in it is stood in for. ON APPLE'S OWN iPHONE 17 (the simulator; `cal/lab-names`), with a finger and its own keyboard, light and dark: it opens calm, the field and Send both stand over the keys, and typed and sent it says so. NOT TESTED: the owner's own phone.
+
+## After v331 -- Handoff, Dec 29: the signature is live for the owner alone, with evening and with sliding it; the menus and the tide come next
+
+WHERE THINGS STAND. One session, opened Dec 28 at 8:02 PM on the note before this one, at max throughout; its conversation was shortened more than once.
+- LIVE BEHIND THE OWNER'S OWN SWITCH (Settings, Watching, "Drawings with words: A name"; everybody else has the two tabs, as before): the signature on posts, signing it once with a finger, the first name anybody meets (#1594, 5:29 AM); evening, and the place on the Post sheet where a way is picked (#1596, 6:29 AM); sliding your name as you post (#1599, 9:08 AM).
+- LIVE FOR EVERYBODY: two small mends (#1595, 5:34 AM); the Pad and Flip ready sooner (#1597, 7:44 AM); Search puts the accents aside and the Studio's box looks through your words (#1598, 8:06 AM); How it works' clips with today's bar (#1601, 9:52); your name on a computer's Post sheet where it was put (#1602, 10:18; for the owner alone); Make says whether a drawing's words go with it (#1603, 10:25); four loose ends of how a drawing is kept (#1605, 10:35); Report a problem, and it arrives (#1606, 10:52).
+- MAIN'S WHOLE RUNS: 6e1eb7f4 (evening) green, every job. 6ab74117 (the search): one red, `verify_sociallikes`, a check's own, mended in #1602. a41cc3b6 (sliding): two reds. `verify_bloobread` 2: its own little database could not be read for a moment, and its person was "signed out"; the log did not say why, and does since this entry. `verify_socialapp2` 22: a click timed out once, green in the run beside it and alone here, NOT EXPLAINED (a section that stops says its line now). 6f56eed4 (Make's line) still running and 819511ad (Report a problem) waiting as this was written: THE NEXT SESSION READS THEM FIRST, every job. (Everything from sliding to Report a problem was also run whole together on GitHub before it went in: 28 jobs green, one red, `verify_musicthree`, mended in #1602.)
+- NOT SEALED since v331.
+
+WHAT THE OWNER SAID, in order (as typed).
+- ~5:25 AM: "Yes" (to the signature behind the switch, and the two mends, going in).
+- ~5:50 AM: "When I hit report a problem, then copy info, where do I report the problem?"
+- ~6:00 AM: "Just that dead end.  Also, look at loose ends, what your doing now, and anything you started but didn't finish.  Then finish all those things.  But, if we need a new session, position that where it's best to not lose momentum or lose your place.  Let me know the list too"
+- ~6:22 AM: "All yes, but what does this mean: Sliding your name when you post isn't built yet. It's question 6." (to evening going in, sliding, the Studio's search through words, accents put aside)
+- ~8:07 AM: "Yes" (to Report a problem that sends and the line about words in Make, "as in the pictures")
+- ~8:10 AM: "Some of the menus are huge, can they be more manageable?  Like menu with submenu categories, so it more organized and things are more easily reachable.  Make sense?  If not, don't change, but if you can cluster things it might help.  Take your time and queue the idea according to whether it should occur down the road (in a new session)"
+- ASKED at about 9:10 AM and not answered when this was written: "Are Settings and the Post sheet the two you meant?" ASKED with the note that follows this one: whether the tide may go in, its film sent with it.
+
+WHAT COMES NEXT, in this order.
+0. WHAT THE OWNER SAYS of the signature, of evening or of sliding, on their own phone: that first, always.
+1. THE MENUS, CLUSTERED (FUTURE 6bn: measured, with the ways to draw it and Cal's picks). They named it for the new session. Mock first, light and dark, phone and desk, "now" beside each. Settings is 4.3 screens; the Post sheet has 335px out of sight with a drawing that has words. Those two are the default until the owner names others.
+2. THE TIDE, the second of the six ways: written, on `cal/tide`, NOT MERGED. Its seven suites are green on main as it was at #1602; it has not had a whole run on GitHub, and wants one, on the day's main, before it goes in. Its film was sent to the owner with the question; nothing of it goes in before their yes.
+3. The old tabs come off for everybody once the owner has lived with the signature and says so (FUTURE 6az lists what goes with it that day, Privacy's words among them). 4. Still water, the wind, the pen, the lamp, one at a time. 5. The three that open their own way, each drawn beside a name first.
+6. FUTURE 6bm: what an iPhone does with a canvas it lets go of.
+7. SMALL, SEEN AND NOT TOUCHED: leaving full screen on a tall drawing's page goes back to the page's top. WHILE THE SITE IS LOCKED ("Coming soon."), Report a problem is the owner's alone to send, like everything else past the splash; the day it opens, anybody's (social/lock.py).
+BRANCHES. NOT TO BE DELETED: `cal/lab-iphone-engine`, `cal/less-to-do-at-the-start`, `cal/speed-rigs`, `cal/tide`, `cal/lab-names` (the signature and the sheets on the iPhone's engine and on Apple's own iPhone: a push with [webkit] or [iphone] in its message, and [slide], [report] or [few] for less of it). About 250 older ones only the owner can delete.
+
+LEARNED.
+- A CLAIM IS WRITTEN WHEN THE RUN HAS REPORTED, NOT WHEN IT IS EXPECTED TO. The search was told to the owner as checked on PostgreSQL when three of its rows had been mended there and not run again; it was run whole after it was live (71 of 71), and they were told so.
+- A CHANGE TO BOTH EDITORS BEGINS WITH WHAT THE OTHER HAS: Flip's asking again was written a second time over the Pad's, and `verify_surfaces` said no. One pacer now (`lib/othertab.js` again).
+- A NEW FUNCTION'S NAME IS LOOKED FOR FIRST in the editors' files: `flipOwed` was there already, and the later one won, with nothing said.
+- ON AN iPHONE, WITH ITS KEYBOARD UP, a fixed sheet's box is given where it is SEEN: a test that takes the page's shift off it taps off the screen.
+- THE BOX FILMS IN REAL TIME: a clip is filmed with nothing heavier beside it than a browser at `nice -n 15`.
+- A TEST THAT SAYS NO IN ANOTHER ENGINE (WORKING-AGREEMENTS, "A red in another engine is a fault"): sliding went in over one, and was wrong on every computer for an hour.
+- SQUASHED PIECES AND A BRANCH THAT HELD THEM ALL do not merge back by themselves: the last one's own difference is laid on main as it is (`git diff <where it left main> <its last own commit>`, `git apply -3`), and committed with both parents.
