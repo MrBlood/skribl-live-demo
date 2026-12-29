@@ -15,10 +15,13 @@
  * loads, from localStorage. Packing keeps a long drawing in that storage:
  * nothing about restoring, the two-tab slot or Keep for later changes.
  *
- * BOTH EDITORS, PAST 20,000 POINTS. The Pad packs its strokes and its undone
- * strokes (editor_draft.js serializeAutosave); Flip packs page by page, and
- * only the copies that live in localStorage (flip.js packFrames). Under the
- * threshold each writes the plain JSON it always wrote.
+ * BOTH EDITORS, PAST `FROM` POINTS, about three minutes of drawing. The Pad
+ * packs its strokes and its undone strokes (editor_draft.js
+ * serializeAutosave); Flip packs page by page, and only the copies that live
+ * in localStorage (flip.js packFrames). Under it each writes the plain JSON it
+ * always wrote. IT WAS 20,000 UNTIL DEC 29, for room alone: a drawing just
+ * under that was the slowest there was to save, since every save wrote each of
+ * its points out in letters, and it was felt as the next line began.
  *
  * LOSSLESS AGAINST THE RULE. pack() keeps exactly what pointwrite writes: x,
  * y and size to 0.01, t to a whole millisecond, the colour, `start`, a true
@@ -180,5 +183,8 @@
     return { points: points, groups: groups };
   }
 
-  window.SkriblPointPack = { pack: pack, unpack: unpack, V: V };
+  // From how many points on a drawing is kept so. A save is made as the pen lifts, so what it costs is felt in the next line.
+  var FROM = 4000;
+
+  window.SkriblPointPack = { pack: pack, unpack: unpack, V: V, FROM: FROM };
 })();

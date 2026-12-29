@@ -27,6 +27,7 @@ WHAT IS ASKED, READ ON EVERY ANIMATION FRAME, BY REAL CLICKS
     sits where it sits with no bar, and a bar that comes (Wrapping paper,
     on a window the sheet just fits) or goes (A moment) moves nothing
     sideways.
+  * AGAIN: scrolled down, closed and opened again, it opens at its head.
   * POSTED, FROM A SHEET THAT HELD ITS TOP: it glides to the window's centre,
     where Posted always stood, its top over frames.
   * AT THE INSTANT OF THE TAP: each part that folds sets out from where it
@@ -40,6 +41,7 @@ import sys
 
 from assertions import make_check
 import browsing
+import waits
 
 try:
     from playwright.sync_api import sync_playwright
@@ -383,6 +385,23 @@ with sync_playwright() as p:
               bool(after) and len(set(after)) == 1 and after[0] > v[0]["content"] and anims == [0, 0, 0]
               and still(col(rec, "top")) and still(col(rec, "speed", 0)), f"{v[0]['content']} -> {sorted(set(after))} anims {anims}")
         pg.close()
+    if part("again"):
+        for ed in ("Pad", "Flip"):
+            pg = sheet_open(b, ed, "phone")
+            pg.set_viewport_size({"width": 402, "height": 600})      # (a small one, where the sheet is more than its room on both editors)
+            waits.sized(pg, 402, 600)
+            TOP = "() => { const s = document.getElementById('postSheet'); return [Math.round(s.scrollTop), s.scrollHeight > s.clientHeight + 40]; }"
+            pg.evaluate("() => { const s = document.getElementById('postSheet'); s.scrollTop = 9999; }")
+            down = pg.evaluate(TOP)
+            pg.evaluate("() => document.querySelector('#postSheet .menu-handle').click()")
+            pg.wait_for_function("() => document.getElementById('postOverlay').hidden")
+            pg.evaluate("() => document.getElementById('postBtn').click()")
+            pg.wait_for_selector("#postOverlay.open")
+            pg.wait_for_timeout(500)
+            again = pg.evaluate(TOP)
+            check(f"{ed}, a phone: scrolled down, closed and opened again, it opens at its head, the picture in sight", down[0] > 20 and down[1] and again[0] == 0, str([down, again]))
+            pg.close()
+
     b.close()
 
     # 6. THE SCROLLBAR'S ROOM: with the bars this Chromium draws when they are shown, as Windows draws them.

@@ -4,42 +4,34 @@
    (a phone's store can take its time), "Media missing" stood for the whole
    visit over bytes that were kept, and a paper was gone from the sheet with
    nothing said at all. So while something of the drawing is still owed, the
-   store is asked again: three times by itself, after a save (half a minute
-   apart), when the page is looked at again, and as somebody goes to see about
-   it (the pill, a drawer, the Post sheet). Once the store has ANSWERED that it
-   has none, it is not asked by itself any more (_none).
-   NOT, THOUGH (Dec 26, this read again):
-   - for a file the store gave back and the editor could not open ('bad'): it is
-     the person's to add again, and asked at every look it said "That image could
-     not be opened" at every look;
-   - in a tab whose drawing another tab has gone on with, nothing new here: a file
-     come back is a save, and only looking at the older tab made its drawing the
-     newest again and set the other aside;
-   - by itself with the pen down: a photo opened then holds the line up.
+   store is asked again: WHEN, AND WHEN NOT, is both editors' one
+   (lib/othertab.js again; Flip's since Dec 29), and WHAT is here. Once the
+   store has ANSWERED that it has none, it is not asked by itself any more
+   (_none); and never for a file the store gave back and the editor could not
+   open ('bad'): it is the person's to add again, and asked at every look it said
+   "That image could not be opened" at every look (Dec 26, this read again).
 
    The Pad's alone, fetched as the first of a drawing's files is asked for
    (editor_draft.js owing()), and beside editor_draft.js in every sense: a
    plain script, sharing its names (_missed, _none, _lent, wrapOwed, padWrap,
    reAddMediaFromStore). What editor_draft.js asks of it says `window.` first. */
-let _againN = 0, _againAt = -1e12, _againTimer = 0;
-// `sure`: somebody is looking, so it is asked whatever it said before.
-function askStoreAgain(sure, timed) {
-  if (PAD_DRAFT_OFF || !padBytes || document.body.classList.contains('player-mode')) return;
-  if (!sure && !timed && performance.now() - _againAt < 30000) return;
-  if (draftRev === durableRev && padSlot.wouldMove()) return;
-  if (timed && drawing) { _againTimer = setTimeout(() => { _againTimer = 0; askStoreAgain(false, true); }, 400); return; }
-  _againAt = performance.now();
+const _again = (window.SkriblOtherTab && SkriblOtherTab.again || (() => ({ now() {}, later() {}, afresh() {} })))({
+  may: () => !PAD_DRAFT_OFF && !!padBytes && !document.body.classList.contains('player-mode'),
+  moved: () => draftRev === durableRev && padSlot.wouldMove(),
+  down: () => drawing,
+  ask: askOwed
+});
+function askOwed(sure) {
   const owed = (kind, meta, there) => !!(meta && meta.name && !there && !_restoring[kind] && !_picked[kind] && _none[kind] !== 'bad' && (sure || !_none[kind]));
   if (owed('photo', pendingPhotoMeta, photoAttached())) reAddMediaFromStore('photo', _MEDIA_INPUTS.photo, pendingPhotoMeta);
   if (owed('music', pendingMusicMeta, !!(audioEl && audioEl._fileName))) reAddMediaFromStore('music', _MEDIA_INPUTS.music, pendingMusicMeta);
   if (wrapOwed() && !padWrap.seeking() && (sure || !_none.wrap)) padWrap.seek();
 }
+// `sure`: somebody is looking, so it is asked whatever it said before.
+function askStoreAgain(sure) { _again.now(sure); }
 // Another document: its own three askings (editor_draft.js padAdoptLoadedMedia).
-function askAfresh() { clearTimeout(_againTimer); _againTimer = _againN = 0; }
-function askLater() {
-  if (_againN >= 3 || _againTimer) return;
-  _againTimer = setTimeout(() => { _againTimer = 0; askStoreAgain(false, true); }, [2000, 8000, 30000][_againN++]);
-}
+function askAfresh() { _again.afresh(); }
+function askLater() { _again.later(); }
 /* WHAT THE STORE STILL OWED A DRAWING GOES WITH IT THROUGH NEW AND ITS UNDO
    (Dec 25; the third cold read). Undo lays back what the page held, and a
    photo being asked for again, or a paper that had not come back, was not on
@@ -60,6 +52,3 @@ function padOwedBack(o) {
   askStoreAgain(true);
   scheduleAutosave();
 }
-document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'hidden') askStoreAgain(true); });
-// A drawer or a sheet opened: somebody may be going to see about it (lib/opensurfaces.js).
-document.addEventListener('skribl:opened', () => askStoreAgain(true));
