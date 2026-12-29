@@ -531,7 +531,7 @@ with sync_playwright() as p:
             cls = ED[ed]["plays"]
             q.click(ED[ed]["play"])
             waits.until(q, f"() => document.body.classList.contains('{cls}')", "the replay")
-            q.wait_for_timeout(450)
+            waits.until(q, "() => getComputedStyle(document.getElementById('sideTabs')).opacity === '0'", "the tabs to have gone", 4000)      # (a flip's first pages can hold a machine up as it begins)
             bare = q.evaluate(LOOKS, cls)
             q.evaluate("(s) => { const e = document.querySelector(s); if (document.body.classList.contains('%s')) e.click(); }" % cls, ED[ed]["play"])
             waits.until(q, f"() => !document.body.classList.contains('{cls}')", "the end of it")
@@ -539,7 +539,7 @@ with sync_playwright() as p:
             press(q, "draw")
             q.click(ED[ed]["play"])
             waits.until(q, f"() => document.body.classList.contains('{cls}')", "the replay")
-            q.wait_for_timeout(450)
+            waits.until(q, "() => { const t = document.getElementById('sideTabs'), r = +getComputedStyle(document.body).getPropertyValue('--drawer-rest'); return Math.abs(getComputedStyle(t.querySelector('[data-side=\"skribl\"]')).opacity - r) < .02 && getComputedStyle(t).opacity === '1'; }", "the tabs to rest", 4000)
             with_ = q.evaluate(LOOKS, cls)
             q.evaluate("(s) => { const e = document.querySelector(s); if (document.body.classList.contains('%s')) e.click(); }" % cls, ED[ed]["play"])
             waits.until(q, f"() => !document.body.classList.contains('{cls}')", "the end of it")
@@ -584,6 +584,7 @@ with sync_playwright() as p:
           window.__shift = 0; try { new PerformanceObserver((l) => { for (const e of l.getEntries()) for (const s of e.sources || []) if (s.node && s.node.closest && s.node.closest('#sideTabs')) window.__shift += e.value; }).observe({ type: 'layout-shift', buffered: true }); } catch (e) {}"""
         for ed in ED:
             c, q = boot(b, ed, before=lambda g: g.add_init_script(WATCH), wait=1500)
+            waits.until(q, "() => window.__fr.length >= 110", "a hundred frames and more", 15000)
             fr, shift, seen = q.evaluate("() => [window.__fr, window.__shift, performance.getEntriesByType('paint').map((e) => e.startTime)]")
             early = len(fr)
             fr = [f for f in fr if seen and f[2] >= min(seen) - 1]
