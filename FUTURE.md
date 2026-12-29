@@ -4385,11 +4385,10 @@ THE FOURTEEN, by the audit's own numbers:
     Save keeps both).
 12. ~~**Words typed for a post follow a different file** (Medium).~~ **FIXED
     Dec 24, #1525.**
-13. **A search for "été" misses "Été"** (Medium). On SQLite, which the checks
-    use. On a PostgreSQL whose letters are en_US.UTF-8 (CI's lane, and this
-    box's, asked Dec 24) `'Été' ILIKE 'été'` is true. THE LIVE DATABASE HAS
-    NOT BEEN ASKED: `SHOW lc_ctype` once, on Render, which wants the owner.
-    If it says "C": a folded column to search, with its migration.
+13. ~~**A search for "été" misses "Été"** (Medium).~~ **FIXED Dec 29**
+    (DECISIONS.md, "Search puts the accents aside"): every letter is looked
+    for in all its forms (`skribl/finding.py`), so the live database's own
+    letters, which were never asked about, no longer matter.
 14. ~~**A save that failed is called kept** (High).~~ **FIXED Dec 24,
     #1525**: a drawing that opens counts as a change. ~~Its other half: one
     point marked "not a start" outright makes a long drawing unpackable.~~
