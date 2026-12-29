@@ -27,6 +27,7 @@ sys.path[:0] = [str(pathlib.Path(__file__).resolve().parent)]
 
 from namesite import (AT, Asks, BASE, HOUSE, INK, Image, NIGHT, OWN, PAPER, PHONE, POEM, Pen, RED, Rows, See, TALL, VIOLET, WIDE, at_scale, contrast, drawing,  # noqa: E402
                       held, juno, landing, light, line, on, owner, photo, post, rgb, shade, sync_playwright, unlike, waits)
+import browsing  # noqa: E402
 
 rows = Rows("WAYS", __file__)
 part, check = rows.part, rows.check
@@ -374,6 +375,7 @@ with sync_playwright() as pw:
             s.pg.locator("#postBtn").tap()
             s.pg.wait_for_function("() => { const n = document.getElementById('postName'); return n && !n.hidden && n.getBoundingClientRect().width > 0; }")
             s.pg.wait_for_function("() => [...document.querySelectorAll('#postComes .post-comes-pic')].every((e) => e.firstElementChild)")
+            browsing.post_row(s.pg, "comes")
             s.pg.wait_for_timeout(500)
             PIC = "() => { const f = document.getElementById('postPreview').getBoundingClientRect(), n = document.querySelector('#postName svg').getBoundingClientRect(); return [f.right - n.right, f.bottom - n.bottom, n.left - f.left, n.width / f.width]; }"
             z = s.pg.evaluate(PIC)

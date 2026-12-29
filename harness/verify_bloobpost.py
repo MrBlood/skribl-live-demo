@@ -212,6 +212,7 @@ class See:
         self.pg.wait_for_timeout(420)
 
     def choose(self, who):
+        browsing.post_row(self.fr, "words")
         self.fr.click(f'#postItsBloobSeg [data-who="{who}"]')
 
     def words(self):
@@ -401,7 +402,7 @@ with sync_playwright() as pw:
     def _():
         ROW = """() => { const q = (s) => document.querySelector(s), r = q('#postItsBloob'), box = (e) => e.getBoundingClientRect(), ti = q('#postTitleInput').closest('.post-field');
           return { there: !r.hidden && box(r).height > 0, on: [...document.querySelectorAll('#postItsBloobSeg button')].map((x) => [x.textContent.trim(), x.getAttribute('aria-pressed')]), says: q('#postItsBloobHint').textContent.trim(), who: bloob.who(),
-            after: box(r).top >= box(ti).bottom - .5, before: box(r).bottom <= box(q('#postWrap')).top + .5, tabs: !!q('#postTabs') && !q('#postTabs').hidden, tall: box(q('#postItsBloobSeg')).height }; }"""
+            after: box(r).top >= box(ti).bottom - .5, before: q('#postChoices').firstElementChild.id === 'postChoice-words' && !q('#postRoom-words').hidden, tabs: !!q('#postTabs') && !q('#postTabs').hidden, tall: box(q('#postItsBloobSeg')).height }; }"""
         s = See(b)
         fr = s.make()
         s.line()
@@ -413,7 +414,7 @@ with sync_playwright() as pw:
         s.write()
         s.sheet()
         r = fr.evaluate(ROW)
-        check("with words it is: under the title and over the rest, “Goes with it” chosen, what that means under it, a finger's height",
+        check("with words it is: under the title, the first of the sheet's buttons and its row up, “Goes with it” chosen, what that means under it, a finger's height",
               r["there"] and r["after"] and r["before"] and r["on"] == [["Goes with it", "true"], ["Just for me", "false"]] and r["says"] == "Anyone who can see the drawing can read it." and r["who"] == "all" and r["tabs"] and r["tall"] >= 44, json.dumps(r))
         s.choose("me")
         s.pg.wait_for_timeout(450)

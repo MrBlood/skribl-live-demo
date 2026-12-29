@@ -6403,6 +6403,7 @@ with app.test_request_context("/"):
                   json.dumps({"picture": pic, "pad": w2}))
             fr.click('#postSpeedSeg button[data-speed="fit"]')
             pg.wait_for_timeout(300)
+            browsing.post_row(fr, "wrap")
             fr.click("#postWrapBack")
             pg.wait_for_timeout(400)
             hint = fr.evaluate("() => document.getElementById('postWrapHint').textContent")

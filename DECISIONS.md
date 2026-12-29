@@ -81715,3 +81715,25 @@ SETTINGS, AS BUILT, is the picture, and what the picture could not say:
 REHEARSED (harness/tools/rehearse.py: main running, this in its place, main put back, this again): 50 of 50.
 READ COLD, AND IT FOUND EIGHT, two of them the worst in it. The reader had the code and what it was for, and nothing else. (1) THE ARROW WENT ROUND AND ROUND: Cal's first rule for it (a page a form came back to goes to its own address) sent the list's arrow back into the place, and the place's to the list, for ever; the profile was never reached. After any form in a place, and after the test nudge. The suites were green and the whole battery too, since every row pressed one arrow and none pressed two. (2) The same rule had changed the arrow on Reports, which nobody had asked. (3) Notifications' row said Off, and kept it, whenever the site was not reached. (4) A list the browser brought back had its rows put right and not the switches beside them. (5) A switch that was off the screen as the page came never had its tint. (6) Notifications was an empty screen without scripts. (7) and (8), a member taken down put out of their place, and the keyboard put back at the top of the page after Unmute. ALL MENDED THE SAME AFTERNOON, a row for each, each shown red without its mend. LEARNED: a way back is checked by pressing it until you are out.
 LEFT, AND SAID: two different switches of Watching pressed within a tenth of a second can leave its row without one of them until the next page.
+
+## After v331 -- The Post sheet, five buttons, built (Dec 29, afternoon; the owner's pick B: "Then I like your pick of 5 buttons")
+
+THE ASK AND THE PICKS are in "The big menus, made small", above. This is the second of the two.
+
+AS BUILT it is the picture: under the drawing, Words, Comes, Wrap, Speed and Plays, each saying what is picked, and one place below for the row of whichever is up. The same sheet serves the Pad and Flip, so both have it (a Flip has no Speed). Every control is the one that was there, in the row it was in; nothing a post carries has changed.
+
+WHAT THE PICTURE COULD NOT SAY:
+- THE DRAWING IS THE SIZE IT IS TODAY on the owner's phone, 320 by 240; the picture had it at 352 by 264. At that size the last line under Comes and under Wrap was out of sight, 37 and 47px down; now every row is whole, with nothing to scroll. Said to the owner. On their computer's window it is 248 by 186, where it was 213 by 160.
+- THE FIRST ROW IS THE FIRST THAT IS THERE (Words, where there are some; else Wrap) until somebody picks one; then theirs is the one that is up, the next time too.
+- A DESK'S CARD STANDS WHERE ITS TALLEST ROW FITS. It opened centred on the row that is up, and Flip's then ran 15px past the window as Comes came up. Found by the new check.
+- A TALL DRAWING UNDER ITS TWO TABS (everybody but the owner, for now) gives a little of its height, so that who its words are for stays in sight over Post.
+- HOW IT COMES STAYS under Just for me: they are still words the maker can watch come.
+- THE BUTTONS ARE TABS to a keyboard and a screen reader: one stop, the arrows between them.
+THE FOUR PILLARS: powerful, everything is still there; playful, the drawing keeps the middle of the sheet; simple, five words and what each is at; kind, nothing jumps and nothing hides under Post. DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? A little: less to get through between making it and letting it go.
+
+- A HOST'S "CHANGE" OPENS THE SHEET ON ITS OWN ROW: "Viewers start at Auto · Change" under a draw-back or a comment's drawing goes to Speed, "Before Play · Change" to Wrap. MISSED BY CAL AND FOUND BY THE CHECKS THAT WERE THERE (verify_socialcomments 54, verify_socialdrawback 25): the sheet came up on Wrap whatever was asked, since the whole of it had always been in view.
+
+CHECKED: verify_postchoices, new, 15 rows, on the owner's own phone frame, their computer's window and a laptop's; fifteen breaks in copies of the tree, each caught, TWO OF THEM ONLY AFTER THE CHECK WAS MENDED: its phone had no home bar, so it was 34px kinder than the owner's, and a looser Wrap row still "fitted". A THIRD had broken nothing: a rule of this change's own that did nothing, taken out. The checks that press the sheet's rows press the button first (browsing.post_row).
+AND THE PLAYER'S BUDGET, again: a line for the lit button in the shared forced-colours block went to the player whole, 50 bytes over. It is said on the button instead, as an outline nobody sees until colours are forced.
+WHOLE, ON GITHUB, with Settings' mends under it (52626989169): 23 jobs green, six red on three rows, the same on both databases and all of them checks that looked for "Viewers start at" standing open on the sheet (`verify_gallery`, `verify_composer`, `verify_socialposts`): they look for Speed's button now, and are green whole here (234, 62, 86). `verify_gallery` was on Cal's own list of the suites that read the sheet and had not been run. Nothing but those checks changed after that run.
+NOT TESTED: the owner's own phone and Windows; Segoe UI.

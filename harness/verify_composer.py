@@ -440,7 +440,7 @@ def add_from_pad(pg, fr):
     sheet = fr.evaluate("""() => ({ label: (document.getElementById('postSubmitLabel') || {}).textContent,
       tick: [...document.querySelectorAll('#postSheet label')].map(l => l.textContent.trim()).filter(t => /gallery/i.test(t)),
       box: !!document.getElementById('postPublicInput'),
-      speed: (() => { const g = document.getElementById('postSpeedSeg'); return !!g && g.getClientRects().length > 0; })() })""")
+      speed: (() => { const g = document.getElementById('postChoice-speed'); return !!g && g.getClientRects().length > 0; })() })""")
     fr.click("#postSubmitBtn")
     pg.wait_for_timeout(1400)
     return sheet

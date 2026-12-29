@@ -1076,9 +1076,10 @@
    *                            // ('pad', 'flip'; neither said, both) made of
    *                            // it is kept no more
    *   over.sheet(back, on)     // the editor with its own Post sheet open on
-   *                            // its drawing (Wrap it again, a Change);
-   *                            // on 'paper': on its papers (a drawing's
-   *                            // "Wrapping paper" line)
+   *                            // its drawing (Wrap it again, a Change), at
+   *                            // the row `on` says: 'speed', 'wrap', 'words',
+   *                            // or 'paper', the Wrap row on its papers (a
+   *                            // drawing's "Wrapping paper" line)
    *
    * `onDone(payload, preview, hasAudio, lines)`: a drawing handed back, with
    * where a viewer starts and what shows before Play in a few words
@@ -1400,7 +1401,7 @@
         /* `on`: 'paper' opens it on its papers (a drawing's "Wrapping paper"
            line, the owner's C, Dec 12), 'words' at who its words are for
            (Make's line for them, Dec 29); anything else, as it opens. */
-        sheetOn = on === 'paper' || on === 'words' ? on : null;
+        sheetOn = /^(speed|wrap|paper|words)$/.test(on) ? on : null;
         moved(function () { pad.open(); });
         if (heard) askSheet();
       },

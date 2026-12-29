@@ -8933,3 +8933,34 @@ cannot be nudged used to be shown nothing; its row and its place say so now.
 
 Checks: `verify_socialsettings.py` 1, 9, 13 and 16, `verify_socialauth.py` 4, 8, 19 and 22,
 `verify_socialpush.py` 7, and every suite that opened Settings opens the place it means.
+
+---
+
+## 167. The Post sheet's five buttons (Dec 29)
+
+The sheet both editors post from had a row for each choice, one under the other: whose
+the words are, how they come, Wrap, Viewers start at, Plays. For a drawing with words it
+was 1,135px in a phone's 800. The owner picked B of "Two big menus, made small", with
+five buttons.
+
+**A button for each choice** (Words, Comes, Wrap, Speed, Plays), its mark over its name
+over what is picked: With it, Tide, Finished or At 0:12 or Page 3 or a paper's own name,
+Auto, Once. Under them is the row of whichever is up, the same row it always was, every
+control in it. A button is there where its row is: no words behind the drawing, no Words
+and no Comes; no speeds in a Flip; and where only one row is left (a wrap done again)
+there are no buttons, and it stands alone. The first is up until somebody picks another,
+and theirs is kept while the page is.
+
+**It holds still.** Each row fits the sheet whole, on the owner's phone (402 by 812) and
+their computer's window (1504 by 744), so nothing over the rows moves as one takes another's
+place. On a desk the card grows and shrinks at its foot, gliding, and stands where its
+tallest row has the window's room (`lib/postsheet.js` holdTop). The drawing is the size it
+was on a phone, and larger on a short desk window (248 by 186 where it was 213 by 160). A
+tall drawing under its two tabs gives a little of its height, so that who its words are for
+stays in sight over Post.
+
+They are tabs: one stop for Tab, the arrows, Home and End between them
+(`lib/postchoices.js`; `skribl/_skribl_post.html` writes the buttons and the rooms).
+
+Checks: `verify_postchoices.py`; `verify_sheetstill.py` and `verify_sheetfit.py` hold the
+sheet still and in its window, as before.

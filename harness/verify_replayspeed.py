@@ -842,6 +842,7 @@ with sync_playwright() as p:
     check("the Post sheet asks where viewers start: Auto (chosen), As drawn, Fit, and Speed (not the speed last previewed)",
           seg == ["Auto*", "As drawn", "Fit", "Speed"], str(seg))
     check("...and Auto is what a post carries untouched", pg.evaluate("() => serializeSkribl().playSpeed") == "auto")
+    browsing.post_row(pg, "speed")      # (one row of the sheet's five up at a time: lib/postchoices.js)
     pg.click("#postSpeedPick"); pg.wait_for_timeout(150)
     chips = pg.evaluate("""() => { const c = document.getElementById('postSpeedChips'); const r = c.getBoundingClientRect();
         const h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);

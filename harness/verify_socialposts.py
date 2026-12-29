@@ -665,7 +665,7 @@ def add_from_pad(pg, fr, tick=False):
       tick: [...document.querySelectorAll('#postSheet label')].map(l => l.textContent.trim())
               .filter(t => /gallery/i.test(t)),
       box: !!document.getElementById('postPublicInput'),
-      speed: (() => { const g = document.getElementById('postSpeedSeg'); return !!g && g.getClientRects().length > 0; })() })""")
+      speed: (() => { const g = document.getElementById('postChoice-speed'); return !!g && g.getClientRects().length > 0; })() })""")
     if tick:
         fr.evaluate("() => { const b = document.getElementById('postPublic') || document.querySelector('#postSheet input[type=checkbox]');"
                     " if (b && !b.checked) b.click(); }")

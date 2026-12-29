@@ -727,6 +727,12 @@ def surfaces(name, ids, q, canvas, btn):
     # phone, so Comes off is scrolled to the middle of the sheet's view.
     # Until step 3 no surface here chose a paper, so none of those words
     # was read.
+    # ...AND ANOTHER OF ITS FIVE BUTTONS LIT, its row up (lib/postchoices.js): a pill and the line under it, as Speed's and the words' own.
+    def post_plays():
+        post()
+        browsing.post_row(q, "plays")
+        q.wait_for_timeout(300)
+
     def post_wrapped():
         post()
         q.click("#postWrapMode button[data-mode=paper]")
@@ -1005,7 +1011,7 @@ def surfaces(name, ids, q, canvas, btn):
     return ((("the menu", menu, m), ("New", page("new"), m), ("Settings", page("settings"), m),
              ("Your drafts", via("openCloudDraftItem"), "#savedDraftsSheet"),
              ("Export", via(ids["export"]), "#exportSheet"), ("Report a problem", via(ids["report"]), "#reportSheet"),
-             ("Post", post, "#postSheet"), ("Post, at its end", post_end, "#postSheet"),
+             ("Post", post, "#postSheet"), ("Post, at its end", post_end, "#postSheet"), ("Post, how it plays", post_plays, "#postSheet"),
              ("Post, wrapped", post_wrapped, "#postSheet"), ("Post, posted", posted, "#postSheet"),
              ("Post, the reason", refused, "#postSheet"),
              ("Ask", via(ids["help"], 1500), "#helpDrawer .help-drawer-inner"),

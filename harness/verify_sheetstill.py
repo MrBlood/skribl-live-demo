@@ -221,6 +221,7 @@ def walk(pg, ed):
     for name, sel, pill, grows in CHOICES:
         if pill == "speed" and ed == "Flip":
             continue
+        browsing.post_row(pg, pill)      # (its row, of the sheet's five, up first: lib/postchoices.js)
         rec = frames(pg, sel)
         # WHAT THE CHOICES CHANGE is the fields' box: the sheet's whole height cannot go under the one height a
         # phone keeps (Flip's papers grow a while unseen in it, then it races to catch up).
@@ -302,6 +303,7 @@ with sync_playwright() as p:
             moved[f"{ed} {screen}, A moment"] = pg.evaluate(INSTANT, ["#postWrapMode button[data-mode=moment]", wrap_ids])
             pg.wait_for_timeout(700)
             if ed == "Pad":
+                browsing.post_row(pg, "speed")
                 pg.click("#postSpeedPick"); pg.wait_for_timeout(700)
                 moved[f"{ed} {screen}, 2x"] = pg.evaluate(INSTANT, ["#postSpeedChips button[data-rate='2']", ["postSpeedChips", "postSpeedHint"]])
             pg.close()
@@ -321,6 +323,7 @@ with sync_playwright() as p:
                    word: pick.textContent.trim(), open: !d.getElementById('postSpeedChips').hidden, expanded: pick.getAttribute('aria-expanded'),
                    line: d.getElementById('postSpeedHint').textContent }; }"""
         steps = {}
+        browsing.post_row(pg, "speed")
         for name, sel in (("Speed", "#postSpeedPick"), ("closed", "#postSpeedPick"), ("Speed again", "#postSpeedPick"),
                           ("2x", "#postSpeedChips button[data-rate='2']"), ("Auto", "#postSpeedSeg button[data-speed=auto]")):
             pg.click(sel)
@@ -346,6 +349,7 @@ with sync_playwright() as p:
     if part("posted"):
         print("\nPOSTED, FROM A SHEET THAT HELD ITS TOP")
         pg = sheet_open(b, "Pad", "desk", "dark")
+        browsing.post_row(pg, "speed")
         pg.click("#postSpeedPick"); pg.wait_for_timeout(700)   # taller than it opened: held, it is not centred
         held = pg.evaluate("() => document.getElementById('postSheet').classList.contains('is-held')")
         rec = frames(pg, "#postSubmitBtn", after=3500)
@@ -376,6 +380,7 @@ with sync_playwright() as p:
     if part("reduced"):
         print("\nUNDER REDUCE MOTION")
         pg = sheet_open(b, "Pad", "desk", reduced=True)
+        browsing.post_row(pg, "speed")
         rec = frames(pg, "#postSpeedPick", after=600)
         v, c = rec["v"], rec["click"] or 0
         after = [f["content"] for f in v if f["at"] > c]   # read after the tap: the tap's time is the reader's clock too
@@ -412,7 +417,7 @@ with sync_playwright() as p:
         WHERE = r"""() => { const sh = document.getElementById('postSheet'), s = sh.getBoundingClientRect(), cs = getComputedStyle(sh);
           const q = sel => { const e = document.querySelector(sel); if (!e) return null; const r = e.getBoundingClientRect();
             return [Math.round((r.left - s.left) * 100) / 100, Math.round((s.right - r.right) * 100) / 100]; };
-          return { rows: { wrap: q('#postWrapMode'), speed: q('#postSpeedSeg'), title: q('#postTitleInput'), picture: q('#postSheet .post-preview'),
+          return { rows: { wrap: q('#postWrapMode'), buttons: q('#postChoices'), title: q('#postTitleInput'), picture: q('#postSheet .post-preview'),
                            post: q('#postSubmitBtn') },
                    bar: parseFloat(cs.getPropertyValue('--post-bar')) || 0,
                    kept: sh.offsetWidth - sh.clientWidth - parseFloat(cs.borderLeftWidth) - parseFloat(cs.borderRightWidth),

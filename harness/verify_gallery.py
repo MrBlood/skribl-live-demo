@@ -383,12 +383,12 @@ with sync_playwright() as sp:
         check(f"{name}, compose: the sheet rendered (its title field is in the page)", has["title"], str(has))
         check(f"{name}, compose without the host's gallery=1: there is no gallery box in the document",
               not has["box"], str(has))
-        laid = {k: pg.evaluate(LAID, k) for k in ("postTitleInput", "postCaptionInput", "postSpeedSeg")}
+        laid = {k: pg.evaluate(LAID, k) for k in ("postTitleInput", "postCaptionInput", "postChoice-speed")}
         check(f"{name}, compose: no title or caption field is laid out (the host's post has the words)",
               not laid["postTitleInput"] and not laid["postCaptionInput"], str(laid))
         if not flip:
             check("Pad, compose: where a viewer starts shows (it hid with the fields until the gallery choice)",
-                  laid["postSpeedSeg"], str(laid))
+                  laid["postChoice-speed"], str(laid))
         got = add(pg)
         check(f"{name}, compose without gallery=1: the payload carries no visibility and no caption",
               got is not None and not got["has"] and not got["caption"], str(got))

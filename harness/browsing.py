@@ -276,6 +276,17 @@ def way_in(page, name):
     return f'#sideTabs .sd-tab[data-drawer="{name}"]' if page.evaluate(_SIDE_TABS) else _WAYS_IN[name]
 
 
+
+def post_row(page, key):
+    """The Post sheet's row for `key` (words, comes, wrap, speed or plays) put up by its own button, as somebody does (lib/postchoices.js): the sheet has one
+    row up at a time since Dec 29. Nothing to press where that row stands alone, or is up already. `page`: a page, or the frame an editor is in."""
+    page.wait_for_function("(k) => { const r = document.getElementById('postRoom-' + k); return !!r && !r.firstElementChild.hidden; }", arg=key, timeout=15000)
+    if page.evaluate("(k) => document.getElementById('postRoom-' + k).hidden", key):
+        page.locator(f"#postChoice-{key}").click()
+        page.wait_for_function("(k) => { const r = document.getElementById('postRooms'); return !document.getElementById('postRoom-' + k).hidden"
+                               " && r.getAnimations({ subtree: true }).every((a) => a.playState !== 'running'); }", arg=key, timeout=5000)
+
+
 def ears(page, timeout=20000):
     """Skribl's ears have come (lib/musicears.js): they are asked for once the
     page is idle, not in a first open (lib/musicdrawer.js), so whatever reads
