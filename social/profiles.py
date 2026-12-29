@@ -44,6 +44,8 @@ somebody who blocked you, or anybody taken down, is nobody's page; to
 somebody you blocked, their page shows nothing of theirs, tabs included; a
 mute hides nothing on the page you went to.
     /you/edit       Edit profile: your name and a few lines about you.
+    /you/signature  your name as you signed it, kept, put back or left for
+                    later (JSON; signature.py).
     /you/face       Draw your face: the drawing the Pad hands back in its face
                     mode (?compose=1&face=1, through lib/composehost.js on your
                     profile), kept as your face (JSON).
@@ -70,6 +72,8 @@ through the request's session (security.over).
 """
 from datetime import datetime, timezone
 
+import json
+
 import sqlalchemy as sa
 from flask import jsonify, redirect, render_template, request, url_for
 
@@ -78,6 +82,7 @@ from .accounts import (HANDLE_RE, _json_error, _page, _rests, check_bio, check_l
 from .models import FACE_SECS, FACE_SECS_FIRST, Person, as_utc
 from .safety import between, i_blocked
 from .security import csrf_token, current_person, origin_ok, over, public_origin, site, token_ok
+from .signature import standing
 
 #: A profile's tabs, in their order (the map's step 4): Posts opens first;
 #: the last three, Likes, Bookmarks and Drafts, are yours alone (tabs_for).
@@ -393,7 +398,7 @@ def register(bp, skribl_blueprint="skribl"):
             return redirect(url_for("social.signin", next=request.path), 303)
         row = site().session().get(Person, me.id)
         return _page("edit.html", here="you", who=row, form_name=row.display_name,
-                     form_bio=row.bio or "", form_link=row.link or "", errors={}, token=csrf_token())
+                     form_bio=row.bio or "", form_link=row.link or "", errors={}, token=csrf_token(), sign=standing(row))
 
     @bp.post("/you/edit")
     @_rests()
@@ -420,7 +425,7 @@ def register(bp, skribl_blueprint="skribl"):
                          form_name=raw_name if isinstance(raw_name, str) else "",
                          form_bio=raw_bio if isinstance(raw_bio, str) else "",
                          form_link=raw_link if isinstance(raw_link, str) else "", errors=errors,
-                         token=csrf_token())
+                         token=csrf_token(), sign=standing(row))
         row.display_name, row.bio, row.link = name, bio, link
         # The ways they are found (finding people), written again with the
         # name: its new words find them, and its old ones never again.
@@ -483,6 +488,36 @@ def register(bp, skribl_blueprint="skribl"):
             drop_face(row.public_id, old)
         return jsonify({"ok": True, "face": made.public_id,
                         "go": profile_url(row.handle) + "?note=face"})
+
+    @bp.post("/you/signature")
+    @_rests(json_answer=True)
+    def signature_save():
+        """YOUR NAME, AS YOU SIGNED IT (the signature, Dec 28; signature.py): {"name": what is kept of one (its header), or null, and you are
+        written in the Skribl hand again}: the answer says how it stands now and what there `was`, to be put back; or {"later": true}, asked
+        and not now. It is on everything you have posted with words from the next page on, and off it: a drawing has its maker's name as it
+        is now."""
+        from . import signature as names
+        if not origin_ok() or not token_ok():
+            return _json_error("stale", 403)
+        me = current_person()
+        if me is None:
+            return _json_error("signed_out", 401)
+        if not names.trying():
+            return _json_error("gone", 404)
+        if over("signature", "person|" + me.public_id):
+            return _json_error("limited", 429)
+        body = request.get_json(silent=True)
+        body = body if isinstance(body, dict) else {}
+        if body.get("later") is True:
+            names.asked(me)
+            return jsonify({"ok": True})
+        name = names.check(body.get("name"))
+        if "name" not in body or name is None and body["name"] is not None:
+            return _json_error("bad", 400)
+        was = names.signed_as(me.id)
+        (names.keep(me.id, name) if name else names.drop(me.id))
+        names.asked(me)
+        return jsonify({"ok": True, **names.standing(me), "was": json.loads(was) if was else None})
 
     @bp.post("/you/face-pace")
     def face_pace():

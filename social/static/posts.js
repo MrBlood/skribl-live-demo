@@ -1340,6 +1340,8 @@
     page.removeEventListener('skribl:turned', back);
     playOwn();
   });
+  /* THE FIRST ONE OF YOURS WITH WORDS, JUST POSTED (posts.py post_new's #sign): it is there, finished, and you are asked to sign it (sign.js). */
+  else if (window.location.hash === '#sign' && page && window.SocialSign) window.SocialSign.first(playOwn);
   else if (!(/^#c-/.test(window.location.hash || '') && doc.querySelector('[data-comments]'))) playOwn();
 
   /* ---- a post's own page: THE ANSWERS LINE ON THE FOOT (the owner's "All

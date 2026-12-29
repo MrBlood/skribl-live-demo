@@ -10,13 +10,13 @@
  */
 (function () {
   'use strict';
-  var doc = document, wrap = doc.getElementById('signSheet'), NS = 'http://www.w3.org/2000/svg', INK = '#5d3ce0';
+  var doc = document, wrap = doc.getElementById('signSheet'), NS = 'http://www.w3.org/2000/svg';
   if (!wrap || !window.SocialSheet) return;
   var still = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false }, meta = doc.querySelector('meta[name="social-csrf"]');
   function q(s) { return wrap.querySelector(s); }
   function each(list, f) { Array.prototype.forEach.call(list, f); }
   var strip = q('[data-sign-strip]'), cv = strip.querySelector('canvas'), here = q('[data-sign-here]'), over = q('[data-sign-over]'), keep = q('[data-sign-keep]'), not = q('[data-sign-not]'), fail = q('[data-sign-fail]');
-  var c = cv.getContext('2d'), lines = [], cur = null, id = null, k = 1, answer = null, said = null, sending = false, t0 = 0;
+  var c = cv.getContext('2d'), lines = [], cur = null, id = null, k = 1, colour = getComputedStyle(strip).color, answer = null, said = null, sending = false, t0 = 0;
   var LEAST = 40, STEP = 1.6;      // (the least ink that is a name, signature.py's too; and how far apart two points of it are)
 
   /* ---- The pen: points of [x, y, how wide, when] ---- */
@@ -27,7 +27,7 @@
     lines.forEach(function (l) { paint(l, 1); });
   }
   function paint(l, from) {
-    c.setTransform(k, 0, 0, k, 0, 0); c.lineCap = c.lineJoin = 'round'; c.strokeStyle = c.fillStyle = INK;
+    c.setTransform(k, 0, 0, k, 0, 0); c.lineCap = c.lineJoin = 'round'; c.strokeStyle = c.fillStyle = colour;
     if (l.length === 1) { c.beginPath(); c.arc(l[0][0], l[0][1], l[0][2] / 2, 0, 7); c.fill(); }
     for (var i = Math.max(1, from); i < l.length; i++) {      // (through the middles of its points, so a corner of them is a curve)
       var z = l[i - 2] || l[i - 1], a = l[i - 1], b = l[i];
@@ -151,7 +151,7 @@
       name.dispatchEvent(new CustomEvent('skribl:name', { detail: j.name }));
       var to = name.querySelector('svg').getBoundingClientRect(), f = svg(j.name), s = f.style, g = to.width / j.name.wide;
       if (still.matches || !f.animate || !to.width) return;
-      s.cssText += ';position:fixed;left:0;top:0;z-index:80;width:' + j.name.wide + 'px;height:' + j.name.high + 'px;color:' + INK + ';transform-origin:0 0;pointer-events:none';
+      s.cssText += ';position:fixed;left:0;top:0;z-index:80;width:' + j.name.wide + 'px;height:' + j.name.high + 'px;color:' + colour + ';transform-origin:0 0;pointer-events:none';
       doc.body.appendChild(f); name.style.visibility = 'hidden';
       f.animate([{ transform: 'translate(' + (j.from.left + (j.from.width - j.name.wide * 1.1) / 2) + 'px,' + (j.from.top + 24) + 'px) scale(1.1)' }, { transform: 'translate(' + to.left + 'px,' + to.top + 'px) scale(' + g + ')' }], { duration: 820, easing: 'cubic-bezier(.45, .05, .2, 1)', fill: 'forwards' })
         .onfinish = function () { name.style.visibility = ''; f.remove(); };

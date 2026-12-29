@@ -14,6 +14,7 @@
  *       o.side()              which side is up: 0 the drawing, 1 its words; o.busy(), whether it is being turned over
  *       o.words()             lib/twosides.js's own of the words, once they are laid: { box, view, laid, as }
  *       o.bring()             a promise of them laid, whoever asked first
+ *   `skribl:name` to the name, { d, box, wide, high }: another in its place, as somebody signs it
  *   dress() -> [r, g, b], the paper's ground; place() puts it where it stands; ready() a promise that the drawing's lines are here, or have had their time
  *   turn(side, landed)        asks for a side, on the way or not; landed(side) once it is there
  */
@@ -205,10 +206,21 @@
     }
 
     // Each of its lines on a wider one of its own ground.
-    var edge = doc.createElementNS(NS, 'g');
-    edge.setAttribute('class', 'edge');
-    [].forEach.call(svg.children, function (e) { e = e.cloneNode(); e.setAttribute('stroke-width', +e.getAttribute('stroke-width') + 13); edge.appendChild(e); });
-    svg.insertBefore(edge, svg.firstChild);
+    function edged() {
+      var edge = doc.createElementNS(NS, 'g');
+      edge.setAttribute('class', 'edge');
+      [].forEach.call(svg.children, function (e) { e = e.cloneNode(); e.setAttribute('stroke-width', +e.getAttribute('stroke-width') + 13); edge.appendChild(e); });
+      svg.insertBefore(edge, svg.firstChild);
+    }
+    edged();
+    // SIGNED WHILE ITS PAGE IS UP (a host says so: `skribl:name`, with what skribl_inline's `signed` is): it is this one from now on.
+    name.addEventListener('skribl:name', function (e) {
+      var m = e.detail;
+      svg.textContent = ''; svg.setAttribute('viewBox', m.box);
+      m.d.forEach(function (d) { var p = doc.createElementNS(NS, 'path'); p.setAttribute('d', d[0]); p.setAttribute('stroke-width', d[1]); svg.appendChild(p); });
+      name.setAttribute('data-wide', m.wide); name.setAttribute('data-high', m.high);
+      edged(); place(); shade();
+    });
     if (me.load) name.addEventListener('pointerdown', function () { me.load(); }, { passive: true });
     var pic = el.querySelector('.skribl-inline-poster');
     if (pic) pic.addEventListener('load', shade);      // (a still that comes late is what it stands on, all the same)

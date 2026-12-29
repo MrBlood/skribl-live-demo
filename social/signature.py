@@ -6,6 +6,8 @@ in the Skribl hand, the owner's own letters, which everybody has in Text.
   * signature_of(who)       what a page draws of it, or None where the person looking has the paper's two tabs. bring(ids) reads a page's at once
   * check(said)             a name as a browser sends it, made what is kept, or None: nothing past it is trusted
   * keep, drop, put_down    the one writer of social_signatures (models.Signature)
+  * standing(me)            Edit profile's panel: how your name stands now, and whether you have signed it
+  * asks(me), asked(me)     whether you are asked to, once, as the first drawing of yours with words is posted
   * signed_link(skribl_id)  the same for the page a drawing's link opens (Skribl's set_signature_resolver; app.py installs it)
   * trying()                WHO HAS NAMES: the site's admin, once they have picked them in Settings (Watching). Everybody else has the two tabs, until
                             the owner has seen the real thing and said so; then this goes, and the tabs with it
@@ -300,6 +302,31 @@ def signature_of(who):
     kept = signed_as(who.id)
     made = _signed_mark(kept) if kept else _lettered_mark(first) or _lettered_mark(who.handle)
     return dict(made, say=first or who.handle)
+
+
+def standing(me):
+    """{"name": what a page draws of your name now, "own": whether you signed it}, for Edit profile and the strip it is signed on; None where the
+    two tabs are what you have."""
+    made = signature_of(me)
+    return {"name": made, "own": signed_as(me.id) is not None} if made else None
+
+
+def asks(me):
+    """Whether to ask them to sign: they have names, have not signed, and have never been asked."""
+    import sqlalchemy as sa
+    from .models import Person
+    from .security import site
+    if not trying() or signed_as(me.id) is not None:
+        return False
+    return site().session().execute(sa.select(Person.sign_asked_at).where(Person.id == me.id)).scalar_one() is None
+
+
+def asked(me):
+    """They have been, whatever they said."""
+    import sqlalchemy as sa
+    from .models import Person, utcnow
+    from .security import site
+    site().session().execute(sa.update(Person).where(Person.id == me.id, Person.sign_asked_at.is_(None)).values(sign_asked_at=utcnow()))
 
 
 def signed_link(skribl_id):

@@ -92,7 +92,7 @@
     owner's "All yes", Dec 24): the room is measured before the page is first
     shown (blocking="render" holds the first paint for it where a browser
     knows the word; elsewhere it is deferred like the rest). #}
-{% block scripts %}<script src="{{ social_asset('postfit.js') }}" defer blocking="render"></script>
+{% block scripts %}<script src="{{ social_asset('postfit.js') }}" defer blocking="render"></script>{% if sign %}<script src="{{ social_asset('sign.js') }}" defer></script>{% endif %}
 <script src="{{ social_asset('posts.js') }}" defer></script>
 <script src="{{ social_asset('likes.js') }}" defer></script>
 <script src="{{ social_asset('safety.js') }}" defer></script>
@@ -224,4 +224,4 @@
 {% if card.mine and backs %}{{ back_eye_words() }}{% endif %}
 {% endblock %}
 
-{% block overlays %}{{ post_sheets() }}{{ safety_sheets() }}{% if cm %}{{ comment_sheets(cm) }}{% endif %}{{ like_sheets(lk, card) }}{% if me %}{{ mute_parts() }}{% endif %}{% endblock %}
+{% block overlays %}{% if sign %}{% from 'social/_sign.html' import sign_sheet with context %}{{ sign_sheet(sign) }}{% endif %}{{ post_sheets() }}{{ safety_sheets() }}{% if cm %}{{ comment_sheets(cm) }}{% endif %}{{ like_sheets(lk, card) }}{% if me %}{{ mute_parts() }}{% endif %}{% endblock %}

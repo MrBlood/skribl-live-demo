@@ -1627,8 +1627,11 @@ def register(bp, skribl_blueprint="skribl"):
             drop_draft(me.public_id, released)
         mentioned(row)
         # (`bloob`: who its words are for, once they are kept, so the editor that has them knows it may stop keeping them.)
+        # THEIR FIRST WITH WORDS: its page asks them to sign it (sign.js), once. The post is up either way, and nothing waits on their name.
+        from .signature import asks
+        sign = {"_anchor": "sign"} if made.bloob == "all" and asks(me) else {}
         return jsonify({"ok": True, "post": row.public_id, **({"bloob": made.bloob} if made.bloob else {}),
-                        "go": url_for("social.post_page", public_id=row.public_id)})
+                        "go": url_for("social.post_page", public_id=row.public_id, **sign)})
 
     def _drawing_back(me, oid, payload):
         """A draw-back's drawing and columns ({"payload", "columns"}), or a
@@ -1905,6 +1908,7 @@ def register(bp, skribl_blueprint="skribl"):
         # WHO LIKED IT is the maker's alone (likes): the line and the sheet's
         # rows; nothing of likes on what is taken down.
         from .likes import for_maker
+        from .signature import asks, standing
         lk = for_maker(on, me) if not card["down"] else None
         # DRAW-BACKS ON IT (Draw back, step 2): newest first, a strip of their
         # drawings under the row, each opening its own page; nobody hidden
@@ -1945,7 +1949,7 @@ def register(bp, skribl_blueprint="skribl"):
         return _page("post.html", here="post", card=card, backs=backs, backs_shown=shown, backs_hidden=hidden,
                      backs_every=every, start=start, share_url=public_origin() + card["url"], token=csrf_token(), cm=cm,
                      lk=lk, signin_here=url_for("social.signin", next=card["url"]), share_pic=share_pic,
-                     bloob_at=letters_at())
+                     bloob_at=letters_at(), sign=standing(me) if card["mine"] and (card["sk"] or {}).get("bloob") and asks(me) else None)
 
     def _seen_post(public_id):
         """(its card, me) for a post this viewer may see, or None: as gone to
