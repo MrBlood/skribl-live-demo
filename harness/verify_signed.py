@@ -148,7 +148,7 @@ def line(col, *pts, size=7, **more):
 HOUSE = [line(INK, (.06, .78), (.94, .78)), line(INK, (.3, .78), (.3, .5), (.46, .3), (.62, .5), (.62, .78)), line(VIOLET, (.68, .5), (.78, .38), (.88, .5)), line(VIOLET, (.08, .5), (.18, .36), (.27, .5)), line(INK, (.42, .78), (.42, .62), (.5, .62), (.5, .78), size=5)]
 
 
-def drawing(lines=HOUSE, size=WIDE, ground=PAPER, photo=None, pace=9):
+def drawing(lines=HOUSE, size=WIDE, ground=PAPER, photo=None, pace=9, rest=0):
     w, h = size
     pts, groups, t = [], [], 0
     for col, wide, at, more in lines:
@@ -156,7 +156,7 @@ def drawing(lines=HOUSE, size=WIDE, ground=PAPER, photo=None, pace=9):
             pts.append({"x": round(x * w, 1), "y": round(y * h, 1), "t": t, "color": col, "size": wide, **({"start": True, **more} if not i else {}), **({"erase": True} if more.get("erase") else {})})
             t += pace
         groups.append(len(at))
-        t += 120
+        t += 120 if len(groups) != 2 else 120 + rest
     under = {"background": {"color": ground}}
     frame = {"strokes": pts, "strokeGroups": groups, **under, **({"photo": photo} if photo else {})}
     return {"frames": [frame], **under, "canvasSize": {"cssWidth": w, "cssHeight": h}, "playbackMode": "replay", "version": 2, "schemaVersion": 2, **still(lines, size, ground, photo)}
@@ -474,7 +474,7 @@ with sync_playwright() as pw:
             wil = long_.id, long_.public_id
         W_, _w = post("A long name on a tall one.", tall_poem, who=wil, size=TALL)
         saw, bad = {}, {}
-        for name, kw in (("own", PHONE), ("small", {**PHONE, "viewport": {"width": 320, "height": 568}}), ("side", {**PHONE, "viewport": {"width": 874, "height": 402}}), ("desk", DESK)):
+        for name, kw in (("own", PHONE), ("small", {**PHONE, "viewport": {"width": 320, "height": 568}}), ("side", {**PHONE, "viewport": {"width": 874, "height": 402}}), ("small side", {**PHONE, "viewport": {"width": 568, "height": 320}}), ("desk", DESK)):
             s = See(b, **kw)
             for pid, shape in ((A, "wide"), (T_, "tall"), (Q_, "square"), (W_, "a long name")):
                 for where in ("home", "page"):
@@ -484,7 +484,7 @@ with sync_playwright() as pw:
                     s.run("() => T.scrollIntoView({ block: 'center' })")
                     s.pg.wait_for_timeout(250)
                     z = saw[f"{name} {where} {shape}"] = s.run(STAND)
-                    if not well(z, small=name == "small" and shape in ("tall", "a long name")):
+                    if not well(z, small=name.startswith("small") and shape in ("tall", "a long name")):
                         bad[f"{name} {where} {shape}"] = z
             s.close()
         check("it stands in the corner of its paper at the bottom right, whole, on any shape and any screen, no wider than its share however long it is, and nothing lies over it", not bad, json.dumps(bad or list(saw.items())[:3]))
@@ -544,8 +544,9 @@ with sync_playwright() as pw:
 
     @part(5)
     def _():
-        for name, kw, where in (("a phone's Home", PHONE, "home"), ("a desk's post", DESK, "page")):
-            s = getattr(See(b, **kw), where)(A)
+        F_, f_sid = post("A photo.", poem, photo=photo(), lines=[line("#fff4e3", (.2, .3), (.4, .2), (.6, .34)), line("#fff4e3", (.3, .6), (.5, .7), (.7, .6))])
+        for name, kw, where, pid, sid in (("a phone's Home", PHONE, "home", A, a_sid), ("a desk's post", DESK, "page", A, a_sid), ("a photo on Home", PHONE, "home", F_, f_sid)):
+            s = getattr(See(b, **kw), where)(pid)
             if where == "page":
                 s.end()
                 s.pg.wait_for_timeout(1200)
@@ -575,16 +576,17 @@ with sync_playwright() as pw:
             s.lands("bloob")
             s.pg.wait_for_timeout(320)
             there, on = s.shot(), s.run("() => [!W.box.hidden, W.box.querySelector('.bw-said').textContent, T.getAttribute('aria-label'), P.state().state, E.querySelectorAll('.skribl-lift').length]")
+            over = s.run("() => [...E.querySelectorAll(':scope > .skribl-inline-veil, :scope > .db-end')].map((e) => getComputedStyle(e).visibility === 'hidden' || !e.getClientRects().length ? 0 : +getComputedStyle(e).opacity)")
             top = s.run("() => { const f = E.getBoundingClientRect(); return [[.5, .5], [.12, .9], [.5, .88], [.3, .3]].map(([x, y]) => { const e = document.elementFromPoint(f.left + f.width * x, f.top + f.height * y); return !!e && W.box.contains(e); }); }")
             # (On Home it is lifted off its still, which here is this file's own drawing of it: the same lines, their edges a hair apart.)
             check(f"{name}: touched, it begins as the drawing that was there", s0 == 0 and unlike(was, first, leave=leave) < (.8 if where == "home" else .2), json.dumps([s0, unlike(was, first, leave=leave)]))
             check("...its lines are in the air on the way, and what is there is neither the one nor the other", ink > .25 and unlike(was, mid) > 1.5 and unlike(there, mid) > 1.5, json.dumps([ink, unlike(was, mid), unlike(there, mid)]))
-            check("...they come down on the words themselves, where they lie", unlike(last, there) < .85 and unlike(was, there) > 3, json.dumps([unlike(last, there), unlike(was, there)]))
+            check("...they come down on the words themselves, where they lie", unlike(last, there) < .9 and unlike(was, there) > 3, json.dumps([unlike(last, there), unlike(was, there)]))
             check("...every full stop and every dot of an i with them, and none that comes after", len(dots) >= 5 and min(dots) > 150, json.dumps(dots))
             check("...which are there whole, to be read, and said once to whoever hears a page; the name says the way back", on == [True, POEM, "Back to the drawing", "idle", 0], json.dumps(on))
-            check("...with nothing of the drawing's own on top of them, its Play or how long it took", top == [True] * 4, json.dumps(top))
+            check("...with nothing of the drawing's own on top of them, its Play or how long it took, to be touched or to be seen", top == [True] * 4 and all(v < .02 for v in over), json.dumps([top, over]))
             check("...and nothing on the page has moved for it", all(near(x, y, .3) for x, y in zip(page, up)), json.dumps([page, up]))
-            check("...the words asked for once, as the finger comes down and not before", where == "page" or (asked == [] and [a for a in s.asked if "bloob" in a] == [f"/s/{a_sid}/bloob.json"]), json.dumps(s.asked))
+            check("...the words asked for once, as the finger comes down and not before", where == "page" or (asked == [] and [a for a in s.asked if "bloob" in a] == [f"/s/{sid}/bloob.json"]), json.dumps(s.asked))
             s.press("skribl")
             s.pg.wait_for_timeout(420)
             back = s.shot()
@@ -845,7 +847,9 @@ with sync_playwright() as pw:
 
     @part(11)
     def _():
-        s = See(b, **PHONE).link(a_sid)
+        # (A drawing with a long rest in it, so its line says a second thing under the first, "long pauses skipped", and its words' own does not.)
+        R_, r_sid = post("With a rest in it.", poem, rest=9000)
+        s = See(b, **PHONE).link(r_sid)
         s.pg.wait_for_timeout(900)
         s.run("() => { const p = document.getElementById('playerPlayBtn'); if (p.getAttribute('aria-label') === 'Pause') p.click(); }")
         s.until("!T.classList.contains('is-away')")
@@ -866,7 +870,7 @@ with sync_playwright() as pw:
         check("on the page a drawing's link opens it stands in the same corner, touched the drawing's lines become its words, and the page's own controls are theirs", 0 <= z[0] <= 26 and 0 <= z[1] <= 22 and z[2] and up == [POEM, False, True, "CANVAS"], json.dumps([z, up]))
         check("...nothing on the page moves as they come, and the drawing is there again after", all(near(x, y, .6) for x, y in zip(here, there)) and back < .1, json.dumps([here, there, back]))
         s = See(b, juno, names=False, **PHONE)
-        s.pg.goto(BASE + "/s/" + a_sid)
+        s.pg.goto(BASE + "/s/" + r_sid)
         s.pg.wait_for_function("() => { const t = document.querySelector('[data-skribl-two]'); return t && t._two && !t.hidden && !t.getAnimations().length && typeof strokes !== 'undefined' && strokes.length; }")
         s.pg.wait_for_timeout(500)
         two = [s.pg.evaluate(box)]
@@ -874,7 +878,23 @@ with sync_playwright() as pw:
         s.pg.wait_for_function("() => document.querySelector('[data-skribl-two]')._two.side() === 'bloob' && !document.querySelector('.mode-move')")
         two.append(s.pg.evaluate(box))
         s.close()
-        check("...nor with the two tabs, as everybody has them: the paper is the size it was, and what is under it where it was", all(near(x, y, .6) for x, y in zip(*two)), json.dumps(two))
+        said = Asks(juno).page("/s/" + r_sid)
+        check("...nor with the two tabs, as everybody has them: the paper is the size it was, and what is under it where it was", all(near(x, y, .6) for x, y in zip(*two)) and '"drawn"' in said, json.dumps(two))
+        row = "() => { const r = document.querySelector('.post-page .post-row').getBoundingClientRect(), l = [...document.querySelectorAll('.post-page .post-art .skribl-inline-line')].filter((e) => !e.hidden)[0]; return [+r.top.toFixed(1), l.innerText.includes('long pauses skipped')]; }"
+        hops = {}
+        for name, who, names_, way in (("a name", owner, True, "[data-skribl-name]"), ("two tabs", juno, False, '[data-side="bloob"]')):
+            s = See(b, who, names=names_, **PHONE)
+            s.pg.goto(BASE + "/p/" + R_)
+            s.pg.wait_for_function("() => { const e = document.querySelector('.post-page [data-skribl-inline]'), t = e && e.previousElementSibling; return t && t._two && !t.hidden && e._skriblInline.state().loaded; }")
+            s.pg.evaluate("() => { document.querySelector('.post-page [data-skribl-inline]')._skriblInline.seek(1e9); }")
+            s.pg.wait_for_timeout(900)
+            z = [s.pg.evaluate(row)]
+            s.pg.locator(".post-page " + way).first.tap()
+            s.pg.wait_for_function("() => document.querySelector('.post-page [data-skribl-inline]').previousElementSibling._two.side() === 'bloob'")
+            s.pg.wait_for_timeout(300)
+            hops[name] = [*z, s.pg.evaluate(row)]
+            s.close()
+        check("...and on a post what is under it stays where it was, with either, though only the drawing's line says a second thing", all(z[0][0] == z[1][0] and z[0][1] and not z[1][1] for z in hops.values()), json.dumps(hops))
 
     @part(12)
     def _():
