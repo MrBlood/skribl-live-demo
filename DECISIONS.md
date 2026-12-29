@@ -81535,3 +81535,9 @@ WHOLE, ON GITHUB, THREE TIMES. The first (52487301383) was red in its own landin
 AGAINST THE PILLARS: powerful, any drawing has a night; playful, your letters were stars; simple, one thing to press and it shows you; kind, nothing is taken off the drawing. DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? They choose how their words are met.
 ON APPLE'S OWN iPHONE 17 (the simulator; harness/lab/iphone/names.sh on `cal/lab-names`), with a finger, light and dark: a post, its full screen, and the Post sheet, each way pressed: all right. ONCE THE MAC STOOD STILL FOR HALF A MINUTE as the name was touched: the way's file did not come in time, and the words came out of the ink, as they are meant to.
 NOT TESTED: a phone.
+
+## After v331 -- The Pad and Flip are ready sooner: every button is read before any is written (written Dec 26, run and measured Dec 29, merged that morning; THE OWNER, of what was started and not finished: "Then finish all those things")
+
+A BUTTON'S WORDS ARE WRAPPED AS A PAGE OPENS (`lib/labels.js`, so that they can be centred by their own letters). It read one button's style and wrote to it, then the next, and each write made the next read work the whole page's style out again. Now every one is read, and then every one written.
+COUNTED, on a phone's page with the CPU 4x slower: the Pad works its style out 54 times as it opens where it was 202, and Flip 100 times where it was 245; a tenth to an eighth of a second less before it can be drawn on. Nothing looks different.
+WRITTEN DEC 26 AND LEFT ("not run yet", `cal/less-to-do-at-the-start`) as the words came first. Run whole on GitHub Dec 29, every job green.
