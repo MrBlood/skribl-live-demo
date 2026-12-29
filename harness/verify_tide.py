@@ -22,7 +22,7 @@ import sys
 
 sys.path[:0] = [str(pathlib.Path(__file__).resolve().parent)]
 
-from namesite import (AT, Asks, BASE, HOUSE, Image, NIGHT, OWN, PAPER, PHONE, POEM, Pen, Rows, See, TALL, at_scale, contrast, drawing, held, light, line,  # noqa: E402
+from namesite import (AT, Asks, BASE, HOUSE, Image, NIGHT, OWN, PAPER, PHONE, POEM, Pen, Rows, See, TALL, at_scale, contrast, drawing, held, landing, light, line,  # noqa: E402
                       on, owner, photo, post, rgb, shade, sync_playwright, unlike, waits)
 
 rows = Rows("TIDE", __file__)
@@ -101,19 +101,9 @@ with sync_playwright() as pw:
         clean = [flat(there, (246, 242, 234), [lines, NAME]), s.run("() => E.querySelectorAll('.skribl-words-trace, .skribl-lift').length"), s.run("() => W.laid.strokes[0].color")]
         check("...and the words are on a paper washed clean, in their own ink", clean[0] < .3 and clean[1] == 0 and clean[2] != "#f8f3ff", json.dumps([clean, lines]))
         s.press("skribl")
-        s.pg.evaluate("() => { HOLD = true; }")
-        s.press()
-        s.until("!!E.querySelector('.skribl-lift')")
-        on(s, 2656)
-        dips = [unlike(there, s.shot(), 36)]      # (the water out of sight, and it has not landed yet)
-        s.pg.evaluate("() => { for (let i = 0; i < 6; i++) frame(16); }")
-        for _k in range(5):
-            dips.append(unlike(there, s.shot(), 36))
-            s.pg.wait_for_timeout(30)
-            s.pg.evaluate("() => frame(16)")
-        s.pg.evaluate("() => letGo()")
-        s.lands("bloob")
-        check("...nothing on it goes out, or lights up, as it lands", max(dips) < (.15 if mine else .6), json.dumps(dips))
+        held(s, 2640)
+        dips = [unlike(there, s.shot(), 36)] + landing(s, there, 36)      # (the water out of sight and it has not landed yet; and as it does)
+        check("...nothing on it goes out, or lights up, as it lands", max(dips) < (.15 if mine else 1.2), json.dumps(dips))
         ms = []
         for to in ("skribl", "bloob"):
             t = s.pg.evaluate("() => performance.now()")

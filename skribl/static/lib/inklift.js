@@ -276,6 +276,7 @@
     function land() {
       var f = done, old = stage, gone;
       raf = 0; done = null; s = clock = want;
+      if (box.isConnected) put(want);      // (all of it, before it goes: the last frame before this one had the last word's end to come)
       if (f) f(want);
       gone = away();      // (after it: what stays under the words is made of what is up)
       // (What is under it is what it had come to, so it need only go: in a moment, for the hair's breadth between a line that flew and the same line at rest.)
