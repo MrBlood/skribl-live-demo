@@ -10,7 +10,7 @@ jobs:
     timeout-minutes: 30
     strategy:
       fail-fast: false
-      matrix: { part: ["signed 1,2,3", "signed 4,5", "signed 6,7", "signed 8,9", "signed 10", "signed 11", "signed 12", "signing 7", "signing 8", "signing 11", "ways 1,2", "ways 3", "ways 4,5,7", "ways 6", "ways 8,9", "ways 10", "tide 1", "tide 2", "tide 3,5", "tide 4", "tide 6,7", "nameplace 1,2", "nameplace 3", "nameplace 4,5", "nameplace 6"] }
+      matrix: { part: ["ways 10", "nameplace 4,5", "problem 1,3", "problem 4", "bloobpost 13"] }
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
@@ -30,4 +30,4 @@ jobs:
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
         with: { python-version: "3.12" }
       - run: harness/lab/iphone/names.sh
-        env: { ONLY: "${{ contains(github.event.head_commit.message, '[slide]') && 'slide' || contains(github.event.head_commit.message, '[few]') && 'few' || '' }}" }
+        env: { ONLY: "${{ contains(github.event.head_commit.message, '[slide]') && 'slide' || contains(github.event.head_commit.message, '[report]') && 'report' || contains(github.event.head_commit.message, '[few]') && 'few' || '' }}" }

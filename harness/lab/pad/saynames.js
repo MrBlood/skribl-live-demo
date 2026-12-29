@@ -39,6 +39,10 @@
       put('paper', E); var L = E.closest('.post-art') || document; put('full', [].filter.call(L.querySelectorAll('.skribl-inline-full'), function (e) { return e.getClientRects().length; })[0]);
     }
     put('exit', document.querySelector('.player-btn.full-exit'));
+    // Report a problem: the menu's way to it, and the sheet; and how much of the page an iPhone says is seen (its keyboard over the rest).
+    put('dots', document.getElementById('menuBtn')); var ro = document.getElementById('reportOverlay'), so = document.getElementById('reportSent');
+    if (ro && ro.hidden) put('report', document.querySelector('[data-skribl-report]')); else if (ro) { put('rsheet', document.getElementById('reportSheet')); put('rwords', document.getElementById('reportWords')); put('rsend', document.getElementById('reportSend')); if (so && !so.hidden) { put('rsent', so); d.said = so.innerText; } }
+    if (window.visualViewport) b.seen = [Math.round(visualViewport.offsetLeft), Math.round(visualViewport.offsetTop), Math.round(visualViewport.width), Math.round(visualViewport.height)];
     if (up) { put('strip', sheet.querySelector('[data-sign-strip]')); put('over', sheet.querySelector('[data-sign-over]')); put('not', sheet.querySelector('[data-sign-not]')); var k = sheet.querySelector('[data-sign-keep]'); if (!k.disabled) put('keep', k); }
     put('open', document.querySelector('[data-sign-open]')); put('back', document.querySelector('[data-sign-back]')); put('now', document.querySelector('[data-sign-now]'));
     var t = document.querySelector('[data-sign-said]:not([hidden]) [data-sign-saying]'); if (t) d.said = t.textContent;

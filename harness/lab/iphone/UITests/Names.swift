@@ -93,4 +93,18 @@ final class Names: XCTestCase {
     slide(0.7, 0.7, true); press("name"); until("its words, at a tap straight after a flick", 8) { $0.side == "bloob" && !$0.flying }; rest(0.4); shot("h4-words"); press("name"); until("the drawing") { $0.side == "skribl" && !$0.flying }
     slide(1.2, 1.15); rest(0.4); shot("h5-edge"); expect(says()?.place == "1 1", "carried off the paper it stops at its edge: \(says()?.place ?? "")"); errs("sliding")
   }
+  // Report a problem, with the phone's own keyboard: opened calm, the field touched, the sheet standing on the keys with Send over them; typed, and sent.
+  func test8Report() {
+    open("/skribl-pad?lab-post", "post"); rest(1.0); press("dots"); until("the menu") { $0.box["report"] != nil }; rest(0.8); press("report"); until("the sheet") { $0.box["rsheet"] != nil }; rest(1.0); shot("r1-open")
+    expect(!app.keyboards.element.exists || app.keyboards.element.frame.minY >= 870, "it opens calm: no keyboard yet"); press("rwords"); rest(2.0); shot("r2-keys")
+    let a = says(), k = app.keyboards.element.frame, off = a?.box["seen"]?[1] ?? 0
+    if let s = a?.box["rsend"], let w = a?.box["rwords"] {
+      let foot = s[1] + s[3] - off + top, head = w[1] - off + top
+      expect(foot <= Double(k.minY) + 1 && head >= top, "the field and Send are both over the keyboard: the field from \(head), Send to \(foot), the keys from \(k.minY); seen \(a?.box["seen"] ?? [])")
+    } else { expect(false, "no Send to be seen: " + raw().prefix(700)) }
+    for c in ["m", "y", "space", "s", "o", "n", "g"] { let q = app.keyboards.keys[c].firstMatch; if q.exists { q.tap() } else { app.keyboards.keys[c.uppercased()].firstMatch.tap() } }
+    rest(0.6); shot("r3-typed"); press2("rsend"); until("sent", 20) { $0.box["rsent"] != nil }; rest(0.9); shot("r4-sent"); expect((says()?.said ?? "").contains("Sent. Thank you."), "sent, it says so: \(says()?.said ?? "")"); errs("a problem told")
+  }
+  // (a press where the page is seen from further down: the keyboard up)
+  func press2(_ n: String) { guard let r = says()?.box[n] else { return tell("NOT  no box for " + n) }; at(r[0] + r[2] / 2, r[1] + r[3] / 2 - (says()?.box["seen"]?[1] ?? 0)).tap() }
 }
