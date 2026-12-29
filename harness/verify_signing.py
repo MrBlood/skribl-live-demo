@@ -737,13 +737,13 @@ with sync_playwright() as pw:
         for _k in range(8):
             s.pg.mouse.wheel(0, 3)
             s.pg.wait_for_timeout(350)
-        z = [s.pg.evaluate(TIP)["up"]]
+        z = [s.pg.evaluate(TIP)["up"], s.pg.evaluate(TIP)["kept"]]      # (up, and sent away again by the next move, it would have been kept as shown)
         s.press(".post-card .skribl-name")
         s.pg.wait_for_function("() => [...document.querySelectorAll('.skribl-name')].some((n) => n._two.side() === 'bloob')")
         s.pg.wait_for_timeout(2600)
         z += [s.pg.evaluate(TIP)[k] for k in ("up", "kept", "sides")]
         s.close()
-        check("not while a hand is moving; and somebody who touches one first has found it, and is told nothing", z == [False, False, "1", 1], json.dumps(z))
+        check("not while a hand is moving; and somebody who touches one first has found it, and is told nothing", z == [False, None, False, "1", 1], json.dumps(z))
 
         # Nothing over it, and the TV's own tip first.
         s = home()
