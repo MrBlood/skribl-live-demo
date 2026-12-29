@@ -96,6 +96,7 @@ from datetime import datetime, timezone
 import sqlalchemy as sa
 from flask import current_app, jsonify, redirect, render_template, request, url_for
 
+from . import places
 from .accounts import _hidden_in, _json_error, _page, _rests, profile_url
 from .safety import between
 from .models import PERSON_PREFIX, WORDS_MAX, Person, Post, as_utc, first_name, new_public_id, utcnow
@@ -2324,7 +2325,7 @@ def register(bp, skribl_blueprint="skribl"):
         setattr(row, {"drawback": "new_drawback_by", "quote": "new_quote_by", "comment": "new_comment_by"}[which],
                 None if want == "everyone" else want)
         sess.flush()
-        return jsonify({"ok": True, "which": which, "by": want})
+        return jsonify({"ok": True, "which": which, "by": want, "line": places.posts(row)})
 
     @bp.post("/you/moving-over")
     @_rests(json_answer=True)
@@ -2383,7 +2384,7 @@ def register(bp, skribl_blueprint="skribl"):
         row = sess.execute(sa.select(Person).where(Person.id == me.id)).scalar_one()
         setattr(row, "watch_" + which, None if want == WATCHING[which][0] else want)
         sess.flush()
-        return jsonify({"ok": True, "which": which, "to": want})
+        return jsonify({"ok": True, "which": which, "to": want, "line": places.watching(row)})
 
     @bp.post("/p/<public_id>/quote-by")
     @_rests(json_answer=True)

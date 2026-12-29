@@ -590,7 +590,7 @@ with sync_playwright() as pw:
             ctx, pg = browser_as(b, mira)
             heads = {}
             for name, path in (("Home", "/"), ("the Gallery", "/explore"), ("a profile", "/@mira"),
-                               ("Activity", "/activity"), ("Settings", "/you"), ("nobody", "/@nosuch_person")):
+                               ("Activity", "/activity"), ("Settings", "/you"), ("Settings, a place", "/you/passkeys"), ("nobody", "/@nosuch_person")):
                 pg.goto(BASE + path)
                 heads[name] = pg.evaluate("""() => ({
                   manifest: [...document.querySelectorAll('link[rel=manifest]')].map(l => l.getAttribute('href')),
@@ -2651,7 +2651,7 @@ with sync_playwright() as pw:
               return bs.map((b, i) => ({ t: b.textContent.trim(), on: b.getAttribute('aria-pressed') === 'true',
                 w: getComputedStyle(b).fontWeight, bold: b.getAttribute('data-bold'),
                 grow: Math.round((w7[i] - w0[i]) * 100) / 100 })); })"""
-            PAGES15 = (("/", ".fo-seg"), ("/explore", ".fo-seg"), ("/you", ".theme-switch"))
+            PAGES15 = (("/", ".fo-seg"), ("/explore", ".fo-seg"), ("/you", ".theme-switch"), ("/you/watching", ".theme-switch"))
             pia = member(b, "pia15", "Pia Strand")
             seen15, names15 = {}, {}
             for screen in ("phone", "desk"):

@@ -81677,6 +81677,45 @@ MAIN'S RUN AFTER #1603 (52574229986, 6f56eed4) WAS RED ON ONE ROW, `verify_namep
 MENDED: it asks the sheet itself whether it has stopped (`lib/postname.js` tell). A row of its own, on a computer and on a phone, the rise held half a second half way: red without the mend. (A phone's sheet only slides up, and the tip goes up with it.)
 FLIP: shared, the one Post sheet.
 
+## After v331 -- The big menus, made small: Settings and the Post sheet, two ways each, drawn on the real pages; the owner's picks; and Settings, built (Dec 29, 11 AM to the afternoon)
+
+THE ASK (Dec 29, about 8:10 AM): "Some of the menus are huge, can they be more manageable?  Like menu with submenu categories, so it more organized and things are more easily reachable." Measured and queued that morning (FUTURE.md 6bn); drawn in the session after.
+THE PAGE, "Two big menus, made small": https://claude.ai/artifact/LReCLkhEQv4JUjN3HUg8uv (the owner's alone; slug 9d4e6857-05a7-435e-ba8c-5c8533dcfbc1). Four screens. The first two are a phone in their own frame (402 by 812) with today's beside two ways, each a REAL page of a practice Blooby, frozen: Settings with its places, and the whole Pad with a cat on it, words behind it and its Post sheet up, so the slider, the papers, evening, the tide and sliding the name all work. Then a computer at their own window's size (1504 by 744), then the taps, counted, and Cal's pick.
+
+MEASURED, on their phone, with an iPhone and a Windows computer signed in, a passkey on each and notifications on:
+- SETTINGS IS 3,999px, SIX SCREENS of what shows between the top and the bar (it was 3,514 with notifications not turned on, that morning's count). Signing out is over four screens down.
+- THE POST SHEET with words: 1,135px in 800. On their computer's window, 1,056 in 720, and the drawing on it is 213 by 160: it gives its height to everything under it.
+
+SETTINGS, TWO WAYS.
+- A, A LIST (Cal's pick): Theme's switch where it always was, then a row for each place that says what it is set to ("Artist's pick · quiet · as they open", "iPhone and Windows computer", "Nothing needs you"), in How it works' own rows with the passkeys' tile; each opens a page of its own, and its arrow comes back. Eleven cards become seven rows, and Sign out. One screen; no place behind it is much longer than one (Notifications, the longest: 768 of 713). On a computer the list stays at the left and what is open stands beside it.
+- B, OPENS THERE: the same list, a row opening where it is, one at a time. 1,600px while Watching is open.
+WHERE EACH THING WENT: "New posts start as" and "Moving on your page" are Your posts; Muted and Blocked one place; Your passkeys, and Signing out as Signed in, a place each; Running Blooby goes straight to its page, a tap sooner; Delete my account… at the list's foot, under the rules. A member's Invite a friend is a row of its own over the rest.
+
+THE POST SHEET, TWO WAYS.
+- A, A LINE EACH (Cal's pick): Its words, Wrap, Viewers start at, Plays, each a line that says what is picked, opening where it stands, one at a time; 800 in 800, the drawing 350 by 263 where it was 320 by 240, and 322 by 242 on their computer. An opened line comes into sight as it grows, in the one movement, and never so far that the drawing goes off the top. It is the owner's own thought of Dec 5 ("Maybe make some accordions like caption and...?") and the composer's lines (2A, Dec 11); and the sheet keeps its one height (Dec 9, "The Post sheet holds still").
+- B, FOUR BUTTONS under the drawing, and one place below for whichever is picked: nothing moves between them, but Its words does not fit it (118px out of sight).
+"Wrap" keeps its name: called "Before Play" for an hour, it met the Before Play of a wrapping paper (Still, Draws itself).
+FLIP: the same sheet, so the same lines. Nothing else of the Pad or Flip changes.
+A TAP FURTHER THAN TODAY, said on the page: turning a notification on or off, and picking how the words come. For the rest a tap takes the place of a scroll.
+CONTRAST, as painted: a row's name 17.9 to 1 and what it says 7.6 (dark 14.0 and 8.6); a line's 16.2 and 9.0 (dark 16.7 and 9.7). Today's inks, on today's grounds.
+AGAINST THE PILLARS: powerful, every control is still there; playful, it is the drawing that gets bigger; simple, one thing to learn, a line says what is picked and is touched to change it; kind, nothing to hunt for. DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? A little: less menu, more drawing.
+PRESSED in the iPhone's engine before the owner was told of it (WebKit on GitHub, runs 52592656176 and 52594428702), light and dark: every row, line, switch and slider, 90 rows. THE RUN BEFORE IT was red on one row, which was the check's: "about a screen" had been written as 60px past it, in this box's letters, and in that machine's wide ones Notifications is 97. AND ON APPLE'S OWN iPHONE 17 (the simulator, iOS 26.5, the page's words a quarter larger): looked at, light and dark, all right. NOT TESTED: the owner's own phone.
+Its source: `cal/lab-iphone-engine`, harness/lab/menus; the prototype, `cal/menus`.
+
+THE OWNER'S PICKS (12:25 PM): "If I say an and b to the first two choices, what do I need to still decide?" Answered: one thing. B, as drawn, has four buttons, and Its words does not fit under them; five (Words, Comes, Wrap, Speed, Plays) splits it, and each is said by its own name; Cal's pick, shown beside the four. At 12:41 PM: "Yes you are right about a and b.  Then I like your pick of 5 buttons". So SETTINGS IS A, AND THE POST SHEET IS B WITH FIVE BUTTONS. The sheet is the next change, with its own entry.
+
+SETTINGS, AS BUILT, is the picture, and what the picture could not say:
+- EVERY FORM COMES BACK TO ITS PLACE, saying there what it did. AND ITS ARROW IS NOT "THE PAGE BEFORE": the page before a renamed passkey is that place with the old name on it. So a place's arrow is always the list, and the list's never leads into one of its places.
+- WHAT A ROW SAYS IS SAID IN ONE FILE (social/places.py), and a switch's answer carries it, so on a computer the list at the left changes as the switch beside it is pressed; one that did not reach the site changes nothing.
+- NOTIFICATIONS' ROW IS THE DEVICE'S: push.js fills it, from the first frame with what it said the last time.
+- A BROWSER THAT CANNOT BE NUDGED was shown nothing at all in Settings; now it has the row, and its place says so. Cal's call: a row that comes and goes is a jump, and "where is it?" is worse than "not here".
+- BETWEEN A PHONE AND A FULL WINDOW (900 to 1149px) there is not the room for two columns: the list, or the place.
+- A WAY-BACK LINK lands on Passkeys, not on the list: the new one is there, and the lost one to remove.
+
+REHEARSED (harness/tools/rehearse.py: main running, this in its place, main put back, this again): 50 of 50.
+READ COLD, AND IT FOUND EIGHT, two of them the worst in it. The reader had the code and what it was for, and nothing else. (1) THE ARROW WENT ROUND AND ROUND: Cal's first rule for it (a page a form came back to goes to its own address) sent the list's arrow back into the place, and the place's to the list, for ever; the profile was never reached. After any form in a place, and after the test nudge. The suites were green and the whole battery too, since every row pressed one arrow and none pressed two. (2) The same rule had changed the arrow on Reports, which nobody had asked. (3) Notifications' row said Off, and kept it, whenever the site was not reached. (4) A list the browser brought back had its rows put right and not the switches beside them. (5) A switch that was off the screen as the page came never had its tint. (6) Notifications was an empty screen without scripts. (7) and (8), a member taken down put out of their place, and the keyboard put back at the top of the page after Unmute. ALL MENDED THE SAME AFTERNOON, a row for each, each shown red without its mend. LEARNED: a way back is checked by pressing it until you are out.
+LEFT, AND SAID: two different switches of Watching pressed within a tenth of a second can leave its row without one of them until the next page.
+
 ## After v331 -- The Post sheet, five buttons, built (Dec 29, afternoon; the owner's pick B: "Then I like your pick of 5 buttons")
 
 THE ASK AND THE PICKS are in "The big menus, made small", above. This is the second of the two.

@@ -5622,7 +5622,7 @@ with app.test_request_context("/"):
                        opts: [...sw.querySelectorAll('button')].map(b => [b.textContent.trim(), b.getAttribute('aria-pressed'), Math.round(b.getBoundingClientRect().height)]),
                        say: p.querySelector('[data-mv-say]').textContent.trim(), fail: (() => { const f = p.querySelector('[data-mv-fail]'); return f.hidden ? null : f.textContent; })() }; }"""
             ctx, pg = browser_as(b, nia21)
-            pg.goto(BASE + "/you")
+            pg.goto(BASE + "/you/posts")
             ready(pg)
             pg.wait_for_timeout(300)
             first21 = pg.evaluate(SET21)
@@ -5630,7 +5630,7 @@ with app.test_request_context("/"):
             pg.wait_for_timeout(800)
             picked21 = pg.evaluate(SET21)
             kept21 = db("select moving_over from social_people where handle_key = 'nia21'")
-            pg.goto(BASE + "/you")
+            pg.goto(BASE + "/you/posts")
             ready(pg)
             again21 = pg.evaluate(SET21)
             close_ctx(ctx, pg)
@@ -5653,7 +5653,7 @@ with app.test_request_context("/"):
                   json.dumps({"first": first21, "picked": picked21, "kept": kept21, "again": again21,
                               "visitor": [pressed21(visitor21["over"]), [name21.get(p, "?") for p in visitor21["cards"]]]}))
             ctx, pg = browser_as(b, nia21)
-            pg.goto(BASE + "/you")
+            pg.goto(BASE + "/you/posts")
             ready(pg)
             pg.route("**/you/moving-over", lambda r: r.abort())
             pg.locator('[data-mv-switch] [data-choice="all"]').click()

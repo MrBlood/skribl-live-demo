@@ -335,12 +335,12 @@ def register(bp):
         which comes back to Settings)."""
         form = not request.is_json
         if not origin_ok() or not token_ok():
-            return _json_error("stale", 403) if not form else redirect(url_for("social.you"), 303)
+            return _json_error("stale", 403) if not form else redirect(url_for("social.you", place="people"), 303)
         me = current_person()
         if me is None:
             return _json_error("signed_out", 401) if not form else redirect(url_for("social.signin"), 303)
         if over("block", "person|" + me.public_id):
-            return _json_error("limited", 429) if not form else redirect(url_for("social.you", note="limited"), 303)
+            return _json_error("limited", 429) if not form else redirect(url_for("social.you", place="people", note="limited"), 303)
         who = _person_by_handle(handle)
         if who is not None:
             site().session().execute(sa.delete(Block).where(Block.blocker_id == me.id, Block.blocked_id == who.id))
@@ -348,7 +348,7 @@ def register(bp):
         if form:
             if request.form.get("back") == "profile" and who is not None:
                 return redirect(url_for("social.profile", handle=who.handle), 303)
-            return redirect(url_for("social.you", note="unblocked") + "#blockedTitle", 303)
+            return redirect(url_for("social.you", place="people", note="unblocked"), 303)
         return jsonify({"ok": True})
 
     return bp

@@ -1524,7 +1524,7 @@ with sync_playwright() as p_:
               " account page as before; nobody else's profile has one",
               all(places[(s, "mira")]["gear"] == ["/you"] and places[(s, "juno")]["gear"] == []
                   for s in ("phone", "desk"))
-              and st_set == 200 and '<h1 class="page-title">Settings</h1>' in set_text and "Your passkeys" in set_text,
+              and st_set == 200 and '<h1 class="page-title">Settings</h1>' in set_text and "/you/passkeys" in set_text,
               f"gears {[places[k]['gear'] for k in places]}; settings {st_set}")
 
     # ------------------------------------------------------------------ 2
@@ -2089,7 +2089,7 @@ with sync_playwright() as p_:
                         (juno, "/@theo", "another's, a face", None),
                         (theo, "/you/edit", "edit, its messages showing", "edit"),
                         (None, "/@nobody_here", "nobody", None),
-                        (theo, "/you", "settings", None)):
+                        (theo, "/you", "settings", None), (theo, "/you/passkeys", "settings, a place", None)):
                     ctx, pg = browser_as(b, who, screen, scheme, reduced=True)
                     pg.goto(BASE + path)
                     pg.wait_for_timeout(500)

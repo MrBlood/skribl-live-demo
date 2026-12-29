@@ -3,11 +3,11 @@ and finding Settings (docs/SOCIAL-SITE.md "Built: Settings and the theme"),
 through the demo's own server, with Chromium's virtual authenticator for the
 site's people. The owner's "Yes to all" on the Settings mock (Nov 13).
 
-  1. THE THEME ROW, FIRST ON SETTINGS: Pad's own words and order (Theme, then
+  1. THE THEME ROW, FIRST ON SETTINGS' LIST: Pad's own words and order (Theme, then
      System, Dark, Light; System's tip, the Pad's and Flip's own), "For
      Blooby, Pad and Flip" under its name; Pad's switch (216 x 52, three 44px
      choices in equal thirds, one weight for every word), its own card (86px,
-     Your passkeys 102px further down), the one pill under the choice; named
+     the places' rows 98px further down), the one pill under the choice; named
      Theme, the choice pressed; phone (touch) and desk.
   2. ONE CHOICE, SKRIBL'S OWN, BOTH WAYS: Dark on Settings opens the Pad and
      Flip dark (through Make, the composer's Draw and Flip since Nov 14), their
@@ -78,6 +78,16 @@ site's people. The owner's "Yes to all" on the Settings mock (Nov 13).
      the site's ten copied colours against the editors' or Skribl's
      Gallery's, light and dark, as the pages resolve them; and the list is
      the sheet's own account of what it copied.
+ 16. A LIST OF PLACES (social/places.py; the owner, Dec 29: "Some of the menus
+     are huge, can they be more manageable?", and their yes to A of its mock).
+     On a phone /you is one list, every place a row that says what it is set to,
+     in little over a screen; each place opened by its row, its name at the
+     top, its cards the ones Settings always had (none lost, none twice), its
+     arrow back to the list however it was come to, and after a form too; on
+     a desk the list beside the place, the open one lit, and between the two
+     sizes one or the other; a switch pressed in a place is said by its row at
+     once and by the next page, one that did not go is not; a list the browser
+     brings back reads its rows again; and what each row says, case by case.
 
 SOCIALSETTINGS_PART=<n>[,<m>] runs those sections only (calibration); a
 section makes the people it needs. Every row was shown red by breaking one
@@ -391,14 +401,13 @@ LINE_OF = r"""const lineOf = (cs) => { const t = cs.borderTopColor;
   """
 
 ROW = r"""() => { """ + LINE_OF + r"""const sw = document.querySelector('[data-theme-switch]'); if (!sw || !sw.getClientRects().length) return null;
-  const panel = sw.closest('section.panel'), panels = [...document.querySelectorAll('.acct > section.panel, .acct > .push-fold > .push-fold-in > section.panel')]
-    .filter(p => p.getClientRects().length);
+  const panel = sw.closest('section.panel'), panels = [...document.querySelectorAll('.set-list .panel')].filter(p => p.getClientRects().length);
   const q = e => { const r = e.getBoundingClientRect(); return [Math.round(r.left * 100) / 100, Math.round(r.top * 100) / 100,
                                                                 Math.round(r.width * 100) / 100, Math.round(r.height * 100) / 100]; };
   const pill = sw.querySelector('.theme-pill'), on = sw.querySelector('button[aria-pressed="true"]');
   const title = document.getElementById(sw.getAttribute('aria-labelledby') || '');
-  return { first: panels[0] === panel, index: panels.indexOf(panel), inv: !!panels[0] && panels[0].classList.contains('inv-panel'),
-    card: q(panel), next: panels[1] ? q(panels[1]) : null,
+  return { first: panels[0] === panel, index: panels.indexOf(panel), inv: !!panels[0] && !!panels[0].querySelector('a[href$="/you/invite"]'),
+    card: q(panel), next: panels[panels.indexOf(panel) + 1] ? q(panels[panels.indexOf(panel) + 1]) : null,
     title: panel.querySelector('h2') ? panel.querySelector('h2').textContent.trim() : null,
     line: panel.querySelector('.panel-sub') ? panel.querySelector('.panel-sub').textContent.trim() : null,
     role: sw.getAttribute('role'), name: title ? title.textContent.trim() : null, box: q(sw),
@@ -800,8 +809,8 @@ with sync_playwright() as p:
                 close_ctx(ctx, pg)
             # FIRST, AFTER A MEMBER'S INVITE A FRIEND (the owner's A, three each,
             # Dec 11): the site's owner (whoever came first: Nico, run alone)
-            # has no such card, and Theme is first; a member's Settings opens on
-            # the card, and Theme is the panel after it.
+            # has no such row, and Theme is first; a member's list opens on
+            # the row, and Theme is the panel after it.
             nell = someone(b, "nell", "Nell Ito")
             ctx, pg = browser_as(b, nell, "phone", "light", theme=None)
             go(pg, "/you")
@@ -834,14 +843,14 @@ with sync_playwright() as p:
                       and min(ws) >= 44 and all(o["size"] == "15px" for o in opts)
                       and all(o["weight"] == ("700" if o["pressed"] == "true" else "600") for o in opts)
                       and r["card"][3] == 86 and r["next"]
-                      and round(r["next"][1] - (r["card"][1] + r["card"][3]), 2) == 16 and all(o["hit"] for o in opts))
+                      and round(r["next"][1] - (r["card"][1] + r["card"][3]), 2) == 12 and all(o["hit"] for o in opts))
                 sizes.append((ok, f"{screen}: switch {r['box'][2:]}, choices {[o['box'][2:] for o in opts]},"
                                   f" {opts[0]['size']} at {[o['weight'] for o in opts]}, card {r['card'][3]}px,"
-                                  f" Your passkeys {r['next'] and round(r['next'][1] - r['card'][1], 2)}px below its top,"
+                                  f" the first rows {r['next'] and round(r['next'][1] - r['card'][1], 2)}px below its top,"
                                   f" each landing {[o['hit'] for o in opts]}"))
             check("the switch is Pad's: 216 x 52, three 44px choices in equal thirds, 15px words at 600 and the chosen"
                   " one at 700 (Four Looks' 11 A, Nov 22: its third is its own, so nothing moves), each landing where it is"
-                  " painted; the card 86px tall, so Your passkeys sits 102px below its top"
+                  " painted; the card 86px tall, so the places' rows sit 98px below its top"
                   " (phone and desk)", all(o for o, _ in sizes), "; ".join(w for _, w in sizes))
             check("named Theme (a group labelled by the row's name), with nothing stored System pressed, alone, and"
                   " the one pill under it: the site's tint, the chosen word in the pill's ink, the others in its"
@@ -1057,7 +1066,7 @@ with sync_playwright() as p:
             for screen, _ in SCREENS:
                 for device, choice in (("light", "dark"), ("dark", "light")):
                     ctx, pg = browser_as(b, nico, screen, device, theme=choice, init=[FIRST_FRAMES, BAR_AT_BODY])
-                    for path in ("/you", "/", "/explore", "/@nico", "/@mira"):
+                    for path in ("/you", "/you/watching", "/", "/explore", "/@nico", "/@mira"):
                         go(pg, path, wait=900)
                         log = pg.evaluate("() => window.__first || []")
                         read = [f for f in log if f["token"]]
@@ -1213,8 +1222,8 @@ with sync_playwright() as p:
                 return [r.status, await r.json().catch(() => ({}))]; }""")
             post = ans.get("post") if st == 200 else None
             pages = ["/", "/explore", "/search", "/activity", "/@mira", "/@nico",
-                     "/you/edit", "/you", "/invites", "/you/delete"] + ([f"/p/{post}"] if post else [])
-            lit_on = {"/you", "/invites", "/you/delete"}
+                     "/you/edit", "/you", "/you/passkeys", "/invites", "/you/delete"] + ([f"/p/{post}"] if post else [])
+            lit_on = {"/you", "/you/passkeys", "/invites", "/you/delete"}
             rails, bars = {}, {}
             for scheme in ("light", "dark"):
                 ctx, pg = browser_as(b, nico, "desk", scheme, theme=None)
@@ -1240,7 +1249,7 @@ with sync_playwright() as p:
                 if not ok:
                     bad.append(f"{scheme} {path}: {places} Settings {s} You {you and {k: you[k] for k in ('current', 'top')}}")
             check("(b) on a desk, Settings in the rail on every page, above your name at its foot (the gear, 215 x 52,"
-                  " to Settings), lit like Home where it leads (Settings, Invites, deleting the account: the page's"
+                  " to Settings), lit like Home where it leads (Settings, its places, Invites, deleting the account: the page's"
                   " mark, its name bold, its gear standing in its ring) and only there, You lit there too",
                   not bad and len(rails) == 2 * len(pages), "; ".join(bad)[:1600] or f"{len(rails)} rails read")
             check("a phone's bar keeps its five places (Home, Gallery, Make, Search, You) on every one of those pages: no"
@@ -1384,8 +1393,9 @@ with sync_playwright() as p:
                         looks[(tag, "Settings")] = pg.evaluate(READ, None)
                         inks[tag] = pg.evaluate(THEME_INK)
                         if kept is None:
-                            for path, name in (("/@nico", "your profile"), ("/", "Home"),
-                                               ("/you/delete", "deleting"), ("/invites", "Invites")):
+                            for path, name in (("/@nico", "your profile"), ("/", "Home"), ("/you/notifications", "Notifications"), ("/you/watching", "Watching"),
+                                               ("/you/posts", "Your posts"), ("/you/people", "Muted and blocked"), ("/you/passkeys", "Passkeys"),
+                                               ("/you/signed-in", "Signed in"), ("/you/delete", "deleting"), ("/invites", "Invites")):
                                 go(pg, path)
                                 looks[(tag, name)] = pg.evaluate(READ, None)
                         close_ctx(ctx, pg)
@@ -1395,7 +1405,7 @@ with sync_playwright() as p:
             reads = sum(v["read"] for v in looks.values())
             lowest = min(((v["lowest"], f"{k[0]} {k[1]}") for k, v in looks.items()), default=(0, "nothing read"))
             print(f"    {reads} words read on {len(looks)} screens, the lowest {lowest[0]}:1 ({lowest[1]})")
-            check("every word on Settings with the Theme row, your profile with Settings, a desk's rail with Settings"
+            check("every word on Settings' list and in each of its places, your profile with Settings, a desk's rail with Settings"
                   " (Home, and lit on Settings, deleting and Invites) reads at 4.5:1 or more on what is painted behind"
                   " it: phone (touch) and desk, light and dark, System and a choice against the device",
                   reads >= 400 and not low, f"{reads} read, the lowest {lowest}; under 4.5: {low[:5]}")
@@ -1706,7 +1716,7 @@ with sync_playwright() as p:
             # it, a group found by its place. Since #1196 a person's page has the one pill twice (the window's
             # with Moving picked) and Settings a second switch, "Moving on your page".
             GROUPS12 = (("Settings' switch", "/you", "[data-theme-switch]", 0),
-                        ("Settings' Moving on your page", "/you", "[data-mv-switch]", 0),
+                        ("Settings' Moving on your page", "/you/posts", "[data-mv-switch]", 0),
                         ("the Gallery's one slider", "/explore", "[data-gal-pick]", 0),
                         ("a person's page's New | Moving", "/@nico?sort=moving", "[data-prof-sort]", 0),
                         ("a person's page's window", "/@nico?sort=moving", "[data-prof-over]", 0),
@@ -1788,9 +1798,9 @@ with sync_playwright() as p:
               return { name: (e.getAttribute('aria-label') || e.innerText || '').replace(/\\s+/g, ' ').trim().slice(0, 30), tag: e.tagName.toLowerCase(),
                        y: Math.round(r.top + scrollY), own, bar, n }; }"""
             walks = {}
-            for scheme in ("light",):
-                ctx, pg = browser_as(b, nico, "phone", scheme)
-                go(pg, "/you")
+            for path in ("/you", "/you/posts"):
+                ctx, pg = browser_as(b, nico, "phone", "light")
+                go(pg, path)
                 pg.evaluate("() => { if (document.activeElement) document.activeElement.blur(); window.scrollTo(0, 0); }")
                 stops, seen = [], set()
                 for _ in range(70):
@@ -1807,16 +1817,16 @@ with sync_playwright() as p:
                     seen.add(key)
                     stops.append(a)
                 foot = pg.evaluate("() => document.documentElement.scrollHeight")
-                walks[scheme] = (stops, foot)
+                walks[path] = (stops, foot)
                 close_ctx(ctx, pg)
-            stops, foot = walks["light"]
-            under = [s for s in stops if s["bar"] >= 5]
-            last = max((s["y"] for s in stops if not s["name"] in ("Home", "Gallery", "Make", "Search", "You", "Activity")), default=0)
-            check("Settings on a phone, walked with Tab from its top to its foot (twelve stops or more, the last of the"
-                  " page's own within 300px of its end): not one of them is under the bar",
-                  len(stops) >= 12 and foot - last < 300 and not under,
-                  f"{len(stops)} stops, the page {foot}px, its last stop at {last}; under the bar: "
-                  f"{[(s['name'], s['bar'], s['own']) for s in under][:6]}")
+            for path, (stops, foot) in walks.items():
+                under = [s for s in stops if s["bar"] >= 5]
+                last = max((s["y"] for s in stops if not s["name"] in ("Home", "Gallery", "Make", "Search", "You", "Activity")), default=0)
+                check(f"Settings on a phone ({path}), walked with Tab from its top to its foot (twelve stops or more, the last of the"
+                      " page's own within 300px of its end): not one of them is under the bar",
+                      len(stops) >= 12 and foot - last < 300 and not under,
+                      f"{len(stops)} stops, the page {foot}px, its last stop at {last}; under the bar: "
+                      f"{[(s['name'], s['bar'], s['own']) for s in under][:6]}")
         except Exception as exc:  # noqa: BLE001
             stopped(13, exc)
 
@@ -1978,13 +1988,286 @@ with sync_playwright() as p:
         except Exception as exc:  # noqa: BLE001
             stopped(14, exc)
 
+    # ------------------------------------------------------------------ 16
+    if part(16, "a list of places: every place a row that says what it is set to, a page of its own, none of Settings lost"):
+        try:
+            nico, nell, mira = someone(b, "nico", "Nico Reyes"), someone(b, "nell", "Nell Ito"), someone(b, "mira", "Mira Okafor")
+            admins = {h for (h,) in db("select handle from social_people where is_admin")}
+            boss = next(x for h, x in _people.items() if h in admins)
+            plain = next(x for x in (nell, mira, nico) if x is not boss)
+            LIST = r"""() => { const seen = e => !!e && e.getClientRects().length > 0, words = e => e ? e.textContent.replace(/\s+/g, ' ').trim() : null;
+              const l = document.querySelector('.set-list'), p = document.querySelector('.set-page'), top = document.querySelector('.top-title'), arrow = document.querySelector('.top-back');
+              const box = e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(x => Math.round(x * 100) / 100); };
+              return { rows: seen(l) ? [...l.querySelectorAll('.set-row')].map(a => { const r = a.getBoundingClientRect(), f = a.closest('form');
+                  return { name: words(a.querySelector('b')), says: words(a.querySelector('.how-words > span')), to: a.href ? new URL(a.href).pathname : f ? new URL(f.action).pathname : null,
+                           h: Math.round(r.height * 100) / 100, mark: !!a.querySelector('.key-ic svg'), on: a.getAttribute('aria-current'),
+                           lit: getComputedStyle(a.querySelector('.key-ic')).backgroundColor !== getComputedStyle(l.querySelector('.set-row:not([aria-current]):not([data-first]) .key-ic')).backgroundColor }; }) : null,
+                foot: seen(l) ? [...l.querySelectorAll('.legal-foot a, .set-gone a')].map(words) : null,
+                cards: seen(p) ? [...p.querySelectorAll('section.panel h2')].filter(h => seen(h.closest('section'))).map(words) : null,
+                list: seen(l) ? box(l) : null, place: seen(p) ? box(p) : null, title: seen(top) ? words(top) : null, tab: document.title, arrow: arrow ? new URL(arrow.href).pathname : null,
+                note: words(document.querySelector('.note')), high: document.documentElement.scrollHeight, wide: document.documentElement.scrollWidth, at: location.pathname }; }"""
+            WANT = [["Notifications", "/you/notifications"], ["Watching", "/you/watching"], ["Your posts", "/you/posts"], ["Muted and blocked", "/you/people"],
+                    ["Passkeys", "/you/passkeys"], ["Signed in", "/you/signed-in"]]
+            lists = {}
+            for who, name in ((boss, "whoever runs the site"), (plain, "a member")):
+                ctx, pg = browser_as(b, who, "phone", "light")
+                go(pg, "/you", wait=600)
+                lists[name] = pg.evaluate(LIST)
+                close_ctx(ctx, pg)
+            # (this computer: what these two signed in on, which their sign-in's own row keeps: signins.here_kind)
+            want = {"whoever runs the site": WANT + [["Running Blooby", "/running"], ["Sign out of this computer", "/signout"]],
+                    "a member": [["Invite a friend", "/you/invite"]] + WANT + [["Sign out of this computer", "/signout"]]}
+            check("on a phone Settings is one list: Invite a friend first for a member, then a row for each place and, for whoever runs the"
+                  " site, Running Blooby; then Sign out of this device; the rules and Delete my account at its foot; and no place's cards on it",
+                  all(v["rows"] and [[r["name"], r["to"]] for r in v["rows"]] == want[k] and v["cards"] is None and v["title"] == "Settings"
+                      and v["foot"] == ["Terms", "Privacy", "Community rules", "Report a problem", "Delete my account…"] for k, v in lists.items()),
+                  json.dumps({k: [[[r["name"], r["to"]] for r in v["rows"] or []], v["foot"], v["cards"], v["title"]] for k, v in lists.items()}))
+            check("every row 60px or more to a finger, with its place's own mark, and a line that says what it is set to (Sign out's is its name"
+                  " alone); the list in little over a phone's screen (it was six), and nothing past its sides",
+                  all(all(r["h"] >= 60 and r["mark"] and (bool(r["says"]) != (r["to"] == "/signout")) for r in v["rows"]) and v["high"] <= 1.35 * 874 and v["wide"] == 402
+                      for v in lists.values()), json.dumps({k: [v["high"], v["wide"], [[r["name"], r["h"], r["says"]] for r in v["rows"]]] for k, v in lists.items()}))
+
+            # EACH PLACE, opened by its row with a finger, and its arrow pressed.
+            CARDS = {"/you/invite": ["Invite a friend"], "/you/notifications": ["On this phone"], "/you/watching": ["Watching"],
+                     "/you/posts": ["New posts start as", "Moving on your page"], "/you/people": ["Muted", "Blocked"], "/you/passkeys": ["Passkeys"], "/you/signed-in": ["Signed in"]}
+            walked = {}
+            ctx, pg = browser_as(b, plain, "phone", "light")
+            for name, path in want["a member"][:-1]:
+                go(pg, "/you")
+                with pg.expect_navigation(timeout=15000):
+                    press(pg, f".set-list a[href$='{path}']")
+                ready(pg)
+                pg.wait_for_timeout(450)
+                x = pg.evaluate(LIST)
+                with pg.expect_navigation(timeout=15000):
+                    press(pg, ".top-back")
+                x["back"] = urllib.parse.urlsplit(pg.url).path
+                walked[path] = x
+            close_ctx(ctx, pg)
+            wrong = {k: [v["at"], v["title"], v["tab"], v["rows"] and len(v["rows"]), v["cards"], v["high"], v["back"]] for k, v in walked.items()
+                     if not (v["at"] == k and v["title"] == dict((q, n) for n, q in want["a member"])[k] and v["tab"] == v["title"] + " — Blooby" and v["rows"] is None
+                             and v["cards"] == CARDS[k] and v["high"] <= 1.35 * 874 and v["wide"] == 402 and v["back"] == "/you")}
+            check("each row opens its place: a page of its own, its name at the top and in the tab, the cards Settings always had (every one,"
+                  " none twice), the list put away, about a screen or less; and its arrow goes back to the list",
+                  not wrong and len(walked) == len(CARDS), json.dumps(wrong) or f"{len(walked)} walked")
+
+            # COME TO FROM SOMEWHERE ELSE, its arrow still leads to the list; and an address that is no place is not one.
+            ctx, pg = browser_as(b, plain, "phone", "light")
+            go(pg, "/you/passkeys")
+            cold = pg.evaluate(LIST)["arrow"]
+            with pg.expect_navigation(timeout=15000):
+                press(pg, ".top-back")
+            cold = [cold, urllib.parse.urlsplit(pg.url).path]
+            nowhere = pg.goto(BASE + "/you/nowhere").status
+            close_ctx(ctx, pg)
+            ctx, pg = browser_as(b, None, "phone", "light")
+            pg.goto(BASE + "/you/passkeys")
+            out = urllib.parse.urlsplit(pg.url).path
+            close_ctx(ctx, pg)
+            check("opened by its address, a place's arrow leads to the list all the same; signed out, a place asks for a sign-in; and"
+                  " an address that is no place is not a page", cold == ["/you", "/you"] and nowhere == 404 and out == "/signin", f"{cold} {nowhere} {out}")
+
+            # A FORM COMES BACK TO THE PLACE IT WAS PRESSED IN, and that page's arrow is not the page before it (itself, as it was).
+            ctx, pg = browser_as(b, plain, "phone", "light")
+            go(pg, "/you")
+            press(pg, ".set-list a[href$='/you/passkeys']")
+            pg.wait_for_url("**/you/passkeys")
+            ready(pg)
+            press(pg, ".key:first-child .key-more summary")
+            pg.fill(".key:first-child .key-form input[name=nickname]", "The blue phone")
+            with pg.expect_navigation(timeout=15000):
+                press(pg, ".key:first-child .key-form button[type=submit]")
+            ready(pg)
+            named = pg.evaluate(LIST)
+            with pg.expect_navigation(timeout=15000):
+                press(pg, ".top-back")
+            after = urllib.parse.urlsplit(pg.url)
+            close_ctx(ctx, pg)
+            check("a form in a place comes back to that place, saying what it did; and the arrow there leads to the list, never to the place"
+                  " as it was before", named["at"] == "/you/passkeys" and named["note"] == "Renamed." and [after.path, after.query] == ["/you", ""],
+                  f"{named['at']} {named['note']!r}; then {after.path}?{after.query}")
+
+            # THE ARROW NEVER GOES ROUND AND ROUND (a cold read of this change, Dec 29: it did, for ever, between the list and a place a form had
+            # come back to): from each way into Settings, a form or a nudge later, two presses are out of it, and where they came from.
+            at = lambda: urllib.parse.urlsplit(pg.url).path  # noqa: E731
+
+            def back():
+                with pg.expect_navigation(timeout=15000):
+                    press(pg, ".top-back")
+                ready(pg)
+                return at()
+            round_ = {}
+            for name, start, door in (("your profile", f"/@{plain.handle}", "a.top-gear"), ("Home's menu", "/", None)):
+                ctx, pg = browser_as(b, plain, "phone", "light")
+                go(pg, start)
+                if door is None:
+                    press(pg, "[data-site-menu]")
+                    pg.wait_for_timeout(600)
+                    door = "#siteMenu a.post-act:has-text('Settings')"
+                with pg.expect_navigation(timeout=15000):
+                    press(pg, door)
+                ready(pg)
+                with pg.expect_navigation(timeout=15000):
+                    press(pg, ".set-list a[href$='/you/passkeys']")
+                ready(pg)
+                press(pg, ".key:first-child .key-more summary")
+                pg.fill(".key:first-child .key-form input[name=nickname]", f"Named from {name}")
+                with pg.expect_navigation(timeout=15000):
+                    press(pg, ".key:first-child .key-form button[type=submit]")
+                ready(pg)
+                round_[name] = [start, back(), back()]
+                close_ctx(ctx, pg)
+            ctx, pg = browser_as(b, plain, "phone", "light")      # (as a nudge opens it: a window of its own, no page before it)
+            go(pg, "/you/notifications")
+            round_["a nudge"] = [f"/@{plain.handle}", back(), back()]
+            close_ctx(ctx, pg)
+            check("the arrow never goes round and round: a passkey renamed, or Settings opened by a nudge, one press is the list and the next is where Settings"
+                  " was come to from (your profile, Home; your profile, from nowhere)", all(v[1:] == ["/you", v[0]] for v in round_.values()), json.dumps(round_))
+
+            # A PLACE WITHOUT SCRIPTS says what it is and why it cannot; a switch that was off the screen as the page came has its tint once it is on it;
+            # and on a desk the keys go on into the place that was opened.
+            ctx, pg = browser_as(b, plain, "phone", "light", theme="nothing", js=False)
+            pg.goto(BASE + "/you/notifications")
+            bare = pg.evaluate("() => document.querySelector('.set-page').innerText.replace(/\\s+/g, ' ').trim()")
+            ctx.close()
+            check("without scripts Notifications is not an empty screen: its card, and why nothing can be turned on", "What may nudge you when Blooby" in bare and "scripts" in bare, bare)
+            TINT = """(q) => [...document.querySelectorAll(q)].map((sw) => { const p = sw.querySelector('.theme-pill'), o = sw.querySelector('[aria-pressed="true"]'), a = p.getBoundingClientRect(), z = o.getBoundingClientRect();
+              return sw.hasAttribute('data-pill') && +getComputedStyle(p).opacity > .9 && a.width > 20 && Math.abs(a.left - z.left) < 1 && Math.abs(a.width - z.width) < 1; })"""
+            tints = {}
+            for name, path, was, now, q in (("Theme's, from a place on an iPad turned", "/you/people", (820, 1180), (1180, 820), "[data-theme-switch]"), ("Watching's, from the list in a window widened", "/you", (1024, 768), (1504, 744), "[data-wt-switch]")):
+                ctx = b.new_context(viewport={"width": was[0], "height": was[1]}, extra_http_headers={"X-Forwarded-For": plain.xff})
+                ctx.add_cookies(plain.ctx.cookies(BASE))
+                pg = ctx.new_page()
+                go(pg, path)
+                pg.set_viewport_size({"width": now[0], "height": now[1]})
+                pg.wait_for_timeout(700)
+                tints[name] = pg.evaluate(TINT, q)
+                ctx.close()
+            check("a switch that was not on the screen as the page came has its tint under its choice once it is", all(v and all(v) for v in tints.values()), json.dumps(tints))
+            ctx = b.new_context(viewport={"width": 1504, "height": 744}, extra_http_headers={"X-Forwarded-For": plain.xff})
+            ctx.add_cookies(plain.ctx.cookies(BASE))
+            pg = ctx.new_page()
+            go(pg, "/you")
+            pg.focus(".set-list a[href$='/you/passkeys']")
+            with pg.expect_navigation(timeout=15000):
+                pg.keyboard.press("Enter")
+            ready(pg)
+            pg.wait_for_timeout(300)
+            pg.keyboard.press("Tab")
+            keys_at = pg.evaluate("() => [!!document.activeElement.closest('.set-page'), document.activeElement.textContent.trim(), getComputedStyle(document.querySelector('.set-page')).outlineStyle]")
+            ctx.close()
+            check("on a desk a place opened with the keyboard has the next stop, past the rail and the list", keys_at[0] is True and keys_at[1] == "Rename", json.dumps(keys_at))
+
+            # ON A DESK, SIDE BY SIDE (the owner's own window), and one or the other where there is not the room.
+            desk = {}
+            for w, h in ((1504, 744), (1150, 800), (1149, 800), (1024, 768), (900, 700)):
+                ctx = b.new_context(viewport={"width": w, "height": h}, extra_http_headers={"X-Forwarded-For": boss.xff})
+                ctx.add_cookies(boss.ctx.cookies(BASE))
+                pg = ctx.new_page()
+                for path in ("/you", "/you/passkeys"):
+                    go(pg, path)
+                    desk[(w, path)] = pg.evaluate(LIST)
+                    desk[(w, path)]["rail"] = pg.evaluate("() => { const a = document.querySelector('nav.nav .tab-settings'); return !!a && a.getClientRects().length > 0; }")
+                ctx.close()
+            both = [k for k, v in desk.items() if k[0] >= 1150 and not (v["rows"] and v["cards"] and v["list"][2] == 372 and v["place"][0] - (v["list"][0] + v["list"][2]) == 24 and v["wide"] == k[0]
+                    and v["cards"] == (["Watching"] if k[1] == "/you" else ["Passkeys"])
+                    and [r["name"] for r in v["rows"] if r["lit"]] == (["Watching"] if k[1] == "/you" else ["Passkeys"])
+                    and [r["name"] for r in v["rows"] if r["on"] == "page"] == ([] if k[1] == "/you" else ["Passkeys"]))]
+            one = [k for k, v in desk.items() if k[0] < 1150 and not (bool(v["rows"]) == (k[1] == "/you") and bool(v["cards"]) == (k[1] != "/you") and v["wide"] == k[0] and v["rail"])]
+            check("on a desk the list stands beside the open place, 372px wide and 24 apart, that place's row lit and said to be the page; before any is"
+                  " opened Watching is there; from 900 to 1149px it is the list or the place, the rail's Settings the way back",
+                  not both and not one, json.dumps({f"{k[0]} {k[1]}": [v["list"], v["place"], v["cards"], v["wide"], [[r["name"], r["lit"], r["on"]] for r in v["rows"] or [] if r["lit"] or r["on"]]]
+                                                    for k, v in desk.items() if k in both + one}) or f"{len(desk)} read")
+
+            # WHAT A ROW SAYS IS WHAT IS SET, at once beside the switch, and on the next page.
+            ctx = b.new_context(viewport={"width": 1504, "height": 744}, extra_http_headers={"X-Forwarded-For": plain.xff})
+            ctx.add_cookies(plain.ctx.cookies(BASE))
+            pg = ctx.new_page()
+            says = lambda place: pg.evaluate("(k) => document.querySelector(`[data-set-line=\"${k}\"]`).textContent.trim()", place)  # noqa: E731
+
+            def tap(place, sel):
+                """Press `sel`, wait for its answer, and say what the row says."""
+                with pg.expect_response(lambda r: "/you/" in r.url and r.request.method == "POST", timeout=15000):
+                    pg.click(sel)
+                pg.wait_for_timeout(150)
+                return says(place)
+            go(pg, "/you/watching")
+            w = [says("watching")] + [tap("watching", f"[data-wt-switch={k}] [data-choice={c}]") for k, c in (("start", "fit"), ("sound", "on"), ("self", "tap"))]
+            go(pg, "/you")
+            w.append(says("watching"))
+            pg.route("**/you/watching", lambda route: route.abort() if route.request.method == "POST" else route.continue_())
+            pg.click("[data-wt-switch=start] [data-choice=drawn]")
+            pg.wait_for_timeout(700)
+            w.append(says("watching"))
+            pg.unroute("**/you/watching")
+            for k, c in (("start", "artist"), ("sound", "off"), ("self", "open")):
+                last_w = tap("watching", f"[data-wt-switch={k}] [data-choice={c}]")
+            w.append(last_w)
+            check("Watching's row says what its switches are at as each is pressed, the same on the next page, and what they were where a press"
+                  " did not reach the site", w == ["Artist’s pick · quiet · as they open", "Fit · quiet · as they open", "Fit · sound on · as they open", "Fit · sound on · when you tap",
+                                                   "Fit · sound on · when you tap", "Fit · sound on · when you tap", "Artist’s pick · quiet · as they open"], json.dumps(w, ensure_ascii=False))
+            go(pg, "/you/posts")
+            o = [says("posts")] + [tap("posts", f"[data-np={k}] [data-choice={c}]") for k, c in (("drawback", "follow"), ("comment", "follow"), ("quote", "follow"), ("quote", "nobody"),
+                                                                                              ("comment", "nobody"), ("drawback", "nobody"))]
+            go(pg, "/you")
+            o.append(says("posts"))
+            go(pg, "/you/posts")
+            for k in ("drawback", "comment", "quote"):
+                last_o = tap("posts", f"[data-np={k}] [data-choice=everyone]")
+            o.append(last_o)
+            check("Your posts' row says who can answer a new one: one thing said where the three are the same, each said where they are not",
+                  o == ["Everyone can answer them", "Draw back: people you follow · comment: everyone · quote: everyone", "Draw back: people you follow · comment: people you follow · quote: everyone",
+                        "Only people you follow can answer them", "Draw back: people you follow · comment: people you follow · quote: nobody",
+                        "Draw back: people you follow · comment: nobody · quote: nobody", "Nobody else can answer them", "Nobody else can answer them", "Everyone can answer them"],
+                  json.dumps(o, ensure_ascii=False))
+
+            # A LIST THE BROWSER BRINGS BACK AS IT WAS LEFT: somebody muted since, then the page shown again as a restore shows it.
+            go(pg, "/you")
+            q = [says("people")]
+            others = [x for x in (nell, mira, nico) if x is not plain]
+            token = pg.get_attribute("meta[name=social-csrf]", "content")
+            for who, verb in ((others[0], "mute"), (others[1], "block")):
+                pg.request.post(BASE + f"/@{who.handle}/{verb}", data="{}", headers={"Origin": BASE, "X-Social-CSRF": token, "Content-Type": "application/json"})
+            with pg.expect_navigation(timeout=15000):
+                pg.evaluate("() => { setTimeout(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })), 20); }")
+            ready(pg)
+            q.append(says("people"))
+            go(pg, "/you/people")
+            for who, verb in ((others[0], "unmute"), (others[1], "unblock")):
+                with pg.expect_navigation(timeout=15000):
+                    pg.click(f".set-page form[action$='/@{who.handle}/{verb}'] button")
+                ready(pg)
+                q += [urllib.parse.urlsplit(pg.url).path, says("people")]
+            ctx.close()
+            check("somebody muted and somebody blocked since: a list the browser brings back as it was left is asked for again, and Unmute and"
+                  " Unblock come back to their place, its row right each time", q == ["Nobody", "1 muted · 1 blocked", "/you/people", "1 blocked", "/you/people", "Nobody"], json.dumps(q, ensure_ascii=False))
+        except Exception as exc:  # noqa: BLE001
+            stopped(16, exc)
+        # ...AND WHAT EACH ROW SAYS, case by case (places.py alone, no page).
+        sys.path.insert(0, str(ROOT))
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("places_alone", ROOT / "social" / "places.py")
+        pl = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(pl)
+        d = lambda name, here=False: {"name": name, "here": here}  # noqa: E731
+        cases = [(pl.signed_in([d("iPhone · Safari", True)], "phone"), "On this phone only"), (pl.signed_in([], "computer"), "On this computer only"),
+                 (pl.signed_in([d("iPhone · Home Screen app", True), d("Windows computer · Edge")], "phone"), "iPhone and Windows computer"),
+                 (pl.signed_in([d("iPhone · Home Screen app", True), d("iPhone · Safari")], "phone"), "iPhone, twice"),
+                 (pl.signed_in([d("iPhone · Safari", True), d("Mac · Safari"), d("Windows computer · Edge")], "phone"), "iPhone and 2 others"),
+                 (pl.signed_in([d("Mac · Safari")], "phone"), "This phone and Mac"),
+                 (pl.passkeys(1), "You have one"), (pl.passkeys(3), "You have 3"), (pl.people(0, 0), "Nobody"), (pl.people(2, 0), "2 muted"), (pl.people(0, 1), "1 blocked"),
+                 (pl.invite(3), "You have 3 to give"), (pl.invite(0), "You’ve given all three"), (pl.running(0, 0), "Nothing needs you"), (pl.running(1, 0), "1 report open"),
+                 (pl.running(2, 1), "2 reports open · 1 asking for a way back in")]
+        check("each row's words, case by case: where you are signed in, your passkeys, who you muted and blocked, invites, and what needs whoever"
+              " runs the site", all(a == z for a, z in cases), "; ".join(f"{a!r} not {z!r}" for a, z in cases if a != z) or f"{len(cases)} cases")
+
     # ------------------------------------------------------------------ 11
     if part(11, "no page errors, no console errors and no CSP violations"):
         nico = someone(b, "nico", "Nico Reyes")
         for screen, _ in SCREENS:
             for scheme in ("light", "dark"):
                 ctx, pg = browser_as(b, nico, screen, scheme, theme="dark" if scheme == "light" else "light")
-                for path in ("/you", "/", "/explore", "/@nico", "/activity"):
+                for path in ("/you", "/you/notifications", "/you/signed-in", "/", "/explore", "/@nico", "/activity"):
                     go(pg, path)
                 close_ctx(ctx, pg)
         check("no page errors, no console errors and no CSP violations, on every page this suite opened (the boot"
