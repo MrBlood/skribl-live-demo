@@ -5629,11 +5629,12 @@ print("PLAN " + json.dumps(out))
                   floating("light") and floating("dark"), json.dumps({"floats": floats, "pill": {k: (v or {}).get("the pill") for k, v in heights.items()}})[:700])
             # BloobToob's top (the owner's "All yes", Dec 19, to the top-bar mock, which drew them so): the TV's
             # tip, once, and the chip's three, open over the drawing, float, so each wears the toast's one shadow.
-            want_soft = {".mu-toast", ".mn-list", ".tv-tip", ".wt-shows"}
+            # And the line under the first name anybody meets (the signature, Dec 28): the TV's own tip, one rule.
+            want_soft = {".mu-toast", ".mn-list", ".tv-tip, .name-tip", ".wt-shows"}
             check("AND THE SITE'S SHEET DECLARES NO OTHER SOFT SHADOW, whatever the state: every box-shadow and text-shadow"
                   " in social.css resolved in light and in dark, and the only rules with a soft layer are the things that"
-                  " float (the toast, the list under an @, and since Dec 19 the TV's tip and BloobToob's three), each the"
-                  " same one shadow",
+                  " float (the toast, the list under an @, and since Dec 19 the TV's tip, with it the first name's, and"
+                  " BloobToob's three), each the same one shadow",
                   all(v and v["rules"] > 800 and v["shadows"] > 60 and not v["lost"] and {s[0] for s in v["soft"]} == want_soft
                       and all(s[1] == [[12, 22, -12]] for s in v["soft"]) for v in (sheet23.get("light"), sheet23.get("dark"))),
                   json.dumps(sheet23)[:600])
