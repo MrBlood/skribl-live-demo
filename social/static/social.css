@@ -4543,7 +4543,7 @@ button.fo-n {
 .told { padding-block: 28px; text-align: center; }
 :is(.told, form.panel)[hidden] { display: none; }
 .told:focus { outline: none; }
-.told-ok { display: grid; place-items: center; width: 56px; height: 56px; margin: 0 auto 14px; border-radius: 50%; background: var(--fill); color: #fff; }
+.told-ok { display: grid; place-items: center; width: 56px; height: 56px; margin: 0 auto 14px; border-radius: 50%; background: var(--fill); color: var(--on-fill); }
 .told-ok .ic { width: 30px; height: 30px; }
 .told-title { margin: 0 0 6px; color: var(--ink); font-size: 21px; font-weight: 750; }
 @media (prefers-reduced-motion: reduce) { .with-it summary .ic { transition: none; } }

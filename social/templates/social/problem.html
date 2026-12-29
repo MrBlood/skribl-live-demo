@@ -34,7 +34,7 @@
       <pre data-problem-details></pre>
     </details>
     <p class="say" data-problem-say role="status"{% if not why %} hidden{% endif %}>{{ why or '' }}</p>
-    <button class="btn btn-primary btn-big btn-wide" type="submit">Send</button>
+    <button class="btn btn-primary btn-big btn-wide" type="submit" data-sending="{{ site_words.sending }}">Send</button>
   </form>
   <section class="panel told" data-problem-sent{% if not sent %} hidden{% endif %} tabindex="-1">
     <span class="told-ok" aria-hidden="true">{{ ic.check() }}</span>
