@@ -81,6 +81,9 @@ WHO = ("all", "me")
 
 _STYLES = ("yours", "skribl", "blooby", "print", "script")
 _SIDES = ("left", "center", "right")
+#: How they come, where a post stands under its maker's name (lib/signedname.js): out of the drawing's own ink where none is said, or one of these, each a
+#: file of its own (skribl/static/lib/<name>.js; the owner's yes to six of them, Dec 28). Their maker's pick, and everybody is told of it.
+COMES = ("evening",)
 _HEX = re.compile(r"#[0-9a-fA-F]{6}")
 #: What a text holds that is no letter of any: a control character of a paste
 #: (its lines and its tabs apart), which one database will not keep and no
@@ -164,6 +167,8 @@ def _look(look):
             out[key] = look[key]
     if look.get("align") in _SIDES:
         out["align"] = look["align"]
+    if look.get("comes") in COMES:
+        out["comes"] = look["comes"]
     out["ink"] = _color(look.get("ink"))
     for key in ("his", "rim"):
         q = look.get(key) if isinstance(look.get(key), dict) else {}
@@ -352,6 +357,8 @@ def bloob_for(public_id, viewer_id):
     words = {"v": doc.get("v", 1), "text": row.text}
     if isinstance(doc.get("as"), dict):
         words["as"] = doc["as"]
+    if (doc.get("look") or {}).get("comes") in COMES:
+        words["comes"] = doc["look"]["comes"]
     if _owns(post, viewer_id):
         words["look"] = doc.get("look") or {}
         words["for"] = row.who

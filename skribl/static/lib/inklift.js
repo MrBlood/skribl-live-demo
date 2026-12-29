@@ -11,7 +11,7 @@
  *   ITS LINES, the ones that can be seen in it: those that fly. Of a long drawing the longest, and an even few of the rest from its first minute to its
  *     last (MOST): the others step back with the picture. No line at all (a photo, a wash) and the ink runs out of what it is given instead: the name.
  *
- *   SkriblInkLift.make(o) -> { to(side, done), stir(), flying() }
+ *   SkriblInkLift.make(o) -> { to(side, done), stir(), flying(), rest() }
  *       o.box       what they lie on; the lift lies over all of it, and is taken away as it lands
  *       o.size      [w, h] of the drawing, whose units everything here is in
  *       o.ground    the paper's colour, "rgb(...)"
@@ -20,15 +20,19 @@
  *       o.source(size)   lines to run the ink out of, in the same units, where the drawing has none to give
  *       o.words     lib/bloobwatch.js lay's; o.top, how far down them their paper is pushed, in units; o.wrote, up to which moment of theirs, in ms
  *       o.on(s)     how far it has come, at every frame: 0 the drawing, 1 its words
+ *       o.beyond, o.span   where it has the whole screen: what is round the box, and from where to where of it that is, in the box's own heights
+ *       o.way       another way for them to come (lib/evening.js), none and it is the ink's own: { ms, back (how much of that going back takes), ease(x), stir (how
+ *                   far that goes), dress(o, stage, w, h) -> { put(s), all: its canvases, empty, rest() } }
  *   to(1) is the words, to(0) the drawing, and done(side) as it lands; asked again on the way, it turns round where it is
  *   stir() lifts a little of it and lays it down again; asked for the words meanwhile, it goes on from there
+ *   rest() -> a canvas of what stays under the words while they are up, of a way that has something of its own there; null, none
  *   SkriblInkLift.breath(picture, size, ground, px) -> a canvas: that picture, stepped back; what lies under the words while they are up (its `alpha`: how
  *       much of it is let through)
  */
 (function (global) {
   'use strict';
   var doc = global.document;
-  var MS = 1750, BAND = 0.42, MOST = 240, STEPS = 14, VIOLET = [124, 92, 255], PALE = [150, 128, 255];
+  var BAND = 0.42, MOST = 240, STEPS = 14, VIOLET = [124, 92, 255], PALE = [150, 128, 255];
 
   function mix(a, b, s) { return a + (b - a) * s; }
   function clamp(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
@@ -216,18 +220,9 @@
     }
   }
 
-  function make(o) {
-    var W = o.size[0], H = o.size[1], box = o.box, wide = box.clientWidth, high = wide * H / W, dpr = Math.min(3, global.devicePixelRatio || 1);
-    dpr = Math.min(dpr, Math.sqrt(2.6e6 / (wide * high)));
-    var px = Math.round(wide * dpr), py = Math.round(high * dpr), s = 0, want = 0, clock = 0, raf = 0, last = 0, done = null, stage = null, was, trace, fly, list = null;
-
-    function dress() {
-      stage = doc.createElement('div');
-      stage.className = 'skribl-lift';
-      stage.style.cssText = 'position:absolute;inset:0;z-index:12;background:' + o.ground;      // (its paper cuts its corners for it: cut twice, a computer's Chrome left them black)
-      stage.setAttribute('aria-hidden', 'true');
-      box.appendChild(stage);
-      trace = breath(o.picture, o.size, o.ground, px);
+  /* ---- The ink's own way ---- */
+  var INK = { ms: 1750, back: 1, stir: 0.085, ease: function (x) { return mix(x, smooth(x), 0.6); }, dress: function (o, stage, px, py) {
+      var W = o.size[0], H = o.size[1], list, trace = breath(o.picture, o.size, o.ground, px), was, fly;
       trace.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;transform:none;opacity:0';
       stage.appendChild(trace);
       was = canvas(px, py, stage); lay(was.getContext('2d'), o.picture, px, py);
@@ -247,22 +242,40 @@
         c.setTransform(px / W, 0, 0, px / W, 0, 0); c.globalCompositeOperation = 'destination-out'; c.lineCap = c.lineJoin = 'round';
         lines.forEach(function (q) { for (var i = 1; i < q.pts.length; i++) { c.lineWidth = (q.pts[i].size + q.pts[i - 1].size) / 2 + 0.9; c.beginPath(); c.moveTo(q.pts[i - 1].x, q.pts[i - 1].y); c.lineTo(q.pts[i].x, q.pts[i].y); c.stroke(); } });
       }
+      return { all: [was, trace, fly], empty: !list.length, put: function (s) {
+        var c = fly.getContext('2d');
+        c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, px, py); c.setTransform(px / W, 0, 0, px / W, 0, 0);
+        was.style.opacity = (1 - smooth(part(s, 0, 0.36))).toFixed(3);
+        trace.style.opacity = (trace.alpha * smooth(part(s, 0, 0.18))).toFixed(4);
+        if (list.length) weave(c, list, s);
+      } };
+  } };
+
+  function make(o) {
+    var W = o.size[0], H = o.size[1], box = o.box, wide = box.clientWidth, high = wide * H / W, dpr = Math.min(3, global.devicePixelRatio || 1), way = o.way || INK;
+    dpr = Math.min(dpr, Math.sqrt(2.6e6 / (wide * high)));
+    var px = Math.round(wide * dpr), py = Math.round(high * dpr), s = 0, want = 0, clock = 0, raf = 0, last = 0, done = null, stage = null, now = null;
+
+    function dress(aside) {
+      stage = doc.createElement('div');
+      stage.className = 'skribl-lift';
+      stage.style.cssText = 'position:absolute;inset:0;z-index:12;background:' + o.ground;      // (its paper cuts its corners for it: cut twice, a computer's Chrome left them black)
+      stage.setAttribute('aria-hidden', 'true');
+      if (!aside) box.appendChild(stage);
+      now = way.dress(o, stage, px, py);
     }
     function put(v) {
       s = v;
-      var c = fly.getContext('2d');
-      c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, px, py); c.setTransform(px / W, 0, 0, px / W, 0, 0);
-      was.style.opacity = (1 - smooth(part(s, 0, 0.36))).toFixed(3);
-      trace.style.opacity = (trace.alpha * smooth(part(s, 0, 0.18))).toFixed(4);
-      if (list.length) weave(c, list, s);
+      now.put(s);
       if (o.on) o.on(s);
     }
     // (An iPhone keeps a canvas's room until it is swept up, and three as big as the paper are a lot of it: each is let go of as it is done with.)
-    function away() { var old = stage, all = [was, trace, fly]; stage = was = trace = fly = list = null; return function () { old.remove(); all.forEach(function (c) { c.width = c.height = 0; }); }; }
+    function away() { var old = stage, all = now.all; stage = now = null; return function () { old.remove(); all.forEach(function (c) { c.width = c.height = 0; }); }; }
     function land() {
-      var f = done, old = stage, gone = away();
+      var f = done, old = stage, gone;
       raf = 0; done = null; s = clock = want;
       if (f) f(want);
+      gone = away();      // (after it: what stays under the words is made of what is up)
       // (What is under it is what it had come to, so it need only go: in a moment, for the hair's breadth between a line that flew and the same line at rest.)
       if (!old.animate) return gone();
       old.style.pointerEvents = 'none';
@@ -270,16 +283,16 @@
     }
     // Its box taken off the page in the middle: nobody is there to see it land, so it has.
     function lost() { if (box.isConnected) return false; stirs = false; land(); return true; }
-    function go(now) {
+    function go(t) {
       if (lost()) return;
-      var d = Math.min(48, last ? now - last : 16); last = now;
-      clock = clamp(clock + (want ? d : -d) / MS);
+      var d = Math.min(48, last ? t - last : 16); last = t;
+      clock = clamp(clock + (want ? d : -d / way.back) / way.ms);
       if (clock === want) return land();
-      put(mix(clock, smooth(clock), 0.6));
+      put(way.ease(clock));
       raf = global.requestAnimationFrame(go);
     }
-    // How far along its time it is, from how far it has come (put's own two, undone).
-    function when(v) { for (var a = 0, b = 1, i = 0, m; i < 12; i++) { m = (a + b) / 2; if (mix(m, smooth(m), 0.6) < v) a = m; else b = m; } return a; }
+    // How far along its time it is, from how far it has come (its ease, undone).
+    function when(v) { for (var a = 0, b = 1, i = 0, m; i < 12; i++) { m = (a + b) / 2; if (way.ease(m) < v) a = m; else b = m; } return a; }
     var stirs = false;
     return {
       to: function (side, then) {
@@ -293,21 +306,31 @@
       stir: function () {
         if (raf) return;
         dress();
-        if (!list.length) return away()();
+        if (now.empty) return away()();
         var t0 = 0;
         want = 0; stirs = true;
-        raf = global.requestAnimationFrame(function up(now) {
+        raf = global.requestAnimationFrame(function up(t) {
           if (lost()) return;
-          t0 = t0 || now;
-          var x = (now - t0) / 1500;
+          t0 = t0 || t;
+          var x = (t - t0) / 1500;
           if (x >= 1) { stirs = false; return land(); }
-          put(0.085 * Math.pow(Math.sin(Math.PI * smooth(x)), 2));
+          put(way.stir * Math.pow(Math.sin(Math.PI * smooth(x)), 2));
           raf = global.requestAnimationFrame(up);
         });
+      },
+      // (Of the one that is up, or made aside for it alone where nothing flies: no motion wanted.)
+      rest: function () {
+        var own = !now, c;
+        if (!o.way) return null;
+        if (own) dress(true);
+        c = now.rest();
+        if (own) away()();
+        return c;
       },
       flying: function () { return !!raf; }
     };
   }
 
-  global.SkriblInkLift = { make: make, breath: breath };
+  // (What a way of another file's takes from here: skribl/static/lib/evening.js.)
+  global.SkriblInkLift = { make: make, breath: breath, own: { mix: mix, clamp: clamp, part: part, smooth: smooth, rgba: rgba, night: night, canvas: canvas, lay: lay, covers: covers } };
 })(window);

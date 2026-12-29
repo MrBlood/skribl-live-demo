@@ -95,13 +95,13 @@
     function ask() {
       return coming || (coming = Promise.all([global.fetch(tabs.getAttribute(named ? 'data-skribl-name' : 'data-skribl-two'), { credentials: 'same-origin' }), o && o.need && o.need()]).then(function (r) {
         r = r[0];
-        if (r.ok) return r.json();
+        if (r.ok) return N ? r.json().then(N.comes) : r.json();
         return r.status === 404 ? { not: 'There’s nothing on the back anymore.' } : Promise.reject();
       }).catch(function () { coming = null; return { not: 'The words didn’t reach us. Check your connection and try again.' }; }));
     }
     function lay(d) {
       var t = tabs.querySelector('template').content.cloneNode(true), box = t.querySelector('.is-words'), row = t.querySelector('.skribl-inline-line');
-      var view = box.querySelector('.skribl-words-view'), page = box.querySelector('.skribl-words-page'), press = box.querySelector('.skribl-words-play'), W = global.SkriblBloobWatch, L = d.as && W ? W.lay(d.as, .11) : null;      // (a point every tenth of a capital: a letter is some two dozen, a frame's worth or two at a time as it is written)
+      var view = box.querySelector('.skribl-words-view'), page = box.querySelector('.skribl-words-page'), press = box.querySelector('.skribl-words-play'), W = global.SkriblBloobWatch, L = d.as && W ? W.lay(d.as, .11) : null, own = N && N.laid(L);      // (a point every tenth of a capital: a letter is some two dozen, a frame's worth or two at a time as it is written)
       B = { box: box, row: row, view: view, not: !!d.not, player: null, laid: L, as: d.as, text: d.text };
       box.hidden = row.hidden = true;
       box.querySelector('.bw-said').textContent = d.text || d.not;
@@ -116,7 +116,7 @@
         box.classList.add('is-plain-words');      // (and its line stays unseen, in the room it has: nothing gives it its bar)
         press.hidden = true;
         make('p', 'bw-plain', page).textContent = d.text || d.not;
-        page.lastChild.style.color = ink;
+        page.lastChild.style.color = own || ink;
         box.addEventListener('click', function (e) { e.stopPropagation(); });
         return;
       }
@@ -287,7 +287,7 @@
     me.up = function () { return up ? B.player : me; };
     /* IN FULL SCREEN A PAPER WITH TWO SIDES IS STILL A PAPER, its tabs on its edge, on the page's own ground (papertabs.css); a drawing alone runs
        its own ground out to the screen's edge, and so does one with a name on it. */
-    if (!N) me.ground = function () { var c = global.getComputedStyle(doc.body).backgroundColor; return /, 0\)$|^transparent$/.test(c) ? null : c; };
+    if (N) me.ground = N.ground(me.ground); else me.ground = function () { var c = global.getComputedStyle(doc.body).backgroundColor; return /, 0\)$|^transparent$/.test(c) ? null : c; };
 
     tabs.addEventListener('pointerdown', function (e) { if (!B && bloob.contains(e.target)) ask(); }, { passive: true });
     /* IN FULL SCREEN, ITS CONTROLS STEPPED BACK (lib/chromefade.js), a finger's first tap only brings them back. The tabs have not stepped back, so
