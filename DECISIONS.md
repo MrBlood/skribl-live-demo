@@ -81517,7 +81517,8 @@ WHERE IT IS PICKED: the Post sheet, which has the drawing on it already. Its pic
 WHAT MAKES IT: `lib/inklift.js` is the clock of all of them now, and a way says how it is dressed, one moment of it, what stays under the words, and what they are written in (`lib/evening.js`; the next five are a file each); `lib/postname.js`, the Post sheet's.
 
 FOUND ON THE WAY: as it landed its words dimmed for a tenth of a second (what stays under them was painted on the very canvas that was still showing them). And a fault that was not one: at its first frame the drawing seemed to move by half a pixel, on a browser told to imitate a phone; on one that is itself at that scale it does not. The repository's own rule, met again.
-CHECKED. `verify_ways.py`, on browsers at 2, 3 and 1.25 dots to a pixel. TWENTY-SIX BREAKS: three got past, and their rows were given finer eyes. The words read at 5.1 to 1 at the least of it, over a red line 40 thick.
+READ COLD, the same night, and two more, each red first: touched to go back, and again half way, it stopped in mid-air and stayed there (what it wanted of the picture was the first touch's to know); and another way pressed while one was being shown did nothing at all. It is what is kept at once now, the night turns back, and it has its turn.
+CHECKED. `verify_ways.py`, on browsers at 2, 3 and 1.25 dots to a pixel, and in the iPhone's engine, every row. TWENTY-EIGHT BREAKS: three got past, and their rows were given finer eyes. The words read at 5.1 to 1 at the least of it, over a red line 40 thick.
 SPEED: 60 frames a second here, 30 on a machine four times slower with no graphics chip; it starts within 30 ms.
 AGAINST THE PILLARS: powerful, any drawing has a night; playful, your letters were stars; simple, one thing to press and it shows you; kind, nothing is taken off the drawing. DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? They choose how their words are met.
-NOT TESTED: an iPhone's engine; a phone.
+NOT TESTED: a phone.
