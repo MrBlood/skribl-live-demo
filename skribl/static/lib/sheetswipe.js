@@ -284,6 +284,18 @@
     }
   }
 
-  window.SkriblSheetSwipe = { attach: attach, isBottomSheet: isBottomSheet,
+  /* A SHEET SOMEBODY TYPES IN SITS ON THE KEYBOARD (Post, and Report a problem). iOS doesn't shrink CSS viewport units for the on-screen keyboard, so a
+     bottom-anchored sheet ends up behind it. The fixed overlay is made the size of the *visible* region (above the keyboard), by visualViewport: the
+     sheet, anchored to the overlay's bottom, then sits right on the keyboard, and iOS has no reason to scroll the page and push the header off the top.
+     A phone's alone; on a desk, or where it is not known, whatever was set is taken off. */
+  function overKeys(overlay, sheet) {
+    var vv = window.visualViewport, on = !overlay.hidden && window.innerWidth <= 640 && !!vv;
+    overlay.style.top = on ? vv.offsetTop + 'px' : '';
+    overlay.style.bottom = on ? 'auto' : '';
+    overlay.style.height = on ? vv.height + 'px' : '';
+    if (sheet) sheet.style.maxHeight = on ? Math.max(200, vv.height - 12) + 'px' : '';
+  }
+
+  window.SkriblSheetSwipe = { attach: attach, isBottomSheet: isBottomSheet, overKeys: overKeys,
                               slideIn: slideIn, slideOut: slideOut, cancelSlide: unslide };
 }());

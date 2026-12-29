@@ -545,6 +545,12 @@ def delete_person(sess, person_id):
         sess.execute(sa.delete(Challenge).where(Challenge.invite_id.in_(ids)))
         sess.execute(sa.delete(Invite).where(Invite.id.in_(ids)))
     sess.execute(sa.delete(Passkey).where(Passkey.person_id == person_id))
+    # What they told us had gone wrong goes with them, and the ones they had
+    # seen to, where they were an admin, stay seen to (problems: said here too,
+    # never left to the cascade).
+    from .models import Problem
+    sess.execute(sa.delete(Problem).where(Problem.person_id == person_id))
+    sess.execute(sa.update(Problem).where(Problem.done_by_id == person_id).values(done_by_id=None))
     # An ask of theirs for a way back in (B02) goes too: said here, never
     # left to the cascade.
     sess.execute(sa.delete(WayBackAsk).where(WayBackAsk.person_id == person_id))

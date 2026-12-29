@@ -1,0 +1,45 @@
+{#  REPORT A PROBLEM, a page of its own (problems.py; the owner's "Just that
+    dead end", Dec 29), for anywhere that is not the Pad or Flip, whose own
+    sheet says the same and sends to the same place (skribl's
+    _skribl_report.html). Settings links to it, and the page somebody joins
+    on; it is open to anybody, since not getting in is a problem to have. The
+    words first, then what goes with them, folded, to be read whole before it
+    is sent (problem.js fills it in from the page itself); and once it is sent
+    it says so where they pressed. Without its script it is a form that sends
+    the words alone, and one not taken comes back with its words, and why. #}
+{% extends 'social/base.html' %}
+{% import 'social/_icons.html' as ic %}
+
+{% block title %}{{ brand.page_title('Report a problem') }}{% endblock %}
+{% block scripts %}<script src="{{ social_asset('problem.js') }}" defer></script>{% endblock %}
+
+{% block top %}
+  <a class="icon-btn top-back" href="{{ url_for('social.you') if me else url_for('social.signin') }}" aria-label="Back">{{ ic.back() }}</a>
+  <span class="top-title">Report a problem</span>
+{% endblock %}
+
+{% block main %}
+<div class="acct">
+  <div class="page-head in-top">
+    <h1 class="page-title">Report a problem</h1>
+    <p class="page-sub">It goes to the people who make {{ brand.app_name }}.</p>
+  </div>
+  <form class="panel form" method="post" action="{{ url_for('social.problem_new') }}" data-problem data-came="{{ came }}"{% if sent %} hidden{% endif %}>
+    <div class="field">
+      <label for="problemWords">What happened?</label>
+      <textarea id="problemWords" name="words" rows="5" maxlength="1000" required placeholder="What you did, and what it did">{{ words or '' }}</textarea>
+    </div>
+    <details class="with-it" data-problem-with hidden>
+      <summary><span><b>What goes with it</b><span><span data-what>Your browser</span>, this page and any errors.</span></span>{{ ic.down() }}</summary>
+      <pre data-problem-details></pre>
+    </details>
+    <p class="say" data-problem-say role="status"{% if not why %} hidden{% endif %}>{{ why or '' }}</p>
+    <button class="btn btn-primary btn-big btn-wide" type="submit" data-sending="{{ site_words.sending }}">Send</button>
+  </form>
+  <section class="panel told" data-problem-sent{% if not sent %} hidden{% endif %} tabindex="-1">
+    <span class="told-ok" aria-hidden="true">{{ ic.check() }}</span>
+    <h2 class="told-title">Sent. Thank you.</h2>
+    <p class="panel-sub">A person reads every one. {% if me %}If we have a question, it comes to you as a letter.{% else %}You’re not signed in, so we can’t write back.{% endif %}</p>
+  </section>
+</div>
+{% endblock %}

@@ -52,7 +52,9 @@
     {# The version, as the editors' menus show it -- and what lib/report.js
        reads for the first line of a report (.menu-version). #}
     <div class="pm-foot">
-      <button type="button" class="pm-foot-link" data-pm-report title="Copies details for a message — no drawings">Report a problem</button>
+      {#- (A host that says where a problem goes has a page of its own for it: posttarget.py set_problem_url.) #}
+      {% if skribl_problem_url() %}<a class="pm-foot-link" href="{{ skribl_problem_url() }}?from={{ request.path|urlencode }}">Report a problem</a>
+      {%- else %}<button type="button" class="pm-foot-link" data-pm-report title="Copies details for a message — no drawings">Report a problem</button>{% endif %}
       <span class="pm-version menu-version">Skribl · {{ skribl_version }}</span>
     </div>
     <p class="pm-says" data-pm-report-status aria-live="polite"></p>

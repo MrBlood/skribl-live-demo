@@ -953,25 +953,10 @@
       closeTimer = setTimeout(function () { overlay.hidden = true; letGo(); }, 350);
     }
 
-    // iOS doesn't shrink CSS viewport units for the on-screen keyboard, so the
-    // bottom-anchored sheet ends up behind it. Fix: resize the fixed overlay to
-    // the *visible* region (above the keyboard) using visualViewport. The sheet,
-    // anchored to the overlay's bottom, then sits right on the keyboard — and iOS
-    // has no reason to scroll the page and push the header off the top.
-    // Mobile only; desktop / unsupported clears any inline styles.
+    // Over a phone's keyboard, not behind it (lib/sheetswipe.js, overKeys).
     function applyKeyboardInset() {
-      var vv = window.visualViewport;
-      if (overlay.hidden || window.innerWidth > 640 || !vv) {
-        overlay.style.top = '';
-        overlay.style.bottom = '';
-        overlay.style.height = '';
-        if (sheet) sheet.style.maxHeight = '';
-        return;
-      }
-      overlay.style.top = vv.offsetTop + 'px';
-      overlay.style.bottom = 'auto';
-      overlay.style.height = vv.height + 'px';
-      if (sheet) sheet.style.maxHeight = Math.max(200, vv.height - 12) + 'px';
+      var S = window.SkriblSheetSwipe;
+      if (S && S.overKeys) S.overKeys(overlay, sheet);
     }
 
     captionInput.addEventListener('input', updateCharCount);
