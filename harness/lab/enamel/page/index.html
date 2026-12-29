@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The pill, in enamel</title>
+<meta name="claude:search" content="Finishes to choose between for a small sliding switch in a drawing app's top bar. Each one is a working slider at its true size, shown on a light screen and a dark one side by side: violet, lilac and midnight enamel, and the cream one it has now. Below them, the switch working on a pictured phone, and pictures of the same bar on a computer.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{color-scheme:light;--bg:#f7f5fa;--ink:#14171d;--soft:#4b5563;--line:#dcd4f3;--card:#fff;--lilac:#e2d9ff;--deep:#6d4cf0;--focus-ring:#6d4cf0}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0f1218;--ink:#eef1f6;--soft:#b7bfcc;--line:#3a3460;--card:#1a1730;--lilac:#3d3179;--deep:#c1b2ff;--focus-ring:#c1b2ff}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f1218;--ink:#eef1f6;--soft:#b7bfcc;--line:#3a3460;--card:#1a1730;--lilac:#3d3179;--deep:#c1b2ff;--focus-ring:#c1b2ff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-x:clip}
+main{padding-bottom:56px}
+.t,section{max-width:560px;margin:0 auto;padding:0 16px}
+h1{font-size:clamp(30px,8vw,40px);line-height:1.05;letter-spacing:-.02em;margin:0;padding-top:18px;font-weight:800;text-wrap:balance}
+h2{font-size:19px;line-height:1.2;letter-spacing:-.01em;margin:0;padding:22px 0 8px;font-weight:740;display:flex;align-items:center;gap:8px}
+.t h2{font-size:24px;padding:44px 0 4px}
+p{margin:0;padding:8px 0 0;text-wrap:pretty}.lead{font-size:18px;line-height:1.4}section p{font-size:15px;line-height:1.4;color:var(--soft)}
+.tag{font-size:13px;font-weight:700;letter-spacing:0;background:#6d4cf0;color:#fff;border-radius:99px;padding:3px 10px}
+/* What is pictured at its own size: its words are not the page's to make larger. */
+.halves,.halves *,.ph,.ph *{-webkit-text-size-adjust:100%!important;text-size-adjust:100%!important}
+.halves{display:grid;grid-template-columns:1fr 1fr;border-radius:18px;overflow:hidden;box-shadow:0 0 0 1px var(--line)}
+.half{height:88px;display:flex;align-items:center;justify-content:center;background:#efebfa}.half.dark{background:#14141f}
+.half .side-pill{margin:0;flex:0 0 144px}
+.pick{position:sticky;top:0;z-index:20;background:var(--bg);padding:10px 0;margin-top:8px}
+.pick>div{display:grid;gap:8px;max-width:560px;margin:0 auto;padding:0 16px}
+.seg{display:flex;background:var(--card);border-radius:23px;box-shadow:inset 0 0 0 1px var(--line);padding:3px}
+.seg button{all:unset;box-sizing:border-box;cursor:pointer;flex:1 1 auto;min-height:40px;border-radius:20px;font-weight:650;font-size:15px;text-align:center;color:var(--soft);-webkit-tap-highlight-color:transparent}
+.seg button[aria-pressed=true]{background:var(--lilac);color:var(--ink)}
+.seg button:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
+.fit{height:calc(812px*var(--fit,1));overflow:clip}
+.ph{position:relative;left:50%;margin-left:-201px;width:402px;height:812px;transform:scale(var(--fit,1));transform-origin:50% 0;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.ph img{position:absolute;inset:0;width:402px;height:812px;display:block;-webkit-user-drag:none;user-select:none;pointer-events:none}
+.ph .side-pill{position:absolute;margin:0;left:50px;top:27px}
+.wide{max-width:760px;margin:0 auto;padding:0 16px}.wide img{display:block;width:100%;height:auto;border-radius:12px;margin-top:10px;box-shadow:0 0 0 1px var(--line)}
+@media(min-width:640px){.ph{border-radius:34px;box-shadow:0 0 0 1px var(--line)}}
+.side-pill { --sp-w: 144px; position: relative; flex: 0 1 var(--sp-w); width: var(--sp-w); min-width: 99px; height: 34px; margin-left: 6px; font-size: 14px; font-weight: 600; line-height: 1; letter-spacing: .005em; cursor: grab; container-type: inline-size;
+  touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+  --sp-floor: linear-gradient(180deg, #dad2f0, #eae2ff); --sp-shade: rgba(158, 141, 218, .92); --sp-rim: rgba(158, 141, 218, .36);
+  --sp-wall: linear-gradient(90deg, rgba(120, 101, 190, .42), rgba(120, 101, 190, 0) 27px), linear-gradient(180deg, #7865be 9px, #b6abdc 51px, #f5f3fd 93px);
+  --sp-lip: 0 2.2px 1.6px rgba(255, 255, 255, .95), 0 -1.8px 1.6px rgba(84, 66, 150, .27); --sp-gap: rgba(58, 40, 128, .70); --sp-cast: rgba(58, 40, 128, .60);
+  --sp-word: #55459b; --sp-word-edge: 0 .5px 0 rgba(255, 255, 255, .85), 0 -.4px 0 rgba(48, 30, 120, .45);
+    --sp-bevel: linear-gradient(90deg, rgba(196, 185, 164, 0) calc(100% - 27px), rgba(196, 185, 164, .5)), linear-gradient(180deg, #fffffd 9px, #dfd8c8 44px, #c4b9a4 79px);
+  --sp-top: linear-gradient(180deg, #fbf8f0, #f9f6ee 50%, #f6f3eb); --sp-top-edge: rgba(150, 136, 110, .55);
+  --sp-ink: #1f1b2e; --sp-ink-edge: 0 .5px 0 rgba(255, 255, 255, .95), 0 -.3px 0 rgba(60, 45, 20, .4); }
+.dark .side-pill { --sp-floor: linear-gradient(180deg, #171427, #19162b); --sp-shade: rgba(3, 3, 8, .96); --sp-rim: rgba(3, 3, 8, .42);
+  --sp-wall: linear-gradient(90deg, rgba(3, 3, 8, .82), rgba(3, 3, 8, 0) 30px), linear-gradient(180deg, #020206 12px, #37314f 51px, #564e7f 93px);
+  --sp-lip: 0 2.2px 1.6px rgba(255, 255, 255, .30), 0 -1.8px 1.6px rgba(0, 0, 0, .5); --sp-gap: rgba(0, 0, 2, .88); --sp-cast: rgba(0, 0, 2, .85);
+  --sp-word: #b9afe4; --sp-word-edge: 0 .5px 0 rgba(255, 255, 255, .13), 0 -.5px 0 rgba(0, 0, 0, .9); }
+.side-pill:active { cursor: grabbing; }
+.sp-art { position: absolute; left: 0; top: 0; width: 300%; height: 300%; transform: scale(calc(1 / 3)); transform-origin: 0 0; border-radius: 999px; pointer-events: none; }
+.sp-groove { background: var(--sp-wall); box-shadow: var(--sp-lip); }
+.sp-groove::before { content: ''; position: absolute; inset: 4px; border-radius: inherit; background: var(--sp-floor); box-shadow: inset 4px 9.5px 4.4px var(--sp-shade), inset 0 0 10px var(--sp-rim); }
+.sp-side { position: absolute; top: 0; bottom: 0; left: 2.3px; width: calc(50% - 2.3px); margin: 0; padding: 0; border: 0; background: none; font: inherit; letter-spacing: inherit; color: var(--sp-word); text-shadow: var(--sp-word-edge); cursor: inherit; -webkit-tap-highlight-color: transparent; }
+.sp-side + .sp-side { left: 50%; }
+.sp-side::after { content: ''; position: absolute; inset: -5px 0; }
+.sp-side > span, .sp-said > span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+.sp-side > span > span, .sp-said > span > span { display: block; text-box: trim-both cap alphabetic; }
+.sp-side:focus-visible { outline: 2px solid transparent; }
+.sp-side:focus-visible::before { content: ''; position: absolute; z-index: 1; inset: -4px -1px -4px -5.3px; border: 2px solid var(--focus-ring); border-radius: 21px; }
+.sp-side + .sp-side:focus-visible::before { inset: -4px -3px -4px -1px; }
+.sp-well { position: absolute; inset: 1.333px; border-radius: 999px; overflow: hidden; pointer-events: none; }
+.sp-card { position: absolute; left: .967px; top: .967px; bottom: .967px; width: calc(50% - .967px); }
+.sp-face { background: var(--sp-bevel); box-shadow: 0 0 6px 1.2px var(--sp-gap), 8px 4.5px 20px var(--sp-cast); }
+.sp-face::before { content: ''; position: absolute; inset: 4px; border-radius: inherit; background: var(--sp-top); box-shadow: 0 0 1px var(--sp-top-edge); }
+.sp-lens { position: absolute; inset: 0; border-radius: 999px; overflow: hidden; }
+.sp-said { position: absolute; left: 0; top: 0; bottom: 0; width: 200%; color: var(--sp-ink); text-shadow: var(--sp-ink-edge); }
+.sp-said > span { right: 50%; }
+.sp-said > span + span { left: 50%; right: 0; }
+@container (max-width: 119px) { .sp-side, .sp-said { font-size: 13px; } }
+@container (max-width: 107px) { .sp-side, .sp-said { font-size: 12px; } }      .sp-face::after { content: ''; position: absolute; inset: 4px; border-radius: inherit; background: var(--en-sheen, none); box-shadow: var(--en-light, none); }
+.violet .side-pill { --sp-bevel: linear-gradient(180deg, #e2d8ff 5px, #9b83f6 34px, #43269f 82px); --sp-top: linear-gradient(180deg, #7853f6, #6a47ee 48%, #5935dc); --en-light: inset 0 2.6px .6px rgba(255,255,255,.74), inset 0 -3px 5px -1px rgba(190,170,255,.65), inset 0 0 10px rgba(40,12,150,.50); --en-sheen: linear-gradient(180deg, rgba(255,255,255,.27), rgba(255,255,255,.09) 20px, rgba(255,255,255,0) 40px); --sp-ink: #fff; --sp-ink-edge: 0 -.5px 0 rgba(40,16,130,.6); --sp-top-edge: transparent; }
+.lilac .side-pill { --sp-bevel: linear-gradient(180deg, #ffffff 5px, #cdbcff 38px, #7f66d6 82px); --sp-top: linear-gradient(180deg, #cdbdff, #bba5ff 48%, #a78df9); --en-light: inset 0 2.6px .6px rgba(255,255,255,.95), inset 0 -3px 5px -1px rgba(245,240,255,.8), inset 0 0 10px rgba(92,60,200,.45); --en-sheen: linear-gradient(180deg, rgba(255,255,255,0.38), rgba(255,255,255,0) 46px); --sp-ink: #22104e; --sp-ink-edge: 0 .6px 0 rgba(255,255,255,.5); --sp-top-edge: transparent; }
+.midnight .side-pill { --sp-bevel: linear-gradient(180deg, #c5b4ff 5px, #7a63d6 36px, #1a1044 82px); --sp-top: linear-gradient(180deg, #46349b, #33247a 50%, #241858); --en-light: inset 0 2.6px .6px rgba(222,210,255,.72), inset 0 -3px 5px -1px rgba(140,116,240,.7), inset 0 0 10px rgba(6,0,40,.6); --en-sheen: linear-gradient(180deg, rgba(200,184,255,.30), rgba(200,184,255,0) 46px); --sp-ink: #f5f1ff; --sp-ink-edge: 0 -.5px 0 rgba(6,0,40,.8); --sp-top-edge: transparent; }
+</style>
+</head>
+<body>
+<main>
+<div class="t"><h1>The pill, in enamel</h1><p class="lead">The slot’s the same. Only the slider changes. They all work: push them.</p></div>
+<section class="violet"><h2>Violet <span class="tag">My pick</span></h2><div class="halves"><div class="half"><div class="side-pill" role="group" aria-label="Violet, in light"><span class="sp-art sp-groove" aria-hidden="true"></span><button type="button" class="sp-side" data-side="skribl" aria-pressed="true"><span><span>Pad</span></span></button><button type="button" class="sp-side" data-side="bloob" aria-pressed="false"><span><span>Bloob</span></span></button><span class="sp-well" aria-hidden="true"><span class="sp-card"><span class="sp-art sp-face"></span><span class="sp-lens"><span class="sp-said"><span><span>Pad</span></span><span><span>Bloob</span></span></span></span></span></span></div></div><div class="half dark"><div class="side-pill" role="group" aria-label="Violet, in dark"><span class="sp-art sp-groove" aria-hidden="true"></span><button type="button" class="sp-side" data-side="skribl" aria-pressed="true"><span><span>Pad</span></span></button><button type="button" class="sp-side" data-side="bloob" aria-pressed="false"><span><span>Bloob</span></span></button><span class="sp-well" aria-hidden="true"><span class="sp-card"><span class="sp-art sp-face"></span><span class="sp-lens"><span class="sp-said"><span><span>Pad</span></span><span><span>Bloob</span></span></span></span></span></span></div></div></div><p>Blooby’s own purple, the same as Post when it’s lit. As cool in the dark as in the light, and the slot’s deep again.</p></section>
+<section class="lilac"><h2>Lilac</h2><div class="halves"><div class="half"><div class="side-pill" role="group" aria-label="Lilac, in light"><span class="sp-art sp-groove" aria-hidden="true"></span><button type="button" class="sp-side" data-side="skribl" aria-pressed="true"><span><span>Pad</span></span></button><button type="button" class="sp-side" data-side="bloob" aria-pressed="false"><span><span>Bloob</span></span></button><span class="sp-well" aria-hidden="true"><span class="sp-card"><span class="sp-art sp-face"></span><span class="sp-lens"><span class="sp-said"><span><span>Pad</span></span><span><span>Bloob</span></span></span></span></span></span></div></div><div class="half dark"><div class="side-pill" role="group" aria-label="Lilac, in dark"><span class="sp-art sp-groove" aria-hidden="true"></span><button type="button" class="sp-side" data-side="skribl" aria-pressed="true"><span><span>Pad</span></span></button><button type="button" class="sp-side" data-side="bloob" aria-pressed="false"><span><span>Bloob</span></span></button><span class="sp-well" aria-hidden="true"><span class="sp-card"><span class="sp-art sp-face"></span><span class="sp-lens"><span class="sp-said"><span><span>Pad</span></span><span><span>Bloob</span></span></span></span></span></span></div></div></div><p>Softer. In the dark it’s still the brightest thing up there.</p></section>
+<section class="midnight"><h2>Midnight</h2><div class="halves"><div class="half"><div class="side-pill" role="group" aria-label="Midnight, in light"><span class="sp-art sp-groove" aria-hidden="true"></span><button type="button" class="sp-side" data-side="skribl" aria-pressed="true"><span><span>Pad</span></span></button><button type="button" class="sp-side" data-side="bloob" aria-pressed="false"><span><span>Bloob</span></span></button><span class="sp-well" aria-hidden="true"><span class="sp-card"><span class="sp-art sp-face"></span><span class="sp-lens"><span class="sp-said"><span><span>Pad</span></span><span><span>Bloob</span></span></span></span></span></span></div></div><div class="half dark"><div class="side-pill" role="group" aria-label="Midnight, in dark"><span class="sp-art sp-groove" aria-hidden="true"></span><button type="button" class="sp-side" data-side="skribl" aria-pressed="true"><span><span>Pad</span></span></button><button type="button" class="sp-side" data-side="bloob" aria-pressed="false"><span><span>Bloob</span></span></button><span class="sp-well" aria-hidden="true"><span class="sp-card"><span class="sp-art sp-face"></span><span class="sp-lens"><span class="sp-said"><span><span>Pad</span></span><span><span>Bloob</span></span></span></span></span></span></div></div></div><p>The quietest. In the dark it half sinks into the slot.</p></section>
+<section class="now"><h2>What you have now</h2><div class="halves"><div class="half"><div class="side-pill" role="group" aria-label="What you have now, in light"><span class="sp-art sp-groove" aria-hidden="true"></span><button type="button" class="sp-side" data-side="skribl" aria-pressed="true"><span><span>Pad</span></span></button><button type="button" class="sp-side" data-side="bloob" aria-pressed="false"><span><span>Bloob</span></span></button><span class="sp-well" aria-hidden="true"><span class="sp-card"><span class="sp-art sp-face"></span><span class="sp-lens"><span class="sp-said"><span><span>Pad</span></span><span><span>Bloob</span></span></span></span></span></span></div></div><div class="half dark"><div class="side-pill" role="group" aria-label="What you have now, in dark"><span class="sp-art sp-groove" aria-hidden="true"></span><button type="button" class="sp-side" data-side="skribl" aria-pressed="true"><span><span>Pad</span></span></button><button type="button" class="sp-side" data-side="bloob" aria-pressed="false"><span><span>Bloob</span></span></button><span class="sp-well" aria-hidden="true"><span class="sp-card"><span class="sp-art sp-face"></span><span class="sp-lens"><span class="sp-said"><span><span>Pad</span></span><span><span>Bloob</span></span></span></span></span></span></div></div></div><p>In the dark it’s seven times as bright as the violet, and it’s all you see.</p></section>
+<div class="t"><h2>In your Pad</h2><p>The one you choose here goes on the phone below, and on the computer under it. Flip wears the same one.</p></div>
+<div class="pick"><div><div class="seg" id="fin" role="group" aria-label="Which finish"><button type="button" data-v="violet" aria-pressed="false">Violet</button><button type="button" data-v="lilac" aria-pressed="false">Lilac</button><button type="button" data-v="midnight" aria-pressed="false">Midnight</button><button type="button" data-v="now" aria-pressed="false">Now</button></div><div class="seg" id="th" role="group" aria-label="Light or dark"><button type="button" data-v="light" aria-pressed="false">Light</button><button type="button" data-v="dark" aria-pressed="false">Dark</button></div></div></div>
+<div class="fit"><div class="ph" id="ph"><img id="a" alt="The Pad with a drawing of a cat"><img id="b" alt="" style="opacity:0"><div class="side-pill" role="group" aria-label="The two sides of the paper"><span class="sp-art sp-groove" aria-hidden="true"></span><button type="button" class="sp-side" data-side="skribl" aria-pressed="true"><span><span>Pad</span></span></button><button type="button" class="sp-side" data-side="bloob" aria-pressed="false"><span><span>Bloob</span></span></button><span class="sp-well" aria-hidden="true"><span class="sp-card"><span class="sp-art sp-face"></span><span class="sp-lens"><span class="sp-said"><span><span>Pad</span></span><span><span>Bloob</span></span></span></span></span></span></div></div></div>
+<div class="wide"><h2 style="font-size:24px;padding:44px 0 4px">On a computer</h2><img id="d1" alt="The bar on a computer, in light" width="1360" height="144"><img id="d2" alt="The bar on a computer, in dark" width="1360" height="144"></div>
+</main>
+<script>
+window.makePill = (function (global) {
+  'use strict';
+  var doc = global.document, el = global.el;
+  if (!el) return;
+  var card = el.querySelector('.sp-card'), said = el.querySelector('.sp-said'), sides = [].slice.call(el.querySelectorAll('.sp-side'));
+  var still = global.matchMedia ? global.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+  var MS = 340, STEPS = 24, at = 0, side = 0, run = null;
+
+  // As a thing let go on a smooth table comes to rest: off at once, a long soft landing, no bounce.
+  function settle(x) { return (1 - (1 + 7.5 * x) * Math.exp(-7.5 * x)) / (1 - 8.5 * Math.exp(-7.5)); }
+  function glide(e, ms, f) {
+    var list = [];
+    for (var i = 0; i <= STEPS; i++) list.push(f(settle(i / STEPS)));
+    return e.animate(list, { duration: ms, easing: 'linear', fill: 'both' });
+  }
+  // Where the card stands, and the words on it: they stay where they are as it goes by.
+  function card_(x) { return 'translateX(' + (100 * x).toFixed(3) + '%)'; }
+  function said_(x) { return 'translateX(' + (-50 * x).toFixed(3) + '%)'; }
+  function put(x) {
+    if (run) { run.all.forEach(function (a) { a.cancel(); }); run = null; }
+    at = x; card.style.transform = x ? card_(x) : ''; said.style.transform = x ? said_(x) : '';
+  }
+  function now() {      // (on its way: read off its own clock, not off its box)
+    if (!run) return at;
+    var t = run.all[0].currentTime;
+    return run.way(settle(Math.max(0, Math.min(1, (t == null ? run.ms : t) / run.ms))));
+  }
+  function move(ms, way, then) {
+    if (still.matches || !card.animate) { put(way(1)); if (then) then(); return; }
+    put(now());
+    var r = run = { ms: ms, way: way, all: [glide(card, ms, function (e) { return { transform: card_(way(e)) }; }), glide(said, ms, function (e) { return { transform: said_(way(e)) }; })] };
+    r.all[1].onfinish = function () { if (run !== r) return; put(way(1)); if (then) then(); };
+  }
+  function to(k) {
+    side = k;
+    sides.forEach(function (b, i) { b.setAttribute('aria-pressed', String(i === k)); });
+    if (run && run.to === k) return;      // (on its way there already: a press moves it, and the paper that goes with it asks again)
+    var from = now();
+    if (Math.abs(from - k) < .001) return put(k);
+    move(MS * (.35 + .65 * Math.abs(k - from)), function (e) { return from + (k - from) * e; });
+    if (run) run.to = k;
+  }
+  // Pressed where it already is, it shows which way it goes.
+  function nudge() {
+    if (run || still.matches) return;
+    var k = side;
+    move(MS, function (e) { var d = .13 * Math.sin(Math.PI * e) * (1 - .35 * e); return k ? 1 - d : d; });
+  }
+
+  /* ---- A finger ---- */
+  var f = null, pushed = false;
+  function sidesOf() { return global.SkriblSides; }
+  function ask(k) {      // (a promise: whether the paper went)
+    to(k);
+    return Promise.resolve(global.skriblSide ? global.skriblSide(k ? 'bloob' : 'skribl') : false).then(function (went) {
+      var S = sidesOf();
+      if (went === false && side === k && !(S && S.moving())) to(S && S.side() === 'bloob' ? 1 : 0);
+      return went;
+    });
+  }
+  el.addEventListener('pointerdown', function (e) {
+    if (e.button || !e.isPrimary) return;
+    pushed = false;
+    f = { id: e.pointerId, x0: e.clientX, x: e.clientX, t: e.timeStamp, v: 0, k: side ? 0 : 1, half: card.getBoundingClientRect().width || 1, far: 0, on: null };
+    // (Asked for now, so it is on its way before the press has been one. What did not come is said by the press, not here.)
+    if (!sidesOf() && global.skriblLoadSides) global.skriblLoadSides().catch(function () { /* asked for again by the press */ });
+  });
+  el.addEventListener('pointermove', function (e) {
+    if (!f || e.pointerId !== f.id) return;
+    var way = f.k ? 1 : -1, d = (e.clientX - f.x0) * way;
+    if (!pushed) {
+      if (Math.abs(e.clientX - f.x0) < 4 || run) return;
+      pushed = true;
+      f.x0 += (d < 0 ? -4 : 4) * way; d = (e.clientX - f.x0) * way;      // (it starts from where it stands, not four px on)
+      try { el.setPointerCapture(e.pointerId); } catch (x) { /* the finger has gone */ }
+    }
+    if (e.timeStamp > f.t) f.v = .6 * (e.clientX - f.x) * way / (e.timeStamp - f.t) + .4 * f.v;
+    f.x = e.clientX; f.t = e.timeStamp;
+    f.far = Math.max(0, Math.min(1, d / f.half));
+    put(f.k ? f.far : 1 - f.far);
+    goes(f);
+  });
+  // The paper, as far as the card: as soon as there is something to turn it, and never where it may not be turned.
+  function goes(p) {
+    if (p.on) return p.on.at(p.far);
+    if (p.on === false) return;
+    var S = sidesOf();
+    if (S) { p.on = S.push(p.k ? 'bloob' : 'skribl') || false; if (p.on) p.on.at(p.far); }
+    else if (!p.asked && global.skriblLoadSides) { p.asked = true; global.skriblLoadSides().then(function () { if (f === p) goes(p); }, function () { /* the press says so */ }); }
+  }
+  function up(e, off) {
+    if (!f || e.pointerId !== f.id) return;
+    var p = f; f = null;
+    if (!pushed) return;
+    setTimeout(function () { pushed = false; }, 0);      // (after the click it ends with, which is not a press)
+    var goesOn = !off && p.on !== false && (p.far > .5 || p.v > .25);
+    if (!goesOn) { to(side); if (p.on) p.on.back(); return; }
+    if (p.on) { to(p.k); p.on.go(); } else ask(p.k);
+  }
+  el.addEventListener('pointerup', function (e) { up(e, false); });
+  el.addEventListener('pointercancel', function (e) { up(e, true); });
+  // (Pressed while somebody writes: the field keeps its focus until the press has been a press.)
+  el.addEventListener('mousedown', function (e) { e.preventDefault(); });
+  el.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.sp-side'), k = sides.indexOf(b);
+    if (k < 0 || pushed) return;
+    var S = sidesOf();
+    if (k === side && !(S && S.moving())) return nudge();
+    ask(k);
+  });
+
+  /* THE PAPER LIES ON WHOLE PIXELS, where it can be turned over. In the middle of a phone it may come to lie on half of one (25.5 on an iPhone 17). At rest every
+     engine draws it on the nearest; as one side fades over the other an iPhone's may draw them where they are, and the drawing hopped by a third of a pixel
+     (Dec 27). ONLY ONCE IT RESTS, so a drawer that carries it is not followed frame by frame; and always the same way from where it would lie by itself, so it
+     comes back to where it was. The early fit did it before the first frame (lib/chromefit.js whole). */
+  var frame = doc.querySelector('.canvas-wrap, .flip-wrap'), host = frame && frame.parentNode, calm = 0;
+  function whole() { return !!(frame && global.SkriblChromeFit) && !global.scrollY && global.getComputedStyle(host).transform === 'none' && global.SkriblChromeFit.whole(frame); }
+  function rests() {
+    clearTimeout(calm);
+    calm = setTimeout(function () {
+      if ([host, frame].some(function (e) { return e.getAnimations && e.getAnimations().length; })) rests(); else whole();
+    }, 160);
+  }
+  if (frame && global.SkriblChromeFit && typeof global.ResizeObserver !== 'undefined') {
+    var ro = new global.ResizeObserver(rests);
+    ro.observe(frame); ro.observe(host); ro.observe(doc.querySelector('.header'));
+    global.addEventListener('resize', rests);
+    doc.addEventListener('transitionend', function (e) { if (/^(transform|left)$/.test(e.propertyName) && e.target.contains(frame)) rests(); });
+  }
+
+  global.SkriblSidePill = { to: to, glide: glide, MS: MS, now: now, el: el, whole: whole };
+});
+</script>
+<script>
+{ const $ = (q) => document.querySelector(q), still = matchMedia('(prefers-reduced-motion: reduce)').matches, soft = (x) => x * x * (3 - 2 * x);
+  /* Each slider is the Pad's own, by itself: `paper(o)` shows how far the paper has turned. */
+  const pill = (el, paper) => { let side = 0, moving = false; const g = { document, el, matchMedia: (q) => matchMedia(q) }, P = () => g.SkriblSidePill;
+    const run = (k, from) => { side = k; if (!paper) return; if (still) return paper(k); moving = true; const b = $('#b'), a = P().glide(b, P().MS * (.35 + .65 * Math.abs(k - from)), (e) => ({ opacity: (from + (k - from) * e).toFixed(4) })); a.onfinish = () => { paper(k); a.cancel(); moving = false; }; };
+    g.SkriblSides = { side: () => side ? 'bloob' : 'skribl', moving: () => moving, push: (to) => { const k = to === 'bloob' ? 1 : 0; let q = side; if (moving) return null; return { at: (x) => { q = k ? soft(x) : 1 - soft(x); paper && paper(q); }, go: () => run(k, q), back: () => run(1 - k, q) }; } };
+    g.skriblSide = (to) => { const k = to === 'bloob' ? 1 : 0; if (k !== side) { P().to(k); run(k, side); } return Promise.resolve(true); }; makePill(g); return g; };
+  document.querySelectorAll('.half .side-pill').forEach((e) => pill(e)); pill($('#ph .side-pill'), (o) => { $('#b').style.opacity = o; });
+  const S = { fin: 'violet', th: 'dark' };
+  const show = () => { $('#a').src = `img/pad-bare-0-${S.th}.webp`; $('#b').src = `img/pad-bare-1-${S.th}.webp`; $('#ph').className = 'ph ' + S.fin + (S.th === 'dark' ? ' dark' : ''); $('#d1').src = `img/desk-${S.fin}-light.webp`; $('#d2').src = `img/desk-${S.fin}-dark.webp`;
+    for (const k of ['fin', 'th']) document.querySelectorAll(`#${k} button`).forEach((e) => e.setAttribute('aria-pressed', e.dataset.v === S[k])); };
+  for (const k of ['fin', 'th']) $('#' + k).onclick = (e) => { const t = e.target.closest('button'); if (t) { S[k] = t.dataset.v; show(); } }; show();
+  const fit = () => $('.fit').style.setProperty('--fit', innerWidth < 402 ? innerWidth / 402 : 1); addEventListener('resize', fit); fit(); }
+</script>
+</body>
+</html>
