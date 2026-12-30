@@ -1,0 +1,157 @@
+{
+ "suite": "verify_leap.py",
+ "only_var": "LEAP_ONLY",
+ "breaks": [
+  {
+   "name": "nobody-says",
+   "file": "social/posts.py",
+   "old": "public_id=row.public_id, note=JUST_POSTED, **sign)})",
+   "new": "public_id=row.public_id, **sign)})",
+   "parts": "1"
+  },
+  {
+   "name": "for-anybody",
+   "file": "social/posts.py",
+   "old": "if (not card[\"mine\"] or not row.skribl_id or",
+   "new": "if (not row.skribl_id or not me or",
+   "parts": "1"
+  },
+  {
+   "name": "for-ever",
+   "file": "social/posts.py",
+   "old": "                or utcnow() - as_utc(row.created_at) > JUST_POSTED_FOR):",
+   "new": "                or False):",
+   "parts": "1"
+  },
+  {
+   "name": "words-too",
+   "file": "social/posts.py",
+   "old": "if (not card[\"mine\"] or not row.skribl_id or",
+   "new": "if (not card[\"mine\"] or",
+   "parts": "1"
+  },
+  {
+   "name": "lost-on-the-way-back",
+   "file": "social/posts.py",
+   "old": "**({\"note\": JUST_POSTED} if sid else {})",
+   "new": "**{}",
+   "parts": "1"
+  },
+  {
+   "name": "the-address-keeps-it",
+   "file": "social/static/leap.js",
+   "old": "u.searchParams.delete('note'); window.history",
+   "new": "window.history",
+   "parts": "1"
+  },
+  {
+   "name": "never-a-first",
+   "file": "social/posts.py",
+   "old": "return {\"first\": len(own) == 1 and own[0][0] == row.id}",
+   "new": "return {\"first\": False}",
+   "parts": "2"
+  },
+  {
+   "name": "on-the-drawing",
+   "file": "social/static/leap.js",
+   "old": "edge: p.top - 1, w: w, up: 0.84",
+   "new": "edge: p.top + 30, w: w, up: 0.84",
+   "parts": "2"
+  },
+  {
+   "name": "the-lamp-on-it",
+   "file": "social/static/leap.js",
+   "old": "times: 1, free: edge - low - 1, foot: true };",
+   "new": "times: 1, free: edge - 10, foot: true };",
+   "parts": "2"
+  },
+  {
+   "name": "in-the-way-of-a-finger",
+   "file": "social/static/social.css",
+   "old": ".leap { position: absolute; z-index: 8; left: 0; top: 0; overflow: hidden; pointer-events: none; }",
+   "new": ".leap { position: absolute; z-index: 8; left: 0; top: 0; overflow: hidden; }",
+   "parts": "2"
+  },
+  {
+   "name": "once-for-a-tall-first",
+   "file": "social/static/leap.js",
+   "old": "up: 0.84, times: first ? 2 : 1,",
+   "new": "up: 0.84, times: 1,",
+   "parts": "2"
+  },
+  {
+   "name": "cut-at-the-top",
+   "file": "social/static/leap.js",
+   "old": "T = Math.ceil(Math.max(h * 1.08,",
+   "new": "T = Math.ceil(Math.max(h * 0.6,",
+   "parts": "2"
+  },
+  {
+   "name": "no-lamp",
+   "file": "social/static/leap.js",
+   "old": "lit = dark() && window.BloobyLight ?",
+   "new": "lit = false ?",
+   "parts": "3"
+  },
+  {
+   "name": "a-lamp-by-day",
+   "file": "social/static/leap.js",
+   "old": "lit = dark() && window.BloobyLight ?",
+   "new": "lit = window.BloobyLight ?",
+   "parts": "3"
+  },
+  {
+   "name": "a-dim-lamp",
+   "file": "social/static/lamp.js",
+   "old": "d[i + 3] = a * 255 +",
+   "new": "d[i + 3] = a * 90 +",
+   "parts": "3"
+  },
+  {
+   "name": "late-with-the-light",
+   "file": "social/static/leap.js",
+   "old": "before = lit ? 620 : 0,",
+   "new": "before = 0,",
+   "parts": "3"
+  },
+  {
+   "name": "the-drawing-does-not-wait",
+   "file": "social/static/posts.js",
+   "old": "function leapt(f) { if (window.BloobyLeap) window.BloobyLeap.then(f); else f(); }",
+   "new": "function leapt(f) { f(); }",
+   "parts": "4"
+  },
+  {
+   "name": "waits-for-his-picture",
+   "file": "social/static/leap.js",
+   "old": "var late = setTimeout(end, LATE);",
+   "new": "var late = 0;",
+   "parts": "4"
+  },
+  {
+   "name": "a-hop",
+   "file": "social/static/leap.js",
+   "old": "var RISE = 320, HANG = 560, DROP = 270;",
+   "new": "var RISE = 12, HANG = 860, DROP = 278;",
+   "parts": "5"
+  },
+  {
+   "name": "moves-when-still",
+   "file": "social/static/leap.js",
+   "old": "    if (still) {\n",
+   "new": "    if (false) {\n",
+   "parts": "5"
+  },
+  {
+   "name": "pops-in-when-still",
+   "file": "social/static/leap.js",
+   "old": "spot.animate([{ opacity: 0 }, { opacity: 1, offset: 0.12 }, { opacity: 1, offset: 0.86 }, { opacity: 0 }]",
+   "new": "spot.animate([{ opacity: 1 }, { opacity: 1 }]",
+   "parts": "5"
+  },
+  {
+   "name": "control",
+   "parts": ""
+  }
+ ]
+}

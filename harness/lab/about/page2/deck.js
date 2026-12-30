@@ -37,7 +37,7 @@ function turnTo(html, dir) { off(); card.innerHTML = html; if (!still && dir) { 
 /* ---- The first page, and the list ---- */
 const begin = () => left() === N ? 'Start' : left() ? 'Go on' : 'See your answers';
 function intro(same) {
-  at = -1; turnTo(`<h1>His light, and his shoes</h1><p class="lead">You said yes to six. These are the changes from your note: black shoes, a light behind him in the dark, no legs, and no shake.</p>
+  at = -1; turnTo(`<h1>His light, and his shoes</h1><p class="lead">You said yes to six. These are the changes from your note: his shoes as he was first drawn, a light behind him in the dark, no legs, no shake, and a happy blink.</p>
     <div class="bench full" id="hello"></div><p>Three lights first. Say yes to the one you like, and no to the others. Then the two that changed.</p>
     <div class="row_"><button type="button" class="big" id="start">${begin()}</button></div>`, same ? null : -1);
   live = scene($('#hello'), HELLO); $('#start').onclick = () => { const i = IDEAS.findIndex((x) => !said[x.id]); show(i < 0 ? N : i, 1); }; marks();

@@ -104,13 +104,15 @@ POSES = {
     # A cloth over a drawing, its hem hanging in folds; and a ball of wool, for the cat: what a friend might draw back.
     'cloth': cloth(CLOTH, FOLDS), 'wool': WOOL,
     'feet': [B.FOOTL, B.FOOTR],
-    # HIS SHOES ARE BLACK, AND RIGHT UNDER HIM: he has no legs (the owner, Dec 30).
-    'shoeL': shoe(B.FOOTL), 'shoeR': shoe(B.FOOTR),
+    # HIS SHOES, AS HE WAS FIRST DRAWN: a loop of black line each, open in the middle, and nothing in it ("I don't remember them being solid", the owner,
+    # Dec 30), right under him: he has no legs.
+    'shoeL': [B.FOOTL], 'shoeR': [B.FOOTR],
     # His own wave, three moments of it out of his Flip.
     **{f'wave{i}': [q for q in B.W['pages'][k] if q.role in ('fill', 'contour', 'form')][:5] for i, k in enumerate((2, 4, 6)) if k < len(B.W['pages'])},
     'legL': leg(328), 'legR': leg(416), 'sat': sat_arm('L') + sat_arm('R'),
     # He holds something up by its top corners: his own face and hands off the Home Screen's icon.
-    'face': B.home_face(), 'hold': B.home_hands(),
+    'face': B.home_face()[:-2], 'faceEyes': B.home_face()[-2:], 'hold': B.home_hands(),
+    'faceGlad': [S(q.pts, 'detail', size=9) for q in B.JUMP_HAPPY],
     # One hand has hold of a cloth, the other goes up.
     'reach': out_arm([(468, 330), (506, 344), (540, 336)], (556, 330), 'R'), 'tada': out_arm([(272, 300), (244, 240), (232, 184)], (228, 166), 'L')[::1],
     'rest': B.REST_L,

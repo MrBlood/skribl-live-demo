@@ -1,0 +1,108 @@
+{
+ "suite": "verify_him.py",
+ "only_var": "HIM_ONLY",
+ "breaks": [
+  {
+   "name": "a-piece-cut-short",
+   "file": "social/static/him.js",
+   "old": "body: [0, 0, 494, 574, 249, 186]",
+   "new": "body: [0, 0, 480, 540, 249, 186]",
+   "parts": "1"
+  },
+  {
+   "name": "asked-for-at-once",
+   "file": "social/static/him.js",
+   "old": "{ rootMargin: '700px 0px' }",
+   "new": "{ rootMargin: '9000px 0px' }",
+   "parts": "2"
+  },
+  {
+   "name": "moves-the-page",
+   "file": "social/static/social.css",
+   "old": ".fo-him { position: relative; display: block; width: 162px; height: 156px; }",
+   "new": ".fo-him { position: relative; display: block; width: 162px; } .fo-him:has(canvas) { height: 156px; }",
+   "parts": "2"
+  },
+  {
+   "name": "on-everyone-too",
+   "file": "social/templates/social/_follow.html",
+   "old": "{%- elif kind == 'fresh' %}\n<h2 class=\"sec fo-fresh\">Fresh from everyone</h2>",
+   "new": "{%- elif kind == 'fresh' %}\n<span data-him=\"home\"></span><h2 class=\"sec fo-fresh\">Fresh from everyone</h2>",
+   "parts": "2"
+  },
+  {
+   "name": "his-hand-cut-off",
+   "file": "social/static/him.js",
+   "old": "seen: [200, 108, 424, 410]",
+   "new": "seen: [200, 130, 424, 388]",
+   "parts": "3"
+  },
+  {
+   "name": "on-the-words",
+   "file": "social/static/social.css",
+   "old": ".him { position: absolute; left: 50%; bottom: 0; }",
+   "new": ".him { position: absolute; left: 50%; bottom: -30px; }",
+   "parts": "3"
+  },
+  {
+   "name": "no-light",
+   "file": "social/static/social.css",
+   "old": "  --art-line: #8a6a1c;\n  --him-lit: 1;\n}\n",
+   "new": "  --art-line: #8a6a1c;\n  --him-lit: 0;\n}\n",
+   "parts": "3"
+  },
+  {
+   "name": "lit-by-day",
+   "file": "social/static/social.css",
+   "old": "  --him-lit: 0; ",
+   "new": "  --him-lit: 1; ",
+   "parts": "3"
+  },
+  {
+   "name": "only-under-him",
+   "file": "social/static/backlight.js",
+   "old": "mid = tall * 0.38;",
+   "new": "mid = tall * 0.02;",
+   "parts": "3"
+  },
+  {
+   "name": "runs-out-of-sight",
+   "file": "social/static/him.js",
+   "old": "if (seen && !doc.hidden) him.live(); else him.rest();",
+   "new": "if (seen && !doc.hidden) him.live();",
+   "parts": "4"
+  },
+  {
+   "name": "moves-when-still",
+   "file": "social/static/him.js",
+   "old": "if (still) return; go(place.does, 0, mine);",
+   "new": "go(place.does, 0, mine);",
+   "parts": "4"
+  },
+  {
+   "name": "never-moves",
+   "file": "social/static/him.js",
+   "old": "if (still) return; go(place.does, 0, mine);",
+   "new": "return; go(place.does, 0, mine);",
+   "parts": "4"
+  },
+  {
+   "name": "a-gap-without-him",
+   "file": "social/static/him.js",
+   "old": "function () { box.hidden = true; });\n    }, { rootMargin",
+   "new": "function () { });\n    }, { rootMargin",
+   "parts": "5"
+  },
+  {
+   "name": "not-by-load-more",
+   "file": "social/static/him.js",
+   "old": "  if (feed && window.MutationObserver) new",
+   "new": "  if (false) new",
+   "parts": "5"
+  },
+  {
+   "name": "control",
+   "parts": ""
+  }
+ ]
+}

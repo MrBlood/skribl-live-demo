@@ -1,0 +1,171 @@
+{
+ "suite": "verify_wind.py",
+ "only_var": "WIND_ONLY",
+ "breaks": [
+  {
+   "name": "control",
+   "parts": ""
+  },
+  {
+   "name": "no-lean",
+   "file": "skribl/static/lib/wind.js",
+   "old": "x += dir * BENDS * u * (r < 1 ?",
+   "new": "x += 0 * dir * BENDS * u * (r < 1 ?",
+   "parts": "1,5"
+  },
+  {
+   "name": "leans-one-way",
+   "file": "skribl/static/lib/wind.js",
+   "old": "dir = s > 0.5 ? -1 : 1;",
+   "new": "dir = 1;",
+   "parts": "1"
+  },
+  {
+   "name": "foot-as-head",
+   "file": "skribl/static/lib/wind.js",
+   "old": "return smooth(part(q, a, a + LEANS)) * (0.35 + 0.65 * (1 - y))",
+   "new": "return smooth(part(q, a, a + LEANS))",
+   "parts": "1"
+  },
+  {
+   "name": "against-it",
+   "file": "skribl/static/lib/wind.js",
+   "old": "q.over = go / q.n < 0.3 * w0 ? span : 0;",
+   "new": "q.over = 0;",
+   "parts": "1"
+  },
+  {
+   "name": "ghost",
+   "file": "skribl/static/lib/wind.js",
+   "old": "I.cut(q, f.ink, z, Math.max(3, 3 / z)); filled",
+   "new": "filled",
+   "parts": "1,6"
+  },
+  {
+   "name": "groove",
+   "file": "skribl/static/lib/wind.js",
+   "old": "all.slice(1).forEach(function (t) { c.drawImage(t, 0, 0, e.width, e.height); t.width = t.height = 0; });",
+   "new": "",
+   "parts": "2"
+  },
+  {
+   "name": "chip-kept",
+   "file": "skribl/static/lib/wind.js",
+   "old": "end: function () { if (chip) chip.end(); },",
+   "new": "end: function () {},",
+   "parts": "6"
+  },
+  {
+   "name": "chip-always",
+   "file": "skribl/static/lib/wind.js",
+   "old": "if (anything(left, ground)) chip",
+   "new": "chip",
+   "parts": "6"
+  },
+  {
+   "name": "no-chip-stays",
+   "file": "skribl/static/lib/wind.js",
+   "old": "if (a > 0) { flat.globalAlpha = a; flat.drawImage",
+   "new": "if (s < 0.9) { flat.drawImage",
+   "parts": "6"
+  },
+  {
+   "name": "no-said",
+   "file": "skribl/static/lib/wind.js",
+   "old": "if (s > 0.955) {",
+   "new": "if (s > 9) {",
+   "parts": "2"
+  },
+  {
+   "name": "paper-only",
+   "file": "skribl/static/lib/wind.js",
+   "old": "if (o.beyond) beyond(o.beyond, o.ground, s, function",
+   "new": "if (0) beyond(o.beyond, o.ground, s, function",
+   "parts": "4"
+  },
+  {
+   "name": "seam",
+   "file": "skribl/static/lib/wind.js",
+   "old": "-G[0] * k, -G[1] * k); weave(c, s); });",
+   "new": "-G[0] * k, -G[1] * k + 5 * k); weave(c, s); });",
+   "parts": "4"
+  },
+  {
+   "name": "stir-too-far",
+   "file": "skribl/static/lib/wind.js",
+   "old": "stir: 0.1,",
+   "new": "stir: 0.42,",
+   "parts": "5"
+  },
+  {
+   "name": "no-stir",
+   "file": "skribl/static/lib/wind.js",
+   "old": "stir: 0.1,",
+   "new": "stir: 0.004,",
+   "parts": "5"
+  },
+  {
+   "name": "all-at-once",
+   "file": "skribl/static/lib/wind.js",
+   "old": "D=pow(clamp(t,0.,1.),1.7)*1.25,'",
+   "new": "D=step(.2,t)*1.25,'",
+   "parts": "2"
+  },
+  {
+   "name": "no-threads",
+   "file": "skribl/static/lib/wind.js",
+   "old": "return !any || I.covers(pic, o.ground) ? woven(pic, o.size, ground) : []; })",
+   "new": "return []; })",
+   "parts": "2"
+  },
+  {
+   "name": "name-on-paper",
+   "file": "skribl/static/lib/wind.js",
+   "old": "s > 0.4 ? paper : false; } };",
+   "new": "paper; } };",
+   "parts": "2"
+  },
+  {
+   "name": "slow",
+   "file": "skribl/static/lib/wind.js",
+   "old": "ms: 2600,",
+   "new": "ms: 4600,",
+   "parts": "1"
+  },
+  {
+   "name": "tile-is-drawing",
+   "file": "skribl/static/lib/wind.js",
+   "old": "at: 0.34,",
+   "new": "at: 0.001,",
+   "parts": "7"
+  },
+  {
+   "name": "arrows-stay",
+   "file": "skribl/static/lib/postname.js",
+   "old": "b.hidden = !(far > 1) || (i ? x > far - 2 : x < 2);",
+   "new": "b.hidden = false;",
+   "parts": "7"
+  },
+  {
+   "name": "no-wheel",
+   "file": "skribl/static/lib/postname.js",
+   "old": "e.preventDefault(); along.scrollLeft += by;",
+   "new": "",
+   "parts": "7"
+  },
+  {
+   "name": "no-keys",
+   "file": "skribl/static/lib/postname.js",
+   "old": "if (b.matches(':focus-visible') &&",
+   "new": "if (0 && b.matches(':focus-visible') &&",
+   "parts": "7"
+  },
+  {
+   "name": "arrows-for-a-finger",
+   "file": "skribl/static/signed.css",
+   "old": "@media (hover: hover) and (pointer: fine) { .post-comes-go:not([hidden])",
+   "new": "@media all { .post-comes-go:not([hidden])",
+   "parts": "7"
+  }
+ ]
+}

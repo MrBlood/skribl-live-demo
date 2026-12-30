@@ -1,0 +1,27 @@
+{
+ "suite": "verify_wind.py",
+ "only_var": "WIND_ONLY",
+ "breaks": [
+  {
+   "name": "no-said",
+   "file": "skribl/static/lib/wind.js",
+   "old": "if (s > 0.955) {",
+   "new": "if (s > 9) {",
+   "parts": "2"
+  },
+  {
+   "name": "seam",
+   "file": "skribl/static/lib/wind.js",
+   "old": "-G[0] * k, -G[1] * k); weave(c, s); });",
+   "new": "-G[0] * k, -G[1] * k + 5 * k); weave(c, s); });",
+   "parts": "4"
+  },
+  {
+   "name": "name-on-paper",
+   "file": "skribl/static/lib/wind.js",
+   "old": "s > 0.4 ? paper : false; } };",
+   "new": "paper; } };",
+   "parts": "2"
+  }
+ ]
+}
