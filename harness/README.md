@@ -2316,7 +2316,12 @@ stays a sleep.
   far out the rings are, a moment at a time; what they have not come to is as it
   was, and what they pass over sways, but on a browser with no chip to ask; the
   words' ink as black under the water as on paper; what a page had of the chip is
-  given back. STILL_ONLY=<n>[,<m>]. (To LOOK at a way, and to show it: `harness/tools/wayfilm.py`, a film of it
+  given back. STILL_ONLY=<n>[,<m>]. And `verify_wind.py`, the wind: that all that
+  is in the air goes one way, laid wave on wave between two moments of it, and
+  the other way back; how far a drawing leans; a photo coming off in strands,
+  with no groove where a line lifted off it; what is asked of the chip, which
+  for lines alone is nothing; the whole glass, with no seam; and a mouse's
+  arrows on the row where a way is picked. WIND_ONLY=<n>[,<m>]. (To LOOK at a way, and to show it: `harness/tools/wayfilm.py`, a film of it
   on a practice Blooby in the owner's phone's own frame; and to ask Apple's engine from a session's own
   branch, `harness/tools/ask-webkit.yml`, which says how.) And where it stands, `verify_nameplace.py`:
   the corner it is given and the place it is slid to, with a real finger, a

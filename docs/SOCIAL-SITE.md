@@ -8838,11 +8838,18 @@ STILL WATER (`lib/still.js`): the paper is water. Rings go out from the name, th
 drawing sways as they pass under it, a photo too, and behind the third of them it is
 the words, on clear lilac that calms to their own paper; touched again, rings go out
 from it and leave the drawing. In full screen they cross the whole glass. The row of
-small pictures goes sideways now that there are four: all of them whole on a
-computer, and on a phone three and a good part of the next.
+small pictures goes sideways now that there are four: on a phone three and a good
+part of the next.
+THE WIND (`lib/wind.js`): a gust comes over the paper from the left; what is drawn
+leans with it, lets go and streams across as threads, off the paper on the one side
+and in again on the other, and settles as the words, a line of writing at a time. A
+photo comes off in strands of its own colours. Touched again the wind has turned. In
+full screen it blows across the whole glass. With it there are five pictures in the
+row, more than a computer's sheet holds: a mouse has an arrow at whichever end there
+is more of them (the Wrap row's own), and its wheel.
 
 Checks: `verify_signed.py`, `verify_ways.py` for the ways and the Post sheet,
-`verify_tide.py` for the tide, `verify_still.py` for still water, `verify_nameplace.py` for where it stands, and `verify_signing.py` for the signing
+`verify_tide.py` for the tide, `verify_still.py` for still water, `verify_wind.py` for the wind and the row's arrows, `verify_nameplace.py` for where it stands, and `verify_signing.py` for the signing
 and the first one met. Skribl's side of it: docs/INTEGRATION.md, "Their maker's
 name, in place of the tabs".
 
