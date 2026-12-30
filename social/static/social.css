@@ -3397,6 +3397,15 @@ a.post-face { text-decoration: none; }
   }
 }
 
+/* BLOOBY LEAPS AS A DRAWING GOES UP (leap.js says when, from where and how big; the owner's Yes, Dec 30): a window that stands on the edge he leaps from
+   behind, the top of the drawing's or the screen's foot. What is over the edge is seen, what is under it is behind; a tap goes through; it goes with the page
+   where the edge is the page's, and stands where the edge is the screen's (is-foot: under the bar and what stands on it). */
+.leap { position: absolute; z-index: 8; left: 0; top: 0; overflow: hidden; pointer-events: none; }
+.leap.is-foot { position: fixed; z-index: 28; }
+.leap-him { position: absolute; left: 50%; bottom: 0; overflow: hidden; translate: -50% 0; }
+.leap-him img { display: block; width: 700%; max-width: none; height: 100%; }
+.leap-light { position: absolute; left: 50%; bottom: 0; translate: -50% 0; }
+
 /* COMMENTS (phase 2; the comments mock, and the owner's "all yes on both",
    Nov 12), in the mock's own sizes. The box on top is Home's composer, the
    card a little smaller; a comment is its face, name and when, its words,

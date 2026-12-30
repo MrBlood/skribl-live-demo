@@ -1451,8 +1451,10 @@
     playOwn();
   });
   /* THE FIRST ONE OF YOURS WITH WORDS, JUST POSTED (posts.py post_new's #sign): it is there, finished, and you are asked to sign it (sign.js). */
-  else if (window.location.hash === '#sign' && page && window.SocialSign) window.SocialSign.first(playOwn);
-  else if (!(/^#c-/.test(window.location.hash || '') && doc.querySelector('[data-comments]'))) playOwn();
+  /* AND BLOOBY LEAPS OUT FIRST (leap.js, there for the maker of a drawing just posted): it begins to draw itself, or to be signed, as he drops back. */
+  else if (window.location.hash === '#sign' && page && window.SocialSign) leapt(function () { window.SocialSign.first(playOwn); });
+  else if (!(/^#c-/.test(window.location.hash || '') && doc.querySelector('[data-comments]'))) leapt(playOwn);
+  function leapt(f) { if (window.BloobyLeap) window.BloobyLeap.then(f); else f(); }
 
   /* ---- a post's own page: THE ANSWERS LINE ON THE FOOT (the owner's "All
      yes", Dec 24, to "Your own post, after a friend draws back"; post.html
