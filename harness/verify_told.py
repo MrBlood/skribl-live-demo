@@ -21,7 +21,9 @@ On the site itself, on a database of its own, asked with no browser and in one, 
   9. ON A WEAK SIGNAL: its files not here, it says so, and the next press has them; with no signal at all it still opens.
  10. A REPORT shows it to whoever answers it; Privacy and How it works say it.
  11. A DRAWING FROM BEFORE THERE WAS THIS says its colours from its first play on, and once only is it looked at.
- 12. no page error, and nothing the page's own policy refused.
+ 12. A POST BEING CHANGED, and described somewhere else meanwhile: this device's own copy of the change, from before that, takes nothing off and brings
+     nothing back, unless somebody touched it there.
+ 13. no page error, and nothing the page's own policy refused.
 
 TOLD_ONLY=<n>[,<m>] runs those parts (calibration). TOLD_ENGINE=webkit asks another engine.
 """
@@ -147,6 +149,16 @@ with sync_playwright() as pw:
                 "wrapped": {"told": "A cat.", "label": "Play Theo’s drawing, drawn in 32 seconds"}, "wrapped, no words": {"told": "In black, pink and purple.", "label": "Play Theo’s drawing, drawn in 32 seconds"}, "none at all": {"told": None, "label": "Play Theo’s drawing"},
                 "of two hands": {"told": "Theo’s drawing, in black, pink and purple.", "label": "Play"}, "of two hands, described": {"told": "A cat.", "label": "Play Theo’s drawing"}, "one letter": "\U0001f408."}
         check("a player says what it shows and then what a press does", said == want, json.dumps({k: v for k, v in said.items() if v != want[k]}, ensure_ascii=False))
+        # TWO HANDS, the site's own (posts.hands_states; a quote's small card, reposts.Quoted): the picture has two people's colours in it, so it is told in its
+        # maker's words alone.
+        from types import SimpleNamespace
+        from social import words
+        from social.reposts import Quoted
+        with app.test_request_context("/"):
+            two = Quoted._both(SimpleNamespace(_hands={1: {"view": "both"}}, _both_lines={}), SimpleNamespace(id=1, two_hands=True, skribl_id="x"), cat, {})
+        hands = [[words.heard("Theo Lin", sk)["told"], words.heard_as("Theo", sk), words.said_inks(sk)] for sk in ({**cat, "api": "/x"}, two, {**cat, "told": "A cat", "api": "/x"}, cat, {**cat, "wrap": {}})]
+        check("...and one of two hands is told in its maker's words alone, on its card, on a tile and in a quote", hands == [[None, "Theo, drawn in 32 seconds", ""]] * 2 + [["A cat.", "Theo. A cat. Drawn in 32 seconds", ""], ["Theo’s drawing, in black, pink and purple, drawn in 32 seconds.", "Theo, in black, pink and purple, drawn in 32 seconds", "black, pink and purple"],
+                                                                                                                                       ["In black, pink and purple.", "Theo, drawn in 32 seconds", ""]], json.dumps(hands, ensure_ascii=False))
         named = [telling.heard_as("Our cat, art by Theo", cat), telling.heard_as("Our cat, art by Theo", {**cat, "told": "A cat"}), telling.heard_as("Is it a cat?", {**cat, "told": "A cat"}), telling.heard_as("Our cat", {**cat, "told": "A cat", "wrap": {}}), telling.heard_as("Our cat", None)]
         check("...and a link with a drawing in it is named with what it shows, but for a wrapped one", named == ["Our cat, art by Theo, in black, pink and purple, drawn in 32 seconds", "Our cat, art by Theo. A cat. Drawn in 32 seconds", "Is it a cat? A cat. Drawn in 32 seconds",
               "Our cat, drawn in 32 seconds", "Our cat"], json.dumps(named, ensure_ascii=False))
@@ -396,6 +408,12 @@ with sync_playwright() as pw:
         s.pg.locator('[data-act="describe"]').tap()
         s.pg.wait_for_timeout(500)
         there = s.pg.evaluate("() => { const t = document.querySelector('#tellSheet textarea'); return [t.value, t.selectionStart]; }")
+        # BY KEYBOARD: round and round between the box and Done, and never out of the place (Tab stopped at Done, and the words could not be come back to).
+        stops = []
+        for key in ("Tab", "Tab", "Shift+Tab", "Shift+Tab"):
+            s.pg.keyboard.press(key)
+            stops.append(s.pg.evaluate("() => document.activeElement.tagName"))
+        check("by keyboard the box can be come back to, and nothing outside the place is reached", stops == ["BUTTON", "TEXTAREA", "BUTTON", "TEXTAREA"], json.dumps(stops))
         s.pg.keyboard.press("Escape")
         s.pg.wait_for_timeout(500)
         same = kept(d)[0]
@@ -426,6 +444,14 @@ with sync_playwright() as pw:
             made = create_post({**drawing(), "visibility": "public"}, author_id=juno[1])
             db.session.commit()
             loose = made.public_id
+        # What is in a comment or a letter, and a face, take none: a report of one shows no such words to whoever answers it.
+        J = Asks(juno)
+        J.ask(f"/p/{post('A comment here.')[0]}/comments", {"words": "Drawn", "payload": drawing()}), J.ask("/letters", {"to": "mr_bloob", "payload": drawing()}), J.ask("/you/face", {"payload": drawing()})
+        con = OWN.connect()
+        others = {"a comment's": con.execute("select skribl_id from social_comments where skribl_id is not null order by id desc limit 1").fetchone()[0], "a letter's": con.execute("select skribl_id from social_letters order by id desc limit 1").fetchone()[0],
+                  "a face": con.execute("select face_id from social_people where handle = 'juno'").fetchone()[0]}
+        asked = {k: J.ask(f"/b/{v}/told", {"told": "Ha."}).status_code for k, v in others.items()}
+        check("...and what is in a comment or a letter, or is a face, takes none by that address", asked == dict.fromkeys(others, 404) and not any(kept(v)[0] for v in others.values()), json.dumps([asked, others]))
         ok = Asks(juno).ask(f"/b/{loose}/told", {"told": MORE})
         says = heard(juno, "/b/" + loose, loose)
         others = B.ask(f"/b/{loose}/told", {"told": "x"}).status_code
@@ -435,6 +461,35 @@ with sync_playwright() as pw:
             db.session.commit()
         down = Asks(juno).ask(f"/p/{D}/told", {"told": "x"})
         check("...and one that was taken down is as it was: no row, and no words put on it", down.status_code == 403 and kept(d)[0] is None and "data-tell=" not in Asks(juno).page("/p/" + D), json.dumps([down.status_code, down.get_json()]))
+
+    @part(5)
+    def _():
+        # WHAT ITS PLAYER IS CALLED STRAIGHT AFTER is what it is called once the page is asked for again: one in its paper still opens, and gives nothing
+        # away; a draw-back's time is its two hands'.
+        cloth = Image.new("RGB", (816, 612), "#c79a5b")
+        X = post("In its paper.", more={"wrap": {"paper": {"see": 0}}, "wrapPaper": url(cloth)})[0]
+        G = Asks(juno).post("/posts", {"words": "Back to you.", "draw_back": post("Draw on this one.", who=owner)[0], "payload": drawing()})["post"]
+        s = See(b, juno, before=QUIET, **OWNERS)
+        NAME = """(p) => { const e = document.querySelector('[data-post="' + p + '"] .skribl-inline'); return e ? (e.getAttribute('aria-label') || '').replace('Pause', 'Play') : ''; }"""
+        got = {}
+        for k, pid in (("wrapped", X), ("a draw-back", G)):
+            s.pg.goto(BASE + "/@juno")
+            s.pg.wait_for_function(f"(p) => /sec/.test(({NAME})(p))", arg=pid)
+            was = s.pg.evaluate(NAME, pid)
+            s.pg.locator(f'[data-post="{pid}"] [data-post-menu]').first.click()
+            s.pg.wait_for_timeout(420)
+            s.pg.locator('[data-act="describe"]').tap()
+            s.pg.wait_for_function("() => document.getElementById('tellSheet').classList.contains('is-open')")
+            s.pg.keyboard.insert_text(MORE)
+            s.pg.locator("#tellSheet .btn").tap()
+            s.pg.wait_for_function("() => [...document.querySelectorAll('[role=status]')].some((e) => /Saved/.test(e.textContent))")
+            at_once = s.pg.evaluate(NAME, pid)
+            s.pg.reload()
+            s.pg.wait_for_function(f"(p) => /sec/.test(({NAME})(p))", arg=pid)
+            got[k] = [was, at_once, s.pg.evaluate(NAME, pid)]
+        s.close()
+        check("straight after, a wrapped one is still opened and gives nothing away, and a draw-back still says whose hands it is and their time, as they do when the page is asked for again",
+              got["wrapped"] == ["Open Juno’s drawing, drawn in 3 seconds"] * 3 and got["a draw-back"][1] == got["a draw-back"][2] and re.fullmatch(re.escape(MORE) + r" Play Juno’s drawing, .+ \+ Juno · \d+ sec", got["a draw-back"][1]), json.dumps(got, ensure_ascii=False))
 
     @part(6)
     def _():
@@ -470,6 +525,72 @@ with sync_playwright() as pw:
         left = s.pg.evaluate("() => Object.keys(localStorage).filter((k) => k.indexOf('blooby.told.') === 0)")
         check("words that did not go are said not to have, and are in the box the next time; so are those of a page that was left in the middle of a sentence; once the site has them this device keeps none", "Your words are still there" in said and first == SAID and half == SAID + " Rain." and kept(d)[0] == half and not left,
               json.dumps([said, first, half, kept(d)[0], left], ensure_ascii=False))
+        # HALF OF A SENTENCE ONLY LOOKED AT IS NOT SENT: what the site has is whole.
+        whole = kept(d)[0]
+        name = lambda: s.pg.evaluate("() => document.querySelector('.post-page .skribl-inline').getAttribute('aria-label')")  # noqa: E731
+        line_ = lambda: s.pg.evaluate("() => document.getElementById('tellSays').textContent")  # noqa: E731
+        shut = lambda: (s.pg.keyboard.press("Escape"), s.pg.wait_for_timeout(700))  # noqa: E731
+        s.pg.wait_for_timeout(600)
+        place()
+        whole_says = line_()
+        s.pg.locator("#tellSheet textarea").fill("A c")
+        s.pg.goto(BASE + "/p/" + D)
+        place()
+        looked = [there(), line_()]
+        shut()
+        after = kept(d)[0]
+        place()
+        again = there()
+        s.pg.locator("#tellSheet .btn").tap()
+        s.pg.wait_for_function("() => document.querySelector('.post-page .skribl-inline').getAttribute('aria-label').startsWith('A c. ')")
+        check("a rewrite left half done is in the box the next time, and its line says it is not saved; closed again with nothing pressed it is only looked at, and what the site has stays whole; Done sends it", whole_says == "It’s read aloud, not shown." and looked == ["A c", "Where you left off. It’s not saved yet."]
+              and after == whole and again == "A c" and kept(d)[0] == "A c", json.dumps([whole_says, looked, after, again, kept(d)[0]], ensure_ascii=False))
+        # ONE AT A TIME: written again while the first is on its way.
+        held = []
+        s.pg.route("**/told", lambda r: held.append(r))
+        def write(words):
+            place()
+            was = there()
+            s.pg.locator("#tellSheet textarea").fill(words)
+            s.pg.locator("#tellSheet .btn").tap()
+            s.pg.wait_for_timeout(600)
+            return was
+        write("First.")
+        saw = write("Second.")
+        one = len(held)
+        held[0].continue_()
+        for _i in range(40):
+            if len(held) > 1:
+                break
+            s.pg.wait_for_timeout(50)
+        held[1].abort()
+        s.pg.wait_for_function("() => [...document.querySelectorAll('[role=status]')].some((e) => /still there/.test(e.textContent))")
+        s.pg.wait_for_timeout(300)
+        place()
+        left_ = there()
+        shut()
+        mid = kept(d)[0]
+        # ...and put back as it was while a change is on its way.
+        write("Third.")
+        n = len(held)
+        write("First.")
+        held[n - 1].continue_()
+        for _i in range(40):
+            if len(held) > n:
+                break
+            s.pg.wait_for_timeout(50)
+        if len(held) > n:
+            held[n].continue_()
+        s.pg.wait_for_timeout(500)
+        check("written again while the first is on its way they go in the order they were written, and an answer to the first takes nothing of the second from this device", one == 1 and saw == "First." and left_ == "Second." and mid == "First." and kept(d)[0] == "First.", json.dumps([one, saw, left_, mid, len(held), n, kept(d)[0]]))
+        # THE POST CHANGED MEANWHILE: its drawing has another id, and the words are its post's.
+        s.pg.unroute("**/told")
+        s.pg.route("**/told", lambda r: r.abort())
+        write("Never went.")
+        Asks(juno).post(f"/p/{D}/edit", {"payload": drawing([*HOUSE, line(RED, (.4, .1), (.6, .1))])})
+        s.pg.goto(BASE + "/p/" + D)
+        place()
+        check("...and words that did not go are still in the box once its post has been changed, whose drawing is another by then", there() == "Never went." and sid_of(D) != d and kept(sid_of(D))[0] == "First.", json.dumps([there(), kept(sid_of(D))[0]]))
         s.close()
 
     HINT = "() => document.getElementById('postTellHint').textContent"
@@ -661,11 +782,24 @@ with sync_playwright() as pw:
             undone = told(s)
             check(f"{where}: put away in the middle of a sentence it is there when the page comes back; a file saved of it has it, and so does a post; New starts with none, and its Undo brings it back", back == "Half a sen" and data == ["Half a sen", True] and post_ and new == "" and undone == "Half a sen",
                   json.dumps([back, data, post_, handed, new, undone]))
-            if where == "Flip":
-                s.pg.evaluate("() => clearAllPages({})")
-                cleared = told(s)
-                s.pg.evaluate("() => { document.getElementById('clearUndo').click(); }")
-                check("Flip's Clear all pages takes it with what the pages showed, and its Undo brings both back", cleared == "" and told(s) == "Half a sen", json.dumps([cleared, told(s)]))
+            # Clear drawing, and Flip's Clear all pages, with their Undo; and with something written of what was left (a photo, say) before the Undo.
+            clear = "() => clearAllPages({})" if where == "Flip" else "() => { const c = document.getElementById('clearDrawerBtn'); c.click(); c.click(); }"
+            undo = "() => { document.getElementById('%s').click(); }" % ("clearUndo" if where == "Flip" else "clearUndoBtn")
+            seen = []
+            for since in ("", MORE):
+                s.pg.evaluate(clear)
+                seen.append(told(s))
+                if since:
+                    s.pg.evaluate("(w) => bloob.tell(w)", since)
+                s.pg.evaluate(undo)
+                seen.append(told(s))
+            check(f"{where}: Clear takes it with what was drawn, its Undo brings both back, and never over what has been written since", seen == ["", "Half a sen", "", MORE], json.dumps(seen))
+            # Every line undone, and New: the last one's words are not the next one's.
+            s.pg.evaluate("(p) => { %s(p); }" % ("applyFlipDraftObject" if where == "Flip" else "loadSkribl"), {**drawing([]), "told": SAID, **({"playbackMode": "flip", "fps": 4} if where == "Flip" else {})})
+            was = told(s)
+            s.pg.evaluate("() => document.getElementById('%s').click()" % ("miClearAll" if where == "Flip" else "clearMenuItem"))
+            s.pg.wait_for_timeout(200)
+            check(f"{where}: nothing left drawn, New takes the words of what was", was == SAID and told(s) == "", json.dumps([was, told(s)]))
             s.pg.evaluate("(p) => { %s(p); }" % ("applyFlipDraftObject" if where == "Flip" else "loadSkribl"), {**drawing(), **({"playbackMode": "flip", "fps": 4} if where == "Flip" else {})})
             other = told(s)
             s.pg.evaluate("(p) => { %s(p); }" % ("applyFlipDraftObject" if where == "Flip" else "loadSkribl"), {**drawing(), "told": MORE, **({"playbackMode": "flip", "fps": 4} if where == "Flip" else {})})
@@ -791,6 +925,62 @@ with sync_playwright() as pw:
         check("...and meanwhile its player says how long it took, as it always has, once", name == "Play Juno’s drawing, drawn in 3 sec", name)
         s.close()
 
+    @part(12)
+    def _():
+        J = Asks(juno)
+        LINES = "() => (typeof frames !== 'undefined' && frames[0] && frames[0].strokeGroups ? frames[0].strokeGroups : strokeGroups).length"
+        KEEPS = "() => Object.keys(localStorage).filter((k) => /^skribl_kept:.*edit:/.test(k)).length"
+
+        def change(s, pid, box):
+            s.pg.goto(BASE + "/p/" + pid)
+            s.pg.wait_for_function("() => !!window.SocialComposer")
+            s.pg.evaluate("async (id) => { const r = await fetch('/p/' + id + '/edit', { credentials: 'same-origin' }); SocialComposer.edit(await r.json(), null); }", pid)
+            s.pg.wait_for_selector(f"#{box}.is-open.is-ready", timeout=40000)
+            fr = s.pg.query_selector(f"#{box} .facepad-frame").content_frame()
+            fr.wait_for_function(waits.EDITOR_UP)
+            fr.wait_for_function(f"() => ({LINES})() >= {len(HOUSE)}")
+            return fr
+
+        def draws(s, fr):
+            at = fr.query_selector(".canvas-wrap, .flip-wrap").bounding_box()
+            s.pg.mouse.move(at["x"] + at["width"] * .3, at["y"] + at["height"] * .2)
+            s.pg.mouse.down()
+            for i in range(10):
+                s.pg.mouse.move(at["x"] + at["width"] * (.3 + .03 * i), at["y"] + at["height"] * .2)
+            s.pg.mouse.up()
+            fr.wait_for_function(f"() => ({LINES})() > {len(HOUSE)}")
+
+        for where, kind, box in (("the Pad", "pad", "composePad"), ("Flip", "flip", "composeFlip")):
+            got = {}
+            for how, was, there, elsewhere in (("never touched", "", None, SAID), ("with older words, never touched", MORE, None, SAID), ("written there", "", MORE, SAID), ("taken off there", MORE, "", SAID)):
+                pay = {**drawing(), **({"told": was} if was else {})}
+                if kind == "flip":
+                    pay.update(playbackMode="flip", fps=4, frames=[pay["frames"][0]] * 2)
+                pid = J.post("/posts", {"art": True, "title": "A house", "payload": pay})["post"]
+                s = See(b, juno, before=QUIET, **DESK)
+                fr = change(s, pid, box)
+                first = fr.evaluate("() => bloob.told()")
+                fr.evaluate("() => { const r = document.getElementById('recordBtn'); if (r && typeof recording !== 'undefined' && !recording) r.click(); }")
+                draws(s, fr)
+                if there is not None:
+                    fr.evaluate("(w) => bloob.tell(w)", there)
+                s.pg.wait_for_function(f"() => ({KEEPS})() > 0", timeout=15000)
+                s.pg.wait_for_timeout(900)
+                s.pg.goto(BASE + "/how")      # (the app put away, nothing saved)
+                J.post(f"/p/{pid}/told", {"told": elsewhere})
+                fr = change(s, pid, box)
+                fr.wait_for_function(f"() => ({LINES})() > {len(HOUSE)}")
+                back = fr.evaluate("() => bloob.told()")
+                fr.evaluate("() => document.getElementById('postBtn').click()")
+                fr.wait_for_selector("#postOverlay.open")
+                s.pg.wait_for_timeout(420)
+                with s.pg.expect_navigation(url="**/p/**", timeout=20000):
+                    fr.evaluate("() => document.getElementById('postSubmitBtn').click()")
+                got[how] = [first, back, kept(sid_of(pid))[0], s.pg.evaluate(KEEPS)]
+                s.close()
+            want = {"never touched": ["", SAID, SAID, 0], "with older words, never touched": [MORE, SAID, SAID, 0], "written there": ["", MORE, MORE, 0], "taken off there": [MORE, "", None, 0]}
+            check(f"{where}: a post changed, put away, and described from its ⋯ before it is changed again: the copy this device kept takes nothing off and brings nothing back, unless its words were changed there; and saved, the copy is let go of", got == want, json.dumps({k: [v, want[k]] for k, v in got.items() if v != want[k]}, ensure_ascii=False))
+
     b.close()
 
-rows.end(12)
+rows.end(13)
