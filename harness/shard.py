@@ -158,7 +158,7 @@ MEASURED = {
     "verify_postmoment.py": 370, "verify_postresult.py": 40, "verify_postwords.py": 80, "verify_problem.py": 60, "verify_pull.py": 350, "verify_recolor.py": 100,
     "verify_recolorplay.py": 40,
     "verify_replayspeed.py": 240, "verify_review.py": 80, "verify_rewrap.py": 50, "verify_sheetfit.py": 90,
-    "verify_postchoices.py": 100, "verify_sheetstill.py": 80, "verify_sheetswipe.py": 180, "verify_sidetabs.py": 260, "verify_signed.py": 310, "verify_signing.py": 110, "verify_ways.py": 330, "verify_tide.py": 190, "verify_still.py": 200, "verify_told.py": 130, "verify_smudgeblur.py": 60,
+    "verify_postchoices.py": 100, "verify_sheetstill.py": 80, "verify_sheetswipe.py": 180, "verify_sidetabs.py": 260, "verify_signed.py": 310, "verify_signing.py": 110, "verify_ways.py": 330, "verify_tide.py": 190, "verify_still.py": 200, "verify_told.py": 130, "verify_bloobyhelp.py": 90, "verify_leap.py": 150, "verify_him.py": 90, "verify_smudgeblur.py": 60,
     "verify_social.py": 130, "verify_socialactivity.py": 150, "verify_socialapp.py": 350,
     "verify_socialapp2.py": 150,
     "verify_socialart.py": 290, "verify_socialauth.py": 150, "verify_socialbloobs.py": 110, "verify_socialbookmarks.py": 120,

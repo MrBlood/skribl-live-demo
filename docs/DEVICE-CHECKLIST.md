@@ -1018,3 +1018,45 @@ the row under the drawing.
       is picked, "tab", and which is selected.
 - [ ] **A Change.** Draw back on somebody's drawing → Done → "Viewers start at ·
       Change" → the sheet opens with Speed lit.
+
+## Describe a drawing (Dec 30; Apple's simulator has the place and its keyboard right, a finger and a voice have not tried it)
+
+- [ ] **On the Post sheet.** The Pad, a drawing → Post → **Words** says "None yet",
+      with a line under it: "As you'd tell a friend on the phone". Tap it → the
+      whole drawing, the box under it with the caret in it, and Done, all of it
+      over the keys and the phone's own bar. Write → Done → the button says
+      "Described".
+- [ ] **On one that is posted.** Your own post → ⋯ → **Describe it**, right under Edit
+      post → the same place. Done → "Saved. It's read aloud to somebody who can't
+      see it."
+- [ ] **By voice.** VoiceOver on (Settings → Accessibility, or three presses of the
+      side button if it is set) → touch the drawing on its page → your words, then
+      "Play" and whose it is. One you have not described says its colours and how
+      long it took.
+- [ ] **Watercolor.** One painted in Watercolor alone, posted, not described → by
+      voice it says the paints' colours.
+- [ ] **Put away in the middle.** ⋯ → Describe it, half a sentence, and the app
+      swiped away. Open it there again → the half is in the box, and the line says
+      "Where you left off. It's not saved yet."
+- [ ] **Dictation.** The keyboard's microphone in the box: the words come in, and
+      Done keeps them.
+- [ ] **Who can draw back**, in your own ⋯: press a choice at the foot of the screen →
+      the line under it comes up into sight.
+
+## How it works shows Blooby (Dec 30)
+
+- [ ] The Pad's ⋯, "How the Pad works": the Post card says "Put it on Blooby", and its clip ends on a post's own page, the drawing drawing itself.
+- [ ] How Blooby works, "The Pad": the same page, over a post; its answer to "post" says to tap Add, and the button at the top says Add.
+- [ ] Any clip, as it plays: the menu it opens is the one you have (Studio, "Everyone's art on Blooby").
+
+## Blooby leaps as a drawing goes up (Dec 30)
+
+- [ ] Post a drawing: Blooby leaps out from behind the top of it, his arms up, and it draws itself as he drops back. Reload: he isn't there.
+- [ ] The same in the dark: a soft light comes up first, behind where he'll be, and you can see all of him in it, his shoes too.
+- [ ] In the Home Screen app: he isn't cut off at the top of the screen.
+
+## Blooby at the end of Home (Dec 30)
+
+- [ ] Home, on Following, down to the end of the people you follow: he's standing on his purple line, and he waves.
+- [ ] The same in the dark: a round soft light behind him, and you can see all of his outline, the top of his head and his shoes too.
+- [ ] Scroll past him and back: nothing jumps.

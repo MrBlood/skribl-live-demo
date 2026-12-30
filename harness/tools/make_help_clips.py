@@ -1,8 +1,19 @@
 #!/usr/bin/env python3
 """Record the screen clips How it works plays -- from the real app, both themes.
 
-    python3 harness/tools/make_help_clips.py            # every clip
-    python3 harness/tools/make_help_clips.py music      # just these
+    CLIPS_SITE=FOLDER python3 harness/tools/make_help_clips.py            # every clip
+    CLIPS_SITE=FOLDER python3 harness/tools/make_help_clips.py music      # just these
+
+FILMED INSIDE BLOOBY, BY SOMEBODY WHO LIVES THERE (Dec 30; the owner: "It seems
+we have two separate platforms operating in juxtaposition"). FOLDER is a
+practice Blooby's (practice_site.py FOLDER PORT --dressed), and every clip
+begins where a person does: signed in, on the Studio, Draw or Flip pressed. Until
+then they were filmed in Skribl standing alone, and sixteen of thirty-eight
+showed what nobody on Blooby has: its Library, its public gallery, "Post to
+Skribl", a card that comes up once it is posted. So this films nothing else: a
+word of Skribl's own on the screen at any press stops it, by name. And what each
+clip was filmed in is written beside them (filmed.json), with a print of the file
+it made, which verify_bloobyhelp.py reads.
 
 Some things are shown by the screen rather than by a drawing (adding a song,
 posting), so these are short silent videos of the real editor at phone size,
@@ -12,10 +23,12 @@ soft on a phone), cropped to the part of the screen that matters, and encoded
 H.264 with ffmpeg so every iPhone plays them. One per theme, so a clip always
 matches the app around it: skribl/static/help/clips/<name>-<dark|light>.mp4.
 
-Needs the local server (harness/bootstrap.sh) and ffmpeg.
+Needs that practice site up, started from the tree the clips are for, and ffmpeg.
 """
 import base64
+import hashlib
 import io
+import json
 import math
 import os
 import pathlib
@@ -29,10 +42,16 @@ import wave
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 sys.path.insert(0, str(HERE.parent))
-import browsing  # noqa: E402
+import waits  # noqa: E402
 
 OUT = ROOT / "skribl" / "static" / "help" / "clips"
-BASE = os.environ.get("SKRIBL_BASE", "http://127.0.0.1:5001")
+# The practice Blooby, and who is at the Pad.
+SITE = os.environ.get("CLIPS_SITE", "")
+WHO = os.environ.get("CLIPS_WHO", "mira")
+BASE = json.loads((pathlib.Path(SITE) / "site.json").read_text())["base"] if SITE else ""
+HOUSE = "Blooby"
+# What only Skribl by itself says or has. (A drawing kept as a file is a .skribl anywhere.)
+OLD = r"""() => { const t = document.body.innerText, m = t.match(/(?<![.\w])skribl\b[^\n]*|[^\n]*\bpublic gallery\b[^\n]*|\blibrary\b/i); return m && m[0].slice(0, 80); }"""
 # Phone WIDTH, so the phone layout; a tall screen, so opening a drawer never
 # scrolls the page and a fixed crop holds the whole gesture.
 VW, VH, DPR = 390, 1300, 2
@@ -108,6 +127,8 @@ class Recorder:
             pass
 
     def start(self):
+        # (What the setting up said, "Opened your file", "Saved", is no part of the lesson: it goes first.)
+        self.page.wait_for_function("() => ![...document.querySelectorAll('.toast')].some((t) => !t.hidden && t.getClientRects().length && +getComputedStyle(t).opacity > .02)", timeout=9000)
         vp = self.page.viewport_size
         self.cdp.send("Page.startScreencast", {"format": "png", "maxWidth": vp["width"] * DPR, "maxHeight": vp["height"] * DPR,
                                                 "everyNthFrame": 1})
@@ -128,14 +149,25 @@ def glide(page, a, b, ms=500, steps=24):
         page.wait_for_timeout(ms // steps)
 
 
-def tap(page, sel, before=380, after=520, frm=(60, 90)):
+def blooby_only(page):
+    """Nothing of Skribl standing alone is on the screen: asked after every press, so a clip that would teach it is never made."""
+    old = page.evaluate(OLD)
+    if old:
+        raise SystemExit(f"this is not what anybody on {HOUSE} sees: {old!r} is on the screen at {page.url}. Is CLIPS_SITE's site up, --dressed, and "
+                         "started from this tree?")
+
+
+def tap(page, sel, before=380, after=520, frm=(60, 90), look=True):
     """`frm`: where the finger comes in from, as an offset. A finger gliding
-    across a control with a tooltip raises it, as a mouse would."""
+    across a control with a tooltip raises it, as a mouse would. `look`: not
+    where the press takes the page away."""
     box = page.locator(sel).bounding_box()
     x, y = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
     glide(page, (x + frm[0], y + frm[1]), (x, y), before)
     page.mouse.down(); page.wait_for_timeout(170); page.mouse.up()
     page.wait_for_timeout(after + TAP_REST)
+    if look:
+        blooby_only(page)
     return x, y
 
 
@@ -207,21 +239,25 @@ def clip_post(page, rec):
     # which was done off camera, so it is put away before filming starts.
     page.evaluate("() => { try { toast.hidden = true; } catch (e) {} }")
     # THE WHOLE PHONE SCREEN: the tap on Post, the sheet, the title, the
-    # sheet's Post button and "Posted!" all in one frame. A zoomed camera
-    # panning after the finger lost it off the bottom (owner).
+    # sheet's Post as art, and the post's own page, where the drawing begins
+    # to draw itself, all in one frame. A zoomed camera panning after the
+    # finger lost it off the bottom (owner).
     rec.start(); page.wait_for_timeout(400)
     tap(page, "#postBtn", after=550)
     rec.mark("sheet")
     tx, ty = center(page, "#postTitleInput")
     glide(page, (tx + 60, ty + 80), (tx, ty), 600)
     page.mouse.down(); page.wait_for_timeout(120); page.mouse.up()
+    page.keyboard.press("ControlOrMeta+a")
     page.keyboard.type("Cat", delay=80)
     page.wait_for_timeout(250)
     rec.mark("submit")
     page.wait_for_timeout(500)
-    tap(page, "#postSubmitBtn", before=500, after=250)
-    page.wait_for_selector("#postResult:not([hidden])", timeout=15000)
-    page.evaluate("window.__fingerHide()"); page.wait_for_timeout(1100)
+    tap(page, "#postSubmitBtn", before=500, after=0, look=False)
+    page.wait_for_url("**/p/**", timeout=15000)
+    page.wait_for_function("() => { const b = document.querySelector('.post-page [data-skribl-inline]'); return b && b._skriblInline && b._skriblInline.state().elapsedMs > 0; }", timeout=15000)
+    page.wait_for_timeout(2600)
+    blooby_only(page)
     rec.stop()
     return (0, 0, page.viewport_size["width"], page.viewport_size["height"])
 
@@ -235,12 +271,15 @@ def flip_ready(page):
     """Flip at 4:3 on paper with the pen, as the illustrations are drawn."""
     import artdraw
     page.evaluate("""() => { const t = window.SkriblCanvasSizes, id = t.SIZES.find(s => s.label === '4:3').id;
-        const b = document.querySelector(`[data-size='${id}']`); if (b) b.click(); }""")
+        document.querySelector(`#canvasSeg button[data-size='${id}']`).click(); }""")      # (this flip's own shape: New's list has the same names, for the next one)
     page.wait_for_timeout(300)
     page.evaluate(f"""() => {{ setBg('{artdraw.PAPER}'); onion = false;
         if (window.SkriblPressure) SkriblPressure.setEnabled(true); shelfSetTool('pen'); }}""")
     page.wait_for_timeout(200)
-    return page.evaluate("() => [CW, CH]")
+    logical = page.evaluate("() => [CW, CH]")
+    if abs(logical[0] / logical[1] - 4 / 3) > 0.01:
+        raise SystemExit(f"Flip's paper is {logical}, not 4:3: a clip of it would be cut in half")
+    return logical
 
 
 def flip_draw(page, strokes, logical):
@@ -1497,6 +1536,21 @@ def encode(frames, crop, out, speed=None):
                     "-q:v", "4", str(out.with_suffix(".jpg"))], check=True)
 
 
+def arrive(ctx, route):
+    """The Pad, or Flip, as somebody comes to it: signed in, from the Studio, by its Draw or its Flip. So its bar has the way back that theirs has."""
+    state = json.loads((pathlib.Path(SITE) / "STATE.json").read_text())["people"][WHO]
+    ctx.add_cookies([{k: v for k, v in c.items() if k in ("name", "value", "domain", "path", "httpOnly", "secure", "sameSite")} for c in state["cookies"]])
+    # (Who has been here before: no first-visit hello over the canvas, no splash.)
+    ctx.add_init_script("try { localStorage.setItem('skribl.hello.v1', '1'); sessionStorage.setItem('blooby.splash.launch', '1'); } catch (e) {}")
+    page = ctx.new_page()
+    page.goto(BASE + "/studio")
+    page.locator(f"main a.make-door[href='{route}']").click()      # (a new one: what is on the easel says Keep drawing, and has an address of its own)
+    page.wait_for_url("**" + route + "**")
+    page.wait_for_function(waits.EDITOR_UP)
+    page.wait_for_timeout(1100)
+    return page
+
+
 def make(browser, name, dark):
     global TAP_REST
     TAP_REST = 350 if name in SCREEN else 0
@@ -1505,12 +1559,11 @@ def make(browser, name, dark):
         ctx = browser.new_context(viewport={"width": vw, "height": vh}, device_scale_factor=DPR,
                                   color_scheme="dark" if dark else "light",
                                   **({"has_touch": True, "is_mobile": True} if name in TOUCH else {}))
-        page = ctx.new_page()
+        page = arrive(ctx, ROUTE.get(name, "/skribl-pad"))
         errs = []
         page.on("pageerror", lambda e: errs.append(str(e)))
-        browsing.goto(page, BASE, ROUTE.get(name, "/skribl-pad"))
-        page.wait_for_timeout(900)
         page.evaluate("() => { window.SkriblHints && window.SkriblHints.hide(); }")
+        blooby_only(page)
         page.evaluate(FINGER)
         rec = Recorder(page)
         try:
@@ -1527,11 +1580,18 @@ def make(browser, name, dark):
         raise SystemExit(f"{name}: page errors {errs[:2]}")
     out = OUT / f"{name}-{'dark' if dark else 'light'}.mp4"
     encode(rec.frames, crop, out, PACE.get(name) or (SCREEN_SPEED if name in SCREEN else SPEED))
+    # WHAT IT WAS FILMED IN is kept beside it, for whoever cannot look (verify_bloobyhelp.py).
+    note = OUT / "filmed.json"
+    kept = json.loads(note.read_text()) if note.exists() else {}
+    kept[out.stem] = [HOUSE, hashlib.sha256(out.read_bytes()).hexdigest()[:16]]
+    note.write_text(json.dumps(dict(sorted(kept.items())), indent=0) + "\n")
     print(f"{out.stem:14s} {len(rec.frames):4d} frames  mp4 {out.stat().st_size:8,d} B  webm {out.with_suffix('.webm').stat().st_size:8,d} B")
 
 
 if __name__ == "__main__":
     from playwright.sync_api import sync_playwright
+    if not SITE:
+        sys.exit("CLIPS_SITE names no practice Blooby's folder: a clip is filmed inside " + HOUSE + ", as somebody there. See the head of this file.")
     OUT.mkdir(parents=True, exist_ok=True)
     names = sys.argv[1:] or list(CLIPS)
     with sync_playwright() as p:

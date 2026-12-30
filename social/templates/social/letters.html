@@ -19,10 +19,12 @@
 {% import 'social/_icons.html' as ic %}
 {% from 'social/_mute.html' import mute_parts %}
 {% from 'social/_letters_side.html' import side with context %}
+{% from 'social/_him.html' import him, him_files with context %}
 
 {% block title %}{{ brand.page_title('Letters') }}{% endblock %}
 {% block scripts %}<script src="{{ social_asset('mutes.js') }}" defer></script>
-<script src="{{ social_asset('posts.js') }}" defer></script>{% endblock %}
+<script src="{{ social_asset('posts.js') }}" defer></script>{% if not rows %}
+{{ him_files() }}{% endif %}{% endblock %}
 
 {% block top %}
   <a class="icon-btn top-back" href="{{ url_for('social.home') }}" aria-label="Back">{{ ic.back() }}</a>
@@ -43,10 +45,11 @@
     <h1 class="page-title">Letters</h1>
   </header>
   <section class="act-empty" aria-labelledby="ltEmptyTitle">
-    <img class="si-icon" src="{{ social_asset('blooby-icon-180.png') }}" alt="" width="64" height="64">
+    {#- BLOOBY LOOKS OVER THE BUTTON (the owner's Yes, Dec 30, to "An empty place"); with nobody yet to write to there is none, and it is his own line. #}
+    {% if not can_write %}{{ him('line') }}{% endif %}
     <h2 class="act-empty-title" id="ltEmptyTitle">No letters yet</h2>
     <p class="act-empty-words">A letter is a drawing for one person. It draws itself when they open it, and only the two of you ever see it. You can write to people who follow you back.</p>
-    {% if can_write %}<a class="btn btn-primary btn-big" href="{{ url_for('social.letters_write') }}">{{ ic.envelope() }}<span>Write a letter</span></a>{% endif %}
+    {% if can_write %}{{ him('button') }}<a class="btn btn-primary btn-big" href="{{ url_for('social.letters_write') }}">{{ ic.envelope() }}<span>Write a letter</span></a>{% endif %}
   </section>
 </div>
 {% endif %}

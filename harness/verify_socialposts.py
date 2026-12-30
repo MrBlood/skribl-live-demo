@@ -1077,7 +1077,12 @@ with sync_playwright() as p:
           comments: !!document.getElementById('comments'), label: (l => !!l && !l.hidden)(document.getElementById('commentsTitle')),
           line: (document.querySelector('.ans-bar .cm-say') || {}).textContent || null,
           box: !!document.querySelector('[data-cm-box]') })""")
-        playing = pg.evaluate(STATE)
+        # (Blooby leaps out from behind it first, and it begins as he drops back: leap.js, verify_leap. So the drawing is waited for, and not a pause.)
+        for _ in range(60):
+            playing = pg.evaluate(STATE)
+            if playing[:1] == ["playing"]:
+                break
+            pg.wait_for_timeout(100)
         check("Post sends the words and the drawing as one post: the post's own page, its row (the words as typed,"
               " the person), its skribl through create_post (unlisted without the tick, its title the first words,"
               " no caption, the person its author)",
@@ -3761,9 +3766,9 @@ print("PLAN " + json.dumps(out))
                         key = (screen, scheme, name)
                         # ON A SCREEN TALL ENOUGH TO HOLD THE TALLEST SHEET WHOLE (your own post's ⋯, since Copy
                         # drawing link: the owner's "All yes" to the link mock, Dec 9; a line taller since Back to
-                        # your Studio, Dec 20), a phone's and a desk's: this check is each card's paint, read off the
+                        # your Studio, Dec 20, and another since Describe it, Dec 30), a phone's and a desk's: this check is each card's paint, read off the
                         # screen; a sheet taller than its screen scrolls to its foot (TALL16's).
-                        ctx, cpg = browser_as(b, ana, screen, scheme, reduced=True, tall=1200)
+                        ctx, cpg = browser_as(b, ana, screen, scheme, reduced=True, tall=1320)
                         try:
                             open16(cpg, page, steps, wrap)
                             got = cpg.evaluate(ONECARD, f"#{wrap} .make-sheet")

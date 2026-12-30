@@ -97,6 +97,8 @@
     shown (blocking="render" holds the first paint for it where a browser
     knows the word; elsewhere it is deferred like the rest). #}
 {% block scripts %}<script src="{{ social_asset('postfit.js') }}" defer blocking="render"></script>{% if sign %}<script src="{{ social_asset('sign.js') }}" defer></script>{% endif %}
+{#- BLOOBY LEAPS AS IT GOES UP (leap.js; posts.py leaps(): its maker's, just posted): before posts.js, which has the drawing wait for him. #}
+{% if leap %}<script src="{{ social_asset('backlight.js') }}" defer></script><script src="{{ social_asset('leap.js') }}" defer></script>{% endif %}
 <script src="{{ social_asset('posts.js') }}" defer></script>
 <script src="{{ social_asset('likes.js') }}" defer></script>
 <script src="{{ social_asset('safety.js') }}" defer></script>
@@ -221,6 +223,7 @@
   {% endif %}
   {% if lk and lk.line %}{{ liked_by(lk) }}{% endif %}
   {% if cm %}{{ comments_section(cm) }}{% endif %}
+{% if leap %}<div class="leap" data-leap{% if leap.first %} data-first{% endif %} data-strip="{{ social_asset('brand/blooby-splash-jump.webp') }}" aria-hidden="true" hidden></div>{% endif %}
 </article>
 <p class="say" data-page-say role="status" hidden></p>
 {{ post_words() }}

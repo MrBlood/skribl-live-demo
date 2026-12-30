@@ -15,7 +15,8 @@
     page at a time with Load more, each wearing your Gallery tab's eye (the
     one Studio's shelf, the owner's "Yes", Dec 13); then
     "Start something", Make's own Draw and Flip. Empty: Draw and Flip under
-    the head, and one quiet line. A heading is never over nothing.
+    the head, and one quiet line, Blooby looking over his own line on top of
+    it (_him.html). A heading is never over nothing.
 
     Its few rules are its own, here (as the Gallery's are in its page): a
     change here is this page's alone. Every colour is a token the site has. #}
@@ -24,6 +25,7 @@
 {% from 'skribl/_skribl_nib.html' import nib, book %}
 {% from 'skribl/_skribl_inline_player.html' import skribl_inline_draft %}
 {% from 'social/_gallery.html' import eye_words, plate_frame with context %}
+{% from 'social/_him.html' import him, him_files with context %}
 
 {#- A PIECE IN PROGRESS'S ⋯ (the one Studio's third answer, "Yes", Dec 13): on
     the eye's own chip and in its place, the tile and it side by side in one
@@ -207,7 +209,8 @@ body:has(.st-view.is-open) .mu-toasts { z-index: 65; }
 .st-bring-step span { color: var(--ink-2); font-size: 15px; line-height: 1.4; }
 </style>{% endblock %}
 {% block scripts %}<script src="{{ social_asset('studio.js') }}" defer></script>
-<script src="{{ social_asset('eye.js') }}" defer></script>{% endblock %}
+<script src="{{ social_asset('eye.js') }}" defer></script>{% if not easel and not released and not q %}
+{{ him_files() }}{% endif %}{% endblock %}
 
 {% block top %}
 <a class="icon-btn top-back" href="{{ profile_url }}" aria-label="Back">{{ ic.back() }}</a>
@@ -265,7 +268,8 @@ body:has(.st-view.is-open) .mu-toasts { z-index: 65; }
   {% endif %}
   {% elif not q %}
   {{ doors() }}
-  {% if not released %}<p class="st-empty">Room for a quick doodle, or a piece that takes months.</p>{% endif %}
+  {#- A NEW STUDIO, AND BLOOBY LOOKING OVER HIS LINE at what will be made here (the owner's Yes, Dec 30, to "An empty place"). #}
+  {% if not released %}<div class="st-new">{{ him('line') }}<p class="st-empty">Room for a quick doodle, or a piece that takes months.</p></div>{% endif %}
   {% endif %}
 
   {% if released %}

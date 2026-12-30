@@ -9,6 +9,7 @@
     python3 harness/tools/blooby.py kind social/static/brand POSE
     python3 harness/tools/blooby.py jump skribl/static/brand
     python3 harness/tools/blooby.py splash-jump social/static/brand
+    python3 harness/tools/blooby.py parts social/static
 
 Blooby is built from his own Flip drawing (flipworks.wave: the marker fill, the
 two-sided outline, the feet, the ground), so every pose keeps the hand he was
@@ -1125,9 +1126,66 @@ def draw_splash_jump(out, base="http://127.0.0.1:5001"):
     return path
 
 
+# ALL OF HIM, IN PIECES, for wherever he turns up on the site (the owner's Yes, Dec 30, to six moments on "Where Blooby turns up"; social/static/him.js puts
+# them together, one canvas to a place). Every piece is his own strokes off the drawings above, drawn by the real Pad on the one canvas, so that they lie on
+# each other as they were drawn. HE IS NEVER MADE UP: no fingers (his hands are round), no legs (his shoes are right under him), his shoes his own black line
+# with nothing in them, and his arms the two he was first drawn with, one at his side and one up (WORKING-AGREEMENTS, "Blooby is the face of the brand").
+PART_DOTS = 2             # dots kept to a px of the Pad's canvas: three to a px of the screen where he is biggest
+PART_WHITE = ("body", "rest", "wave0", "wave1", "wave2", "hand")      # white where his marker stopped short of his line, as on his icon
+
+
+def him_parts():
+    """{name: its strokes}, the order they are laid in the picture."""
+    waves = {f"wave{i}": [q for q in W["pages"][k] if q.role in ("fill", "contour", "form")][:5] for i, k in enumerate((2, 4, 6))}
+    eyes = {"eyes": [S(_ellipse(344, 283, 8, 13, n=12), "detail", size=8), S(_ellipse(386, 283, 8, 13, n=12), "detail", size=8)],
+            "shut": [S([(333, 285), (344, 290), (355, 285)], "detail", size=8), S([(375, 285), (386, 290), (397, 285)], "detail", size=8)],
+            "glad": JUMP_HAPPY}
+    hand = [S(_fill(372, 323, 12, 12, turns=1.8, n=16), "fill", PURPLE, size=24, pace=2.0, taper=(0.03, 0.04)), S(_ellipse(372, 323, 23, 24, a0=-60), "form", size=8)]      # (his round hand on an edge, as on the Home Screen's icon: home_hands)
+    return {"body": [FILL, OUTL, OUTR, BLUSH], **waves, "rest": REST_L, "smile": [SMILE], **eyes, "shoeL": [FOOTL], "shoeR": [FOOTR], "hand": hand,
+            "line": [s for s in pose("wave", "swoosh") if s.role == "accent" and s.color == PURPLE and len(s.pts) > 40]}      # (his purple pen line, as on his card)
+
+
+def draw_parts(out, base="http://127.0.0.1:5001"):
+    """Draw each piece, lay them side by side in OUT/brand/him.webp, and write where each is, in the picture and on him, into OUT/him.js. Needs the local server."""
+    from PIL import Image, ImageFilter
+    from playwright.sync_api import sync_playwright
+    out, cut = pathlib.Path(out), {}
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        for name, strokes in him_parts().items():
+            im = _pad_draws(b, base, 4, strokes)
+            px = im.width / JUMP_CANVAS_W
+            if name in PART_WHITE:
+                under = Image.new("RGBA", im.size, (0, 0, 0, 0))
+                under.paste(Image.new("RGBA", im.size, (255, 255, 255, 255)), (0, 0), _enclosed(im.getchannel("A")).filter(ImageFilter.MinFilter(5)))
+                under.alpha_composite(im)
+                im = under
+            x0, y0, x1, y1 = _ink_box(im)
+            at = [math.floor(x0 / px) - 1, math.floor(y0 / px) - 1, math.ceil(x1 / px) + 1, math.ceil(y1 / px) + 1]      # (whole px of his canvas, a clear one all round)
+            size = ((at[2] - at[0]) * PART_DOTS, (at[3] - at[1]) * PART_DOTS)
+            cut[name] = (at, im.crop(tuple(round(v * px) for v in at)).resize(size, Image.LANCZOS))
+        b.close()
+    wide, x, y, row, where = 2 * (cut["body"][0][2] - cut["body"][0][0]) * PART_DOTS, 0, 0, 0, {}
+    for name, (at, im) in cut.items():
+        if x + im.width > wide:
+            x, y, row = 0, y + row, 0
+        where[name], x, row = [x, y, im.width, im.height, at[0], at[1]], x + im.width, max(row, im.height)
+    sheet = Image.new("RGBA", (wide, y + row), (0, 0, 0, 0))
+    for name, (at, im) in cut.items():
+        sheet.alpha_composite(im, tuple(where[name][:2]))
+    sheet.save(out / "brand" / "him.webp", "WEBP", quality=88, method=6)
+    js = out / "him.js"
+    if js.exists():
+        said = "  var PARTS = {" + ", ".join(f"{k}: [{', '.join(map(str, v))}]" for k, v in where.items()) + "};\n"
+        text, n = re.subn(r"^  var PARTS = \{.*\};\n", said, js.read_text(encoding="utf-8"), flags=re.M)
+        assert n == 1, "him.js has no PARTS line to write"
+        js.write_text(text, encoding="utf-8")
+    return out / "brand" / "him.webp", where
+
+
 if __name__ == "__main__":
     if len(sys.argv) not in (3, 4) or sys.argv[1] not in ("card", "icon", "site-icon", "home-icon", "badge", "jump",
-                                                           "splash-jump", "kind") \
+                                                           "splash-jump", "parts", "kind") \
             or (len(sys.argv) == 4 and sys.argv[1] not in ("icon", "site-icon", "home-icon", "badge", "kind")) \
             or (sys.argv[1] == "kind" and len(sys.argv) != 4):
         raise SystemExit(__doc__.split("\n\n")[1])
@@ -1139,6 +1197,9 @@ if __name__ == "__main__":
         raise SystemExit(0)
     if sys.argv[1] == "splash-jump":
         print("wrote", draw_splash_jump(sys.argv[2]))
+        raise SystemExit(0)
+    if sys.argv[1] == "parts":
+        print("wrote", *draw_parts(sys.argv[2]))
         raise SystemExit(0)
     if sys.argv[1] == "icon":
         print("wrote", ", ".join(str(x) for x in draw_icons(sys.argv[2], master=(sys.argv[3:] or [None])[0])))

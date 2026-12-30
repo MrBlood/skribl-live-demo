@@ -336,6 +336,23 @@ Blooby card is a Flip: it draws the card (with Blooby on the first page too),
 then loops him waving. That is where "a page that stays underneath plus a loop"
 came from (FUTURE.md 6i). Several loops in one Flip (6k) and Skribl as a reply
 (§4 idea 7) are on the list. The wordmark "skribl" uses the accent purple.
+HE NEVER HAS FINGERS (the owner, Dec 30, of a drawing of him with three small
+ones hung over an edge: "Make sure blooby never has fingers"): his hands are the
+round ones he was first drawn with, everywhere, at every size. AND NEVER LEGS
+("Blooby cannot have legs, it looks weird", an hour later, of him sitting with
+two): his shoes are right under him, as he was first drawn; AND THEY ARE HIS OWN
+LINE, a black loop each with nothing in it, never filled in: not white, and not
+black either (filled white by Cal so that a dark page would show them: "I'm
+concerned about his white shoes ... How might we backlight him so the shoes stay
+black?"; then filled black: "his shoes are still wrong, aren't they?  I don't
+remember them being solid"). Whatever is behind him shows through them, as the
+lilac does on his icon; so where a page is dark, a light behind him shows them.
+What somebody remembers of him is looked up in his first pictures before he is
+drawn again, and A NEW POSE OF HIM BEGINS FROM ONE HE HAS BEEN DRAWN IN ("that
+blooby looks weird with his arms": two alike, hung at his sides, that he had
+never had): one arm at his side and one up, as on his icon, or both up. And where he looks over something, a round hand at each side of a little of him is a small car on
+two wheels: so it is his eyes and no hands, or he comes right up, his smile with
+him, and then a hand on the edge is a hand.
 
 **A mark is a real stroke, never a tracing.** The owner, of the flourish
 under "draw themselves", traced from their own picture: "It looks fake and
@@ -470,7 +487,7 @@ code they describe changes; a config check before a release) and not its maratho
 ## Start here (read order for a new session)
 
 0. **`docs/MISSION.md`**: what we're doing here, in the owner's own words:
-   the mission, the vibe, every principle, and 234 of their quotes with their
+   the mission, the vibe, every principle, and 236 of their quotes with their
    sources. Read it first, and be ready to say it back to the owner. Then the
    newest "Handoff" entry at the bottom of `DECISIONS.md`: where things stand.
 1. **`START-HERE.md`**: the session primer and the tree's current state. Its
@@ -514,7 +531,8 @@ that local run is what justifies CI's PR-side trim.
   re-runs ALONE any red suite that measures (release_run.py's tag) before
   believing it. A red beside others that goes green alone is INTERMITTENT, not
   ok (exit 3, both logs kept): quote both counts in the PR and say whether the
-  red was load or a defect. `./harness/run_harness.sh [suites]` is the serial runner and,
+  red was load or a defect. (That second try is on the server it began with: a
+  mend in a template or in Python wants a run of its own.) `./harness/run_harness.sh [suites]` is the serial runner and,
   with the seal, the record. A run reporting `skipped N` is not the run you
   think it is.
 - **Name the affected suites one by one** (the ones that exercise the files the
@@ -576,14 +594,25 @@ that local run is what justifies CI's PR-side trim.
   load-bearing. (Main red after #1254.)
 - **AN ICON IN A SHEET'S ROW RUNS `verify_icons`**: it reads every sheet's
   rows off the site's templates and holds each icon to a sheet's one height
-  (a `fit` drawing where a smaller one exists). (Main red after #1265.)
+  (a `fit` drawing where a smaller one exists). (Main red after #1265.) A NEW
+  ONE'S NAME IS LOOKED FOR FIRST: two macros of one name, and the later is
+  drawn in both places, with nothing said (Dec 30: Make's line for a drawing's
+  own words).
 - **WHAT A LIBRARY ROW OFFERS, OR THE LIBRARY'S WORDS, RUNS `verify_galib`
   AND `verify_names`** beside `verify_library` and `verify_posted`: they read
   the row's ⋯ and the page's subtitle word for word. (Main red after #1266.)
 - **A ROW IN A POST'S ⋯ RUNS `verify_editpost`** beside `verify_socialposts`,
   `verify_socialmute` and `verify_socialsafety`, which list the menu word for
   word: it opens your own post's ⋯ on a phone and reads how the sheet holds
-  it. (Main red after #1273.)
+  it. (Main red after #1273.) AND `verify_outcomes`, `verify_socialbookmarks`
+  AND `verify_socialprofile`: a row more pushes down what is under it, and what
+  "Who can draw back" says of a choice had gone under the screen's edge.
+- **WHAT A DRAWING IS CALLED TO A SCREEN READER** (its player's name, a
+  tile's: `skribl/telling.py`, `social/words.py`) RUNS `verify_told`,
+  `verify_socialposts`, `verify_socialposts2`, `verify_socialdrawback`,
+  `verify_socialart`, `verify_socialletters`, `verify_socialcomments` and
+  `verify_bloobread`, which quote it; `browsing.called`, `press` and `bare`
+  read one, so a row says what it is about and not the whole name.
 - **A SUITE THAT READS HOW IT WORKS WAITS FOR IT BY NAME** (`waits.help_in`):
   its pages are not in the Pad's or Flip's page any more, they come once the
   hand is still, as the ⋯ opens, or when they are asked for. BUT A ROW ABOUT
@@ -719,6 +748,11 @@ that local run is what justifies CI's PR-side trim.
   they read the list of files a member's Pad asks for ahead of time, and which of
   the site's pages fit a phone whole. (#1617, the names: both red on GitHub's
   whole run and neither among the eighteen suites it seemed to need.)
+- **WHERE A POST SENDS ITS MAKER (`go`) RUNS `verify_signing`** beside the Pad's
+  and the composer's own suites: it reads the address whole. (Dec 30, the note
+  that lets Blooby leap, red here before the push.) AND A CLIP OF HOW IT WORKS
+  FILMED AGAIN RUNS `verify_book`: it can come out another shape, and the page
+  keeps each one's.
 - **A NEW ADDRESS RUNS `verify_social`** (SOCIAL_PART=1 is enough): the site
   and Skribl share the top of blooby.app since Dec 21, and where two rules
   want one address the second is there and never seen, with nothing said. The

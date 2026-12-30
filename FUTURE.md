@@ -3199,7 +3199,28 @@ Later, when it's calm
     an outside audit's measure of the editors' files sent as about eight
     (6bi, its speed notes; our own "eight files" of Dec 20), and asked
     whether to stay: "Yes, stay on drawing first".
-34. X6 Blooby peeking from the empty places.
+34. X6 Blooby peeking from the empty places. GROWN INTO SIX MOMENTS, Dec 30,
+    each the owner's Yes on "Where Blooby turns up"
+    (https://claude.ai/artifact/U3qffSjvhAxGS4xF6KYBGE; DECISIONS.md, by that
+    name and "Blooby leaps as a drawing goes up"), and the end of Home beside
+    them. BUILT Dec 30: he leaps as a drawing goes up, a big one for the very
+    first (`social/static/leap.js`), and he stands at the end of Home and waves
+    (`him.js`). LEFT, one at a time, each filmed (`harness/tools/clockfilm.py`)
+    and shown before it goes in:
+      a. AN EMPTY PLACE (no letters yet, nothing in Activity, a new Studio): he
+         looks over the button, comes up and waves; near him with a finger, and
+         he ducks. In the place of the small still picture there now
+         (`.act-empty`), so the page is no taller.
+      b. THE FIRST DRAW-BACK on you: he comes up holding theirs, still, and
+         blinks with happy eyes (two, then a long one).
+      c. OUT OF THE STUDIO: he pulls a cloth off a piece as it is released, in
+         the leap's place that once.
+      d. A BLANK CANVAS: his eyes over the foot of the paper, looking up at it,
+         gone the moment a pen comes down. The Pad is Skribl's, which knows of
+         nobody: a host's own part has to be asked in.
+    How he peeks, ducks, lifts and pulls is on the pages themselves, and in
+    harness/lab/about on `cal/lab-iphone-engine`. What he never has, and that a
+    new pose begins from one he has been drawn in: WORKING-AGREEMENTS.
 35. N6 Little touches from the first brief: undo you can feel, a colour
     picker that blooms, export progress drawn as a sketch filling in.
 36. I10 Animated profile pictures.
@@ -3427,8 +3448,8 @@ THE PILL IS BUILT, the same day (their pick of the eight, "I like the pill (pape
 Tune is in the ⋯. A post, the link page and the Post sheet's little picture kept the two tabs until the signature took their place (Dec 29).
 THE SIGNATURE IS EVERYBODY'S (Dec 29, about 6:52 PM: "Yes, start with my name for everybody"; DECISIONS.md, "Your name on drawings, for everybody"), after a day for the owner alone. ITS FIRST PIECE (Dec 28, evening; DECISIONS.md, "The signature on posts, built: its first piece"): the name on a post, on Home, in BloobToob, in full screen and on the page a link opens, in the Skribl hand, for the owner alone at first, who picked it in Settings. AND THE SECOND AND THIRD (the same night; "Signing it, once, with a finger; and the first name anybody meets"): behind the same switch. EVENING, the first of the six ways, with the place a maker picks one, is live the same way ("Evening, the first of the ways the words can come"). THE TIDE, the second, since Dec 29 too ("The tide, the second of the ways the words can come"); STILL WATER, the third ("Still water, the third of the ways the words can come"); the wind, the pen and the lamp are to come, one at a time. AND SLIDING IT WHEN IT IS POSTED ("Your name, slid where you like as you post"). NEXT of them: the wind, the pen and the lamp, one after each bigger piece (the owner's order of Dec 29).
 LEFT IN THE ENGINE: Skribl's own two tabs, for a host that names nobody, which Blooby never is. They cost a stylesheet's half, `lib/papertabs.js`, their part of `lib/twosides.js` and `lib/linksides.js`, four rules of the site's sheet and the hundred rows of `verify_bloobread`, which serves this site with its names taken away. TO RETIRE THEM, a host with no name to give would get a word of Skribl's own in the corner instead, and one way would be left; best done when the words' side is opened up again for "words as their own art", and not for its own sake.
-THE CLIPS IN HOW IT WORKS SHOW TODAY'S BAR, all of them, since Dec 29 (`SKRIBL_BASE=http://localhost:<a practice Blooby's port> python3
-harness/tools/make_help_clips.py <names>`, with nothing else running on the box, and each looked at before it goes in).
+THE CLIPS IN HOW IT WORKS ARE FILMED INSIDE BLOOBY, all of them, since Dec 30 (`CLIPS_SITE=<a practice Blooby's folder, started --dressed from the tree they
+are for> python3 harness/tools/make_help_clips.py <names>`, with nothing else running on the box, and each looked at before it goes in).
 THE COMES BUTTON, its word and its mark (the owner, Dec 29, 2:33 PM, with a close-up of it: "Next session, let's take a look at the  "comes" icon and text.  What does it do (text) and what icon would be better?"): it is Appear, and its mark is the way that is
 picked, since that evening ("A on the comes button"; DECISIONS.md, "The Comes button is Appear").
 KEPT FOR ANOTHER DAY, by the owner's word ("don't totally scuttle the rest - some decent ideas we may come back too"): the flipbook, the wash, the violet light, the leaf, the scroll, the label, the note, two panels, the door, the walk. Every one of them works, on "Yes or no" (https://claude.ai/artifact/LPJW8ASs1jrZcps3QeisXr), and their source is on the branch

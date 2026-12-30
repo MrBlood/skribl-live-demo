@@ -56,6 +56,20 @@
   var touchFirst = window.matchMedia && window.matchMedia('(hover: none)').matches;
   var FLIP = !!document.getElementById('strip');   // a Flip plays its pages; a Pad drawing draws itself
 
+  /* WHAT POSTING IS, said once for all that teach it: the Post button's card (below), Ask's answer (lib/ask.js) and the little book's last page (lib/book.js). On
+     a host where people post, it goes on the host, by its name (brand.py page_words `site`); inside what somebody is writing there, into that; a face, a paper or a
+     tune is kept as one, as its button's title says; and anywhere else (no `line` here) it is a link, in each one's own words. `word` is the button's own, as it
+     is when it is asked for: a host's composer names it. */
+  function posting() {
+    var b = document.getElementById('postBtn'), l = b && b.querySelector('.btn-label'), site = (window.SKRIBL_WORDS || {}).site, it = FLIP ? 'plays' : 'draws itself';
+    var word = window.SKRIBL_COMPOSE && l ? (l.innerText || l.textContent).replace(/[<>&]/g, '').trim() : 'Post';
+    return !window.SKRIBL_COMPOSE ? (site ? { word: word, title: 'Post it on ' + site, line: 'Put it on ' + site + ', where it ' + it + ' for everybody.', act: 'Say where it goes, then post',
+        then: ['<b>Post as art</b> is your ' + (FLIP ? 'flip' : 'drawing') + ' by itself. <b>Add to a post</b> is for writing something with it.', 'Tap the big button. Its page opens, and it ' + it + ' there.'] } : { word: word })
+      : b && b.hasAttribute('data-waiting-words') ? { word: word, title: b.title, line: b.title + '.', act: 'Keeps it', then: [] }
+      : { word: word, title: 'Put it in what you\u2019re writing', line: 'Put it in what you\u2019re writing, where it ' + it + '.', act: 'See what goes with it, then add it',
+          then: ['Tap the big button. It goes into what you\u2019re writing, and ' + it + ' there.'] };
+  }
+
   // name, sentence, example (demo: a real Skribl from How it works; clip: a
   // phone recording), the How it works search that More opens, and tagOnly
   // where holding already does something. DO is what each gesture does, one
@@ -126,9 +140,9 @@
     { sel: '#sideTabs [data-drawer="music"]', name: 'Music', tag: 'Music', clip: 'music', more: 'Music',
       line: 'A song that loops while your ' + (FLIP ? 'flip' : 'drawing') + ' plays.',
       do: [['Click', 'Choose one, pick its loop'], ['Again', 'Puts it away']] },
-    { sel: '#postBtn', name: 'Post', tag: 'Post', clip: 'post',
-      line: FLIP ? 'Get a link anyone can open to watch it play.' : 'Get a link anyone can open to watch your drawing draw itself.',
-      do: [['Tap', 'A title and caption, then post']] },
+    { sel: '#postBtn', get name() { return posting().word; }, get tag() { return posting().word; }, more: 'Post', clip: 'post',
+      line: posting().line || (FLIP ? 'Get a link anyone can open to watch it play.' : 'Get a link anyone can open to watch your drawing draw itself.'),
+      do: [['Tap', posting().act || 'A title and caption, then post']] },
     { sel: '#menuBtn, #moreBtn', name: 'Menu', tag: 'Menu', more: 'Export',
       line: 'New, Save, Export, Tune, your drafts, and help.',
       do: [['Tap', 'Opens the menu']] },
@@ -934,7 +948,7 @@
 
   window.SkriblLearnCard = {
     open: function (t) { return open(t, 'tag'); }, close: function () { close(false); },
-    steps: steps, picture: picture,
+    steps: steps, picture: picture, posting: posting,
     tags: tags, note: note, cards: CARDS, holds: HOLDS, host: !!HOST,
     isOpen: function () { return !!cardEl; },
     on: cardsOn, setOn: setCardsOn

@@ -91,7 +91,7 @@ import base64
 import hashlib
 import re
 import unicodedata
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import sqlalchemy as sa
 from flask import current_app, jsonify, redirect, render_template, request, url_for
@@ -125,6 +125,13 @@ TITLE_MAX = 80
 
 #: The notes Home says once, on the way back (?note=).
 NOTES = ("deleted", "deleted_drawing", "blocked", "welcome")
+
+#: A DRAWING THAT HAS JUST GONE UP says so to its own page (?note=posted), and
+#: Blooby leaps out from behind it (leap.js). To its maker alone, and while it
+#: is this new: the address with the note in it, kept or passed on, is a page
+#: like any other.
+JUST_POSTED = "posted"
+JUST_POSTED_FOR = timedelta(minutes=10)
 
 
 #: A post's own key, as the composer makes it (post_new, PRESSED AGAIN).
@@ -1487,7 +1494,7 @@ def register(bp, skribl_blueprint="skribl"):
                 words = read_bloob(sid, viewer_id=me.public_id) if sid else None
                 told = (describe_posts([sid], viewer_id=me.public_id).get(sid) or {}).get("told") if sid else None
                 return jsonify({"ok": True, "post": made_by_key[0], "again": True, **({"bloob": words["for"]} if words else {}), **({"told": True} if told else {}),
-                                "go": url_for("social.post_page", public_id=made_by_key[0])})
+                                "go": url_for("social.post_page", public_id=made_by_key[0], **({"note": JUST_POSTED} if sid else {}))})
         words, problem = check_words(body.get("words"))
         if problem:
             return _json_error(problem, 400)
@@ -1637,7 +1644,7 @@ def register(bp, skribl_blueprint="skribl"):
         from .signature import asks
         sign = {"_anchor": "sign"} if made.bloob == "all" and asks(me) else {}
         return jsonify({"ok": True, "post": row.public_id, **({"bloob": made.bloob} if made.bloob else {}), **({"told": True} if made.post.told else {}),
-                        "go": url_for("social.post_page", public_id=row.public_id, **sign)})
+                        "go": url_for("social.post_page", public_id=row.public_id, note=JUST_POSTED, **sign)})
 
     def _drawing_back(me, oid, payload):
         """A draw-back's drawing and columns ({"payload", "columns"}), or a
@@ -1825,7 +1832,7 @@ def register(bp, skribl_blueprint="skribl"):
         mentioned(row)
         sess.flush()
         return jsonify({"ok": True, "post": row.public_id,
-                        "go": url_for("social.post_page", public_id=row.public_id)})
+                        "go": url_for("social.post_page", public_id=row.public_id, note=JUST_POSTED)})
 
     @bp.get("/home/more")          # /feed until Dec 21: at the top that is Skribl's own page (addresses.RENAMED)
     @_rests(json_answer=True)
@@ -1901,6 +1908,19 @@ def register(bp, skribl_blueprint="skribl"):
         said = request.args.get("bloob") or ""
         return said if re.fullmatch(r"[0-9]{1,5}-[0-9]{1,5}", said) else None
 
+    def leaps(card, me):
+        """HE LEAPS AS IT GOES UP (the owner's Yes, Dec 30; leap.js): None, or
+        whether this drawing is the maker's very first of their own (a
+        draw-back is half somebody else's, and a newcomer's hello to Blooby
+        is one). Only for its maker, sent here by posting it, while it is new."""
+        row = card["post"]
+        if (not card["mine"] or not row.skribl_id or request.args.get("note") != JUST_POSTED
+                or utcnow() - as_utc(row.created_at) > JUST_POSTED_FOR):
+            return None
+        own = site().session().execute(sa.select(Post.id).where(Post.person_id == me.id, Post.skribl_id.isnot(None),
+                                                                Post.drawn_on_id.is_(None)).limit(2)).all()
+        return {"first": len(own) == 1 and own[0][0] == row.id}
+
     def _post_page(card, me):
         """A post's page, or a drawing's: the draw-backs on it and its
         comments (a post's, or since the owner's yes on Nov 12, a drawing's:
@@ -1955,7 +1975,7 @@ def register(bp, skribl_blueprint="skribl"):
         return _page("post.html", here="post", card=card, backs=backs, backs_shown=shown, backs_hidden=hidden,
                      backs_every=every, start=start, share_url=public_origin() + card["url"], token=csrf_token(), cm=cm,
                      lk=lk, signin_here=url_for("social.signin", next=card["url"]), share_pic=share_pic,
-                     bloob_at=letters_at(), sign=standing(me) if card["mine"] and (card["sk"] or {}).get("bloob") and asks(me) else None)
+                     bloob_at=letters_at(), leap=leaps(card, me) if card["kind"] == "p" else None, sign=standing(me) if card["mine"] and (card["sk"] or {}).get("bloob") and asks(me) else None)
 
     def _seen_post(public_id):
         """(its card, me) for a post this viewer may see, or None: as gone to

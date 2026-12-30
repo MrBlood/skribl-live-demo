@@ -1487,8 +1487,8 @@ and the posts only fade.
 posts (posts only, as all of Home since the map's step 3; until then their
 drawings shown outside a post too, through Skribl's listing's `authors`:
 docs/INTEGRATION.md), newest first, nothing ranked. After the last of them,
-"You're caught up with the people you follow." with a small check in the pen,
-then Fresh from everyone: everybody else's, so nothing shows twice. Load more
+Blooby, on his own line, and "You're caught up with the people you follow."
+(section 170), then Fresh from everyone: everybody else's, so nothing shows twice. Load more
 carries on through both (a cursor of Following's own says which part it is
 in). Somebody who follows nobody and is on Following gets a kind card, "You're
 not following anyone yet", how, and Look around (Explore), then everyone's.
@@ -6867,7 +6867,19 @@ screen, Skribl in the code"):
   the app, and `page_words` says the rest); and Skribl at any other address,
   every word as it was.
 
-Nothing left on Blooby's screens that says Skribl, that Cal knows of: a
+- **What it teaches is Blooby's too, since Dec 30.** Until then the names
+  were Blooby's and the lessons were not: Post was "a link anyone can open",
+  a box to tick for "the public gallery" and "the Library's Drafts tab", on
+  Blooby, which has none of them; and all thirty-eight of its clips were
+  filmed in Skribl standing alone. The owner saw it in the clip of a post
+  going up. Now Post says it goes on Blooby, as art or in a post; inside
+  what you are writing, that Add puts it in there; and every clip is filmed
+  here, by a member who came from the Studio (`skribl/brand.py` `site`,
+  `lib/learncard.js` `posting`, `harness/tools/make_help_clips.py`;
+  `verify_bloobyhelp.py`).
+
+Nothing left on Blooby's screens that says Skribl, that Cal knows of, but the
+name of one of the letterings and "Skribl's hand" beside it on Edit profile: a
 drawing opened full screen on Blooby's own pages has Blooby's title (the
 post's words or the artist's name), and on one without sound its sound
 button steps aside; "This Skribl has no sound" is said only on Skribl's own
@@ -9025,3 +9037,91 @@ beside what they are, so one that never touched them leaves what the post has by
 A comment's drawing, a letter's and a face take none, at any address.
 
 Checks: `verify_told.py`.
+
+## 169. Blooby leaps as a drawing goes up (Dec 30)
+
+The owner: "I like it with the blooby jumping when the post goes through", then a Yes to "It's
+posted" and to "Your very first drawing" on the page "Where Blooby turns up". So on the post's own
+page, for its maker, once: he leaps out from behind the top of the drawing, his arms in the air,
+and as he drops back the drawing begins to draw itself.
+
+**Who is shown him.** A post's answer sends its maker to `/p/<id>?note=posted` (`posts.py`
+JUST_POSTED: a new drawing, one as art, one with somebody's post under it, a draw-back, an older
+drawing made a post, and the same one pressed twice; never words by themselves). `leaps()` lets him
+leap there only for its maker, and for ten minutes; the address loses the note at once (`leap.js`),
+so a reload, a Back and the address passed on are the page as any other. Nobody else's page has him,
+or his files.
+
+**Where he leaps from** is measured, never worked out, since it turns on words that wrap and on the
+drawing's shape. On a phone, the top of the drawing, at its right, where the head's words are not.
+THE VERY FIRST of their own (a draw-back is half somebody else's, and a newcomer's hello to Blooby is
+one) is a big leap, twice as wide, from behind the bar at the screen's foot, where that leaves the
+drawing alone; under a tall one there is no such room, and he leaps twice. On a desk the drawing
+stands at the very top of the window, so he comes up from the window's foot, under the talk, where a
+new post has nothing yet.
+
+**Never on the drawing, and nothing waits for him.** Not a dot of the drawing is different for him or
+for his light. A tap goes through him. His picture is waited for a second and a half and no more; the
+name of a first one with words is asked for as he drops back (section 163). With no motion wanted he
+comes and goes as a fade and stands still between.
+
+**His light.** His line is a dark ink and his shoes are two loops of it with nothing in them, so on a
+dark page neither would show. A soft light stands behind all of him there, arms, head and feet, in
+the lilac his icon has under him (`backlight.js`): on before he comes, off after, painted a dot at a
+time with a speckle, as the splash's is, so that no phone makes stripes of it, and never on the
+drawing: that stands in front of it. It is even behind his body, so that his line is dark on it all the
+way round. By day the page is his light. `BloobyLight(him, o)` is there for wherever else he turns up.
+
+**He is the splash's own strip** (`brand/blooby-splash-jump.webp`), so there is one Blooby that leaps.
+
+Checks: `verify_leap.py`.
+
+## 170. Blooby stands at the end of Home (Dec 30)
+
+The owner's Yes to "The end of Home" on "Where Blooby turns up", and what they asked for on the
+way there: no legs, his own arms, his shoes as they were first drawn, a light behind him in the
+dark. After the last of the people you follow he stands on his purple pen line, as on his card,
+over "You're caught up with the people you follow.", where a small tick was. He waves, blinks, has
+a look about and taps his feet.
+
+**He is his own strokes.** `brand/him.webp` is all of him in pieces, each drawn by the real Pad:
+his body, the arm at his side, the other in three moments of a wave, his eyes three ways, his
+smile, his shoes, his line. `him.js` lays them on one canvas as they were drawn, so he can look
+about and still be drawn by hand. `python3 harness/tools/blooby.py parts social/static` draws the
+picture again and writes where each piece is into `him.js`.
+
+**What he does in a place is a list** (`PLACES`): a number waits that long, a name is a thing he
+does, `{ ... }` is how he is from then on. The other places he was given a Yes for (an empty
+place, a blank canvas, the first draw-back, out of the Studio) are lines here, and what each of
+them needs that this one didn't.
+
+**Quiet about it.** His picture (80 KB) is asked for when he is near and not before. His room is
+there from the start, so nothing on the page moves as he comes; not come, he is no gap. Out of
+sight, or with the page put away, nothing of him runs. With no motion wanted he stands there,
+still. He is nothing to a screen reader: the words say it.
+
+**His light** (`backlight.js`, section 169) shows on a dark page alone: `--him-lit` is 1 there and
+0 by day, so it holds however the theme was chosen, and as it is changed.
+
+Checks: `verify_him.py`.
+
+## 171. Blooby in an empty place (Dec 30)
+
+The owner's Yes to "An empty place" on "Where Blooby turns up". Where there is nothing yet, he looks over the button there, has a look round, comes right up with
+his two round hands on it, and waves. He stays a while, looking about, then goes, and comes again. Near him with a finger, or a mouse, and he ducks.
+
+**Where.** Nothing in Activity ("Make a drawing"), no letters yet ("Write a letter"), and a new Studio. He is there instead of the small still picture of him those
+pages had, in the same 82px, so nothing on them is further down than it was; a new Studio had none, and he has his own room there, under Draw and Flip and over the
+quiet line. Once there is something there he isn't, and neither are his files (`_him.html`: `him('button')`, `him('line')`, `him_files()`).
+
+**Where there is no button it is his own line he looks over**, drawn first, as a pen draws it: a new Studio, and Letters for somebody who has nobody yet to write to.
+No hand of his is on it: a line is nothing to hold on to, and a hand at each end of one is a small car.
+
+**He is behind it.** What is under the edge isn't seen, his hands lie over the button's own edge, and a press on them is the button's. In the dark his light comes up
+behind the button as he does, round, and goes as he goes; the words stand in front of it.
+
+**Quiet about it**, as at the end of Home: out of sight, or with the page put away, nothing of him runs, and he goes down meanwhile, so that he comes again as he
+came. With no motion wanted he is up, still, and doesn't duck. His picture not coming, the words and the button close up as if he had no place there. He is nothing
+to a screen reader.
+
+Checks: `verify_him.py` 6 to 10, his whole act read a step at a time by a clock of its own.
