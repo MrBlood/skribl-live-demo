@@ -1,0 +1,306 @@
+{
+"artmove-dark": [
+"Blooby",
+"b97afb5bf61d7297"
+],
+"artmove-light": [
+"Blooby",
+"c36786397cca8016"
+],
+"beat-dark": [
+"Blooby",
+"79a2fc272de1faa5"
+],
+"beat-light": [
+"Blooby",
+"4480002d4a3c1037"
+],
+"blur-dark": [
+"Blooby",
+"6074d592bc4502a4"
+],
+"blur-light": [
+"Blooby",
+"6dd72e657906cb78"
+],
+"click-dark": [
+"Blooby",
+"d41e44493ac22464"
+],
+"click-light": [
+"Blooby",
+"8ed9f19a5dfa7aa0"
+],
+"exact-dark": [
+"Blooby",
+"18a255b2549f14ba"
+],
+"exact-light": [
+"Blooby",
+"1e1ceba54a2bff9d"
+],
+"export-dark": [
+"Blooby",
+"3b2864fd737ae3c8"
+],
+"export-light": [
+"Blooby",
+"4e504b5e976b4ba1"
+],
+"eyedropper-dark": [
+"Blooby",
+"eb5db9a8bfcc4fbc"
+],
+"eyedropper-light": [
+"Blooby",
+"f56b3de032f98ee4"
+],
+"feel-dark": [
+"Blooby",
+"6456a09fe4459bc0"
+],
+"feel-light": [
+"Blooby",
+"d9bc12b593bf8615"
+],
+"fill-dark": [
+"Blooby",
+"598b82345bf7474b"
+],
+"fill-light": [
+"Blooby",
+"d22f6394ff8c87d7"
+],
+"fps-dark": [
+"Blooby",
+"33ae32a3d0eec1ee"
+],
+"fps-light": [
+"Blooby",
+"cfdc9520ab15f13c"
+],
+"grid-flip-dark": [
+"Blooby",
+"5dc0f98b716a248d"
+],
+"grid-flip-light": [
+"Blooby",
+"b5bb1a525846ed48"
+],
+"grid-pad-dark": [
+"Blooby",
+"5ca9275ad45ad8f7"
+],
+"grid-pad-light": [
+"Blooby",
+"7ebb4427a9cc4549"
+],
+"guides-dark": [
+"Blooby",
+"91822a6440e2c1aa"
+],
+"guides-light": [
+"Blooby",
+"6a33a3e56b898789"
+],
+"hear-dark": [
+"Blooby",
+"47e628f5cb509e0e"
+],
+"hear-light": [
+"Blooby",
+"ad46c961297e961d"
+],
+"hold-dark": [
+"Blooby",
+"3af8ddfedbed1b0b"
+],
+"hold-light": [
+"Blooby",
+"901fab65586f5d9e"
+],
+"inbetween-dark": [
+"Blooby",
+"6a57b9e34b0c6bcd"
+],
+"inbetween-light": [
+"Blooby",
+"6bd7c8f6ef2680cc"
+],
+"layers-flip-dark": [
+"Blooby",
+"dc2e7686d3194d15"
+],
+"layers-flip-light": [
+"Blooby",
+"4643d1e358a3cbe7"
+],
+"layers-pad-dark": [
+"Blooby",
+"54d7b21dd66b8c31"
+],
+"layers-pad-light": [
+"Blooby",
+"f413322e505fecf1"
+],
+"length-dark": [
+"Blooby",
+"8c464af0fab2b609"
+],
+"length-light": [
+"Blooby",
+"294be3788f0cf22e"
+],
+"liquify-dark": [
+"Blooby",
+"dcc24ef343149073"
+],
+"liquify-light": [
+"Blooby",
+"8f954cdcd174203f"
+],
+"music-dark": [
+"Blooby",
+"d443815f1bda5d66"
+],
+"music-light": [
+"Blooby",
+"44251dc8b142e104"
+],
+"onion-dark": [
+"Blooby",
+"f6aab1b772e074eb"
+],
+"onion-light": [
+"Blooby",
+"f5a2a621dea28ab0"
+],
+"pauses-dark": [
+"Blooby",
+"d09cbeb08b622673"
+],
+"pauses-light": [
+"Blooby",
+"c2c6d3739b1f57ae"
+],
+"photo-dark": [
+"Blooby",
+"d5876bde341ffcf2"
+],
+"photo-flip-dark": [
+"Blooby",
+"a81fe2ba49627b15"
+],
+"photo-flip-light": [
+"Blooby",
+"0efa17c489fa569d"
+],
+"photo-light": [
+"Blooby",
+"fe79ac1864145b2e"
+],
+"post-dark": [
+"Blooby",
+"504804e159379608"
+],
+"post-light": [
+"Blooby",
+"ac173c09745b3fb2"
+],
+"restart-dark": [
+"Blooby",
+"0ee3ff560652d007"
+],
+"restart-light": [
+"Blooby",
+"36abc61a94c4c594"
+],
+"reveal-dark": [
+"Blooby",
+"633c76660def92a2"
+],
+"reveal-light": [
+"Blooby",
+"73c94257c9759713"
+],
+"select-dark": [
+"Blooby",
+"33c427b9edee4597"
+],
+"select-light": [
+"Blooby",
+"360f53400b37fa65"
+],
+"size-dark": [
+"Blooby",
+"c9e2d085473fb040"
+],
+"size-light": [
+"Blooby",
+"f3dc87f16c952a5a"
+],
+"smear-dark": [
+"Blooby",
+"0bdc456615b965a7"
+],
+"smear-light": [
+"Blooby",
+"dcfaf94489ec1652"
+],
+"smudge-dark": [
+"Blooby",
+"d59b8f58f7392a32"
+],
+"smudge-light": [
+"Blooby",
+"6eacb007e99fc0fa"
+],
+"snap-dark": [
+"Blooby",
+"d8db7ba4da6ae882"
+],
+"snap-light": [
+"Blooby",
+"6d4fc7de906ab546"
+],
+"speed-dark": [
+"Blooby",
+"3f2dd36d981506d0"
+],
+"speed-light": [
+"Blooby",
+"bd316bcf616c10ab"
+],
+"stamp-dark": [
+"Blooby",
+"86ddffaa60c1db40"
+],
+"stamp-light": [
+"Blooby",
+"fedbe0aef351f684"
+],
+"takes-dark": [
+"Blooby",
+"d29752d45b6eb728"
+],
+"takes-light": [
+"Blooby",
+"fc21dff76de040c7"
+],
+"watch-dark": [
+"Blooby",
+"d834bf1af6bd9ef1"
+],
+"watch-light": [
+"Blooby",
+"dcca6c1a11539e5e"
+],
+"zoom-dark": [
+"Blooby",
+"e8f828d43c214a46"
+],
+"zoom-light": [
+"Blooby",
+"582b5bce2bc41756"
+]
+}

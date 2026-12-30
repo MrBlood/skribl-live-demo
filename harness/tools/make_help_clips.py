@@ -127,6 +127,8 @@ class Recorder:
             pass
 
     def start(self):
+        # (What the setting up said, "Opened your file", "Saved", is no part of the lesson: it goes first.)
+        self.page.wait_for_function("() => ![...document.querySelectorAll('.toast')].some((t) => !t.hidden && t.getClientRects().length && +getComputedStyle(t).opacity > .02)", timeout=9000)
         vp = self.page.viewport_size
         self.cdp.send("Page.startScreencast", {"format": "png", "maxWidth": vp["width"] * DPR, "maxHeight": vp["height"] * DPR,
                                                 "everyNthFrame": 1})
