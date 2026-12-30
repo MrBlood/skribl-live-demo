@@ -491,7 +491,10 @@ def away(pg):
 def make(pg, kind=None):
     pg.evaluate("() => [...document.querySelectorAll('[data-make]')].find(m => m.getClientRects().length).click()")
     pg.wait_for_function("() => document.getElementById('composeSheet').classList.contains('is-open')", timeout=6000)
-    pg.wait_for_timeout(450)
+    # (Up, and at rest: 450 ms of a busy runner was once not enough, and the tap after it was "outside of the viewport"; main after #1624.)
+    pg.wait_for_function("() => { const s = document.querySelector('#composeSheet .make-sheet'); return s.getBoundingClientRect().top < innerHeight - 60 && s.getAnimations({ subtree: true }).every((a) => a.playState !== 'running'); }",
+                         timeout=6000, polling=50)
+    pg.wait_for_timeout(150)
     if kind:
         tap(pg, f"#composeSheet [data-compose-open={kind}]")
 
