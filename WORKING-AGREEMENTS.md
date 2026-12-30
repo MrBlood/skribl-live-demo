@@ -354,6 +354,19 @@ never had): one arm at his side and one up, as on his icon, or both up. And wher
 two wheels: so it is his eyes and no hands, or he comes right up, his smile with
 him, and then a hand on the edge is a hand.
 
+**If he can communicate the vibe, he should.** The owner, Dec 30, of Blooby on a
+page with nothing in it yet, where Cal had built him waving hello: "Is there a way
+to communicate ho hum nothing here rather than Blooby saying hey what's up.  Not sad
+but a little expectant?"; and once he waited there, tapping the button: "The middle
+is good and I want to use that authentic interaction with Blooby.  If he can
+communicate the vibe, he should". Cal's reading of it, until the owner says
+otherwise: where a page has a mood (waiting, glad, sorry, done) he says it by what he
+does, as somebody who is there in it with you, and never greets you at it or performs
+for you; the words beside him then say only what he can't; and he is still rare,
+quiet and out of the way ("It's too much" was said of him once, over every blank
+canvas). A mood of his is filmed on the real page, two or three ways, before it is
+built.
+
 **A mark is a real stroke, never a tracing.** The owner, of the flourish
 under "draw themselves", traced from their own picture: "It looks fake and
 cheesy... The flourish is just too perfect" (Dec 11), and "It looks
@@ -487,7 +500,7 @@ code they describe changes; a config check before a release) and not its maratho
 ## Start here (read order for a new session)
 
 0. **`docs/MISSION.md`**: what we're doing here, in the owner's own words:
-   the mission, the vibe, every principle, and 236 of their quotes with their
+   the mission, the vibe, every principle, and 238 of their quotes with their
    sources. Read it first, and be ready to say it back to the owner. Then the
    newest "Handoff" entry at the bottom of `DECISIONS.md`: where things stand.
 1. **`START-HERE.md`**: the session primer and the tree's current state. Its
