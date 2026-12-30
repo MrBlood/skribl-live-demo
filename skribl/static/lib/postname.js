@@ -189,17 +189,35 @@
     }
 
     /* ---- How they come ---- */
-    function pressed() { var c = o.keep().comes(); tiles.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-comes') === c)); }); if (field) { var h = field.querySelector('[data-hint]'); h.textContent = h.getAttribute('data-' + c); } }
+    function pressed() { var c = o.keep().comes(); tiles.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-comes') === c)); }); if (field) { var h = field.querySelector('[data-hint]'); h.textContent = h.getAttribute('data-' + c); reach(true); } }
+    /* AS MANY AS THERE ARE, IN ONE ROW THAT GOES SIDEWAYS: all of them whole where there is room for that, and else as many as there is room for and a good part
+       of the next, so it is plain that it goes on. The one that is picked is in the middle of it, or as near as the row goes: at once as the row comes up,
+       and gliding there where it is pressed. */
+    var along = field && field.querySelector('.post-comes-row'), GAP = 10, WIDEST = 104, LEAST = 90, shown = 0;
+    function size() {
+      var room = field.parentNode.parentNode.clientWidth, whole = Math.floor((room + GAP) / (LEAST + GAP)), n = tiles.length, w = n <= whole ? (room - GAP * (n - 1)) / n : (room - GAP * whole) / (whole + 0.4);
+      w = room ? Math.floor(Math.min(WIDEST, w)) : WIDEST;
+      along.style.setProperty('--post-comes-wide', w + 'px');
+      return w;
+    }
+    function reach(glide) {
+      var b = along && along.querySelector('[aria-pressed="true"]'), to;
+      if (!b || !along.clientWidth) return;
+      to = Math.max(0, Math.min(along.scrollWidth - along.clientWidth, b.offsetLeft - along.offsetLeft + b.offsetWidth / 2 - along.clientWidth / 2));
+      if (Math.abs(to - along.scrollLeft) < 1) return;
+      if (glide && !global.matchMedia('(prefers-reduced-motion: reduce)').matches) along.scrollTo({ left: to, behavior: 'smooth' }); else along.scrollLeft = to;
+    }
+    if (along && global.ResizeObserver) new global.ResizeObserver(function () { var w = along.clientWidth; if (w && !shown) reach(); shown = w; }).observe(along);
     function pictures() {
       var K = o.keep(), d = K.kept(), of = JSON.stringify([d.text, d.look, img.src.length, img.src.slice(-60)]);
       if (is === of) return;
       is = of;
       K.ready().then(function () {
-        var as = K.written();
+        var as = K.written(), wide = size();
         if (!as || !W) { field.hidden = true; return; }      // (without how they are written there is nothing to come any way at all)
         N.dress();
         tiles.reduce(function (then, b) {
-          return then.then(function () { return N.small(b.getAttribute('data-comes'), as, 104); }).then(function (c) { if (is !== of) return; var at = b.querySelector('.post-comes-pic'); at.textContent = ''; at.appendChild(c); });
+          return then.then(function () { return N.small(b.getAttribute('data-comes'), as, wide); }).then(function (c) { if (is !== of) return; var at = b.querySelector('.post-comes-pic'); at.textContent = ''; at.appendChild(c); });
         }, Promise.resolve());
       });
     }

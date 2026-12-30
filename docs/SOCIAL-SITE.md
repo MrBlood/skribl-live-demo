@@ -8834,9 +8834,15 @@ In full screen the whole glass goes dark. Touched again it is morning.
 THE TIDE (`lib/tide.js`): the water comes in over the drawing, two waves with their
 white edges, and goes out from the words, on a paper washed clean; touched again it
 comes in over them. In full screen it is one sea, from edge to edge.
+STILL WATER (`lib/still.js`): the paper is water. Rings go out from the name, the
+drawing sways as they pass under it, a photo too, and behind the third of them it is
+the words, on clear lilac that calms to their own paper; touched again, rings go out
+from it and leave the drawing. In full screen they cross the whole glass. The row of
+small pictures goes sideways now that there are four: all of them whole on a
+computer, and on a phone three and a good part of the next.
 
 Checks: `verify_signed.py`, `verify_ways.py` for the ways and the Post sheet,
-`verify_tide.py` for the tide, `verify_nameplace.py` for where it stands, and `verify_signing.py` for the signing
+`verify_tide.py` for the tide, `verify_still.py` for still water, `verify_nameplace.py` for where it stands, and `verify_signing.py` for the signing
 and the first one met. Skribl's side of it: docs/INTEGRATION.md, "Their maker's
 name, in place of the tabs".
 

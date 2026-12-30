@@ -497,7 +497,11 @@ way to start another session?"). At a natural stop in a long session, say so
 and offer the handoff, before it is asked. (Dec 24, again: the stop was a
 merge at 3:44 PM, and the owner asked at 4:35. Dec 26, a third time: the
 conversation had been shortened once, and the owner asked first, "We should
-start a new session when you can".)
+start a new session when you can".) AND CAL OPENS IT. (Dec 30, told that it was
+time and given a line to paste: "Why aren't you just starting the new session?")
+Once the handoff is on main, open the next one, at max effort, read its level
+back, and give the owner its link; what waited on their yes is finished where
+the yes was given.
 
 ## How work ships here
 

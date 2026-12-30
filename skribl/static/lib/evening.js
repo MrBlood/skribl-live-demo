@@ -138,9 +138,9 @@
   }
 
   global.SkriblWays = global.SkriblWays || {};
-  /* ms, back, stir, ease and dress are lib/inklift.js's; `ink` is what the words are written in there, or their own. over(s, y, h): what lies over the
+  /* ms, back, stir, ease and dress are lib/inklift.js's; `ink` is what the words are written in there, or their own. over(s, y, h, paper): what lies over the
      paper by then, `y` px down the `h` of it there is to see, for a name to be read on and, at 1, the words: here the night's own at its lightest (10 to 1),
-     once it is dark enough; null, and it is the paper.
+     once it is dark enough; null, and it is the paper; false, the drawing.
      `at`: the moment that is its small picture. beyond(host, ground, s, photo) is above. */
   global.SkriblWays.evening = { ms: 3100, back: 0.6, stir: 0.17, ease: function (x) { return x; }, dress: dress, ink: '#f8f3ff', over: function (s) { return s > 0.46 ? NIGHT : null; }, at: 0.74, beyond: beyond };
 })(window);

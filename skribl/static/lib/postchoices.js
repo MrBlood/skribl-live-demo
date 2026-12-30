@@ -20,7 +20,7 @@
   var said = function (q) { var e = $(q); return e ? e.textContent.trim() : ''; };
   var SAYS = {
     words: function () { return $('#postItsBloobSeg [data-who="me"].on') ? 'For you' : 'With it'; },
-    comes: function () { return said('#postComes [aria-pressed="true"]'); },
+    comes: function () { var e = $('#postComes [aria-pressed="true"]'); return e && e.getAttribute('data-says') || said('#postComes [aria-pressed="true"]'); },
     wrap: function () {
       var paper = $('#postWrapPaper:not([hidden]) .post-wrap-tile[aria-pressed="true"]'), at = said('#postWrapHint'), m;
       if (paper) return paper.getAttribute('aria-label') || 'Paper';

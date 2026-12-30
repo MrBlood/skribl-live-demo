@@ -227,7 +227,7 @@
     // What a name lies on, once that is not the drawing: what their way has brought over it, or their paper.
     // (Asked at every frame, and where it stands is measured once for each.)
     var stands = [0, 1];
-    function over(s) { return way ? way.over(s, stands[0], stands[1]) || (s > 0.5 ? paper : null) : s > 0.14 ? paper : null; }
+    function over(s) { var g = way && way.over(s, stands[0], stands[1], paper); return g === false ? null : way ? g || (s > 0.5 ? paper : null) : s > 0.14 ? paper : null; }
     function measured() { var f = (full() || el).getBoundingClientRect(), a = svg.getBoundingClientRect(); stands = [(a.top + a.bottom) / 2 - f.top, f.height]; }
     function lifter(B, q) {
       // (Held on their way to being written out, there are only so many words to fly, or to come back to.)

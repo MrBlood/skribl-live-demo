@@ -649,13 +649,14 @@ with sync_playwright() as sp:
     # it held, what stays under the words), and lib/signedname.js finds one, waits for its file and follows its night over a whole
     # screen. 27,983 measured. +27 B, the same day: a name asks whoever shows it how big its paper is, where that is not what is seen
     # (the Post sheet, on its way up; the asking is all a post carries of it). And by the tide, +543 B: what lies over a paper at each moment is a way's to say, where its name stands
-    # is measured once for each, and where the screen is from the paper. 28,557 measured. A way itself is a file of its own, for a drawing whose words come so, each under a ceiling of its own.
+    # is measured once for each, and where the screen is from the paper. 28,557 measured. And by still water, +77 B:
+    # a way may say it is the drawing that a name lies on there (its water is clear), and gives back what it had of the screen's chip. 28,634 measured. A way itself is a file of its own, for a drawing whose words come so, each under a ceiling of its own.
     _nm = re.findall(r"skribl_asset\([\"']([^\"']+\.js)[\"']\)", _named)
     _nmb = sum(len(strip_bytes((STATIC / f).read_bytes(), f)) for f in _nm)
     check("the modules a maker's name brings stay under their own ratchet",
-          sorted(_nm) == ["lib/inklift.js", "lib/signedname.js"] and _nmb <= 28_557,
+          sorted(_nm) == ["lib/inklift.js", "lib/signedname.js"] and _nmb <= 28_634,
           f"{_nmb:,} B parsed: {', '.join(_nm)}")
-    _ways = {"evening": 7_497, "tide": 4_415}
+    _ways = {"evening": 7_497, "tide": 4_415, "still": 8_885}
     _wb = {w: len(strip_bytes((STATIC / "lib" / f"{w}.js").read_bytes(), f"lib/{w}.js")) for w in _ways}
     check("...and each way the words can come stays under its own", all(_wb[w] <= _ways[w] for w in _ways), json.dumps(_wb))
     # START-HERE concluded from a function count that reaching 153,600 needs a

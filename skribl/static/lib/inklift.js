@@ -23,7 +23,7 @@
  *       o.beyond, o.span, o.glass   where it has the whole screen: what is round the box; from where to where of it that is, in the box's own heights;
  *                   and where the screen's corner is from the box's, and how big it is, in px
  *       o.way       another way for them to come (lib/evening.js), none and it is the ink's own: { ms, back (how much of that going back takes), ease(x), stir (how
- *                   far that goes), dress(o, stage, w, h) -> { put(s), all: its canvases, empty, rest() } }
+ *                   far that goes), dress(o, stage, w, h) -> { put(s), all: its canvases, empty, rest(), end(): whatever else it has to give back } }
  *   to(1) is the words, to(0) the drawing, and done(side) as it lands; asked again on the way, it turns round where it is
  *   stir() lifts a little of it and lays it down again; asked for the words meanwhile, it goes on from there
  *   picture(s) -> a canvas of that moment of it, and nothing flies
@@ -272,7 +272,7 @@
       if (o.on) o.on(s);
     }
     // (An iPhone keeps a canvas's room until it is swept up, and three as big as the paper are a lot of it: each is let go of as it is done with.)
-    function away() { var old = stage, all = now.all; stage = now = null; return function () { old.remove(); all.forEach(function (c) { c.width = c.height = 0; }); }; }
+    function away() { var old = stage, all = now.all, end = now.end; stage = now = null; return function () { old.remove(); if (end) end(); all.forEach(function (c) { c.width = c.height = 0; }); }; }
     function land() {
       var f = done, old = stage, gone;
       raf = 0; done = null; s = clock = want;
