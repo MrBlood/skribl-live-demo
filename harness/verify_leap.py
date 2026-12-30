@@ -11,7 +11,7 @@ one). And of him: never fingers, never legs, his shoes his own black line and no
      whole, in the window, over the edge he leapt from, and NOT ONE DOT of the drawing is any different for him. The very first is a big one where there is room
      for it, and twice where there isn't. A finger goes through him.
   3. HIS SHOES, AND HIS LIGHT. There is nothing in a shoe: what is behind him shows in it. In the dark there is a light behind him, on before he comes, and his
-     shoes' line is dark on it (3 to 1 at the least); by day there is none.
+     line is dark on it all the way round him, his shoes' too (3 to 1 at the least); by day there is none.
   4. IN ORDER, AND NOTHING WAITS FOR HIM. The drawing is at rest until he drops back, then draws itself; one to be signed is asked for after him; and with his
      picture never coming, the drawing plays all the same, in under two seconds, and nothing of him is left.
   5. A GLIDE, NOT A HOP: under way two frames after it begins, and no step of it further than its frame was long. With no motion wanted he only comes and goes,
@@ -105,6 +105,18 @@ def shoe():
                 return (x / w, y / h), ((runs[0][0] + runs[0][1]) / 2 / w, y / h)
     return None
 
+
+def outside():
+    """Just outside his line, in shares of him at his highest: over the middle of his head, and at each side of his body, low enough to be under his arms."""
+    w, h = STRIP.width // 7, STRIP.height
+    a = STRIP.crop((3 * w, 0, 4 * w, h)).getchannel("A").point(lambda v: 255 if v > 200 else 0)
+    top = next(y for y in range(h) if a.getpixel((w // 2, y)))
+    y = round(h * .62)
+    row = [x for x in range(w) if a.getpixel((x, y))]
+    return {"over his head": (.5, (top - 5) / h), "at his left": ((row[0] - 5) / w, y / h), "at his right": ((row[-1] + 5) / w, y / h)}
+
+
+OUTSIDE = outside()
 
 with sync_playwright() as pw:
     b = getattr(pw, R.engine).launch()
@@ -218,10 +230,12 @@ with sync_playwright() as pw:
                     was = dot(behind, inside[0])
                     lit = s.pg.evaluate("() => document.querySelectorAll('.leap canvas').length")
                     before = differ(look(s, s.first_ms * .8), without(s), (0, 0, there.width, there.height)) if theme == "dark" else 0
+                    # (All the way round him: what is just outside the top of his head and each of his sides, read off his own strip.)
+                    round_ = {w_: contrast((31, 27, 46), dot(behind, q)) for w_, q in OUTSIDE.items()}
                     name = f"{screen}, {theme}" + (", the very first" if first else "")
-                    check(f"{name}: " + ("the light is on before he comes, " if theme == "dark" else "no light but the page's, ") + "what is behind him shows in his shoe, and its line is dark on it",
-                          contrast(ink, ground) >= 3 and max(abs(p - q) for p, q in zip(hole, was)) <= 8 and lit == (1 if theme == "dark" else 0) and (theme == "light" or before > 1500),
-                          json.dumps({"line": ink, "on": ground, "contrast": round(contrast(ink, ground), 1), "in the shoe": hole, "behind it": was, "lights": lit, "lit before": before}))
+                    check(f"{name}: " + ("the light is on before he comes, " if theme == "dark" else "no light but the page's, ") + "what is behind him shows in his shoe, and his line is dark on it all the way round him",
+                          contrast(ink, ground) >= 3 and min(round_.values()) >= 3 and max(abs(p - q) for p, q in zip(hole, was)) <= 8 and lit == (1 if theme == "dark" else 0) and (theme == "light" or before > 1500),
+                          json.dumps({"line": ink, "on": ground, "contrast": round(contrast(ink, ground), 1), "round him": {w_: round(v, 1) for w_, v in round_.items()}, "in the shoe": hole, "behind it": was, "lights": lit, "lit before": before}))
                     s.close()
 
     def ran(s, until, ms=9000):
