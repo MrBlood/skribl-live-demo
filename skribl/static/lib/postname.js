@@ -225,9 +225,12 @@
     }
     if (along) {
       along.addEventListener('scroll', ends, { passive: true });
-      along.addEventListener('focusin', function (e) {
-        var b = e.target, l = b.offsetLeft - along.offsetLeft, x = along.scrollLeft;
-        if (b.matches(':focus-visible') && (l < x || l + b.offsetWidth > x + along.clientWidth)) along.scrollTo({ left: l < x ? l - GAP : l + b.offsetWidth + GAP - along.clientWidth, behavior: still.matches ? 'auto' : 'smooth' });
+      along.addEventListener('focusin', function (e) {      // (a frame on: the iPhone's engine looks for itself at what has the focus, and that stops a glide begun before it)
+        var b = e.target;
+        global.requestAnimationFrame(function () {
+          var l = b.offsetLeft - along.offsetLeft, x = along.scrollLeft;
+          if (b.matches(':focus-visible') && (l < x || l + b.offsetWidth > x + along.clientWidth)) along.scrollTo({ left: l < x ? l - GAP : l + b.offsetWidth + GAP - along.clientWidth, behavior: still.matches ? 'auto' : 'smooth' });
+        });
       });
       along.addEventListener('wheel', function (e) {      // (what goes sideways by itself is left to; and at its end the wheel is the sheet's again)
         var by = e.deltaY * (e.deltaMode ? 16 : 1), far = along.scrollWidth - along.clientWidth;
