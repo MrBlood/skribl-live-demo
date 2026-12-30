@@ -112,7 +112,7 @@
           {{ learn_card('cat', 'Draw', 'Every stroke is recorded as you make it.', 'start', n=1) }}
           {% endif %}
           {{ learn_card(None, 'Add music', 'Pick a song and the part that loops.', 'start', n=2, clip='music', shape='screen') }}
-          {{ learn_card(None, 'Post', 'Put it on ' ~ W.site ~ ', and it draws itself for everybody.' if W.site else 'Get a link that plays anywhere.', 'start', n=3, clip='post', shape='screen') }}
+          {{ learn_card(None, 'Post', 'Put it on ' ~ W.site ~ ', and it ' ~ ('plays' if is_flip else 'draws itself') ~ ' for everybody.' if W.site else 'Get a link that plays anywhere.', 'start', n=3, clip='post', shape='screen') }}
           {{ learn_card('pen', 'Pen', 'Any color, any size. With a stylus, press harder for a thicker line.', 'tools', tool='pen') }}
           {{ learn_card('eraser', 'Eraser', 'Wipe back to the canvas. Tap it again to change its size.', 'tools', tool='eraser') }}
           {{ learn_card('shape', 'Shape', 'Lines, boxes, ovals and polygons, with rounded corners if you like.', 'tools', tool='shape') }}

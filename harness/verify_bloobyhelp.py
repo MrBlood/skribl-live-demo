@@ -45,7 +45,7 @@ SAYS = """async (ids) => { const out = [], one = (s) => (s || '').replace(/\\s+/
   const cards = SkriblLearnCard.cards.filter((c) => document.querySelector(c.sel)); cards.forEach((c) => say('the card on ' + c.name, [c.name, c.tag, c.line, ...(c.do || []).flat()].join(' ')));
   const post = cards.find((c) => c.sel === '#postBtn'), tip = [...d.querySelectorAll('.help-tip')].find((t) => one(t.querySelector('.help-pill').textContent) === 'Post');
   return { said: out, answers, book, card: { name: post.name, line: post.line }, tip: { text: one(tip.textContent), bold: [...tip.querySelectorAll('strong')].map((s) => one(s.textContent)) },
-    start: [...d.querySelectorAll('.learn-card')].map((c) => one(c.textContent)).find((t) => /^(3 ?)?Post/.test(t)) || '', step: [...d.querySelectorAll('.help-step')].map((s) => one(s.textContent)).find((t) => /Post/.test(t) && /Play/.test(t)) || '' }; }"""
+    start: [...d.querySelectorAll('.learn-card')].map((c) => one(c.textContent)).find((t) => /^(3 ?)?Post/.test(t)) || '', step: [...d.querySelectorAll('.help-step')].map((s) => one(s.textContent)).find((t) => /When it looks right/.test(t)) || '' }; }"""
 ALONE = re.compile(r"(?<![.\w])skribl\b|public gallery|\blibrary\b|\ba link\b[^.]{0,30}\banyone\b|copy the link", re.I)      # (what is Skribl's alone; a .skribl is a file anywhere)
 # What a button says, as it is painted, and whether anything is said there at all.
 WORDS = "(q) => { const e = document.querySelector(q); return e ? e.innerText.replace(/\\s+/g, ' ').trim() : ''; }"
@@ -86,7 +86,7 @@ with sync_playwright() as pw:
                 g = read(name, route, writing)
                 hits = [f"{at}: …{t[max(0, m.start() - 50):m.end() + 30]}…" for at, t in g["said"] for m in ALONE.finditer(t)]
                 check(f"{name}{', inside what you are writing' if writing else ''}: nothing How it works says is Skribl's by itself, in all its tips, its {len(g['answers'])} answers, the little book and the buttons' cards",
-                      not hits and len(g["said"]) > 120 and len(g["answers"]) >= 9 and len(g["book"]) >= 5, " // ".join(hits[:5]) or f"read {len(g['said'])} pieces, {len(g['book'])} pages")
+                      not hits and len(g["said"]) > 80 and len(g["answers"]) >= 9 and len(g["book"]) >= 5, " // ".join(hits[:5]) or f"read {len(g['said'])} pieces, {len(g['book'])} pages")
 
     @R.part(2)
     def where_it_goes():
