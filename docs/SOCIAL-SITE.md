@@ -9176,8 +9176,8 @@ The owner's Yes to "A blank canvas" on "Where Blooby turns up": "He looks up ove
 down, he's gone." In the Pad and in Flip on Blooby, by themselves and in Make.
 
 **Quieter than he was there.** After v323 the owner took him off this very spot ("It's too much"), where he stood over "Draw anything" from the first moment. Now it is
-only his eyes, and only once nobody has moved for two and a half seconds over a paper with nothing on it. Whoever opens the Pad and draws never meets him, nor waits for
-him: nothing of his is asked for until then.
+only his eyes, and only once nobody has moved for two and a half seconds over a paper with nothing on it (a second more in a browser that has no idle moment to ask for).
+Whoever opens the Pad and draws never meets him, nor waits for him: nothing of his is asked for until then.
 
 **Gone as you begin.** A finger, a pen or a mouse put down anywhere, on a button too, a key, a mouse come near him, or something on the paper some other way: he is under its
 edge in a tenth of a second, and doesn't come again for that drawing. He catches no touch, and he is no part of the drawing: a line begun right on him is whole.

@@ -84,9 +84,20 @@ with sync_playwright() as pw:
             s.pg.wait_for_timeout(40)
         return False
 
+    # (An engine with no idle time of its own to ask for, an iPhone's, waits a second and a fifth more, as it does for How it works.)
+    STILLNESS = "(ms) => { CLOCK.step(ms); if (!window.requestIdleCallback) CLOCK.step(1210); }"
+
+    def settled(all_, more=900):
+        """Every one of these pages has asked for his files, by its own clock, and he has had time to come up."""
+        for _ in range(300):
+            if all("blank.js" in s.all for s in all_):
+                break
+            all_[0].pg.wait_for_timeout(50)
+        all_[0].pg.wait_for_timeout(more)
+
     def come(s):
         """Two and a half seconds of nobody moving, and he is made (what fetches and decodes him keeps its own time); nothing he does has begun."""
-        s.pg.evaluate("() => CLOCK.step(2510)")
+        s.pg.evaluate(STILLNESS, 2510)
         assert till(s, "() => !!document.querySelector('[data-him] canvas.him')"), "he never came"
         s.pg.wait_for_timeout(120)
         return s
@@ -114,14 +125,15 @@ with sync_playwright() as pw:
             s.pg.evaluate("() => CLOCK.step(2400)")
             s.pg.wait_for_timeout(700)
             before = his(s)
-            s.pg.evaluate("() => CLOCK.step(110)")
+            s.pg.evaluate(STILLNESS, 110)
             till(s, "() => !!document.querySelector('[data-him] canvas.him')")
-            check(f"{name}: nothing of his while a hand moves, nor for two and a half seconds after; then his files, in their order, once", early == [] and before == [] and his(s) == list(HIS), json.dumps([early, before, his(s)]))
+            check(f"{name}: nothing of his while a hand moves, nor for two and a half seconds after; then his files, in their order, once", early == [] and before == [] and his(s) == list(HIS), json.dumps([early, before, his(s), {"idle asked for": s.pg.evaluate("() => !!window.requestIdleCallback")}]))
             s.close()
             s = opened(path)
             r = s.pg.evaluate(PAPER)
             finger(s, r[0] + 90, r[1] + 60)
-            s.pg.evaluate("() => { MOVE(); CLOCK.step(9000); }")
+            s.pg.evaluate("() => MOVE()")
+            s.pg.evaluate(STILLNESS, 9000)
             s.pg.wait_for_timeout(700)
             drawn = s.pg.evaluate(DRAWN)
             check(f"{name}: drawn on by then, nobody asks for any of it", drawn == 1 and his(s) == [], json.dumps([drawn, his(s)]))
@@ -172,7 +184,8 @@ with sync_playwright() as pw:
                   out[0] is not None and out[0] <= 170 and out[1] is not None and out[1] <= 440 and len(ink) > 20 and abs((dot[0] + dot[2]) / 2 - x) < 2.5 and abs((dot[1] + dot[3]) / 2 - y) < 2.5 and dot[2] - dot[0] < 14 and dot[3] - dot[1] < 14 and s.pg.evaluate(DRAWN) == 1,
                   json.dumps({"out of sight, away": out, "finger": [x, y], "all the ink": [round(v, 1) for v in dot]}))
             s.pg.locator("#undoBtn, #undo").click()
-            s.pg.evaluate("() => { CLOCK.step(400); MOVE(); CLOCK.step(6000); }")
+            s.pg.evaluate("() => { CLOCK.step(400); MOVE(); }")
+            s.pg.evaluate(STILLNESS, 6000)
             s.pg.wait_for_timeout(600)
             blank = s.pg.evaluate("() => { const h = document.querySelector('#canvasEmptyHint, #flipEmptyHint'); return [!h.classList.contains('hidden'), !!document.querySelector('[data-him]')]; }")
             check(f"{name}: the dot undone, the paper is blank again and he doesn't come again", blank == [True, False], json.dumps(blank))
@@ -225,7 +238,7 @@ with sync_playwright() as pw:
             for k, (w, h) in sizes.items():
                 touch = "desk" not in k
                 s = all_[k] = opened(path, hold=False, viewport={"width": w, "height": h}, device_scale_factor=1, is_mobile=touch, has_touch=touch)
-            s.pg.wait_for_timeout(4600)
+            settled(list(all_.values()), 1300)
             there, over = [], {}
             for k, s in all_.items():
                 a = s.pg.evaluate(STAND)
@@ -263,7 +276,7 @@ with sync_playwright() as pw:
         asked = till(s, "() => !!document.querySelector('.othertab:not([hidden])')")
         s.pg.evaluate("() => { window.STILL = true; MOVE(); }")
         open_.append(("another drawing waiting" if asked else "nothing was waiting", s))
-        s.pg.wait_for_timeout(4600)
+        settled([s for _, s in open_], 1300)
         for how, s in open_:
             got[how] = ["blank.js" in s.all, s.pg.evaluate("() => !!document.querySelector('[data-him]')")]
             s.close()
@@ -284,8 +297,9 @@ with sync_playwright() as pw:
             s = See(b, juno, before=lambda s: (s.ctx.add_init_script(MOVING % ("true", "true")), s.ctx.route("**/him.webp*", lambda r: r.abort())), **PHONE)
             s.pg.goto(BASE + path)
             s.pg.wait_for_function(waits.EDITOR_UP, polling=50)
+            s.all = s.files
             s.pg.evaluate("() => { window.STILL = true; MOVE(); }")
-            s.pg.wait_for_timeout(4200)
+            settled([s])
             r, got = s.pg.evaluate(PAPER), ["blank.js" in s.files, s.pg.evaluate("() => !!document.querySelector('[data-him]')")]
             finger(s, r[0] + 90, r[1] + 60)
             got.append(s.pg.evaluate(DRAWN))
