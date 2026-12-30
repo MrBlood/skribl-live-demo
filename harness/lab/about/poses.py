@@ -24,6 +24,13 @@ def ball(hx, e=E):
 
 
 
+def shoe(line):
+    """One of his shoes, its own line, filled in with the same ink."""
+    q = line.pts
+    mid = lambda u, v: ((q[0][0] * (1 - u) + q[3][0] * u) * (1 - v) + (q[1][0] * (1 - u) + q[2][0] * u) * v, (q[0][1] * (1 - u) + q[3][1] * u) * (1 - v) + (q[1][1] * (1 - u) + q[2][1] * u) * v)  # noqa: E731
+    return [S([mid(.12, v), mid(.5, v), mid(.88, v)], 'fill', INK, size=9, pace=1.4, peak=1.0, flat=True) for v in (.25, .55, .82)] + [line]
+
+
 BODY = [B.FILL, B.OUTL, B.OUTR]
 EYES_OPEN = [S(_ellipse(344, 283, 8, 13, n=12), 'detail', size=8), S(_ellipse(386, 283, 8, 13, n=12), 'detail', size=8)]
 EYES_SHUT = [S([(333, 285), (344, 290), (355, 285)], 'detail', size=8), S([(375, 285), (386, 290), (397, 285)], 'detail', size=8)]
@@ -97,6 +104,8 @@ POSES = {
     # A cloth over a drawing, its hem hanging in folds; and a ball of wool, for the cat: what a friend might draw back.
     'cloth': cloth(CLOTH, FOLDS), 'wool': WOOL,
     'feet': [B.FOOTL, B.FOOTR],
+    # HIS SHOES ARE BLACK, AND RIGHT UNDER HIM: he has no legs (the owner, Dec 30).
+    'shoeL': shoe(B.FOOTL), 'shoeR': shoe(B.FOOTR),
     # His own wave, three moments of it out of his Flip.
     **{f'wave{i}': [q for q in B.W['pages'][k] if q.role in ('fill', 'contour', 'form')][:5] for i, k in enumerate((2, 4, 6)) if k < len(B.W['pages'])},
     'legL': leg(328), 'legR': leg(416), 'sat': sat_arm('L') + sat_arm('R'),

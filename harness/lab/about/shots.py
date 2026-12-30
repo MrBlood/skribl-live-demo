@@ -61,7 +61,7 @@ def letters2(b, dark):
 
 def caught2(b, dark):
     ctx, pg = open_(b, 'mira', dark); pg.goto(BASE + '/?feed=following'); pg.wait_for_timeout(900)
-    pg.evaluate("() => { const e = document.querySelector('.fo-caught'), s = e.querySelector('svg'); if (s) s.style.display = 'none'; e.style.cssText += ';display:block;text-align:center;padding-top:122px;'; scrollTo(0, scrollY + e.getBoundingClientRect().y - 250); }"); pg.wait_for_timeout(600)
+    pg.evaluate("() => { const e = document.querySelector('.fo-caught'), s = e.querySelector('svg'); if (s) s.style.display = 'none'; e.style.cssText += ';display:block;text-align:center;padding-top:154px;'; scrollTo(0, scrollY + e.getBoundingClientRect().y - 250); }"); pg.wait_for_timeout(600)
     keep(pg, 'caught2', dark, caught='.fo-caught', words='.fo-caught span', fresh='.fo-fresh'); print(where['caught2' + ('-dark' if dark else '-light')]); ctx.close()
 
 def activity2(b, dark):
