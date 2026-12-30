@@ -97,7 +97,7 @@ with sync_playwright() as pw:
                   all("on Blooby" in t for t in five.values()), json.dumps(five))
             w = read(name, route, True)
             check("...and inside what you are writing, the answer, the book and the button's card say it goes into that; and nobody is told their drawing is posted",
-                  all("what you’re writing" in t for t in (w["answers"]["post"]["title"], w["book"][-1], w["card"]["line"], w["step"], w["tip"]["text"])) and "Nobody sees it until you post" in w["tip"]["text"],
+                  all("what you’re writing" in t for t in (w["answers"]["post"]["title"], w["book"][-1], w["card"]["line"], w["step"], w["tip"]["text"])) and "Nobody sees it until you post" in w["tip"]["text"] and w["tip"]["bold"][0] == "Add" and "Post as art" not in w["tip"]["bold"],
                   json.dumps([w["answers"]["post"]["title"], w["book"][-1], w["card"]["line"], w["step"][-120:], w["tip"]["text"][:160]]))
             seen = []
             for kind, wide in (("a phone", PHONE), ("a desk", DESK)):
