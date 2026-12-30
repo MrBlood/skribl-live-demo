@@ -36,8 +36,8 @@
   function dark() { return window.getComputedStyle(doc.documentElement).getPropertyValue('--him-lit').trim() === '1'; }      // (the page's own word for it, however the theme was chosen)
   function fits(room, share) { return room / share / TALL; }
 
-  /* WHERE HE LEAPS FROM: across, the edge, how wide he is, how much of him comes over it, how many times, how much is free over the edge (his light stands
-     in that, and falls on nothing over it), and whether the edge is the screen's own. */
+  /* WHERE HE LEAPS FROM: across, the edge, how wide he is, how much of him comes over it, how many times, how much is free over the edge (what is over
+     that stands in front of his light), and whether the edge is the screen's own. */
   function place() {
     var p = paper.getBoundingClientRect(), H = window.innerHeight, edge = H, low = p.bottom, w;
     var desk = !!(window.matchMedia && window.matchMedia('(min-width: 900px)').matches);
@@ -63,7 +63,7 @@
   function leap() {
     var at = place();
     if (!at) return end();
-    var w = at.w, h = w * TALL, lit = dark() && window.BloobyLight ? window.BloobyLight(w, at.free) : null;
+    var w = at.w, h = w * TALL, lit = dark() && window.BloobyLight ? window.BloobyLight(w, { cut: at.free }) : null;
     var W = Math.ceil(Math.max(w, lit ? parseFloat(lit.style.width) : 0)), T = Math.ceil(Math.max(h * 1.08, lit ? parseFloat(lit.style.height) : 0));
     spot.style.width = W + 'px'; spot.style.height = T + 'px'; spot.classList.toggle('is-foot', !!at.foot); spot.hidden = false;
     var o = spot.getBoundingClientRect();      // (from where it stands, whatever it is placed by)
