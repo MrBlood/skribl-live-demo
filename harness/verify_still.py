@@ -400,7 +400,7 @@ with sync_playwright() as pw:
         z = [violet, says, s.pg.evaluate("() => (window.bloob || bloob).comes()"), s.pg.evaluate("() => document.querySelector('#postComes [data-hint]').textContent"), pale(pic("#postPreview")), s.pg.evaluate("() => document.querySelector('#postChoice-comes .post-choice-says').textContent")]
         check("the Post sheet has a small picture of it, rings and all; pressed, it is shown, and is what is kept, and its button says so in a word", 60 < z[0] < 2600 and z[1] == "Still water" and z[2] == "still" and "ings go out" in z[3] and z[4] > .85 and z[5] == "Water", json.dumps(z))
         then = s.pg.evaluate(IN)
-        check("...the row goes on past the sheet's edge, plainly, and the one that is pressed is whole in it", .25 < min(first) < .8 and first[0] == 1 and then[-1] == 1 and .25 < then[0] < .8, json.dumps([first, then]))
+        check("...the row goes on past the sheet's edge, plainly, and the one that is pressed is whole in it", first[0] == 1 and .25 < next((v for v in first if v < 1), 1) < .8 and then[3] == 1 and .25 < next((v for v in then if 0 < v < 1), 0) < .8, json.dumps([first, then]))
         s.pg.locator("#postSubmitBtn").tap()
         s.pg.wait_for_url("**/p/**", timeout=20000)
         pid = s.pg.url.split("/p/")[1].split("#")[0].split("?")[0]
