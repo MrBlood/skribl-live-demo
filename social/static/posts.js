@@ -496,6 +496,16 @@
     var n = tellBox.maxLength - tellBox.value.length;
     tellSays.textContent = tellSays.getAttribute('data-says') + (n > 60 ? '' : ' ' + (n > 0 ? tellSays.getAttribute('data-left').split('{n}').join(n) : tellSays.getAttribute('data-most')));
   }
+  /* A PHONE'S KEYBOARD TALLER THAN THE ONE IT IS LAID OUT FOR: the drawing gives that much back, once, and has that size from then on (as Skribl's
+     lib/describe.js does), so the box and Done are over the keys whatever they are. */
+  var TELL_FIT = 'blooby.tell';
+  function tellFit() {
+    var s = tellSheet.sheet, b = tellWrap.querySelector('[data-tell-pic] > *'), more = tellSheet.isOpen() && tellWrap.style.getPropertyValue('--ask-kb') ? s.scrollHeight - s.clientHeight : 0;
+    if (more <= 1 || !b) return;
+    var h = Math.max(48, b.offsetHeight - more);
+    s.style.setProperty('--tell-high', h + 'px');
+    try { window.localStorage.setItem(TELL_FIT, JSON.stringify({ w: window.innerWidth, h: h })); } catch (e) { /* asked again the next time */ }
+  }
   function tellOpen(p, opener) {
     var box = p.el.querySelector('.skribl-inline'), img = box && !box.hasAttribute('data-skribl-wrap') && box.querySelector('img.skribl-inline-poster');
     var pic = tellWrap.querySelector('[data-tell-pic]'), was = unsent(p.skribl);
@@ -513,7 +523,11 @@
     }
     tellBox.value = was !== null ? was : telling.had;
     tellLeft();
+    var fit = null;
+    try { fit = JSON.parse(window.localStorage.getItem(TELL_FIT)); } catch (e) { /* the size it has by itself */ }
+    if (fit && fit.w === window.innerWidth) tellSheet.sheet.style.setProperty('--tell-high', fit.h + 'px'); else tellSheet.sheet.style.removeProperty('--tell-high');
     tellSheet.open(opener);
+    [500, 1200].forEach(function (ms) { setTimeout(tellFit, ms); });
     tellBox.setSelectionRange(tellBox.value.length, tellBox.value.length);
   }
   if (tellBox) tellBox.addEventListener('input', function () { tellLeft(); if (telling) unsent(telling.p.skribl, tellBox.value); });

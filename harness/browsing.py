@@ -271,6 +271,14 @@ _SIDE_TABS = "() => document.documentElement.classList.contains('side-tabs-on')"
 _WAYS_IN = {"draw": "#penToolBtn", "photo": "#mediaOpenBtn", "music": "#mediaOpenBtn", "blstyle": "#blStyleBtn", "blsize": "#blSizeBtn", "blink": "#blInkBtn"}
 
 
+def called(label, whose):
+    """Whether a drawing's player names whose it is and what a press does, to a screen reader. What it shows comes first since Dec 30
+    (skribl/telling.py; verify_told holds the words themselves): "Mira’s drawing, in black, drawn in 3 seconds. Play", where nobody has
+    described it; its maker's own words, and then "Play Mira’s drawing, drawn in 3 seconds", where they have."""
+    first, w = whose[:1].upper() + whose[1:], re.escape
+    return bool(re.match(rf"{w(first)}, .*\. (Play|Pause)$", label or "") or re.search(rf"(^|[.!?…] )(Play|Pause) {w(whose)}($|,)", label or ""))
+
+
 def way_in(page, name):
     """The control that opens drawer `name` in this window, and puts it away again."""
     return f'#sideTabs .sd-tab[data-drawer="{name}"]' if page.evaluate(_SIDE_TABS) else _WAYS_IN[name]
@@ -280,7 +288,7 @@ def way_in(page, name):
 def post_row(page, key):
     """The Post sheet's row for `key` (words, comes, wrap, speed or plays) put up by its own button, as somebody does (lib/postchoices.js): the sheet has one
     row up at a time since Dec 29. Nothing to press where that row stands alone, or is up already. `page`: a page, or the frame an editor is in."""
-    page.wait_for_function("(k) => { const r = document.getElementById('postRoom-' + k); return !!r && !r.firstElementChild.hidden; }", arg=key, timeout=15000)
+    page.wait_for_function("(k) => { const r = document.getElementById('postRoom-' + k); return !!r && [...r.children].some((c) => !c.hidden); }", arg=key, timeout=15000)
     if page.evaluate("(k) => document.getElementById('postRoom-' + k).hidden", key):
         page.locator(f"#postChoice-{key}").click()
         page.wait_for_function("(k) => { const r = document.getElementById('postRooms'); return !document.getElementById('postRoom-' + k).hidden"

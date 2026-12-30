@@ -1479,8 +1479,8 @@ with sync_playwright() as p:
                         why.append(f"artist {a['artist']}")
                     if not a["pen"] or abs(a["pen"][0]) > 0.5 or a["pen"][1] != 8 or a["pen"][2] != 16 or a["pen"][3] < 8:
                         why.append(f"pen {a['pen']}")
-                    if a["counts"] != [0, "1"] or a["label"] != (f"Harbour {tag6}, art by Zoe Grant, drawn in "
-                                                              + a["artist"][0].split(" · ", 1)[-1] + ", 1 draw-back"):
+                    # (Its colours, for somebody who can't see it, and its time in whole words: skribl/telling.py, verify_told.)
+                    if a["counts"] != [0, "1"] or not re.fullmatch(rf"Harbour {tag6}, art by Zoe Grant, in [a-z, ]+, drawn in {a['artist'][0].split(' · ', 1)[-1].split(' ')[0]} (second|minute)s?, 1 draw-back", a["label"] or ""):
                         why.append(f"counts {a['counts']} label {a['label']}")
                     if k[2] != "search" and (v["gaps"] != ["30px", "18px"] or v["tile"] != "none" or not v["wall"]
                                              or a["radius"] != "6px" or "0px 0px 0px" not in (a["edge"] or "")):

@@ -633,7 +633,7 @@ with sync_playwright() as pw:
         check("with them up the drawing's own button is out of reach and out of hearing, and the paper is named for what is on it", role[:4] == [None, None, None, True] and role[4:] == ["group", "Bloob, the words on the back of the drawing"], json.dumps(role))
         check("...and a keyboard goes from their tab to one that writes them out, its ring on the paper, and holds them with the next key; the page does not move", at[0] == "skribl-words-play" and at[1] == "Write it out" and at[2] == "solid" and going == ["Pause", "playing", "idle", at[3]] and held == ["Write it out", "paused"], json.dumps([at, going, held]))
         s.press("skribl")
-        check("...and back on the drawing it has its button again", s.run("() => [E.getAttribute('role'), E.getAttribute('tabindex'), (E.getAttribute('aria-label') || '').slice(0, 4), [...E.children].some((c) => c.inert)]") == ["button", "0", "Play", False])
+        check("...and back on the drawing it has its button again", s.run("() => [E.getAttribute('role'), E.getAttribute('tabindex'), /\\bPlay\\b/.test(E.getAttribute('aria-label') || ''), [...E.children].some((c) => c.inert)]") == ["button", "0", True, False])
         s.close()
 
     @part(6)

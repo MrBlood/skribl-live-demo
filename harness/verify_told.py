@@ -50,6 +50,9 @@ MORE = "One small door, and nobody at the window."
 KNOWN = "in black and purple"
 
 # A PHONE'S KEYBOARD, STOOD IN (verify_socialcomments' own): this box has none, so the visual viewport is, and one of `px` said as an iPhone says it.
+# AS TALL AS THE OWNER'S iPHONE'S: its keys (336px) and the bar it lays over them, an arrow up, one down and a tick (67), as Apple's own iPhone 17 said it
+# (Dec 30, cal/lab-iphone-engine; it was 336 here, and in the pictures the owner said yes to, and there the drawing was cut at its foot).
+KEYS = 403
 KEYBOARD = """(() => { const t = new EventTarget(); let h = null; const vv = { get width() { return innerWidth; }, get height() { return h === null ? innerHeight : h; },
     get offsetTop() { return 0; }, get offsetLeft() { return 0; }, get scale() { return 1; }, addEventListener: (...a) => t.addEventListener(...a), removeEventListener: (...a) => t.removeEventListener(...a) };
   Object.defineProperty(window, 'visualViewport', { configurable: true, get: () => vv });
@@ -281,12 +284,12 @@ with sync_playwright() as pw:
     # What is on the page of the small place: `P` the sheet, and everything in it that has to be in sight.
     PLACE = """(q) => { const P = document.querySelector(q), r = (e) => { const c = e.getBoundingClientRect(); return [c.left, c.top, c.right, c.bottom].map((v) => Math.round(v * 10) / 10); }, vv = window.visualViewport;
       const pic = P.querySelector('.tell-pic'), box = P.querySelector('textarea'), done = P.querySelector('.post-submit, .btn'), hit = (e) => { const c = e.getBoundingClientRect(), h = document.elementFromPoint(c.left + c.width / 2, c.top + c.height / 2); return e === h || e.contains(h); };
-      return { sheet: r(P), pic: r(pic.firstElementChild || pic), box: r(box), done: r(done), over: P.scrollHeight - P.clientHeight, foot: vv.height, on: [hit(box), hit(done)], caret: document.activeElement === box, size: parseFloat(getComputedStyle(box).fontSize),
+      return { sheet: r(P), pic: r(pic.firstElementChild || pic), frame: r(pic.matches('[data-tell-pic]') ? pic.firstElementChild : pic), box: r(box), done: r(done), over: P.scrollHeight - P.clientHeight, foot: vv.height, on: [hit(box), hit(done)], caret: document.activeElement === box, size: parseFloat(getComputedStyle(box).fontSize),
         named: (document.getElementById(P.getAttribute('aria-labelledby')) || {}).textContent, modal: P.getAttribute('role') + ' ' + P.getAttribute('aria-modal') }; }"""
 
     def stands(z, foot, wide=None):
         """The place whole over whatever is at the foot of the screen: its drawing, its box and Done in sight, nothing to scroll."""
-        return (z["over"] <= 0 and z["on"] == [True, True] and z["caret"] and z["size"] >= 16 and z["sheet"][1] >= 0 and z["done"][3] <= foot + .5 and z["pic"][3] <= z["box"][1] and z["box"][3] <= z["done"][1] and z["pic"][2] - z["pic"][0] >= 120
+        return (z["over"] <= 0 and z["on"] == [True, True] and z["caret"] and z["size"] >= 16 and z["sheet"][1] >= 0 and z["done"][3] <= foot + .5 and z["pic"][3] <= z["box"][1] and z["box"][3] <= z["done"][1] and z["pic"][2] - z["pic"][0] >= 120 and z["pic"] == z["frame"]
                 and z["named"] == "Describe it for somebody who can’t see it" and z["modal"] == "dialog true")
 
     @part(5)
@@ -306,11 +309,11 @@ with sync_playwright() as pw:
         s.pg.wait_for_function("() => document.getElementById('tellSheet').classList.contains('is-open')")
         s.pg.wait_for_timeout(420)
         low = s.pg.evaluate(PLACE, "#tellSheet .make-sheet")
-        s.pg.evaluate("() => __keyboard(336)")
+        s.pg.evaluate("(k) => __keyboard(k)", KEYS)
         s.pg.wait_for_timeout(420)
         up = s.pg.evaluate(PLACE, "#tellSheet .make-sheet")
         size = lambda z: [round(z["pic"][2] - z["pic"][0]), round(z["pic"][3] - z["pic"][1])]  # noqa: E731
-        check("it opens the small place: the drawing, a box with the caret in it, and Done, whole on the owner's phone; and over its keyboard too, the drawing the size it was", stands(low, 812 - HOME) and stands(up, 812 - 336) and size(low) == size(up), json.dumps([low, up]))
+        check("it opens the small place: the drawing, a box with the caret in it, and Done, whole on the owner's phone; and over its keyboard too, the drawing the size it was", stands(low, 812 - HOME) and stands(up, 812 - KEYS) and size(low) == size(up), json.dumps([low, up]))
         s.pg.keyboard.insert_text(SAID)
         s.pg.locator("#tellSheet .btn").tap()
         s.pg.wait_for_function("(w) => document.querySelector('.post-page .skribl-inline').getAttribute('aria-label').includes(w)", arg="zephyrine")
@@ -456,11 +459,11 @@ with sync_playwright() as pw:
             low = s.pg.evaluate(PLACE, ".tell")
             up = low
             if kw is OWNERS:
-                s.pg.evaluate("() => __keyboard(336)")
+                s.pg.evaluate("(k) => __keyboard(k)", KEYS)
                 s.pg.wait_for_timeout(200)
                 up = s.pg.evaluate(PLACE, ".tell")
             size = lambda q: [round(q["pic"][2] - q["pic"][0]), round(q["pic"][3] - q["pic"][1])]  # noqa: E731
-            if not stands(low, kw["viewport"]["height"] - (HOME if kw is OWNERS else 0)) or not stands(up, 812 - 336 if kw is OWNERS else 744) or size(low) != size(up):
+            if not stands(low, kw["viewport"]["height"] - (HOME if kw is OWNERS else 0)) or not stands(up, 812 - KEYS if kw is OWNERS else 744) or size(low) != size(up):
                 wrong[k + ", the place"] = [low, up]
             s.pg.keyboard.insert_text(SAID[:20])
             half = told(s)
