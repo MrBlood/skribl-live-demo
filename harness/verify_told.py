@@ -57,6 +57,12 @@ KEYBOARD = """(() => { const t = new EventTarget(); let h = null; const vv = { g
 QUIET = lambda s: s.ctx.add_init_script("try { localStorage.setItem('skribl_hints_off_v1', '1'); } catch (e) {}" + KEYBOARD)  # noqa: E731
 
 
+def frame(pg):
+    """The owner's phone keeps 34px at its foot (Chromium's own to say; another engine is asked without it)."""
+    if rows.engine == "chromium":
+        ownphone.frame(pg)
+
+
 def heard(who, path, sid):
     """What a drawing's player is called on a page, every one of them there."""
     page = Asks(who).page(path)
@@ -272,7 +278,7 @@ with sync_playwright() as pw:
     def _():
         D, d = post("Tell me.")
         s = See(b, juno, before=QUIET, **OWNERS)
-        ownphone.frame(s.pg)
+        frame(s.pg)
         s.pg.goto(BASE + "/p/" + D)
         name = lambda: s.pg.evaluate("() => document.querySelector('.post-page .skribl-inline').getAttribute('aria-label').replace('Pause', 'Play')")  # noqa: E731
         menu = lambda q=s: (q.pg.locator("[data-post-menu]").first.click(), q.pg.wait_for_timeout(420))  # noqa: E731
@@ -391,7 +397,7 @@ with sync_playwright() as pw:
             s.pg = s.ctx.new_page()
             s.pg.on("pageerror", lambda e: ERRS.append(f"{e} @ {s.pg.url}"[:300]))
         if s.pg.viewport_size == OWNERS["viewport"]:
-            ownphone.frame(s.pg)
+            frame(s.pg)
         s.pg.goto(BASE + ("/flip" if where == "Flip" else "/skribl-pad"))
         s.pg.wait_for_function(waits.EDITOR_UP)
         if what is not None:

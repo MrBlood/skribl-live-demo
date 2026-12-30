@@ -1,0 +1,30 @@
+/* What the page says of itself to a finger on Apple's iPhone, for "Describe it" (the app asks window.LAB() every 0.15 s): where things are, what is in the box, and the phone's keyboard. */
+(function () {
+  if (window !== window.top) return;
+  var errs = []; window.addEventListener('error', function (e) { errs.push(String(e.message) + ' ' + (e.filename || '').split('/').pop() + ':' + e.lineno); });
+  window.addEventListener('unhandledrejection', function (e) { errs.push('promise: ' + (e.reason && e.reason.message || e.reason)); });
+  try { ['skribl.hello.v1', 'skribl_homescreen_hint_v1', 'skribl_hints_off_v1'].forEach(function (k) { localStorage.setItem(k, '1'); }); sessionStorage.setItem('blooby.splash.launch', '1'); } catch (e) {}
+  /* Every time what is seen of the page, or where the place stands, changes: when, the page's scroll, what can be seen (its top and height), the place's top and foot. */
+  var trail = [], T0 = performance.now(), was = '';
+  requestAnimationFrame(function look() {
+    var V = window.visualViewport, p = document.querySelector('.tell-over:not([hidden]) .tell, #tellSheet.is-open .make-sheet'), r = p && p.getBoundingClientRect();
+    var n = [Math.round(scrollY), Math.round(V.offsetTop), Math.round(V.height), r ? Math.round(r.top) + '-' + Math.round(r.bottom) : '-'].join('/');
+    if (n !== was) { was = n; trail.push(Math.round(performance.now() - T0) + ':' + n); }
+    requestAnimationFrame(look);
+  });
+  var S = window.SEAT;
+  if (S && document.cookie.indexOf(S.name + '=') < 0) { document.cookie = S.name + '=' + S.value + '; path=/; max-age=86400'; if (document.cookie.indexOf(S.name + '=') >= 0) location.reload(); }
+  window.LAB = function () {
+    var b = {}, V = window.visualViewport;
+    function put(n, q) { var e = typeof q === 'string' ? document.querySelector(q) : q; if (!e || !e.getClientRects().length || getComputedStyle(e).visibility === 'hidden') return; var r = e.getBoundingClientRect(); b[n] = [r.left, r.top, r.width, r.height].map(function (v) { return Math.round(v * 10) / 10; }); }
+    try {
+      put('paper', '.canvas-wrap'); put('done', '#recordBtn'); put('post', '#postBtn'); put('line', '#postTellBtn'); put('go', '#postSubmitBtn');
+      put('dots', '.post-page [data-post-menu]'); put('describe', '[data-act="describe"]');
+      var P = document.querySelector('.tell-over:not([hidden]) .tell, #tellSheet.is-open .make-sheet'), t = P && P.querySelector('textarea');
+      if (P) { put('place', P); put('pic', P.querySelector('.tell-pic > *') || P.querySelector('.tell-pic')); put('box', t); put('ok', P.querySelector('.post-submit, .btn')); put('head', P.querySelector('.tell-head')); }
+      var X = document.querySelector('.post-page .skribl-inline');
+      return JSON.stringify({ at: location.pathname, keys: Math.round(innerHeight - V.height), top: Math.round(V.offsetTop), high: innerHeight, up: document.activeElement === t && !!t, v: t ? t.value : '', told: typeof bloob !== 'undefined' && bloob.told ? bloob.told() : (X ? X.getAttribute('aria-label') : ''),
+        says: (document.querySelector('#postChoice-words .post-choice-says') || {}).textContent || '', zoom: V.scale, errs: errs, trail: trail.slice(-24).join(' '), box: b });
+    } catch (e) { return JSON.stringify({ at: location.pathname, keys: 0, top: 0, high: 0, up: false, v: '', told: '', says: '', zoom: 1, errs: ['LAB ' + e.message], trail: '', box: b }); }
+  };
+})();
