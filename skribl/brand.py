@@ -94,7 +94,15 @@ and, any of them with or without the five above, the host's own places:
                    Export sheet then offers Ending, Credit or None, Credit
                    first, and the files end with it (lib/exportcredit.js); a
                    PNG never. Without it there is no such row, and every file
-                   ends as it always has.
+                   ends as it always has;
+    blank          what the host has about a blank paper: one to four paths on
+                   this site to scripts of its own, in the order they run. The
+                   page brings them only once it is up, no finger, pen or key
+                   has moved for a couple of seconds, and there is still nothing
+                   on the paper, so nobody who opens it and draws ever waits for
+                   them or has them; never on the first open's way. What they
+                   put there is the host's to take away again: no touch may be
+                   caught by it, and it is no part of the drawing.
 
 THE MARK IS DRAWN IN SKRIBL'S HAND and stands in the slot Skribl's own takes,
 so nothing in the header moves: the hand is 30 units tall
@@ -166,7 +174,7 @@ _PLACES = {"library": (("href", 0), ("label", 24), ("name", 60)),
            "door": (("href", 0), ("label", 24), ("sub", 60), ("icon", 0)),
            "app": (("manifest", 0), ("name", 24), ("icon", 0)),
            "how": (("href", 0), ("label", 40))}
-_KEYS = _LOOK + ("back", "own_app", "credit") + tuple(_PLACES)
+_KEYS = _LOOK + ("back", "own_app", "credit", "blank") + tuple(_PLACES)
 _HELLO_KEY = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}\Z")
 _VIEWBOX = re.compile(r"<svg\b[^>]*?\bviewBox\s*=\s*([\"'])([^\"']*)\1", re.I | re.S)
 _UNSET = object()
@@ -270,6 +278,14 @@ def _credit(got):
     return out
 
 
+def _blank(got):
+    """The host's scripts about a blank paper (`blank`), checked: one to four
+    paths on this site, in order."""
+    if isinstance(got, (str, bytes)) or not isinstance(got, (list, tuple)) or not 1 <= len(got) <= 4:
+        raise ValueError(f"brand resolver: `blank` is a list of one to four paths to scripts on this site. Got {got!r}.")
+    return [_path(u, "blank") for u in got]
+
+
 def in_own_app():
     """Is this request in Skribl's own installed app, opened from Skribl's own
     Home Screen icon? Its start address says so (?app=1), and the cookie the
@@ -319,7 +335,7 @@ def page_brand(composing=False):
                          "the host's own is remembered by a key of its own)")
     out = {"label": None, "mark": None, "units": HAND_UNITS, "hello": None, "hello_key": None,
            "back": False, "own_app": False, "library": None, "gallery": None, "home": None, "make": None,
-           "door": None, "app": None, "how": None, "credit": None}
+           "door": None, "app": None, "how": None, "credit": None, "blank": None}
     for flag in ("back", "own_app"):
         if flag in got:
             if not isinstance(got[flag], bool):
@@ -333,6 +349,8 @@ def page_brand(composing=False):
             out[key] = _place(key, got[key])
     if "credit" in got:
         out["credit"] = _credit(got["credit"])
+    if "blank" in got:
+        out["blank"] = _blank(got["blank"])
     # SKRIBL'S OWN APP: the answer counts there only when the host said so,
     # and the door is that app's alone (a browser has its own way back).
     if own and not out["own_app"]:

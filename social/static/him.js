@@ -42,6 +42,9 @@
   PLACES.cloth = { k: 0.5, seen: [128, 78, 496, 276], over: 322, holds: true, light: true, shy: false, does: [1e6],
     first: [250, 'light', 200, 'peek', 240, 'lean', 180, { low: 9 }, 440, { low: 0 }, 240, 'blink', 220, 'pull'] };
   PLACES.curtain = Object.assign({}, PLACES.cloth, { k: 0.8, light: false, stays: true });
+  /* A BLANK PAPER, IN THE PAD AND IN FLIP (blank.js): his eyes over the foot of it, and no more of him, looking up at it; gone the moment anybody begins. */
+  PLACES.blank = { k: 0.5, seen: [236, 160, 274, 162], over: 322, light: true, shy: false, top: 1, leaves: 'gone',
+    first: [100, 'light', 250, 'peek', 300, { look: -7, low: -7 }, 1300, { look: 0, low: 0 }, 'blink'], does: ABOUT.concat([900, { look: -7, low: -7 }, 1500, { look: 0, low: 0 }, 600]) };
   /* ...and where there is no button (a new Studio, no letters and nobody yet to write one to) it is his own line he looks over, drawn first. */
   PLACES.line = Object.assign({}, PLACES.button, { line: true, holds: false, light: 16, first: [300, 'line', 250] });
 
@@ -140,7 +143,8 @@
       set({ arm: -1, eyes: 'eyes', holdR: held });
       glide(all, function (q) { var h = held * (1 - part(q * all, ms, 110)); set({ up: was * (1 - Math.pow(part(q * all, 0, ms), 3)), holdL: h, holdR: h }); }, mine, function () { set(DOWN); box.classList.remove('is-lit'); then(); });
     }
-    /* What he does is told to whoever has the rest of it: 'peek' and 'pull' as they begin, 'here' once he is made and 'none' where he isn't coming (cloth.js). */
+    /* What he does is told to whoever has the rest of it: 'peek' and 'pull' as they begin, 'here' once he is made, 'none' where he isn't coming, and 'gone' (cloth.js,
+       blank.js). */
     function pull(mine, then) {      // (a little up, and away behind it, his hands letting go as it passes)
       var was = now.up, held = now.holdL;
       tell(box, 'pull');
@@ -175,8 +179,11 @@
       if (a === 'lean') return rise(FACE, 560, mine, next);
       if (a === 'hello') return hello(mine, next);
       if (a === 'duck') return duck(180, mine, next);
-      if (a.low !== undefined) { var high = now.low; return glide(220, function (q) { set({ low: high + (a.low - high) * q * q * (3 - 2 * q) }); }, mine, next); }
-      if (a.look !== undefined && a.look !== now.look) { var was = now.look; return glide(180, function (q) { set({ look: was + (a.look - was) * q * q * (3 - 2 * q) }); }, mine, next); }
+      if (a === 'gone') return duck(110, mine, function () { tell(box, 'gone'); });
+      if (a.low !== undefined || (a.look !== undefined && a.look !== now.look)) {
+        var was = now.look, high = now.low || 0, side = a.look === undefined ? was : a.look, down = a.low === undefined ? high : a.low;
+        return glide(a.low === undefined ? 180 : 220, function (q) { q = q * q * (3 - 2 * q); set({ look: was + (side - was) * q, low: high + (down - high) * q }); }, mine, next);
+      }
       set(a); next();
     }
 
@@ -195,7 +202,7 @@
       doc.documentElement.addEventListener('mouseleave', function () { by = false; });
     }
 
-    box.addEventListener('him-hurry', function () { if (alive && !still) { var mine = ++run; go(['pull'], 0, mine, function () { go(place.does, 0, mine); }); } });
+    box.addEventListener('him-hurry', function () { if (alive && !still) { var mine = ++run; go([place.leaves || 'pull'], 0, mine, function () { go(place.does, 0, mine); }); } });
 
     me.rest = function (gone) {      // (gone: nobody can see him at all, so he goes down as he is)
       run++; alive = false;
@@ -205,8 +212,8 @@
       var mine = ++run;
       if (edge) {
         alive = true; hid = false;
-        if (still) { box.classList.add('is-lit'); return set({ up: FACE, holdL: place.holds ? 1 : 0, holdR: place.holds ? 1 : 0, line: 1 }); }
-        if (now.up > 0.02) return rise(FACE, 300, mine, function () { set({ arm: -1 }); go(ABOUT.concat(ABOUT, ['duck', 1600]), 0, mine, function () { go(place.does, 0, mine); }); });      // (part of him was in sight all along)
+        if (still) { box.classList.add('is-lit'); return set({ up: place.top || FACE, holdL: place.holds ? 1 : 0, holdR: place.holds ? 1 : 0, line: 1 }); }
+        if (now.up > 0.02) return rise(place.top || FACE, 300, mine, function () { set({ arm: -1 }); go(ABOUT.concat(ABOUT, ['duck', 1600]), 0, mine, function () { go(place.does, 0, mine); }); });      // (part of him was in sight all along)
         return go(place.first, 0, mine, function () { go(place.does, 0, mine); });
       }
       if (theirs) {
