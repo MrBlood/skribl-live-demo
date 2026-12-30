@@ -173,6 +173,17 @@ with sync_playwright() as pw:
         J.ask(f"/p/{q}/studio", {})
         d = [r[0] if isinstance(r[0], str) else json.dumps(r[0]) for r in OWN.connect().execute("select payload_json from skribl_drafts").fetchall()]
         check("back in the Studio, a draft again, it has it", any(json.loads(x).get("told") == SAID for x in d), str(len(d)))
+        with app.app_context():
+            from skribl.drafts import get_draft, save_draft
+            say = lambda p, i=None: save_draft(juno[1], {**{k: v for k, v in drawing().items() if not k.startswith("thumb")}, **p}, kind="pad", title="A draft", public_id=i)  # noqa: E731
+            i = say({"told": SAID, "bloob": None})["id"]
+            db.session.commit()
+            seen = []
+            for more in ({}, {"told": MORE, "bloob": None}, {"told": "", "bloob": None}):      # (a page from before there was this, one that knows of it, and none)
+                say(more, i)
+                db.session.commit()
+                seen.append(get_draft(juno[1], i)["payload"].get("told"))
+        check("a draft saved again by a page that never heard of it keeps it; one that says others, or none, is taken at its word", seen[:2] == [SAID, MORE] and not seen[2], json.dumps(seen))
         made = [J.ask(f"/p/{pid}/comments", {"words": "Drawn", "payload": {**drawing(), "told": SAID}}), J.ask("/letters", {"to": "mr_bloob", "payload": {**drawing(), "told": SAID}}), J.ask("/you/face", {"payload": {**drawing(), "told": SAID}})]
         rows_ = OWN.connect().execute("select count(*) from skribl_posts where told = ?", (SAID,)).fetchone()[0]
         check("a comment, a letter and a face take none, handed some: nothing on their sheets asks for it", all(r.status_code < 300 for r in made) and rows_ == 1, json.dumps([[r.status_code for r in made], rows_]))      # (the one posted twice by its key, above)
@@ -509,6 +520,19 @@ with sync_playwright() as pw:
             s.pg.evaluate("(p) => { %s(p); }" % ("applyFlipDraftObject" if where == "Flip" else "loadSkribl"), {**drawing(), "told": MORE, **({"playbackMode": "flip", "fps": 4} if where == "Flip" else {})})
             check(f"{where}: another drawing opened has its own, or none, and never the last one's", other == "" and told(s) == MORE, json.dumps([other, told(s)]))
             s.close()
+        # ONE DRAWING IN TWO TABS, described in one of them: the lines are the same, so only this tells the two apart (lib/othertab.js carries).
+        s = pad(what=drawing())
+        offered = {}
+        for how, words in (("described in one", SAID), ("the same in both", "")):
+            s.pg.evaluate("""(w) => { bloob.tell(''); flushPadDraft(); const K = 'skribl_autosave_v1', bare = localStorage.getItem(K); bloob.tell(w); flushPadDraft(); const has = localStorage.getItem(K); bloob.tell(''); flushPadDraft();
+              Object.keys(localStorage).filter((k) => k.indexOf(K + ':waiting:') === 0).forEach((k) => localStorage.removeItem(k));
+              localStorage.setItem(K + ':waiting:another', JSON.stringify({ w: 'another', at: Date.now() - 5000, let: Date.now() - 4000, data: w ? has : bare })); }""", words)
+            s.pg.close()
+            s = pad(ctx=s)
+            s.pg.wait_for_timeout(1800)
+            offered[how] = s.pg.evaluate("() => [!!document.querySelector('.othertab:not([hidden])'), Object.keys(localStorage).some((k) => k.indexOf('skribl_autosave_v1:waiting:another') === 0)]")
+        check("the same drawing in two tabs, described in one of them: the copy that has the words waits and is offered, and is not judged one too many, as one the same in both is", offered == {"described in one": [True, True], "the same in both": [False, False]}, json.dumps(offered))
+        s.close()
         # THE STUDIO has it as the small place is left; and a post has it, and lets it go here.
         s = sheet(pad(what=drawing()))
         place(s)
