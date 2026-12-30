@@ -1,8 +1,8 @@
 # Next session: where the handoff is
 
 The handoff is the newest "Handoff" entry at the bottom of `DECISIONS.md`
-(as of Dec 29's night: "Handoff, Dec 29, night"; the one before it, "Handoff,
-Dec 29, evening", has everything on the shelf in one list), and how to work is
+(as of Dec 30's morning: "Handoff, Dec 30, morning"; "Handoff, Dec 29,
+evening" has everything on the shelf in one list), and how to work is
 `WORKING-AGREEMENTS.md`.
 Read `docs/MISSION.md` first, then that entry, then `START-HERE.md`, as
 WORKING-AGREEMENTS' read order says.
@@ -24,7 +24,7 @@ CAL OPENS IT, once the handoff is on main, and gives the owner its link (the
 owner, Dec 30: "Why aren't you just starting the new session?"). The app allows
 eight in a row opened one by the other, and `get_session` says how many there
 have been (`lineage`: the one of Dec 29's evening, which the owner opened
-themselves, was 0). At the eighth it is theirs to open again, and they are
+themselves, was 0; Dec 30's before dawn was 1, and the next is 2). At the eighth it is theirs to open again, and they are
 given this to paste, on this repository, with the effort at max:
 
     Hi Cal, new session. Max effort. Read docs/NEXT-SESSION.md on main and do
@@ -44,27 +44,29 @@ list from the newest handoff:
     said max). If it isn't max, that is your first line to me.
 
     READ FIRST: docs/MISSION.md to the end of "Saying it back"; then in
-    DECISIONS.md "Handoff, Dec 29, night", whole. WORKING-AGREEMENTS.md
+    DECISIONS.md "Handoff, Dec 30, morning", whole. WORKING-AGREEMENTS.md
     loads itself. START-HERE.md is long: read the rows your change touches.
     That is all; the rest is looked up.
 
     BEFORE ANYTHING: `git fetch origin main` (this box opens with an older
-    one). Read main's newest runs, every job: still water went in last. Look
+    one). Read main's newest runs, every job: describe a drawing went in last. Look
     at blooby.app from outside: strangers should see only the "Coming soon."
     splash, and its files should be main's.
 
-    THEN: what I say of still water, the names, the Appear button, evening,
-    the tide, Settings or the Post sheet, on my phone or my computer: mend
-    that first. Do not ask for it, just listen.
+    THEN: what I say of describe a drawing, still water, the names, the
+    Appear button, evening, the tide or the Post sheet, on my phone or my
+    computer: mend that first. Do not ask for it, just listen.
 
-    THEN: DESCRIBE A DRAWING (21 on the shelf): a few words read aloud to
-    somebody who can't see it. Draw it for me first, two or three ways, as I
-    would see them on my phone and my computer, light and dark, with your pick
-    and why. Build it once I have said yes.
+    THEN: THE WIND, the fourth of the six ways the words can come. I said yes
+    to its clip on "Yes or no" (Dec 28). Build it the way still water was
+    built, film it as I would see it on my phone, show me, and put it in once
+    I have said yes. On my computer a fifth way will not fit whole in the row:
+    a way along it for a mouse comes with it, and that you draw first.
 
-    AFTER THAT, my own order, which is at the end of "The Comes button is
-    Appear, and its mark is the way that is picked" in DECISIONS.md. The wind,
-    the pen and the lamp come one after each bigger piece.
+    AFTER THAT, my own order: 31 on the shelf, the four small delights, each
+    drawn first, moving profile pictures last of them; and on as "The Comes
+    button is Appear, and its mark is the way that is picked" has it at its
+    end. The pen and the lamp come one after each bigger piece.
 
     WHAT YOU START NEXT IS WHAT I NAMED NEXT, and a piece that is written
     and green goes in before the next one is opened.
