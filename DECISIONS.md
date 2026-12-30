@@ -81946,3 +81946,27 @@ Still water's run on main (52724404415, 1fe7b9d2): 29 jobs green, one red (sqlit
 - `verify_firstlook`, "no task runs a third of the one call": 127 ms where the line was 117 (and once before, on Dec 22: 114 where it was 102). A task is timed by the clock on the wall, and a machine that looks away in the middle of one makes it longer and never shorter. The page stopped for a tenth of a second as the ink is laid: 286 of 502, that row alone. It is asked again now, up to three openings, and one that is free is enough: what a machine did to one it does not do to three, and a page that freezes does it every time.
 STILL RED WHERE SOMETHING IS WRONG, in copies of the tree: all the ink in one task, slices far too long (all three openings, and two rows beside it), a paper that never gives its tabs their room, a corner as round as it was.
 A STAND-IN FOR SOMETHING THAT IS THERE FROM THE START IS PUT IN FROM THE START. A wait would not have helped: by then it had been measured.
+
+## After v331 -- Describe a drawing, built (Dec 30, 4:17 AM on; THE OWNER: "Yes", to "May I build A, and put it on Blooby once it's checked?")
+
+WHAT IS HEARD NOW. Every drawing says what it shows, first, and then what a press does. With its maker's words: "A cat sitting up very straight... Play Theo's drawing, drawn in 32 seconds". With none, what it knows by itself: "Theo's drawing, in black, pink and purple, drawn in 32 seconds. Play", or a Flip's pages. On Home, a post, somebody's page, BloobToob, a comment and a letter; in the name of a Gallery tile; in a quote and among the draw-backs; on the page its link opens, and as the words of the picture a shared link shows (`og:image:alt`). NOBODY WHO CAN SEE IS SHOWN ANY OF IT, and `verify_told` 4 reads every page's paint for a word of it.
+WHERE IT IS WRITTEN: as in the pictures the owner said yes to, and laid beside them, the phone and the computer, light and dark: the row under Words, the button (None yet, Described), the small place, and Describe it under Edit post in your own ⋯.
+
+DIFFERENT FROM THE PICTURES, or not in them, and each said to the owner:
+- Near the most it can be (500 letters) the line under the box says how many are left. A box that stops taking letters and says nothing looks broken.
+- On a drawing that is posted, a toast says it is saved, since the small place is gone by then.
+- The small place is one size, the one it is over a phone's keyboard, from the moment it opens, and rides up as the keys come. Drawn as a tall sheet that shrinks, the drawing would have changed size under somebody's eyes.
+
+THERE IS NO CANCEL AND NOTHING TO LOSE. What is typed is the drawing's as it is typed; Done, the grip, a swipe, the dim round it and Escape are all the same. An app put away in the middle of a sentence has the half that was written. On a drawing that is posted, words that did not go stay on this device under the drawing's own id until the site has them, and are in the box the next time.
+
+ONE RULE FOR A COLOUR'S NAME, IN TWO PLACES. The sheet says what will be heard before there is a post, so the page has to know what the server will say: `lib/describe.js` has `telling.py`'s rule line for line, and the suite asks both about 4,096 colours and eight drawings. CALIBRATED ON WHAT PEOPLE CALL THEM (the XKCD survey, 624 names that end in one of our twelve words): the very word 86 times in a hundred, a word of the name 96. A colour's share is how far its lines go times how wide they are; what was rubbed out is not ink, nor a line in the paper's own colour, but over a photo.
+A DRAWING FROM BEFORE SAYS ITS COLOURS FROM ITS NEXT PLAY, when the server has it in hand (`routes.py` get_skribl), once. No upgrade reads the drawings: that took the site down twice (v309).
+
+WHAT TAKES NONE: a comment, a letter, a face, a paper. Their sheets have no Words, and handed some they are left out. Two people's draw-back says its maker's words, where there are any, and never its colours: they are two people's. A WRAPPED ONE GIVES NOTHING AWAY until it is opened, its words nor its colours: a surprise is a surprise for whoever hears it too.
+KEPT WITH THE REST OF A DRAWING'S WORDS by the one keeper both editors have, under `told`: this device's copy, a draft, a file, New's Undo, a post; and a draft saved again by a page that never heard of it keeps it. The same drawing in two tabs, described in one: that copy is not judged one too many.
+FLIP: shared, all of it. Clear all pages takes the words with what the pages showed, and its Undo brings both back.
+
+THE SHEET: Words is there for every drawing now, so the five buttons are four with no Bloob, and Words is up first. Nothing over the rows moved and nothing scrolls, at 402 by 812 and 1504 by 744.
+CONTRAST on the sheet is the drawn one's, above. On the site's own small place, second ink on the sheet 6.7 to 1 (dark 9.7), the box empty 7.6 (9.7), written 17.9 (15.9).
+AGAINST THE PILLARS: powerful, every drawing there is, from the day it goes in; playful, told your own way; simple, one line, one place, and Done; kind, somebody who had "drawn in 32 sec" has the cat. DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? Yes: whoever drew it is met by people who could not meet them, and has to say, once, in their own words, what it is they made.
+

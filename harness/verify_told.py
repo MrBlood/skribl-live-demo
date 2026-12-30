@@ -50,11 +50,17 @@ MORE = "One small door, and nobody at the window."
 KNOWN = "in black and purple"
 
 # A PHONE'S KEYBOARD, STOOD IN (verify_socialcomments' own): this box has none, so the visual viewport is, and one of `px` said as an iPhone says it.
+# AS TALL AS THE OWNER'S iPHONE'S: its keys (336px) and the bar it lays over them, an arrow up, one down and a tick (67), as Apple's own iPhone 17 said it
+# (Dec 30, cal/lab-iphone-engine; it was 336 here, and in the pictures the owner said yes to, and there the drawing was cut at its foot).
+KEYS = 403
 KEYBOARD = """(() => { const t = new EventTarget(); let h = null; const vv = { get width() { return innerWidth; }, get height() { return h === null ? innerHeight : h; },
     get offsetTop() { return 0; }, get offsetLeft() { return 0; }, get scale() { return 1; }, addEventListener: (...a) => t.addEventListener(...a), removeEventListener: (...a) => t.removeEventListener(...a) };
   Object.defineProperty(window, 'visualViewport', { configurable: true, get: () => vv });
   window.__keyboard = (px) => { h = innerHeight - px; t.dispatchEvent(new Event('resize')); }; })();"""
 QUIET = lambda s: s.ctx.add_init_script("try { localStorage.setItem('skribl_hints_off_v1', '1'); } catch (e) {}" + KEYBOARD)  # noqa: E731
+
+
+HOME = 34 if rows.engine == "chromium" else 0
 
 
 def frame(pg):
@@ -226,6 +232,17 @@ with sync_playwright() as pw:
         drawn = {sid: pick(sid, r'<canvas[^>]*id="canvas"[^>]*aria-label="([^"]*)"') for sid in link}
         check("its own link says it, and so does the picture a shared link shows; a wrapped one says neither its words nor its colours", SAID in alts[d] and KNOWN in alts[n] and SAID in drawn[d] and KNOWN in drawn[n]
               and not any("zephyrine" in t or "purple" in t for t in (alts[x], drawn[x])), json.dumps([alts, drawn], ensure_ascii=False))
+        # A small picture of it, in a quote and among a drawing's draw-backs, says it where it stands.
+        B, J = Asks(owner), Asks(juno)
+        Q = B.post("/posts", {"words": "Look.", "quote": D})["post"]
+        Q0 = B.post("/posts", {"words": "And this.", "quote": N})["post"]
+        G = J.post("/posts", {"words": "Drawn back.", "draw_back": post("Draw on this.", who=owner)[0], "payload": drawing()})["post"]
+        J.post(f"/p/{G}/told", {"told": SAID})
+        ground = OWN.connect().execute("select o.public_id from social_posts p join social_posts o on o.id = p.drawn_on_id where p.public_id = ?", (G,)).fetchone()[0]
+        small = {"a quote": "/p/" + Q, "a quote of one nobody described": "/p/" + Q0, "its draw-backs": f"/p/{ground}/draw-backs"}
+        in_ = {k: [html.unescape(x).strip() for x in re.findall(r'<span class="sr">([^<]*)</span>', (J if k == "its draw-backs" else B).page(p)) if "zephyrine" in x or KNOWN in x.lower()] for k, p in small.items()}
+        hers = [html.unescape(x) for x in re.findall(r'aria-label="([^"]*)"', B.page(small["its draw-backs"])) if "zephyrine" in x]      # (to whoever drew what they answer, each is a tile with a name of its own)
+        check("a small picture of one says it where it stands: in a quote, and among the draw-backs", in_["a quote"] == [SAID] and in_["a quote of one nobody described"] == [f"I{KNOWN[1:]}."] and in_["its draw-backs"][:1] == [SAID] and len(hers) == 1 and SAID in hers[0], json.dumps([in_, hers], ensure_ascii=False))
         # NOBODY WHO CAN SEE IS SHOWN IT.
         shown = {}
         SEEN = """(w) => { const o = []; if (document.body.innerText.includes(w)) o.push('in its words: ' + document.body.innerText.split('\\n').find((l) => l.includes(w)));
@@ -234,7 +251,7 @@ with sync_playwright() as pw:
           return o; }"""
         for who, name in ((owner, "a friend"), (juno, "its maker")):
             s = See(b, who, before=QUIET, **PHONE)
-            for path in ("/?feed=everyone", "/p/" + D, "/explore", "/@juno", "/bloobtoob?show=everyone&start=" + D, "/s/" + d, "/p/" + X):
+            for path in ("/?feed=everyone", "/p/" + D, "/explore", "/@juno", "/bloobtoob?show=everyone&start=" + D, "/s/" + d, "/p/" + X, "/p/" + Q, f"/p/{ground}/draw-backs"):
                 s.pg.goto(BASE + path)
                 s.pg.wait_for_timeout(250)
                 z = s.pg.evaluate(SEEN, "zephyrine")
@@ -244,8 +261,9 @@ with sync_playwright() as pw:
                     shown[f"{name}, {path}"] = z
             s.close()
         check("not a word of it is painted anywhere, for a friend or for its maker", not shown, json.dumps(shown, ensure_ascii=False)[:700])
-        others = [w for w in (owner, None) for p in ("/p/" + D, "/?feed=everyone" if w else "/@juno") if 'data-told="' in Asks(w).page(p)]
-        check("...and what its ⋯ would open with is on its maker's page alone", not others and 'data-told="' in Asks(juno).page("/p/" + D), str(others))
+        opens = lambda who, p: any("zephyrine" in x for x in re.findall(r'data-told="([^"]*)"', Asks(who).page(p)))  # noqa: E731
+        others = [p for w in (owner, None) for p in ("/p/" + D, "/?feed=everyone" if w else "/@juno") if opens(w, p)]
+        check("...and what its ⋯ would open with is on its maker's page alone", not others and opens(juno, "/p/" + D), str(others))
         # Opened, a wrapped one says it.
         s = See(b, owner, before=QUIET, **PHONE)
         s.pg.goto(BASE + "/p/" + X)
@@ -266,12 +284,12 @@ with sync_playwright() as pw:
     # What is on the page of the small place: `P` the sheet, and everything in it that has to be in sight.
     PLACE = """(q) => { const P = document.querySelector(q), r = (e) => { const c = e.getBoundingClientRect(); return [c.left, c.top, c.right, c.bottom].map((v) => Math.round(v * 10) / 10); }, vv = window.visualViewport;
       const pic = P.querySelector('.tell-pic'), box = P.querySelector('textarea'), done = P.querySelector('.post-submit, .btn'), hit = (e) => { const c = e.getBoundingClientRect(), h = document.elementFromPoint(c.left + c.width / 2, c.top + c.height / 2); return e === h || e.contains(h); };
-      return { sheet: r(P), pic: r(pic.firstElementChild || pic), box: r(box), done: r(done), over: P.scrollHeight - P.clientHeight, foot: vv.height, on: [hit(box), hit(done)], caret: document.activeElement === box, size: parseFloat(getComputedStyle(box).fontSize),
+      return { sheet: r(P), pic: r(pic.firstElementChild || pic), frame: r(pic.matches('[data-tell-pic]') ? pic.firstElementChild : pic), box: r(box), done: r(done), over: P.scrollHeight - P.clientHeight, foot: vv.height, on: [hit(box), hit(done)], caret: document.activeElement === box, size: parseFloat(getComputedStyle(box).fontSize),
         named: (document.getElementById(P.getAttribute('aria-labelledby')) || {}).textContent, modal: P.getAttribute('role') + ' ' + P.getAttribute('aria-modal') }; }"""
 
     def stands(z, foot, wide=None):
         """The place whole over whatever is at the foot of the screen: its drawing, its box and Done in sight, nothing to scroll."""
-        return (z["over"] <= 0 and z["on"] == [True, True] and z["caret"] and z["size"] >= 16 and z["sheet"][1] >= 0 and z["done"][3] <= foot + .5 and z["pic"][3] <= z["box"][1] and z["box"][3] <= z["done"][1] and z["pic"][2] - z["pic"][0] >= 120
+        return (z["over"] <= 0 and z["on"] == [True, True] and z["caret"] and z["size"] >= 16 and z["sheet"][1] >= 0 and z["done"][3] <= foot + .5 and z["pic"][3] <= z["box"][1] and z["box"][3] <= z["done"][1] and z["pic"][2] - z["pic"][0] >= 120 and z["pic"] == z["frame"]
                 and z["named"] == "Describe it for somebody who can’t see it" and z["modal"] == "dialog true")
 
     @part(5)
@@ -291,11 +309,11 @@ with sync_playwright() as pw:
         s.pg.wait_for_function("() => document.getElementById('tellSheet').classList.contains('is-open')")
         s.pg.wait_for_timeout(420)
         low = s.pg.evaluate(PLACE, "#tellSheet .make-sheet")
-        s.pg.evaluate("() => __keyboard(336)")
+        s.pg.evaluate("(k) => __keyboard(k)", KEYS)
         s.pg.wait_for_timeout(420)
         up = s.pg.evaluate(PLACE, "#tellSheet .make-sheet")
         size = lambda z: [round(z["pic"][2] - z["pic"][0]), round(z["pic"][3] - z["pic"][1])]  # noqa: E731
-        check("it opens the small place: the drawing, a box with the caret in it, and Done, whole on the owner's phone; and over its keyboard too, the drawing the size it was", stands(low, 812 - 34) and stands(up, 812 - 336) and size(low) == size(up), json.dumps([low, up]))
+        check("it opens the small place: the drawing, a box with the caret in it, and Done, whole on the owner's phone; and over its keyboard too, the drawing the size it was", stands(low, 812 - HOME) and stands(up, 812 - KEYS) and size(low) == size(up), json.dumps([low, up]))
         s.pg.keyboard.insert_text(SAID)
         s.pg.locator("#tellSheet .btn").tap()
         s.pg.wait_for_function("(w) => document.querySelector('.post-page .skribl-inline').getAttribute('aria-label').includes(w)", arg="zephyrine")
@@ -340,7 +358,8 @@ with sync_playwright() as pw:
             loose = made.public_id
         ok = Asks(juno).ask(f"/b/{loose}/told", {"told": MORE})
         says = heard(juno, "/b/" + loose, loose)
-        check("one of yours shown outside a post has it too, at its own address", ok.status_code == 200 and kept(loose)[0] == MORE and says and all(q.startswith(MORE) for q in says) and "data-tell=\"/b/" in Asks(juno).page("/b/" + loose), json.dumps([ok.get_json(), says], ensure_ascii=False))
+        others = B.ask(f"/b/{loose}/told", {"told": "x"}).status_code
+        check("one of yours shown outside a post has it too, at its own address, and nobody else's words go on it", others == 404 and ok.status_code == 200 and kept(loose)[0] == MORE and says and all(q.startswith(MORE) for q in says) and "data-tell=\"/b/" in Asks(juno).page("/b/" + loose), json.dumps([ok.get_json(), says, others], ensure_ascii=False))
         with app.app_context():
             set_post_visibility(sid_of(D), "withheld", require_author=False)
             db.session.commit()
@@ -440,11 +459,11 @@ with sync_playwright() as pw:
             low = s.pg.evaluate(PLACE, ".tell")
             up = low
             if kw is OWNERS:
-                s.pg.evaluate("() => __keyboard(336)")
+                s.pg.evaluate("(k) => __keyboard(k)", KEYS)
                 s.pg.wait_for_timeout(200)
                 up = s.pg.evaluate(PLACE, ".tell")
             size = lambda q: [round(q["pic"][2] - q["pic"][0]), round(q["pic"][3] - q["pic"][1])]  # noqa: E731
-            if not stands(low, kw["viewport"]["height"] - (34 if kw is OWNERS else 0)) or not stands(up, 812 - 336 if kw is OWNERS else 744) or size(low) != size(up):
+            if not stands(low, kw["viewport"]["height"] - (HOME if kw is OWNERS else 0)) or not stands(up, 812 - KEYS if kw is OWNERS else 744) or size(low) != size(up):
                 wrong[k + ", the place"] = [low, up]
             s.pg.keyboard.insert_text(SAID[:20])
             half = told(s)
@@ -468,9 +487,12 @@ with sync_playwright() as pw:
         s.close()
         ways = {}
         s = sheet(pad(what=drawing()))
+        # (A finger's drag is made of Touch, which only Chromium lets a page make.)
         for i, (way, act) in enumerate({"Escape": lambda: s.pg.keyboard.press("Escape"), "the dim round it": lambda: s.pg.touchscreen.tap(200, 40), "its grip": lambda: s.pg.locator(".tell-grip").tap(), "a swipe down": lambda: s.pg.evaluate("""() => new Promise((ok) => { const s = document.querySelector('.tell'), r = s.getBoundingClientRect();
               const x = r.left + 60, y = r.top + 40, fire = (type, yy) => { const t = new Touch({ identifier: 9, target: s, clientX: x, clientY: yy }), end = type === 'touchend'; s.dispatchEvent(new TouchEvent(type, { touches: end ? [] : [t], targetTouches: end ? [] : [t], changedTouches: [t], bubbles: true, cancelable: true })); };
               fire('touchstart', y); let d = 0; (function f() { d += 24; if (d < 200) { fire('touchmove', y + d); setTimeout(f, 16); } else { fire('touchend', y + d); setTimeout(ok, 60); } })(); })""")}.items()):
+            if way == "a swipe down" and rows.engine != "chromium":
+                continue
             place(s)
             s.pg.keyboard.press("Control+A")
             s.pg.keyboard.insert_text(f"{MORE} {i}")
@@ -540,13 +562,18 @@ with sync_playwright() as pw:
         check("the same drawing in two tabs, described in one of them: the copy that has the words waits and is offered, and is not judged one too many, as one the same in both is", offered == {"described in one": [True, True], "the same in both": [False, False]}, json.dumps(offered))
         s.close()
         # THE STUDIO has it as the small place is left; and a post has it, and lets it go here.
+        # (Words that are in none of the rows above, whose pieces the Studio may have by now.)
+        its = SAID + " And a path."
         s = sheet(pad(what=drawing()))
+        # (What a page owes the Studio as it opens is sent once, behind everything: that has been and gone.)
+        s.pg.wait_for_function("() => !!window.SkriblToStudio")
+        s.pg.wait_for_timeout(700)
         place(s)
-        s.pg.keyboard.insert_text(SAID)
+        s.pg.keyboard.insert_text(its)
         s.pg.locator(".tell .post-submit").tap()
         has = 0
         for _i in range(60):
-            has = OWN.connect().execute("select count(*) from skribl_drafts where payload_json like ?", ("%" + SAID[:30] + "%",)).fetchone()[0]
+            has = OWN.connect().execute("select count(*) from skribl_drafts where payload_json like ?", ("%And a path.%",)).fetchone()[0]
             if has:
                 break
             s.pg.wait_for_timeout(100)
@@ -559,7 +586,7 @@ with sync_playwright() as pw:
         s = pad(ctx=s)
         s.pg.wait_for_timeout(300)
         left = s.pg.evaluate("() => [bloob.told(), strokes.length > 0]")
-        check("the Studio has it as soon as the small place is left; posted from the sheet, the post says it; and the Pad, gone back to, is as it was left, as after any post", has >= 1 and got[0] == SAID and left == [SAID, True], json.dumps([has, got and got[:2], left]))
+        check("the Studio has it as soon as the small place is left; posted from the sheet, the post says it; and the Pad, gone back to, is as it was left, as after any post", has >= 1 and got[0] == its and left == [its, True], json.dumps([has, got and got[:2], left]))
         s.close()
 
     @part(9)
@@ -593,7 +620,8 @@ with sync_playwright() as pw:
         s.pg.wait_for_function("() => performance.getEntriesByType('resource').filter((e) => /describe\\.(js|css)/.test(e.name)).length >= 2", timeout=15000)
         s.pg.wait_for_timeout(200)
         early = s.pg.evaluate("() => !!window.SkriblDescribe")
-        s.ctx.set_offline(True)
+        if rows.engine == "chromium":      # (another engine told there is no signal is given nothing it has kept either)
+            s.ctx.set_offline(True)
         sheet(s)
         place(s)
         s.pg.keyboard.insert_text(SAID)

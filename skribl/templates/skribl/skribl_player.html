@@ -125,7 +125,7 @@
        WHAT IT SHOWS COMES FIRST, for somebody who can't see it (telling.py),
        or the colors it is drawn in where nobody has said. One wrapped in paper
        says neither until it is opened (lib/wrapopen.js open, data-told). #}
-    <canvas id="canvas" role="img" aria-label="{{ aloud.told ~ ' ' if aloud.told }}{{ said_title }} — a {{ W.piece }}, playing back{{ aloud.knows }}"{% if aloud.later %} data-told="{{ aloud.later }}"{% endif %}></canvas>
+    <canvas id="canvas" role="img" aria-label="{{ aloud.told ~ ' ' if aloud.told }}{{ said_title }} — a {{ W.piece }}, playing back{{ aloud.knows }}"{% if aloud.later %} data-told="{{ aloud.later }} {{ og_title }} — a {{ W.piece }}, playing back"{% endif %}></canvas>
     {#- THE POST'S OWN PICTURE, AT ONCE (the posting mock's 2b, B): the card
         made when it was posted, cropped back to the drawing where the canvas
         is, while the drawing itself arrives and paints. app.js places it and

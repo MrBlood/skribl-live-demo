@@ -1429,9 +1429,10 @@ body.focus .top { justify-content: center; }
 .ask-field > label { margin: 0 4px; }
 .ask-sheet .make-sheet::after { content: ""; display: block; height: var(--ask-kb, 0px); transition: height 0.25s ease; }
 /* DESCRIBE IT (posts.js; the owner's A, Dec 30): the small place the editors' Post sheet opens (Skribl's describe.css), by the site's own sheet: the
-   drawing, the box right under it, one line, and Done. The drawing is the size it is with the keyboard up from the start, so it does not change under
-   somebody's eyes; and the paper's own foot goes under the keyboard, not over it. */
-.tell-sheet .make-sheet { --tell-high: clamp(96px, calc(100dvh - 640px), 240px); display: flex; flex-direction: column; gap: 8px; max-width: 460px; padding-inline: 26px; }
+   drawing, the box right under it, one line, and Done. The drawing is the size it is with the keyboard up from the start (an iPhone's keys and its own
+   bar over them, 403px), so it does not change under somebody's eyes; and the paper's own foot goes under the keyboard, not over it. */
+.tell-sheet .make-sheet { --tell-high: clamp(72px, calc(100dvh - 680px), 240px); display: flex; flex-direction: column; gap: 8px; max-width: 460px; padding-inline: 26px; }
+@media (max-width: 899.98px) { .post-sheet.tell-sheet .make-sheet { max-height: calc(100dvh - 12px); } }
 .tell-sheet .make-sheet > * { flex: none; }
 .tell-sheet .make-sheet::after { flex: none; height: max(0px, calc(var(--ask-kb, 0px) - 16px - env(safe-area-inset-bottom))); }
 .tell-sheet .make-grip { margin: 0 -26px -4px; }
@@ -1442,7 +1443,7 @@ body.focus .top { justify-content: center; }
 .tell-pic > .skribl-inline { width: min(100%, calc(var(--tell-high) * var(--skribl-ar, 1.7778))); margin: 0; border-radius: 14px; pointer-events: none; }
 .tell-sheet .post-note { height: 110px; resize: none; line-height: 1.4; }
 .tell-says { margin: 0; color: var(--ink-2); font-size: 13px; line-height: 1.35; }
-.tell-sheet .btn-wide { width: auto; margin: 2px -4px 0; }
+.tell-sheet .btn-wide { width: auto; min-height: 46px; margin: 2px -4px 0; }
 @media (min-width: 900px) {
   .tell-sheet .make-sheet { --tell-high: clamp(96px, calc(100dvh - 330px), 285px); gap: 10px; padding-top: 18px; }
   .tell-sheet .make-grip { display: none; }

@@ -2195,6 +2195,17 @@ stays a sleep.
   `KEEP_STORY=<words>` the stories with those words. TO SILENCE A PAGE, take
   its ears before its own scripts (`EARS` there): a listener added later, even
   a capturing one, stops nothing that Chromium gives the window itself.
+- `verify_told.py` — what a drawing shows, for somebody who can't see it
+  (docs/SOCIAL-SITE.md section 168; docs/INTEGRATION.md, "What it shows"), on the
+  site itself: the colour rule, and that the page has it to the letter; the few
+  words kept by each door, and in no drawing that is handed on; heard first
+  wherever a drawing plays or is a link, a wrapped one silent till it is opened,
+  and NOT A WORD OF IT PAINTED on any page; Describe it in your own ⋯, for its
+  maker alone; the Post sheet's row and the small place it opens, over a phone's
+  keyboard (stood in), on the Pad and in Flip; and that nothing written is lost,
+  by a page put away in the middle of a sentence, a signal that goes, New, a
+  draft an older page saves, or the same drawing in two tabs. TOLD_ONLY=<n>[,<m>];
+  TOLD_ENGINE=webkit where there is one.
 - `verify_editpost.py` — Edit post (docs/SOCIAL-SITE.md section 88;
   docs/INTEGRATION.md, "Changing a posted drawing"), through the demo's own
   app on a server of its own with the two-hands switch on: saving (words,

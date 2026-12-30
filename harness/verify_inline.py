@@ -2113,7 +2113,13 @@ with sync_playwright() as sp:
     #   fetched for a box that has one and for no other (lib/signedname.js, lib/inklift.js, 0 B here); its drawing brought and not played
     #   (`load`), and what there is of it to be seen (`parts`). Spent first: what is made of that is the name's (+963 B before). 102,706 B
     #   measured.
-    EMBED_RATCHET = 102_706
+    # RAISED (what a drawing shows, for somebody who can't see it, Dec 30: the
+    #   owner's Yes to "Describe a drawing"), +382 B served (inlineplayer.js):
+    #   the player's name says what is on the drawing before what a press
+    #   does, playing or not (name()); a wrapped one only once it is open; and
+    #   a host that lets its maker describe it on the page has the box say the
+    #   new words at once (skribl:told). 103,088 B measured.
+    EMBED_RATCHET = 103_088
     # THE RATCHET MEASURES DISPLAY, NOT COMPOSE, and the two are separate costs
     # paid by separate pages. Excluded here and measured on its own below:
     #   feed.js          the PREVIEW PAGE's own script (fetch the listing, clone

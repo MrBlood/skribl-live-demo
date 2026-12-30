@@ -271,6 +271,7 @@ except ImportError:      # declared in harness/requirements.txt; the row that ne
     Image = ImageDraw = None
 import io  # noqa: E402
 import artdraw  # noqa: E402
+import browsing  # noqa: E402
 
 
 def free_port():
@@ -5840,7 +5841,7 @@ print("PLAN " + json.dumps(out))
             check("section 25 ran to its end", False, str(exc).splitlines()[0][:200])
 
     # ------------------------------------------------------------------ 26
-    if part(26, "whose drawing it is, to a screen reader: the play button says \"Play Tess’s drawing\", a Flip a Flip"):
+    if part(26, "whose drawing it is, to a screen reader, and what a press does: Tess’s drawing, and a Flip a Flip"):
         # WORDS FOR A SCREEN READER (the Bluesky diagnostic, Nov 28): every drawing reached one as "Play this
         # Skribl". The play button now names whose drawing it is, and a Flip as a Flip, on Home and on the post's
         # own page (the line's "drawn in" or pages added after, as before).
@@ -5864,12 +5865,12 @@ print("PLAN " + json.dumps(out))
                 seen26[("home", pid)] = pg.evaluate(LBL, f'.post-card[data-post="{pid}"] .post-art .skribl-inline')
             close_ctx(ctx, pg)
             # A post's own page plays by itself, so its button may say Pause (what a tap does next).
-            named = lambda v, what: bool(re.match(r"(Play|Pause) Tess’s " + what + r"($|,)", v or ""))  # noqa: E731
+            named = lambda v, what: browsing.called(v, "Tess’s " + what)  # noqa: E731
             ok26 = all(named(seen26.get((w, pd)), "drawing") for w in ("page", "home")) \
                 and all(named(seen26.get((w, pf)), "Flip") for w in ("page", "home")) \
                 and not any("this Skribl" in (v or "") for v in seen26.values())
-            check("whose drawing it is, to a screen reader: on Home and on its own page the play button says \"Play Tess’s"
-                  " drawing\" (a Flip, \"Play Tess’s Flip\"; Pause while it plays), never \"Play this Skribl\"",
+            check("whose drawing it is, to a screen reader: on Home and on its own page the play button says it is Tess’s"
+                  " drawing (a Flip, Tess’s Flip) and that a press plays it (or, playing, pauses it), never \"Play this Skribl\"",
                   st_d == 200 and st_f == 200 and ok26, json.dumps({f"{k[0]} {k[1]}": v for k, v in seen26.items()}))
         except Exception as exc:  # noqa: BLE001
             stopped(26, exc)
@@ -6850,7 +6851,7 @@ print("PLAN " + json.dumps(out))
             plain = pg.evaluate(READ32, plain32)
             rest = pg.evaluate(READ32, post32)
             check("a drawing in no paper keeps its card as it was: called Play ..., its Play showing, no Open tag",
-                  bool(plain) and plain["label"].startswith("Play ") and plain["veil"] not in (None, "none")
+                  bool(plain) and bool(re.search(r"\bPlay\b", plain["label"])) and plain["veil"] not in (None, "none")
                   and plain["tag"] is None and "is-wrapped" not in plain["cls"], json.dumps(plain))
             box, tag = (rest or {}).get("box"), (rest or {}).get("tag")
             check("a wrapped drawing's card shows its paper with the Open tag where Play was: called Open ..., no Play"
@@ -6899,7 +6900,7 @@ print("PLAN " + json.dumps(out))
                   " is called Play ...",
                   bool(after) and not after["poster"] and after["paper"] is None and after["tag"] is None
                   and "is-wrapped" not in after["cls"] and after["veil"] not in (None, "none")
-                  and after["label"].startswith("Play ") and after["state"] in ("paused", "idle"), json.dumps(after))
+                  and bool(re.search(r"\bPlay\b", after["label"])) and after["state"] in ("paused", "idle"), json.dumps(after))
             close_ctx(ctx, pg)
             # 4. A POST'S OWN PAGE plays its drawing by itself: a plain one plays, a wrapped one waits for its viewer.
             ON_PAGE = "document.querySelector('[data-skribl-inline]')"
@@ -6934,7 +6935,7 @@ print("PLAN " + json.dumps(out))
             check("a scrub on its page takes the paper off in a moment (gone within 0.3 s of the press), shows the moment"
                   " it was taken to, and the box is called Play ... from then on",
                   None not in (sc.get("start"), sc.get("gone")) and sc["gone"] - sc["start"] <= 300
-                  and (sc.get("ms") or 0) > 0 and (sc.get("label") or "").startswith("Play ") and sc.get("state") == "paused",
+                  and (sc.get("ms") or 0) > 0 and bool(re.search(r"\bPlay\b", sc.get("label") or "")) and sc.get("state") == "paused",
                   json.dumps(sc))
             # 6. FULL SCREEN AT REST (an iPhone's, the page's stand-in for the Fullscreen API): it opens there, and the
             # paper comes off over the drawing's own box in the middle of the screen, never stretched to the screen.

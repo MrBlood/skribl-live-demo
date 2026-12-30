@@ -1165,11 +1165,11 @@ with sync_playwright() as p:
             shot(pg, "two-of-you-phone-light")
             marks = pg.evaluate("(id) => { const b = document.querySelector('#l-' + id + ' [data-skribl-inline]'); return b && JSON.parse(b.getAttribute('data-skribl-marks') || 'null'); }", LB)
             own_label = pg.evaluate("() => [...document.querySelectorAll('.lt-art [data-skribl-inline]')].map(b => [b.closest('[id^=\"l-\"]').id, b.getAttribute('aria-label')])")
-            check("a letter tells a screen reader whose it is: to Theo, Ana's says \"Play Ana’s letter\"; to Ana, her own"
-                  " says \"Play your letter\" and Theo's \"Play Theo’s letter\"",
-                  bool(re.match(r"(Play|Pause) Ana’s letter($|,)", lt_label or ""))
-                  and any(re.match(r"(Play|Pause) your letter($|,)", lb or "") for _, lb in (own_label or []))
-                  and any(re.match(r"(Play|Pause) Theo’s letter($|,)", lb or "") for _, lb in (own_label or [])),
+            check("a letter tells a screen reader whose it is, and what a press does: to Theo, Ana's is \"Ana’s letter\"; to Ana, her own"
+                  " is \"Your letter\" and Theo's \"Theo’s letter\"",
+                  browsing.called(lt_label, "Ana’s letter")
+                  and any(browsing.called(lb, "your letter") for _, lb in (own_label or []))
+                  and any(browsing.called(lb, "Theo’s letter") for _, lb in (own_label or [])),
                   f"{lt_label!r}; {own_label!r}")
             hands = pg.evaluate("(id) => (document.querySelector('#l-' + id + ' .lt-hands') || {}).textContent", LB)
             pg.goto(BASE + "/letters")

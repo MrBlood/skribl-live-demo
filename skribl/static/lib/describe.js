@@ -5,7 +5,10 @@
      SkriblDescribe.hears({ name, kind, frames, drawn, pages, over })     "Theo’s drawing, in black, pink and purple, drawn in 32 seconds."
 
    THE PLACE: the whole drawing, a box right under it, and Done; over a phone's keyboard, or a card in the middle of a desk. It is the size it is with
-   the keyboard up from the start, and rides up on it, so the drawing never changes size under somebody's eyes.
+   the keyboard up from the start, and rides up on it, so the drawing never changes size under somebody's eyes. A PHONE'S KEYBOARD IS MORE THAN ITS KEYS:
+   an iPhone lays a bar of its own over them (an arrow up, one down and a tick), and the two together leave 409 of the owner's 812px (Apple's own iPhone 17,
+   Dec 30). The drawing has what is left once the box, its line and Done have theirs; where a keyboard is taller still it gives that back, once, and
+   has that size from then on.
    THERE IS NO CANCEL AND NOTHING TO LOSE: what is typed is the drawing's as it is typed (wrote), so Done, the grip, a swipe, the dim around it and
    Escape are all the same, and a phone that puts the app away in the middle of a sentence has the half that was written.
 
@@ -101,7 +104,7 @@
   }
 
   /* ---- The place ---------------------------------------------------------------------------------------------------------------------------------- */
-  var over = null, sheet, pic, box, hint, on = null, look = null;
+  var over = null, sheet, pic, box, hint, on = null, look = null, heard = null, high = 0, FIT = 'skribl.tell';
   /* Its look, asked for as this comes, and again by the next press where it did not. */
   function dressed() {
     if (look) return look;
@@ -135,18 +138,40 @@
       e.preventDefault(); e.stopImmediatePropagation();
       close();
     }, true);
-    if (global.visualViewport) ['resize', 'scroll'].forEach(function (k) { global.visualViewport.addEventListener(k, keys); });
+    global.addEventListener('pagehide', function () { hear(null); });
     ['focusin', 'focusout'].forEach(function (k) { over.addEventListener(k, rest); });
   }
-  /* The phone's keyboard under it (lib/sheetswipe.js overKeys), and the room its foot keeps for the home bar given up while it is. READ AGAIN UNTIL IT RESTS:
-     coming or going, a phone can say a size it is only passing through, and then nothing more (the owner's iPhone, Nov 14: social/static/social.js). */
-  function rest() { keys(); [120, 300, 700, 1600].forEach(function (ms) { setTimeout(keys, ms); }); }
+  /* THE PHONE'S KEYBOARD UNDER IT. Asked of the outermost window there is: a phone takes its keyboard off that one alone, and an editor over a host's page
+     is in a frame, which is told nothing of it (lib/textwrite.js outer, lib/bloob.js room). The place keeps to what can be seen, its own paper going on
+     behind the keys, and gives up the room its foot has for the home bar. WHERE A PHONE LAYS ITS BAR OVER WHAT IT SAYS CAN BE SEEN and does not say so
+     (the owner's iPhone, Nov 22: lib/textwrite.js over-bar) there is less taken than keys and bar come to, and the paper keeps the bar's room under Done. */
+  function outer() { return global.SkriblText && global.SkriblText.outer ? global.SkriblText.outer() : { w: global, off: 0 }; }
   function keys() {
     if (!on) return;
-    var S = global.SkriblSheetSwipe, vv = global.visualViewport;
-    if (S && S.overKeys) S.overKeys(over, sheet);
-    over.classList.toggle('is-keys', !!vv && global.innerWidth <= 640 && vv.height * vv.scale < global.innerHeight - 120);
+    var out = outer(), W = out.w, v = W.visualViewport, phone = !!v && global.innerWidth <= 640 && Math.abs((v.scale || 1) - 1) < 0.01;
+    var top = phone ? Math.max(0, v.offsetTop - out.off) : 0, foot = phone ? Math.min(global.innerHeight, v.offsetTop + v.height - out.off) : global.innerHeight;
+    var k = phone ? W.innerHeight - v.height : 0, up = k > 120;
+    over.style.top = up ? top + 'px' : '';
+    over.style.bottom = up ? 'auto' : '';
+    over.style.height = up ? foot - top + 'px' : '';
+    sheet.style.maxHeight = up ? foot - top - 12 + 'px' : '';
+    over.classList.toggle('is-keys', up);
+    over.classList.toggle('is-bare', up && k < W.innerHeight * 0.43 && /iPhone/.test(global.navigator.userAgent));
+    var more = up ? sheet.scrollHeight - sheet.clientHeight : 0;
+    if (more > 1 && !pic.hidden) {
+      high = Math.max(48, pic.offsetHeight - more);
+      sheet.style.setProperty('--tell-high', high + 'px');
+      try { global.localStorage.setItem(FIT, JSON.stringify({ w: global.innerWidth, h: high })); } catch (e) { /* asked again the next time */ }
+    }
   }
+  function hear(W) {
+    if (heard) try { ['resize', 'scroll'].forEach(function (k) { heard.removeEventListener(k, keys); }); } catch (e) { /* its page has gone */ }
+    heard = W && W.visualViewport || null;
+    if (heard) ['resize', 'scroll'].forEach(function (k) { heard.addEventListener(k, keys); });
+  }
+  /* READ AGAIN UNTIL IT RESTS: coming or going, a phone can say a size it is only passing through, and then nothing more (the owner's iPhone, Nov 14:
+     social/static/social.js). */
+  function rest() { keys(); [120, 300, 700, 1600].forEach(function (ms) { setTimeout(keys, ms); }); }
   function left() {
     var n = on.most - box.value.length;
     hint.textContent = n > NEAR ? SAYS : SAYS + ' ' + (n > 0 ? count(n, 'letter') + ' left.' : 'That’s as long as it can be.');
@@ -166,7 +191,9 @@
       pic.style.background = o.ground || '';
       pic.style.setProperty('--tell-ratio', (o.ratio || 1.3333).toFixed(4));
     }
+    try { var fit = JSON.parse(global.localStorage.getItem(FIT) || 'null'); if (fit && fit.w === global.innerWidth && fit.w <= 640) sheet.style.setProperty('--tell-high', fit.h + 'px'); else sheet.style.removeProperty('--tell-high'); } catch (e) { /* the size it has by itself */ }
     over.hidden = false;
+    hear(outer().w);
     keys();
     /* THE BOX HAS THE CARET BEFORE THE PRESS IS OVER, or an iPhone brings no keyboard. */
     if (global.SkriblModal) global.SkriblModal.open(sheet, o.opener || null);
@@ -183,7 +210,8 @@
     var o = on, S = global.SkriblSheetSwipe;
     o.wrote(box.value);
     on = null;
-    function gone() { over.hidden = true; over.classList.remove('is-keys'); over.style.cssText = ''; sheet.style.maxHeight = ''; pic.firstChild.removeAttribute('src'); }
+    hear(null);
+    function gone() { over.hidden = true; over.classList.remove('is-keys', 'is-bare'); over.style.cssText = ''; sheet.style.maxHeight = ''; pic.firstChild.removeAttribute('src'); }
     if (global.SkriblModal) global.SkriblModal.close(sheet);      // (the keyboard goes with the caret)
     if (o.done) o.done();
     if (S && S.isBottomSheet(sheet)) S.slideOut(sheet, { done: gone, fadeBg: [over] });
