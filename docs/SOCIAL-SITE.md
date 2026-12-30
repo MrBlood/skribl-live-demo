@@ -9108,15 +9108,18 @@ Checks: `verify_him.py`.
 
 ## 171. Blooby in an empty place (Dec 30)
 
-The owner's Yes to "An empty place" on "Where Blooby turns up". Where there is nothing yet, he looks over the button there, has a look round, comes right up with
-his two round hands on it, and waves. He stays a while, looking about, then goes, and comes again. Near him with a finger, or a mouse, and he ducks.
+The owner's Yes to "An empty place" on "Where Blooby turns up"; and, shown him waving there: "Is there a way to communicate ho hum nothing here rather than Blooby
+saying hey what's up. Not sad but a little expectant?" So where there is nothing yet, he is waiting for it too. He looks over the button there for what there might be,
+comes right up with his two round hands on it and his mouth level, and taps it with one of them, three times; looks aside, and back; blinks once; looks up to where the
+first one would be; sighs; and a while later taps again. (Of three ways filmed: "Tapping the button. That's good", and "Maybe blink once". The others were his cheek on
+his hand, and just his eyes.) Near him with a finger, or a mouse, and he ducks.
 
 **Where.** Nothing in Activity ("Make a drawing"), no letters yet ("Write a letter"), and a new Studio. He is there instead of the small still picture of him those
 pages had, in the same 82px, so nothing on them is further down than it was; a new Studio had none, and he has his own room there, under Draw and Flip and over the
 quiet line. Once there is something there he isn't, and neither are his files (`_him.html`: `him('button')`, `him('line')`, `him_files()`).
 
 **Where there is no button it is his own line he looks over**, drawn first, as a pen draws it: a new Studio, and Letters for somebody who has nobody yet to write to.
-No hand of his is on it: a line is nothing to hold on to, and a hand at each end of one is a small car.
+He taps it with the one hand: one at each end of a line is a small car.
 
 **He is behind it.** What is under the edge isn't seen, his hands lie over the button's own edge, and a press on them is the button's. In the dark his light comes up
 behind the button as he does, round, and goes as he goes; the words stand in front of it.
