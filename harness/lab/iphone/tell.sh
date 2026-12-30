@@ -21,8 +21,8 @@ COOKIE=$(python3 -c "import json; s=json.loads(open('/tmp/seat.js').read()[len('
 go() { TEST_RUNNER_LAB_COOKIE="$COOKIE" TEST_RUNNER_LAB_OUT=/tmp/lab TEST_RUNNER_LAB_MARK="${MARK:-}" TEST_RUNNER_LAB_POSTS="$IDS" TEST_RUNNER_LAB_SITE=http://localhost:5001 TEST_RUNNER_LAB_SCRIPT=/tmp/lab/say.js xcodebuild test-without-building -project Lab.xcodeproj -scheme Lab -destination "id=$UDID" -derivedDataPath /tmp/dd "$@" >> /tmp/test.txt 2>&1; echo "tested after ${SECONDS}s"; }
 T=-only-testing:LabUITests/Tell
 xcrun simctl ui "$UDID" appearance light
-go $T/test1Sheet $T/test3Other $T/test2Dots
-xcrun simctl ui "$UDID" appearance dark; MARK=-dark go $T/test1Sheet
+go $T/test1Sheet $T/test3Other $T/test2Frame
+xcrun simctl ui "$UDID" appearance dark; MARK=-dark go $T/test1Sheet $T/test3Other
 kill $SERVE
 grep -E "error:|Test Case.*(passed|failed)" /tmp/test.txt | cut -c1-300 | head -30
-echo "===== SAID"; cut -c1-1000 /tmp/lab/said.txt; echo "===== SERVER"; grep -E '" (4|5)[0-9][0-9] ' /tmp/lab-server.log | sort | uniq -c | head -20; echo "===== PICTURES"; LAB_BIG='(a[23]|b[0-3]|c[23])-' python3 padpics.py
+echo "===== SAID"; cut -c1-1000 /tmp/lab/said.txt; echo "===== SERVER"; grep -E '" (4|5)[0-9][0-9] ' /tmp/lab-server.log | sort | uniq -c | head -20; echo "===== PICTURES"; LAB_BIG='(a[123]|b[0-3]|c[23]|d[23])-' python3 padpics.py

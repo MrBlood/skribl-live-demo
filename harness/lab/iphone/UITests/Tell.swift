@@ -51,12 +51,21 @@ final class Tell: XCTestCase {
     app.typeText(words); rest(1.4); shot(n + "3-typed"); where_("typed"); tell("in the box: “\(says()?.v ?? "")”"); over("typed", early); expect(says()?.told == says()?.v.trimmingCharacters(in: .whitespaces) && (says()?.told.count ?? 0) > 40, "what is typed is the drawing's as it is typed")
     press("ok"); until("the sheet again") { $0.box["place"] == nil && $0.keys < 60 }; rest(1.0); if !b { shot(n + "4-after") }; expect(says()?.says == "Described", "the button says \(says()?.says ?? "")"); tell("errs \(says()?.errs ?? [])")
   }
-  func test1Sheet() { sheet("a", false) }
+  func test1Sheet() { sheet("a", false); posted("b") }
   func test3Other() { sheet("c", true) }
-  func test2Dots() {
-    open("/p/" + (ids["juno"] ?? ""), "dots"); rest(2.0); press("dots"); rest(1.4); shot("b0-pressed"); if says()?.box["describe"] == nil { tell("one press did not bring the menu; another"); press("dots") }
-    until("the menu") { $0.box["describe"] != nil }; rest(1.0); shot("b1-menu"); where_("the menu")
-    press("describe"); until("the keyboard") { $0.keys > 200 && $0.box["place"] != nil }; let early = says()?.box["pic"]; rest(1.8); shot("b2-keys"); where_("over the keys, on a post"); over("opened, on a post", early); tell("what moved: " + (says()?.trail ?? ""))
-    app.typeText("Three things: a small house, a tree, and the sun."); rest(1.2); shot("b3-typed"); where_("typed, on a post"); over("typed, on a post", early); press("ok"); until("said by the player", 14) { $0.told.contains("small house") }; rest(0.8); shot("b4-after"); tell("the player says: “\(says()?.told ?? "")”"); tell("errs \(says()?.errs ?? [])")
+  /// ...posted, and described from the post's own menu: its picture, its words with the caret after them, some more.
+  func posted(_ n: String) {
+    press("go"); until("the post", 40) { $0.at.hasPrefix("/p/") && $0.box["dots"] != nil && $0.told.contains("cat sitting") }; rest(3.0); shot(n + "0-post"); tell("its player: “\(says()?.told ?? "")”")
+    press("dots"); rest(1.4); if says()?.box["describe"] == nil { tell("one press did not bring the menu; another"); press("dots") }
+    until("the menu") { $0.box["describe"] != nil }; rest(1.0); shot(n + "1-menu")
+    press("describe"); until("the keyboard") { $0.keys > 200 && $0.box["place"] != nil }; let early = says()?.box["pic"]; rest(1.8); shot(n + "2-keys"); where_("over the keys, on a post"); over("opened, on a post", early); tell("in the box: “\(says()?.v ?? "")”"); tell("what moved: " + (says()?.trail ?? ""))
+    app.typeText(" One long tail."); rest(1.2); shot(n + "3-typed"); over("typed, on a post", early); press("ok"); until("said by the player", 14) { $0.told.contains("One long tail") }; rest(0.8); shot(n + "4-after"); tell("the player says: “\(says()?.told ?? "")”"); tell("errs \(says()?.errs ?? [])")
+  }
+  /// The Pad over a page of the site: the keyboard is that page's, and the frame is told nothing of it.
+  func test2Frame() {
+    open("/explore?frame", "post"); until("the cat", 40) { $0.at == "/explore" }; rest(1.2)
+    press("post"); until("the sheet") { $0.box["line"] != nil && $0.box["go"] != nil }; rest(1.6); shot("d1-sheet"); where_("the sheet, over a page")
+    press("line"); until("the keyboard") { $0.keys > 200 && $0.box["place"] != nil }; let early = says()?.box["pic"]; rest(1.8); shot("d2-keys"); where_("over the keys, over a page"); over("opened, over a page", early); tell("what moved: " + (says()?.trail ?? ""))
+    app.typeText(words); rest(1.2); shot("d3-typed"); over("typed, over a page", early); press("ok"); until("the sheet again") { $0.box["place"] == nil && $0.keys < 60 }; rest(1.0); expect(says()?.says == "Described", "the button says \(says()?.says ?? "")"); tell("errs \(says()?.errs ?? [])")
   }
 }
