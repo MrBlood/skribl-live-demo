@@ -98,6 +98,13 @@ def beside(was, im, by=.035):
     return sum((round(x / by), round(y / by)) not in near_ for x, y, _c in ink(im))
 
 
+def goes_on(sides, most=8):
+    """How far along an edge what is on the far side of it has to be moved to go on from what is on the near one, in dots: none, where the two are one picture."""
+    def cost(d):
+        return sum(abs(p - q) for near_, far_ in sides for p, q in zip(near_[most:-most], far_[most + d:]))
+    return min(range(-most, most + 1), key=lambda d: (cost(d), abs(d)))
+
+
 def bareness(im):
     """What share of a picture is as light as the words' paper."""
     h = round(120 * im.height / im.width)
@@ -191,7 +198,7 @@ with sync_playwright() as pw:
 
     @part(2)
     def _():
-        reads, grew, colours = {}, {}, None
+        reads, grew, colours, wears = {}, {}, None, []
         for name, kw in (("paper", {}), ("a photo", dict(photo=photo((150, 92, 52)))), ("dark paper", dict(ground=NIGHT, lines=[line("#fff4d6", (.1, .3), (.9, .3)), line("#8f7bff", (.2, .5), (.5, .4), (.8, .5))])), ("a tall one", dict(size=TALL))):
             words = LONG() if "size" in kw else {**pen.write(POEM, {"style": "script", "size": .058}, WIDE, NIGHT), "comes": "wind"} if "ground" in kw else blown
             pid, _s = post("The wind on " + name, words, **kw)
@@ -200,6 +207,8 @@ with sync_playwright() as pw:
             begun(s)
             was = s.shot()
             least, all_ = 99, [bareness(was)]
+            if name == "a photo":
+                wears.append(s.run(INKS))
             for _k in range(17):
                 on(s, 160)
                 s.pg.wait_for_timeout(210)      # (its ink has turned)
@@ -207,6 +216,8 @@ with sync_playwright() as pw:
                     break
                 im, (own, hair) = s.shot(), s.run(INKS)
                 least = min(least, contrast(rgb(own), rgb(hair)))
+                if name == "a photo" and _k in (1, 3, 11):      # (an eighth of its way, and a quarter: the photo is under it still; and well past the middle, with only paper there)
+                    wears.append([own, hair])
                 all_.append(bareness(im))
                 if name == "a photo" and _k == 6:      # (a little over two fifths of its way: the last of it, and its threads)
                     dots = [c for _x, _y, c in ink(im, by=40)]
@@ -216,6 +227,7 @@ with sync_playwright() as pw:
             reads[name], grew[name] = round(least, 1), all_
             s.close()
         check("the name reads all the way, 4.5 to 1 or more against the hair of ground round it", min(reads.values()) >= 4.5, json.dumps(reads))
+        check("...in the ink it has on the photo while the photo is under it, and in the paper's once it has gone", len(wears) == 4 and wears[0] == wears[1] == wears[2] != wears[3], json.dumps(wears))
         p = grew["a photo"]
         check("...a photo is a photo until it lets go, and then it comes off in strands, never less of its paper to be seen than a moment before, and no part of it at once", p[0] < .03 and p[1] < .08 and p[-1] > .9 and all(y >= x - .03 for x, y in zip(p, p[1:])) and max(y - x for x, y in zip(p, p[1:])) < .5, json.dumps(p))
         ACROSS = [(.25 + .5 * k / 40, .3) for k in range(41)]
@@ -241,9 +253,13 @@ with sync_playwright() as pw:
         s.press("skribl")
         held(s, 0)
         on(s, MS - 40)
-        dips = [unlike(there, s.shot(), 60), *landing(s, there, 60)]
+        almost, dips = s.shot(), landing(s, there, 60)
         s.close()
-        check("...and letters no hand here has, which have no line to fly, are there as it lands and not a moment after", max(dips) < 1.2, json.dumps(dips))
+        # (Its first line, which is in them, asked alone: the other flies, and is on its way still.)
+        ys = sorted({y for _x, y, _c in ink(there, by=150)})
+        foot = next((y for y, z in zip(ys, ys[1:]) if z - y > .03), 1)
+        have = [sum(y <= foot for _x, y, _c in ink(im, by=150)) for im in (there, almost)]
+        check("...and letters no hand here has, which have no line to fly, are there as it lands and not a moment after", have[0] > 60 and have[1] > .6 * have[0] and max(dips) < 1.2, json.dumps([have, dips]))
         check("...what is in the air is in the photo's own colours", colours is not None and colours[0] > 200 and colours[1] > .8 * colours[0], json.dumps(colours))
 
     @part(3)
@@ -289,7 +305,7 @@ with sync_playwright() as pw:
             bare(s).pg.wait_for_timeout(500)
             shoot = lambda: Image.open(io.BytesIO(s.pg.screenshot())).convert("RGB")  # noqa: B023, E731
             begun(s)
-            gaps, beyond = [], []
+            gaps, beyond, sides_ = [], [], []
             for _k in range(20):
                 on(s, 110)
                 z = s.run(SEAM)
@@ -305,13 +321,15 @@ with sync_playwright() as pw:
                     beyond.append(sum(far(at(x, y), PAPER_RGB) > 60 for x in range(4, round(w) - 4, 4) for y in range(round(t) - 60, round(t) - 2, 4)))
                 else:
                     pairs = [(at(x - 1.5, y), at(x + 1.5, y)) for x in (l_, l_ + w) for y in range(round(t) + 6, round(t + h) - 6, 3)]
+                    sides_ += [[[sum(at(x + d, y)) for y in range(round(t) + 6, round(t + h) - 6)] for d in ds] for x, ds in ((l_, (1.5, -1.5)), (l_ + w, (-1.5, 1.5)))]
                     beyond.append(sum(far(at(x, y), PAPER_RGB) > 60 for x in (*range(6, round(l_) - 4, 6), *range(round(l_ + w) + 6, round(z["a"][2]) - 6, 6)) for y in range(round(t) + 6, round(t + h) - 6, 3)))
                 gaps.append(sum(far(p, q) > 90 for p, q in pairs) / len(pairs))
             s.pg.evaluate("() => letGo()")
             s.lands("bloob")
             s.pg.wait_for_timeout(300)
             left = s.run(SEAM)
-            check(f"in full screen it blows across the whole glass, with no seam at the paper ({name}), and nothing of it is left", max(gaps) < .09 and (size is None or max(beyond) > 60) and not left["air"] and left["all"] == 0, json.dumps([[round(g, 3) for g in gaps], beyond, left["air"], left["all"]]))
+            off = goes_on(sides_) if sides_ else 0
+            check(f"in full screen it blows across the whole glass, with no seam at the paper ({name}), and nothing of it is left", max(gaps) < .09 and (size is None or max(beyond) > 60 and abs(off) <= 1) and not left["air"] and left["all"] == 0, json.dumps([off, [round(g, 3) for g in gaps], beyond, left["air"], left["all"]]))
             held(s, 900)
             s.run("() => E.dispatchEvent(new CustomEvent('skribl:leavefull', { bubbles: true }))")
             s.until("!E.classList.contains('is-immersive')")
