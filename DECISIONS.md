@@ -82122,3 +82122,17 @@ MENDED WITH IT, seen in the new Post clip: in the dark his light, as a drawing g
 LOOKED AT FIRST: his icon, his Home Screen icon, his card, the kind cards and the splash's strip. His hands on an edge are the Home Screen icon's own.
 THE CHECKS. `verify_him` 6 to 10, thirty-nine rows; TWENTY-FOUR BREAKS, every one noticed, and one more of the leap's light. `verify_socialactivity` 9, `verify_socialapp` 3 and `verify_studio` 4 said the small picture was there, and say he is. The page's own clock is held and given a step at a time (`clockfilm.py` CLOCK), so eighteen seconds of him are read in five. TWO REDS THAT WERE THE CHECK'S: a wait of the page's own, which waited by the clock that was held; and, in the iPhone's engine, a page's load, which waits for the very picture the check was holding.
 AGAINST THE PILLARS: kind (somebody is there where a place is empty), playful (he ducks), simple (nothing to learn, and the button is where it was), never busy (one thing moves, and only where there is nothing else). DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? A little: an empty Studio is less of a blank stare.
+
+## After v331 -- The first time somebody draws back on you, Blooby holds it up (Dec 30, 1 PM on; the owner's Yes to it as last drawn, 10:28 AM: "first drawback is good"; built and filmed, and asked)
+
+WHAT IT IS, as they said yes to it on "His light, and his shoes": a card over the list in Activity, "Theo drew back on your drawing", "Your first one"; he comes up from its foot with theirs, holds it still, and blinks with happy eyes, twice and then a long one. No shake. The whole card opens it.
+WHAT THE MOCK HAD NOT DECIDED, and what was:
+- WHICH ONE IS THE FIRST: the oldest there ever was on anything of yours by somebody else, for as long as it is new to you. Two before you next look, and the first of them has the card. One you can't see any more, or have hidden from your post, is still the first there was: nobody else's takes its place.
+- ONCE: opening Activity is what makes it seen; the next time it is a row as any other.
+- WHAT HE HOLDS: the draw-back's own sharp picture (it has been kept since Dec 13), so it is theirs over yours, whole, in its own shape: 196 by 147 where the mock's was, a tall one 123 by 218. His hands cover a round bit of its two top corners, as on his Home Screen icon.
+- THE WORDS: "on your drawing", as Activity says it everywhere, where the mock said "on your cat"; and what they wrote with it, in quotes.
+IN THE DARK he has his light in the card, round behind his face and hands, which the mock had not: without it his line was gone there (1.2 to 1 over his head); 3 to 1 or better all the way round now, and it stops short of the words.
+FOUND BY ITS OWN CHECKS: his light had a limit of its own (a third more than his height) and was cut short over his head; and with a picture that never comes the words stood on the card's very foot.
+THE CHECKS. `verify_him` 11 and 12, nineteen rows; TWENTY-TWO BREAKS, every one noticed.
+AGAINST THE PILLARS: kind and playful (somebody answered you, and it is met with joy), simple (one card, one press), never busy (once, ever). DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? Yes: the first time somebody answers what you made is held up for you to see. ("The art's impact is known, and rewarded by its viewers.")
+FLIP: nothing; it is the site's.
