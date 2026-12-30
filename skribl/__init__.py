@@ -622,6 +622,7 @@ def create_blueprint(session=None, url_prefix=None,
         # being typed into the HTML and drifting (they had, to 60/280 against
         # an 80/300 column — outside review, low severity).
         from .core import MAX_CAPTION_CHARS, MAX_TITLE_CHARS, THEME_GROUND
+        from .telling import MAX_TOLD
         from .wrapping import READY_PAPERS
         return {"skribl_asset": lambda filename: asset_url(bp, filename),
                 "skribl_problem_url": problem_url,
@@ -634,7 +635,8 @@ def create_blueprint(session=None, url_prefix=None,
                 # between each.
                 "skribl_worker_scopes": lambda: " ".join(bp.skribl_worker_scopes()),
                 "skribl_limits": {"title": MAX_TITLE_CHARS,
-                                  "caption": MAX_CAPTION_CHARS},
+                                  "caption": MAX_CAPTION_CHARS,
+                                  "told": MAX_TOLD},
                 # The two grounds _skribl_app_identity.html stamps on its
                 # theme-color meta (SK-AUD-013).
                 "skribl_theme_ground": THEME_GROUND,

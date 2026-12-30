@@ -1,0 +1,27 @@
+/* DESCRIBE IT: the one small place where somebody says what their drawing shows, for somebody who can't see it (lib/describe.js, which asks for this;
+   the owner's Yes to A, Dec 30). The Post sheet's own field, hint and button (styles.css) on the menu's paper: a sheet at a phone's foot, over its
+   keyboard when that is up, and a card in the middle of a desk. */
+.tell-over { position: fixed; inset: 0; z-index: 400; background-color: rgba(23, 19, 31, .5); }
+.tell-over[hidden], .tell-pic[hidden] { display: none; }
+/* THE SIZE IT IS OVER THE KEYBOARD, from the start: the drawing is given what a phone's keyboard (336px) and the rest of this leave of the screen, and
+   gives some back where that is not enough, never the box. */
+.tell { --tell-high: clamp(96px, calc(100dvh - 618px), 240px); position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px;
+  max-height: calc(100dvh - 12px); padding: 6px 26px calc(16px + var(--home-bar, env(safe-area-inset-bottom, 0px))); overflow: hidden auto; overscroll-behavior: contain;
+  border-radius: 26px 26px 0 0; background: var(--menu-paper); box-shadow: 0 0 0 var(--edge) var(--menu-paper-edge); }
+.is-keys > .tell { padding-bottom: 8px; }
+.tell-grip { position: relative; flex: none; align-self: center; width: 40px; height: 5px; margin: 12px 0 2px; border-radius: 3px; background: var(--text-secondary); opacity: .7; cursor: pointer; }
+.tell-grip::after { content: ""; position: absolute; inset: -12px -30px; }
+.tell-head { flex: none; margin: 0; font-size: 15px; font-weight: 400; line-height: 1.35; color: var(--text-secondary); }
+.tell-head b { font-weight: 700; color: var(--text-primary); }
+.tell-pic { flex: 0 1 auto; min-height: 48px; align-self: center; width: min(100%, calc(var(--tell-high) * var(--tell-ratio, 1.3333))); aspect-ratio: var(--tell-ratio, 1.3333); border-radius: 14px; overflow: hidden;
+  box-shadow: 0 0 0 var(--edge) var(--hairline); }
+.tell-pic img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.tell > .post-textarea { flex: none; height: 110px; box-sizing: border-box; }
+.tell > .post-speed-hint, .tell > .post-submit { flex: none; }
+.tell > .post-submit { margin: 2px -4px 0; }
+@media (min-width: 641px) {
+  .tell { --tell-high: clamp(96px, calc(100dvh - 300px), 285px); left: 50%; right: auto; top: 50%; bottom: auto; width: min(460px, calc(100vw - 48px)); transform: translate(-50%, -50%); gap: 10px;
+    max-height: calc(100dvh - 24px); padding: 18px 26px 14px; border-radius: 20px; }
+  .tell-grip { display: none; }
+  .tell > .post-submit { margin: 4px -4px 4px; padding: 14px; font-size: 15px; }
+}

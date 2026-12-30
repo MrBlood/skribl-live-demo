@@ -6,8 +6,9 @@
    (lib/postsheet.js, lib/postname.js, each editor's): this only says which row is up, and reads what each has picked off the row itself.
    APPEAR, how the words come (`comes` everywhere in the code), wears the mark of the way that is picked as well: each way's is in the button, and one shows.
 
-   A BUTTON IS THERE WHERE ITS ROW IS: words on the back or none, a name or none, the Pad's speeds (a Flip has none); what is there is known as the sheet
-   opens, and does not change while it is up. Where fewer than two are (a wrap done again: lib/rewrap.js) there is nothing to pick between, and the row
+   A BUTTON IS THERE WHERE ITS ROW IS: a name or none, the Pad's speeds (a Flip has none); what is there is known as the sheet opens, and does not change
+   while it is up. WORDS IS ALWAYS THERE where the posts made here take them (since Dec 30, the owner's Yes to A of "Describe a drawing"): with none on the
+   back it is where the drawing is described for somebody who can't see it (lib/describe.js), and says "None yet" or "Described". Where fewer than two are (a wrap done again: lib/rewrap.js) there is nothing to pick between, and the row
    stands alone.
    A host that opens the sheet to change one thing ("Viewers start at Auto · Change") has that row up: at(), from editor_compose.js.
    They are tabs: one stop for Tab, the arrows between them. */
@@ -19,7 +20,10 @@
   var $ = function (q) { return sheet.querySelector(q); };
   var said = function (q) { var e = $(q); return e ? e.textContent.trim() : ''; };
   var SAYS = {
-    words: function () { return $('#postItsBloobSeg [data-who="me"].on') ? 'For you' : 'With it'; },
+    // (A Bloob first: who it is for. With none, whether the drawing has been described.)
+    words: function () {
+      return !$('#postItsBloob:not([hidden])') ? ($('#postTellBtn:not(.is-empty)') ? 'Described' : 'None yet') : $('#postItsBloobSeg [data-who="me"].on') ? 'For you' : 'With it';
+    },
     comes: function () { var e = $('#postComes [aria-pressed="true"]'); return e && e.getAttribute('data-says') || said('#postComes [aria-pressed="true"]'); },
     wrap: function () {
       var paper = $('#postWrapPaper:not([hidden]) .post-wrap-tile[aria-pressed="true"]'), at = said('#postWrapHint'), m;
@@ -32,10 +36,10 @@
   };
   var all = Array.prototype.map.call(row.children, function (b) {
     var key = b.getAttribute('data-post-choice'), room = doc.getElementById('postRoom-' + key);
-    return { key: key, btn: b, room: room, field: room.firstElementChild, says: b.querySelector('.post-choice-says') };
+    return { key: key, btn: b, room: room, fields: Array.prototype.slice.call(room.children), says: b.querySelector('.post-choice-says') };
   });
   var up = null, picked = false;      // (picked: by somebody; until then the first that is there is up, whichever comes)
-  function there(c) { return !c.field.hidden && (c.key === 'wrap' || !sheet.classList.contains('is-rewrap')); }
+  function there(c) { return c.fields.some(function (f) { return !f.hidden; }) && (c.key === 'wrap' || !sheet.classList.contains('is-rewrap')); }
 
   /* What each says, and which are there. */
   function look() {

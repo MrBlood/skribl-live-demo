@@ -153,17 +153,19 @@ def inks_of(payload):
     HOW MUCH OF IT a color is: how far its lines go times how wide they are, a
     dot its own width across; every page of a Flip. What was rubbed out is not
     ink, and neither is a line in the paper's own color, which is how some
-    people rub out (over a photo it is seen, and is). Pure, and one walk of the
-    points. lib/describe.js inksOf is this, line for line."""
+    people rub out (over a photo it is seen, and is: a Flip's one photo is under
+    every page, and its first says so). Pure, and one walk of the points.
+    lib/describe.js inksOf is this, line for line."""
     if not isinstance(payload, dict):
         return ""
     frames = payload.get("frames")
     pages = [f for f in frames if isinstance(f, dict)] if isinstance(frames, list) and frames else [payload]
+    photo = any(page.get("photo") for page in pages)
     much = {}
     for page in pages:
         points, ground = page.get("strokes"), page.get("background")
         ground = ground.get("color") if isinstance(ground, dict) else None
-        ground = ground[:7].lower() if isinstance(ground, str) and not page.get("photo") else None
+        ground = ground[:7].lower() if isinstance(ground, str) and not photo else None
         last = None
         for p in points if isinstance(points, list) else ():
             if not isinstance(p, dict):

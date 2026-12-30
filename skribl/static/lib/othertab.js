@@ -261,9 +261,9 @@
      enough, undone ones too; with none of its own, its photo's or its song's
      own key, the words waiting in Text's box, or those on its back, begun at one
      moment. `whole`: all there is of it, every line, each of those, the words
-     typed for its post, and the ones on its back AS THEY STAND (Dec 27: the
-     same lines in two tabs, a poem typed behind one of them, and the copy that
-     had it was judged one too many). A copy that will not read holds nothing:
+     typed for its post, those that say what it shows, and the ones on its back
+     AS THEY STAND (Dec 27: the same lines in two tabs, a poem typed behind one
+     of them, and the copy that had it was judged one too many). A copy that will not read holds nothing:
      the drawing waits, and nothing is lost. */
   function starts(d) {
     var P = global.SkriblPointPack, out = {};
@@ -285,14 +285,14 @@
           b.bloob ? [!!a.bloob && (whole ? JSON.stringify(a.bloob) === JSON.stringify(b.bloob) : a.bloob.at === b.bloob.at)] : []);
       if (!whole) return (lines.length ? lines : rest).some(Boolean);
       var all = lines.concat(rest, b.mediaInIdb ? [!!a.mediaInIdb] : [],   // (a flip from before its files had keys)
-        b.post ? [JSON.stringify(a.post) === JSON.stringify(b.post)] : []);
+        b.post ? [JSON.stringify(a.post) === JSON.stringify(b.post)] : [], b.told ? [a.told === b.told] : []);
       return !!all.length && all.every(Boolean);
     } catch (_) { return false; }
   }
   // A drawing as it stands, in a few characters (done): its lines, their colours, its media, its words not written
-  // yet or not posted yet, and the ones on its back.
+  // yet or not posted yet, the ones on its back, and those that say what it shows.
   function sum(d) {
-    var t = JSON.stringify([d.frames, d.packed, d.strokes, d.recolors, d.photoMeta || d.photo, d.musicMeta, d.text, d.post].concat(d.bloob ? [d.bloob] : [])), h = 0;
+    var t = JSON.stringify([d.frames, d.packed, d.strokes, d.recolors, d.photoMeta || d.photo, d.musicMeta, d.text, d.post].concat(d.bloob ? [d.bloob] : [], d.told ? [d.told] : [])), h = 0;
     for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0;
     return t.length + '.' + h;
   }

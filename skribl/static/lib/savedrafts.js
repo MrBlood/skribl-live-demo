@@ -1142,7 +1142,7 @@
   function work(p, inkOnly) {
     return JSON.stringify(p, function (k, v) {
       if (STAMPED[k] || (inkOnly && MEDIA[k])) return undefined;
-      if (k === 'bloob' && !v) return undefined;      // (no words on its back, said or not said: the same drawing)
+      if ((k === 'bloob' || k === 'told') && !v) return undefined;      // (no words of its own, said or not said: the same drawing)
       if (typeof Blob !== 'undefined' && v instanceof Blob) return { blob: v.size, type: v.type };
       if (!v || typeof v !== 'object' || Array.isArray(v)) return v;
       var o = {};
