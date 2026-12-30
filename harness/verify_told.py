@@ -848,7 +848,7 @@ with sync_playwright() as pw:
         s.pg.locator(".tell .post-submit").tap()
         has = 0
         for _i in range(60):
-            has = OWN.connect().execute("select count(*) from skribl_drafts where payload_json like ?", ("%And a path.%",)).fetchone()[0]
+            has = OWN.connect().execute("select count(*) from skribl_drafts where cast(payload_json as text) like ?", ("%And a path.%",)).fetchone()[0]
             if has:
                 break
             s.pg.wait_for_timeout(100)
