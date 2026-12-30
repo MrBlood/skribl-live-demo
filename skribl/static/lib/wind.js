@@ -61,17 +61,17 @@
      out. A strand is some three px of it: it lets go when the lock it is in does, slides off drawing itself out, and thins to nothing. null, and there is no
      chip to ask. */
   var POINT = 'attribute vec2 p;varying vec2 v;void main(){v=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}';
-  var DOT = 'precision highp float;varying vec2 v;uniform sampler2D a,b;uniform vec2 z,d;uniform vec3 g;float s=0.;' +
+  var DOT = 'precision highp float;varying vec2 v;uniform sampler2D a,b;uniform vec2 z,d;uniform vec3 g;uniform float e;float s=0.;' +
     'float S(float x){x=clamp(x,0.,1.);return x*x*(3.-2.*x);}float H(float n){return fract(sin(n*12.9898)*43758.5453);}' +
-    'void main(){s=d.x;vec2 q=v*z;float X=v.x,air=S((s-.1)/.2)*(1.-S((s-.78)/.2)),' +
+    'void main(){s=d.x;vec2 q=v*z;float X=v.x,air=S((s-.1)/.2)*(1.-S((s-.78)/.2))*S(min(q.y,z.y-q.y)/24.),' +
     'l=d.y*' + BENDS.toFixed(1) + '*S((s-' + CROSSES + '*X)/' + LEANS + ')*(.35+.65*(1.-v.y))*(1.+.24*sin(X*9.-s*60.)),' +
     'w=sin(6.2832*(q.x/172.-s*6.2)+q.y*.013)+.42*sin(6.2832*(q.x/73.-s*9.4)+q.y*.021+1.3),' +
     'y=q.y-' + WAVES.toFixed(1) + '*air*w,n=y/3.4+.9*sin(y*.21)+.6*sin(y*.083+2.),k=floor(n),' +
-    't=(s-' + GOES + '-.07-.07*(.6*sin(k*.31)+.4*sin(k*.83+1.))-.05*H(k))/.42,D=pow(clamp(t,0.,1.),1.7)*1.25,' +
-    'x=(q.x-D*z.x-l*(t>0.?1.-S(D*40.):1.))/(1.+1.4*D),' +
-    'm=(1.-S((D-.02)/.55))*(1.-S((X-.72)/.28)*S(D*6.))*mix(1.,S(x/(34.+40.*H(k+9.))),S(D*60.));' +
+    't=(s-' + GOES + '-.07-.07*(.6*sin(k*.31)+.4*sin(k*.83+1.))-.018*H(k))/.42,D=pow(clamp(t,0.,1.),1.7)*1.25,' +
+    'x=(q.x-D*z.x-l*(t>0.?1.-S(D*40.):1.))/(1.+2.4*D),' +
+    'm=(1.-S((D-.02)/.55))*(1.-S((X-.68)/.3)*S(D*14.))*mix(1.,S(x/(34.+40.*H(k+9.))),S(D*60.));' +
     'vec3 o=texture2D(b,vec2(x,y)/z).rgb;' +
-    'if(t>0.)o=mix(g,o,smoothstep(m+.18,m-.18,abs(fract(n)-.5)*2.)*step(.001,m));' +
+    'if(t>0.)o=mix(g,o,smoothstep(m+e,m-e,abs(fract(n)-.5)*2.)*S(m*4.));' +
     'gl_FragColor=vec4(s>' + CROSSES + '*X?o:texture2D(a,v).rgb,1.);}';
 
   function coming(e, a, b, z, ground) {
@@ -92,9 +92,9 @@
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, pic);
       gl.uniform1i(gl.getUniformLocation(g, 'ab'.charAt(i)), i);
     });
-    ['z', 'g', 'd'].forEach(function (s) { at[s] = gl.getUniformLocation(g, s); });
+    ['z', 'g', 'd', 'e'].forEach(function (s) { at[s] = gl.getUniformLocation(g, s); });
     gl.viewport(0, 0, e.width, e.height);
-    gl.uniform2f(at.z, z[0], z[1]); gl.uniform3f(at.g, ground[0] / 255, ground[1] / 255, ground[2] / 255);
+    gl.uniform2f(at.z, z[0], z[1]); gl.uniform3f(at.g, ground[0] / 255, ground[1] / 255, ground[2] / 255); gl.uniform1f(at.e, Math.max(0.12, 0.42 * z[0] / e.width));      // (its edge: half a dot of this screen)
     return {
       put: function (s, dir) { gl.uniform2f(at.d, s, dir); gl.drawArrays(gl.TRIANGLES, 0, 3); },
       // (A page may have a few of them at once and no more: it is given back as this one is done with.)
@@ -108,7 +108,7 @@
     p.fillStyle = o.ground; p.fillRect(0, 0, w, h); I.lay(p, o.picture, w, h); q.drawImage(pic, 0, 0);
     i.setTransform(z, 0, 0, z, 0, -V * z); W.paint(i, o.words, 0, o.wrote, V, V + h0);
     var f = I.flock(o, function (any) { return !any || I.covers(pic, o.ground) ? woven(pic, o.size, ground) : []; }), S = strands(f.list);
-    I.cut(q, f.ink, z, 3); filled(left, ground);
+    I.cut(q, f.ink, z, Math.max(3, 3 / z)); filled(left, ground);      // (in a small picture a line's edge is wider than the line)
     // (How much of the glass there is to cross, and where it begins: the paper's own, unless it has the whole screen.)
     var G = o.glass, from = (G ? G[0] * real : 0) - PAST * u, span = (G ? G[2] * real : w0) + 2 * PAST * u, dir = 0, chip = null, flat = null, cover = null, shown = 0;
     S.forEach(set);
@@ -150,15 +150,15 @@
     function weave(c, s) {
       c.lineCap = c.lineJoin = 'round';
       f.list.dots.forEach(function (d) {
-        var q = d.q, k = q.x.length - 1, r = q.w[0] * smooth(part(s, 0.56 + 0.33 * d.u, 0.63 + 0.33 * d.u));
-        if (r > 0.2) { c.strokeStyle = q.col; c.lineWidth = r; c.beginPath(); c.moveTo(q.x[0], q.y[0]); c.lineTo(q.x[k] + 0.01, q.y[k]); c.stroke(); }
+        var q = d.q, k = q.x.length - 1, r = q.w[0] * smooth(part(s, 0.56 + 0.33 * d.u, 0.63 + 0.33 * d.u)), x = dir * BENDS * u * bend(q.x[0] / w0, q.y[0] / h0, s, true);
+        if (r > 0.2) { c.strokeStyle = q.col; c.lineWidth = r; c.beginPath(); c.moveTo(q.x[0] + x, q.y[0]); c.lineTo(q.x[k] + x + 0.01, q.y[k]); c.stroke(); }
       });
       S.forEach(function (t) {
         var px = 0, py = 0, pr = 0, pk = 0, ink = '', wide = -1, open = false, j, v, r, m, e, flat, up, air, x, y, k, d, col;
         for (j = 0; j < t.n; j++) {
           v = t.l[j]; r = part(s, t.a[j], t.b[j]); e = smooth(r); flat = smooth(part(r, 0, 0.42)); up = smooth(part(r, 0.7, 1)); air = sin(PI * Math.min(1, r * 1.06));
           x = mix(mix(t.x0[j], t.xc + (v - 0.5) * t.long * (1 - 0.8 * part(r, 0.4, 0.85)), flat), mix(t.bx[j], t.x1[j], up) + t.over, e);
-          y = mix(mix(t.y0[j], t.yc, flat), mix(t.line, t.y1[j], up), smooth(part(r, 0.12, 0.92))) + (WAVES * wave(x / u, y / u, s) - LIFTS) * u * air;
+          y = mix(mix(t.y0[j], t.yc, flat), mix(t.line, t.y1[j], up), smooth(part(r, 0.12, 0.92))); y += (WAVES * wave(x / u, y / u, s) - LIFTS) * u * air;
           x += dir * BENDS * u * (r < 1 ? bend(t.x0[j] / w0, t.y0[j] / h0, s) * (1 - flat) : 0) + dir * BENDS * u * up * bend(t.x1[j] / w0, t.y1[j] / h0, s, true);
           k = Math.floor((x - from) / span); x -= k * span;
           if (j) {
@@ -181,8 +181,8 @@
     function begin(s) {
       dir = s > 0.5 ? -1 : 1;
       if (anything(left, ground)) chip = coming(under, pic, left, [w0 / u, h0 / u], ground);
-      // (It has the two of them now. Until a chip has shown something its canvas is black, in some browsers: what was there stays over it for its first frames.)
-      if (chip) { cover = dir > 0 ? pic : said; cover.style.cssText = under.style.cssText; stage.insertBefore(cover, out); [pic, left].forEach(function (e) { if (e !== cover) e.width = e.height = 0; }); }
+      // (It has the two of them now. Until a chip has shown something its canvas is black, in some browsers: as it sets out what was there stays over it for its first frames.)
+      if (chip) { if (s <= 0 || s >= 1) { cover = dir > 0 ? pic : said; cover.style.cssText = under.style.cssText; stage.insertBefore(cover, out); } [pic, left].forEach(function (e) { if (e !== cover) e.width = e.height = 0; }); }
       else if (!(flat = under.getContext('2d'))) { stage.removeChild(under); under = I.canvas(w, h, stage); stage.insertBefore(under, out); flat = under.getContext('2d'); }
     }
     return { all: [pic, left, said, under, out], empty: !S.length,
