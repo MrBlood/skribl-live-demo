@@ -9104,3 +9104,24 @@ still. He is nothing to a screen reader: the words say it.
 0 by day, so it holds however the theme was chosen, and as it is changed.
 
 Checks: `verify_him.py`.
+
+## 171. Blooby in an empty place (Dec 30)
+
+The owner's Yes to "An empty place" on "Where Blooby turns up". Where there is nothing yet, he looks over the button there, has a look round, comes right up with
+his two round hands on it, and waves. He stays a while, looking about, then goes, and comes again. Near him with a finger, or a mouse, and he ducks.
+
+**Where.** Nothing in Activity ("Make a drawing"), no letters yet ("Write a letter"), and a new Studio. He is there instead of the small still picture of him those
+pages had, in the same 82px, so nothing on them is further down than it was; a new Studio had none, and he has his own room there, under Draw and Flip and over the
+quiet line. Once there is something there he isn't, and neither are his files (`_him.html`: `him('button')`, `him('line')`, `him_files()`).
+
+**Where there is no button it is his own line he looks over**, drawn first, as a pen draws it: a new Studio, and Letters for somebody who has nobody yet to write to.
+No hand of his is on it: a line is nothing to hold on to, and a hand at each end of one is a small car.
+
+**He is behind it.** What is under the edge isn't seen, his hands lie over the button's own edge, and a press on them is the button's. In the dark his light comes up
+behind the button as he does, round, and goes as he goes; the words stand in front of it.
+
+**Quiet about it**, as at the end of Home: out of sight, or with the page put away, nothing of him runs, and he goes down meanwhile, so that he comes again as he
+came. With no motion wanted he is up, still, and doesn't duck. His picture not coming, the words and the button close up as if he had no place there. He is nothing
+to a screen reader.
+
+Checks: `verify_him.py` 6 to 10, his whole act read a step at a time by a clock of its own.

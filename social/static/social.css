@@ -3405,6 +3405,8 @@ a.post-face { text-decoration: none; }
    where the edge is the page's, and stands where the edge is the screen's (is-foot: under the bar and what stands on it). */
 .leap { position: absolute; z-index: 8; left: 0; top: 0; overflow: hidden; pointer-events: none; }
 .leap.is-foot { position: fixed; z-index: 28; }
+.leap.is-behind { z-index: -1; }
+.post-page.is-leapt { isolation: isolate; }
 .leap-him { position: absolute; left: 50%; bottom: 0; overflow: hidden; translate: -50% 0; }
 .leap-him img { display: block; width: 700%; max-width: none; height: 100%; }
 .leap-light { position: absolute; left: 50%; bottom: 0; translate: -50% 0; }
@@ -4146,9 +4148,20 @@ a.post-face { text-decoration: none; }
   background-color: var(--draw-wait);
   background-repeat: no-repeat;
 }
-/* NOTHING YET: Blooby as his Home Screen icon in small (the sign-in pages' own: blooby.app's icon, the site's Home Screen app's), and a way to make something. */
+/* NOTHING YET: a few words, a way to make something, and Blooby looking over it (him.js), in the room his small picture had. */
 .act-empty { display: flex; flex-direction: column; align-items: center; max-width: 360px; margin: 56px auto 0; text-align: center; }
-.act-empty .si-icon { margin: 0 0 18px; }
+/* BEHIND A BUTTON, OR HIS OWN LINE: the foot of his box is the edge he looks over. His light is behind the button, his hands lie on it, and a press is the
+   button's. The light comes up as he does, on a dark page alone. */
+.act-empty, .st-new { isolation: isolate; }
+.ae-him { position: relative; display: block; width: 210px; height: 82px; pointer-events: none; }
+.ae-him[hidden] { display: none; }
+.ae-him .him { z-index: 2; }
+.ae-him .him-light { z-index: -1; opacity: 0; transition: opacity 0.36s ease; }
+.ae-him.is-lit .him-light { opacity: var(--him-lit); }
+.ae-him + .btn { position: relative; z-index: 1; }
+.act-empty > .ae-him.is-line { height: 60px; margin: 0 0 22px; }
+.st-new .ae-him { height: 112px; margin: 26px auto 0; }
+.st-new .st-empty { margin-top: 16px; }
 .act-empty-title { margin: 0 0 8px; font: 700 24px/1.2 var(--font); letter-spacing: -0.01em; }
 .act-empty-words { margin: 0 0 20px; color: var(--ink-2); font-size: 16px; line-height: 1.5; }
 @media (min-width: 900px) {

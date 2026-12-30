@@ -724,15 +724,13 @@ with sync_playwright() as pw:
                                        for v in gw.values()),
                   json.dumps({k: (v["corners"], v["paper"], v["word"], v["under"]) for k, v in gw.items()}))
             # The site's pages show the waving Blooby, in small, where they show Blooby: the sign-in page, joining (a link with no
-            # code still shows its card), recovery and Activity's empty state; and in his own frame and size, the kind cards
+            # code still shows its card) and recovery (an empty Activity has him himself: verify_him 6); and in his own frame and size, the kind cards
             # say what happened in his pose (N5, the owner's "All yes", Dec 19): his question mark where somebody or a post
             # isn't there (verify_social 11 reads every kind card).
-            fresh = member(b, "pip_new", "Pip New")
             seen = {}
             for who, name, path in ((None, "sign in", "/signin"), (None, "joining", "/join"),
                                     (None, "recovery", "/recover"), (None, "nobody there", "/@nosuch_person"),
-                                    (None, "a post not there", "/p/abcdefghijk"),
-                                    (fresh, "Activity, nothing yet", "/activity")):
+                                    (None, "a post not there", "/p/abcdefghijk")):
                 ctx, pg = browser_as(b, who)
                 pg.goto(BASE + path)
                 pg.wait_for_timeout(700)
@@ -741,7 +739,7 @@ with sync_playwright() as pw:
                   return { src: i.getAttribute('src'), w: Math.round(r.width), nat: i.naturalWidth, painted: c === i }; }""")
                 close_ctx(ctx, pg)
             KIND = ("nobody there", "a post not there")
-            check("where the site shows Blooby in small (sign in, joining, recovery, Activity's nothing yet) it is the waving"
+            check("where the site shows Blooby in small (sign in, joining, recovery) it is the waving"
                   " Blooby (blooby-icon-180), and on two kind cards his question mark (brand/kind-think.webp, N5), 64px,"
                   " loaded and painted (each kind page imports its card with the page's context)",
                   all(v and v["w"] == 64 and v["painted"]

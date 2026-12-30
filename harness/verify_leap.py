@@ -11,7 +11,8 @@ one). And of him: never fingers, never legs, his shoes his own black line and no
      whole, in the window, over the edge he leapt from, and NOT ONE DOT of the drawing is any different for him. The very first is a big one where there is room
      for it, and twice where there isn't. A finger goes through him.
   3. HIS SHOES, AND HIS LIGHT. There is nothing in a shoe: what is behind him shows in it. In the dark there is a light behind him, on before he comes, and his
-     line is dark on it all the way round him, his shoes' too (3 to 1 at the least); by day there is none.
+     line is dark on it all the way round him, his shoes' too (3 to 1 at the least); by day there is none. It is behind the words at the drawing's head too: a
+     name long enough to reach it is as bright as it was.
   4. IN ORDER, AND NOTHING WAITS FOR HIM. The drawing is at rest until he drops back, then draws itself; one to be signed is asked for after him; and with his
      picture never coming, the drawing plays all the same, in under two seconds, and nothing of him is left.
   5. A GLIDE, NOT A HOP: under way two frames after it begins, and no step of it further than its frame was long. With no motion wanted he only comes and goes,
@@ -71,10 +72,10 @@ def look(s, t):
 
 
 def without(s):
-    s.pg.evaluate("() => { document.querySelector('.leap').style.visibility = 'hidden'; }")
+    s.pg.evaluate("() => document.querySelectorAll('.leap').forEach((e) => { e.style.visibility = 'hidden'; })")
     s.pg.wait_for_timeout(60)
     im = Image.open(io.BytesIO(s.pg.screenshot())).convert("RGB")
-    s.pg.evaluate("() => { document.querySelector('.leap').style.visibility = ''; }")
+    s.pg.evaluate("() => document.querySelectorAll('.leap').forEach((e) => { e.style.visibility = ''; })")
     return im
 
 
@@ -237,6 +238,22 @@ with sync_playwright() as pw:
                           contrast(ink, ground) >= 3 and min(round_.values()) >= 3 and max(abs(p - q) for p, q in zip(hole, was)) <= 8 and lit == (1 if theme == "dark" else 0) and (theme == "light" or before > 1500),
                           json.dumps({"line": ink, "on": ground, "contrast": round(contrast(ink, ground), 1), "round him": {w_: round(v, 1) for w_, v in round_.items()}, "in the shoe": hole, "behind it": was, "lights": lit, "lit before": before}))
                     s.close()
+        long = person("marguerite_ellery", "Marguerite Ellery")
+        put(long)
+        s = held(b, long, put(long)["post"], color_scheme="dark", **PHONE)
+        lit = look(s, s.first_ms * .95)      # (his light is on, and he has not come)
+        plain = without(s)
+        w = s.pg.evaluate("""() => { const l = document.querySelector('.leap canvas').getBoundingClientRect(), d = document.createRange(), out = []; const t = document.createTreeWalker(document.querySelector('.post-page .post-head'), NodeFilter.SHOW_TEXT);
+          while (t.nextNode()) { d.selectNodeContents(t.currentNode); for (const r of d.getClientRects()) { const x = Math.max(r.left, l.left + l.width * .12); if (r.right - x > 8 && r.height && getComputedStyle(t.currentNode.parentElement).visibility !== 'hidden') out.push([x, r.top, r.right, r.bottom]); } } return out; }""")
+        # (The dots that are all ink: a letter's own, where nothing of what is behind it shows.)
+        said = []
+        for x0, y0, x1, y1 in w:
+            box = [(x, y) for y in range(round(y0 * 2), round(y1 * 2)) for x in range(round(x0 * 2), round(x1 * 2))]
+            full = max(sum(plain.getpixel(q)) for q in box)
+            said += [(plain.getpixel(q), lit.getpixel(q)) for q in box if sum(plain.getpixel(q)) >= full - 6]
+        off = max((max(abs(p - q) for p, q in zip(*two)) for two in said), default=None)
+        check("in the dark his light is behind the words at the drawing's head too: a long name is as bright as it was", len(said) > 12 and off <= 8 and differ(lit, plain, (0, 0, lit.width, lit.height)) > 1500, json.dumps({"dots of ink asked": len(said), "furthest off": off, "words in it": len(w)}))
+        s.close()
 
     def ran(s, until, ms=9000):
         s.pg.wait_for_function(until, timeout=ms, polling=40)

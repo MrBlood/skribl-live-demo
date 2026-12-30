@@ -9,7 +9,8 @@
  * a fade and goes as one.
  *
  * HE IS THE SPLASH'S OWN STRIP (brand/blooby-splash-jump.webp, harness/tools/blooby.py): his shoes are his own line, open in the middle, and he has no legs and
- * no fingers. IN THE DARK there is a light behind him, so that his line and his shoes show, on before he comes and off after; by day the page is his light.
+ * no fingers. IN THE DARK there is a light behind him, so that his line and his shoes show, on before he comes and off after; by day the page is his light. It is
+ * behind the words at the drawing's head too, where a long name reaches it.
  *
  *   BloobyLeap.then(f)     f, once he is dropping back; at once where he isn't coming (posts.js: the drawing plays, or is signed) */
 (function () {
@@ -17,7 +18,7 @@
   var doc = document, spot = doc.querySelector('[data-leap]'), next = [], over = false;
   var LATE = 1500, SETTLE = 260;                                        // (how long his picture is waited for; how long the page stands before he moves)
   var SMALL = 128, BESIDE = 168, BIG = 262, LEAST = 96, TALL = 566 / 540;    // (how wide he is: on a phone, on a desk, the very first; under the least, he stays away)
-  var RISE = 320, HANG = 560, DROP = 270;
+  var RISE = 320, HANG = 560, DROP = 270, behind = null;      // (behind: the window his light is in, where that is not his own)
 
   function done() { if (over) return; over = true; next.splice(0).forEach(function (f) { f(); }); }
   window.BloobyLeap = { then: function (f) { if (over) f(); else next.push(f); } };
@@ -68,7 +69,11 @@
     spot.style.width = W + 'px'; spot.style.height = T + 'px'; spot.classList.toggle('is-foot', !!at.foot); spot.hidden = false;
     var o = spot.getBoundingClientRect();      // (from where it stands, whatever it is placed by)
     spot.style.left = at.x - W / 2 - o.left + 'px'; spot.style.top = at.edge - T - o.top + 'px';
-    if (lit) { lit.className = 'leap-light'; spot.appendChild(lit); }
+    if (lit) {
+      lit.className = 'leap-light'; behind = spot;
+      if (!at.foot) { behind = page.insertBefore(spot.cloneNode(false), spot); behind.removeAttribute('data-leap'); behind.classList.add('is-behind'); page.classList.add('is-leapt'); }
+      behind.appendChild(lit);
+    }
     var him = say('div', 'leap-him', spot); him.style.width = w + 'px'; him.style.height = h + 'px'; him.appendChild(strip);
     function y(q) { return 'translateY(' + ((1 - q) * 100).toFixed(2) + '%)'; }
     function pose(i) { return 'translateX(' + (-i * 100 / 7).toFixed(4) + '%)'; }
@@ -94,7 +99,7 @@
     setTimeout(done, all - DROP * big);
     setTimeout(end, all + (lit ? 500 : 20));
   }
-  function end() { if (spot.parentNode) spot.parentNode.removeChild(spot); done(); }
+  function end() { [spot, behind].forEach(function (e) { if (e && e.parentNode) e.parentNode.removeChild(e); }); page.classList.remove('is-leapt'); done(); }
 
   var strip = new Image(); strip.alt = ''; strip.src = spot.getAttribute('data-strip');
   var late = setTimeout(end, LATE);

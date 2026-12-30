@@ -823,9 +823,9 @@ with sync_playwright() as p:
             c = pg.evaluate(READ_STUDIO)
             close_ctx(ctx, pg)
             check("nothing yet: Draw and Flip under the head, then one quiet line, \"Room for a quick doodle, or a piece"
-                  " that takes months.\"; no easel, no heading, no wall",
+                  " that takes months.\", Blooby looking over his own line on top of it (verify_him 6); no easel, no heading, no wall",
                   not c["easel"] and c["heads"] == [] and not c["works"] and not c["released"] and len(c["doors"]) == 2
-                  and c["order"] == ["page-head", "make-ways", "st-empty"]
+                  and c["order"] == ["page-head", "make-ways", "st-new"]
                   and c["empty"] == "Room for a quick doodle, or a piece that takes months.", json.dumps(c)[:500])
             ctx, pg = browser_as(b, ben, "phone", "light")
             studio(pg)

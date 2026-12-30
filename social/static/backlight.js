@@ -6,7 +6,8 @@
  *   BloobyLight(him, o)     a canvas, lit, for him `him` px wide with his arms up; its lower edge is what he stands on. o.cut: how much of it can be seen over
  *                           that, where something stands in front of the rest (the drawing, the top of the screen); o.fade: how much room it has to fade away
  *                           in, where nothing does; o.under: how far it goes on under his feet, fading, where they stand on nothing with an edge;
- *                           o.wide: how many of him across, where it has less room over him than it would take
+ *                           o.wide: how many of him across, where it has less room over him than it would take; o.mid: how high its middle is, where only the
+ *                           top of him is seen (his own middle, unless it is said)
  *
  * PAINTED A DOT AT A TIME, WITH A SPECKLE TOO FINE TO SEE, as the splash's light is: a gradient this soft makes stripes on a phone (the owner, Dec 5: "What's
  * going on with the spotlight?"). */
@@ -15,7 +16,7 @@
   var FAR = [124, 92, 255], NEAR = [236, 229, 255], DOTS = 1.5;
   function ease(t) { t = t < 0 ? 0 : t > 1 ? 1 : t; return t * t * (3 - 2 * t); }
   window.BloobyLight = function (him, o) {
-    var tall = him * 566 / 540, w = Math.round(Math.min(him * (o.wide || 1.9), window.innerWidth)), under = o.under || 0, up = Math.round(Math.min(o.fade || 1e4, tall * 1.32)), seen = Math.round(Math.min(up, o.cut || 1e4)), h = seen + under, mid = tall * 0.38;
+    var tall = him * 566 / 540, w = Math.round(Math.min(him * (o.wide || 1.9), window.innerWidth)), under = o.under || 0, up = Math.round(Math.min(o.fade || 1e4, tall * 1.32)), seen = Math.round(Math.min(up, o.cut || 1e4)), h = seen + under, mid = o.mid === undefined ? tall * 0.38 : o.mid;
     var c = document.createElement('canvas'), W = c.width = Math.round(w * DOTS), H = c.height = Math.round(h * DOTS), g = c.getContext('2d'), im = g.createImageData(W, H), d = im.data, i = 0;
     c.style.width = w + 'px'; c.style.height = h + 'px';
     for (var py = 0; py < H; py++) {
