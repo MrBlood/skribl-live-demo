@@ -2222,8 +2222,8 @@ no computer guesses at a drawing. It comes with a post that takes a drawing's
 own words, by the same `bloob=True`: the Post sheet has a line for it under
 Words, and the payload brings it as `payload["told"]`, one string.
 
-`create_post` keeps it (500 characters at most, or `SkriblRejected` with words
-for the person), and `made.post.told` is what was kept: have your answer say
+`create_post` keeps it (`skribl.MAX_TOLD` characters at most, 500, or
+`SkriblRejected` with words for the person), and `made.post.told` is what was kept: have your answer say
 `"told": true` where there is some, as it says `"bloob"`, or the editor goes on
 keeping its copy. `replace_post` leaves a drawing the words it has unless the
 change brings others (`""` takes them off). A drawing fetched to be changed

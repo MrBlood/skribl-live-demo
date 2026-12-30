@@ -350,8 +350,8 @@
 {%- endmacro %}
 
 {# A page of words: Describe it, the mark its button wears on the editors' Post sheet (skribl/_skribl_post.html, Words), as big
-   as a sheet's row icon is. #}
-{% macro words() -%}
+   as a sheet's row icon is. (`words`, above, is Make's own line's, drawn in the pen.) #}
+{% macro page_of_words() -%}
 {{ _svg('<path d="M 5.91,3.88 H 14.43 L 18.09,7.74 V 20.12 H 5.91 Z"/><path d="M 8.96,11.19 H 15.04"/><path d="M 8.96,14.03 H 15.04"/><path d="M 8.96,16.87 H 12.61"/>') }}
 {%- endmacro %}
 

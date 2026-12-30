@@ -87,6 +87,7 @@ except ImportError as exc:
     print(f"SUITE-SKIPPED: {exc} (pip install -r constraints.txt --require-hashes)")
     raise SystemExit(77)
 import artdraw  # noqa: E402
+import browsing  # noqa: E402
 
 
 def free_port():
@@ -528,6 +529,7 @@ def sheet(fr):
 
 
 def on_paper(fr, tile=None):
+    browsing.post_row(fr, "wrap")      # (over a page the sheet has Words now, and it is the one up first: Dec 30)
     if fr.evaluate("() => !postWrapMode.querySelector('[data-mode=paper]').classList.contains('on')"):
         fr.click("#postWrapMode button[data-mode=paper]")
         fr.wait_for_timeout(350)

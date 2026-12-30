@@ -715,12 +715,13 @@ with sync_playwright() as p:
             firsts = {f"{s} {k}": [r["name"] for r in (v or {}).get("cards", [[]])[0]] for (s, k), v in rows.items()}
             # On your own post, Pin comes between (pins.py: "Pin to your page" after Bookmark),
             # and Edit post comes first, where Wrap it again was (the Edit post mock's first
-            # answer, Dec 9, DECISIONS.md "Edit post, built": Wrap it again moved inside the edit).
+            # answer, Dec 9, DECISIONS.md "Edit post, built": Wrap it again moved inside the edit), and
+            # Describe it under it, on a drawing of yours (Dec 30, "Describe a drawing, built").
             def want(k):
-                return (["Edit post", "Bookmark", "Pin to your page"] if k == "your own card"
+                return (["Edit post", "Describe it", "Bookmark", "Pin to your page"] if k == "your own card"
                         else ["Bookmark", "Copy link"])
             check("Bookmark first in the ⋯'s first card, above Copy link (on your own post, under Edit post and"
-                  " above Pin to your page): somebody's post on Home, on its own page, a drawing on its own page, and"
+                  " Describe it and above Pin to your page): somebody's post on Home, on its own page, a drawing on its own page, and"
                   " your own post, on a phone and a desk",
                   len(rows) == 8 and all(v and v["cards"] and [r["name"] for r in v["cards"][0]][:len(want(k))] == want(k)
                                          and v["cards"][0][len(want(k)) - 2]["act"] == "bookmark"
@@ -761,9 +762,10 @@ with sync_playwright() as p:
             downs["link-only"] = (True, [r["name"] for r in pg.evaluate(ROWS)["cards"][0]])
             close_ctx(ctx, pg)
             check("none on what is taken down (your own post, shown you with its note) or kept link-only (your own"
-                  " drawing hidden from the Gallery): their ⋯ starts at Copy link, as the heart is not there either",
-                  downs["taken down"][0] and all(v[1] and v[1][0] == "Copy link" and "Bookmark" not in v[1]
-                                                 for v in downs.values()),
+                  " drawing hidden from the Gallery): their ⋯ starts at Copy link (a drawing that is up, at Describe it,"
+                  " and then that), as the heart is not there either",
+                  downs["taken down"][0] and downs["taken down"][1][:1] == ["Copy link"] and downs["link-only"][1][:2] == ["Describe it", "Copy link"]
+                  and all("Bookmark" not in v[1] for v in downs.values()),
                   json.dumps(downs))
             ctx, pg = browser_as(b, kai)
             go(pg, "/", wait=500)

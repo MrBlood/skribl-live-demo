@@ -1265,13 +1265,13 @@ with sync_playwright() as p:
         jp.wait_for_timeout(1200)
         thanks = jp.evaluate("() => document.querySelector('[data-report-say]').textContent")
         reported = db("select reason, note from social_reports where kind = 'post' and target = ?", (pid,))
-        check("your own post's ⋯ says Edit post (where Wrap it again was: DECISIONS.md \"Edit post, built\"), Bookmark"
+        check("your own post's ⋯ says Edit post (where Wrap it again was: DECISIONS.md \"Edit post, built\"), Describe it (Dec 30), Bookmark"
               " (bookmarks), Pin to your page (pins), Copy link, Copy drawing link (the owner's \"All yes\" to the link"
               " mock, Dec 9), Share…, Quiet this post (quiet), Back to your Studio (Dec 20), Delete post; Copy link gives"
               " the link (or says it to copy"
               " by hand); somebody else's says Bookmark, Copy link, Copy drawing link, Share…, Quiet this post, Mute"
               " @them (mutes), Report this post",
-              mine == ["Edit post", "Bookmark", "Pin to your page", "Copy link", "Copy drawing link", "Share…",
+              mine == ["Edit post", "Describe it", "Bookmark", "Pin to your page", "Copy link", "Copy drawing link", "Share…",
                        "Quiet this post", "Back to your Studio", "Delete post"]
               and theirs == ["Bookmark", "Copy link", "Copy drawing link", "Share…", "Quiet this post", "Mute @mira",
                              "Report this post", "Block @mira"]
@@ -1707,7 +1707,7 @@ with sync_playwright() as p:
               and f"/b/{another}" not in page["links"] and f"/p/{g_post}" not in page["links"]
               and theirs == ["Bookmark", "Copy link", "Copy drawing link", "Share…", "Mute @mira", "Report this post", "Block @mira"]
               and landed == f"/p/{g_post}"
-              and mine == ["Bookmark", "Copy link", "Copy drawing link", "Share…", "Delete post"] and ask.get("open")
+              and mine == ["Describe it", "Bookmark", "Copy link", "Copy drawing link", "Share…", "Delete post"] and ask.get("open")
               and "stopped" not in ask
               and ask.get("lede") == ["The drawing goes for good, from your page too. This can’t be undone."]
               and after["url"] == "/?note=deleted_drawing" and after["note"] == "Your drawing is gone." and gone,
@@ -3720,8 +3720,9 @@ print("PLAN " + json.dumps(out))
             # yours, "Who can quote" under who can draw back, its own card (Talking, mocked; verify_socialreposts 22),
             # and "Who can comment" between the two (B06, Dec 18; verify_socialcomments 56).
             # And Edit post first on yours, where Wrap it again was (Dec 9, DECISIONS.md "Edit post, built"); and
-            # Back to your Studio last in its first card, on yours with a drawing of yours (Dec 20).
-            WANT16 = {"your post's ⋯": [["Edit post", "Bookmark", "Pin to your page", "Copy link", "Copy drawing link",
+            # Back to your Studio last in its first card, on yours with a drawing of yours (Dec 20); and Describe it
+            # under Edit post, on one too (Dec 30).
+            WANT16 = {"your post's ⋯": [["Edit post", "Describe it", "Bookmark", "Pin to your page", "Copy link", "Copy drawing link",
                                          "Share…", "Quiet this post", "Back to your Studio"],
                                         ["Who can draw back"], ["Who can comment"], ["Who can quote"], ["Delete post"]],
                       "their post's ⋯": [["Bookmark", "Copy link", "Copy drawing link", "Share…", "Quiet this post",
