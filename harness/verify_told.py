@@ -287,9 +287,9 @@ with sync_playwright() as pw:
       return { sheet: r(P), pic: r(pic.firstElementChild || pic), frame: r(pic.matches('[data-tell-pic]') ? pic.firstElementChild : pic), box: r(box), done: r(done), over: P.scrollHeight - P.clientHeight, foot: vv.height, on: [hit(box), hit(done)], caret: document.activeElement === box, size: parseFloat(getComputedStyle(box).fontSize),
         named: (document.getElementById(P.getAttribute('aria-labelledby')) || {}).textContent, modal: P.getAttribute('role') + ' ' + P.getAttribute('aria-modal') }; }"""
 
-    def stands(z, foot, wide=None):
+    def stands(z, foot, least=120):
         """The place whole over whatever is at the foot of the screen: its drawing, its box and Done in sight, nothing to scroll."""
-        return (z["over"] <= 0 and z["on"] == [True, True] and z["caret"] and z["size"] >= 16 and z["sheet"][1] >= 0 and z["done"][3] <= foot + .5 and z["pic"][3] <= z["box"][1] and z["box"][3] <= z["done"][1] and z["pic"][2] - z["pic"][0] >= 120 and z["pic"] == z["frame"]
+        return (z["over"] <= 0 and z["on"] == [True, True] and z["caret"] and z["size"] >= 16 and z["sheet"][1] >= 0 and z["done"][3] <= foot + .5 and z["pic"][3] <= z["box"][1] and z["box"][3] <= z["done"][1] and z["pic"][2] - z["pic"][0] >= least and z["pic"] == z["frame"]
                 and z["named"] == "Describe it for somebody who can’t see it" and z["modal"] == "dialog true")
 
     @part(5)
@@ -484,6 +484,59 @@ with sync_playwright() as pw:
         z = s.pg.evaluate(ROW)
         both = s.pg.evaluate("() => [document.getElementById('postItsBloob').getBoundingClientRect().bottom < document.getElementById('postTell').getBoundingClientRect().top, !document.getElementById('postItsBloob').hidden]")
         check("with a Bloob on its back the button goes on saying who that is for, its row first and this one under it, whole over Post, its line with the words in it", [z["button"], z["line"], z["hint"]] == ["With it", SAID, False] and z["under"] >= 0 and z["over"] <= 0 and both == [True, True], json.dumps([z, both], ensure_ascii=False))
+        s.close()
+        # OVER WHATEVER KEYBOARD A PHONE HAS: one taller than an iPhone's, once and from the start the next time; and an iPhone that lays its bar over
+        # what it says can be seen, and says nothing of it (the owner's, Nov 22: lib/textwrite.js over-bar).
+        s = sheet(pad(what=drawing()))
+        place(s)
+        s.pg.evaluate("() => __keyboard(470)")
+        s.pg.wait_for_timeout(250)
+        tall = s.pg.evaluate(PLACE, ".tell")
+        s.pg.locator(".tell .post-submit").tap()
+        s.pg.evaluate("() => __keyboard(0)")
+        s.pg.wait_for_timeout(300)
+        place(s)
+        again = s.pg.evaluate(PLACE, ".tell")
+        s.close()
+        s = sheet(pad(what=drawing(), **{**OWNERS, "user_agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko)"}))
+        place(s)
+        s.pg.evaluate("() => __keyboard(336)")
+        s.pg.wait_for_timeout(250)
+        bare = s.pg.evaluate(PLACE, ".tell")
+        s.close()
+        size = lambda q: [round(q["pic"][2] - q["pic"][0]), round(q["pic"][3] - q["pic"][1])]  # noqa: E731
+        check("over a keyboard taller still the drawing gives that much back and all of it is over the keys, and it is that size from the start the next time; and where an iPhone's own bar lies over what it says can be seen, Done is clear of it",
+              stands(tall, 812 - 470, 60) and size(tall)[1] < 132 and size(again) == size(tall) and stands(bare, 812 - 336 - 60), json.dumps([size(tall), size(again), tall, bare]))
+        # IN THE EDITOR OVER A POST the keyboard is the page's to say: a frame is told nothing of it.
+        s = See(b, juno, before=QUIET, **OWNERS)
+        frame(s.pg)
+        s.pg.goto(BASE + "/explore")
+        s.pg.wait_for_function("() => !!window.SocialComposer")
+        s.pg.evaluate("() => SocialComposer.open(null)")
+        s.pg.locator('[data-compose-open="pad"]').click()
+        s.pg.wait_for_selector("#composePad.is-open.is-ready", timeout=40000)
+        fr = s.pg.query_selector("#composePad .facepad-frame").content_frame()
+        fr.wait_for_function(waits.EDITOR_UP)
+        fr.evaluate("(p) => { loadSkribl(p); }", drawing())
+        fr.evaluate("() => document.getElementById('postBtn').click()")
+        fr.wait_for_function("() => !!window.SkriblDescribe && SkriblDescribe.isReady() && document.getElementById('postOverlay').classList.contains('open')")
+        s.pg.wait_for_timeout(420)
+        said = fr.evaluate(ROW)
+        fr.locator("#postTellBtn").tap()
+        s.pg.wait_for_timeout(400)
+        s.pg.evaluate("(k) => __keyboard(k)", KEYS)
+        s.pg.wait_for_timeout(300)
+        up = fr.evaluate(PLACE, ".tell")
+        s.pg.keyboard.insert_text(SAID)
+        fr.locator(".tell .post-submit").tap()
+        s.pg.evaluate("() => __keyboard(0)")
+        s.pg.wait_for_timeout(420)
+        after = fr.evaluate(ROW)
+        # (As art, which is how a drawing made there goes unless it is said otherwise.)
+        with s.pg.expect_navigation(url="**/p/**", timeout=20000):
+            fr.locator("#postSubmitBtn").tap()
+        got = kept(sid_of(s.pg.url.split("/p/")[1].split("?")[0].split("#")[0]))
+        check("in the editor over a post it is over the page's keyboard, which a frame is told nothing of; and what is written goes with the post", said["button"] == "None yet" and stands(up, 812 - KEYS) and [after["button"], after["line"]] == ["Described", SAID] and got[0] == SAID, json.dumps([said, up, after, got[:2]], ensure_ascii=False))
         s.close()
         ways = {}
         s = sheet(pad(what=drawing()))
