@@ -498,7 +498,7 @@ with sync_playwright() as pw:
         a = post(nia, words=False)
         mine = post(nia, to="me")
         c = post(nia)
-        check("the first drawing of theirs with words for everybody goes to a page that asks; one with none, or just for them, does not", "#" not in a["go"] and "#" not in mine["go"] and c["go"] == f"/p/{c['post']}#sign", json.dumps([a["go"], mine["go"], c["go"]]))
+        check("the first drawing of theirs with words for everybody goes to a page that asks; one with none, or just for them, does not", "#" not in a["go"] and "#" not in mine["go"] and c["go"].split("?")[0] == f"/p/{c['post']}" and c["go"].endswith("#sign"), json.dumps([a["go"], mine["go"], c["go"]]))
         s = See(b, nia, **PHONE).go(c["go"])
         s.up()
         z = s.pg.evaluate("() => [document.getElementById('signTitle').textContent, document.getElementById('signWhy').textContent, document.querySelector('[data-sign-keep]').textContent, document.querySelector('[data-sign-not]').textContent, location.hash, document.querySelector('.post-page [data-skribl-inline]')._skriblInline.state().state]")
