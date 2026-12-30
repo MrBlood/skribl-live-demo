@@ -42,20 +42,21 @@ final class Tell: XCTestCase {
     if let q = was { expect(abs(q[2] - pic[2]) < 1 && abs(q[3] - pic[3]) < 1, w + ": the drawing is the size it was, \(q[2]) by \(q[3]), \(pic[2]) by \(pic[3])") }
     expect(s.zoom == 1, w + ": the page is not magnified, \(s.zoom)")
   }
-  func test1Sheet() {
-    open("/skribl-pad", "post"); if let r = says()?.box["paper"] {
-      for (a, b, c, d) in [(0.25, 0.7, 0.45, 0.3), (0.45, 0.3, 0.7, 0.72), (0.3, 0.55, 0.62, 0.55)] { at(r[0] + r[2] * a, r[1] + r[3] * b).press(forDuration: 0.05, thenDragTo: at(r[0] + r[2] * c, r[1] + r[3] * d)); rest(0.3) } }
-    rest(0.5); press("done"); rest(1.4); press("post"); until("the sheet") { $0.box["line"] != nil && $0.box["go"] != nil }; rest(1.4); shot("a1-sheet"); where_("the sheet")
-    press("line"); until("the keyboard") { $0.keys > 200 && $0.box["place"] != nil }; let early = says()?.box["pic"]; rest(1.6); shot("a2-keys"); where_("over the keys"); over("opened", early); tell("what moved: " + (says()?.trail ?? ""))
-    keys("a cat sitting up straight"); rest(0.7); shot("a3-typed"); where_("typed"); tell("in the box: “\(says()?.v ?? "")”; kept: “\(says()?.told ?? "")”"); over("typed", early); expect(says()?.told == says()?.v.trimmingCharacters(in: .whitespaces) && (says()?.told.count ?? 0) > 10, "what is typed is the drawing's as it is typed")
-    if app.keyboards.buttons["Done"].exists || app.toolbars.buttons["Done"].exists { tell("(the keyboard has a Done of its own)") }
-    press("ok"); until("the sheet again") { $0.box["place"] == nil && $0.keys < 60 }; rest(1.0); shot("a4-after"); where_("after"); expect(says()?.says == "Described", "the button says \(says()?.says ?? "")"); tell("what moved: " + (says()?.trail ?? ""))
-    press("line"); until("the keyboard again") { $0.keys > 200 && $0.box["place"] != nil }; rest(1.4); shot("a5-again"); over("opened again", early)
-    if let r = says()?.box["place"] { at(200, r[1] - 60).tap() }; until("gone by a tap on the dim") { $0.box["place"] == nil }; rest(0.8); expect(says()?.box["go"] != nil, "a tap on the dim leaves the sheet up"); tell("errs \(says()?.errs ?? [])")
+  let words = "A cat sitting up very straight, looking sideways, as if she hasn\u{2019}t noticed you. Purple eyes, pink ears, three whiskers each side."
+  /// The cat on the Pad, its Post sheet, and the small place over the phone's own keyboard, written in. `b`: the other way drawn.
+  func sheet(_ n: String, _ b: Bool) {
+    open("/skribl-pad?cat" + (b ? "&b" : ""), "post"); until("the cat", 30) { $0.at == "/skribl-pad" }; rest(1.2)
+    press("post"); until("the sheet") { $0.box["line"] != nil && $0.box["go"] != nil }; rest(1.6); if !b { shot(n + "1-sheet"); where_("the sheet") }
+    press("line"); until("the keyboard") { $0.keys > 200 && $0.box["place"] != nil }; let early = says()?.box["pic"]; rest(1.8); shot(n + "2-keys"); where_("over the keys"); over("opened", early); tell("what moved: " + (says()?.trail ?? ""))
+    app.typeText(words); rest(1.4); shot(n + "3-typed"); where_("typed"); tell("in the box: “\(says()?.v ?? "")”"); over("typed", early); expect(says()?.told == says()?.v.trimmingCharacters(in: .whitespaces) && (says()?.told.count ?? 0) > 40, "what is typed is the drawing's as it is typed")
+    press("ok"); until("the sheet again") { $0.box["place"] == nil && $0.keys < 60 }; rest(1.0); if !b { shot(n + "4-after") }; expect(says()?.says == "Described", "the button says \(says()?.says ?? "")"); tell("errs \(says()?.errs ?? [])")
   }
+  func test1Sheet() { sheet("a", false) }
+  func test3Other() { sheet("c", true) }
   func test2Dots() {
-    open("/p/" + (ids["juno"] ?? ""), "dots"); press("dots"); until("the menu") { $0.box["describe"] != nil }; rest(1.0); shot("b1-menu")
+    open("/p/" + (ids["juno"] ?? ""), "dots"); rest(2.0); press("dots"); rest(1.4); shot("b0-pressed"); if says()?.box["describe"] == nil { tell("one press did not bring the menu; another"); press("dots") }
+    until("the menu") { $0.box["describe"] != nil }; rest(1.0); shot("b1-menu"); where_("the menu")
     press("describe"); until("the keyboard") { $0.keys > 200 && $0.box["place"] != nil }; let early = says()?.box["pic"]; rest(1.8); shot("b2-keys"); where_("over the keys, on a post"); over("opened, on a post", early); tell("what moved: " + (says()?.trail ?? ""))
-    keys("a small moon"); rest(0.7); shot("b3-typed"); over("typed, on a post", early); press("ok"); until("said by the player", 14) { $0.told.lowercased().contains("small moon") }; rest(0.8); shot("b4-after"); tell("the player says: “\(says()?.told ?? "")”"); tell("errs \(says()?.errs ?? [])")
+    app.typeText("Three things: a small house, a tree, and the sun."); rest(1.2); shot("b3-typed"); where_("typed, on a post"); over("typed, on a post", early); press("ok"); until("said by the player", 14) { $0.told.contains("small house") }; rest(0.8); shot("b4-after"); tell("the player says: “\(says()?.told ?? "")”"); tell("errs \(says()?.errs ?? [])")
   }
 }

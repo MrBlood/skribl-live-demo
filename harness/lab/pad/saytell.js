@@ -14,6 +14,16 @@
   });
   var S = window.SEAT;
   if (S && document.cookie.indexOf(S.name + '=') < 0) { document.cookie = S.name + '=' + S.value + '; path=/; max-age=86400'; if (document.cookie.indexOf(S.name + '=') >= 0) location.reload(); }
+  /* ?cat: the cat of the pictures, on the Pad. ?b: Done beside the place's own words, at its top (the other way drawn for the owner), laid on the real one. */
+  var brought = false;
+  if (/[?&]cat/.test(location.search)) var wait_ = setInterval(function () { if (window.__skriblBoot && window.__skriblBoot.pad && typeof loadSkribl === 'function') { clearInterval(wait_); setTimeout(function () { loadSkribl(window.TELLCAT, false); brought = true; }, 500); } }, 150); else brought = true;
+  if (/[?&]b\b/.test(location.search)) setInterval(function () {
+    var P = document.querySelector('.tell-over:not([hidden]) .tell'); if (!P || P._b) return; P._b = true;
+    var s = P.style, h = P.querySelector('.tell-head'), d = P.querySelector('.post-submit'), g = P.querySelector('.tell-grip');
+    s.setProperty('--tell-high', Math.round(innerHeight - 403 - 12 - 234.5) + 'px'); s.display = 'grid'; s.gridTemplateColumns = '1fr auto';
+    [g, P.querySelector('.tell-pic'), P.querySelector('textarea'), P.querySelector('#tellHint')].forEach(function (e) { e.style.gridColumn = '1 / -1'; }); g.style.justifySelf = 'center'; P.querySelector('.tell-pic').style.justifySelf = 'center';
+    h.querySelector('b').style.display = 'block'; h.style.alignSelf = 'center'; h.after(d); d.style.margin = '0'; d.style.alignSelf = 'center'; d.style.padding = '0 18px'; d.style.height = '42px';
+  }, 30);
   window.LAB = function () {
     var b = {}, V = window.visualViewport;
     function put(n, q) { var e = typeof q === 'string' ? document.querySelector(q) : q; if (!e || !e.getClientRects().length || getComputedStyle(e).visibility === 'hidden') return; var r = e.getBoundingClientRect(); b[n] = [r.left, r.top, r.width, r.height].map(function (v) { return Math.round(v * 10) / 10; }); }
@@ -23,8 +33,8 @@
       var P = document.querySelector('.tell-over:not([hidden]) .tell, #tellSheet.is-open .make-sheet'), t = P && P.querySelector('textarea');
       if (P) { put('place', P); put('pic', P.querySelector('.tell-pic > *') || P.querySelector('.tell-pic')); put('box', t); put('ok', P.querySelector('.post-submit, .btn')); put('head', P.querySelector('.tell-head')); }
       var X = document.querySelector('.post-page .skribl-inline');
-      return JSON.stringify({ at: location.pathname, keys: Math.round(innerHeight - V.height), top: Math.round(V.offsetTop), high: innerHeight, up: document.activeElement === t && !!t, v: t ? t.value : '', told: typeof bloob !== 'undefined' && bloob.told ? bloob.told() : (X ? X.getAttribute('aria-label') : ''),
+      return JSON.stringify({ at: brought ? location.pathname : 'the cat is on its way', keys: Math.round(innerHeight - V.height), top: Math.round(V.offsetTop), high: innerHeight, up: document.activeElement === t && !!t, v: t ? t.value : '', told: typeof bloob !== 'undefined' && bloob.told ? bloob.told() : (X ? X.getAttribute('aria-label') : ''),
         says: (document.querySelector('#postChoice-words .post-choice-says') || {}).textContent || '', zoom: V.scale, errs: errs, trail: trail.slice(-24).join(' '), box: b });
-    } catch (e) { return JSON.stringify({ at: location.pathname, keys: 0, top: 0, high: 0, up: false, v: '', told: '', says: '', zoom: 1, errs: ['LAB ' + e.message], trail: '', box: b }); }
+    } catch (e) { return JSON.stringify({ at: brought ? location.pathname : 'the cat is on its way', keys: 0, top: 0, high: 0, up: false, v: '', told: '', says: '', zoom: 1, errs: ['LAB ' + e.message], trail: '', box: b }); }
   };
 })();

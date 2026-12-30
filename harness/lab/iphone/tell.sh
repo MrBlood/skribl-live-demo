@@ -15,14 +15,14 @@ for d in com.apple.keyboard.preferences com.apple.Preferences; do for k in DidSh
 wait $TOOLS; xcodegen generate -q || cat /tmp/brew.txt
 xcodebuild build-for-testing -project Lab.xcodeproj -scheme Lab -destination "generic/platform=iOS Simulator" -derivedDataPath /tmp/dd -quiet > /tmp/build.txt 2>&1 || grep -E "error|fail" /tmp/build.txt | head -30
 echo "built after ${SECONDS}s"; wait $BOOT; [ -s /tmp/seat.js ] || { echo "NOBODY IS SEATED"; cat /tmp/boot.txt; exit 1; }
-cat /tmp/seat.js ../pad/saytell.js > /tmp/lab/say.js
+cat /tmp/seat.js ../pad/tellcat.js ../pad/saytell.js > /tmp/lab/say.js
 IDS=$(python3 -c "import json; s=json.loads(open('/tmp/seat.js').read()[len('window.SEAT = '):-2]); print(','.join(k+'='+v for k,v in s['posts'].items())+',link='+s['links']['mira'])"); echo "$IDS"
 COOKIE=$(python3 -c "import json; s=json.loads(open('/tmp/seat.js').read()[len('window.SEAT = '):-2]); print(s['name']+'='+s['value'])")
 go() { TEST_RUNNER_LAB_COOKIE="$COOKIE" TEST_RUNNER_LAB_OUT=/tmp/lab TEST_RUNNER_LAB_MARK="${MARK:-}" TEST_RUNNER_LAB_POSTS="$IDS" TEST_RUNNER_LAB_SITE=http://localhost:5001 TEST_RUNNER_LAB_SCRIPT=/tmp/lab/say.js xcodebuild test-without-building -project Lab.xcodeproj -scheme Lab -destination "id=$UDID" -derivedDataPath /tmp/dd "$@" >> /tmp/test.txt 2>&1; echo "tested after ${SECONDS}s"; }
 T=-only-testing:LabUITests/Tell
 xcrun simctl ui "$UDID" appearance light
-go $T/test1Sheet $T/test2Dots
+go $T/test1Sheet $T/test3Other $T/test2Dots
 xcrun simctl ui "$UDID" appearance dark; MARK=-dark go $T/test1Sheet
 kill $SERVE
 grep -E "error:|Test Case.*(passed|failed)" /tmp/test.txt | cut -c1-300 | head -30
-echo "===== SAID"; cut -c1-1000 /tmp/lab/said.txt; echo "===== SERVER"; grep -E '" (4|5)[0-9][0-9] ' /tmp/lab-server.log | sort | uniq -c | head -20; echo "===== PICTURES"; LAB_BIG='(a[2-4]|b[23])-' python3 padpics.py
+echo "===== SAID"; cut -c1-1000 /tmp/lab/said.txt; echo "===== SERVER"; grep -E '" (4|5)[0-9][0-9] ' /tmp/lab-server.log | sort | uniq -c | head -20; echo "===== PICTURES"; LAB_BIG='(a[23]|b[0-3]|c[23])-' python3 padpics.py
