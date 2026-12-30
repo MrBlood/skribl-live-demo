@@ -347,7 +347,7 @@ stays a sleep.
   the dark; alive in sight and only there, and still where less motion is asked
   for; brought by Load more; no gap where he never comes. And in an empty place,
   behind the button or his own line: all he does there, read at every step of a
-  clock of its own; his hands on the button, and a press on them the button's;
+  clock of its own, his taps, his one blink, where he looks and his sigh; his hands on the button, and a press on them the button's;
   he ducks from a finger and waits for a mouse to go; his light comes and goes
   as he does. HIM_ONLY=<n>[,<m>].
 - `verify_leap.py` — Blooby leaps as a drawing goes up: for its maker alone,
