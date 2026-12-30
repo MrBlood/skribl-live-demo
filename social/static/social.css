@@ -3424,6 +3424,22 @@ a.post-face { text-decoration: none; }
 .leap-him img { display: block; width: 700%; max-width: none; height: 100%; }
 .leap-light { position: absolute; left: 50%; bottom: 0; translate: -50% 0; }
 
+/* OUT OF THE STUDIO (cloth.js; the owner's Yes, Dec 30): a cloth over the piece as its page comes up, and Blooby looking over it, who pulls it off. While it is
+   covered the paper is bare, whether the cloth has come yet or not; and it uncovers itself where nobody comes to. The cloth is in a window of its own, a little
+   wider than the paper: over its top edge it is behind the drawing. He stands on the top edge of the paper, or, inside, on the cloth's. */
+.post-page.is-covered > .post-art .skribl-inline > * { visibility: hidden; }
+.post-page.is-covered:not(.is-leapt) > .post-art .skribl-inline > * { animation: cloth-late 0s 3s forwards; }
+@keyframes cloth-late { to { visibility: visible; } }
+.cloth { position: absolute; left: 0; top: 0; }
+.cloth-window { position: absolute; z-index: 8; inset: -7px -6px; overflow: hidden; cursor: pointer; }
+.cloth-mover { position: absolute; inset: 0; transform-origin: 0 0; }
+.cloth-sheet { display: block; width: 100%; height: 100%; }
+.cloth-him { position: absolute; left: calc(100% - 74px); bottom: calc(100% - 1px); width: 0; height: 0; pointer-events: none; }
+.cloth-him.is-inside { left: 70%; bottom: 100%; }
+.cloth-him .him { z-index: 10; }
+.cloth-him .him-light { z-index: 8; opacity: 0; transition: opacity 0.36s ease; }
+.cloth-him.is-lit .him-light { opacity: var(--him-lit); }
+
 /* COMMENTS (phase 2; the comments mock, and the owner's "all yes on both",
    Nov 12), in the mock's own sizes. The box on top is Home's composer, the
    card a little smaller; a comment is its face, name and when, its words,
