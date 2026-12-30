@@ -133,9 +133,13 @@ def _signin_here():
     return url_for("social.signin", next=request.path + ("?" + qs if qs else ""))
 
 
-def _like(text):
-    """A LIKE pattern for `text` anywhere, its own % and _ escaped as letters."""
-    return "%" + text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
+def _holds(q, *words):
+    """That a drawing's or a post's `words`, or its maker's name or @handle,
+    hold `q`, whatever its capitals and its accents (Skribl's any_accent; the
+    owner's "All yes", Dec 29: "let Search ignore accents")."""
+    from skribl import any_accent
+    said, handle = any_accent(q), any_accent(q[1:] if q.startswith("@") else q)
+    return sa.or_(*(w.regexp_match(said) for w in words), Person.display_name.regexp_match(said), Person.handle.regexp_match(handle))
 
 
 def _us(when):
@@ -220,10 +224,7 @@ def _reads(viewer, show="everyone", q="", person=None, mine=False, art=True):
         if show == "following" and viewer is not None and person is None:
             sel = sel.where(sa.or_(Person.id.in_(followed_ids(viewer)), Person.id == viewer.id))
         if q:
-            handle = q[1:] if q.startswith("@") else q
-            sel = sel.where(sa.or_(*(w.ilike(_like(q), escape="\\") for w in words),
-                                   Person.display_name.ilike(_like(q), escape="\\"),
-                                   Person.handle.ilike(_like(handle), escape="\\")))
+            sel = sel.where(_holds(q, *words))
         return sel
 
     # A post's tile is its drawing: a quote of words alone has none (reposts).
@@ -360,12 +361,9 @@ def found_posts(viewer, q, before=None, limit=None):
         return [], None
     limit = limit or HOME_PAGE
     hidden = hidden_ids(viewer) | muted_ids(viewer)
-    handle = q[1:] if q.startswith("@") else q
     sel = (sa.select(Post, Person).join(Person, Post.person_id == Person.id)
            .where(Post.taken_down_at.is_(None), Post.skribl_id.is_(None), Person.taken_down_at.is_(None),
-                  sa.or_(Post.words.ilike(_like(q), escape="\\"),
-                         Person.display_name.ilike(_like(q), escape="\\"),
-                         Person.handle.ilike(_like(handle), escape="\\")))
+                  _holds(q, Post.words))
            .order_by(Post.created_at.desc(), Post.public_id.desc()).limit(limit + 1))
     if hidden:
         sel = sel.where(Person.id.notin_(sorted(hidden)))
@@ -617,6 +615,7 @@ def tiles(entries, viewer, eye=False):
     the Gallery (a post's by its flag, a drawing shown outside a post by
     being link-only), where its eye sends the change, and what it is called
     to a screen reader; a hidden one's link says so too."""
+    from skribl import heard_as
     from .posts import cards
     out = []
     for c in (cards(entries, viewer, words=False) if entries else []):
@@ -658,8 +657,10 @@ def tiles(entries, viewer, eye=False):
         title = (c.get("title") or words or UNTITLED) if art else None
         if art:
             label = f"{title}, art by {name}"
-        if said:
-            label += ", " + (said if pages else "drawn in " + said)
+        # ...and WHAT IT SHOWS, for somebody who can't see it (Skribl's
+        # telling.py; the owner's Yes, Dec 30): its maker's few words, or the
+        # colors it is drawn in, and how long it took.
+        label = heard_as(label, sk)
         # Art's tile shows the pen and its count alone (round three's b, and
         # round seven's a), so its link says that and no other count: a screen
         # reader hears what the tile shows.

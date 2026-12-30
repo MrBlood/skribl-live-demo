@@ -361,7 +361,9 @@ viewer_id=...)` hands back, by public id, the listing's own item for each
 (`id`, `title`, `caption`, `kind`, `pages`, `canvas_w`, `canvas_h`, `line`,
 `views`, `user_id`, `visibility`, `created_at`), its `ground`, its
 `on_photo`, its `wrap`, its `comes_off`, its `sharp` and its `bloob`
-(whether there are words on its back for this viewer, below), so a page of
+(whether there are words on its back for this viewer, below; and `name_at`,
+where their maker's name stands on it), its `told` and its `inks` (what it
+shows, for somebody who can't see it, below), so a page of
 your feed reads its drawings' sizes, lines, plays, grounds, pictures and
 papers in one query without importing Skribl's models:
 
@@ -1311,6 +1313,9 @@ since the paper is what shows before Play), and post `skribl:compose:sheet`
 with `on: 'paper'` from it: the sheet opens with its Wrap row on Wrapping
 paper, the shelf in view (the Skribl site's comment box and Draw back: its
 owner's "C for the wrapper", Dec 12; `docs/SOCIAL-SITE.md` section 107).
+A post of the person's own that has words (`payload.bloob`) can say who they
+are for in the same way (`for` is `"me"` where they are just for its maker), and
+its button posts `on: 'words'`: the sheet opens at that choice, the keys on it.
 Without `lines` the sheet asks them,
 as ever: a host that does not show them never loses them. The Skribl site's
 Draw back does this (the owner's 2A, Dec 11; `docs/SOCIAL-SITE.md` section
@@ -1378,7 +1383,8 @@ you are not using the module:
                                              without the Post sheet
     host   -> editor skribl:compose:sheet    {on} open the Post sheet on the
                                              drawing laid in; on: 'paper',
-                                             its Wrap row on Wrapping paper
+                                             its Wrap row on Wrapping paper;
+                                             'words', at who its words are for
     editor -> host   skribl:compose:cancel   closed without attaching
     host   -> editor skribl:compose:guide    {file} a face's photo to trace
     host   -> editor skribl:compose:help     open the editor's How it works
@@ -2024,7 +2030,7 @@ them, and its maker says who they are for: everybody who sees the drawing, or
 **just its maker**.
 
 The editor hands them back in the payload, `payload["bloob"]`:
-`{"v": 1, "text", "look", "as", "for"}`, `"for"` being `"all"` or `"me"`
+`{"v": 1, "text", "look", "as", "for", "comes", "place"}`, `"for"` being `"all"` or `"me"`
 (`skribl/bloobs.py` says what each part is). **They are taken only where you
 say your posts take them:**
 
@@ -2084,6 +2090,59 @@ box a height it must keep, say `min-width: 0`, and its tabs are smaller instead.
 maker are read at Skribl's own address, and where it is told of nobody they
 could never be read again. A host that does not tell it should not say `bloob`.
 
+#### Their maker's name, in place of the tabs
+
+Give the box the name of whoever made it, `skribl_inline(..., bloob=sk.bloob,
+signed=name)`, and that name stands on the drawing, in its corner, where the tabs
+would have stood over it: nothing takes 26px, and nothing is there on a drawing
+without words. Touched, the drawing's own lines become its words, and touched again
+they go back (`lib/signedname.js`, `lib/inklift.js`); all else is as above. A
+drawing that is playing has not been signed yet: the name is written as it ends, or
+as it is paused.
+
+`name` is lines, not letters, since only you know how somebody signs:
+
+```python
+{"d": [["M0 12l3 4", 7.7], ...],    # SVG paths, and how wide a pen drew each
+ "box": "0 0 236 124",              # their viewBox: a capital is 73.44 tall in it
+ "wide": 236, "high": 124,
+ "say": "Juno",                     # for whoever hears the page
+ "at": [0, 1]}                      # across and down, of the room it has on the
+                                    # paper: this is the bottom left. None: the
+                                    # bottom right, where a name is looked for
+```
+
+**Where it stands** is its maker's to say: on the Post sheet they slide their name
+to wherever it should be, and until they do it stands at the bottom right, or, where
+something is drawn or written there already, in the quietest corner
+(`lib/postname.js`). It is kept with the words (their `place`), and
+`describe_posts` tells a card of it (`name_at`), so give it back:
+`signed=dict(name, at=sk.name_at)`. The page a link opens does so itself.
+(`harness/verify_nameplace.py`.)
+
+The page a drawing's link opens (`/s/<id>`) is Skribl's, and asks you for it:
+`init_skribl(app, ..., signature_resolver=fn)`, or `skribl.set_signature_resolver(fn,
+app=app)`, `fn(public_id)` answering the same or None. It is asked in the request,
+for a drawing whose words this viewer may read, so you can answer by who is looking.
+With nothing set, and for None, the page has the two tabs.
+
+**How the words come** is their maker's to pick: out of the drawing's own ink, or
+another way (`skribl/bloobs.py` COMES; so far `"evening"`, `lib/evening.js`: the sky
+goes dark over the drawing and each word is written from its own star; `"tide"`,
+`lib/tide.js`: the water comes in over the drawing, and goes out from the words; and
+`"still"`, `lib/still.js`: rings go out from the name, and leave the words). It is the
+words' `comes`, told to whoever may read them, and its file is fetched for a
+drawing that has one and a paper that has a name. In the editors it is picked on the
+Post sheet, whose picture has the name of whoever is posting in the tabs' place:
+your `fn(None)`, asked as the editor's page is made, is that name
+(`lib/postname.js`). (`harness/verify_ways.py`, `harness/verify_tide.py`,
+`harness/verify_still.py`.)
+
+A name that changes while its page is up (somebody signs it there): dispatch
+`skribl:name` to its button (`[data-skribl-name]`), `detail` the same `name`, and it
+is that one from then on, in its place and in the ink that place asks for.
+(`harness/verify_signed.py`.)
+
 `skribl:turned` comes from the box, bubbling, as it lands on its other side,
 `detail.side` `"bloob"` or `"skribl"`; `player.up()` is the player of the side
 that is up, for a page with a transport of its own (null where the words are
@@ -2115,10 +2174,27 @@ link-only ones as well, and is for a join to posts of your own, where your rows
 say who is shown a post; a drawing only its link opens belongs in no list, so
 leave out one you hold no row for.
 
-They are read as somebody remembers them: `q` anywhere, in any case, whatever
-commas, dashes and line ends stand between its words, and its apostrophes and
-quotation marks put aside. (Every word of every Bloob is read for it: a small
-site's search, with no index.)
+They are read as somebody remembers them: `q` anywhere, in any case, with its
+accents or without, whatever commas, dashes and line ends stand between its
+words, and its apostrophes and quotation marks put aside. (Every word of every
+Bloob is read for it: a small site's search, with no index.)
+
+**Your own columns, the same way.** `skribl.any_accent(q)` is the pattern that
+finds `q` whatever the capitals and the accents, in what is looked for and in
+what was written alike: cafe finds CAFÉ, and café finds Cafe.
+
+```python
+sa.select(Post).where(Post.words.regexp_match(skribl.any_accent(q)))
+```
+
+It spells out every letter's own forms and asks nothing of the database's
+language, so it reads the same on SQLite, on PostgreSQL, and in Python's `re`;
+a sign in `q` is that sign and never a pattern's. (`skribl/finding.py`.)
+
+What is still in progress has words too: `skribl.search_drafts(q, author_id)`
+is `{draft id: its words}` for the ones of that person's saved drafts that say
+`q`, read by the same rule and inside the database, so no drawing crosses to
+be looked through.
 
 `skribl.bloob_line(text, q)` is the line to show for one: `{"before", "said",
 "after"}`, which side by side are the line with what was found apart, to be
@@ -2136,6 +2212,56 @@ box (`detail.side`) says when somebody has turned back to the drawing.
 show them to again, and `create_post` raises `SkriblRejected`, so whoever has
 them goes on having them. Where the revision that adds the table has not run,
 a post is made as ever and `made.bloob` is None. (`harness/verify_postbloob.py`.)
+
+## What it shows, for somebody who can't see it
+
+A drawing's maker can say what it shows, in a few words, for somebody who can't
+see it; and one nobody has described still says what it knows: its colors, and
+how long it took. Both are **heard and never seen** (`skribl/telling.py`), and
+no computer guesses at a drawing. It comes with a post that takes a drawing's
+own words, by the same `bloob=True`: the Post sheet has a line for it under
+Words, and the payload brings it as `payload["told"]`, one string.
+
+`create_post` keeps it (500 characters at most, or `SkriblRejected` with words
+for the person), and `made.post.told` is what was kept: have your answer say
+`"told": true` where there is some, as it says `"bloob"`, or the editor goes on
+keeping its copy. `replace_post` leaves a drawing the words it has unless the
+change brings others (`""` takes them off).
+
+`describe_posts` hands back `told` and `inks` with each drawing. **Say them
+where it plays**, first, before what a press does:
+
+```jinja
+{% set say = heard(sk, post.author.first_name ~ "’s drawing") %}
+{{ skribl_inline(post.skribl_id, ..., label=say.label, told=say.told) }}
+```
+
+where `heard` is `skribl.heard(item, whose)`, put in your templates by you. A
+screen reader then hears "A cat sitting up very straight... Play Theo's
+drawing, drawn in 32 seconds", or with nothing written "Theo's drawing, in
+black, pink and purple, drawn in 32 seconds. Play". A link with a drawing in it
+(a tile, a quote) is named by `skribl.heard_as("Our cat, art by Theo", item)`;
+`skribl.told_in(item)` and `skribl.said_inks(item["inks"])` are its two halves alone.
+**A wrapped drawing tells nothing until it is opened**, and all of these know
+it. Skribl's own link page, and the picture a shared link shows, say it by
+themselves.
+
+**On a drawing that is posted already**, from a page of your own:
+
+```python
+from skribl import ToldRefused, describe_drawing
+
+told = describe_drawing(public_id, words, author_id=current_user.id)   # "" takes it off
+```
+
+It is not a new version of the drawing: its link, its date and its pictures are
+as they were. It raises `ToldRefused` (its `message` is for the person),
+`SkriblNotFound` for one that is not theirs, and `SkriblRefused` for one that
+was taken down; it flushes and never commits. Where the drawing is on the page,
+`box.dispatchEvent(new CustomEvent('skribl:told', { detail: heard }))`, with
+`skribl.heard`'s answer, has its player say the new words at once. Show it to
+whoever answers your reports: nobody who can see a drawing has read it.
+(`harness/verify_told.py`; the site's own is `social/posts.py` `_tell`.)
 
 ## Your own reports page: list_reports and close_reports
 
@@ -2165,6 +2291,31 @@ hidden from everybody but the drawing's signed-in author, and only an
 operator lifts it. Both functions use Skribl's session inside your
 transaction: they flush and never commit, as every seam here does. Who may
 call them is yours to decide: Skribl has no notion of an admin.
+
+## Report a problem: where it goes
+
+The Pad's and Flip's menu has **Report a problem**. By itself Skribl has nobody
+to send one to, so its sheet copies the details (the version, the browser, how
+much is on the canvas, its last errors; never a drawing, its title or its sound)
+for somebody to paste where they like. Say where yours go and it asks what
+happened, and sends it:
+
+```python
+skribl.init_skribl(app, ..., problem_url="/problems")      # or skribl.set_problem_url("/problems", app=app)
+```
+
+A path on your site, or a function that answers one (or None) for the request it
+is asked in. The sheet POSTs `{"words", "details", "place"}` there as JSON,
+`place` `"pad"` or `"flip"`, and `details` exactly as the person was shown them.
+Answer `{"ok": true}`, with `"named": true` where you know who it is from, or
+`{"error": <a word>}`: `"nothing"` and `"limited"` are said in words of their
+own, and anything else is "That didn't go", with what they wrote still there.
+There is no token in it: ask for your own `Origin`, and take it from somebody
+signed out too, a few a day (not getting in is a problem to have).
+
+A GET of the same address is a page of your own for the same thing. Skribl's
+other pages (a drawing's link) open it from their menu, `?from=<the page>`.
+(`harness/verify_problem.py`; the Skribl site's is `social/problems.py`.)
 
 ## A face that draws itself: the face player, and the Pad's face mode
 
@@ -2615,6 +2766,7 @@ All are arguments to `create_blueprint()` / `init_skribl()` unless noted.
 | `home_label` | the address's host | What that button calls your site ("skribls.net"). |
 | `public_media_cache` | `False` | Let a CDN cache public media. See "Shared-cache opt-in" above, and read it before turning it on. |
 | `brand_resolver` | `None` (Skribl's own) | `init_skribl()` only, or `skribl.set_brand_resolver(fn, app=app)`. Your mark, its name and a first-open hello of your own on the Pad and Flip, decided per request. See below. |
+| `signature_resolver` | `None` (the two tabs) | `init_skribl()` only, or `skribl.set_signature_resolver(fn, app=app)`. Whose name stands on a drawing that has words, on the page its link opens. See "Their maker's name, in place of the tabs", above. |
 | `card_url` | `None` (Skribl's own) | `init_skribl()` only, or `skribl.set_card_url(fn, app=app)`. Where a card of the Gallery section opens on your pages, an address with `__ID__`, decided per request. See below. |
 
 ### Where the player opens (`player_target`)
@@ -3003,7 +3155,8 @@ page carries as data and never runs:
   words ("A drawing's own words: its Bloob", above): the sheet then asks who
   they are for and sends them in the payload, and your answer says
   `"bloob": "all"` or `"me"` once they are kept, or this page goes on
-  keeping them.
+  keeping them; and `"told": true` once it has kept what the drawing shows, for
+  somebody who can't see it ("What it shows", above).
 - `words`: each a string of your own: `art` and `post` (the sheet's two
   ways), `line` and `post_line` (the line under each), `button`, `busy`
   and `untitled` (art's button, what it says while it goes, the title's

@@ -144,7 +144,7 @@ from . import addresses
 from .brand import current as brand_now, flows_ui
 from .models import PERSON_PREFIX, attach_to_metadata
 
-__all__ = ["init_social", "current_user_id", "describe_author", "hidden_authors", "muted_authors",
+__all__ = ["init_social", "current_user_id", "describe_author", "signed_link", "hidden_authors", "muted_authors",
            "letter_readable", "LETTER", "attach_to_metadata", "PERSON_PREFIX", "ready"]
 
 @functools.lru_cache(maxsize=None)
@@ -224,6 +224,17 @@ def describe_author(user_id):
         return None
     from .accounts import describe_author as _describe
     return _describe(user_id)
+
+
+def signed_link(skribl_id):
+    """For Skribl's signature resolver: the name of whoever made this drawing, as
+    the page its link opens draws it (signature.py); of None, the name of whoever
+    is looking, for the Post sheet. None where it is nobody's."""
+    if not has_request_context() or "social" not in current_app.extensions:
+        return None
+    from .signature import signed_link as _signed
+    return _signed(skribl_id)
+
 
 def hidden_authors(viewer_id):
     """For Skribl's feed filter and visibility policy (the host installs them,
@@ -491,7 +502,7 @@ def init_social(app, *, session=None, url_prefix="", skribl_blueprint="skribl"):
 
     if site is not None:
         from . import (accounts, activity, bookmarks, comments, compose, first, follows, gallery, how, letters, likes,
-                       mentions, mutes, pins, posts, profiles, push, reports, reposts, rules, running, safety, studio,
+                       mentions, mutes, pins, posts, problems, profiles, push, reports, reposts, rules, running, safety, studio,
                        watch, quiet)
         accounts.register(bp)
         gallery.register(bp)
@@ -516,6 +527,7 @@ def init_social(app, *, session=None, url_prefix="", skribl_blueprint="skribl"):
         first.register(bp, skribl_blueprint)
         quiet.register(bp)
         reports.register(bp, skribl_blueprint)
+        problems.register(bp, skribl_blueprint)
         running.register(bp)   # Running Blooby, the admin's one page (FUTURE.md 6ay, 19)
         rules.register(bp)
         how.register(bp)
@@ -573,8 +585,16 @@ def init_social(app, *, session=None, url_prefix="", skribl_blueprint="skribl"):
     # place, each written once; app-wide, as first_name is, so a macro
     # imported without its page's context says them too.
     from .cards import HELP_CARDS
-    from .words import MAKE_WORDS, SITE_WORDS
+    from .words import MAKE_WORDS, SITE_WORDS, heard as _heard
     bp.add_app_template_global(SITE_WORDS, "site_words")
+    # ...and what a drawing shows, for somebody who can't see it, each half and
+    # whole (Skribl's telling.py): a player's, a tile's, a small picture's.
+    from skribl import MAX_TOLD as _told_max, heard_as as _heard_as, said_inks as _said_inks, told_in as _told_in
+    bp.add_app_template_global(_heard, "heard")
+    bp.add_app_template_global(_told_max, "told_max")      # (the most a drawing's description can be: Skribl's own number)
+    bp.add_app_template_global(_heard_as, "heard_as")
+    bp.add_app_template_global(_told_in, "told_in")
+    bp.add_app_template_global(lambda sk: "" if not sk or sk.get("api") or sk.get("wrap") is not None else _said_inks(sk.get("inks")), "said_inks")
     # THE NAMES (the owner's naming brief, Dec 16; social/brand.py): the
     # product's and the mascot's, the homepage's headline and title, read at
     # each use, so every page, its tab and its preview say the one source.

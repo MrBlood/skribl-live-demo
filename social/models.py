@@ -224,6 +224,10 @@ class Person(SocialBase):
     watch_start = sa.Column(sa.String(8), nullable=True)
     watch_sound = sa.Column(sa.String(8), nullable=True)
     watch_self = sa.Column(sa.String(8), nullable=True)
+    #: ASKED TO SIGN THEIR NAME (the signature, Dec 28; signature.py): when.
+    #: Once, as the first drawing with words of theirs is posted, whatever they
+    #: answered; it is in Edit profile after that. None: never asked.
+    sign_asked_at = sa.Column(sa.DateTime(timezone=True), nullable=True)
 
     __table_args__ = (
         sa.Index("ix_social_people_public_id", "public_id", unique=True),
@@ -285,6 +289,39 @@ class PersonWord(SocialBase):
         #: A person's own: written again with their name, read through your
         #: follows (the people you follow first), and once a person a key.
         sa.Index("ix_social_people_words_person", "person_id", "word_key", unique=True),
+    )
+
+
+class Signature(SocialBase):
+    """A NAME AS SOMEBODY SIGNED IT (the signature, Dec 28: DECISIONS.md, "The
+    owner's answers"): the lines their finger drew, once, on a strip of paper.
+    It stands in the corner of every drawing of theirs that has words
+    (signature.py, which says what `lines` holds, and is its one reader and
+    its one writer).
+
+    THE NEWEST THAT NOBODY TOOK DOWN IS THEIRS: a drawing wears its maker's
+    name as it is now, never as it was. The one before it stays beside it
+    until the next, shown to nobody, so that it can be put back. One an admin
+    took down (Your Reports) is kept, as anything taken down is, and shown to
+    nobody: they are written in the Skribl hand again, and can sign another.
+
+    DELETING IS REAL AND SAID IN CODE (accounts.delete_person); the ON DELETE
+    CASCADE is the net under it."""
+    __tablename__ = "social_signatures"
+
+    id = sa.Column(BigId, primary_key=True)
+    #: Whose it is.
+    person_id = sa.Column(BigId, sa.ForeignKey("social_people.id", ondelete="CASCADE"), nullable=False)
+    #: The lines as they were drawn, each point with where, how wide the pen was
+    #: and when (signature.py says what each number is).
+    lines = sa.Column(sa.Text(), nullable=False)
+    made_at = sa.Column(sa.DateTime(timezone=True), nullable=False, default=utcnow)
+    #: TAKEN DOWN by an admin: when. None until then.
+    taken_down_at = sa.Column(sa.DateTime(timezone=True), nullable=True)
+
+    __table_args__ = (
+        #: Somebody's, the newest last.
+        sa.Index("ix_social_signatures_person", "person_id", "id"),
     )
 
 
@@ -1281,6 +1318,35 @@ class Report(SocialBase):
     )
 
 
+class Problem(SocialBase):
+    """Something that went wrong, told by whoever met it (Report a problem;
+    problems.py): what they typed, and what their page said of itself, which is
+    never a drawing, its title or its sound. For the admins' eyes only, on their
+    Reports page, until one of them marks it done.
+
+    `person_id` is who told it, so it can be answered; None for somebody signed
+    out. It is theirs: it goes when their account does."""
+    __tablename__ = "social_problems"
+
+    id = sa.Column(BigId, primary_key=True)
+    public_id = sa.Column(sa.String(24), nullable=False)
+    person_id = sa.Column(BigId, sa.ForeignKey("social_people.id", ondelete="CASCADE"), nullable=True)
+    #: Where they were (problems.PLACES).
+    place = sa.Column(sa.String(16), nullable=False)
+    words = sa.Column(sa.Text, nullable=False)
+    details = sa.Column(sa.Text, nullable=False)
+    created_at = sa.Column(sa.DateTime(timezone=True), nullable=False, default=utcnow)
+    done_at = sa.Column(sa.DateTime(timezone=True), nullable=True)
+    done_by_id = sa.Column(BigId, sa.ForeignKey("social_people.id", ondelete="SET NULL"), nullable=True)
+
+    __table_args__ = (
+        sa.Index("ix_social_problems_public_id", "public_id", unique=True),
+        sa.Index("ix_social_problems_open", "done_at", "created_at"),
+        sa.Index("ix_social_problems_person_id", "person_id"),
+        sa.Index("ix_social_problems_done_by_id", "done_by_id"),
+    )
+
+
 #: What a device may be nudged for (push.py), each its own row in Settings,
 #: and what a new one starts with: the dot's rule (the owner's "All yes" to
 #: Blooby's Nudges, Nov 18): what needs an answer buzzes, the rest waits in
@@ -1348,7 +1414,7 @@ class PushSubscription(SocialBase):
 
 class SignIn(SocialBase):
     """One sign-in, on one phone or computer (N7, your signed-in devices: the
-    owner's "Yes to all", Dec 20, to its mock): what Settings' Signing out
+    owner's "Yes to all", Dec 20, to its mock): what Settings' Signed in
     lists, and what lets a person sign one of them out from another.
 
     WHAT IT KEEPS, AND ALL IT KEEPS (the mock's third answer): the kind of

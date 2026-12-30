@@ -419,14 +419,17 @@
      * ON A DESK ITS TOP HOLDS STILL: it opens centred, as it always has, then
      * keeps its top where it opened while it is up, so a choice grows or
      * shrinks it at its foot (each part gliding, settle()) and nothing above
-     * the change moves. ON A PHONE IT TAKES THE SCREEN'S ROOM (styles.css, THE
+     * the change moves. Centred, that is, on the tallest of its five rows
+     * (lib/postchoices.js), so whichever is up has the window's room to grow
+     * down into. ON A PHONE IT TAKES THE SCREEN'S ROOM (styles.css, THE
      * SHEET HOLDS STILL): one height, as an iPhone's own sheets do. Read again
      * when the window changes; let go as the sheet goes. */
     var DESK = window.matchMedia ? window.matchMedia('(min-width: 641px)') : null;
     function holdTop() {
       letGo();
       if (!sheet || !DESK || !DESK.matches || overlay.hidden) return;
-      sheet.style.setProperty('--post-top', sheet.offsetTop + 'px');   // where it stands centred: a transform is not a place
+      var more = window.SkriblPostChoices ? window.SkriblPostChoices.more() : 0;
+      sheet.style.setProperty('--post-top', Math.max(12, sheet.offsetTop - more / 2) + 'px');   // where it stands centred: a transform is not a place
       sheet.classList.add('is-held');
     }
     function letGo() {
@@ -789,11 +792,68 @@
       if (!b || !B || posting || b.classList.contains('on')) return;
       settle([forHint], function () { B.choose(b.getAttribute('data-who')); forSay(B.who()); });
     });
+    /* WHAT IT SHOWS, FOR SOMEBODY WHO CAN'T SEE IT (skribl/telling.py; the
+     * owner's Yes to A of "Describe a drawing", Dec 30): in the same room, a
+     * Bloob or none. The line says the first of the words, or what to write
+     * there; under it, what is heard where nothing is written, which is worked
+     * out off the drawing itself (cfg.shows; lib/describe.js, which comes as
+     * the sheet opens). A press opens the one small place they are written in. */
+    var tellRow = $('postTell'), tellBtn = $('postTellBtn'), tellHint = $('postTellHint'), hears = '', shown = null;
+    function describer() {
+      if (window.SkriblDescribe) return window.SkriblDescribe.ready().then(function () { return window.SkriblDescribe; });
+      return (window.skriblLoadVendor ? window.skriblLoadVendor('describe') : Promise.reject(new Error('no loader'))).then(describer);
+    }
+    function syncTell() {
+      var B = keeper(), t = tellRow && B && B.told ? B.told() : '';
+      if (!tellRow) return;
+      tellBtn.textContent = t || tellBtn.getAttribute('data-empty');
+      tellBtn.classList.toggle('is-empty', !t);
+      // (With a Bloob's own row over it there is no room for a line more: the place itself says it.)
+      tellHint.hidden = !!(B && B.kept());
+      tellHint.textContent = !t && hears ? 'Left empty, they hear: \u201c' + hears + '\u201d' : tellHint.getAttribute('data-told');
+    }
+    function tellReady() {
+      if (!tellRow || !cfg.shows) return;
+      hears = '';
+      describer().then(function (D) {
+        var by = nameTpl && nameTpl.content.querySelector('[data-say]');
+        if (by) hears = D.hears(Object.assign({ name: by.getAttribute('data-say') }, cfg.shows()));
+        if (!overlay.hidden) syncTell();
+      }).catch(function () { /* the line says what is always so; asked for again by a press */ });
+    }
+    function tellOpen(D) {
+      D.open({ picture: shown && shown.src, ground: shown && shown.bg, ratio: shown && shown.ratio, text: keeper().told(), most: +tellBtn.getAttribute('data-most'), opener: tellBtn,
+        wrote: function (words) { keeper().tell(words); }, done: function () { keeper().rests(); syncTell(); } });
+    }
+    if (tellBtn) tellBtn.addEventListener('click', function () {
+      if (posting || !keeper()) return;
+      if (window.SkriblDescribe && window.SkriblDescribe.isReady()) { tellOpen(window.SkriblDescribe); return; }
+      tellBtn.setAttribute('aria-busy', 'true');
+      describer().then(function (D) { if (!overlay.hidden) tellOpen(D); }, function () {
+        tellHint.hidden = false;
+        tellHint.textContent = 'That didn\u2019t reach us. Check your connection and try again.';
+      }).then(function () { tellBtn.removeAttribute('aria-busy'); });
+    });
     /* The picture's two sides: the tabs are the paper's own, its colour and its
      * edge, and the words are laid on it when they are asked for. It opens on
      * the drawing. */
     var tabsTpl = $('postTabsTpl'), two = null;
+    // (OR ITS MAKER'S OWN NAME, where a host gives it: lib/postname.js, which comes with the first words there are to put it on.)
+    var nameTpl = $('postNameTpl'), named = null, naming = null;
+    function nameShow(on) {
+      if (named) return named.show(on);
+      if (!on || naming) return;
+      naming = nameTpl.getAttribute('data-files').split(' ').reduce(function (then, src) {
+        return then.then(function () { return new Promise(function (ok) { var s = document.createElement('script'); s.src = src; s.onload = s.onerror = ok; document.head.appendChild(s); }); });
+      }, Promise.resolve()).then(function () {
+        naming = null;
+        if (!window.SkriblPostName || !window.SkriblSignedName) return;
+        named = SkriblPostName.on({ frame: previewFrame, img: previewImg, name: nameTpl.content.firstElementChild.cloneNode(true), keep: keeper, page: cfg.under, field: $('postComes') });
+        if (!overlay.hidden) syncBloob();
+      });
+    }
     function sidesShow(on) {
+      if (nameTpl) return nameShow(on && previewFrame.style.display !== 'none');
       var T = window.SkriblPaperTabs;
       if (!on || !tabsTpl || !T || previewFrame.style.display === 'none') {
         if (two) { sideNow(); two.tabs.hidden = true; }
@@ -879,7 +939,7 @@
       // The editor's own picture of what is being posted: the Pad flattens its
       // canvas, Flip its poster page. Shaped like the drawing so it shows whole
       // (no crop), on the drawing's own ground so there are never odd bars.
-      var preview = cfg.preview ? cfg.preview() : null;
+      var preview = shown = cfg.preview ? cfg.preview() : null;
       previewBg = preview ? preview.bg || null : null;
       previewRatio = (preview && preview.ratio) || 1.6;
       if (jumpImg && !jumpImg.getAttribute('src')) jumpImg.src = jumpImg.getAttribute('data-src');
@@ -898,7 +958,10 @@
       }
       clearTimeout(closeTimer);
       overlay.hidden = false;
+      sheet.scrollTop = 0;      // (at its head, its picture first: it kept where the last look at it had been scrolled to)
       syncBloob();
+      syncTell();
+      tellReady();
       keepBar();
       capHand = false; captionInput.style.height = ''; fitCaption(true);   // the caption fits its words again
       footEdge();
@@ -937,25 +1000,10 @@
       closeTimer = setTimeout(function () { overlay.hidden = true; letGo(); }, 350);
     }
 
-    // iOS doesn't shrink CSS viewport units for the on-screen keyboard, so the
-    // bottom-anchored sheet ends up behind it. Fix: resize the fixed overlay to
-    // the *visible* region (above the keyboard) using visualViewport. The sheet,
-    // anchored to the overlay's bottom, then sits right on the keyboard — and iOS
-    // has no reason to scroll the page and push the header off the top.
-    // Mobile only; desktop / unsupported clears any inline styles.
+    // Over a phone's keyboard, not behind it (lib/sheetswipe.js, overKeys).
     function applyKeyboardInset() {
-      var vv = window.visualViewport;
-      if (overlay.hidden || window.innerWidth > 640 || !vv) {
-        overlay.style.top = '';
-        overlay.style.bottom = '';
-        overlay.style.height = '';
-        if (sheet) sheet.style.maxHeight = '';
-        return;
-      }
-      overlay.style.top = vv.offsetTop + 'px';
-      overlay.style.bottom = 'auto';
-      overlay.style.height = vv.height + 'px';
-      if (sheet) sheet.style.maxHeight = Math.max(200, vv.height - 12) + 'px';
+      var S = window.SkriblSheetSwipe;
+      if (S && S.overKeys) S.overKeys(overlay, sheet);
     }
 
     captionInput.addEventListener('input', updateCharCount);
@@ -1830,11 +1878,21 @@
     }
     /* ...AND OPENED ON THE PAPERS: a host's "Wrapping paper" line asks for
      * the sheet with the Wrap row on Wrapping paper and its shelf showing,
-     * as a tap on it would (the Wrap row leads the sheet, so the shelf is in
-     * view as it rises). Already on a paper, it stays on that paper. */
+     * as a tap on it would (its button lit first: lib/postchoices.js at(), from
+     * editor_compose.js, so the shelf is in view as it rises). Already on a paper, it stays on that paper. */
     function onPaper() {
       var b = wrapMode && wrapMode.querySelector('[data-mode="paper"]');
       if (b && !b.classList.contains('on') && !b.disabled && !(wrapRow && wrapRow.hidden)) b.click();
+    }
+
+    // ...or at who its words are for (a host's line for them, "Its words go with it · Change"): that row in sight, the keys on what is chosen.
+    function onWords() {
+      requestAnimationFrame(function () { requestAnimationFrame(function () {      // (after the sheet's own first focus)
+        if (overlay.hidden || !forRow || forRow.hidden) return;
+        forRow.scrollIntoView({ block: 'nearest' });
+        var b = forSeg.querySelector('button.on');
+        if (b) b.focus({ preventScroll: true });
+      }); });
     }
 
     var handle = {
@@ -1843,6 +1901,7 @@
       straight: straight,
       lines: lines,
       onPaper: onPaper,
+      onWords: onWords,
       close: close,
       setState: setState,
       refuse: refuse,

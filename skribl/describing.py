@@ -50,7 +50,7 @@ from .creation import _installed_media_store
 from .mediameta import STRIPPED, strip_payload
 from .storage import _MEDIA_LABEL_RE, KEY_RE, is_data_url
 from .validation import _iter_media_items
-from .bloobs import bloob_shown, bloobs_ready
+from .bloobs import bloob_shown, bloobs_ready, place_of, places_ready
 from .models import (SkriblPost, SkriblPostBloob, SkriblPostPaper, SkriblPostPicture, SkriblView, apply_feed_filter,
                      normalise_user_id, session)
 from .papers import (GROUND_RE, PAPER_OFF, paper_draws_ready, paper_off_ready, paper_rest_ready, paper_tune_ready,
@@ -72,8 +72,10 @@ def describe_posts(public_ids, *, viewer_id=None):
     `ground`: the colour the drawing is painted on, "#rrggbb", or None,
     `on_photo`: whether it is made on a picture, True or False, `wrap`: its
     wrapping paper, for skribl_inline(wrap=...), `comes_off`: how that
-    paper comes off, `sharp`: whether it has its sharp picture, and
-    `bloob`: whether there is something on its back for this viewer.
+    paper comes off, `sharp`: whether it has its sharp picture,
+    `bloob`: whether there is something on its back for this viewer,
+    `name_at`: where its maker's name stands on it, and `told` and `inks`: what
+    it shows, for somebody who can't see it.
 
     wrap        None where the drawing is wrapped in no paper (or the paper's
                 table is not there); {} for a Still paper; and for one that
@@ -109,6 +111,19 @@ def describe_posts(public_ids, *, viewer_id=None):
                 and that is who is asking; None where there are none, and for
                 anybody else where they are just for its maker, so nobody is
                 told. Whether, never the words.
+
+    name_at     [across, down], of the room it has on the paper, where a
+                drawing with words for this viewer has its maker's name
+                (skribl_inline's `signed`, as its `at`); None for the bottom
+                right, where one stands that nobody moved.
+
+    told, inks  what it shows, for somebody who can't see it (telling.py):
+                the few words its maker wrote, or None; and the colors it is
+                drawn in, "black pink purple", the most of it first, "" for
+                none and None for a post from before they were read (its next
+                play fills them in). Heard, never shown: skribl.heard(item,
+                "Theo's drawing") says them as a player does, for
+                skribl_inline(told=..., label=...).
 
     ground      as the player paints a drawing's first page (inlineplayer.js:
                 frames[0]'s background colour, else the payload's own, the
@@ -190,16 +205,20 @@ def describe_posts(public_ids, *, viewer_id=None):
     if sharp:
         q = q.add_columns(SkriblPostPicture.large.is_not(None)).outerjoin(
             SkriblPostPicture, SkriblPostPicture.post_id == SkriblPost.id)
-    # ITS OWN WORDS (bloobs.py): for whom, never what. The very last column.
+    # ITS OWN WORDS (bloobs.py): for whom, never what, and where its maker's
+    # name stands. The very last two columns.
     words = bloobs_ready()
     if words:
-        q = q.add_columns(SkriblPostBloob.who).outerjoin(SkriblPostBloob, SkriblPostBloob.post_id == SkriblPost.id)
+        q = q.add_columns(SkriblPostBloob.place if places_ready() else sa.null(), SkriblPostBloob.who).outerjoin(
+            SkriblPostBloob, SkriblPostBloob.post_id == SkriblPost.id)
     rows = q.options(sa.orm.defer(SkriblPost.payload_json)).filter(SkriblPost.public_id.in_(ids)).all()
     return {r[0].public_id: dict(r[0].feed_dict(), ground=_ground(r[1]), on_photo=bool(r[2]),
                                  wrap=_wrap(r[3:8]) if paper else None,
                                  comes_off=r[8] if paper and r[3] is not None and r[8] in PAPER_OFF else None,
-                                 sharp=bool(r[-2 if words else -1]) if sharp else False,
-                                 bloob=bloob_shown(r[0], r[-1], viewer_id) if words else None)
+                                 sharp=bool(r[-3 if words else -1]) if sharp else False,
+                                 bloob=bloob_shown(r[0], r[-1], viewer_id) if words else None,
+                                 name_at=place_of(r[-2]) if words and bloob_shown(r[0], r[-1], viewer_id) else None,
+                                 told=r[0].told or None, inks=r[0].inks)
             for r in rows if r[0].visible_to(viewer_id)}
 
 

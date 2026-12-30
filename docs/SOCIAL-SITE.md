@@ -534,7 +534,8 @@ comments, no pinned skribl.
 | `/@<handle>` | **A profile**, any case of the handle: their face, big, in a circle, drawing itself once (Skribl's face player, in 2, 3 or 5 seconds, their own pick, section 149; finished and still under Reduce Motion); their name, @handle and a few lines about them (plain text, 160 characters, 4 lines, nothing invisible or turned around, no links), and under them their one link if they have one (section 131); Share; and their public skribls as Skribl's own Gallery section, newest first, New and Hot and search within them, paging by cursor (since the map's step 4, their tabs in its place: section 16). Your own adds **Edit profile**, **Draw your face** (**Redraw my face** once you have one) and **Settings**, the word with the gear (section 14). Nobody by that name, never made or deleted, is one kind 404. |
 | `/you/edit` | **Edit profile**: your name, a few lines about you and your link (section 131), a form that works without a script, the server's limits said kindly under each field. |
 | `/you/face` | **Draw your face**: the real Pad over your profile, in its face mode (`?compose=1&face=1`, through `lib/composehost.js`: square, a face's words, no Flip), and "Use this face" sends the drawing here (JSON, the site's token). The site posts it through Skribl's `create_post`, UNLISTED, in the same transaction as your row that names it; a redraw deletes the old one through `delete_post`. |
-| `/you` | **Settings** now (the gear's): the account page of piece 2, and since section 14 the Theme first. |
+| `/you` | **Settings** now (the gear's): since section 166 a list, Theme's switch and a row for each place, which says what it is set to. |
+| `/you/<any(invite, notifications, watching, posts, people, passkeys, 'signed-in'):place>` | **A place of Settings** (section 166; `social/places.py`): `notifications`, `watching`, `posts`, `people` (muted and blocked), `passkeys`, `signed-in`, and a member's `invite`. |
 
 **You is your profile.** The bar's You and the rail's foot lead to
 `/@<handle>` and wear your face, still and small; before you have
@@ -1543,8 +1544,8 @@ From the Settings mock and the owner's "Yes to all" (Nov 13), asked after
 "where is the theme picker and other settings?": one choice for Blooby, the
 Pad and Flip, and Settings easier to find.
 
-**The Theme row, first on Settings** (`/you`), its own small card
-(86px, so Your passkeys sits 102px lower): the Pad's own settings row, in its
+**The Theme row, first on Settings** (`/you`; since section 166 the first card
+of a list), its own small card (86px, so the places' rows sit 98px lower): the Pad's own settings row, in its
 words and order, **Theme**, then **System**, **Dark**, **Light**, System
 keeping the Pad's tip, "Follow the device's appearance setting", and "For
 Blooby, Pad and Flip" under the row's name, so the one-choice part is said
@@ -2950,8 +2951,8 @@ again (the comments' fold); under Reduce Motion it is put there and taken
 away at once. Opening Activity also clears the number on the icon and the
 nudges already shown: everything in them is seen.
 
-**Settings: you choose each kind.** "Notifications on this phone" under
-Theme, "What may nudge you when Blooby isn't open.", then a row a kind with
+**Settings: you choose each kind.** "On this phone", in Notifications (a
+place of its own since section 166; it stood under Theme), "What may nudge you when Blooby isn't open.", then a row a kind with
 Theme's own switch (On, Off): Replies and comments, Mentions, Likes, New
 followers, Reposts and quotes, and The number on the icon, the dot's rule
 pressed. The choices are this device's, as the permission is. Before it is
@@ -4174,7 +4175,8 @@ block, or for nobody by that name, the kind page for a wrong address.
 
 ACCOUNT DELETION's page says letters go too. HOW IT WORKS asks "Draw someone
 a letter" (Write, on a friend's page: only the two of you see it), opening
-Letters (`verify_socialapp` holds its five rows).
+Letters (`verify_socialapp` holds its rows; reading a drawing's words and signing
+yours since Dec 29, section 163).
 
 NOT BUILT, AND SAID: the mock's desk board put the list and the letter side
 by side, three columns; here a desk shows Letters and the two of you as two
@@ -6679,14 +6681,17 @@ owner's answers"), and what its table said just happens:
   the Gallery, and a hidden one fades and says Hidden; another brings it
   back.
 - **The search**, past twelve pieces: the Gallery's own field under the
-  head, "Find a piece by its name" (`?q=`). It finds by a piece's name, case
-  aside, in progress and released alike; while it finds, Start something
-  steps aside, and when nothing is called that it says so once, with Show
-  everything.
+  head, "Find a piece by its name or words" (`?q=`). It finds by a piece's
+  name and, since Dec 29 (the owner's "All yes": "let the Studio's search
+  look through your words"), by what is written on the back of it, just for
+  you or not, whatever the capitals and the accents, in progress and released
+  alike; one found by its words has the line that says them in its own line's
+  place. While it finds, Start something steps aside, and when nothing says
+  that it says so once, with Show everything.
 
 Checks: `verify_studio.py` 5 (everything released and Load more; the eye,
 told to the site and back; the field past twelve pieces; finding by name,
-and nothing found).
+and nothing found) and `verify_findbloob.py` 10 (finding by words).
 
 ## 117. One Studio: the player (Dec 13)
 
@@ -7722,8 +7727,8 @@ Mocked on the real Settings page (phone and desk, light and dark, now beside
 each), and the owner's "All yes, build it" to its three picks (DECISIONS.md,
 "Watching, your own replay settings").
 
-- **The panel**, on Settings under Moving on your page and above Your
-  passkeys (`you.html`, `[data-watching]`): Watching, three rows in Moving's own
+- **The panel**, on Settings (a place of its own since section 166; it stood
+  under Moving on your page; `you.html`, `[data-watching]`): Watching, three rows in Moving's own
   pieces, each a head with its icon (`_icons.html` `speed`, `sound`,
   `play`), the one pill and a line that says what it does. A tap is the
   change (`you.js`, WATCHING); a refused tap puts the pill back and says
@@ -7810,7 +7815,7 @@ A, B and C; https://claude.ai/artifact/3QdJJzaW5XG8qm8mGbiGAJ), and the
 owner's "Yes to all" to its four answers (DECISIONS.md, "Your signed-in
 devices, built").
 
-- **Where: Settings' Signing out** (the mock's A; `you.html`, `#outTitle`).
+- **Where: Settings' Signing out**, called Signed in since section 166 (the mock's A; `you.html`, `#outTitle`).
   Each phone and computer you're signed in on, in Your passkeys' own rows
   (`.keys`/`.key`, the list marked `.devices`): an icon's tile (a phone, a
   tablet or a computer, `_icons.html`), its name, and a quieter line. This
@@ -8672,8 +8677,8 @@ back of a drawing in the Pad or Flip can go in its post.
   for something that holds no words, and each has its one tab as before.
 - **The Post sheet asks who they are for**, under the title: "Goes with it",
   chosen, "Anyone who can see the drawing can read it."; or "Just for me",
-  "Only you can read it. Nobody else is told it's there." Its picture has the
-  paper's own two tabs, so the words are read over as they will be.
+  "Only you can read it. Nobody else is told it's there." Its picture has its
+  maker's name in its corner (163), so the words are read over as they will be.
 - **"Just for me" is never sent to anybody else** (Skribl's
   `skribl/bloobs.py`), and is kept with the piece on every device of theirs.
 - **Nothing is let go of here until the answer says the post has them**
@@ -8684,11 +8689,11 @@ back of a drawing in the Pad or Flip can go in its post.
 - **Whoever answers a report** reads the ones everybody could: "On the back of
   it:", on the Reports page (`reports.py` _bloob).
 - **They are read where the drawing is watched**, by whoever may (`_post.html`
-  player, Skribl's `skribl_inline(bloob=...)`): two tabs on the paper's edge on
-  Home, on a post's own page, in BloobToob and in full screen, for a post that
-  has some and no other. On Home they are there whole until a tap; where the
-  drawing draws itself they write themselves; in BloobToob the side that is up
-  is the one a tap, Space and the next slide are about (`watch.js` playerOf).
+  player, Skribl's `skribl_inline(bloob=...)`): on Home, on a post's own page,
+  in BloobToob and in full screen, for a post that has some and no other. Its
+  maker's name turns it (163; for its first two days, two tabs on the paper's
+  edge). In BloobToob the side that is up is the one a tap, Space and the next
+  slide are about (`watch.js` playerOf).
 - **A small picture says nothing of them** (the owner, Dec 27: "the tab looks
   cheap on the gallery page"): the Gallery, a profile's tiles and the Studio
   are as they were.
@@ -8732,6 +8737,15 @@ taken down, nothing its maker hid from the Gallery, nobody a block hides
 either way, nobody the viewer muted. As somebody remembers them: any case, and
 without the commas, the line ends or the apostrophes.
 
+**WHATEVER THE ACCENTS** (Dec 29, the owner's "All yes": "let Search ignore
+accents"), here and in the rest of Search and the Gallery's box: a post's
+words, a piece's title, a name, a @handle. Cafe finds Café and café finds
+Cafe, in any language that has them; people were found so already
+(`people.fold`). One pattern does it everywhere (Skribl's `any_accent`,
+`gallery._holds`), and the database's own language is asked nothing, so a
+capital É is an é wherever the site is kept. A letter that is another one in
+its own language (ø, ł, ß) stays itself.
+
 **They are drawings**, so where no other is found nothing heads an empty
 "Drawings" or says there are none. One found by its title and by its words is
 in both. The Gallery's box is as it was: a wall of pictures, found by name.
@@ -8743,3 +8757,232 @@ time it is turned back to. One in its wrapping paper is opened first.
 
 Checks: `verify_findbloob.py` (in the merge gate) and `verify_socialbloobs.py`.
 
+## 163. A maker's name on a drawing that has words (Dec 28; everybody's since Dec 29)
+
+The signature: the owner's pick of twenty-one ways between a drawing and its
+words (FUTURE.md 6az; DECISIONS.md, "The owner's answers: twelve yes, ten kept
+for another day"). In place of the two tabs of section 161, the name of whoever
+made it stands in the drawing's corner. Touched, the drawing's own lines become
+its words; touched again, they go back.
+
+**Who has it.** Everybody: whoever posts a drawing with words, and whoever looks at
+one, signed in or not. For its first day it was the owner's alone, behind a row in
+Settings; then "Yes, start with my name for everybody", and the row went, and with it
+the last page of Blooby's with the two tabs. They are still Skribl's, for a host that
+names nobody (`harness/nameless.py` serves this site so, for the suites that hold them).
+
+**Whose name.** The one they signed; until they have, their first name as it is
+now, in the Skribl hand, the owner's own letters (`signature.py` lettered); one in
+letters no hand here has is written as their @handle, and still said as their name
+to whoever hears the page.
+
+**Signing it**, once, with a finger, on a strip of paper (`_sign.html`, `sign.js`).
+The first drawing of theirs with words for everybody goes to its own page as any
+post does, and the page asks: signed, the name goes from the strip to the drawing's
+corner; "I'll sign later", and the drawing draws itself, and nobody asks again. In
+Edit profile, any day: Your signature, Sign it yourself, or again, and Put the old
+one back. What is kept is every line as it was written, how wide the pen was and how
+quick (`POST /you/signature`, `social_signatures`, `signature.check`); what a page draws of it is made on
+the site and can be made again, better. A new one is on every drawing of theirs from
+the next page on, the old ones too.
+
+**What the strip says** is said once, where it matters: "Everybody sees it, so a first
+name is plenty." Somebody who had posted words before anybody could sign is asked at
+their next, and never all at once. Privacy says what is kept of a name and of the
+words, and who reads them; How it works has a row for each ("Read a drawing's words",
+for members, since a visitor needs no account for it; "Sign your drawings"), and the
+Pad's own says it under Bloob.
+
+The strip is a paper with edges, one finger at a time, and forgives: a finger that
+runs off it and is never said to have lifted (an iPhone does that), a sheet put away
+by a slip with a name on it, a phone turned, one put away while it was on its way.
+
+**Taken off.** A report's card shows the name its person signed, and an admin can
+take that off alone (`/reports/unsign`): it is kept, shown to nobody, and Edit
+profile says so to them; they can sign another. Somebody who leaves takes every one
+of theirs with them.
+
+**The first one anybody meets** (`nametip.js`) does it by itself, once, on Home, in
+front of somebody who has stopped to look: the lines become the words, stand to be
+read and go back, over a line in the TV tip's own card, "Touch a name to read what's
+written". The first touch, key or scroll is theirs. Somebody who has touched one
+already is told nothing.
+
+**Where.** On every drawing that has words and is watched: Home, a post's page,
+a profile, BloobToob, full screen, and the page its link opens. In the corner at
+the bottom right, or where its maker slid it as they posted; what says how long it
+took to draw steps to whichever end the name is not at. Not there while a drawing
+draws itself: it is written as it ends, or is stopped.
+
+**Sliding it** (`lib/postname.js`; the owner's "All yes", Dec 29). On the Post sheet
+a finger takes hold of the name and carries it anywhere on the paper, and there it
+stands on the post. It starts at the bottom right, and where something is drawn
+there, or the words will lie there, it goes to the quietest corner of the finished
+drawing by itself, in sight, and nothing else pressed on the sheet moves it. A tip says once, ever, that it slides, and the name slides a little and back
+to show it. Where it was put is kept with the drawing; where it only went by itself
+is found again the next time. The arrow keys move it too.
+
+**How the words come** (`skribl/bloobs.py` COMES; the owner's yes to six ways, one
+at a time, evening first). On the Post sheet the drawing has their name on it, in its
+corner, in place of the two little tabs: touched, it shows what whoever meets it will
+see. Under "Words appear when your name is touched", each way is a small picture of
+that very drawing and those words; pressed, it plays on the big one, and goes with
+the post. EVENING (`lib/evening.js`): the sky goes through its colours over the
+drawing, any drawing, a photo too; the drawing is a silhouette; the stars come out,
+one for each line of the writing, and each goes out as its letter is written from it.
+In full screen the whole glass goes dark. Touched again it is morning.
+THE TIDE (`lib/tide.js`): the water comes in over the drawing, two waves with their
+white edges, and goes out from the words, on a paper washed clean; touched again it
+comes in over them. In full screen it is one sea, from edge to edge.
+STILL WATER (`lib/still.js`): the paper is water. Rings go out from the name, the
+drawing sways as they pass under it, a photo too, and behind the third of them it is
+the words, on clear lilac that calms to their own paper; touched again, rings go out
+from it and leave the drawing. In full screen they cross the whole glass. The row of
+small pictures goes sideways now that there are four: all of them whole on a
+computer, and on a phone three and a good part of the next.
+
+Checks: `verify_signed.py`, `verify_ways.py` for the ways and the Post sheet,
+`verify_tide.py` for the tide, `verify_still.py` for still water, `verify_nameplace.py` for where it stands, and `verify_signing.py` for the signing
+and the first one met. Skribl's side of it: docs/INTEGRATION.md, "Their maker's
+name, in place of the tabs".
+
+## 164. Report a problem, and it arrives (Dec 29)
+
+The owner, that morning: "When I hit report a problem, then copy info, where do
+I report the problem?", and of what they had met, "Just that dead end". It copied
+the details and said to send them, and never where.
+
+    GET  /problems         a page to say it on, for anywhere that is not the Pad
+    POST /problems         told: {words, details, place}
+    POST /reports/problem  an admin marks one done
+
+**In the Pad and Flip**, on their own pages and in a post: the ••• menu's Report a
+problem is a sheet with one question, "What happened?", a row that opens on
+everything that goes with it, and Send. It opens calm (no keyboard until the field
+is touched), says that it was sent where Send was, and where it could not go keeps
+the words, closed and opened again too. Never the drawing, its title or its sound.
+
+**Anywhere else**: Settings' foot, the page somebody joins on, and the menu of a
+drawing's link go to the site's own page for it. Signed out too, since not getting
+in is a problem to have; ten a day from one person, or from one address.
+
+**Where it lands**: Your Reports, after what people have reported, since that can be
+hurting somebody. Who told it and where they were, their words, what their phone or
+computer says folded under them, Write to them (a letter), and Mark it done. Running
+Blooby and Settings count it with what waits. Done, it is deleted a month later; with
+its teller's account it goes at once. Privacy says all of it.
+
+No token is asked for, only that the page is the site's own: what is written is a line
+in a queue that only admins read, and a page a phone has kept for no signal has an old
+token, on the one day somebody needs this most.
+
+Checks: `verify_problem.py`; and `verify_report.py` for the sheet where a host has said
+nowhere. Skribl's side of it: docs/INTEGRATION.md, "Report a problem: where it goes".
+
+## 165. Make says whether a drawing's words go with it (Dec 29)
+
+Seen by Cal on Dec 28, a drawing with words showing no sign of them in Make itself,
+and left for the owner as a question of look; drawn two ways on Dec 29, and the
+owner's "Yes" was to the first. A drawing with words, attached in Make, has one more
+quiet line under it, over who can draw back:
+"Its words go with it · Change", or "Its words are just for you · Change". It says
+what was left on the Post sheet, new or in an edit, and after a page is left and
+come back to. A drawing with none says nothing, and nor does one posted before,
+brought from Yours: it is posted as it is.
+
+**Change** opens the editor over the sheet with its own Post sheet up, at that very
+choice (`skribl:compose:sheet`, `on: 'words'`; `lib/postsheet.js` onWords), and what
+is chosen comes back with the drawing. One place for the choice: a second one here
+could have said another thing than the drawing's own.
+
+**A drawing that is in the post already stays in it**: the sheet it is opened again on
+starts at Add to a post, written words or none. It started at Post as art where nothing
+was written yet, so its button would have posted the drawing there and then.
+
+Check: `verify_bloobpost.py` 13.
+
+---
+
+## 166. Settings is a list of places (Dec 29)
+
+The owner: "Some of the menus are huge, can they be more manageable?  Like menu with
+submenu categories, so it more organized and things are more easily reachable." Settings
+was eleven cards down one page, six screens of their phone with notifications on; signing
+out was over four screens down. Their pick of two ways, A (DECISIONS.md, "The big menus,
+made small").
+
+**The list, `/you`.** Theme's switch where it always was, working there. Then a row for
+each place, How it works' own row with the place's mark on the passkeys' tile, and under
+its name what it is set to: Notifications, Watching, Your posts; Muted and blocked,
+Passkeys, Signed in, and an admin's Running Blooby, which goes straight to its page. A
+member's Invite a friend is over them all. Then Sign out of this phone, and at the foot
+the rules, Report a problem and Delete my account.
+
+**A place, `/you/<place>`**, is a page of its own: the cards that were in Settings, with
+their words, none lost and none in two places. "New posts start as" and "Moving on your
+page" are Your posts; "Signing out" is Signed in. A form in it comes back to it, saying
+what it did. A way-back link lands on Passkeys, where the new one is, and the lost one to
+remove.
+
+**The way back** (`social.js`, BACK GOES WHERE YOU WERE; `data-within` on the arrow). A
+place's arrow is the list, always: Back, where the list is the page before it; and else (a
+form came back to it, a nudge opened it) the list takes its place. The list's own arrow
+never leads into one of its places: come to from one, it goes where Settings itself was
+come to from. And any arrow of the site that is its own address takes the place of the
+page it leaves, so no two screens can send somebody round and round.
+
+**On a desk** from 1150px the list stands at the left, 372px, and the place beside it, its
+row lit; before any is opened, Watching. From 900 to 1149px there is not the room for
+both: it is one or the other, the rail's Settings the way back.
+
+**What a row says** is `social/places.py`'s to say, and nowhere else's. The page writes it;
+the answer to a switch in Watching or Your posts carries it (`line`), so the list beside it
+says the new one at once; a page of Settings the browser brings back as it was left is
+asked for again (`you.js`), unless a name is half typed in it. Notifications' alone is `push.js`'s, from words the row carries, since
+they are this device's: the kinds that are on, or Off on this phone, Turned off in this
+browser, They come to the Home Screen app, Not in this browser. It says what it said the
+last time from the first frame, and is put right when the site has answered; where it does
+not answer, the row stays as it was. A browser that
+cannot be nudged used to be shown nothing; its row and its place say so now.
+
+Checks: `verify_socialsettings.py` 1, 9, 13 and 16, `verify_socialauth.py` 4, 8, 19 and 22,
+`verify_socialpush.py` 7, and every suite that opened Settings opens the place it means.
+
+---
+
+## 167. The Post sheet's five buttons (Dec 29)
+
+The sheet both editors post from had a row for each choice, one under the other: whose
+the words are, how they come, Wrap, Viewers start at, Plays. For a drawing with words it
+was 1,135px in a phone's 800. The owner picked B of "Two big menus, made small", with
+five buttons.
+
+**A button for each choice** (Words, Appear, Wrap, Speed, Plays), its mark over its name
+over what is picked: With it, Tide, Finished or At 0:12 or Page 3 or a paper's own name,
+Auto, Once. Under them is the row of whichever is up, the same row it always was, every
+control in it. A button is there where its row is: no words behind the drawing, no Words
+and no Appear; no speeds in a Flip; and where only one row is left (a wrap done again)
+there are no buttons, and it stands alone. The first is up until somebody picks another,
+and theirs is kept while the page is.
+
+**It holds still.** Each row fits the sheet whole, on the owner's phone (402 by 812) and
+their computer's window (1504 by 744), so nothing over the rows moves as one takes another's
+place. On a desk the card grows and shrinks at its foot, gliding, and stands where its
+tallest row has the window's room (`lib/postsheet.js` holdTop). The drawing is the size it
+was on a phone, and larger on a short desk window (248 by 186 where it was 213 by 160). A
+tall drawing under its two tabs gives a little of its height, so that who its words are for
+stays in sight over Post.
+
+**Appear is how the words come.** It was called Comes until the evening of the day it
+was built: half of "how it comes", under a star over a wave, a bit of every way at once.
+The owner picked A of "The Comes button": read along the row it says what it does, Words,
+Appear, and its mark is that of the way that is picked (a line of the pen for Ink, a moon
+for Evening, a wave for the Tide), one fading into the next. Its row says it whole:
+"Words appear when your name is touched". A new way brings its own mark, in one row of
+the sheet's own table (`_ways`, `skribl/_skribl_post.html`).
+
+They are tabs: one stop for Tab, the arrows, Home and End between them
+(`lib/postchoices.js`; `skribl/_skribl_post.html` writes the buttons and the rooms).
+
+Checks: `verify_postchoices.py`; `verify_sheetstill.py` and `verify_sheetfit.py` hold the
+sheet still and in its window, as before.

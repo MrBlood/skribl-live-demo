@@ -42,6 +42,20 @@ Nothing here is legal advice; it was written by the people building the site.
   Kept in the server's memory for an hour, never in the database, and shown
   only as totals to the people who run the site. Privacy says so, under
   "What we don't do".
+- **Words behind a drawing** (from Dec 27). A person can write words that go
+  with a drawing: a poem, what it means to them. They say who those are for:
+  anyone who can see the drawing, or just themselves, and then they are sent
+  to nobody else. Whoever answers a report on a post reads the ones everybody
+  could. They go with the post, and with the account. Privacy says so.
+- **A signature** (from Dec 28; everybody's from Dec 29). A drawing with words
+  has its maker's name in its corner, shown to anyone who can see it: their
+  first name in the site's own lettering, or, if they choose, as they sign it
+  with a finger, asked once and left out as easily. What is kept of a signed
+  one is its lines, how wide the pen was and how quick. The strip says
+  "Everybody sees it, so a first name is plenty." An admin can take one down;
+  its owner can change it or put the old one back, and it goes with the
+  account. Nothing compares one with another, and nobody is recognised by
+  theirs. Privacy says so.
 - **Likes.** Everyone sees how many people liked a post or a drawing; who
   liked it, when, and that moment in the replay are shown only to its maker.
   A like by somebody blocked either way, or taken down, is neither shown nor
@@ -122,6 +136,10 @@ Nothing here is legal advice; it was written by the people building the site.
    both are built round a drawn character. Who used it first, where, and
    whether both can go on as they are is the question; best answered before
    friends are invited and before the site opens.
+9. **A signature drawn with a finger.** Its lines are kept with how wide and how
+   quick they were, only so that it can be drawn as it was written. Does any law
+   treat that as more than a picture of a name (as biometric data, say), and
+   for people under 18? Is the line on the strip enough?
 
 ## A friend's read (Nov 12), and where each point stands
 

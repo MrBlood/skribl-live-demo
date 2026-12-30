@@ -2460,7 +2460,7 @@ with sync_playwright() as p:
                 for scheme in ("light", "dark"):
                     tag = f"{screen} {scheme}"
                     ctx, pg = browser_as(b, kai, screen=screen, scheme=scheme)
-                    for path_ in ("/", f"/p/{jt13}", f"/p/{qq13}", "/@rook", "/you?note=unblocked",
+                    for path_ in ("/", f"/p/{jt13}", f"/p/{qq13}", "/@rook", "/you/people?note=unblocked",
                                   "/explore", "/explore?q=juno&who=people"):
                         go(pg, path_, wait=700)
                         found += pg.evaluate(JUST, f"{tag} {path_}")
@@ -3437,7 +3437,7 @@ with sync_playwright() as p:
                    "not a choice": c.post_json("/you/new-posts", {"which": "quote", "by": "friends"})[0],
                    "signed out": Client().post_json("/you/new-posts", {"which": "quote", "by": "nobody"})[0]}
             ctx, pg = browser_as(b, yan)
-            go(pg, "/you")
+            go(pg, "/you/posts")
             pills = pg.evaluate("""() => [...document.querySelectorAll('[data-new-posts] [data-np]')].map(k => {
               const on = k.querySelector('[data-choice][aria-pressed="true"]'); return [k.getAttribute('data-np'), on && on.getAttribute('data-choice')]; })""")
             title = pg.evaluate("() => (document.querySelector('#npTitle') || {}).textContent")
@@ -3446,7 +3446,7 @@ with sync_playwright() as p:
             pg.locator('[data-np="quote"] [data-choice="follow"]').click()
             pg.wait_for_timeout(900)
             kept = db("select new_drawback_by, new_quote_by from social_people where handle_key = 'yan'")
-            go(pg, "/you")
+            go(pg, "/you/posts")
             again = pg.evaluate("""() => [...document.querySelectorAll('[data-new-posts] [data-np]')].map(k => {
               const on = k.querySelector('[data-choice][aria-pressed="true"]'); return on && on.getAttribute('data-choice'); })""")
             start = pg.evaluate("() => (document.getElementById('composeSheet') || { getAttribute: () => null }).getAttribute('data-who-start')")
@@ -3463,7 +3463,7 @@ with sync_playwright() as p:
             # A TAP THAT NEVER REACHES THE SITE: the pill goes back, and the panel says so in the site's own words
             # (social/words.py, written by the page as data-network; you.js keeps no copy of its own).
             ctx, pg = browser_as(b, yan)
-            go(pg, "/you")
+            go(pg, "/you/posts")
             pg.route("**/you/new-posts", lambda r: r.abort())
             pg.locator('[data-np="quote"] [data-choice="everyone"]').click()
             pg.wait_for_timeout(900)

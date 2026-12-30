@@ -5,6 +5,7 @@ which ask the same things of the same module. Not a suite itself.
     meets(page)           what a finger meets on it, asked of the page and not of the boxes
     room(page)            the bar at the width it has: what is over what, and whether each word is whole in its half
     painted(page)         its two words' contrast on what is painted behind them
+    middle(page)          whether the slider is in the middle of its slot, dot for dot, and whether the slot's edge shows above it as it does below
     film(page, to)        a press, read on every frame by the frames' own clock: the card, the paper, and what goes with the drawing outside it
     push(page, far, ...)  a finger on the card, taken `far` of the way (1 is all of it), and what the page is then
     flick(page, far)      the same, quick and let go, timed by the events' own clock
@@ -87,9 +88,64 @@ def painted(page):
     return out
 
 
+# The slot and the slider in two flat colors, so that how much of a dot each covers can be read.
+FLAT = """*, *::before { transition: none !important; } .header, body { background: #000 !important; } .sp-groove, .sp-groove::before { background: #0f0 !important; box-shadow: none !important; } .sp-face, .sp-face::before { background: #f00 !important; box-shadow: none !important; } .sp-side, .sp-said { visibility: hidden !important; }"""
+
+
+def middle(page):
+    """THE SLIDER IN THE MIDDLE OF ITS SLOT, as painted (the owner, Dec 28: "It rides high in dark, and prob in light it's just less noticeable"; it was a third of a px, and in the dark the slot had no edge above it to be seen).
+    [the dots of slot before the slider: from above, from below, at its own end, and at the other end once it is there; the edge's contrast with the bar, above and below; how far apart the gap's two colors are, above and below]"""
+    from PIL import Image
+    waits.until(page, "() => { const p = document.getElementById('sidePill'); return getComputedStyle(p).opacity === '1' && !p.getAnimations({ subtree: true }).length; }", "the pill, there and at rest")      # (it comes as the bar's other things do on a phone, a quarter of a second's fade)
+    D, r = page.evaluate("() => { const r = document.getElementById('sidePill').getBoundingClientRect(); return [devicePixelRatio, [r.left, r.top, r.right, r.bottom]]; }")
+
+    def look_(x0=None):      # (a column clear of the word, and the row through the middle, from 4px outside)
+        im = Image.open(io.BytesIO(page.screenshot())).convert("RGB")
+        x, y = round((r[0] + 20) * D), round((r[1] + r[3]) / 2 * D)
+        return [im.getpixel((x, k)) for k in range(round((r[1] - 4) * D), round((r[3] + 4) * D))], [im.getpixel((k, y)) for k in range(round((r[0] - 4) * D), round((r[2] + 4) * D))]
+
+    def before(line):
+        n = 0
+        for c in line:
+            if c[0] > 235 and c[1] < 20:
+                break
+            n += c[1] / 255
+        return round(n, 2)
+    col = look_()[0]
+    page.evaluate("(css) => { const s = document.createElement('style'); s.id = 'flatPill'; s.textContent = css; document.head.appendChild(s); }", FLAT)
+    page.wait_for_timeout(80)
+    flat, row = look_()
+    page.evaluate("() => { document.querySelector('.sp-card').style.transform = 'translateX(100%)'; }")
+    page.wait_for_timeout(80)
+    far = look_()[1]
+    page.evaluate("() => { document.querySelector('.sp-card').style.transform = ''; document.getElementById('flatPill').remove(); }")
+    dots = [before(flat), before(flat[::-1]), before(row), before(far[::-1])]
+    top, n = next(i for i, c in enumerate(flat) if c[1] > 128), max(1, round(dots[0] / 2))
+    end = len(flat) - 1 - next(i for i, c in enumerate(flat[::-1]) if c[1] > 128)
+    wall, gap = [col[top + n // 2], col[end - n // 2]], [col[top + n + n // 2], col[end - n - n // 2]]
+    return dots + [round(contrast(wall[0], col[0]), 2), round(contrast(wall[1], col[-1]), 2), max(abs(a - b) for a, b in zip(*gap))]
+
+
+def told(page):
+    """In a page whose colors are the system's own (a contrast theme): how far the ground under the word it is on stands from the ground under the other, each word's contrast on its own, and whether the slot has an edge."""
+    from PIL import Image
+    waits.until(page, "() => !document.getElementById('sidePill').getAnimations({ subtree: true }).length", "the pill at rest")
+    read = painted(page)
+    r = page.locator("#sidePill").bounding_box()
+    im = Image.open(io.BytesIO(page.screenshot(clip={"x": r["x"] - 6, "y": r["y"] - 6, "width": r["width"] + 12, "height": r["height"] + 12}))).convert("RGB")
+    D = im.width / (r["width"] + 12)
+    at = [im.getpixel((round((6 + r["width"] * k) * D), im.height // 2)) for k in (.09, .91)]
+    down = [im.getpixel((im.width // 2, y)) for y in range(im.height // 2)]
+    return [round(contrast(*at), 2)] + read + [round(max(contrast(c, down[0]) for c in down), 2)]
+
+
+def level(m):
+    return max(m[:4]) - min(m[:4]) <= .34 and m[0] > .9 and min(m[4:6]) >= 1.4 and max(m[4:6]) / min(m[4:6]) <= 1.4 and m[6] <= 12
+
+
 # How far the card is over, how much of the words' paper is there, and which side is up.
 STATE = """() => { const w = document.querySelector('.sp-well').getBoundingClientRect(), c = document.getElementById('sideCard').getBoundingClientRect(), p = document.getElementById('bloobPaper'), a = document.querySelector('.strip-wrap');
-  return { card: +((c.left - w.left - .967) / c.width).toFixed(2), paper: !p || p.hidden ? 0 : +(+getComputedStyle(p).opacity).toFixed(2), pages: a ? +(+getComputedStyle(a).opacity).toFixed(2) : null, on: document.querySelector('.sp-side[aria-pressed="true"]').textContent.trim(), side: window.SkriblSides ? SkriblSides.side() : 'skribl', moving: !!window.SkriblSides && SkriblSides.moving(), body: document.body.classList.contains('on-bloob') }; }"""
+  return { card: +((c.left - w.left - 1) / c.width).toFixed(2), paper: !p || p.hidden ? 0 : +(+getComputedStyle(p).opacity).toFixed(2), pages: a ? +(+getComputedStyle(a).opacity).toFixed(2) : null, on: document.querySelector('.sp-side[aria-pressed="true"]').textContent.trim(), side: window.SkriblSides ? SkriblSides.side() : 'skribl', moving: !!window.SkriblSides && SkriblSides.moving(), body: document.body.classList.contains('on-bloob') }; }"""
 
 
 def state(page):
@@ -113,7 +169,7 @@ def resized(page, wide=1301):
 FILM = """(to) => new Promise((ok) => { const out = [], card = document.getElementById('sideCard'), said = document.querySelector('.sp-said');
   document.querySelector('.sp-side[data-side="' + to + '"]').click(); let n = 0, had = false;
   const go = (now) => { const w = document.querySelector('.sp-well').getBoundingClientRect(), c = card.getBoundingClientRect(), s = said.getBoundingClientRect(), p = document.getElementById('bloobPaper'), a = document.querySelector('.strip-wrap'), g = p && p.getAnimations().find((x) => x.effect.getKeyframes().length > 8), k = card.getAnimations()[0];
-    had = had || !!g; out.push([now, (c.left - w.left - .967) / c.width, p && !p.hidden ? +getComputedStyle(p).opacity : 0, s.left - w.left, a ? +getComputedStyle(a).opacity : null, !!g, !!k]);
+    had = had || !!g; out.push([now, (c.left - w.left - 1) / c.width, p && !p.hidden ? +getComputedStyle(p).opacity : 0, s.left - w.left, a ? +getComputedStyle(a).opacity : null, !!g, !!k]);
     if (n++ < 400 && (!had || g || k)) requestAnimationFrame(go); else ok(out); }; requestAnimationFrame(go); })"""
 
 

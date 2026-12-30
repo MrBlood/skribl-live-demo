@@ -1,0 +1,43 @@
+{#  SIGNING YOUR NAME (the signature, Dec 28; signature.py): once, with a finger. It stands in the corner of every drawing you post with words, and
+    touched, the drawing's own lines become them (Skribl's skribl_inline `signed`).
+
+    sign_sheet(sign)   the strip of paper it is signed on, a sheet as every other (social.js moves it; sign.js is the pen). It says three things, one at a
+                       time (data-first, data-new, data-again): as the first drawing of yours with words is posted, in Edit profile, and signing it again
+    sign_panel(sign)   Edit profile: the name as it stands on your drawings now, and the way to sign it
+    `sign` is signature.standing(me): {"name": what a page draws, "own": whether they have signed, "off": or did, and it was taken off} #}
+{% macro name_svg(m) -%}
+<svg class="sign-svg" viewBox="{{ m.box }}" style="--w: {{ m.wide }}; --h: {{ m.high }}" aria-hidden="true" focusable="false">{% for d, w in m.d %}<path d="{{ d }}" stroke-width="{{ w }}"/>{% endfor %}</svg>
+{%- endmacro %}
+
+{% macro sign_sheet(sign) -%}
+<div class="make sign" id="signSheet" hidden data-to="{{ url_for('social.signature_save') }}" data-own="{{ 'true' if sign.own else 'false' }}">
+  <div class="make-scrim" data-make-close></div>
+  <div class="make-sheet sign-card" role="dialog" aria-modal="true" aria-labelledby="signTitle" aria-describedby="signWhy">
+    <div class="make-grip" data-make-close aria-hidden="true"></div>
+    <h2 class="sign-title" id="signTitle" tabindex="-1" data-first="Sign it" data-new="Sign your name" data-again="Sign it again">Sign your name</h2>
+    <p class="sign-why" id="signWhy" data-first="It’s posted. Your name goes in its corner, and when people touch it, your lines become your words. Everybody sees it, so a first name is plenty."
+       data-new="It goes in the corner of every drawing you post with words. When people touch it, your lines become your words. Everybody sees it, so a first name is plenty."
+       data-again="The new one goes on everything you’ve posted with words.">It goes in the corner of every drawing you post with words. When people touch it, your lines become your words. Everybody sees it, so a first name is plenty.</p>
+    <div class="sign-strip" data-sign-strip>
+      <canvas role="img" aria-label="Where you sign, with a finger, a pen or a mouse"></canvas>
+      <span class="sign-here" data-sign-here>Sign here</span>
+      <button class="sign-over" type="button" data-sign-over hidden>Start over</button>
+    </div>
+    <p class="say" data-sign-fail role="status" hidden data-network="{{ site_words.network }}" data-limited="That’s a lot of signing. Give it a little while, then try again." data-stale="This page has been open a while. Reload it, then sign again."></p>
+    <button class="btn btn-primary btn-big btn-wide" type="button" data-sign-keep data-first="Sign it" data-new="Use this one" data-again="Use this one" disabled>Use this one</button>
+    <button class="btn btn-wide sign-not" type="button" data-sign-not data-first="I’ll sign later" data-new="Not now" data-again="Keep the old one">Not now</button>
+  </div>
+</div>
+{%- endmacro %}
+
+{% macro sign_panel(sign) -%}
+{%- set says = {"own": "In the corner of every drawing you post with words.", "none": "It goes in the corner of every drawing you post with words. You haven’t signed yet, so this is Skribl’s hand.",
+                "off": "The one you signed was taken off: it broke the rules. It’s in Skribl’s hand until you sign another."} -%}
+<section class="panel sign-panel" id="signature" aria-labelledby="signPanelTitle" data-sign-panel>
+  <h2 class="panel-title" id="signPanelTitle">Your signature</h2>
+  <p class="panel-sub" data-sign-sub data-own="{{ says.own }}" data-none="{{ says.none }}">{{ says.own if sign.own else says.off if sign.off else says.none }}</p>
+  <div class="sign-paper" data-sign-now>{{ name_svg(sign.name) }}</div>
+  <button class="btn btn-wide{{ '' if sign.own else ' btn-primary' }}" type="button" data-sign-open aria-haspopup="dialog" aria-controls="signSheet" data-own="Sign it again" data-none="Sign it yourself">{{ 'Sign it again' if sign.own else 'Sign it yourself' }}</button>
+  <p class="panel-sub sign-said" data-sign-said role="status" hidden><span data-sign-saying data-new="That’s on all of them now." data-back="The old one’s back." data-fail="{{ site_words.network }}"></span> <button class="sign-back" type="button" data-sign-back>Put the old one back</button></p>
+</section>
+{%- endmacro %}

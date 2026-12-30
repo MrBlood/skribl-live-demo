@@ -251,7 +251,9 @@ def part(n, label):
 
 def stopped(n, exc):
     """A section whose steps could not go on says so as a red row, and the run goes on."""
-    check(f"section {n} ran to its end", False, str(exc).splitlines()[0][:200] if str(exc) else repr(exc))
+    import traceback
+    at = [f"{x.lineno}: {x.line}" for x in traceback.extract_tb(exc.__traceback__) if x.filename.endswith("verify_socialapp.py")]      # (which step: "a click timed out" was all it said, Dec 29)
+    check(f"section {n} ran to its end", False, f"{at[-1] if at else ''} | " + (str(exc).splitlines()[0][:200] if str(exc) else repr(exc)))
 
 
 try:
@@ -347,9 +349,10 @@ def address():
     return f"10.{140 + _addr[0] // 250}.{_addr[0] % 250}.9"
 
 
-def get(path):
-    """(status, headers, body bytes) of a GET with no cookies."""
-    req = urllib.request.Request(BASE + path, headers={"X-Forwarded-For": address()})
+def get(path, who=None):
+    """(status, headers, body bytes) of a GET with no cookies; or with WHO's."""
+    has = {"Cookie": "; ".join(f"{c['name']}={c['value']}" for c in who.ctx.cookies(BASE))} if who else {}
+    req = urllib.request.Request(BASE + path, headers={"X-Forwarded-For": who.xff if who else address(), **has})
     try:
         with urllib.request.urlopen(req, timeout=60) as r:
             return r.status, r.headers, r.read()
@@ -588,7 +591,7 @@ with sync_playwright() as pw:
             ctx, pg = browser_as(b, mira)
             heads = {}
             for name, path in (("Home", "/"), ("the Gallery", "/explore"), ("a profile", "/@mira"),
-                               ("Activity", "/activity"), ("Settings", "/you"), ("nobody", "/@nosuch_person")):
+                               ("Activity", "/activity"), ("Settings", "/you"), ("Settings, a place", "/you/passkeys"), ("nobody", "/@nosuch_person")):
                 pg.goto(BASE + path)
                 heads[name] = pg.evaluate("""() => ({
                   manifest: [...document.querySelectorAll('link[rel=manifest]')].map(l => l.getAttribute('href')),
@@ -1985,20 +1988,23 @@ with sync_playwright() as pw:
                                " a.getAttribute('href'), a.textContent.trim(), Math.round(a.getBoundingClientRect().height)] : null; }")
             close_ctx(ctx, pg)
             ask = [["Post a drawing", "The pencil, then Draw"], ["Answer a drawing with a drawing", "Draw back: the pen under any drawing"],
-                   ["Comment with a drawing", "The speech bubble, then Draw"], ["Draw your face", "On your profile"],
+                   ["Comment with a drawing", "The speech bubble, then Draw"], ["Read a drawing’s words", "Touch the name in its corner, if it has one"],
+                   ["Sign your drawings", "Once, with a finger, in Edit profile"], ["Draw your face", "On your profile"],
                    ["Draw someone a letter", "Write, on a friend’s page: only the two of you see it"]]
-            check("People often ask, signed in: five rows, the question over its answer, each 60px and more with a chevron,"
+            check("People often ask, signed in: seven rows, the question over its answer, each 60px and more with a chevron,"
                   " each going where it is done: Post a drawing opens the composer on this page, focus in it; the"
-                  " two about answering go to Home's Everyone; Draw your face to your profile; a letter to Letters",
+                  " three about answering and reading go to Home's Everyone; signing to Edit profile, at your signature;"
+                  " Draw your face to your profile; a letter to Letters",
                   [r["words"] for r in rows_in[0]] == ask and all(r["h"] >= 60 and r["go"] for r in rows_in[0])
                   and [(r["tag"], r["href"], r["make"]) for r in rows_in[0]] == [("BUTTON", None, True), ("A", "/?tab=everyone", False),
-                                                                             ("A", "/?tab=everyone", False), ("A", "/@mira", False),
+                                                                             ("A", "/?tab=everyone", False), ("A", "/?tab=everyone", False),
+                                                                             ("A", "/you/edit#signature", False), ("A", "/@mira", False),
                                                                              ("A", "/letters", False)]
                   and made == {"open": True, "at": "/how", "focus": True, "seen": "visible"},
                   json.dumps({"rows": rows_in[0], "Post a drawing": made})[:700])
-            check("a visitor reads the same five as plain lines, nothing to tap and no chevron, and one line under them says"
-                  " why, with Sign in beside it, a 44px button",
-                  [r["words"] for r in rows_out[0]] == ask and all(r["tag"] == "DIV" and not r["go"] and r["href"] is None for r in rows_out[0])
+            check("a visitor reads the same as plain lines, nothing to tap and no chevron, but the one that needs no account,"
+                  " and one line under them says why, with Sign in beside it, a 44px button",
+                  [r["words"] for r in rows_out[0]] == [a for a in ask if a[0] != "Read a drawing’s words"] and all(r["tag"] == "DIV" and not r["go"] and r["href"] is None for r in rows_out[0])
                   and note == ["You’ll need an account for these, and Blooby is by invite for now.", "/signin", "Sign in", 44],
                   json.dumps({"rows": [(r["tag"], r["go"]) for r in rows_out[0]], "note": note}))
             # Named for the tools since item 16 of "totally integrated" (the owner's yes, Dec 13): How it works, both ways.
@@ -2349,14 +2355,14 @@ with sync_playwright() as pw:
             pg.wait_for_timeout(REST)
             desk = pg.evaluate(ASKED)
             close_ctx(ctx, pg)
-            ctx, pg = phone("/you/edit", y=None)
+            ctx, pg = phone("/you/passkeys", y=None)
             fits = pg.evaluate("() => document.scrollingElement.scrollHeight <= innerHeight + 1")
             pg.evaluate("() => window.__vv({ short: 336 })")
             pg.wait_for_timeout(REST)
             short_page = pg.evaluate(ASKED)
             close_ctx(ctx, pg)
             check("never on a desk (a mouse's pointer: a scrollbar makes the same numbers honestly), and never on a page that "
-                  "cannot scroll (Edit profile on this phone: nothing can ride there)",
+                  "cannot scroll (Passkeys on this phone: nothing can ride there)",
                   fine and desk["asked"] == [] and fits and short_page["asked"] == [],
                   json.dumps({"desk": desk["asked"], "fine": fine, "a page that fits": short_page["asked"], "fits": fits}))
 
@@ -2649,7 +2655,7 @@ with sync_playwright() as pw:
               return bs.map((b, i) => ({ t: b.textContent.trim(), on: b.getAttribute('aria-pressed') === 'true',
                 w: getComputedStyle(b).fontWeight, bold: b.getAttribute('data-bold'),
                 grow: Math.round((w7[i] - w0[i]) * 100) / 100 })); })"""
-            PAGES15 = (("/", ".fo-seg"), ("/explore", ".fo-seg"), ("/you", ".theme-switch"))
+            PAGES15 = (("/", ".fo-seg"), ("/explore", ".fo-seg"), ("/you", ".theme-switch"), ("/you/watching", ".theme-switch"))
             pia = member(b, "pia15", "Pia Strand")
             seen15, names15 = {}, {}
             for screen in ("phone", "desk"):
@@ -4111,8 +4117,11 @@ with sync_playwright() as pw:
                     u = a.get("src") if tag == "script" else a.get("href") if tag == "link" and a.get("rel") == "stylesheet" else None
                     if u and u not in self.got:
                         self.got.append(u)
-            st24, h24, body24 = get(LIST24)
-            pst24, ph24, page24 = get("/skribl-pad?compose=1&bloob=1")
+            # (Asked by whoever has the app open below: a member's Pad asks for the files of their name, and a stranger's does not.)
+            _st, h24, _b = get(LIST24)
+            _st, ph24, _p = get("/skribl-pad?compose=1&bloob=1")
+            st24, _h, body24 = get(LIST24, olga)
+            pst24, _ph, page24 = get("/skribl-pad?compose=1&bloob=1", olga)
             named24 = Names24(page24.decode("utf-8")).got
             files24 = body24.decode("utf-8").split("\n")
             whole24 = "\n".join(files24)

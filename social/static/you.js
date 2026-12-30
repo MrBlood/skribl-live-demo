@@ -1,4 +1,9 @@
-/* You and Invites (social/templates/social/you.html, invites.html).
+/* Settings and Invites (social/templates/social/you.html, invites.html).
+ *
+ * THE LIST BESIDE A PLACE (places.py): a switch pressed in one changes what its
+ * row on the list says, and on a desk the row is right there, so the answer to
+ * the press carries the row's words (`line`) and they are written at once. On a
+ * phone the list is another page, asked for again as somebody goes back to it.
  *
  * TIMES IN THE PERSON'S OWN ZONE (docs/SOCIAL-SITE.md, section 3, rule 13):
  * the server writes each time as a UTC stamp on a <time>, and its plain UTC
@@ -68,6 +73,23 @@
     });
   });
 
+  function row(place, j) {
+    var e = doc.querySelector('[data-set-line="' + place + '"]');
+    if (e && j && j.line) e.textContent = j.line;
+  }
+  /* ...and a page of Settings the browser brings back as it was left (its own
+     copy, the back button's) is asked for again: its rows, and the switches
+     beside them, may have changed since. Never over a name half typed. */
+  window.addEventListener('pageshow', function (e) {
+    if (!e.persisted || !doc.querySelector('.set')) return;
+    if (!Array.prototype.some.call(doc.querySelectorAll('.set-page input[type="text"]'), function (i) { return i.value !== i.defaultValue; })) window.location.reload();
+  });
+  /* BESIDE THE LIST, THE KEYS GO ON INTO THE PLACE that was just opened, or
+     come back to: the rail and the list stand before it, twenty-odd stops. */
+  var opened = doc.querySelector('.set.is-in > .set-page');
+  if (opened && window.matchMedia && window.matchMedia('(min-width: 1150px)').matches && doc.activeElement === doc.body
+      && doc.referrer.indexOf(window.location.origin + '/') === 0) opened.focus({ preventScroll: true });
+
   /* NEW POSTS START AS… (Talking, mocked): the pills, who can draw back,
      who can comment (B06) and who can quote, each a tap and done; a failure
      puts the pill back and says why in the panel. */
@@ -97,7 +119,7 @@
           headers: { 'Content-Type': 'application/json', 'X-Social-CSRF': tokenMeta ? tokenMeta.getAttribute('content') : '' },
           body: JSON.stringify({ which: which, by: want }) })
           .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error(String(r.status))); })
-          .then(function () { panel.setAttribute('data-np-' + which, want); }, function () {
+          .then(function (j) { panel.setAttribute('data-np-' + which, want); row('posts', j); }, function () {
             on = was;
             SW.press(sw, was, false);
             SW.says(says, was);
@@ -185,7 +207,7 @@
           headers: { 'Content-Type': 'application/json', 'X-Social-CSRF': tokenMeta ? tokenMeta.getAttribute('content') : '' },
           body: JSON.stringify({ which: which, to: want }) })
           .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error(String(r.status))); })
-          .then(null, function () {
+          .then(function (j) { row('watching', j); }, function () {
             on = was;
             SW.press(sw, was, false);
             SW.says(says, was);
@@ -242,6 +264,8 @@
   }
 
   show(T.mode(), true);
+  /* (Not on the screen as the page came, a place had it: its tint goes in as the window is widened.) */
+  if (window.ResizeObserver) new ResizeObserver(function () { if (!sw.hasAttribute('data-pill') && sw.getBoundingClientRect().width) place(true); }).observe(sw);
   T.onChange(function () { if (!fading) show(T.mode(), false); });
   sw.addEventListener('click', function (e) {
     var b = e.target.closest ? e.target.closest('button[data-choice]') : null;

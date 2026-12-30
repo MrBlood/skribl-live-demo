@@ -591,6 +591,56 @@ def sources_for(public_ids):
     return out
 
 
+#: Whose name stands on a drawing that has words, on its own link page
+#: (set_signature_resolver): the process-wide answer.
+_SIGNATURE_RESOLVER = None
+
+
+def set_signature_resolver(fn, app=None):
+    """Install `fn(public_id) -> None | dict`: its maker's name, as it is
+    written, for the corner of a drawing that has words on its back, asked by
+    the page its link opens, for whoever may read them (docs/INTEGRATION.md,
+    "Their maker's name, in place of the tabs"). On your own pages you hand the
+    same to skribl_inline as `signed`, and need none of this. `fn(None)` is
+    whoever is looking, as they would sign one they are making now: the Post
+    sheet's picture has it.
+
+    Skribl keeps an author's id and nothing of who they are, so a name is the
+    host's, and so is whether there is one: None, or nothing set, and the page
+    has the paper's two tabs. With `app`, for that application alone."""
+    if fn is not None and not callable(fn):
+        raise TypeError("signature resolver must be callable or None")
+    if app is not None:
+        app.extensions.setdefault("skribl", {})["signature_resolver"] = fn
+        return
+    global _SIGNATURE_RESOLVER
+    _SIGNATURE_RESOLVER = fn
+
+
+def _signature_resolver():
+    try:
+        local = current_app.extensions.get("skribl", {}).get("signature_resolver", _POLICY_UNSET)
+        if local is not _POLICY_UNSET:
+            return local
+    except RuntimeError:          # no application here: the process-wide one
+        pass
+    return _SIGNATURE_RESOLVER
+
+
+def names_given():
+    """Whether the host gives names at all: what How it works says of a
+    drawing's words turns on it (helppages.py)."""
+    return _signature_resolver() is not None
+
+
+def signed_for(public_id):
+    """The host's answer for this drawing (set_signature_resolver), or None;
+    of None, for one being made now."""
+    fn = _signature_resolver()
+    got = fn(public_id) if fn is not None else None
+    return got if isinstance(got, dict) and got.get("d") else None
+
+
 #: Where the Gallery's cards open, per request (set_card_url): the
 #: process-wide answer, for an app with none of its own.
 _CARD_URL = None
@@ -811,6 +861,19 @@ class SkriblPost(SkriblBase):
     # reaches it. "" is an answer (no ground), and so is False.
     ground = Column(String(7), nullable=True)
     on_photo = Column(Boolean, nullable=True)
+    # WHAT IT SHOWS, FOR SOMEBODY WHO CAN'T SEE IT (telling.py, the one place
+    # that knows; the owner's Yes to "Describe a drawing", Dec 30). Heard with
+    # the drawing wherever it is, and never shown.
+    #
+    # `told` is the few words its maker wrote, None where nobody has.
+    # `inks` is what it knows by itself, the colors it is drawn in, the most of
+    # it first: "black pink purple", "" for none. Written at post time for the
+    # line's own reason (a feed never reads a drawing). Null means "not looked
+    # yet": a post from before the column, which the next play of it fills in,
+    # the drawing being in hand then (routes.py get_skribl); until it has, it
+    # says how long it took and no colors.
+    told = Column(Text, nullable=True)
+    inks = Column(String(80), nullable=True)
 
     @property
     def line(self):
@@ -1218,7 +1281,9 @@ class SkriblPostBloob(SkriblBase):
     words as they were typed, a column of its own because they are words: to be
     read by whoever looks at a report, and one day found by a search. `doc_json`
     is the rest of it: how they are written, to be opened again, and how they
-    were, for whoever watches them.
+    were, for whoever watches them. `place` is where their maker's name stands
+    on the drawing, where a host gives one (bloobs.py place_of): "1 1", or
+    nothing said, is the bottom right.
 
     It goes with its post: deletion.py deletes it explicitly, and the ON
     DELETE CASCADE is the net. A post with no words has no row, and a version
@@ -1229,6 +1294,7 @@ class SkriblPostBloob(SkriblBase):
     text = Column(Text, nullable=False)
     doc_json = Column(JSON, nullable=False)
     who = Column(String(8), nullable=False)
+    place = Column(String(16), nullable=True)
     created_at = Column(DateTime(timezone=True),
                         default=lambda: datetime.now(timezone.utc), nullable=False)
 

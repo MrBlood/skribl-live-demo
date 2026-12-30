@@ -727,6 +727,12 @@ def surfaces(name, ids, q, canvas, btn):
     # phone, so Comes off is scrolled to the middle of the sheet's view.
     # Until step 3 no surface here chose a paper, so none of those words
     # was read.
+    # ...AND ANOTHER OF ITS FIVE BUTTONS LIT, its row up (lib/postchoices.js): a pill and the line under it, as Speed's and the words' own.
+    def post_plays():
+        post()
+        browsing.post_row(q, "plays")
+        q.wait_for_timeout(300)
+
     def post_wrapped():
         post()
         q.click("#postWrapMode button[data-mode=paper]")
@@ -1005,7 +1011,7 @@ def surfaces(name, ids, q, canvas, btn):
     return ((("the menu", menu, m), ("New", page("new"), m), ("Settings", page("settings"), m),
              ("Your drafts", via("openCloudDraftItem"), "#savedDraftsSheet"),
              ("Export", via(ids["export"]), "#exportSheet"), ("Report a problem", via(ids["report"]), "#reportSheet"),
-             ("Post", post, "#postSheet"), ("Post, at its end", post_end, "#postSheet"),
+             ("Post", post, "#postSheet"), ("Post, at its end", post_end, "#postSheet"), ("Post, how it plays", post_plays, "#postSheet"),
              ("Post, wrapped", post_wrapped, "#postSheet"), ("Post, posted", posted, "#postSheet"),
              ("Post, the reason", refused, "#postSheet"),
              ("Ask", via(ids["help"], 1500), "#helpDrawer .help-drawer-inner"),
@@ -1650,11 +1656,11 @@ check(f"no dinge (the owner's \"All yes\", Nov 16): every tip, second button and
 # knob you drag keeps its tiny shadow, a replay's pen its light. `CRISP_KEPT`
 # is what keeps its own, by the thing's own class, and it only shrinks: a thing
 # on it that no surface paints soft any more must come off it (the canvas's
-# inner shade did, Dec 21: "Is the canvas shadow too strong?"). AND THE PILL IN THE BAR (Dec 28), a card in a groove that is made of its shadows: the
-# owner's pick of eight, as it is ("I like the pill (paper)", then "Yes to all" to the real one). (A desk's tooltip, a hover's on a timer, floats like the rest
+# inner shade did, Dec 21: "Is the canvas shadow too strong?"). AND THE PILL'S GROOVE IN THE BAR (Dec 28), whose depth is the
+# shade inside it: the owner's pick of eight, and "the slot is deep". (Its slider cast one too until that evening: "it's sticking out and at an angle".) (A desk's tooltip, a hover's on a timer, floats like the rest
 # now, so it needs no place of its own.)
 print("\nCRISP, THE EDITORS")
-CRISP_KEPT = ("mt-tl-grip", "layer-toggle-knob", "mt-rv-dot", "skribl-inline-nib", "sp-face", "sp-groove")
+CRISP_KEPT = ("mt-tl-grip", "layer-toggle-knob", "mt-rv-dot", "skribl-inline-nib", "sp-groove")
 FLOAT = ["out", 0, 12, 22, -12]
 
 

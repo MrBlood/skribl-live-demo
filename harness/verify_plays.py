@@ -94,7 +94,7 @@ ROW = """() => { const r = document.getElementById('postPlays'); if (!r) return 
            buttons: [...seg.querySelectorAll('button')].map(b => b.textContent.trim() + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')),
            line: document.getElementById('postPlaysHint').textContent,
            painted: !!hit && seg.contains(hit), tall: Math.round(sr.height),
-           afterSpeed: sp ? sp.nextElementSibling === r : null }; }"""
+           afterSpeed: sp ? document.getElementById('postChoice-speed').nextElementSibling === document.getElementById('postChoice-plays') : null }; }"""
 
 
 def draw_on_pad(pg):
@@ -112,7 +112,8 @@ def open_sheet(pg):
     pg.click("#postBtn")
     pg.wait_for_timeout(700)
     # Never waits on a row that is not there: a missing row is a red row, not a stop.
-    pg.evaluate("() => document.getElementById('postPlays')?.scrollIntoView({ block: 'center' })")
+    if pg.evaluate("() => !!document.getElementById('postPlays')"):
+        browsing.post_row(pg, "plays")
     pg.wait_for_timeout(150)
 
 
@@ -170,7 +171,7 @@ with sync_playwright() as p:
         draw_on_pad(pg)
         open_sheet(pg)
         row = pg.evaluate(ROW)
-        check(f"[{label}] under \"Viewers start at\": Plays, Once (lit) or On a loop, painted, a 44px tap,"
+        check(f"[{label}] after Speed, a button of its own, and its row: Plays, Once (lit) or On a loop, painted, a 44px tap,"
               " and the line says what Once does",
               row and row["label"] == "Plays" and row["buttons"] == ["Once*", "On a loop"] and row["painted"]
               and row["tall"] >= 44 and row["afterSpeed"] is True and row["line"] == PAD_ONCE, str(row))

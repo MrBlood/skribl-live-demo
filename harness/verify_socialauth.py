@@ -49,7 +49,7 @@ keys and user verification on, as Face ID or Windows Hello would be.
       every target 44px, every text field 16px, phone and desk, light and dark.
   16. NO PAGE ERRORS AND NO CSP VIOLATIONS on any of it.
   21. YOUR SIGNED-IN DEVICES (N7, Dec 20): a row a sign-in, named from the
-      browser's words, its days in its own zone; Settings' Signing out lists
+      browser's words, its days in its own zone; Settings' Signed in lists
       them; one signed out from another, never another's; signing out here
       ends every copy; a sign-in from before the list, last here moving on,
       30 days listed, swept after; everywhere and deleting take them all.
@@ -431,10 +431,10 @@ def text_of(pg, sel):
 
 
 def sign_out_here(p, everywhere=False):
-    """Press You's Sign out (or Sign out everywhere) and land wherever the site
+    """Press Settings' Sign out (its list's own; or Signed in's Sign out everywhere) and land wherever the site
     sends: a sign-out that does not happen shows red in its own row, rather
     than stopping the suite while it waits for a page that never comes."""
-    p.pg.goto(BASE + "/you")
+    p.pg.goto(BASE + "/you" + ("/signed-in" if everywhere else ""))
     sel = "form[action$='/signout" + ("/everywhere" if everywhere else "") + "'] button"
     try:
         with p.pg.expect_navigation(timeout=15000):
@@ -781,7 +781,7 @@ with sync_playwright() as p_:
         title = text_of(p.pg, "#siTitle").strip()
         boss = admin(b)
         boss.pg.goto(BASE + "/you")
-        running = text_of(boss.pg, "#runTitle").strip()
+        running = text_of(boss.pg, ".set-list a[href$='/running'] b").strip()
         boss.pg.goto(BASE + "/running")
         invites = (boss.pg.evaluate("""() => { const r = [...document.querySelectorAll('[aria-labelledby=runNeeds] .key')]
             .find(k => k.querySelector('a.btn') && new URL(k.querySelector('a.btn').href).pathname === '/invites');
@@ -790,7 +790,7 @@ with sync_playwright() as p_:
               " Invites line",
               title == "Sign in to Blooby" and running == "Running Blooby" and invites.startswith("Blooby is invite-only")
               and "Skribl" not in title + running + invites,
-              f"heading {title!r}; panel {running!r}; invites {invites!r}")
+              f"heading {title!r}; row {running!r}; invites {invites!r}")
         pre = session_data((p.cookie() or {}).get("value", ""))
         pre_token = p.pg.get_attribute("meta[name=social-csrf]", "content")
         back = signin(p)
@@ -1100,7 +1100,7 @@ with sync_playwright() as p_:
         made = fresh.creds()
         check("in a browser with no passkey, the link names whose account it is for, makes a passkey there, and signs"
               " in as them: Rosa has one more, nobody else has any more, and the new passkey carries her account's handle",
-              st and st["ok"] and st["handle"] == "@rosa" and got.get("path") == "/you" and fresh.who() == "rosa"
+              st and st["ok"] and st["handle"] == "@rosa" and got.get("path") == "/you/passkeys" and fresh.who() == "rosa"
               and after["rosa"] == before["rosa"] + 1
               and all(after[h] == n for h, n in before.items() if h != "rosa")
               and len(made) == 1 and base64.b64decode(made[0]["userHandle"]) == handle_bytes,
@@ -1128,13 +1128,13 @@ with sync_playwright() as p_:
             _admin["rosa"] = (target, fresh)
         target, fresh = _admin["rosa"]
         pg = target.pg
-        pg.goto(BASE + "/you")
+        pg.goto(BASE + "/you/passkeys")
         # Your passkeys' own list: Signing out's devices wear the same rows (N7).
         names = pg.evaluate("() => [...document.querySelectorAll('ul.keys:not(.devices) .key-name')].map(e => e.textContent.trim())")
         pg.click(".key:first-child .key-more summary >> text=Rename")
         pg.fill(".key:first-child .key-form input[name=nickname]", "Rosa's phone")
         pg.click(".key:first-child .key-form button[type=submit]")
-        pg.wait_for_url("**/you?note=renamed")
+        pg.wait_for_url("**/you/passkeys?note=renamed")
         renamed = pg.evaluate("() => [...document.querySelectorAll('ul.keys:not(.devices) .key-name')].map(e => e.textContent.trim())")
         check("a passkey is renamed in place, and the list says the new name",
               len(names) == 2 and renamed[0] == "Rosa's phone", f"{names} -> {renamed}")
@@ -1156,7 +1156,7 @@ with sync_playwright() as p_:
                     " where p.handle_key = 'rosa' order by k.id desc limit 1")[0]
         pg.click(f".key:has(form[action$='/{second[0]}/remove']) .key-more summary >> text=Remove")
         pg.click(f"form[action$='/{second[0]}/remove'] button[type=submit]")
-        pg.wait_for_url("**/you?note=removed")
+        pg.wait_for_url("**/you/passkeys?note=removed")
         left = db("select count(*) from social_passkeys k join social_people p on p.id = k.person_id where p.handle_key = 'rosa'")[0][0]
         sign_out_here(fresh)
         gone = signin(fresh)
@@ -1164,7 +1164,7 @@ with sync_playwright() as p_:
               " (the page says the passkey is not on an account here anymore)",
               left == 1 and gone.get("path") == "/signin" and "isn’t on an account here anymore" in gone["say"]
               and fresh.who() is None, f"left {left}; signing in with it: {gone}")
-        pg.goto(BASE + "/you")
+        pg.goto(BASE + "/you/passkeys")
         last = pg.evaluate("() => ({ remove: document.querySelectorAll('form[action$=\"/remove\"]').length,"
                            " note: (document.querySelector('.key-last') || {}).textContent || '' })")
         only = db("select k.public_id from social_passkeys k join social_people p on p.id = k.person_id where p.handle_key = 'rosa'")[0][0]
@@ -1499,7 +1499,9 @@ with sync_playwright() as p_:
                 "social_letters",                        # drawn letters (Nov 26)
                 "social_answer_tiles",                   # the answers line's tiles (Draw-backs on Home, Nov 29)
                 "social_way_back_asks",                  # a way back in for a lost passkey (B02, Dec 16)
-                "social_signins"}                        # your signed-in devices (N7, Dec 20)
+                "social_signins",                        # your signed-in devices (N7, Dec 20)
+                "social_signatures",                     # your name as you signed it (the signature, Dec 28)
+                "social_problems"}                       # a problem somebody told us about (Dec 29)
         want_idx = {"ix_social_people_public_id", "ix_social_people_handle_key", "ix_social_people_user_handle",
                     "ix_social_passkeys_credential_id", "ix_social_passkeys_public_id", "ix_social_passkeys_person_id",
                     "ix_social_invites_code_hash", "ix_social_invites_public_id", "ix_social_invites_expires_at",
@@ -1570,8 +1572,13 @@ with sync_playwright() as p_:
                     "ix_social_way_back_asks_public_id", "ix_social_way_back_asks_person_id",
                     "ix_social_way_back_asks_created_at",
                     # your signed-in devices (N7, Dec 20): a sign-in's own id, its mark, a person's
-                    "ix_social_signins_public_id", "ix_social_signins_mark", "ix_social_signins_person_id"}
-        check("on an empty SQLite file the site's chain builds its twenty-four tables with every index, stamps its own"
+                    "ix_social_signins_public_id", "ix_social_signins_mark", "ix_social_signins_person_id",
+                    # a name as somebody signed it (Dec 28): somebody's, the newest last
+                    "ix_social_signatures_person",
+                    # a problem told (Dec 29): its own id, what is open, whose it is and who saw to it
+                    "ix_social_problems_public_id", "ix_social_problems_open", "ix_social_problems_person_id",
+                    "ix_social_problems_done_by_id"}
+        check("on an empty SQLite file the site's chain builds its twenty-six tables with every index, stamps its own"
               " version table (social_alembic_version) at its head, and touches nothing of Skribl's",
               r1.returncode == 0 and names == want | {"social_alembic_version"} and want_idx <= idx
               and stamps == {"social_alembic_version": [heads]},
@@ -2090,7 +2097,7 @@ with sync_playwright() as p_:
                 # the delete confirm with a wrong handle.
                 w = Person(b, screen=screen, scheme=scheme)
                 w.ctx.add_cookies([pw_cookie(owner.cookie())])
-                w.pg.goto(BASE + "/you?note=added")
+                w.pg.goto(BASE + "/you/passkeys?note=added")
                 w.pg.wait_for_timeout(300)
                 w.pg.evaluate("() => document.querySelectorAll('.key-more').forEach(d => d.open = true)")
                 looks[(screen, scheme, "you")] = w.pg.evaluate(READ)
@@ -2226,8 +2233,7 @@ print("PROBE " + json.dumps({"burst": got, "burst_rows": burst_rows, "after": af
         theo, _ = new_member(b, "theo19", "Theo Lane")
         kit, _ = new_member(b, "kit19", "Kit Moreno")
         CARD = """() => { const c = document.querySelector('.inv-panel'); if (!c) return null;
-            const panels = [...document.querySelectorAll('.acct > section.panel')];
-            return { index: panels.indexOf(c), title: c.querySelector('h2').textContent.trim(),
+            return { title: c.querySelector('h2').textContent.trim(),
                      subs: [...c.querySelectorAll('.panel-sub')].map(p => p.textContent.replace(/\\s+/g, ' ').trim()),
                      link: (c.querySelector('[data-made-link]') || {}).value || null,
                      waiting: [...c.querySelectorAll('.inv-waiting .link-row')].map(r => r.querySelector('form').getAttribute('action')),
@@ -2248,12 +2254,12 @@ print("PROBE " + json.dumps({"burst": got, "burst_rows": burst_rows, "after": af
                 return False
 
         def card(p):
-            p.pg.goto(BASE + "/you")
+            p.pg.goto(BASE + "/you/invite")
             p.pg.wait_for_load_state()
             return p.pg.evaluate(CARD)
 
         def make(p):
-            p.pg.goto(BASE + "/you")
+            p.pg.goto(BASE + "/you/invite")
             if not tap(p.pg, "form[action$='/you/invite'] button[type=submit]"):
                 return None
             return p.pg.evaluate(CARD)
@@ -2268,14 +2274,23 @@ print("PROBE " + json.dumps({"burst": got, "burst_rows": burst_rows, "after": af
             st, j = c.post("/join/check", {"code": code})
             return st, (j if isinstance(j, dict) else {})
 
+        def first_row(p):
+            p.pg.goto(BASE + "/you")
+            return p.pg.evaluate("() => { const a = document.querySelector('.set-list a.set-row'); return [a.querySelector('b').textContent.trim(),"
+                                 " a.querySelector('.how-words > span').textContent.trim(), new URL(a.href).pathname]; }")
+
         c0 = card(theo)
         owner_card = card(owner)
-        check("a member's Settings opens on Invite a friend: three invites, the same link as the owner's, saying it is"
-              " from them, and Make an invite link; the site's owner has Invites instead, and no card",
-              bool(c0) and c0["index"] == 0 and c0["title"] == "Invite a friend"
+        owner_at = owner.pg.url.replace(BASE, "")
+        rows0 = [first_row(theo), first_row(owner)[0]]
+        check("a member's Settings begins with Invite a friend, its row saying how many they have to give; in its place, three"
+              " invites, the same link as the owner's, saying it is from them, and Make an invite link; the site's owner has"
+              " Invites instead, no such row, and that address is Invites' for them",
+              rows0 == [["Invite a friend", "You have 3 to give", "/you/invite"], "Notifications"] and owner_at == "/invites"
+              and bool(c0) and c0["title"] == "Invite a friend"
               and c0["subs"] == ["You have 3 invites. Each link works once, for 14 days, and says it’s from you."]
               and c0["button"] and not c0["link"] and not c0["waiting"] and owner_card is None,
-              json.dumps({"theo": c0, "owner": owner_card}))
+              json.dumps({"theo": c0, "owner": owner_card, "at": owner_at, "rows": rows0}))
 
         m1 = make(theo)
         link1 = (m1 or {}).get("link") or ""
@@ -2332,7 +2347,7 @@ print("PROBE " + json.dumps({"burst": got, "burst_rows": burst_rows, "after": af
 
         made = [make(theo), make(theo)]
         full = card(theo)
-        theo.pg.goto(BASE + "/you")
+        theo.pg.goto(BASE + "/you/invite")
         token = theo.pg.evaluate("() => (document.querySelector('form[action$=\"/you/invite\"] input[name=csrf]')"
                                  " || document.querySelector('input[name=csrf]')).value")
         r = theo.ctx.request.post(BASE + "/you/invite", form={"csrf": token},
@@ -2365,7 +2380,7 @@ print("PROBE " + json.dumps({"burst": got, "burst_rows": burst_rows, "after": af
         live = next((c for c, g in zip(codes, gone) if g == 200), "")
         db("update social_people set taken_down_at = ? where handle_key = 'theo19'", ("2026-01-01 00:00:00",), write=True)
         st_down, _ = check_code(live)
-        theo.pg.goto(BASE + "/you")
+        theo.pg.goto(BASE + "/you/invite")
         n_before = len(theo_links())
         r2 = theo.ctx.request.post(BASE + "/you/invite", form={"csrf": token},
                                    headers={"Origin": BASE, "X-Forwarded-For": theo.xff}, max_redirects=0)
@@ -2380,7 +2395,7 @@ print("PROBE " + json.dumps({"burst": got, "burst_rows": burst_rows, "after": af
         # TWO AT THE VERY SAME INSTANT, at the edge (one left): never past three.
         import threading
         cookie = "; ".join(f"{c['name']}={c['value']}" for c in theo.ctx.cookies(BASE))
-        theo.pg.goto(BASE + "/you")
+        theo.pg.goto(BASE + "/you/invite")
         t2 = theo.pg.evaluate("() => document.querySelector('input[name=csrf]').value")
         gate = threading.Barrier(2)
         codes_got = []
@@ -2509,7 +2524,7 @@ print("PROBE " + json.dumps({"burst": got, "burst_rows": burst_rows, "after": af
               json.dumps([limited[0], fine, asks()]))
         owner.pg.goto(BASE + "/you")
         owner.pg.wait_for_load_state()
-        said = (text_of(owner.pg, "#runTitle + .panel-sub") or "").strip()
+        said = (text_of(owner.pg, ".set-list a[href$='/running'] [data-set-line]") or "").strip()
         bo.pg.goto(BASE + "/you")
         bo.pg.wait_for_load_state()
         members = bo.pg.evaluate("() => document.body.innerText.includes('asking for a way back in')")
@@ -2524,9 +2539,9 @@ print("PROBE " + json.dumps({"burst": got, "burst_rows": burst_rows, "after": af
                             [...r.querySelectorAll('button')].map(x => x.textContent.trim())]) }; }""")
         check("an admin's Invites says who is asking first: \"Asking for a way back in\", to send the link the way they"
               " already reach them, never to an address in an ask; newest first, each their name and handle, when, what"
-              " they wrote, then Not now and Make a sign-in link. Their Settings' Running Blooby says \"2 asking for a way back in.\";"
+              " they wrote, then Not now and Make a sign-in link. Their Settings' Running Blooby says \"2 asking for a way back in\";"
               " a member's says nothing of it",
-              said == "2 asking for a way back in." and members is False
+              said == "2 asking for a way back in" and members is False
               and bool(listed) and listed["first"] and listed["title"] == "Asking for a way back in"
               and listed["sub"] == "Make their sign-in link, then send it the way you already reach them: never to an"
                                    " address written in an ask."
@@ -2657,10 +2672,10 @@ with app.app_context():
               "; ".join(f"{g} not {w}" for g, w in zip(named, want_named) if g != w))
 
         def panel(pg):
-            """Settings' Signing out as drawn: the line under its title, each
+            """Settings' Signed in as drawn: the line under its title, each
             row's name, its line, whether it is this device's and its button,
             what it asks, and the panel's wide buttons."""
-            pg.goto(BASE + "/you")
+            pg.goto(BASE + "/you/signed-in")
             return pg.evaluate("""() => { const t = document.getElementById('outTitle'); if (!t) return null;
               const s = t.closest('section'), sub = s.querySelector(':scope > .panel-sub');
               const one = (e, q) => { const x = e.querySelector(q); return x ? x.textContent.trim() : null; };
@@ -2709,7 +2724,7 @@ with app.app_context():
                            "seen_on", "ended"],
               f"joined {joined.get('path')}; z {z}; rows {[r[:7] for r in mine]}; columns {cols}")
         one = panel(ph.pg)
-        check("Settings' Signing out lists it: \"You’re signed in on this phone only.\", iPhone · Safari, \"This phone ·"
+        check("Settings' Signed in lists it: \"You’re signed in on this phone only.\", iPhone · Safari, \"This phone ·"
               " signed in today\", no button on its own row, and the wide buttons say Sign out of this phone and Sign"
               " out everywhere",
               one and one["sub"] == "You’re signed in on this phone only." and len(one["rows"]) == 1
@@ -2761,7 +2776,7 @@ with app.app_context():
                " likes, follows, reposts, letters, badge, created_at) select id, ?, 'k', 'a', session_gen, ?, true, true, false, false,"
                " false, true, true, '2026-12-20 00:00:00' from social_people where handle_key = 'nell'", (ep, mk), write=True)
         drafts_before = pc.ctx.request.get(BASE + "/api/drafts").status
-        ph.pg.goto(BASE + "/you")
+        ph.pg.goto(BASE + "/you/signed-in")
         ph.pg.click("ul.devices li.key:not([data-here]) summary")
         with ph.pg.expect_navigation(timeout=15000):
             ph.pg.click("ul.devices li.key:not([data-here]) form button[type=submit]")
@@ -2842,7 +2857,7 @@ with app.app_context():
         check("...and the phone lists it: \"Signed in <that day> · last here today\", read on the phone's own day",
               mac.get("meta") == f"Signed in {said_day(utc_then, today_ph)} · last here {said_day(datetime.now(timezone.utc).date(), today_ph)}",
               json.dumps(mac))
-        ph.pg.goto(BASE + "/you")
+        ph.pg.goto(BASE + "/you/signed-in")
         ph.pg.click("ul.devices li.key:not([data-here]) summary")
         with ph.pg.expect_navigation(timeout=15000):
             ph.pg.click("ul.devices li.key:not([data-here]) form button[type=submit]")
@@ -2980,7 +2995,7 @@ with app.app_context():
 
         vera, _ = new_member(b, "vera", "Vera Lind")
         boss = admin(b)
-        vera.pg.goto(BASE + "/you")
+        vera.pg.goto(BASE + "/you/passkeys")
         fresh_says = door(vera, "/you/prove/options", json={})
         fresh_add = door(vera, "/you/passkeys/options", json={})
         check("a sign-in is proof for its first five minutes: asked whether it must show its passkey it is told no"
@@ -3000,7 +3015,7 @@ with app.app_context():
         # TEN MINUTES ON, EVERY DOOR ASKS, and nothing changes.
         aged(vera)
         aged(boss)
-        vera.pg.goto(BASE + "/you")
+        vera.pg.goto(BASE + "/you/passkeys")
         boss.pg.goto(BASE + "/invites")
         people0 = db("select count(*) from social_people")[0][0]
         links0 = db("select count(*) from social_invites where kind = 'recover'")[0][0]
@@ -3024,19 +3039,19 @@ with app.app_context():
               " typed (403, the page saying why), and an admin's sign-in link for somebody, from Help someone back in"
               " and for an ask from Sign in alike (403, the page saying why; the ask still waiting)",
               d_add[0] == 403 and d_add[2] == {"error": "prove"}
-              and d_rem[0] == 303 and d_rem[1].endswith("/you?note=prove")
+              and d_rem[0] == 303 and d_rem[1].endswith("/you/passkeys?note=prove")
               and d_del[0] == 403 and says_why(d_del[2], "err") and "Delete your account?" in str(d_del[2])
               and d_link[0] == 403 and says_why(d_link[2], "note") and d_ask[0] == 403 and says_why(d_ask[2], "note")
               and all(after.values()),
               json.dumps({"add": [d_add[0], d_add[2]], "remove": d_rem[:2], "delete": [d_del[0], says_why(d_del[2], "err")],
                           "an admin's link": [d_link[0], says_why(d_link[2], "note")], "for an ask": [d_ask[0], says_why(d_ask[2], "note")],
                           "nothing changed": after}))
-        vera.pg.goto(BASE + "/you?note=prove")
+        vera.pg.goto(BASE + "/you/passkeys?note=prove")
         check("...and Settings says so in one kind line: \"" + SAYS + "\"",
               SAYS in text_of(vera.pg, "p.note"), text_of(vera.pg, "p.note"))
 
         # SOMEBODY ELSE'S PASSKEY SAYS NOTHING OF THIS PERSON: Vera's challenge, signed by the admin's passkey.
-        vera.pg.goto(BASE + "/you")
+        vera.pg.goto(BASE + "/you/passkeys")
         st_o, _, opt = door(vera, "/you/prove/options", json={})
         signed = boss.pg.evaluate(r"""async (o) => {
           const buf = (s) => { s = String(s).replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '=';
@@ -3057,7 +3072,7 @@ with app.app_context():
               f"options {st_o}, her passkeys named {len(mine_only)}; another's answer: {wrong[0]} {wrong[2]}; notes {notes(vera)}")
 
         # IN THE PAGE: Remove shows her passkey first (the browser's own prompt), then goes as it always did.
-        vera.pg.goto(BASE + "/you")
+        vera.pg.goto(BASE + "/you/passkeys")
         first_key = two[0]
         vera.pg.click(f".key:has(form[action$='/{two[-1]}/remove']) .key-more summary >> text=Remove")
         with vera.pg.expect_navigation(timeout=20000):
@@ -3066,23 +3081,23 @@ with app.app_context():
         again = door(vera, "/you/prove/options", json={})
         check("in the page, Remove passkey shows her passkey first and then goes as it always did: removed, a note of the"
               " showing kept for this browser, and for five minutes no door asks again",
-              removed["at"] == "/you?note=removed" and removed["keys"] == [first_key] and removed["notes"] == 1
+              removed["at"] == "/you/passkeys?note=removed" and removed["keys"] == [first_key] and removed["notes"] == 1
               and again[2] == {"proved": True}, json.dumps(dict(removed, **{"asked again": again[2]})))
 
         # ...AND THE NOTE IS THIS PERSON'S: the same browser's note, were it somebody else's, proves nothing of her.
         db("update social_challenges set person_id = (select id from social_people where handle_key <> 'vera' order by id limit 1)"
            " where purpose = 'proved'", write=True)
-        vera.pg.goto(BASE + "/you")
+        vera.pg.goto(BASE + "/you/passkeys")
         not_hers = door(vera, "/you/passkeys/options", json={})
         check("...a note kept on this browser for somebody else proves nothing of her: the door asks",
               not_hers[0] == 403 and not_hers[2] == {"error": "prove"}, f"{not_hers[0]} {not_hers[2]}")
 
         # ...AND THE NOTE IS THIS BROWSER'S ALONE, AND RUNS OUT.
         aged(other)
-        other.pg.goto(BASE + "/you")
+        other.pg.goto(BASE + "/you/passkeys")
         elsewhere = door(other, "/you/passkeys/options", json={})
         db("update social_challenges set expires_at = ? where purpose = 'proved'", ("2000-01-01 00:00:00",), write=True)
-        vera.pg.goto(BASE + "/you")
+        vera.pg.goto(BASE + "/you/passkeys")
         run_out = door(vera, "/you/passkeys/options", json={})
         check("...the note is that browser's alone (her other browser, signed in ten minutes ago with a passkey that is"
               " gone now, is still asked), and once it has run out the door asks again",
@@ -3091,9 +3106,9 @@ with app.app_context():
 
         # THE PAGE'S OWN WORD FOR A DOOR THAT ASKED (passkey.js why): should the showing run out between the page's
         # two asks (told "shown" here, the site knowing better), Add a passkey says the one sentence under itself.
-        vera.pg.goto(BASE + "/you")
+        vera.pg.goto(BASE + "/you/passkeys")
         vera.pg.route("**/you/prove/options", lambda route: route.fulfill(status=200, content_type="application/json", body='{"proved": true}'))
-        told22 = press(vera, "[data-passkey=add]", "/you")
+        told22 = press(vera, "[data-passkey=add]", "/you/passkeys")
         vera.pg.unroute("**/you/prove/options")
         check("...and should the showing have run out between the page's two asks, Add a passkey says that one sentence"
               " under itself, and no passkey is added",
@@ -3103,15 +3118,15 @@ with app.app_context():
         # already and makes no second: its press shows her passkey (the note is kept) and then says so. Then a
         # security key (a second authenticator in her browser, the only one that answers a touch while it is
         # made): the new passkey is on it, and nothing is asked again inside the five minutes.
-        vera.pg.goto(BASE + "/you")
-        same_device = press(vera, "[data-passkey=add]", "/you")
+        vera.pg.goto(BASE + "/you/passkeys")
+        same_device = press(vera, "[data-passkey=add]", "/you/passkeys")
         shown_first = notes(vera)
         key2 = vera.cdp.send("WebAuthn.addVirtualAuthenticator", {"options": {
             "protocol": "ctap2", "transport": "usb", "hasResidentKey": True, "hasUserVerification": True,
             "isUserVerified": True, "automaticPresenceSimulation": True}})["authenticatorId"]
         vera.cdp.send("WebAuthn.setAutomaticPresenceSimulation", {"authenticatorId": vera.aid, "enabled": False})
-        vera.pg.goto(BASE + "/you")
-        added = press(vera, "[data-passkey=add]", "/you")
+        vera.pg.goto(BASE + "/you/passkeys")
+        added = press(vera, "[data-passkey=add]", "/you/passkeys")
         on_key = vera.cdp.send("WebAuthn.getCredentials", {"authenticatorId": key2})["credentials"]
         vera.cdp.send("WebAuthn.setAutomaticPresenceSimulation", {"authenticatorId": key2, "enabled": False})
         vera.cdp.send("WebAuthn.setAutomaticPresenceSimulation", {"authenticatorId": vera.aid, "enabled": True})
@@ -3119,7 +3134,7 @@ with app.app_context():
               " that already holds one of hers the browser then says so; with a security key the new one is made on"
               " it, nothing asked again inside the five minutes",
               same_device.get("say") == "This phone or computer already has a passkey for your account." and shown_first == 1
-              and vera.pg.url.replace(BASE, "") == "/you?note=added" and len(keys_of("vera")) == 2 and len(on_key) == 1,
+              and vera.pg.url.replace(BASE, "") == "/you/passkeys?note=added" and len(keys_of("vera")) == 2 and len(on_key) == 1,
               f"her own device: {same_device.get('say')!r}, notes {shown_first}; with a key: {vera.pg.url.replace(BASE, '')},"
               f" her passkeys {len(keys_of('vera'))}, on the key {len(on_key)}, said {added.get('say')!r}")
 
@@ -3130,7 +3145,7 @@ with app.app_context():
             "protocol": "ctap2", "transport": "usb", "hasResidentKey": True, "hasUserVerification": True,
             "isUserVerified": True, "automaticPresenceSimulation": True}})["authenticatorId"]
         wren.cdp.send("WebAuthn.setAutomaticPresenceSimulation", {"authenticatorId": wren.aid, "enabled": False})
-        wren.pg.goto(BASE + "/you")
+        wren.pg.goto(BASE + "/you/passkeys")
         made22b = wren.pg.evaluate(r"""async () => { const tok = document.querySelector('meta[name="social-csrf"]').content;
           const buf = (s) => { s = String(s).replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '=';
             const bin = atob(s), out = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i); return out.buffer; };
@@ -3158,7 +3173,7 @@ with app.app_context():
         # NOT HERS TO SHOW: the phone in somebody else's hands (the browser's own check of who is holding it fails).
         db("update social_challenges set expires_at = ? where purpose = 'proved'", ("2000-01-01 00:00:00",), write=True)
         vera.cdp.send("WebAuthn.setUserVerified", {"authenticatorId": vera.aid, "isUserVerified": False})
-        vera.pg.goto(BASE + "/you")
+        vera.pg.goto(BASE + "/you/passkeys")
         newest = keys_of("vera")[-1]
         vera.pg.click(f".key:has(form[action$='/{newest}/remove']) .key-more summary >> text=Remove")
         vera.pg.click(f"form[action$='/{newest}/remove'] button[type=submit]")
@@ -3171,7 +3186,7 @@ with app.app_context():
         vera.cdp.send("WebAuthn.setUserVerified", {"authenticatorId": vera.aid, "isUserVerified": True})
         check("with the phone in somebody else's hands (the passkey's own check of who holds it not passed), Remove says"
               " a plain line under itself and nothing goes: the page stays, the passkey stays",
-              vera.pg.url.replace(BASE, "") == "/you" and len(keys_of("vera")) == 2 and held_say != ""
+              vera.pg.url.replace(BASE, "") == "/you/passkeys" and len(keys_of("vera")) == 2 and held_say != ""
               and held_say in ("No passkey was picked. Try again when you’re ready.", "That passkey didn’t check out. Try again?"),
               f"at {vera.pg.url.replace(BASE, '')}; said {held_say!r}; her passkeys {len(keys_of('vera'))}")
 

@@ -173,6 +173,33 @@ with sync_playwright() as pw:
             reads[scheme] += pill.painted(p.pg)
             p.ctx.close()
         check("...its two words read on what is painted behind them at 4.5 to 1 or more, light and dark, on the card and in the groove, whichever side is up", all(min(v) >= 4.5 for v in reads.values()), json.dumps(reads))
+        # THE SLIDER IS IN THE MIDDLE OF ITS SLOT: dot for dot at one, two and three dots a pixel, light and dark.
+        lies = {}
+        for scheme in ("light", "dark"):
+            for dots in (1, 2, 3):
+                p = Pad(b, **dict(PHONE, color_scheme=scheme, device_scale_factor=dots))
+                lies[f"{scheme}, {dots}"] = pill.middle(p.pg)
+                p.ctx.close()
+        check("...the slider lies in the exact middle of its slot, as painted, light and dark, at one, two and three dots a pixel and at both ends; the slot's edge can be seen above it as it can below, and the gap round it is one color", all(pill.level(m) for m in lies.values()), json.dumps(lies))
+        if not os.environ.get("PADBLOOB_ENGINE"):      # (a computer's screen at the scales Windows has, in a browser that is itself at each: one told to imitate it rounds as no screen does)
+            lies = {}
+            for scale in (1.25, 1.5, 1.75):
+                wide = pw.chromium.launch(args=[f"--force-device-scale-factor={scale}", f"--window-size={round(1920 / scale)},{round(1010 / scale)}"])
+                for scheme in ("light", "dark"):
+                    p = Pad(wide, no_viewport=True, color_scheme=scheme)
+                    lies[f"{scheme}, {scale}"] = pill.middle(p.pg)
+                    p.ctx.close()
+                wide.close()
+            check("...and on a computer's screen at 125, 150 and 175%", all(pill.level(m) for m in lies.values()), json.dumps(lies))
+            tells = {}
+            for scheme in ("light", "dark"):      # (Chromium's: the iPhone's engine has no such thing to ask for)
+                p = Pad(b, **dict(DESK, color_scheme=scheme, forced_colors="active"))
+                tells[scheme] = pill.told(p.pg)
+                p.turn()
+                p.pg.wait_for_timeout(300)
+                tells[scheme] += pill.told(p.pg)
+                p.ctx.close()
+            check("...and in the system's own contrast colors, light and dark, whichever side is up, the slider is told from the slot, both words read, and the slot has an edge", all(min(v) >= 3 and min(v[1:3] + v[5:7]) >= 4.5 for v in tells.values()), json.dumps(tells))
         # The bar at every width, on the Pad's own page and in a post (whose way back is there, and whose button says Add): blank, drawn on, and on the words.
         tight, seen = [], []
         for query in ("", "?compose=1&bloob=1"):

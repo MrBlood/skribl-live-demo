@@ -26,6 +26,10 @@
    first tap on Video. Each editor's own exporter was in every first open
    before.
 
+   AND THE SMALL PLACE WHERE A DRAWING IS DESCRIBED, for somebody who can't see
+   it (Dec 30; lib/describe.js, describe.css), asked for as the Post sheet
+   opens, where the posts made here take a drawing's words.
+
    AND HOW IT WORKS' OWN SCRIPTS (Dec 23, FUTURE.md 18b, "drawing first", its
    first piece: the owner's "How it works out of the first open first"). The
    search, the examples, Ask, the little book and Draw along (five files,
@@ -61,6 +65,10 @@
     owed: {{ skribl_asset('editor_owed.js') | tojson }},
     tostudio: {{ skribl_asset('lib/tostudio.js') | tojson }},
     textlook: {{ skribl_asset('lib/textlook.js') | tojson }},
+    {%- if bloob_goes|default(false) %}
+    describe: {{ skribl_asset('lib/describe.js') | tojson }},
+    describecss: {{ skribl_asset('describe.css') | tojson }},
+    {%- endif %}
     helppages: {{ skribl_help_pages(help_which, skribl_brand, skribl_studio) | tojson }},
     helpsearch: {{ skribl_asset('lib/helpsearch.js') | tojson }},
     helplearn: {{ skribl_asset('lib/helplearn.js') | tojson }},

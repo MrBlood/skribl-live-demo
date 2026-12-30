@@ -9,8 +9,8 @@ text size.
 
 Open the live site in **Safari** (not an in-app browser) unless a line says
 otherwise. For each line: do it, and it is right if what follows the arrow
-happens. Anything else is a bug; `•••` → **Report a problem** copies the
-details to send with it.
+happens. Anything else is a bug; `•••` → **Report a problem** takes a line
+about it and sends it, with the details, to your Reports.
 
 ## Ten minutes, first: what only a hand and an ear can tell (Dec 24)
 
@@ -851,9 +851,8 @@ Open Blooby from its Home Screen icon for these.
       keyboard: `DECISIONS.md`, "The moving bottom bar"): take one picture
       scrolled down and one scrolled back up, and say what was done just
       before. Then, before closing the app, open a drawing to edit (or
-      Make → Draw), `•••` → **Report a problem** → Copy details, and paste
-      it with the pictures: its Viewport line says what the phone takes
-      its screen for. Swiping the app away and opening it again puts the
+      Make → Draw), `•••` → **Report a problem**, a word about it, Send:
+      its Viewport line says what the phone takes its screen for. Swiping the app away and opening it again puts the
       bar right.
 
 ## The Pad's files, while the splash plays (Dec 26)
@@ -921,20 +920,20 @@ In the Blooby app, signed in.
       Done, tap **Bloob**, write four or five lines at your own speed: the
       line you are on stays in sight the whole time, nothing slides away.
 - [ ] **Add** (or Post as art): under the title, "Bloob its words", Goes with
-      it or Just for me. Tap **Bloob** over the little picture: your words, as
+      it or Just for me. Touch your name on the little picture: your words, as
       they will be read. Tap **Just for me**, then Post as art.
-- [ ] On the post, tap **Bloob**: they write themselves. Tap the paper, they
-      hold; again, they go on. Tap **Skribl**: the drawing goes on from where
-      it was, not from its start.
-- [ ] From another account, or signed out: that post has no tabs at all.
-- [ ] The same with "Goes with it": anybody has the tabs. On Home the words
-      are there whole, and a tap writes them.
+- [ ] On the post, touch your name: your lines become your words. Tap the paper,
+      they write themselves; again, they hold. Touch the name: the drawing goes on
+      from where it was, not from its start.
+- [ ] From another account, or signed out: that post has no name on it at all.
+- [ ] The same with "Goes with it": anybody has the name, in Skribl's hand until
+      its maker has signed. On Home a touch of it does the same.
 - [ ] Hold a finger on one of the words: that word lights up, by itself, with
       Copy under it. A tap beside it lets go.
 - [ ] A song longer than its paper: push it up with a finger; the page stays.
-- [ ] Full screen: wait until the controls fade, then tap a tab once: the
-      paper turns at that first tap.
-- [ ] Send yourself the post's link and open it in Safari: the two tabs, and
+- [ ] Full screen: wait until the controls fade, then touch the name once: it
+      turns at that first touch.
+- [ ] Send yourself the post's link and open it in Safari: the name is there, and
       Play writes the words. A Flip there: hold it with Pause, Play again, and
       it goes on from the page it was on.
 - [ ] The ⋯ on your post, Edit drawing: your words are behind it. Change one,
@@ -957,21 +956,23 @@ In the Blooby app, signed in, with a post of your own that has words.
 ## The pill, in the Pad and Flip (Dec 28; Apple's simulator has it right, a finger has not tried it)
 
 In the Blooby app: Make, Draw. THE TELL for the new build: at the top left, where
-"blooby." was, a cream card in a groove, **Pad** and **Bloob**, and nothing
-standing on the paper.
+"blooby." was, a violet slider in a groove, **Pad** and **Bloob**, and nothing
+standing on the paper. (A cream one is the build before.)
 
-- [ ] Push the card with your thumb, slowly: your words come over the drawing as
+- [ ] Push the slider with your thumb, slowly: your words come over the drawing as
       far as you push, and go back as you push back. Let go early: nothing has
       happened. Let go past the middle, or flick it: it goes.
 - [ ] Tap the word it is on: it moves a little, the way it goes, and comes back.
-- [ ] Push it while you write: the keyboard stays until the card has gone over.
+- [ ] Push it while you write: the keyboard stays until the slider has gone over.
 - [ ] Pull the page down to reload, starting on the pill: it reloads, and the
-      card has not moved.
+      slider has not moved.
 - [ ] Draw a line: the pill gives its place to the timer and Done, fading, and
       is there again once you tap Done.
 - [ ] `•••` → **Tune**: the menu goes and Tune drops from the bar, as it did.
       **Done** puts it away. The same in Flip.
-- [ ] Dark: the card is cream there too, and both words are easy to read.
+- [ ] Dark, then light: the slider lies in the very middle of its slot, the same
+      gap above it as below, and level; the slot's edge shows all the way round;
+      and both words are easy to read.
 - [ ] Flip, a new one: the paper is square, as it was, and stands clear of the
       bar. (On a phone with more room than yours a new flip may open tall now:
       the shape that shows largest is picked, and the paper has more room.)
@@ -995,3 +996,25 @@ the row under the drawing.
 - [ ] Make the window narrow: the tabs go and the button is in the row again.
       Make it wide: they are back.
 - [ ] Flip, the same, with its pages under the drawing.
+
+## Settings as a list, and the Post sheet's five buttons (Dec 29)
+
+- [ ] **The list.** Your page → the gear → Settings is one short list; each row
+      says what it is set to. Tap Watching → it opens on a page of its own; its
+      arrow comes back to the list, and the list's arrow to your page.
+- [ ] **After a change.** Settings → Passkeys → Rename one → Save name → it says
+      "Renamed." The arrow, once → the list; the arrow again → your page. Never
+      back into Passkeys.
+- [ ] **Notifications' row.** With them on, it names what you are told ("Replies,
+      mentions and letters"). Send me a test nudge, lock the phone, tap the nudge
+      → Notifications opens; its arrow is the list.
+- [ ] **The five buttons.** The Pad, a drawing with words → Post → Words, Appear,
+      Wrap, Speed, Plays under the drawing. Tap each → the row under them changes,
+      nothing over them moves, and its last line stands clear of the Post button.
+- [ ] **Appear's mark.** Appear → Evening → the button wears a moon; Tide → a wave;
+      Ink → a line of the pen, one fading into the next. "Words appear when your
+      name is touched" is one line over the pictures.
+- [ ] **By voice.** VoiceOver on: swipe through the five → each says its name, what
+      is picked, "tab", and which is selected.
+- [ ] **A Change.** Draw back on somebody's drawing → Done → "Viewers start at ·
+      Change" → the sheet opens with Speed lit.

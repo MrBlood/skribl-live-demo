@@ -440,7 +440,7 @@ def add_from_pad(pg, fr):
     sheet = fr.evaluate("""() => ({ label: (document.getElementById('postSubmitLabel') || {}).textContent,
       tick: [...document.querySelectorAll('#postSheet label')].map(l => l.textContent.trim()).filter(t => /gallery/i.test(t)),
       box: !!document.getElementById('postPublicInput'),
-      speed: (() => { const g = document.getElementById('postSpeedSeg'); return !!g && g.getClientRects().length > 0; })() })""")
+      speed: (() => { const g = document.getElementById('postChoice-speed'); return !!g && g.getClientRects().length > 0; })() })""")
     fr.click("#postSubmitBtn")
     pg.wait_for_timeout(1400)
     return sheet
@@ -684,7 +684,7 @@ with sync_playwright() as p:
             mira = someone(b, "mira", "Mira Okafor")
             st, made = mira.api("POST", "/posts", {"words": "Section 1's post", "payload": drawing(seed=1)})
             post_url = (made or {}).get("go")
-            pages = ["/", "/explore", "/activity", "/@mira", post_url or "/", "/you"]
+            pages = ["/", "/explore", "/activity", "/@mira", post_url or "/", "/you", "/you/posts"]
             where = {}
             for screen in ("phone", "desk"):
                 ctx, pg = browser_as(b, mira, screen)
@@ -708,7 +708,7 @@ with sync_playwright() as p:
                   " bar's on a touch phone, the rail's on a desk; a modal dialog; focus on the sheet itself on a touch phone"
                   " (no keyboard asked for: the owner, Nov 20) and on the words' field on a desk; the page behind"
                   " inert (Home, the Gallery, Activity, your page, a post's page, Settings)",
-                  len(where) == 12 and all(v is True for v in where.values()),
+                  len(where) == 2 * len(pages) and all(v is True for v in where.values()),
                   json.dumps({f"{k[0]} {k[1]}": v for k, v in where.items() if v is not True})[:900])
             # A PHONE OPENS IT CALM (the owner, Nov 20, with two pictures of
             # the composer on their iPhone: "Ours opens like 1st shot and

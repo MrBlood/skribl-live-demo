@@ -433,8 +433,9 @@
   /* WATERCOLOR'S WATER, ONLY FOR A POST THAT HAS SOME (lib/watercolor.js; the
    * owner's "All yes", Dec 16): named on this script's tag, fetched once. */
   var WATER_SRC = CUR && CUR.getAttribute('data-watercolor');
-  // What turns a paper over to its words (lib/twosides.js, and what it reads), fetched only for a box that has the two tabs.
-  var TWO_SRC = CUR && CUR.getAttribute('data-two');
+  // What turns a paper over to its words (lib/twosides.js, and what it reads), fetched only for a box that has the two tabs; and what a maker's name in
+  // their place reads besides (lib/signedname.js).
+  var TWO_SRC = CUR && CUR.getAttribute('data-two'), NAME_SRC = CUR && CUR.getAttribute('data-name');
   function hasWater(st) {
     for (var k = 0; k < (st || []).length; k++) if ((k === 0 || st[k].start) && st[k].pen === 'water') return true;
     return false;
@@ -949,7 +950,7 @@
      * blank rectangle: the composer showed an empty box where the drawing was
      * meant to be. Posterless, idle is the FINISHED drawing. */
     var hasPoster = !!poster;
-    var payload = null, loading = false, failed = false;
+    var payload = null, loading = false, failed = false, arriving = null;
     var timeline, flipFrames, flipFps = 12, flipPlan;
     var totalMs = 0, size = null, under = null;
     /* NOT `under`, which is the background colour and photo (adopt). This is
@@ -1135,7 +1136,14 @@
        * saying when the playhead reaches one (reach). */
       marks: function (list) { if (list) { marks = [].concat(list); markW = -1; paintLine(); } return marks.slice(); },
       /* The drawing's ground, which a full screen wears to its edges. */
-      ground: function () { return under ? under.color : null; }
+      ground: function () { return under ? under.color : null; },
+      /* FOR ITS LINES TO BE LIFTED OFF IT (lib/signedname.js): `load` brings the drawing and plays nothing, one at rest keeping its picture; `parts`,
+       * what there is of it now, whoever asks putting it together. */
+      load: function () { return (loading ? arriving : load()).then(function () { if (state === 'idle' && hasPoster) canvas.hidden = true; }); },
+      parts: function () {
+        var at = lastShown || 0;
+        return { rest: state === 'idle', still: hasPoster && poster, ink: canvas, size: size, next: timeline && timeline[drawn], flip: flipFrames && at, page: flipFrames ? flipFrames[at.index || 0] : payload && framesOf(payload)[0] };
+      }
     };
     players.push(me);
     el._skriblInline = me;
@@ -1173,7 +1181,22 @@
      * a dropped connection) is worth another try, and a tap tries. "Drawing",
      * not "Skribl": on skribls.net every post is a Skribl, and "couldn't load
      * this Skribl" reads as the whole post failing. */
-    var label = el.getAttribute('aria-label');
+    var label = el.getAttribute('aria-label'), told = el.getAttribute('data-skribl-told');
+    /* WHAT IT SHOWS IS SAID FIRST, for somebody who can't see it (`told`: its
+     * maker's few words, or what it knows by itself; skribl/telling.py), then
+     * what a press does, playing or not. A wrapped box is sealed: it says so
+     * only once its paper is off (unwrap). */
+    var sealed = el.hasAttribute('data-skribl-wrap');
+    if (told && !sealed) label = label.slice(told.length + 1);
+    function name(on) {
+      el.setAttribute('aria-label', (told && !sealed ? told + ' ' : '') + (on ? label.replace(/^Play/, 'Pause') : label));
+    }
+    /* ...and said again as its maker describes it, on the page that shows it (a host's: skribl.heard's two). */
+    el.addEventListener('skribl:told', function (e) {
+      told = e.detail.told;
+      label = e.detail.label + (!told && me.says ? ', ' + me.says[0] : '');
+      if (!failed) name(state === 'playing');
+    });
     var FAIL_WORDS = { gone: ['This drawing isn’t here anymore.'],
                        retry: ['Couldn’t load this drawing.', 'Tap to try again.'],
                        unwired: ['This Skribl is not wired up.'] };
@@ -1199,7 +1222,7 @@
       failed = false;
       el.classList.remove('is-failed', 'is-retry');
       if (line) line.classList.remove('is-failed');
-      el.setAttribute('aria-label', label);
+      name();
       if (errEl) { errEl.hidden = true; errEl.textContent = ''; }
     }
 
@@ -1214,7 +1237,7 @@
       }
       loading = true;
       busy(true);
-      return global.fetch(api + '/' + encodeURIComponent(id),
+      return arriving = global.fetch(api + '/' + encodeURIComponent(id),
                           { credentials: 'same-origin' })
         .then(function (r) {
           if (!r.ok) { var e = new Error('HTTP ' + r.status); e.status = r.status; throw e; }
@@ -1730,7 +1753,7 @@
       if (on && waits) openLine();
       el.classList.toggle('is-playing', on);
       el.classList.toggle('is-paused', !on);
-      if (label && !failed) el.setAttribute('aria-label', on ? label.replace(/^Play/, 'Pause') : label);
+      if (label && !failed) name(on);
     }
 
     /* THE WAITING LINE OPENS, once: the play button's words go (the line says
@@ -2285,7 +2308,8 @@
       me.opening = poster = null;
       hasPoster = false;
       el.classList.remove('is-wrapped');
-      if (label) el.setAttribute('aria-label', label = label.replace(/^Open/, 'Play'));
+      sealed = false;
+      if (label) { label = label.replace(/^Open/, 'Play'); name(); }
       var l = o(q, payload.wrap);
       /* ITS TUNE (lib/gifttune.js), from the tap that opened it, the sound
        * on: the drawing's music waits for the hand over and rises as the
@@ -2450,7 +2474,9 @@
     if (says) {
       playEl.appendChild(document.createElement('span')).textContent = says;
       mark('is-says', true);
-      el.setAttribute('aria-label', label = (label || 'Play this Skribl') + ', ' + says);
+      label = label || 'Play this Skribl';
+      if (!told || sealed) label += ', ' + says;      // (told, the server has said it already, its words whole)
+      name();
       /* Fitted as its box is first laid out (an observer is told before that
        * frame is painted), all of a page's together: each fitted as it was
        * attached laid the whole page out again, once a player. */
@@ -2618,7 +2644,8 @@
     }
 
     var two = el.previousElementSibling;
-    if (TWO_SRC && two && two.hasAttribute('data-skribl-two')) Promise.all(TWO_SRC.split(' ').map(need)).then(function () { if (global.SkriblTwoSides) global.SkriblTwoSides.card(el, me, two, line); });
+    var ways = !two ? null : two.hasAttribute('data-skribl-two') ? TWO_SRC : two.hasAttribute('data-skribl-name') ? TWO_SRC + ' ' + NAME_SRC : null;
+    if (ways) Promise.all(ways.split(' ').map(need)).then(function () { if (global.SkriblTwoSides) global.SkriblTwoSides.card(el, me, two, line); });
     applySound();
     applyLoop();
     return me;

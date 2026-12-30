@@ -1504,12 +1504,15 @@ with sync_playwright() as p:
                         && ts.backdropFilter === 'none' };
     }"""
     for _route in ("/skribl-pad", "/flip"):
-        for _vw, _vp in (("390", {"width": 390, "height": 844}), ("1280", {"width": 1280, "height": 900})):
+        for _vw, _vp in (("390", {"width": 390, "height": 844}), ("880", {"width": 880, "height": 900}), ("1280", {"width": 1280, "height": 900})):
             _q = b.new_page(viewport=_vp)
             _q.goto(BASE + _route, wait_until="load"); _q.wait_for_timeout(700)
             _q.evaluate("() => { try { localStorage.clear(); } catch (e) {} }")
             _q.goto(BASE + _route, wait_until="load"); _q.wait_for_timeout(700)
             _q.evaluate("() => window.SkriblHints && window.SkriblHints.hide()")
+            # (Where the tabs down a computer's side stand, they are what goes from Photo to Music, and there is no strip in the card.)
+            _side = _q.evaluate("() => document.documentElement.classList.contains('side-tabs-on')")
+            check(f"{_route} at {_vw}: tabs down the side in the widest of these windows, and the strip in the other two", _side == (_vw == "1280"), str(_side))
             for _k in ("photo", "music"):
                 browsing.pad_drawer(_q, _k)
                 _cur = _q.evaluate(browsing._PAD_CUR)
@@ -1518,10 +1521,14 @@ with sync_playwright() as p:
                       _cur == _k and _c["card"] and _c["parents"], f"open={_cur!r} {_c}")
                 if not _c["card"]:
                     continue
-                check(f"{_route} at {_vw}, {_k}: the strip sits inset in the card and lines up with the drawer's content",
-                      all(abs(v - 16) <= 0.5 for v in _c["inset"]) and _c["content"] and _c["span"], str(_c))
-                check(f"{_route} at {_vw}, {_k}: the seam between tabs and drawer is painted by the card, not the page",
-                      _c["seam"] == [True, True], str(_c))
+                if _side:
+                    _top = _q.evaluate("(k) => { const c = document.getElementById('mediaCard'), r = c.getBoundingClientRect(), p = document.getElementById(k + 'Panel').getBoundingClientRect(); return [document.getElementById('mediaTabs').getClientRects().length, +(p.top - r.top - parseFloat(getComputedStyle(c).borderTopWidth)).toFixed(1)]; }", _k)
+                    check(f"{_route} at {_vw}, {_k}: no strip in the card, and the drawer fills it from its top edge", _c["span"] and _top[0] == 0 and abs(_top[1]) <= 0.5, str([_c, _top]))
+                else:
+                    check(f"{_route} at {_vw}, {_k}: the strip sits inset in the card and lines up with the drawer's content",
+                          all(abs(v - 16) <= 0.5 for v in _c["inset"]) and _c["content"] and _c["span"], str(_c))
+                    check(f"{_route} at {_vw}, {_k}: the seam between tabs and drawer is painted by the card, not the page",
+                          _c["seam"] == [True, True], str(_c))
                 check(f"{_route} at {_vw}, {_k}: the card wears the menu's paper with its edge and the drawer inside it is clear",
                       _c["paper"] and _c["clear"], str(_c))
             if _route == "/flip":
@@ -1530,7 +1537,7 @@ with sync_playwright() as p:
                              tabsInDialog: !!document.getElementById('mediaTabs').closest('[role=dialog]') }; }""")
                 check(f"/flip at {_vw}: the drawers are still named dialogs, and the tablist is outside them",
                       _dlg == {"role": "dialog", "label": "Background image", "tabsInDialog": False}, str(_dlg))
-            _q.click("#mediaOpenBtn"); _q.wait_for_timeout(400)
+            browsing.pad_drawer_close(_q, settle=400)
             _gone = _q.evaluate("() => { const c = document.getElementById('mediaCard'); return { open: (" + browsing._PAD_CUR + ")(), display: c ? getComputedStyle(c).display : null }; }")
             check(f"{_route} at {_vw}: closing the drawer takes the whole card with it",
                   _gone["open"] is None and _gone["display"] == "none", str(_gone))

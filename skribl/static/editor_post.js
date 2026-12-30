@@ -61,8 +61,15 @@
       const b = speedSeg.querySelector('button[data-speed="' + cur + '"]');
       return b ? b.textContent.trim() : null;
     },
-    // ITS OWN WORDS, and who they are for (lib/postsheet.js, ITS BLOOB; _skribl_bloob_keep.html).
+    // ITS OWN WORDS, and who they are for (lib/postsheet.js, ITS BLOOB; _skribl_bloob_keep.html), and those that say what it shows.
     bloob: () => bloob,
+    // ...which is said for its maker where they write none: its colours and its time (lib/describe.js hears).
+    shows: () => {
+      const k = liveTakes(), n = k.length;
+      return { frames: [{ strokes, background: { color: bgColor }, photo: photoAttached() && photoEnabled }],
+               drawn: window.SkriblReplayLine ? SkriblReplayLine.drawnMs(strokes) : 0,
+               over: n ? k[n - 1].at + strokes.slice(k[n - 1].from).reduce((m, q) => Math.max(m, +q.t || 0), 0) - k[0].at : 0 };
+    },
     // PLAYS, ONCE OR ON A LOOP (lib/postsheet.js syncPlays): app.js's
     // authorLoop, which serializeSkribl() posts as `playLoop`.
     plays: { get: () => authorLoop, set: (on) => { authorLoop = !!on; } },

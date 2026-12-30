@@ -23,7 +23,10 @@
  *
  * WHERE HOW THEY WERE WRITTEN IS NOT KEPT (`as`), they are there to read in plain letters, and there is nothing to play.
  *
- *   SkriblTwoSides.card(el, me, tabs, line, o)   `el` the drawing's box, `me` its player, `tabs` its two tabs, just before it, `line` its line, after.
+ * WHERE A HOST GIVES THEIR MAKER'S NAME (skribl_inline's `signed`), it stands on the drawing in place of the tabs, and the drawing's own lines become
+ * its words: where it stands, and how one side becomes the other, are lib/signedname.js's, and all the rest is what is here.
+ *
+ *   SkriblTwoSides.card(el, me, tabs, line, o)   `el` the drawing's box, `me` its player, `tabs` its two tabs or its maker's name, just before it, `line` its line, after.
  *       o.need() a promise of what else is wanted before words can be played (the link page: lib/linksides.js), o.stays what in the box is not the
  *       drawing's, o.inside the paper's line is within it
  *   me.up()                                   the player of the side that is up; null where that is words in plain letters
@@ -37,15 +40,19 @@
   function rgb(c) { return /(\d+)\D+(\d+)\D+(\d+)/.exec(c); }
 
   function card(el, me, tabs, line, o) {
-    var T = global.SkriblPaperTabs, bloob = tabs.querySelector('[data-side="bloob"]'), stays = o && o.stays || [];
-    if (!T || !line || tabs._two) return;
-    tabs.classList.toggle('is-in', !!(o && o.inside));
+    var T = global.SkriblPaperTabs, named = tabs.hasAttribute('data-skribl-name'), bloob = named ? tabs : tabs.querySelector('[data-side="bloob"]'), stays = o && o.stays || [];
+    if (!T || !line || tabs._two || named && !global.SkriblSignedName) return;
+    if (!named) tabs.classList.toggle('is-in', !!(o && o.inside));
     var up = 0, want = 0, going = false, B = null, coming = null, seen = false, ran = [false, false], fill, ink, edge, fit = null;
     var at = /^(\d+)-(\d+)$/.exec(tabs.getAttribute('data-at'));      // (opened on its words, those of them lit: the header)
     tabs._two = { side: function () { return up ? 'bloob' : 'skribl'; }, words: function () { return B; } };
+    var N = named && global.SkriblSignedName.on({ el: el, me: me, name: tabs, side: function () { return up; }, busy: function () { return going; }, words: function () { return B; }, bring: function () {
+      return B ? Promise.resolve(B) : ask().then(function (d) { if (!B && !d.not) lay(d); return B; });
+    } });
 
     /* ---- Where they stand: on the paper's edge, in its middle, and in its colour ---- */
     function dress() {
+      if (N) { fill = N.dress(); ink = T.ink(fill); fill = 'rgb(' + fill.join(', ') + ')'; edge = global.getComputedStyle(el).boxShadow; return; }
       var cs = global.getComputedStyle(el), c = rgb(cs.backgroundColor), line = /rgba?\([^)]+\)/.exec(edge = cs.boxShadow), wide = /0px 0px 0px ([\d.]+)px/.exec(edge), s = tabs.style;
       if (!s.getPropertyValue('--tab-fill') && c) s.setProperty('--tab-fill', 'rgb(' + c.slice(1).join(', ') + ')');
       c = rgb(global.getComputedStyle(tabs.querySelector('.ms-join')).fill) || [0, 246, 242, 234];
@@ -59,6 +66,7 @@
        paper are each rounded their own way, and a dark hairline stood between them; and an iPhone draws a picture that moves up to a pixel from
        where it draws the same one still, so the paper hopped as it set out and again as it landed. */
     function place() {
+      if (N) return N.place();
       var on = tabs.offsetParent;
       el.style.top = '';
       var f = el.getBoundingClientRect(), y = f.top + global.pageYOffset, off = Math.round(y) - y;
@@ -85,18 +93,19 @@
 
     /* ---- The words ---- */
     function ask() {
-      return coming || (coming = Promise.all([global.fetch(tabs.getAttribute('data-skribl-two'), { credentials: 'same-origin' }), o && o.need && o.need()]).then(function (r) {
+      return coming || (coming = Promise.all([global.fetch(tabs.getAttribute(named ? 'data-skribl-name' : 'data-skribl-two'), { credentials: 'same-origin' }), o && o.need && o.need()]).then(function (r) {
         r = r[0];
-        if (r.ok) return r.json();
+        if (r.ok) return N ? r.json().then(N.comes) : r.json();
         return r.status === 404 ? { not: 'There’s nothing on the back anymore.' } : Promise.reject();
       }).catch(function () { coming = null; return { not: 'The words didn’t reach us. Check your connection and try again.' }; }));
     }
     function lay(d) {
       var t = tabs.querySelector('template').content.cloneNode(true), box = t.querySelector('.is-words'), row = t.querySelector('.skribl-inline-line');
-      var view = box.querySelector('.skribl-words-view'), page = box.querySelector('.skribl-words-page'), press = box.querySelector('.skribl-words-play'), W = global.SkriblBloobWatch, L = d.as && W ? W.lay(d.as, .11) : null;      // (a point every tenth of a capital: a letter is some two dozen, a frame's worth or two at a time as it is written)
+      var view = box.querySelector('.skribl-words-view'), page = box.querySelector('.skribl-words-page'), press = box.querySelector('.skribl-words-play'), W = global.SkriblBloobWatch, L = d.as && W ? W.lay(d.as, .11) : null, own = N && N.laid(L);      // (a point every tenth of a capital: a letter is some two dozen, a frame's worth or two at a time as it is written)
       B = { box: box, row: row, view: view, not: !!d.not, player: null, laid: L, as: d.as, text: d.text };
       box.hidden = row.hidden = true;
       box.querySelector('.bw-said').textContent = d.text || d.not;
+      if (N) box.style.background = fill;      // (their ink's own ground is clear: the drawing is under it, a breath of itself)
       el.appendChild(box);
       line.parentNode.insertBefore(row, line.nextSibling);
       // A key pressed on them is theirs, and so is what they say: the drawing under them, and the page, hear none of it.
@@ -107,7 +116,7 @@
         box.classList.add('is-plain-words');      // (and its line stays unseen, in the room it has: nothing gives it its bar)
         press.hidden = true;
         make('p', 'bw-plain', page).textContent = d.text || d.not;
-        page.lastChild.style.color = ink;
+        page.lastChild.style.color = own || ink;
         box.addEventListener('click', function (e) { e.stopPropagation(); });
         return;
       }
@@ -121,7 +130,7 @@
       // As sharp as it is seen, up to what a phone will draw at all.
       var sharp = el.clientWidth / w * Math.min(3, global.devicePixelRatio || 1);
       box.hidden = false;
-      B.player = global.SkriblInline.attach(box, { version: 2, playbackMode: 'replay', pauseMode: 'keep', playSpeed: 1, canvasSize: { cssWidth: w, cssHeight: L.tall }, background: { color: fill }, frames: [{ strokes: S }] },
+      B.player = global.SkriblInline.attach(box, { version: 2, playbackMode: 'replay', pauseMode: 'keep', playSpeed: 1, canvasSize: { cssWidth: w, cssHeight: L.tall }, background: N ? null : { color: fill }, frames: [{ strokes: S }] },
         { dpr: Math.max(.5, Math.min(Math.max(1, sharp), Math.sqrt(MOST / (w * L.tall)))) });
       box.hidden = true;
       if (B.player) { B.player.ground = me.ground; B.player.back = me; me.back = B.player; }
@@ -212,21 +221,25 @@
     }
 
     /* ---- Turned over ---- */
+    var write = false;      // (whether the side it is being turned to plays as it lands)
     function turn(k) {
       want = k;
+      if (N && N.flying()) return N.turn(k, landed);      // (touched on the way, it turns round where it is)
       if (going || up === k) return;
       going = true;
       var slow = global.setTimeout(function () { bloob.setAttribute('aria-busy', 'true'); }, 200);
-      (k && !B ? ask() : Promise.resolve()).then(function (d) {
+      Promise.all([k && !B ? ask() : null, k && N && N.ready()]).then(function (d) {
+        d = d[0];
         global.clearTimeout(slow);
         bloob.removeAttribute('aria-busy');
-        if (d) lay(d);
+        if (d && !B) lay(d);
         if (want !== k) { going = false; if (want !== up) turn(want); return; }
-        var from = k ? me : B.player, to = k ? B.player : me, write;
+        var from = k ? me : B.player, to = k ? B.player : me;
         ran[1 - k] = !!from && from.state().state === 'playing';
         if (from) from.pause();
-        // (Written for the first time where the drawing is watched: the paper comes clean, and they begin once it is there.)
-        write = !!to && !still.matches && (k && !B.been ? seen : ran[k]);
+        // (Written for the first time where the drawing is watched: the paper comes clean, and they begin once it is there. Out of the drawing's own ink
+        // they are there already, and a tap on them writes them out.)
+        write = !!to && !still.matches && (k && N ? false : k && !B.been ? seen : ran[k]);
         B.box.hidden = false;
         if (k) {
           if (!B.been) { B.view.scrollTop = 0; if (write) to.seek(0); }
@@ -235,24 +248,31 @@
           B.been = true;
         }
         lineTo(k);
-        T.glide({ tabs: tabs, frame: el, sides: [el.querySelector('canvas') || el.firstElementChild, B.box], still: still.matches }, up, k, function () {
-          going = false; up = k;
-          T.set(tabs, k);
-          reach(k);
-          if (!k) {
-            B.box.hidden = true;
-            if (B.not) { B.box.remove(); B.row.remove(); B = fit = coming = null; }      // (asked for again the next time)
-          }
-          if (want !== k) { turn(want); return; }
-          if (write) to.play();
-          el.dispatchEvent(new CustomEvent('skribl:turned', { bubbles: true, detail: { side: k ? 'bloob' : 'skribl' } }));
-        });
+        if (N) N.turn(k, landed);
+        else T.glide({ tabs: tabs, frame: el, sides: [el.querySelector('canvas') || el.firstElementChild, B.box], still: still.matches }, up, k, function () { landed(k); });
       });
     }
+    function landed(k) {
+      var back = up === k;      // (turned round on the way: it is where it was, and goes on as it did)
+      going = false; up = k;
+      if (N) N.say(k); else T.set(tabs, k);
+      if (back) { lineTo(k); write = ran[k] && !still.matches; } else reach(k);
+      if (!k) {
+        B.box.hidden = true;
+        if (B.not) { B.box.remove(); B.row.remove(); B = fit = coming = null; }      // (asked for again the next time)
+      }
+      if (want !== k) { turn(want); return; }
+      if (write) (k ? B.player : me).play();
+      if (!back) el.dispatchEvent(new CustomEvent('skribl:turned', { bubbles: true, detail: { side: k ? 'bloob' : 'skribl' } }));
+    }
+    function says(l) { return l.querySelector('.skribl-inline-say') || l.querySelector('#playerLine') || l; }
     // The line under the paper is the side's that is up: one gives way to the other where it stands, and both are open once one is.
     function lineTo(k) {
-      var a = k ? line : B.row, b = k ? B.row : line, to = k ? B.player : me;
+      var a = k ? line : B.row, b = k ? B.row : line, to = k ? B.player : me, tall = says(a).getBoundingClientRect().height;
       if (!a.classList.contains('is-waiting')) { if (to) to.open(); else b.classList.remove('is-waiting'); }
+      // (No shorter than the one it follows: a drawing's may say a second thing under the first, "long pauses skipped", and words have none, so all that is
+      // under them went up by a line, and the link page's paper, which has the room that is left, came out bigger.)
+      if (tall) says(b).style.minHeight = tall.toFixed(2) + 'px';
       a.hidden = true; b.hidden = false;
       if (!still.matches && b.animate) b.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: 'ease-out' });
     }
@@ -266,8 +286,8 @@
     }
     me.up = function () { return up ? B.player : me; };
     /* IN FULL SCREEN A PAPER WITH TWO SIDES IS STILL A PAPER, its tabs on its edge, on the page's own ground (papertabs.css); a drawing alone runs
-       its own ground out to the screen's edge. */
-    me.ground = function () { var c = global.getComputedStyle(doc.body).backgroundColor; return /, 0\)$|^transparent$/.test(c) ? null : c; };
+       its own ground out to the screen's edge, and so does one with a name on it. */
+    if (N) me.ground = N.ground(me.ground); else me.ground = function () { var c = global.getComputedStyle(doc.body).backgroundColor; return /, 0\)$|^transparent$/.test(c) ? null : c; };
 
     tabs.addEventListener('pointerdown', function (e) { if (!B && bloob.contains(e.target)) ask(); }, { passive: true });
     /* IN FULL SCREEN, ITS CONTROLS STEPPED BACK (lib/chromefade.js), a finger's first tap only brings them back. The tabs have not stepped back, so
@@ -275,12 +295,14 @@
        came into view there. */
     global.addEventListener('pointerdown', function (e) { if (tabs.contains(e.target) && tabs.closest('.chrome-asleep')) e.stopPropagation(); }, true);
     tabs.addEventListener('click', function (e) {
+      if (N) return turn(want ? 0 : 1);
       var b = e.target.closest && e.target.closest('.mode-side');
       if (b) turn(b === bloob ? 1 : 0);
     });
 
     function watched() {
       show();
+      if (N && !tabs.hidden) N.watch();
       if (seen || !el.classList.contains('is-playing')) return;
       seen = true;
       global.setTimeout(function () { if (!B) ask(); }, 700);      // (once its drawing is well under way)

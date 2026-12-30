@@ -99,7 +99,8 @@ Ordered by how much the Dec 19 tidy found in each place.
    (Dec 28: a link put in for the word ADDRESS, over the whole file, had
    changed 27 old lines, and it was seen only at the merge).
 5. **Outside the tree.** Branches on GitHub (merged ones are the owner's to
-   delete, Y6). Scheduled tasks. Temporary databases and suite folders in
+   delete, Y6: a session cannot, its connection refuses it, so it is never
+   offered). Scheduled tasks. Temporary databases and suite folders in
    /tmp. `__pycache__`. The scratchpad. These are small, but they tell the
    next session that something might still be in flight.
 

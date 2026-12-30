@@ -304,6 +304,7 @@
     ready();
     whoFit();
     showsFit();
+    itsFit();
   }
   /* `gone`: taken out by the person, so nothing of it is kept; else it waits
      where it was drawn, for whatever it was drawn for (kept as it is drawn). */
@@ -468,8 +469,27 @@
       if (!att || !att.over || sending) return;
       att.over.art(null);
       intoIts(btn);
-      att.over.sheet(btn, btn === showPaper ? 'paper' : null);
+      att.over.sheet(btn, btn === showPaper ? 'paper' : btn === showStart ? 'speed' : 'wrap');
     });
+  });
+
+  /* ---- ITS OWN WORDS, AND WHO THEY ARE FOR (the owner's "Yes" to A, Dec 29) --- */
+  /* A drawing that has words says so here too, new or in an edit: that they go
+     with it, or are just for its maker, as they were left on the editor's own
+     Post sheet. Change opens that sheet at the choice, and what is chosen comes
+     back with the drawing. One posted before is posted as it is: nothing said. */
+  var itsWrap = q('[data-compose-its]'), itsLine = q('[data-compose-its-line]'), itsWords = q('[data-compose-its-words]');
+  function itsFit() {
+    if (!itsWrap) return;
+    var b = att && att.kind === 'payload' && att.over && att.payload && att.payload.bloob, on = !!(b && b.text);
+    itsWrap.hidden = !on;
+    if (on) itsWords.textContent = itsWords.getAttribute(b.for === 'me' ? 'data-says-me' : 'data-says-all');
+  }
+  if (itsLine) itsLine.addEventListener('click', function () {
+    if (!att || !att.over || sending) return;
+    att.over.art(editing ? null : artOffer());
+    intoIts(itsLine);
+    att.over.sheet(itsLine, 'words');
   });
 
   editBtn.addEventListener('click', function () {
@@ -565,10 +585,13 @@
   /* Offered in the editor's own Post sheet (composehost art; lib/postsheet.js
      offerArt) wherever Draw or Flip opens for a post of the person's own:
      never drawing back or quoting. It starts on art when nothing is written
-     here, and on Add to a post when something is. The words are the site's. */
+     here, and on Add to a post when something is, or when the drawing is in
+     this post already: opened again to change a line or who its words are
+     for, its button was "Post as art", and posted it there and then (Dec 29).
+     The words are the site's. */
   function artOffer() {
     if (back || quoted || editing) return null;
-    return { start: words.value.trim() ? 'post' : 'art', art: say('art_as'), post: say('art_add'), line: say('art_line'),
+    return { start: att || words.value.trim() ? 'post' : 'art', art: say('art_as'), post: say('art_add'), line: say('art_line'),
              button: say('art_as'), busy: say('posting'), untitled: say('art_untitled') };
   }
   /* ART, POSTED FROM THE EDITOR'S SHEET: on its own, under the sheet's title,
@@ -607,9 +630,9 @@
     });
   }
 
-  /* ITS OWN WORDS, its Bloob (Skribl's skribl/bloobs.py), ARE LET GO OF HERE ONLY ONCE THE ANSWER SAYS THE POST HAS THEM: without that, what this
-     device keeps of the drawing stays, whole, and they are not lost to a post that could not take them. */
-  function has(j, payload) { return !(payload && payload.bloob) || !!j.bloob; }
+  /* ITS OWN WORDS, its Bloob (Skribl's skribl/bloobs.py), and those that say what it shows (`told`; telling.py), ARE LET GO OF HERE ONLY ONCE THE ANSWER
+     SAYS THE POST HAS THEM: without that, what this device keeps of the drawing stays, whole, and they are not lost to a post that could not take them. */
+  function has(j, payload) { return !payload || ((!payload.bloob || !!j.bloob) && (!payload.told || !!j.told)); }
 
   /* ---- Post ----------------------------------------------------------------- */
   function post(url, body) {
@@ -1491,7 +1514,7 @@
     if (!editing || !att || !att.over || sending) return;
     att.over.art(null);
     intoIts(wrapBtn);
-    att.over.sheet(wrapBtn);
+    att.over.sheet(wrapBtn, 'wrap');
   });
   function saveWords() {
     var info = editing.info;

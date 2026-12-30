@@ -13,7 +13,9 @@
 
 {% import 'social/_icons.html' as ic %}
 {% block title %}{{ brand.page_title('Edit profile') }}{% endblock %}
-{% block scripts %}<script src="{{ social_asset('profile.js') }}" defer></script>{% endblock %}
+{% block scripts %}<script src="{{ social_asset('profile.js') }}" defer></script>{% if sign %}<script src="{{ social_asset('sign.js') }}" defer></script>{% endif %}{% endblock %}
+{% from 'social/_sign.html' import sign_panel, sign_sheet with context %}
+{% block overlays %}{% if sign %}{{ sign_sheet(sign) }}{% endif %}{% endblock %}
 
 {% block top %}
   {#- THE WAY BACK (the owner's "All yes", Nov 20, to its mock, A): the arrow and the screen's name, as a post's
@@ -28,6 +30,9 @@
     <h1 class="page-title">Edit profile</h1>
     <p class="page-sub">This is what everyone sees on your profile.</p>
   </div>
+  {%- if sign %}
+  {{ sign_panel(sign) }}
+  {%- endif %}
   <form class="panel form" method="post" action="{{ url_for('social.edit_profile_save') }}" data-edit-profile novalidate>
     <input type="hidden" name="csrf" value="{{ token }}">
     <div class="field">

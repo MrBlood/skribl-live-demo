@@ -175,7 +175,11 @@
  * names it: copied to a key of its own, its place written down (`<key>:old`,
  * { base: [{ id, name, at }, ...] }, the newest first), and only then
  * deleted, and only if it is still the record that was copied (store.delIf:
- * another page may have written there meanwhile). A copy that names a file
+ * another page may have written there meanwhile). AND EACH PLACE HAS A KEY OF
+ * ITS OWN BESIDE THAT LIST (`<key>:old:<id>`, Dec 29): the list is read and
+ * written whole, so two pages tidying in the same instant each wrote it
+ * without the other's, and a file moved by one was nobody's, for the next
+ * sweep. Read together, either is enough. A copy that names a file
  * with no key is looked for under the old one key first and then, by the
  * same name, where that key's bytes went (find). Each place is remembered a
  * month, and for as long after as a copy still names that kind with no key.
@@ -257,9 +261,9 @@
      enough, undone ones too; with none of its own, its photo's or its song's
      own key, the words waiting in Text's box, or those on its back, begun at one
      moment. `whole`: all there is of it, every line, each of those, the words
-     typed for its post, and the ones on its back AS THEY STAND (Dec 27: the
-     same lines in two tabs, a poem typed behind one of them, and the copy that
-     had it was judged one too many). A copy that will not read holds nothing:
+     typed for its post, those that say what it shows, and the ones on its back
+     AS THEY STAND (Dec 27: the same lines in two tabs, a poem typed behind one
+     of them, and the copy that had it was judged one too many). A copy that will not read holds nothing:
      the drawing waits, and nothing is lost. */
   function starts(d) {
     var P = global.SkriblPointPack, out = {};
@@ -281,14 +285,14 @@
           b.bloob ? [!!a.bloob && (whole ? JSON.stringify(a.bloob) === JSON.stringify(b.bloob) : a.bloob.at === b.bloob.at)] : []);
       if (!whole) return (lines.length ? lines : rest).some(Boolean);
       var all = lines.concat(rest, b.mediaInIdb ? [!!a.mediaInIdb] : [],   // (a flip from before its files had keys)
-        b.post ? [JSON.stringify(a.post) === JSON.stringify(b.post)] : []);
+        b.post ? [JSON.stringify(a.post) === JSON.stringify(b.post)] : [], b.told ? [a.told === b.told] : []);
       return !!all.length && all.every(Boolean);
     } catch (_) { return false; }
   }
   // A drawing as it stands, in a few characters (done): its lines, their colours, its media, its words not written
-  // yet or not posted yet, and the ones on its back.
+  // yet or not posted yet, the ones on its back, and those that say what it shows.
   function sum(d) {
-    var t = JSON.stringify([d.frames, d.packed, d.strokes, d.recolors, d.photoMeta || d.photo, d.musicMeta, d.text, d.post].concat(d.bloob ? [d.bloob] : [])), h = 0;
+    var t = JSON.stringify([d.frames, d.packed, d.strokes, d.recolors, d.photoMeta || d.photo, d.musicMeta, d.text, d.post].concat(d.bloob ? [d.bloob] : [], d.told ? [d.told] : [])), h = 0;
     for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0;
     return t.length + '.' + h;
   }
@@ -751,6 +755,14 @@
           var list = (Array.isArray(o[base]) ? o[base] : [o[base]]).filter(function (e) { return e && e.id; });
           if (list.length) out[base] = list;
         });
+        // ...and each place's own (the header).
+        for (var i = 0, L = ls(), k, e; i < L.length; i++) {
+          k = L.key(i);
+          if (!k || k.indexOf(OLD + ':') !== 0) continue;
+          e = JSON.parse(L.getItem(k));
+          if (!e || !e.id || !e.base || (out[e.base] || []).some(function (x) { return x.id === e.id; })) continue;
+          (out[e.base] = (out[e.base] || []).concat([e])).sort(function (x, y) { return y.at - x.at; });
+        }
         return out;
       } catch (_) { return null; }
     }
@@ -784,7 +796,9 @@
         return store.put(keyOf(base, id), rec).then(function () {
           var o = oldRead();
           if (!o) throw new Error('the old keys\' places cannot be read');
-          o[base] = [{ id: id, name: rec.name || null, at: Date.now() }].concat(o[base] || []);
+          var place = { id: id, name: rec.name || null, at: Date.now() };
+          o[base] = [place].concat(o[base] || []);
+          try { ls().setItem(OLD + ':' + id, JSON.stringify({ base: base, id: id, name: place.name, at: place.at })); } catch (_) { /* the list has it */ }
           if (!oldWrite(o)) throw new Error('no room to write its place down');
           return store.delIf(base, function (cur) { return sameRecord(cur, rec); });
         }).then(function (went) { done(); return went ? base : null; }, function (e) {
@@ -841,7 +855,11 @@
         // Asked once a kind, and only when it matters: it reads every copy through.
         var asked = {}, wanted = function (base) { if (!(base in asked)) asked[base] = wants(base, texts); return asked[base]; };
         Object.keys(old).forEach(function (base) {
-          var keep = old[base].filter(function (e) { return now - e.at < OLD_KEPT || wanted(base); });
+          var keep = old[base].filter(function (e) {
+            if (now - e.at < OLD_KEPT || wanted(base)) return true;
+            try { ls().removeItem(OLD + ':' + e.id); } catch (_) {}
+            return false;
+          });
           if (keep.length !== old[base].length) dropped = true;
           if (keep.length) old[base] = keep; else delete old[base];
         });
@@ -922,11 +940,34 @@
       function (e) { say((e && e.message) || STAYS); return false; });
   }
 
+  /* WHAT THE STORE STILL OWES IS ASKED FOR AGAIN, AND WHEN (Dec 25 for the Pad's drawing; both editors' since Dec 29). A drawing's photo, its song and
+     its paper are asked for as it opens, and one answer late or refused (a phone's store can take its time) stood for the whole visit over bytes that
+     were kept. So while something is owed it is asked for again: three times by itself, after a save (half a minute apart), when the page is looked at
+     again, and as somebody goes to see about it (a drawer, a sheet; lib/opensurfaces.js).
+     NOT in a tab whose drawing another tab has gone on with, nothing new here (`moved`): a file come back is a save, and only looking at the older tab
+     made its drawing the newest again and set the other aside. NOR by itself with the pen down (`down`): a photo opened then holds the line up.
+     WHAT is owed, and what the store has already answered, is each editor's own: `ask(sure)`; `sure` where somebody is looking, so it is asked whatever it
+     said before. `may`: whether there is anything here to ask for at all. What it returns is open: how many times by itself (n), when last (at), what waits (t). */
+  function again(o) {
+    var me = { n: 0, at: -1e12, t: 0, now: now, later: later, afresh: function () { clearTimeout(me.t); me.t = me.n = 0; } };
+    function now(sure, timed) {
+      if (!o.may() || (!sure && !timed && performance.now() - me.at < 30000) || o.moved()) return;
+      if (timed && o.down()) { wait(400); return; }
+      me.at = performance.now();
+      o.ask(!!sure);
+    }
+    function wait(ms) { me.t = setTimeout(function () { me.t = 0; now(false, true); }, ms); }
+    function later() { if (me.n < 3 && !me.t) wait([2000, 8000, 30000][me.n++]); }
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState !== 'hidden') now(true); });
+    document.addEventListener('skribl:opened', function () { now(true); });
+    return me;
+  }
+
   /* `line()`: the question's line itself ({ bar, words, open, later, x }), for a
      keeper with a store of its own; `words(at)` and `noRoom`, what it says. */
   global.SkriblOtherTab = { slot: slot, done: function () { if (page) page.done(); }, heard: function () { return !!page && page.heard(); },
                             park: function () { return page ? page.park() : ''; },
                             unpark: function (k) { try { ls().removeItem(k); } catch (_) {} },
                             line: line, words: waitingWords, noRoom: NO_ROOM,
-                            keepLater: keepLater, keepShown: keepShown, wordsAway: wordsAway, bytes: bytes };
+                            keepLater: keepLater, keepShown: keepShown, wordsAway: wordsAway, bytes: bytes, again: again };
 })(window);

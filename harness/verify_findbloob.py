@@ -16,6 +16,8 @@ that somebody has kept to themselves exactly as it does for words nobody ever wr
   6. the section, See all and Load more: two, then every one once, newest first; a name finds no Bloob; what is said where nothing is found.
   7. the post a row opens: told which letters, for whoever may read them and nobody else.
   8. a host's own search (skribl.search_bloobs), a site without the table, and the same few reads however many are found.
+  9. whatever its accents and its capitals, in what is looked for and in what was written: words on a drawing's back, a post's own, a piece's title, a name.
+ 10. the Studio's box: pieces in progress and released, by their names and by their words, just hers too; the line that says why; and never anybody else's.
 
 FINDBLOOB_ONLY=<n>[,<m>] runs those rows (calibration).
 """
@@ -355,8 +357,8 @@ def _():
     pid, sid = mira.share("a wren in the wall")
     kept, _s = mira.share("a wren in my pocket", "me")
     plain, _s = mira.share(words="No words behind it")
-    TABS = re.compile(r'data-skribl-two="[^"]*"(?: data-at="([^"]*)")?')
-    told = lambda w, path: (lambda m: m and (m.group(1) or ""))(TABS.search(w.get(path).get_data(as_text=True)))  # noqa: E731
+    NAME = re.compile(r'data-skribl-name="[^"]*"[^>]*?(?: data-at="([^"]*)")?(?: data-ground="[^"]*")? data-ways=')
+    told = lambda w, path: (lambda m: m and (m.group(1) or ""))(NAME.search(w.get(path).get_data(as_text=True)))  # noqa: E731
     row = juno.finds("wren in the")[0][0]
     check("the post a row opens is told which letters were found", row == f"/p/{pid}?bloob=2-13" and told(juno, row) == "2-13" and told(nobody, row) == "2-13", str([row, told(juno, row)]))
     check("...a post opened as any other is told none", told(juno, f"/p/{pid}") == "")
@@ -406,6 +408,97 @@ def _():
         counts[got] = len(n)
         sa.event.remove(engine, "before_cursor_execute", heard)
     check("twenty found are as many reads of the database as one", set(counts) == {1, 20} and counts[1] == counts[20], str(counts))
+
+
+@part(9)
+def _():
+    import unicodedata
+    from skribl import any_accent
+    import re as _re
+    decomposed = unicodedata.normalize("NFD", "La m\u00eame rivi\u00e8re")
+    pid, _s = mira.share("Le th\u00e9\u00e2tre du port, \u00e0 No\u00ebl")
+    two, _s = mira.share(decomposed)
+    post = juno.send("post", "/posts", {"words": "R\u00eaverie d\u2019\u00e9t\u00e9"}).get_json()["post"]
+    art, _s = juno.share(art=True, title="\u00c9toile filante")
+    ivy = Who("zoe_k", "Zo\u00eb \u017d\u00edlov\u00e1")
+    hers, _s = ivy.share(words="With a drawing")
+    got = {q: [f[0].split("?")[0] for f in juno.finds(q)] for q in ("theatre du port", "TH\u00c9\u00c2TRE DU PORT", "a noel", "the\u0301atre", "meme riviere", "m\u00caME", unicodedata.normalize("NFD", "rivi\u00e8re"), "theatr du", "theatres")}
+    a, b = f"/p/{pid}", f"/p/{two}"
+    check("words on a drawing's back are found with their accents or without, in any capitals, however the accent was typed", list(got.values()) == [[a], [a], [a], [a], [b], [b], [b], [], []], str(got))
+    lit = [lines(juno.get("/search?" + urllib.parse.urlencode({"q": q})).get_data(as_text=True)) for q in ("theatre", "meme riviere")]
+    check("...and the letters that are lit are the ones that were written", lit == [[("Le ", "th\u00e9\u00e2tre", " du port, \u00e0 No\u00ebl")], [("La ", unicodedata.normalize("NFD", "m\u00eame rivi\u00e8re"), "")]], str(lit))
+    has = lambda q, what: what in juno.get("/search?" + urllib.parse.urlencode({"q": q})).get_data(as_text=True)  # noqa: E731
+    got = {q: has(q, w) for q, w in (("reverie d\u2019ete", f"/p/{post}"), ("REVERIE", f"/p/{post}"), ("etoile filante", f"/p/{art}"), ("\u00e9toile", f"/p/{art}"), ("zilova", f"/p/{hers}"), ("@zo\u00eb_k", f"/p/{hers}"))}
+    check("so are a post's own words, a piece's title, and what somebody made by their name", all(got.values()), str(got))
+    got = {q: has(q, w) for q, w in (("reverie d", f"/p/{art}"), ("etoiles", f"/p/{art}"), (".toile", f"/p/{art}"), ("%", f"/p/{art}"), ("[e]toile", f"/p/{art}"), ("(", f"/p/{post}"), ("\\", f"/p/{post}"))}
+    check("...and nothing is found that was not looked for, whatever its signs mean to a pattern", not any(got.values()) and juno.get("/search?q=" + urllib.parse.quote("[(*+?{\\")).status_code == 200, str(got))
+    pairs = [("elka", "\u0401lka"), ("\u0435\u043b\u043a\u0430", "\u0401\u043b\u043a\u0430"), ("\u03ba\u03b1\u03bb\u03b7\u03bc\u03b5\u03c1\u03b1", "\u039a\u03b1\u03bb\u03b7\u03bc\u03ad\u03c1\u03b1"), ("istanbul", "\u0130stanbul"), ("viet", "Vi\u1ec7t"), ("\u6771", "\u6771\u4eac"), ("\ud55c", "\ud55c\uad6d"), ("stra\u00dfe", "STRA\u1e9eE"), ("m\u0302e", "Me"), ("me", "m\u0302e")]
+    got = [_re.search(any_accent(q), t) is not None for q, t in pairs]
+    unlike = [_re.search(any_accent(q), t) is not None for q, t in (("o", "\u00f8"), ("l", "\u0142"), ("\ud55c", "\ud558"), ("a.b", "axb"))]
+    check("...in Greek, Russian, Turkish, Vietnamese, German, Japanese and Korean, and a letter that is another one stays another", got == [False] + [True] * 9 and unlike == [False] * 4 and "any_accent" in skribl.__all__, str([got, unlike]))
+    asked = []
+    with app.app_context():
+        engine = db.engine
+    of = lambda given: [str(v) for v in (given.values() if isinstance(given, dict) else given) if "theatre" in str(v).lower() or "[Tt" in str(v)]  # noqa: E731
+    hear = lambda _c, _cur, sql, given, *_a: asked.append((sql, of(given))) if of(given) else None  # noqa: E731
+    sa.event.listen(engine, "before_cursor_execute", hear)
+    try:
+        juno.get("/search?q=theatre")
+    finally:
+        sa.event.remove(engine, "before_cursor_execute", hear)
+    check("no search asks the database which capital is which small letter: that is its language's to say, and it may have none", len(asked) >= 4 and not any("%" in v for _q, vs in asked for v in vs) and not any(_re.search(r"\blower\s*\(|\bupper\s*\(|~\*", q, _re.I) for q, _v in asked), str([len(asked), [[v[:24] for v in vs] for _q, vs in asked]])[:500])
+
+
+@part(10)
+def _():
+    rue = Who("rue", "Rue")
+    tiles = lambda page: [(html.unescape(t), html.unescape(l)) for t, l in re.findall(r'<span class="gal-title">(.*?)</span>\s*<span class="gal-artist"><span class="ga-who"(?: data-was="[^"]*")?>(.*?)</span>', page)]  # noqa: E731, E741
+    easel = lambda page: [html.unescape(t) for t in re.findall(r'class="st-title[^"]*"[^>]*>(.*?)<', page)]  # noqa: E731
+    look = lambda w, q: w.get("/studio?" + urllib.parse.urlencode({"q": q})).get_data(as_text=True)  # noqa: E731
+
+    def draft(w, title, text=None, kind="pad"):
+        a = w.send("post", "/api/drafts", {"kind": kind, "title": title, "payload": pad(**({"bloob": bloob(text, "me")} if text else {}), **({"playbackMode": "flip", "fps": 4} if kind == "flip" else {}))})
+        assert a.status_code in (200, 201), a.get_data(as_text=True)[:200]
+    rue.share("The heron stood\nin the slow water", art=True, title="Morning")
+    rue.share("What I never said to the heron", "me", art=True, title="Kept")
+    rue.share(art=True, title="A heron")
+    rue.share(art=True, title="Something else")
+    draft(rue, "One begun", "a h\u00e9ron, half drawn")
+    draft(rue, "Another begun")
+    draft(rue, "Pages", "the heron flies", "flip")
+    mira.share("A heron of somebody else's", art=True, title="Not hers")
+    draft(mira, "Not hers either", "her heron")
+    page = look(rue, "Heron")
+    got = sorted(tiles(page))
+    out = [t for t in got if t[0] in ("Morning", "Kept", "A heron", "Something else")]
+    check("released pieces are found by their names and by their words, the ones just for her too, each with the line of them that says so", [t for t in out if t[0] != "A heron"] == [("Kept", "\u201cWhat I never said to the heron\u201d"), ("Morning", "\u201cThe heron stood\u201d")] and [t[1].startswith("Released") for t in out if t[0] == "A heron"] == [True], str(got))
+    begun = "One begun" in page, "Pages" in page, "Another begun" in page, "Something else" in page
+    check("...pieces in progress as well, from the Pad and from Flip, whatever the accent", begun == (True, True, False, False) and "\u201ca h\u00e9ron, half drawn\u201d" in html.unescape(page), str([begun, got, easel(page)]))
+    check("...and never anybody else's", "Not hers" not in page and "somebody else" not in page and "Not hers" in look(mira, "heron"))
+    with app.test_request_context("/"):
+        hers, his = skribl.search_drafts("heron", rue.pid), skribl.search_drafts("heron", mira.pid)
+        nothing = skribl.search_drafts("", rue.pid), skribl.search_drafts(" ,.", rue.pid), skribl.search_drafts("begun", rue.pid)
+        try:
+            nobodys = skribl.search_drafts("heron", None)
+        except Exception as e:  # noqa: BLE001 -- the refusal is what is asked
+            nobodys = type(e).__name__
+    check("...the read itself gives each person their own drafts and nobody else's, by their words alone, and asked for nobody it refuses", sorted(hers.values()) == ["a h\u00e9ron, half drawn", "the heron flies"] and list(his.values()) == ["her heron"] and nothing == ({}, {}, {})
+          and nobodys == "DraftRejected" and "search_drafts" in skribl.__all__, str([hers, his, nothing, nobodys]))
+    none = look(rue, "cormorants")
+    check("nothing found says so, and by its name alone a piece is found as ever", "Nothing here says \u201ccormorants\u201d." in html.unescape(none) and [t[0] for t in tiles(look(rue, "somethi"))] == ["Something else"], str(tiles(look(rue, "somethi"))))
+    said = []
+    with app.app_context():
+        engine = db.engine
+    hear = lambda _c, _cur, sql, *_a: said.append(sql)  # noqa: E731
+    sa.event.listen(engine, "before_cursor_execute", hear)
+    try:
+        look(rue, "heron")
+        n = len(said)
+        said.clear()
+        rue.get("/studio")
+    finally:
+        sa.event.remove(engine, "before_cursor_execute", hear)
+    check("...a search is two reads of the database more than the page, and the page itself reads nobody's words", n - len(said) == 2 and not any("bloob" in q and "text" in q for q in said), str([n, len(said)]))
 
 
 bad = [r for r in results if not r[0]]

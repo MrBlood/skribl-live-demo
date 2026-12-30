@@ -27,6 +27,7 @@ WHAT IS ASKED, READ ON EVERY ANIMATION FRAME, BY REAL CLICKS
     sits where it sits with no bar, and a bar that comes (Wrapping paper,
     on a window the sheet just fits) or goes (A moment) moves nothing
     sideways.
+  * AGAIN: scrolled down, closed and opened again, it opens at its head.
   * POSTED, FROM A SHEET THAT HELD ITS TOP: it glides to the window's centre,
     where Posted always stood, its top over frames.
   * AT THE INSTANT OF THE TAP: each part that folds sets out from where it
@@ -40,6 +41,7 @@ import sys
 
 from assertions import make_check
 import browsing
+import waits
 
 try:
     from playwright.sync_api import sync_playwright
@@ -190,11 +192,20 @@ def backwards(rec, key):
 
 def lone_jumps(rec, key):
     """Steps that went at once: 2px or more in one frame with stillness on both sides (under half a pixel the
-    frame before and after). A glide's first frame has its next step after it; the speeds' fold that ended
-    10px short and then went (their own padding and line) is one of these, at the glide's end."""
+    frame before, and the TWO after). A glide's first frame has its next step after it; the speeds' fold that
+    ended 10px short and then went (their own padding and line) is one of these, at the glide's end.
+    TWO AFTER, since a glide may set out again: the papers' second step (their picture, then the tune's row) turns
+    the first one's glide from where it stands, and a glide set going between two frames is at its start in the
+    next, so a second step that comes just after the first frame reads 0, 55, 0, 76, 64... with nothing gone at
+    once. (Red on GitHub Dec 29, sliding the name's run, PostgreSQL 10: 54.61px, one ordinary first step of that
+    glide; made to happen here by handing the picture over in a task after the first frame.)
+    AND ONLY OF A FRAME THAT CAME IN GOOD TIME: a page held up for longer than the glide lasts has all of it in the
+    one frame that comes after, and nothing hopped. (Red on GitHub the same evening, "2x", 64px; made to happen here
+    with the page held up 430ms as the glide sets out. A glide taken away altogether is red all the same.)"""
     xs = [f[key] for f in rec["v"]]
-    st = [0.0] + [abs(y - x) for x, y in zip(xs, xs[1:])] + [0.0]
-    return [round(st[i], 2) for i in range(1, len(st) - 1) if st[i] >= 2 and st[i - 1] < 0.5 and st[i + 1] < 0.5]
+    took = [0.0] + [b["t"] - a["t"] for a, b in zip(rec["v"], rec["v"][1:])]
+    st = [0.0] + [abs(y - x) for x, y in zip(xs, xs[1:])] + [0.0, 0.0]
+    return [round(st[i], 2) for i in range(1, len(st) - 2) if st[i] >= 2 and max(st[i - 1], st[i + 1], st[i + 2]) < 0.5 and took[i] < 300]
 
 
 def col(rec, key, i=None):
@@ -214,6 +225,7 @@ def walk(pg, ed):
     for name, sel, pill, grows in CHOICES:
         if pill == "speed" and ed == "Flip":
             continue
+        browsing.post_row(pg, pill)      # (its row, of the sheet's five, up first: lib/postchoices.js)
         rec = frames(pg, sel)
         # WHAT THE CHOICES CHANGE is the fields' box: the sheet's whole height cannot go under the one height a
         # phone keeps (Flip's papers grow a while unseen in it, then it races to catch up).
@@ -295,6 +307,7 @@ with sync_playwright() as p:
             moved[f"{ed} {screen}, A moment"] = pg.evaluate(INSTANT, ["#postWrapMode button[data-mode=moment]", wrap_ids])
             pg.wait_for_timeout(700)
             if ed == "Pad":
+                browsing.post_row(pg, "speed")
                 pg.click("#postSpeedPick"); pg.wait_for_timeout(700)
                 moved[f"{ed} {screen}, 2x"] = pg.evaluate(INSTANT, ["#postSpeedChips button[data-rate='2']", ["postSpeedChips", "postSpeedHint"]])
             pg.close()
@@ -314,6 +327,7 @@ with sync_playwright() as p:
                    word: pick.textContent.trim(), open: !d.getElementById('postSpeedChips').hidden, expanded: pick.getAttribute('aria-expanded'),
                    line: d.getElementById('postSpeedHint').textContent }; }"""
         steps = {}
+        browsing.post_row(pg, "speed")
         for name, sel in (("Speed", "#postSpeedPick"), ("closed", "#postSpeedPick"), ("Speed again", "#postSpeedPick"),
                           ("2x", "#postSpeedChips button[data-rate='2']"), ("Auto", "#postSpeedSeg button[data-speed=auto]")):
             pg.click(sel)
@@ -339,6 +353,7 @@ with sync_playwright() as p:
     if part("posted"):
         print("\nPOSTED, FROM A SHEET THAT HELD ITS TOP")
         pg = sheet_open(b, "Pad", "desk", "dark")
+        browsing.post_row(pg, "speed")
         pg.click("#postSpeedPick"); pg.wait_for_timeout(700)   # taller than it opened: held, it is not centred
         held = pg.evaluate("() => document.getElementById('postSheet').classList.contains('is-held')")
         rec = frames(pg, "#postSubmitBtn", after=3500)
@@ -369,6 +384,7 @@ with sync_playwright() as p:
     if part("reduced"):
         print("\nUNDER REDUCE MOTION")
         pg = sheet_open(b, "Pad", "desk", reduced=True)
+        browsing.post_row(pg, "speed")
         rec = frames(pg, "#postSpeedPick", after=600)
         v, c = rec["v"], rec["click"] or 0
         after = [f["content"] for f in v if f["at"] > c]   # read after the tap: the tap's time is the reader's clock too
@@ -378,6 +394,23 @@ with sync_playwright() as p:
               bool(after) and len(set(after)) == 1 and after[0] > v[0]["content"] and anims == [0, 0, 0]
               and still(col(rec, "top")) and still(col(rec, "speed", 0)), f"{v[0]['content']} -> {sorted(set(after))} anims {anims}")
         pg.close()
+    if part("again"):
+        for ed in ("Pad", "Flip"):
+            pg = sheet_open(b, ed, "phone")
+            pg.set_viewport_size({"width": 402, "height": 600})      # (a small one, where the sheet is more than its room on both editors)
+            waits.sized(pg, 402, 600)
+            TOP = "() => { const s = document.getElementById('postSheet'); return [Math.round(s.scrollTop), s.scrollHeight > s.clientHeight + 40]; }"
+            pg.evaluate("() => { const s = document.getElementById('postSheet'); s.scrollTop = 9999; }")
+            down = pg.evaluate(TOP)
+            pg.evaluate("() => document.querySelector('#postSheet .menu-handle').click()")
+            pg.wait_for_function("() => document.getElementById('postOverlay').hidden")
+            pg.evaluate("() => document.getElementById('postBtn').click()")
+            pg.wait_for_selector("#postOverlay.open")
+            pg.wait_for_timeout(500)
+            again = pg.evaluate(TOP)
+            check(f"{ed}, a phone: scrolled down, closed and opened again, it opens at its head, the picture in sight", down[0] > 20 and down[1] and again[0] == 0, str([down, again]))
+            pg.close()
+
     b.close()
 
     # 6. THE SCROLLBAR'S ROOM: with the bars this Chromium draws when they are shown, as Windows draws them.
@@ -388,7 +421,7 @@ with sync_playwright() as p:
         WHERE = r"""() => { const sh = document.getElementById('postSheet'), s = sh.getBoundingClientRect(), cs = getComputedStyle(sh);
           const q = sel => { const e = document.querySelector(sel); if (!e) return null; const r = e.getBoundingClientRect();
             return [Math.round((r.left - s.left) * 100) / 100, Math.round((s.right - r.right) * 100) / 100]; };
-          return { rows: { wrap: q('#postWrapMode'), speed: q('#postSpeedSeg'), title: q('#postTitleInput'), picture: q('#postSheet .post-preview'),
+          return { rows: { wrap: q('#postWrapMode'), buttons: q('#postChoices'), title: q('#postTitleInput'), picture: q('#postSheet .post-preview'),
                            post: q('#postSubmitBtn') },
                    bar: parseFloat(cs.getPropertyValue('--post-bar')) || 0,
                    kept: sh.offsetWidth - sh.clientWidth - parseFloat(cs.borderLeftWidth) - parseFloat(cs.borderRightWidth),

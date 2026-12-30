@@ -570,7 +570,9 @@ stays a sleep.
   their own quietly; a store that refuses, hangs, or is emptied under an open
   page; a file picked again for the one the store would not give back; New and
   its Undo, with the files late and with them in hand; a paper's settings moved
-  ten times. FLIPBYTES_ONLY=<n> runs a row's section.
+  ten times; a store that was late asked again (15); and in both editors a long
+  drawing kept packed, and a visit the packer's file does not come to (16).
+  FLIPBYTES_ONLY=<n> runs a row's section.
 - **WHAT THE STUDIO WAS PROMISED REACHES IT, AND A SAVE TELLS THE PIECE IT WAS
   MADE OF** (Dec 26): `verify_tostudio.py` (the Pad) and `verify_tostudio2.py`
   (Flip), section 27 of verify_studio.py. A drawing kept with no signal, then
@@ -2257,7 +2259,8 @@ stays a sleep.
   second tab in Make's Pad and Flip and nowhere a
   drawing is made for something else, the Post sheet's "Goes with it" or "Just
   for me", the words read over on its picture, posted both ways, changed after,
-  and nothing let go of here until the answer says they are kept.
+  and nothing let go of here until the answer says they are kept; and Make's own
+  line for them (part 13).
   BLOOBPOST_ONLY=<n>[,<m>]; BLOOBPOST_ENGINE=webkit where there is one.
   AND READING THEM, `verify_bloobread.py`: on a post, Home, BloobToob, in full
   screen and on the page a link opens: who has the second tab at all, the ink
@@ -2269,12 +2272,52 @@ stays a sleep.
   merge gate, takes seconds: who finds what (words just for their maker: every
   address that searches, asked as a friend, an admin and somebody signed out,
   answers to the letter as for words nobody wrote), how the words are read,
-  the line that is shown, See all, and a host's own search.
+  the line that is shown, See all, a host's own search, the accents put aside
+  in all of Search, and the Studio's box.
   FINDBLOOB_ONLY=<n>[,<m>]. `verify_socialbloobs.py`, the site in a browser:
   the rows on a phone, a desk and the narrowest phone, light and dark; the post
   a row opens, its words lit where their ink is in every style, for how long,
   and what is in the way of it (a wrapped drawing, words that do not come).
   SOCIALBLOOBS_ONLY=<n>[,<m>]; SOCIALBLOOBS_ENGINE=webkit where there is one.
+  AND A MAKER'S NAME IN THE TWO TABS' PLACE, `verify_signed.py` (the
+  signature; everybody's since Dec 29, so `verify_bloobread.py` and the rows of
+  others about the tabs themselves serve the site with its names taken away:
+  `nameless.py`): that everybody has one, whose hand,
+  where one stands on every shape and screen, its ink on a photo, the flight
+  held and stepped a frame at a time (it begins as the drawing that was there
+  and lands where the words lie, every dot with them), turned round on the way,
+  which lines fly, and what comes of it where a drawing, words or a file do
+  not come. SIGNED_ONLY=<n>[,<m>]; SIGNED_ENGINE=webkit where there is one.
+  And signing it, `verify_signing.py`: what is kept of a name and what a page
+  draws of it, who may, everywhere it goes and that nothing is left of it; the
+  strip, with a real finger and a mouse (off the paper's edge, a lift nobody
+  hears of, a slip, a phone turned, put away while it is on its way); and the
+  first drawing of somebody's with words, which asks once. SIGNING_ONLY=
+  <n>[,<m>]; SIGNING_ENGINE=webkit where there is one.
+  And how the words come where their maker picked another way than the ink,
+  `verify_ways.py`: evening on a paper, a photo, dark paper and a tall one, to
+  the pixel on browsers that are themselves at 2, 3 and 1.25 dots; its stars;
+  what reads over what; in full screen, on a link; and the Post sheet, where it
+  is picked. WAYS_ONLY=<n>[,<m>]. And `verify_tide.py`, the tide: how far up
+  the paper the water stands, a moment at a time; the words on a paper washed
+  clean; the name's ink as the water passes it; one sea in full screen, with no
+  seam at the paper. TIDE_ONLY=<n>[,<m>]. And `verify_still.py`, still water: how
+  far out the rings are, a moment at a time; what they have not come to is as it
+  was, and what they pass over sways, but on a browser with no chip to ask; the
+  words' ink as black under the water as on paper; what a page had of the chip is
+  given back. STILL_ONLY=<n>[,<m>]. (To LOOK at a way, and to show it: `harness/tools/wayfilm.py`, a film of it
+  on a practice Blooby in the owner's phone's own frame; and to ask Apple's engine from a session's own
+  branch, `harness/tools/ask-webkit.yml`, which says how.) And where it stands, `verify_nameplace.py`:
+  the corner it is given and the place it is slid to, with a real finger, a
+  mouse and the keys, kept with the drawing and on every page that shows it.
+  NAMEPLACE_ONLY=<n>[,<m>]. The site, the people and the flights these and
+  `verify_signed.py` lean on are `harness/namesite.py`.
+- **Report a problem, and it arrives**, `verify_problem.py`: who may tell one
+  and how many a day, what is kept and for how long, who sees it; the sheet in
+  the Pad and in Flip and the site's own page, pressed; and a host that has said
+  nowhere, whose sheet copies as it always has (`verify_report.py`, which reads
+  what the details hold and leave out). PROBLEM_ONLY=<n>[,<m>];
+  PROBLEM_ENGINE=webkit where there is one.
 
 ## Where a suite's rationale lives
 

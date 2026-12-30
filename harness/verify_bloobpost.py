@@ -18,9 +18,12 @@ verify_postbloob.py's; the typing is verify_bloob.py's; the Pad's own two sides 
  10. all of it in Flip.
  11. no page error, and nothing the page's own policy refused.
  12. between two things: asked for twice, slow, changed meanwhile, closed on its way, and a page's words that never came.
+ 13. Make's own line for them, while the post is being written: that they go with it, or are just for its maker; its Change, at the very choice; none where
+     there are no words; and in an edit.
 
 BLOOBPOST_ONLY=<n>[,<m>] runs those parts (calibration).
 """
+import contextlib
 import io
 import hashlib
 import hmac
@@ -60,6 +63,7 @@ from app import app, db  # noqa: E402
 import skribl  # noqa: E402
 import skribl.bloobs as bloobs  # noqa: E402
 import skribl.drafts as drafts  # noqa: E402
+import nameless  # noqa: E402
 import social.security as security  # noqa: E402
 from social.models import Follow, Person, new_person_id, utcnow  # noqa: E402
 
@@ -98,18 +102,21 @@ check = make_check(results, with_detail=True)
 ERRS = []
 
 
-def part(n):
-    """Run what follows, if it is asked for. What stops it is a red row of its own, and the others go on."""
+def part(n, tabs=False):
+    """Run what follows, if it is asked for. What stops it is a red row of its own, and the others go on. `tabs`: on a site that names nobody, whose Post
+    sheet has the paper's two tabs on its picture where this one's has the name of whoever is posting (verify_ways.py, verify_nameplace.py)."""
     def run(f):
         if ONLY and str(n) not in ONLY:
             return
         print(f"\n{n}")
         switch(True)
         try:
-            f()
+            with nameless.host() if tabs else contextlib.nullcontext():
+                f()
         except Exception as e:  # noqa: BLE001 -- said as a row
             import traceback
-            check(f"part {n} came to its end", False, traceback.format_exc()[-900:] or repr(e))
+            at = [f"{x.lineno}: {x.line}" for x in traceback.extract_tb(e.__traceback__) if x.filename == __file__]      # (its own line, never the driver's)
+            check(f"part {n} came to its end", False, f"{at[-1] if at else ''} | {str(e)[:400]}")
     return run
 
 
@@ -209,6 +216,7 @@ class See:
         self.pg.wait_for_timeout(420)
 
     def choose(self, who):
+        browsing.post_row(self.fr, "words")
         self.fr.click(f'#postItsBloobSeg [data-who="{who}"]')
 
     def words(self):
@@ -398,20 +406,20 @@ with sync_playwright() as pw:
     def _():
         ROW = """() => { const q = (s) => document.querySelector(s), r = q('#postItsBloob'), box = (e) => e.getBoundingClientRect(), ti = q('#postTitleInput').closest('.post-field');
           return { there: !r.hidden && box(r).height > 0, on: [...document.querySelectorAll('#postItsBloobSeg button')].map((x) => [x.textContent.trim(), x.getAttribute('aria-pressed')]), says: q('#postItsBloobHint').textContent.trim(), who: bloob.who(),
-            after: box(r).top >= box(ti).bottom - .5, before: box(r).bottom <= box(q('#postWrap')).top + .5, tabs: !!q('#postTabs') && !q('#postTabs').hidden, tall: box(q('#postItsBloobSeg')).height }; }"""
+            after: box(r).top >= box(ti).bottom - .5, before: q('#postChoices').firstElementChild.id === 'postChoice-words' && !q('#postRoom-words').hidden, named: !!q('#postName') && !q('#postName').hidden, tall: box(q('#postItsBloobSeg')).height }; }"""
         s = See(b)
         fr = s.make()
         s.line()
         s.sheet()
         none = fr.evaluate(ROW)
-        check("a drawing with nothing on its back is asked nothing about it, and its picture has no tabs", not none["there"] and not none["tabs"], json.dumps(none))
+        check("a drawing with nothing on its back is asked nothing about it, and its picture has no name on it", not none["there"] and not none["named"], json.dumps(none))
         fr.evaluate("() => SkriblPostSheet.current.close()")
         s.pg.wait_for_timeout(420)
         s.write()
         s.sheet()
         r = fr.evaluate(ROW)
-        check("with words it is: under the title and over the rest, “Goes with it” chosen, what that means under it, a finger's height",
-              r["there"] and r["after"] and r["before"] and r["on"] == [["Goes with it", "true"], ["Just for me", "false"]] and r["says"] == "Anyone who can see the drawing can read it." and r["who"] == "all" and r["tabs"] and r["tall"] >= 44, json.dumps(r))
+        check("with words it is: under the title, the first of the sheet's buttons and its row up, “Goes with it” chosen, what that means under it, a finger's height; and their name is on its picture",
+              r["there"] and r["after"] and r["before"] and r["on"] == [["Goes with it", "true"], ["Just for me", "false"]] and r["says"] == "Anyone who can see the drawing can read it." and r["who"] == "all" and r["named"] and r["tall"] >= 44, json.dumps(r))
         s.choose("me")
         s.pg.wait_for_timeout(450)
         r = fr.evaluate(ROW)
@@ -446,7 +454,7 @@ with sync_playwright() as pw:
         check("...and words changed after are still for whom they were", s.fr.evaluate("() => [bloob.who(), bloob.kept().for, bloob.kept().text]") == ["me", "me", "Something else"], json.dumps(s.fr.evaluate("() => bloob.kept()")))
         s.close()
 
-    @part(3)
+    @part(3, tabs=True)
     def _():
         SEEN = """() => { const q = (s) => document.querySelector(s), box = q('.post-words'), t = q('#postTabs'), p = q('#postPreview').getBoundingClientRect(), r = t.getBoundingClientRect(), v = box.querySelector('.bw-view');
           let ink = 0; box.querySelectorAll('canvas').forEach((c) => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; for (let i = 3; i < d.length; i += 4) if (d[i] > 40) ink++; });
@@ -940,7 +948,7 @@ with sync_playwright() as pw:
         check("...and never in the other editor's", fr.evaluate("() => bloob.kept()") is None)
         s.close()
 
-    @part(10)
+    @part(10, tabs=True)
     def _():
         FRIEND = Asks(juno)
         s = See(b)
@@ -972,7 +980,7 @@ with sync_playwright() as pw:
         check("...and on Flip's own page, posted to the site", a["bloob"] == "all" and rows(sid_of(a["post"])) == [(POEM, "all")] and under, json.dumps(a))
         s.close()
 
-    @part(12)
+    @part(12, tabs=True)
     def _():
         s = See(b, color_scheme="dark")
         fr = s.make()
@@ -1064,6 +1072,109 @@ with sync_playwright() as pw:
         s.pg.wait_for_url("**/p/*")
         said = s.pg.evaluate("() => JSON.parse(sessionStorage.getItem('said'))")
         check("...and while it is on its way out the choice stands as it was sent", said == ["all", "false"], json.dumps(said))
+        s.close()
+
+    @part(13)
+    def _():
+        # What Make says, and whether it is seen where it says it: over who can draw back on it.
+        ITS = """() => { const w = document.querySelector('[data-compose-its]'); if (!w || w.hidden) return null; const e = w.querySelector('.cmp-who'), r = e.getBoundingClientRect(), n = document.querySelector('[data-compose-who]').getBoundingClientRect();
+          return [e.innerText.trim(), e.contains(document.elementFromPoint(r.left + 60, r.top + r.height / 2)), n.top >= r.bottom - 1]; }"""
+
+        def back(s, box):
+            s.pg.wait_for_function("(q) => !document.querySelector(q + '.is-open') && !!SocialComposer.attached()", arg="#" + box)
+            s.pg.wait_for_timeout(450)
+        for kind, box in (("pad", "composePad"), ("flip", "composeFlip")):
+            s = See(b, viewport={"width": 402, "height": 812}, is_mobile=True, has_touch=True)
+            fr = s.make(kind)
+            s.line()
+            s.write()
+            s.sheet()
+            fr.click('#postAs [data-as="post"]')
+            fr.click("#postSubmitBtn")
+            back(s, box)
+            one = s.pg.evaluate(ITS)
+            s.pg.click("[data-compose-its-line]")
+            s.pg.wait_for_selector(f"#{box}.is-open.is-ready")
+            fr.wait_for_selector("#postOverlay.open")
+            fr.wait_for_function("() => document.activeElement && document.activeElement.closest('#postItsBloobSeg')")
+            s.pg.wait_for_timeout(450)      # (it has risen)
+            at = fr.evaluate("() => { const r = document.getElementById('postItsBloob').getBoundingClientRect(), a = document.activeElement; return [a.dataset.who, document.querySelector('#postAs [aria-pressed=\"true\"], #postAs button.on').dataset.as, r.top >= 0 && r.bottom <= document.getElementById('postSubmitBtn').getBoundingClientRect().top, bloob.kept().text]; }")
+            s.choose("me")
+            fr.click("#postSubmitBtn")
+            back(s, box)
+            two = s.pg.evaluate(ITS)
+            body, a = s.posted(lambda: s.pg.click("[data-compose-post]"))
+            check(f"{kind}: a post being written says that its drawing's words go with it, seen, over who can draw back; Change is at that very choice; and what is chosen is said, and is what goes",
+                  one == ["Its words go with it \u00b7 Change", True, True] and at == ["all", "post", True, POEM] and two == ["Its words are just for you \u00b7 Change", True, True] and rows(sid_of(a["post"])) == [(POEM, "me")] and body["payload"]["bloob"]["for"] == "me",
+                  json.dumps([one, at, two, a]))
+            s.close()
+        # None to say it of; then some; then taken out again.
+        s = See(b)
+        fr = s.make()
+        s.line()
+        s.sheet()
+        fr.click('#postAs [data-as="post"]')
+        fr.click("#postSubmitBtn")
+        back(s, "composePad")
+        z = [s.pg.evaluate(ITS)]
+        for text in (POEM, ""):
+            s.pg.click("[data-compose-edit]")
+            s.pg.wait_for_selector("#composePad.is-open.is-ready")
+            s.turn()
+            fr.evaluate("() => { SkriblSides.words.start(); SkriblSides.words.field.select(); }")
+            s.pg.keyboard.insert_text(text) if text else s.pg.keyboard.press("Delete")
+            fr.wait_for_function("(t) => ((bloob.kept() || {}).text || '') === t", arg=text)
+            s.turn("skribl")
+            s.sheet()
+            fr.click("#postSubmitBtn")
+            back(s, "composePad")
+            z.append(s.pg.evaluate(ITS))
+        check("...a drawing with none says nothing, says it once it has some, and nothing again once they are taken out", z[0] is None and z[1] and z[1][0].startswith("Its words go with it") and z[2] is None, json.dumps(z))
+        s.close()
+        # Left, and come back to: said again. And one posted before, brought from Yours, is posted as it is.
+        s = See(b)
+        s.go("/explore").pg.evaluate("() => SocialComposer.open(null)")
+        fr = s.make()
+        s.line()
+        s.write()
+        s.sheet()
+        fr.click('#postAs [data-as="post"]')
+        s.choose("me")
+        fr.click("#postSubmitBtn")
+        back(s, "composePad")
+        s.pg.wait_for_timeout(900)      # (kept a moment after)
+        s.go("/explore").pg.evaluate("() => SocialComposer.open(null)")
+        s.pg.wait_for_function("() => !!SocialComposer.attached()")
+        s.pg.wait_for_timeout(500)
+        again = s.pg.evaluate(ITS)
+        s.pg.click("[data-compose-its-line]")
+        fr = s.frame("composePad")
+        fr.wait_for_function("() => document.activeElement && document.activeElement.closest('#postItsBloobSeg')", timeout=20000)
+        at = fr.evaluate("() => [document.activeElement.dataset.who, bloob.kept().text]")
+        fr.click("#postSubmitBtn")
+        back(s, "composePad")
+        s.pg.click("[data-compose-remove]")
+        s.pg.wait_for_timeout(200)
+        check("...a post left and come back to still says it, its Change has the drawing and what was chosen, and with the drawing taken out nothing is said", again and again[0].startswith("Its words are just for you") and at == ["me", POEM]
+              and s.pg.evaluate(ITS) is None, json.dumps([again, at]))
+        s.close()
+        # An edit: what the post has, changed there.
+        pid = Asks(mira).post({"words": "By the river", "key": os.urandom(16).hex(), "payload": pad(bloob={"v": 1, "text": POEM, "look": LOOK, "for": "me"})})["post"]
+        s = See(b)
+        s.go(f"/p/{pid}").pg.evaluate("async (id) => { const r = await fetch('/p/' + id + '/edit', { credentials: 'same-origin' }); SocialComposer.edit(await r.json(), null); }", pid)
+        s.pg.wait_for_selector("[data-compose-edit]:visible")
+        one = s.pg.evaluate("() => document.querySelector('[data-compose-its]').innerText.trim()")
+        s.pg.click("[data-compose-its-line]")
+        fr = s.frame("composePad")
+        fr.wait_for_selector("#postOverlay.open")
+        fr.wait_for_function("() => document.activeElement && document.activeElement.closest('#postItsBloobSeg')")
+        s.choose("all")
+        fr.click("#postSubmitBtn")
+        s.pg.wait_for_function("() => !document.querySelector('#composePad.is-open')")
+        s.pg.wait_for_timeout(450)
+        two = s.pg.evaluate("() => document.querySelector('[data-compose-its]').innerText.trim()")
+        body, a = s.posted(lambda: s.pg.click("[data-compose-post]"))
+        check("...and in an edit it says what the post has, and Change changes it there", one.startswith("Its words are just for you") and two.startswith("Its words go with it") and a["ok"] and rows(sid_of(pid)) == [(POEM, "all")], json.dumps([one, two, a, rows(sid_of(pid))]))
         s.close()
 
     b.close()

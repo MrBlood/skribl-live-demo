@@ -403,11 +403,13 @@ def current_person():
         mark = sign_mark(data["s"])
         try:
             row = read_person_row(data["p"], mark)
-        except sa.exc.SQLAlchemyError:
+        except sa.exc.SQLAlchemyError as e:
             row = False
+            # (And why: a table not there and a database busy for a moment read the same without it, Dec 29.)
             site().say_once("unread", "the site could not read its people (social_people, social_signins): "
                                       "nobody is signed in to the site until it can. Are its tables built? "
-                                      "python -m alembic -c social/alembic.ini upgrade head")
+                                      "python -m alembic -c social/alembic.ini upgrade head "
+                                      f"({type(getattr(e, 'orig', None) or e).__name__}: {str(getattr(e, 'orig', None) or e)[:160]})")
         if row:
             if row.session_gen != data.get("g"):
                 _signed_out_here(data)               # signed out everywhere since
@@ -487,8 +489,10 @@ LIMITS = {
     "invite-make": (60, 86400),    # links made, per admin
     "profile-edit": (60, 3600),    # name and bio saved, per person (piece 3)
     "face": (20, 3600),            # faces drawn and kept, per person (piece 3): each one is a skribl
+    "signature": (40, 3600),       # a name signed, put back, or not now, per person (signature): somebody tries a few before one is right
     "post": (40, 3600),            # posts made, per person (piece 4): each one is a skribl
     "report": (30, 3600),          # reports sent, per person, or per address signed out (piece 5)
+    "problem": (10, 86400),        # problems told, per person, or per address signed out (problems): a bad day has a few
     "block": (60, 3600),           # blocks and unblocks, per person (piece 5)
     "comment": (60, 3600),         # comments and answers sent, per person (phase 2)
     "like": (120, 3600),           # likes and unlikes, per person (phase 2: the same tap does both)

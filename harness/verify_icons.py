@@ -366,6 +366,16 @@ _HIDE = (".__ctr_hide, .__ctr_hide * { color: transparent !important; -webkit-te
          " .__ctr_hide svg { visibility: hidden !important; }"
          " *, *::before, *::after { transition: none !important; animation: none !important; }")
 def _optical(pg, sel, face=None, disc=False):
+    """Where a mark's ink is in its button, waited for: one a busy machine has not painted yet, or not yet taken away, is asked for again."""
+    for _k in range(8):
+        r = _optical_now(pg, sel, face, disc)
+        if r is not None:
+            break
+        pg.wait_for_timeout(250)
+    return r
+
+
+def _optical_now(pg, sel, face=None, disc=False):
     """`disc`: a round control's mark is read inside its disc only, so a
     drawing playing behind the corners of its box is not taken for ink."""
     if face:

@@ -207,6 +207,7 @@ BATCHES = [
     ["verify_padrepeat.py"],               # measures — each round read on every frame, the music's starts; posts to the shared server
     ["verify_postmoment.py"],              # measures — the posted moment read on every frame; posts to the shared server
     ["verify_wrap.py"],                    # the Post sheet's Wrap row, the picture and the link page at rest; posts to the shared server
+    ["verify_postchoices.py"],             # measures — the Post sheet's five buttons, what stands over them read on every frame; a site of its own (namesite)
     ["verify_sheetstill.py"],              # measures — the Post sheet's top, pills and Post read on every frame, its bars shown; posts to the shared server
     ["verify_rewrap.py"],                  # Wrap it again: the editors wrap-only, the server's refusals, the site's menu; posts to the shared server, and its own site
     ["verify_wrappaper.py"],               # Wrap, wrapping paper: the shelf, See-through, the post, the link page, wrapping again; posts to the shared server
@@ -342,6 +343,13 @@ BATCHES = [
     ["verify_bloobread.py"],               # measures -- the same, where a post is watched: ink against what was typed, a tab's edge at three densities, a page held up
     ["verify_findbloob.py"],               # in process, a database of its own
     ["verify_socialbloobs.py"],            # measures -- the site in a browser: a lit word against its ink, in five styles
+    ["verify_signed.py"],                  # measures -- the site in a browser: a flight's own clock, painted ink a frame at a time, a page held up
+    ["verify_signing.py"],                 # in process, a database of its own
+    ["verify_problem.py"],                 # in process, a database of its own
+    ["verify_nameplace.py"],               # measures -- a name under a finger's touch, move by move, and what a tap after a flick is
+    ["verify_ways.py"],                    # measures -- the site in a browser: a flight's own clock, painted ink a frame at a time, on browsers at three scales
+    ["verify_tide.py"],                    # measures -- the same: how far up a paper the water stands at each moment of a flight
+    ["verify_still.py"],                   # measures -- the same: how far out the rings are at each moment of a flight
     ["verify_latestore.py"],               # measures -- a store that refuses what a flip kept there, and each save after it
     ["verify_postwords.py"],               # measures -- two tabs of one browser, as verify_twotabs
     ["verify_padedges.py"],                # measures — canvas pixels: an export mid-replay, a draft's see-through strokes

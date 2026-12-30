@@ -5,8 +5,32 @@
     code (the Pad's editor_post.js, Flip's shareSkribl) drives it. -#}
 {% from 'skribl/_skribl_music_glyph.html' import music_glyph %}
 {% from 'skribl/_skribl_marks.html' import mark %}
-{% from 'skribl/_skribl_inline_player.html' import skribl_inline_draft %}
+{% from 'skribl/_skribl_inline_player.html' import skribl_inline_draft, skribl_name with context %}
 {% from 'skribl/_skribl_mode_tab.html' import paper_tabs %}
+{#- THE WAYS A DRAWING'S WORDS CAN APPEAR once their maker's name is touched: the drawing's own ink, then skribl/bloobs.py COMES, in that order. Each has its
+    name, the lines of its mark, and what it does (and one word of its name, where there are two: the button has room for one). Its button (Appear) wears the
+    mark of the one that is picked (the owner's pick A of "The Comes button", Dec 29). A NEW WAY IS A ROW HERE, its mark with it: a pen's line, 24 by 24 (verify_postchoices 6). #}
+{% set _ways = [
+  ('ink', 'Ink', [['M2.8 18.4c2.4-6 5.6-13 8.2-13 2.8 0-1.4 8.8.9 8.8 1.9 0 3-5.6 4.8-5.6 1.7 0-.6 5.4 1.1 5.4 1.2 0 2-1 3.4-2.8']],
+   'The lines you drew get up and become your words.'),
+  ('evening', 'Evening', [['M18.8 15.4A7.7 7.7 0 1 1 10.3 4.6a6.1 6.1 0 0 0 8.5 10.8z'],
+                          ['M17.9 3.95l.68 1.57 1.57.68-1.57.68-.68 1.57-.68-1.57-1.57-.68 1.57-.68z', '1.55']],
+   'It gets dark, the stars come out, and your words are written from them.'),
+  ('tide', 'Tide', [['M2.6 15.4C7 15.4 7.2 5.2 14.2 5.2c3.4 0 5.8 2.1 5.8 4.6 0 2-1.4 3.4-3.1 3.4-1.5 0-2.6-1-2.6-2.4'],
+                    ['M2.6 19.6c1.6-1.5 3.1-1.5 4.7 0s3.1 1.5 4.7 0 3.1-1.5 4.7 0 3.1 1.5 4.7 0']],
+   'The water comes in over your drawing, and goes out from your words.'),
+  ('still', 'Still water', [['M12 2.9c1.5 1.9 2.2 3 2.2 4.1a2.2 2.2 0 0 1-4.4 0c0-1.1.7-2.2 2.2-4.1z'], ['M7.9 15.6a4.1 1.9 0 1 0 8.2 0a4.1 1.9 0 1 0-8.2 0z'], ['M2.8 15.6a9.2 4.7 0 1 0 18.4 0a9.2 4.7 0 1 0-18.4 0z']],
+   'Rings go out from your name. When the water’s calm again, it’s your words.', 'Water'),
+] %}
+{#- One of the sheet's five buttons: its mark, its name, and what is picked (lib/postchoices.js writes it, off the row itself). #}
+{% macro post_choice(key, name) -%}
+          <button type="button" class="post-choice" role="tab" id="postChoice-{{ key }}" data-post-choice="{{ key }}" aria-controls="postRoom-{{ key }}" aria-selected="false" tabindex="-1"><svg aria-hidden="true" viewBox="0 0 24 24">
+            {%- if key == 'words' %}<path d="M6 4h8.4L18 7.8V20H6z"/><path d="M9 11.2h6M9 14h6M9 16.8h3.6"/>
+            {%- elif key == 'comes' %}{% for w in _ways %}<g data-way="{{ w[0] }}"{% if loop.first %} class="is-at"{% endif %}>{% for d in w[2] %}<path d="{{ d[0] }}"{% if d[1] is defined %} stroke-width="{{ d[1] }}"{% endif %}/>{% endfor %}</g>{% endfor %}
+            {%- elif key == 'wrap' %}<path d="M4.6 10.4h14.8V20H4.6z"/><path d="M3.6 7h16.8v3.4H3.6zM12 7v13"/><path d="M12 7C9.4 7 7.6 6 7.9 4.6 8.3 3.1 11 3.6 12 7zM12 7c2.6 0 4.4-1 4.1-2.4C15.7 3.1 13 3.6 12 7z"/>
+            {%- elif key == 'speed' %}<path d="M4.4 17.4a8.6 8.6 0 1 1 15.2 0"/><path d="M12 13.4l4-4.6"/><circle cx="12" cy="13.6" r="1.3" fill="currentColor"/>
+            {%- else %}<path d="M8.2 8.2c-2.4 0-4.2 1.7-4.2 3.8s1.8 3.8 4.2 3.8c3.6 0 4-7.6 7.6-7.6 2.4 0 4.2 1.7 4.2 3.8s-1.8 3.8-4.2 3.8c-3.6 0-4-7.6-7.6-7.6z"/>{% endif %}</svg><b>{{ name }}</b><span class="post-choice-says"></span></button>
+{%- endmacro %}
 {#- THE GALLERY TICK. One box, two questions: posting for itself, whether the
     drawing goes in Skribl's public gallery; added to a host's post (compose
     mode, when the host asked with ?gallery=1), whether it also goes in that
@@ -76,8 +100,11 @@
             takes (FUTURE.md 6az, step 3; the look the owner agreed to, Dec 27),
             so they can be read over as they will be. In a <template> until
             there are some: nothing of the page's own stands on a paper
-            (lib/postsheet.js, ITS BLOOB). #}
-        {% if bloob_goes|default(false) %}<template id="postTabsTpl">{{ paper_tabs('Skribl', 'postTabs') }}</template>{% endif %}
+            (lib/postsheet.js, ITS BLOOB). OR ITS MAKER'S NAME, where a host
+            gives it (`signed`: models.signed_for), in the corner it will have
+            on the post (lib/postname.js). #}
+        {% if bloob_goes|default(false) and signed|default(none) %}<template id="postNameTpl" data-files="{{ skribl_asset('lib/bloobwatch.js') }} {{ skribl_asset('lib/inklift.js') }} {{ skribl_asset('lib/signedname.js') }} {{ skribl_asset('lib/postname.js') }}">{% call skribl_name(signed, '', ' id="postName"') %}{% endcall %}</template>
+        {%- elif bloob_goes|default(false) %}<template id="postTabsTpl">{{ paper_tabs('Skribl', 'postTabs') }}</template>{% endif %}
         <div class="post-preview" id="postPreview">
           <img id="postPreviewImg" class="post-preview-img" alt="Preview of your {{ W.piece }}">
         </div>
@@ -96,6 +123,19 @@
            Rendered here rather than hidden by script, so the sheet never shows
            a field for a frame that it then takes away. #}
         <div class="post-fields"{% if compose and not gallery_choice and not speed_row and not wrap_row and not plays_row %} hidden{% endif %}>
+          {#- THE CHOICES, FIVE BUTTONS (lib/postchoices.js; the owner's pick B of
+              "Two big menus, made small", Dec 29): each choice's own row, whole
+              and as it was, stands in a room under them, one at a time; the
+              rows were one under the other and the sheet half as tall again as
+              a phone. A row the host did not ask for has no button. #}
+          {% if bloob_goes|default(false) or wrap_row or speed_row or plays_row %}
+          <div class="post-choices" id="postChoices" role="tablist" aria-label="How it goes" hidden>
+            {%- if bloob_goes|default(false) %}{{ post_choice('words', 'Words') }}{% if signed|default(none) %}{{ post_choice('comes', 'Appear') }}{% endif %}{% endif %}
+            {%- if wrap_row %}{{ post_choice('wrap', 'Wrap') }}{% endif %}
+            {%- if speed_row %}{{ post_choice('speed', 'Speed') }}{% endif %}
+            {%- if plays_row %}{{ post_choice('plays', 'Plays') }}{% endif -%}
+          </div>
+          <div class="post-rooms" id="postRooms">
           {# ITS BLOOB, ITS WORDS: WHO THEY ARE FOR (FUTURE.md 6az, step 3; the
              owner's idea, Dec 26, and "Yes to all" to it drawn, Dec 27).
              "Goes with it", chosen; or "Just for me", which is never sent to
@@ -103,12 +143,37 @@
              under its title and over the rest; kept with the piece
              (_skribl_bloob_keep.html choose), so words that are just for
              somebody are so on every device of theirs. #}
-          {% if bloob_goes|default(false) %}
+{% if bloob_goes|default(false) %}
+          <div class="post-room" role="tabpanel" id="postRoom-words" aria-labelledby="postChoice-words">
           <div class="post-field post-its-bloob" id="postItsBloob" hidden>
             <span class="post-field-label" id="postItsBloobLabel">Bloob <span class="post-field-optional">its words</span></span>
             <span class="seg" id="postItsBloobSeg" role="group" aria-labelledby="postItsBloobLabel"><span class="seg-slider"></span><button type="button" data-who="all" class="on">Goes with it</button><button type="button" data-who="me">Just for me</button></span>
             <span class="post-speed-hint" id="postItsBloobHint" data-all="Anyone who can see the drawing can read it." data-me="Only you can read it. Nobody else is told it&rsquo;s there.">Anyone who can see the drawing can read it.</span>
           </div>
+          {#- WHAT IT SHOWS, FOR SOMEBODY WHO CAN'T SEE IT (skribl/telling.py; the owner's Yes to A of "Describe a drawing", Dec 30): always there, whatever
+              is or is not on its back. One line that looks like the field it opens (lib/describe.js, the one small place), with the first of the words in it;
+              under it, what is heard where there are none. #}
+          <div class="post-field post-tell" id="postTell">
+            <span class="post-field-label" id="postTellLabel">Describe it <span class="post-field-optional">for somebody who can&rsquo;t see it</span></span>
+            <button type="button" class="post-input post-tell-line is-empty" id="postTellBtn" dir="auto" aria-haspopup="dialog" aria-labelledby="postTellLabel postTellBtn" aria-describedby="postTellHint" data-empty="As you&rsquo;d tell a friend on the phone" data-most="{{ skribl_limits.told }}">As you&rsquo;d tell a friend on the phone</button>
+            <span class="post-speed-hint post-tell-hint" id="postTellHint" data-told="It&rsquo;s read aloud, not shown.">It&rsquo;s read aloud, not shown.</span>
+          </div>
+          </div>
+          {#- HOW THEY COME to whoever touches their maker's name (FUTURE.md 6az; the owner's yes to six ways, Dec 28, one at a time): each a small
+              picture of this drawing and these words, and pressed it is shown on the big one (lib/postname.js). #}
+{% if signed|default(none) %}
+          <div class="post-room" role="tabpanel" id="postRoom-comes" aria-labelledby="postChoice-comes">
+          <div class="post-field post-comes" id="postComes" hidden>
+            <span class="post-field-label" id="postComesLabel">Words appear <span class="post-field-optional">when your name is touched</span></span>
+            <span class="post-comes-row" role="group" aria-labelledby="postComesLabel">
+              {%- for w in _ways %}{% set way, called = w[0], w[1] %}
+              <button type="button" data-comes="{{ way }}"{% if w[4] is defined %} data-says="{{ w[4] }}"{% endif %} aria-pressed="{{ 'true' if loop.first else 'false' }}"><span class="post-comes-pic" aria-hidden="true"></span>{{ called }}</button>
+              {%- endfor %}
+            </span>
+            <span class="post-speed-hint" role="status" data-hint{% for w in _ways %} data-{{ w[0] }}="{{ w[3] }}"{% endfor %}></span>
+          </div>
+          </div>
+          {% endif %}
           {% endif %}
           {# WRAP, A MOMENT (the owner's own idea, Dec 1; the mock's A, Dec 2:
              DECISIONS.md, "Wrap, mocked"). What shows before Play, under the
@@ -120,6 +185,7 @@
              compose mode too: the host's cards rest on the same picture. Not on
              a face, whose picture is the face. #}
           {% if wrap_row %}
+          <div class="post-room" role="tabpanel" id="postRoom-wrap" aria-labelledby="postChoice-wrap">
           <div class="post-field post-wrap" id="postWrap" hidden>
             <span class="post-field-label" id="postWrapLabel">Wrap <span class="post-field-optional">what shows before Play</span></span>
             {# WRAPPING PAPER (Wrap, step 2; "Wrap, mocked", answer 2): A moment or
@@ -158,6 +224,50 @@
             <span class="post-speed-hint" id="postWrapHint" aria-live="polite"></span>
             <span class="post-wrap-acts" id="postWrapActs" hidden><button type="button" class="post-wrap-act" id="postWrapDraw"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>Draw on it</button><button type="button" class="post-wrap-act" id="postWrapSave" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Save to your papers</button><button type="button" class="post-wrap-act post-wrap-del" id="postWrapDel" aria-label="Delete this paper" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>Delete</button></span>
           </div>
+          </div>
+          {% endif %}
+          {# WHERE A VIEWER STARTS (the Pad only; the owner's pick D1, set to Auto).
+             Rides in the payload as `playSpeed`, read by lib/replayline.js
+             fromPost(); anyone watching can still change it from the line under
+             the drawing. The fourth button is "Speed" and opens all seven
+             speeds; once one is picked it shows it ("¼×"). It used to be the
+             speed the preview last watched at, which read as a random number
+             (owner: "1/4th?"). Shown in compose mode too: it is part of
+             the drawing, and the host's feed player honours it. #}
+          {% if speed_row %}
+          <div class="post-room" role="tabpanel" id="postRoom-speed" aria-labelledby="postChoice-speed">
+          <div class="post-field post-speed">
+            <span class="post-field-label" id="postSpeedLabel">Viewers start at</span>
+            <span class="seg" id="postSpeedSeg" role="group" aria-labelledby="postSpeedLabel"><span class="seg-slider"></span><button type="button" data-speed="auto" class="on">Auto</button><button type="button" data-speed="drawn">As drawn</button><button type="button" data-speed="fit">Fit</button><button type="button" data-speed="pick" id="postSpeedPick" aria-expanded="false" aria-controls="postSpeedChips"><span>Speed</span><svg class="post-speed-caret" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button></span>
+            <span class="post-speed-chips" id="postSpeedChips" role="group" aria-label="Speed" hidden>{% for r, l in [("0.25","¼×"),("0.5","½×"),("1","1×"),("2","2×"),("4","4×"),("8","8×"),("16","16×")] %}<button type="button" data-rate="{{ r }}">{{ l }}</button>{% endfor %}</span>
+            <span class="post-speed-hint" id="postSpeedHint"></span>
+          </div>
+          </div>
+          {% endif %}
+          {# PLAYS, ONCE OR ON A LOOP (the owner's "All yes", Dec 20: DECISIONS.md,
+             "Loop as your pick, built"). The artist's pick, under where a viewer
+             starts: Once, as every drawing has played since Nov 15, until the
+             artist picks On a loop; then it rides in the payload as
+             `playLoop: true`, and each player that plays it in place starts with
+             its ∞ pressed (inlineplayer.js), anyone watching free to stop it.
+             lib/postsheet.js is its behaviour, the same for both editors; the
+             words under it are each editor's (`plays_row` says which). A Flip
+             whose pages already loop forever loops whatever this says, so there
+             the line says so and nothing is asked. Shown in compose mode too, as
+             the speed is: it is part of the drawing. #}
+          {% if plays_row %}{% set _flip = plays_row == 'flip' %}
+          <div class="post-room" role="tabpanel" id="postRoom-plays" aria-labelledby="postChoice-plays">
+          <div class="post-field post-plays" id="postPlays">
+            <span class="post-field-label" id="postPlaysLabel">Plays</span>
+            <span class="seg" id="postPlaysSeg" role="group" aria-labelledby="postPlaysLabel"><span class="seg-slider"></span><button type="button" data-plays="once" class="on">Once</button><button type="button" data-plays="loop">On a loop</button></span>
+            <span class="post-speed-hint" id="postPlaysHint"
+                  data-once="{{ 'Plays once, then rests on its last page.' if _flip else 'Plays once, then rests on the finished drawing.' }}"
+                  data-loop="{{ 'Plays again from page 1, until somebody stops it.' if _flip else 'Draws itself again, until somebody stops it.' }}"
+                  data-forever="Forever, because of the Loop on its pages. Anyone watching can stop it.">{{ 'Plays once, then rests on its last page.' if _flip else 'Plays once, then rests on the finished drawing.' }}</span>
+          </div>
+          </div>
+          {% endif %}
+          </div>
           {% endif %}
           <label class="post-field"{% if compose or post_target %} hidden{% endif %}>
             <span class="post-field-label">Title</span>
@@ -182,43 +292,6 @@
                screen reader heard "Caption optional 0 / 300" as the name. #}
             <span class="post-char-count" id="postCharCount" aria-hidden="true">0 / {{ skribl_limits.caption }}</span>
           </label>
-          {# WHERE A VIEWER STARTS (the Pad only; the owner's pick D1, set to Auto).
-             Rides in the payload as `playSpeed`, read by lib/replayline.js
-             fromPost(); anyone watching can still change it from the line under
-             the drawing. The fourth button is "Speed" and opens all seven
-             speeds; once one is picked it shows it ("¼×"). It used to be the
-             speed the preview last watched at, which read as a random number
-             (owner: "1/4th?"). Shown in compose mode too: it is part of
-             the drawing, and the host's feed player honours it. #}
-          {% if speed_row %}
-          <div class="post-field post-speed">
-            <span class="post-field-label" id="postSpeedLabel">Viewers start at</span>
-            <span class="seg" id="postSpeedSeg" role="group" aria-labelledby="postSpeedLabel"><span class="seg-slider"></span><button type="button" data-speed="auto" class="on">Auto</button><button type="button" data-speed="drawn">As drawn</button><button type="button" data-speed="fit">Fit</button><button type="button" data-speed="pick" id="postSpeedPick" aria-expanded="false" aria-controls="postSpeedChips"><span>Speed</span><svg class="post-speed-caret" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button></span>
-            <span class="post-speed-chips" id="postSpeedChips" role="group" aria-label="Speed" hidden>{% for r, l in [("0.25","¼×"),("0.5","½×"),("1","1×"),("2","2×"),("4","4×"),("8","8×"),("16","16×")] %}<button type="button" data-rate="{{ r }}">{{ l }}</button>{% endfor %}</span>
-            <span class="post-speed-hint" id="postSpeedHint"></span>
-          </div>
-          {% endif %}
-          {# PLAYS, ONCE OR ON A LOOP (the owner's "All yes", Dec 20: DECISIONS.md,
-             "Loop as your pick, built"). The artist's pick, under where a viewer
-             starts: Once, as every drawing has played since Nov 15, until the
-             artist picks On a loop; then it rides in the payload as
-             `playLoop: true`, and each player that plays it in place starts with
-             its ∞ pressed (inlineplayer.js), anyone watching free to stop it.
-             lib/postsheet.js is its behaviour, the same for both editors; the
-             words under it are each editor's (`plays_row` says which). A Flip
-             whose pages already loop forever loops whatever this says, so there
-             the line says so and nothing is asked. Shown in compose mode too, as
-             the speed is: it is part of the drawing. #}
-          {% if plays_row %}{% set _flip = plays_row == 'flip' %}
-          <div class="post-field post-plays" id="postPlays">
-            <span class="post-field-label" id="postPlaysLabel">Plays</span>
-            <span class="seg" id="postPlaysSeg" role="group" aria-labelledby="postPlaysLabel"><span class="seg-slider"></span><button type="button" data-plays="once" class="on">Once</button><button type="button" data-plays="loop">On a loop</button></span>
-            <span class="post-speed-hint" id="postPlaysHint"
-                  data-once="{{ 'Plays once, then rests on its last page.' if _flip else 'Plays once, then rests on the finished drawing.' }}"
-                  data-loop="{{ 'Plays again from page 1, until somebody stops it.' if _flip else 'Draws itself again, until somebody stops it.' }}"
-                  data-forever="Forever, because of the Loop on its pages. Anyone watching can stop it.">{{ 'Plays once, then rests on its last page.' if _flip else 'Plays once, then rests on the finished drawing.' }}</span>
-          </div>
-          {% endif %}
           {# THE PUBLIC CHOICE, OPT-IN (v304). A post is unlisted unless the
              author ticks this: reachable by its link, listed nowhere. Ticked,
              the payload carries visibility "public" and the post appears in

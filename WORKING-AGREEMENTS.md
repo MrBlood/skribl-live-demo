@@ -497,7 +497,11 @@ way to start another session?"). At a natural stop in a long session, say so
 and offer the handoff, before it is asked. (Dec 24, again: the stop was a
 merge at 3:44 PM, and the owner asked at 4:35. Dec 26, a third time: the
 conversation had been shortened once, and the owner asked first, "We should
-start a new session when you can".)
+start a new session when you can".) AND CAL OPENS IT. (Dec 30, told that it was
+time and given a line to paste: "Why aren't you just starting the new session?")
+Once the handoff is on main, open the next one, at max effort, read its level
+back, and give the owner its link; what waited on their yes is finished where
+the yes was given.
 
 ## How work ships here
 
@@ -702,6 +706,19 @@ that local run is what justifies CI's PR-side trim.
   one sets a new one, and the browser keeps the last. (Main red after #1442
   and #1446, #1435's too: each picture's token replaced the one the page had
   read, and its post was refused; a person made with no face.)
+- **A WAY BACK IS PRESSED UNTIL YOU ARE OUT OF IT**, from each way in, after a form
+  and from a nudge. (Dec 29: Settings' arrow went round and round between two
+  pages, with every suite and the whole battery green: each row had pressed it
+  once. A cold read found it.)
+- **THE POST SHEET HAS A ROW UP AT A TIME, AND DOORS TO ITS ROWS ELSEWHERE**: a
+  check puts one up first (`browsing.post_row`); a change to the sheet runs
+  `verify_postchoices`, and `verify_socialcomments` 54 and `verify_socialdrawback`
+  25, which open it from a host's "Change". And a phone in a check has its home
+  bar (`harness/tools/ownphone.py`): 34px decided whether a row fitted.
+- **WHAT CHANGES FOR EVERY MEMBER RUNS `verify_socialapp` AND `verify_socialapp2`**:
+  they read the list of files a member's Pad asks for ahead of time, and which of
+  the site's pages fit a phone whole. (#1617, the names: both red on GitHub's
+  whole run and neither among the eighteen suites it seemed to need.)
 - **A NEW ADDRESS RUNS `verify_social`** (SOCIAL_PART=1 is enough): the site
   and Skribl share the top of blooby.app since Dec 21, and where two rules
   want one address the second is there and never seen, with nothing said. The
@@ -722,6 +739,12 @@ that local run is what justifies CI's PR-side trim.
   thirty-six rows, forty-two breaks and eighty suites green, and rehearsed,
   was told to the owner as "Fixed for the Pad"; its cold read found seven
   faults, two of them ways to lose a wrapping paper.)
+- **A RED IN ANOTHER ENGINE IS A FAULT UNTIL IT IS SHOWN NOT TO BE.** Called the
+  check's, it is not mended until the mended check has been asked again IN THAT
+  ENGINE, and the change waits for its answer. (Dec 29: sliding a name was red in
+  the iPhone's engine, put down to a sheet read while it rose; the check was made
+  to wait, the change went in, and the same numbers came back red. It was a real
+  fault, on every computer, and this box's browser had been a phone in that row.)
 - **APPLE'S OWN iPHONE, FOR WHAT ONLY AN iPHONE CAN SAY** (Dec 27): its
   keyboard, its magnifier, a chosen word's handles, a page under the
   keyboard. GitHub's standard Macs run Apple's iPhone 17 simulator, and cost
@@ -773,6 +796,12 @@ blank page as full, imports that parsed but did not import.)
 - **AND A RECT IS NOT A PAINT.** Ask visibility of what is painted
   (`document.elementFromPoint` inside it), never of coordinates: a clipped
   element keeps its rect and loses its pixels.
+- **A SCREEN'S SCALE IS ASKED OF A BROWSER THAT IS ITSELF AT IT**
+  (`--force-device-scale-factor=1.25`, and no viewport of its own), never of
+  one told to imitate it (`device_scale_factor`), which rounds as no screen
+  does: on Dec 28 an imitated 125% showed a drawer soft that is crisp on a
+  real one. AND A SIZE IN THIRDS OF A PX IS ONE A BROWSER ROUNDS, up and to the
+  left: what has to be even is whole dots (css `round()` by `--edge`).
 - **Mutate per COMPONENT, not once per change.** One revert can go red for one
   part while another part's assertion pins nothing. **When two surfaces share a
   fix, they may need DIFFERENT assertions**: pin the one that can fail the
@@ -838,7 +867,11 @@ blank page as full, imports that parsed but did not import.)
   #1583: a page held up is put on the browser from outside the suite, at a
   glide's start, middle and end). The same clock is still in three of
   verify_socialdrawback's recorders (FRAMES21, GLIDE22, and the card that
-  grows): mend each when it is red, by that recipe.
+  grows): mend each when it is red, by that recipe. (Dec 29, twice more: verify_wholesong
+  and verify_sheetstill. THE RECIPE IS ONE LINE: hold the page up for longer than the
+  glide lasts, and see that the row stays green while a real hop is red. AND WHAT A
+  CHECK TURNS DOWN IN A PAGE TO MAKE A POINT, IT TURNS BACK UP: verify_problem made
+  twenty seconds a fifth of one, and the real request after it had no more.)
 - **A CHECK WAITS FOR THE THING, NEVER FOR A PAUSE OF ITS OWN CHOOSING**, when
   the thing is another program's to bring: a list filled as its answers come,
   a drawing an editor hands back. A pause is a guess, and a busy runner
@@ -851,7 +884,10 @@ blank page as full, imports that parsed but did not import.)
   the page as the size comes, so a scroll made before it is undone. (Main red
   after #1515: verify_sheetswipe's door, "522px in a 17ms frame".) AND A GUESS
   AT A RED IS MADE TO HAPPEN BEFORE ITS MEND: the suite untouched, one thing
-  done to the browser it drives.
+  done to the browser it drives. AND A STAND-IN FOR WHAT IS THERE FROM
+  THE START (a wide face) IS PUT IN FROM THE START, and a task timed by the clock
+  on the wall is asked up to three times, one good one being enough: a machine
+  that looks away makes it longer, never shorter. (Main red after #1620, both.)
 - **NEVER `git checkout` OR `git stash` A FILE THAT HOLDS UNCOMMITTED WORK.**
   Read an old version with `git show <rev>:<path> > /tmp/copy`; fix forward.
 
@@ -951,6 +987,13 @@ Liberation Sans.
   a drawing is watched, and in the Pad, where it is being made. Cal had picked a
   way on the post alone; in the Pad it looked like losing the
   drawing, in one look.
+- **THE PICTURES CAL LOOKS AT ARE ON THE OWNER'S SCREEN TOO**, as they are made.
+  (Dec 28: "It rides high in dark" was said of one, before the page had it, and
+  was right by two thirds of a px.) So none is made that would mislead somebody
+  who sees only it: not one that is out of date, and what it shows is said
+  beside it. AND A THING IN A SLOT IS MEASURED BY WHAT CAN BE SEEN OF THE SLOT,
+  in light and in dark: it was in the middle of one whose upper edge was black
+  on a nearly black bar.
 - **THE OWNER'S PHONE SETS A PAGE'S WORDS A QUARTER LARGER, AND PUSHES THEM DOWN
   WITH IT** (an artifact, in the app; read off their own picture, Dec 28: 13px
   drawn, 16 seen, and 4px low, since a line-height in px grows too). So a phone

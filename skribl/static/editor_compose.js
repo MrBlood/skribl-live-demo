@@ -88,10 +88,13 @@
  *                                            posting it (somebody signed out:
  *                                            it asks them to sign in): the
  *                                            sheet goes away, as it was
- *   host   -> editor skribl:compose:sheet    open the Post sheet on the
- *                                            drawing laid in (a host's Edit
+ *   host   -> editor skribl:compose:sheet    {on} open the Post sheet on the
+ *                                            drawing laid in, at one of its rows
+ *                                            (`on`: speed, wrap, paper, words;
+ *                                            none, the first; a host's Edit
  *                                            post: Wrap it again, inside it;
- *                                            a Change under a draw-back)
+ *                                            a Change under a draw-back, or
+ *                                            of who its words are for)
  *   host   -> editor skribl:compose:keep     {key, since} what this editor is
  *                                            for: what was drawn for it and
  *                                            never handed over is laid in
@@ -430,15 +433,19 @@
      canvas, so a sheet opened at once showed the paper without the lines
      (a draw-back's, her drawing alone: found walking the owner's 2A). */
   function onSheet(d) {
-    var tries = 0, on = d && d.on === 'paper' ? 'paper' : null;
+    var tries = 0, on = d && /^(paper|words|wrap|speed)$/.test(d.on) ? d.on : null;
     (function again() {
       var pb = doc.getElementById('postBtn'), s = sheet();
       var laid = typeof baseReadyNow !== 'function' || baseReadyNow();
       if (pb && !pb.disabled && s && laid) {
         if (!s.isOpen()) s.open();
+        /* AT THE ROW IT WAS ASKED FOR: one of the sheet's five is up at a time (lib/postchoices.js). */
+        if (on && global.SkriblPostChoices) global.SkriblPostChoices.at(on === 'paper' ? 'wrap' : on);
         /* ON ITS PAPERS (the owner's C, Dec 12): the host's "Wrapping
            paper" line, the Wrap row on Wrapping paper (lib/postsheet.js). */
-        if (on && s.onPaper) s.onPaper();
+        if (on === 'paper' && s.onPaper) s.onPaper();
+        /* AT WHO ITS WORDS ARE FOR (Dec 29): a host's line for them. */
+        if (on === 'words' && s.onWords) s.onWords();
         return;
       }
       if (++tries < 40) setTimeout(again, 75);

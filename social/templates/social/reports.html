@@ -6,7 +6,7 @@
     it; then the newest.
     A comment's card (phase 2) shows whose face, its words and the link to
     it on its page, its post's or its drawing's.
-    Each says what was reported and whose it is, why (each reason, how many),
+    Each says what was reported and whose it is, the name they signed if they did, why (each reason, how many),
     what reporters wrote and who they are (seen only here), and two answers:
     Keep it, or Take it down (hidden for everybody at once, a copy kept). The
     page's own script (reports.js) only lifts the blur and says the times in
@@ -14,6 +14,7 @@
 {% extends 'social/base.html' %}
 {% import 'social/_icons.html' as ic %}
 {% from 'social/_post.html' import face with context %}
+{% from 'social/_sign.html' import name_svg %}
 
 {% block title %}{{ brand.page_title('Reports') }}{% endblock %}
 {% block scripts %}<script src="{{ social_asset('reports.js') }}" defer></script>{% endblock %}
@@ -29,10 +30,12 @@
 <div class="acct reps">
   <div class="page-head in-top">
     <h1 class="page-title">Reports</h1>
-    <p class="page-sub">{% if cards %}{{ cards|length }} open. Who reported something is seen only here.{% else %}Nothing waiting. When somebody reports something, it shows here.{% endif %}</p>
+    <p class="page-sub">{% if cards or problems %}{{ cards|length + problems|length }} open. Who reported something is seen only here.{% else %}Nothing waiting. When somebody reports something, it shows here.{% endif %}</p>
   </div>
   {% if note == 'down' %}<p class="note" role="status">Taken down. It’s hidden for everybody, and a copy is kept.</p>
   {% elif note == 'kept' %}<p class="note" role="status">Kept. Its reports are closed.</p>
+  {% elif note == 'unsigned' %}<p class="note" role="status">Their signature is off. Their name is in Skribl’s hand now, and a copy is kept.</p>
+  {% elif note == 'done' %}<p class="note" role="status">Done. It’s off this list.</p>
   {% elif note == 'gone' %}<p class="note" role="status">That one isn’t there anymore.</p>{% endif %}
 
   <ul class="rep-list">
@@ -65,6 +68,19 @@
       </div>
       {#- WHAT THE BACK OF ITS PAPER SAYS (its Bloob, FUTURE.md 6az), whole: it is read here, not only looked at. #}
       {% if c.bloob %}<p class="rep-note"{% if c.child %} hidden data-veil-show{% endif %}><span>On the back of it:</span>{% for line in c.bloob.split('\n') %}<br>{{ line }}{% endfor %}</p>{% endif %}
+      {#- WHAT ITS MAKER SAYS IT SHOWS, for somebody who can't see it (Skribl's telling.py): heard and never seen, so it is read here. #}
+      {% if c.told %}<p class="rep-note"{% if c.child %} hidden data-veil-show{% endif %}><span>Read aloud to somebody who can’t see it:</span><br>{{ c.told }}</p>{% endif %}
+      {#- THE NAME THEY SIGNED (signature.py), as it stands on their drawings, and a way to take it off alone. #}
+      {% if c.signed %}
+      <div class="rep-signed"{% if c.child %} hidden data-veil-show{% endif %}>
+        <span>Their signature:</span>
+        <span class="sign-paper">{{ name_svg(c.signed) }}</span>
+        <form method="post" action="{{ url_for('social.reports_unsign') }}">
+          <input type="hidden" name="csrf" value="{{ token }}"><input type="hidden" name="who" value="{{ c.who.public_id }}">
+          <button class="btn btn-small" type="submit">Take it off</button>
+        </form>
+      </div>
+      {% endif %}
       {% for who, said in c.notes %}<p class="rep-note"><span>{{ who or 'Somebody' }} wrote:</span> {{ said }}</p>{% endfor %}
       <p class="rep-by">Reported by {{ c.reporters|join(', ') }}</p>
       {% if c.child %}<p class="rep-law">Look before anything else. Taking it down hides it at once and keeps a copy; the lawyer will say what the law asks of you next.</p>{% endif %}
@@ -77,6 +93,28 @@
         <form method="post" action="{{ url_for('social.reports_down') }}">
           <input type="hidden" name="csrf" value="{{ token }}"><input type="hidden" name="kind" value="{{ c.kind }}"><input type="hidden" name="target" value="{{ c.target }}">
           <button class="btn btn-danger" type="submit">Take it down</button>
+        </form>
+      </div>
+    </li>
+    {% endfor %}
+    {#- A PROBLEM SOMEBODY TOLD US ABOUT (problems.py): who, where they were, their words, and folded under them what their page
+        said of itself. Write to them, and Mark it done. After what somebody reported: that can be hurting somebody. #}
+    {% for p, who in problems %}
+    <li class="rep" data-problem-card>
+      <p class="rep-top"><span class="rep-why">A problem</span><span class="rep-meta"><time datetime="{{ when_iso(p.created_at) }}" data-when="ago">{{ when_day(p.created_at) }}</time></span></p>
+      <div class="rep-what">
+        {% if who %}<span class="rep-face">{{ face(who) }}</span>{% endif %}
+        <div class="rep-said">
+          <p class="rep-who">{% if who %}<b>{{ who.display_name }}</b> <span>@{{ who.handle }} · {{ places[p.place] or places['site'] }}</span>{% else %}<b>Somebody signed out</b> <span>{{ places[p.place] or places['site'] }}</span>{% endif %}</p>
+          <p class="rep-words rep-told">{{ p.words }}</p>
+        </div>
+      </div>
+      {% if p.details %}<details class="with-it"><summary><span><b>What their {{ 'phone' if 'Mobi' in p.details else 'computer' }} says</b></span>{{ ic.down() }}</summary><pre>{{ p.details }}</pre></details>{% endif %}
+      <div class="rep-acts">
+        {% if who and who.id != me.id %}<a class="btn" href="{{ url_for('social.letters_with', handle=who.handle) }}">Write to {{ who.display_name.split(' ')[0] }}</a>{% endif %}
+        <form method="post" action="{{ url_for('social.problem_done') }}">
+          <input type="hidden" name="csrf" value="{{ token }}"><input type="hidden" name="which" value="{{ p.public_id }}">
+          <button class="btn btn-primary" type="submit">Mark it done</button>
         </form>
       </div>
     </li>

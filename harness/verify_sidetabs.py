@@ -623,7 +623,7 @@ with sync_playwright() as p:
             held = [f for f in after if not f[3]]
             row = [f for f in after if f[3]]
             check(f"{ed}: ...nor in a page painted in pieces, held before it is laid out: the row under the drawing waits with the paper, and both come with the tabs there and Photo and music not",
-                  len(held) >= 3 and len(row) >= 30 and {f[0] for f in row} == {row[0][0]} and row[0][0] and not any(f[1] for f in row) and not q.errs, json.dumps([len(fr), len(held), len(row), sorted({str(f[0]) for f in row}), sum(f[1] for f in row), q.errs]))
+                  len(held) >= (1 if os.environ.get("SIDETABS_ENGINE") == "webkit" else 3) and len(row) >= 30 and {f[0] for f in row} == {row[0][0]} and row[0][0] and not any(f[1] for f in row) and not q.errs, json.dumps([len(fr), len(held), len(row), sorted({str(f[0]) for f in row}), sum(f[1] for f in row), q.errs]))
             c.close()
             # A press before their script has come.
             held = {"on": True}

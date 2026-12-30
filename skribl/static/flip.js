@@ -1016,7 +1016,7 @@ function serializeFlip(opts){
    Pad's, and a point written by the rule is about 64 characters, so about
    78,000 points of real strokes filled it: a hundred detailed pages, or a few
    generated pages drawn on after they were made (a recipe stores none of its
-   points, an edited one stores all of them). Past PACK_FROM points every page's
+   points, an edited one stores all of them). Past SkriblPointPack.FROM points every page's
    strokes are kept packed, about four characters a point, lossless against the
    rule; under it the record is the plain JSON it always was, key for key.
 
@@ -1026,13 +1026,12 @@ function serializeFlip(opts){
 
    A page pack() cannot describe stays plain, and a recipe has no points to
    pack. Every reader of a packed record goes through unpackFrames(). */
-const PACK_FROM = 20000;
 function packFrames(doc){
   const P = window.SkriblPointPack;
   if(!P || !Array.isArray(doc.frames)) return doc;
   let n = 0;
   for(const f of doc.frames) if(f && Array.isArray(f.strokes)) n += f.strokes.length;
-  if(n < PACK_FROM) return doc;
+  if(!(n >= P.FROM)) return doc;
   doc.frames = doc.frames.map(f => {
     if(!f || !Array.isArray(f.strokes) || !f.strokes.length) return f;
     const pk = P.pack(f.strokes, Array.isArray(f.strokeGroups) ? f.strokeGroups : []);
@@ -1148,7 +1147,7 @@ const flipSong = flipFile(flipKeeps('flip:music', 'song'));
 const flipWrap = (window.SkriblWrapBytes ? window.SkriblWrapBytes.keeper : paperStand)(Object.assign(flipKeeps('flip:wrap', 'paper'), {
   sweep: () => flipSweepSoon(),
   note: () => flipBytes && flipBytes.note(), asked: () => {}, back: () => {},
-  missed: (none) => { _storeSaid = none; showAutosaveStatus('saved-no-media'); },
+  missed: (none) => { _storeSaid = none; showAutosaveStatus('saved-no-media'); flipMissing(); },
   // One a copy names with no key: as it stood in the whole flip the code before this kept, else among the papers kept.
   places: () => Promise.all([flipOldWhole(), flipBytes.places('flip:wrap')]).then(([old, list]) =>
     (old && old.wrap && old.wrap.paper ? [{ rec: { json: JSON.stringify(old.wrap.paper) }, id: null }] : []).concat(list))
@@ -1196,6 +1195,7 @@ function wordsWaiting(){
    copy brought is said again.) */
 const bloob = ((ed, b = null) => Object.assign({ goes: false, kept: () => b, laid: (x) => { b = x || null; }, typed: (x) => { b = x; ed.save(); }, real: (x) => x || null,
   said: () => (b ? { bloob: b } : {}), always: (d) => d, small: () => null, rests() {}, side() {}, again() {}, ready: () => Promise.resolve(), into: (p) => p,
+  told: () => '', tell() {},
   stays() { return !!this.kept(); } }, window.SkriblBloobKeep && window.SkriblBloobKeep(ed)))({
   // (New's way back would write over them, and has no end: a line drawn ends it too.)
   save: () => { if(clearFramesBackup && clearFramesBackup.media) invalidateClearUndo(); scheduleSave(); },
@@ -1251,6 +1251,7 @@ function saveNow(){
     slotWrite(text = JSON.stringify(flipCopy()));
     showAutosaveStatus(flipStands());
     filesStillThere();
+    _again.now();      // ...and what the store still owes the flip
   } catch (e) {
     if (!isQuotaError(e)) { console.error('[skribl] autosave failed:', e); showAutosaveStatus('failed'); return; }
     // The pages alone will not fit: something else on the origin is hogging
@@ -1551,7 +1552,7 @@ function applyPayload(d, boot){
   // the pages and the beat it came with.
   beatBars = beatOf(d.beat);
   beatRefit();
-  bloob.laid(d.bloob, !boot);   // ...and the words on its back, or none (which side is up as Flip opens is the boot's to say)
+  bloob.laid(d.bloob, !boot, d.told);   // ...and the words on its back, or none (which side is up as Flip opens is the boot's to say), and those that say what it shows
   return frames.some(f => f.strokes.length);
 }
 /* WHAT A COPY NAMES, BROUGHT BACK FROM THE STORE. The pages are the slot's own
@@ -1576,6 +1577,7 @@ function bringFiles(d){
     setTimeout(() => { if (storeOwes()) showAutosaveStatus('saved-no-media'); });
     return;
   }
+  flipAsking();
   const gen = flipDocGen, imgSeq = imageSelectionSeq, musSeq = musicSelectionSeq;
   const under = (base, id) => window.SkriblDraftStore.get(flipBytes.key(base, id)).then((r) => r && r.blob ? r : null);
   const asText = (r) => dataURLOf(r.type && r.type !== r.blob.type ? new Blob([r.blob], { type: r.type }) : r.blob).then((text) => ({ text: text, blob: r.blob }));
@@ -1586,10 +1588,13 @@ function bringFiles(d){
     : m.id ? under('flip:music', m.id).then((r) => r && asText(r))
     : flipOldWhole().then((old) => old && old.musicMeta && old.musicMeta.name === m.name && typeof old.music === 'string' ? { text: old.music }
       : flipBytes.find('flip:music', null, m.name).then((f) => f && f.rec.blob && f.rec.name === m.name ? asText(f.rec) : null));
-  const each = (ask) => Promise.resolve().then(ask).catch((e) => { console.error('[skribl] a flip\u2019s own file could not be read:', e); return null; });
+  // (undefined: refused, or late, and asked for again; null: the store has answered, and has none.)
+  const each = (ask) => Promise.resolve().then(ask).catch((e) => { console.error('[skribl] a flip\u2019s own file could not be read:', e); });
   _mediaFetchPending = true;
   Promise.all([each(() => photo(d.photo)), each(() => song(d.musicMeta))]).then(([p, m]) => {
     if (gen !== flipDocGen) return;
+    if (d.photo) _saidNone.photo = p === null;
+    if (d.musicMeta) _saidNone.song = m === null;
     let touched = false;
     if (m && !musicData && musSeq === musicSelectionSeq && m.text.slice(0, 10) === 'data:audio') {
       forgetMusicBytes(); musicData = m.text;
@@ -1618,9 +1623,34 @@ function bringFiles(d){
     _mediaFetchPending = false;
     flipBytes.note();
     if (storeOwes() && !flipWrap.seeking()) showAutosaveStatus('saved-no-media');   // said as it opens, as the Pad says it, not at the next save
+    flipMissing();
   });
   if (d.wrap && d.wrap.paper && (d.wrap.paper.left || !window.SkriblWrapPaper)) flipWrap.bring(d.wrap);
 }
+/* THE STORE IS ASKED AGAIN for what it still owes the flip (Dec 29; when, and when not, is both editors' one: lib/othertab.js again). Flip asked for a
+   flip's photo, its song and its paper once, as it opened, and when that one answer was late or refused "Media missing" stood for the whole visit over
+   bytes that were kept. Not by itself where the store has ANSWERED that it has none. */
+const _saidNone = { photo: false, song: false };      // (the paper's own is _storeSaid)
+// What is owed still, and might come: `sure`, somebody is looking, so it is asked whatever it said before.
+function owes(sure){
+  return { photo: !bgImage && (sure || !_saidNone.photo) ? pendingPhotoMeta : null, musicMeta: !musicData && (sure || !_saidNone.song) ? pendingMusicMeta : null,
+           paper: flipWrap.owed() && !flipWrap.seeking() && (sure || !_storeSaid) };
+}
+const _again = (window.SkriblOtherTab && SkriblOtherTab.again || (() => ({ now() {}, later() {}, afresh() {} })))({
+  may: () => !!flipBytes && !_mediaFetchPending,
+  moved: () => !_flipDirty && flipSlot.wouldMove(),
+  down: () => drawing,
+  ask: (sure) => {
+    const o = owes(sure);
+    if(o.photo || o.musicMeta) bringFiles({ mediaInIdb: true, photo: o.photo, musicMeta: o.musicMeta });
+    if(o.paper) flipWrap.seek();
+  }
+});
+// Another flip on the pages: its own three askings.
+let _askedGen = -1;
+function flipAsking(){ if(_askedGen === flipDocGen) return; _askedGen = flipDocGen; _again.afresh(); _saidNone.photo = _saidNone.song = false; }
+// Something of it did not come: asked for again, where it might.
+function flipMissing(){ flipAsking(); const o = owes(); if(o.photo || o.musicMeta || o.paper) _again.later(); }
 // The flip this browser kept, brought back as Flip opens. The settings of a
 // photo or a song it names survive whatever becomes of the bytes: until those are
 // back the drawers show a "Re-add" card, the Pad's.
@@ -1634,7 +1664,12 @@ function tryRestore(){
     // Before anything else is taken from it: a record that will not read
     // restores nothing, and leaves the slot alone (the session owns nothing).
     try { unpackFrames(d); }
-    catch (e) { console.error('[skribl] the saved animation could not be read:', e); return false; }
+    catch (e) {
+      console.error('[skribl] the saved animation could not be read:', e);
+      // (Kept, and what unpacks it did not come: said, as the Pad says it, editor_draft.js.)
+      if (!window.SkriblPointPack) setTimeout(() => chip('Your last Flip is safe. It couldn\u2019t be opened just now.', { label: 'Try again', onClick: () => location.reload() }));
+      return false;
+    }
     // A draft of words alone, waiting in Text's box, is one brought back too
     // (wordsWaiting): owned, said, and on the paper and the shape it had.
     const ok = applyPayload(d, true) || !!(d.text && window.SkriblText) || !!bloob.kept();
@@ -8016,7 +8051,14 @@ var postUI = window.SkriblPostSheet ? window.SkriblPostSheet.attach({
   // opened it: nothing plays under it (openShareCompose).
   onOpen: () => { if(playing) stop();
     setTimeout(() => { songReady().catch(() => {}); }, 600); },   // a whole song, squeezed while its title is typed
-  bloob: () => bloob,      // (the words on its back, and who they are for: _skribl_bloob_keep.html)
+  bloob: () => bloob,      // (the words on its back, and who they are for: _skribl_bloob_keep.html; and those that say what it shows)
+  // ...which is said for its maker where they write none: its colours, and its pages (lib/describe.js hears). One page of it posts as a drawing.
+  shows: () => {
+    const k = flipTakes.filter(t => t.at > 0), one = frames.length === 1;
+    return { frames: frames.map(f => ({ strokes: f.strokes, background: { color: bgColor }, photo: !!(bgImage && photoEnabled) })), pages: frames.length, kind: one ? 'drawing' : 'Flip',
+             drawn: one && window.SkriblReplayLine ? SkriblReplayLine.drawnMs(frames[0].strokes) : 0,
+             over: k.length ? Math.max(...k.map(t => Math.max(t.at, t.end))) - Math.min(...k.map(t => t.at)) : 0 };
+  },
   // Its words, its wrap and Plays are saved as they are chosen, as the Pad's.
   changed: () => scheduleSave()
 }) : null;
@@ -13133,7 +13175,7 @@ function clearAllPages(opts){
   flipDocGen++;
   if(flipSlot) flipSlot.leave();   // (these pages may still be on another tab: lib/othertab.js)
   const _draftId = window.SkriblSavedDrafts ? window.SkriblSavedDrafts.forget() : null;   // a new Skribl is a new draft
-  clearFramesBackup = { media: withMedia, bloob: withMedia ? bloob.kept() : null, doc: doc, owed: owed, files: files, frames: frames.map(deepCopy), idx: idx, fps: fps, subdiv: subdiv, beat: beatBars, draftId: _draftId,
+  clearFramesBackup = { media: withMedia, bloob: withMedia ? bloob.kept() : null, told: bloob.told(), doc: doc, owed: owed, files: files, frames: frames.map(deepCopy), idx: idx, fps: fps, subdiv: subdiv, beat: beatBars, draftId: _draftId,
                         bg: bgColor, grain: bgGrain, takes: flipTakes, before: flipBefore,
                         // ...and its shape, which New Skribl may change (its page in the ⋯ menu).
                         cw: CW, ch: CH,
@@ -13157,6 +13199,7 @@ function clearAllPages(opts){
   // stroke throwing until a reload.
   frames=[newFrame()]; idx=0; redoStack.length=0; actionLog.length=0;
   if(withMedia) bloob.laid(null);   // ...nor the words on the back of the last one's paper (Clear all pages keeps them: they are no page's)
+  else bloob.tell('');   // (...but what the pages showed is gone with them, and so are the words that said it)
   flipTakes = []; flipBefore = false;   // ...and no sittings: what is drawn next is drawn new (Undo brings them back)
   // The selection counters move first, so a photo or track still being read --
   // or still on its way back from the draft store -- lands on nothing.
@@ -13235,7 +13278,8 @@ function restoreClear(){
   flipTakes = clearFramesBackup.takes || []; flipBefore = !!clearFramesBackup.before;   // and its sittings
   docPlaysLoop = !!clearFramesBackup.plays;   // and whether it plays on a loop
   owedBack(clearFramesBackup.owed);
-  if(clearFramesBackup.media) bloob.laid(clearFramesBackup.bloob, true);   // and the words on its back
+  if(clearFramesBackup.media) bloob.laid(clearFramesBackup.bloob, true, clearFramesBackup.told);   // and the words on its back, and those that say what it shows
+  else bloob.tell(clearFramesBackup.told);
   clearFramesBackup=null; redoStack.length=0; actionLog.length=0;
   document.getElementById('clearUndo').disabled=true;
   if(_db) dbConform();   // drawing back: on her pages, as it was drawn there
@@ -13661,7 +13705,7 @@ function mediaBytesAtRisk(){
 
 /* ---- kept while it is drawn, over a host's page (lib/composekeep.js) ----
    Loaded in compose mode alone, and the Pad's rule (editor_draft.js): written
-   as the autosave writes it, packed past PACK_FROM points, and laid in as a
+   as the autosave writes it, packed past SkriblPointPack.FROM points, and laid in as a
    host lays one in (applyFlipDraftObject). While drawing back the picture and
    the song under it are hers, laid again with her pages (dbConform), so his
    are never kept as his. */
@@ -13672,7 +13716,7 @@ if(window.SkriblKeep) window.SkriblKeep.attach({
   first: () => {
     const lines = [];
     for(const f of frames){ if(lines.length > 23) break; for(const q of f.strokes) if(q.start && lines.push(q) > 23) break; }
-    return { at: (flipTakes[0] || {}).at, n: frames.reduce((n, f) => n + f.strokeGroups.length, 0), lines, bloob: bloob.kept() };
+    return { at: (flipTakes[0] || {}).at, n: frames.reduce((n, f) => n + f.strokeGroups.length, 0), lines, bloob: bloob.kept(), told: bloob.told() };
   },
   shape: () => CW + 'x' + CH + 'x' + frames.length,
   text: () => JSON.stringify(serializeFlip({ media: false, recipes: true, pack: true })),

@@ -4797,17 +4797,15 @@ body.player-mode #canvasEmptyHint { display: none !important; }
   #postSheet .post-body { padding: 4px 16px 12px; }
   #postSheet .post-as { margin: 4px 16px 8px; }
   #postSheet .post-preview { --post-cap: var(--post-cap-was); --post-cap-was: 300px; }
-  /* The Pad's sheet carries "Viewers start at" (about 96px) and Plays (about
-     86px, Dec 20), and the preview gives that height back on a short desk
-     window, so everything but the Wrap row fits a 1280x800 screen without
-     scrolling (verify_sheetfit); the Wrap row is the one short scroll to Post
-     ("Wrap, mocked", 1). 591 is everything else in the sheet (567 with Plays,
-     in Inter; 560 in CI's DejaVu Sans) and the 24px it keeps clear of the
-     window; 160 is as small as a preview stays readable. Flip's sheet, with
-     Plays and no speed row, fits under its 300px preview. */
-  #postSheet:has(.post-speed) .post-preview { --post-cap-was: max(160px, min(300px, calc(100dvh - 591px))); }
+  /* The drawing gives height back on a short desk window, so that with any one
+     of the five buttons up everything in the sheet is there without scrolling
+     (verify_postchoices, verify_sheetfit). 562 is everything else in it with
+     How it comes up, the tallest, and what the sheet keeps clear of the window;
+     180 is as small as a drawing gets. (The rows were one under the other
+     until Dec 29, and it was 591, and 160.) */
+  #postSheet:has(.post-choices) .post-preview { --post-cap-was: max(180px, min(300px, calc(100dvh - 562px))); }
   /* (...but not under what its words are read at, where it has some: at 160 they were 8px tall.) */
-  #postSheet:has(.post-speed) #postTabs:not([hidden]) + .post-preview { --post-cap-was: max(240px, min(300px, calc(100dvh - 715px))); }
+  #postSheet:has(.post-choices) #postTabs:not([hidden]) + .post-preview { --post-cap-was: max(240px, min(300px, calc(100dvh - 686px))); }
   #postSheet .post-submit { padding: 14px; font-size: 15px; margin: 4px 12px 8px; }
 }
 
@@ -4894,13 +4892,22 @@ body.player-mode #canvasEmptyHint { display: none !important; }
    paper's own two tabs, standing on its edge line, and its words lie on it
    as they will on the post, longer than it is to scroll to. */
 .post-its-bloob[hidden] { display: none; }
+/* DESCRIBE IT, for somebody who can't see it (lib/postsheet.js; the owner's A, Dec 30): a line that looks like the field it opens (describe.css), the
+   first of the words on it. Two lines kept for what is under it, so nothing moves when that is known. */
+.post-its-bloob:not([hidden]) + .post-tell { margin-top: 5px; }
+.post-tell-line { display: block; min-height: 44px; text-align: start; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: text; }
+.post-tell-line.is-empty { color: var(--text-secondary); }
+/* (Back from the place by a finger, it is a line again: the field's own violet is for a key's focus.) */
+html[data-input="pointer"] .post-tell-line:focus { border-color: transparent; background: var(--menu-card); box-shadow: var(--card-ring); }
+.post-tell-hint { min-height: 2.7em; }
+.post-tell-hint[hidden] { display: none; }
 #postTabs { position: relative; align-self: center; flex: none; --tab-line: var(--hairline); margin: 2px 0 calc(var(--edge) - 12px); }
 .post-preview { position: relative; }
 /* A TALL PAPER IS GIVEN THE HEIGHT TO BE READ AT: held to 240 it was 136 wide on a phone, narrower than its own two tabs, its words 8px tall. As
    wide as they are with a round corner each side (--post-wide: lib/postsheet.js); one taller than that still keeps that width, its own ground
-   beside the drawing. */
+   beside the drawing. AND WHO ITS WORDS ARE FOR STAYS IN SIGHT, over Post (the 548: everything else in a phone's sheet with that row up). */
 #postSheet #postTabs:not([hidden]) + .post-preview { min-width: min(calc(100% - 2px), var(--post-wide, 191px));
-  --post-cap: max(var(--post-cap-was, 240px), min(344px, calc(var(--post-wide, 191px) / var(--post-ratio, 1.6) + 2px))); }
+  --post-cap: max(var(--post-cap-was, 240px), min(344px, calc(var(--post-wide, 191px) / var(--post-ratio, 1.6) + 2px), calc(100dvh - 548px))); }
 .post-words { position: absolute; inset: 0; box-sizing: border-box; padding: 24px 8%; overflow: auto; font-size: 16px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: break-word; }
 .post-words:has(.bw-view) { padding: 0; overflow: hidden; }
 .post-words[hidden] { display: none; }
@@ -5037,9 +5044,35 @@ body.tune-mode .media-card { margin-top: 12px; }
 .media-card > .tune-lead { margin: 18px 16px 0; }
 .tune-lead-title { margin: 0; font-size: 20px; font-weight: 700; line-height: 1.25; color: var(--text-primary); }
 .tune-lead-sub { margin: 4px 0 0; font-size: 15px; line-height: 1.35; color: var(--text-secondary); }
+/* THE CHOICES, FIVE BUTTONS (lib/postchoices.js; the owner's pick B, Dec 29): each
+   its mark, its name and what is picked, the one whose row is up in the pill's own
+   tint with the accent round it. */
+.post-choices { display: flex; gap: 6px; min-width: 0; }
+.post-choices[hidden], .post-choice[hidden] { display: none; }
+.post-rooms { position: relative; min-width: 0; }
+.post-choice { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 0; min-height: 68px;
+  padding: 5px 2px; border: 0; border-radius: 14px; background: var(--menu-card); color: var(--text-primary); box-shadow: 0 0 0 var(--edge) var(--menu-card-line);
+  font: inherit; font-size: 13px; line-height: 1.3; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.post-choice > svg { flex: none; width: 22px; height: 22px; margin-bottom: 1px; fill: none; stroke: var(--text-secondary); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+/* (Appear has a mark for each way the words can come: the one that is picked shows, and one goes as the other comes.) */
+.post-choice g { opacity: 0; transition: opacity 0.2s ease; }
+.post-choice g.is-at { opacity: 1; }
+.post-choice > b, .post-choice-says { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.post-choice > b { font-weight: 600; }
+.post-choice-says { color: var(--text-secondary); }
+.post-choice[aria-selected="true"] { background: var(--seg-on-fill); color: var(--seg-on-ink); box-shadow: 0 0 0 1.5px var(--accent); }
+/* (An edge nobody sees, but where colours are forced and a tint cannot show: there it is drawn. Not in the forced-colors block below, which goes to the
+   player whole.) */
+.post-choice[aria-selected="true"]:not(:focus-visible) { outline: 3px solid transparent; outline-offset: -3px; }
+.post-choice[aria-selected="true"] > svg { stroke: var(--seg-on-ink); }
+.post-choice[aria-selected="true"] > .post-choice-says { color: var(--seg-on-ink); }
+/* (Every room fits a phone's sheet whole, its last line too: verify_postchoices. The Wrap row's own gaps are the other rows' here, and the body's
+   foot gives what is left.) */
+.post-room > .post-wrap { gap: 5px; }
+#postSheet:has(.post-choices:not([hidden])) .post-body { padding-bottom: 2px; }
 /* WRAP IT AGAIN (lib/rewrap.js): the sheet is the picture, the Wrap row and
    Save the wrap; what a post asks and a wrap does not change is not on it. */
-#postSheet.is-rewrap .post-fields > :not(.post-wrap),
+#postSheet.is-rewrap .post-fields > :not(.post-rooms),
 #postSheet.is-rewrap .post-result, #postSheet.is-rewrap .post-key { display: none; }
 /* "Speed" opens the seven rates on a row of their own under the four (owner's
    pick A); a pick closes it and the button shows the rate. */
@@ -8201,6 +8234,36 @@ body:not(.player-mode) :is(.toolbar, .flip-tools) {
 .report-actions { display: flex; gap: 8px; padding: 0 14px 12px; }
 .report-actions .panel-btn { flex: 1 1 0; text-align: center; }
 .report-primary { background: var(--accent-fill); border-color: transparent; color: #fff; }   /* the action fill every primary button wears: white on --ui-active was 4.35:1 */
+/* WHERE A HOST SAYS A PROBLEM GOES (_skribl_report.html, `tells`): what happened, in a field of its own, what goes with it folded under one row, and Send;
+   and once it has gone, that it has. */
+.tells .report-label { display: block; margin: 14px 16px 6px; font-size: 15px; font-weight: 700; color: var(--text-primary); }
+.report-words {
+  display: block; width: calc(100% - 32px); min-height: 116px; margin: 0 16px; padding: 12px 14px; box-sizing: border-box; resize: none;
+  border: 0; border-radius: 14px; box-shadow: 0 0 0 var(--edge) var(--menu-card-line); outline: none;
+  background: var(--menu-card); color: var(--text-primary); font: inherit; font-size: 17px; line-height: 1.4;
+}
+.report-words::placeholder { color: var(--text-secondary); opacity: 1; }
+.report-words:focus { box-shadow: 0 0 0 2px var(--accent); }
+.report-more { margin: 14px 16px 0; border-radius: 14px; background: var(--menu-card); box-shadow: 0 0 0 var(--edge) var(--menu-card-line); }
+.report-more summary { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 7px 14px; box-sizing: border-box; list-style: none; cursor: pointer; font-size: 15px; color: var(--text-primary); }
+.report-more summary::-webkit-details-marker { display: none; }
+.report-more summary > span { flex: 1; min-width: 0; }
+.report-more summary > span > span { display: block; }
+.report-more b { display: block; font-weight: 600; line-height: 1.25; }
+.report-more summary span span { font-size: 13px; line-height: 1.35; color: var(--text-secondary); }
+.report-more svg { flex: none; width: 18px; height: 18px; fill: none; stroke: var(--text-secondary); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.report-more[open] svg { transform: rotate(180deg); }
+.report-more .report-details { max-height: 150px; margin: 0 14px; padding: 10px 0 12px; border-top: 1px solid var(--menu-card-line); border-radius: 0; background: none; box-shadow: none; }
+.report-say { margin: 12px 18px 0; font-size: 15px; line-height: 1.4; text-align: center; color: var(--text-primary); }
+.tells .report-actions { gap: 10px; padding: 16px 16px 14px; }
+.tells .panel-btn { min-height: 48px; border-radius: 14px; font-size: 16px; font-weight: 700; }
+.report-sent { padding: 30px 26px 16px; text-align: center; outline: none; }
+.report-sent svg { display: block; width: 56px; height: 56px; margin: 0 auto 14px; }
+.report-sent circle { fill: var(--accent-fill); }
+.report-sent path { fill: none; stroke: #fff; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.report-sent b { display: block; font-size: 21px; font-weight: 750; color: var(--text-primary); }
+.report-sent p { max-width: 300px; margin: 8px auto 20px; font-size: 15px; line-height: 1.45; color: var(--text-secondary); }
+.report-sent .panel-btn { width: 100%; }
 
 /* ---- tooltips -------------------------------------------------------------
    IN tooltip.css, NOT HERE. The rules moved out when /library and /gallery

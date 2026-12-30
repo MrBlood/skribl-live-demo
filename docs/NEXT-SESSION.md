@@ -1,9 +1,9 @@
 # Next session: where the handoff is
 
 The handoff is the newest "Handoff" entry at the bottom of `DECISIONS.md`
-(as of Dec 28: "Handoff, Dec 28, early afternoon"; what it does not repeat
-is in "Handoff, Dec 28, before dawn" and the ones that entry names), and
-how to work is `WORKING-AGREEMENTS.md`.
+(as of Dec 29's night: "Handoff, Dec 29, night"; the one before it, "Handoff,
+Dec 29, evening", has everything on the shelf in one list), and how to work is
+`WORKING-AGREEMENTS.md`.
 Read `docs/MISSION.md` first, then that entry, then `START-HERE.md`, as
 WORKING-AGREEMENTS' read order says.
 
@@ -20,53 +20,58 @@ WORKING-AGREEMENTS.md, "Max effort, always"): `create_session` with
 back. The level is not handed down from the session that opens it. And the
 note's first paragraph after "new session" is always the one about it.
 
-The first message of the session after Dec 28's early afternoon, whole. It is
-written in the owner's voice because that is the note's form. THE OWNER DID
-NOT TYPE IT: their yeses are in the record, quoted and dated, never here.
-(The ones before it are in this file's history: `git log -p
-docs/NEXT-SESSION.md`.) For a later one, keep its shape and take its list
-from the newest handoff:
+CAL OPENS IT, once the handoff is on main, and gives the owner its link (the
+owner, Dec 30: "Why aren't you just starting the new session?"). The app allows
+eight in a row opened one by the other, and `get_session` says how many there
+have been (`lineage`: the one of Dec 29's evening, which the owner opened
+themselves, was 0). At the eighth it is theirs to open again, and they are
+given this to paste, on this repository, with the effort at max:
+
+    Hi Cal, new session. Max effort. Read docs/NEXT-SESSION.md on main and do
+    what it says.
+
+What it says, whole. It is written in the owner's voice because that is the
+note's form. THE OWNER DID NOT TYPE IT: their yeses are in the record, quoted
+and dated, never here. (The ones before it are in this file's history: `git
+log -p docs/NEXT-SESSION.md`.) For a later one, keep its shape and take its
+list from the newest handoff:
 
     Hi Cal, new session. We're building Skribl and Bloob.
 
-    MAX EFFORT, ALWAYS. Read your own level before anything else
-    (get_session). If it isn't max, that is your first line to me.
+    MAX EFFORT, ALWAYS, and the model I named for this one. Read your own
+    level before anything else (get_session, and CLAUDE_EFFORT in your own
+    environment: on Dec 29 the first said medium and the second, which wins,
+    said max). If it isn't max, that is your first line to me.
 
     READ FIRST: docs/MISSION.md to the end of "Saying it back"; then in
-    DECISIONS.md the last two entries: "The pill in Blooby's own glass, and
-    why the words had looked too big" and "Handoff, Dec 28, early
-    afternoon"; and "The owner's answers: twelve yes, ten kept for another
-    day" when you come to the signature. WORKING-AGREEMENTS.md loads itself.
-    START-HERE.md is long: read the rows your change touches. That is all;
-    the rest is looked up.
+    DECISIONS.md "Handoff, Dec 29, night", whole. WORKING-AGREEMENTS.md
+    loads itself. START-HERE.md is long: read the rows your change touches.
+    That is all; the rest is looked up.
+
+    BEFORE ANYTHING: `git fetch origin main` (this box opens with an older
+    one). Read main's newest runs, every job: still water went in last. Look
+    at blooby.app from outside: strangers should see only the "Coming soon."
+    splash, and its files should be main's.
+
+    THEN: what I say of still water, the names, the Appear button, evening,
+    the tide, Settings or the Post sheet, on my phone or my computer: mend
+    that first. Do not ask for it, just listen.
+
+    THEN: DESCRIBE A DRAWING (21 on the shelf): a few words read aloud to
+    somebody who can't see it. Draw it for me first, two or three ways, as I
+    would see them on my phone and my computer, light and dark, with your pick
+    and why. Build it once I have said yes.
+
+    AFTER THAT, my own order, which is at the end of "The Comes button is
+    Appear, and its mark is the way that is picked" in DECISIONS.md. The wind,
+    the pen and the lamp come one after each bigger piece.
 
     WHAT YOU START NEXT IS WHAT I NAMED NEXT, and a piece that is written
     and green goes in before the next one is opened.
 
-    I HAVE PLENTY OF USAGE (my words, Dec 28). Still: chain machine work in
-    one command that needs nobody, and do not send "still running" notes.
-    Start no helper unless I say so.
-
-    BEFORE ANYTHING: `git fetch origin main` (this box opens with an older
-    one). Read main's newest run, every job. Look at blooby.app from
-    outside: strangers should see only the "Coming soon." splash, and its
-    files should be main's.
-
-    THEN: what I say of the Bloob on my phone, written, posted, read and
-    found: mend that first (docs/DEVICE-CHECKLIST.md). I was asked this
-    morning and have not said; do not ask again, just listen for it.
-
-    THEN: THE PILL, IN PAPER, LONG, in the Pad and Flip, in place of the two
-    tabs. I picked it on "From Pad to Bloob", and I SAID GO (Dec 28,
-    1:13 PM, asked whether to merge the notes and open a session to build it:
-    "I have plenty of usage.  Merge then start a new session at max!").
-    Draw it first where I have not seen it: on a computer, on a blank
-    canvas, and the ⋯ with Tune in it. Show me those, all at once, with
-    every word at the size my phone gives it (WORKING-AGREEMENTS), then
-    build. It goes live once I have seen it.
-
-    AFTER IT: signing once, and the signature on posts and Home, with the
-    first time somebody meets one. The handoff has the whole order.
+    Chain machine work in one command that needs nobody, and do not send
+    "still running" notes. A cold read is worth its helper where addresses or
+    the way back change; otherwise start none unless I say so.
 
     A merge may be refused by the session's own auto mode until I have said
     yes to it in that session, in my own words. Ask me once, plainly, naming

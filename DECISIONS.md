@@ -81330,10 +81330,10 @@ PRESSED before the owner saw it: here, and in the iPhone's own engine (WebKit on
 asked and one look showed; and a box that only clips could still be scrolled inside itself (`overflow: clip`, not `hidden`).
 The page's source, and what takes the app apart, is on `cal/lab-iphone-engine`, harness/lab/side.
 
-## After v331 -- The side tabs, built: a press each for a desk's drawers, in the Pad and Flip (Dec 28, 5 to 6:30 PM)
+## After v331 -- The side tabs, built: a press each for a desk's drawers, in the Pad and Flip (Dec 28, 5 to 7:45 PM; THE OWNER: "Yes.  Finish up")
 
-Built as the owner had said yes to it (the entry above; the mock's last way), from the mock's own numbers, and shown to them as it is, filmed and in pictures, before it goes live: they were told that they would see it first. (Whether it is live is in the handoff below.)
-WHAT THERE IS NOW, on a computer. Pen, Text, Photo and Music down the window's right side, 62 by 234, 10px in from it and level with the paper; on the words' side Style, Size and Ink. One pressed, its drawer is out beside the drawing, one piece with them; pressed again it goes. Text was two presses in the Pad and three in Flip, and is one.
+Built as the owner had said yes to it (the entry above; the mock's last way), from the mock's own numbers, and shown to them as it is, filmed and in pictures, before it goes live: they were told that they would see it first. THEIR YES TO IT LIVE, 7:08 PM, asked "Can the violet pill and the side tabs go live on blooby.app once their checks are green?": "Yes.  Finish up".
+WHAT THERE IS NOW, on a computer. Pen, Text, Photo and Music down the window's right side, 64 by 234, 10px in from it and level with the paper; on the words' side Style, Size and Ink. One pressed, its drawer is out beside the drawing, one piece with them; pressed again it goes. Text was two presses in the Pad and three in Flip, and is one.
 - THEY NEVER MOVE. The drawing steps aside for a drawer (174px in the Pad on a 1440 by 789 window, 108 in Flip, no smaller), and so does Tune when it is open over it.
 - ONE PLACE FOR EACH JOB. A tab opens the drawer there was, through the editor's own machine; where they stand the row under the drawing has no Photo and music, nor the words' row its three, and the drawer no Photo | Music and no › of its own. Pen, Eraser and Shape stay in the row: they are what is in the hand.
 - WHERE THERE IS NO ROOM EVERYTHING IS WHERE IT WAS: a phone, up or on its side, a window under 900 by 520, a drawing as wide as its window. Asked in one place (`lib/chromefit.js` tabs), before the first paint and again as things change. Read at fourteen windows with four shapes of paper in both editors: they stand in every ordinary window of a computer, and on a tablet on its side
@@ -81363,9 +81363,586 @@ FOUND BY LOOKING, BY READING IT COLD AND BY THE CHECKS, each mended before anybo
 THE CHECKS.
 - `verify_sidetabs`, new, fourteen parts on both editors (84 rows); and `browsing.way_in`, which says what opens a drawer in the window a suite has: twenty suites pressed a button that is not on a desk any more, and press what is there. `verify_drawerside` reads a drawer's place off whichever stands at its right, and asks for the ›'s own rows in a window with no room for the tabs.
 - FIFTY-THREE BREAKS on copies of the tree, one thing taken away in each, and each red in its own row. Three said nothing at first: the width of the tabs the script asks room with (it is held to the one drawn now), the width a window must have, which another rule hid (a smaller window is asked now), and one that stopped the suite instead of failing it.
-- THE MAC'S AND THE iPAD'S ENGINE (WebKit on GitHub, @@WK@@). Two rows were red there the first time and both were the check's: a first press in a cold browser, read before its glide had begun, and a drawing so quickly drawn that its replay was over before it was read.
-- THE WHOLE BATTERY ON THE BRANCH, on GitHub, for nothing: @@BAT@@.
+- THE MAC'S AND THE iPAD'S ENGINE (WebKit on GitHub, every part, on the code as it goes in: 71 of 72 rows, and the one was the check's, which counted the frames that engine paints while it waits). Two rows were red there the first time and both were the check's: a first press in a cold browser, read before its glide had begun, and a drawing so quickly drawn that its replay was over before it was read.
+- THE WHOLE BATTERY ON THE BRANCH, on GitHub, for nothing: 24 of 29 jobs green (52427282431, on a31b4b5e). The five that were not were four suites with one thing between them, a button they looked for that is not in a computer's row any more: `verify_parity` (the media card's strip), `verify_drawfull` (the rhythm at the row's end), `verify_flipbloob` (the words' own tools, twice: it runs on both databases) and `verify_helpclaims` (a check How it works names, whose words had changed). Each is brought along and was then run whole here; nothing of the tabs themselves changed after that run.
 - LOOKED AT, first-hand, on a practice Blooby: the Pad, Flip, the words, and Make's own editors over the page; light and dark; with the ⋯, Tune, the speeds, the shape picker and Flip's tray open; in a replay; and filmed.
 NOT TESTED: a Windows computer, its letters (Segoe UI) or Edge; a finger on a tablet; a screen reader. `docs/DEVICE-CHECKLIST.md`, "The side tabs, on your computer".
 
 AND MAIN'S RUN AFTER THE TWO-TABS FIX (52413611636) WAS RED IN ONE ROW, NOT OF IT: `verify_hello`, whether the one-sided tab is there after Done. The line Done says comes 14ms after the press, and the row asked at once whether it had gone: on a runner quick enough it had not come. Made to happen here every time by asking with nothing between, then mended: it waits for the line, then for its going.
+
+## After v331 -- The pill in violet enamel, level and in the middle of its slot (Dec 28, 6:22 to 7:20 PM; THE OWNER: "your pick looks easiest and it works in both best")
+
+THE OWNER, 6:22 PM, with a picture of the pill in the dark, live since 4:44: "Also is there a way to put the enamel finish.  The slot is deep but the white drowns out the cool pill slider.   The pill has to be cool in light and dark mode".
+MOCKED ON THE REAL PILL, each finish at its own size, light and dark side by side, all of them to push ("The pill, in enamel", https://claude.ai/artifact/2rNN2kYW5N7uewywiqwcyj): violet (Cal's pick), lilac, midnight, beside the cream one. Tried and left out: cream enamel, which goes to mud in the dark; engraving under the glaze, which dulls it at this size.
+THE OWNER, 6:40 PM, of the first violet: "Maybe tone down the enamel I little.  The shading makes the pill look offset, like it's sticking out and and an angle.  Make sense?" It did: it was lit from the upper left, as the cream card was, so its shadow fell to the right and its foot went dark. Light from straight above, an edge the same all the way round, no shadow.
+THE OWNER, 6:43 PM, with a picture of that one: "You can see it needs to be custom.  It rides high in dark, and prob in light it's just less noticeable". TWO THINGS, both there, both measured.
+- IT DID SIT HIGH. The edge and the gap were thirds of a px (1.333 and .967), and a browser puts a box on whole dots, up and to the left: 6 dots of slot above the slider and 8 below at three dots a pixel, 2 and 2.75 on an ordinary screen. The same at its two ends.
+- AND THE SLOT COULD NOT BE SEEN ABOVE IT. In the dark its wall was black above, on a bar nearly black (1.14 to 1), and lit below (2.44): a line under the slider and none over it. In the light the wall above was a dark purple that ran into the slider, and the foot was the bar's own color (1.02).
+
+THE OWNER'S PICK, 7:05 PM, with two pictures of the page on their phone (midnight in the dark; the cream one in the light): "I love the midnight for dark, but I kind of like the light pill for light.  At the end of the day your pick looks easiest and it works in both best". So: violet, in both. (A slider of its own for each theme is a line of the sheet, should they ever want midnight by night and cream by day: `--sp-line`, `--sp-top` and `--sp-ink` under the dark's own rule.)
+AND THEIR YES TO IT LIVE, with the side tabs, 7:08 PM, asked "Can the violet pill and the side tabs go live on blooby.app once their checks are green?": "Yes.  Finish up".
+
+WHAT THERE IS NOW (`sidepill.css`, one sheet, the Pad and Flip). A slot of its own for each theme: an edge of 1px that shows as well above as below (light 2.4 and 2.1 to 1 on the bar, dark 1.7 and 1.9), a gap of 1px in one color all round, and the slider in the exact middle: 6 dots on every side at three a pixel, on Apple's own iPhone too. What is deep is the floor, in the half that is empty.
+THE SLIDER IS VIOLET ENAMEL, the same in both themes: Post's purple with a breath of light along its top, an even edge, no shadow. The word on it reads at 4.7 to 1 at its least. It is a seventh as bright as the cream was, which is what lets the slot be seen.
+ON WHOLE DOTS AT ANY SCALE: the edge, the gap and the height are the nearest whole number of dots to 1px, 1px and 34px (css `round()`, by `--edge`, which is one dot), so it is even at 125, 150 and 175% as well. A browser without it has 1, 1 and 34.
+IN THE SYSTEM'S OWN CONTRAST COLORS (Windows' contrast themes) the slider is the highlight and the slot has an edge. Before, there was no slider to see and nothing said which side was up: an old fault of the pill's, found by looking.
+FLIP: shared, one sheet. Nothing else of the pill has changed: how it is pushed, what it turns, its size.
+
+THE CHECKS. `pill.middle` (harness/pill.py) counts the dots of slot before the slider from above, below and both ends, as painted, and asks the slot's edge to show above it as it does below: in `verify_padbloob` and `verify_flipbloob`, light and dark, at one, two and three dots a pixel, and at 125, 150 and 175% in a browser that is itself at each. Red on the cream one, in the owner's own words: 6 above, 8 below. `pill.told`: in contrast colors the slider is told from the slot. SEVEN BREAKS, each red in its row: thirds of a px again; no rounding (red at 125% alone); the dark's black wall; the light's foot in the bar's color; no gap of its own; a cream slider under a white word; no contrast colors.
+`verify_contrast`: the slider is off the list of what may cast a soft shadow (`CRISP_KEPT`); the groove's shade inside it stays.
+A LESSON KEPT: A THING IN A SLOT IS MEASURED BY WHAT CAN BE SEEN OF THE SLOT, IN EACH THEME, and a size in thirds of a px is a size a browser will round.
+NOT TESTED: a finger on the owner's phone; Windows' own Edge.
+
+
+## After v331 -- Handoff, Dec 28, evening: the pill in violet and the side tabs are live, and the signature on posts comes next
+
+WHERE THINGS STAND. One session, opened at 1:20 PM on the note before this one, at max throughout; its conversation was shortened more than once.
+- THE PILL IS LIVE (#1588, 4:44 PM; "The pill, built"). THE OWNER, on their phone, 5:23 PM: "It is working." So is the two-tabs fix (#1589, 5:03 PM), its file on blooby.app the same as main's at 5:20.
+- THE PILL'S SLIDER IS VIOLET ENAMEL (#1592, 8:02 PM; "The pill in violet enamel"), level and in the exact middle of a slot of its own for light and for dark.
+- THE SIDE TABS ARE LIVE (#1591, 7:39 PM; "The side tabs, built"): Pen, Text, Photo and Music down a computer's right side, one piece with their drawer; the words' own three on their side.
+- BOTH READ ON BLOOBY.APP: the tabs' files the same as main's at 7:40 PM, the pill's at 8:03. From outside, strangers still see only the splash.
+- MAIN'S WHOLE RUN on #1588: green, every job (52410867841). On #1589: green but for one row of `verify_hello`, which is the check's own and is mended with the side tabs. The runs on #1591 (52434733881) and #1592 (52437826168) had not finished when this was written: THE NEXT SESSION READS THEM FIRST, every job. (Each branch had its own whole run before it went in: #1592's green, all 29; #1591's 24 of 29, its five reds four suites that were brought along and run whole here.) NOT SEALED since v331.
+
+WHAT THE OWNER SAID, in the evening, in order (as typed).
+- ~5:15 PM: "You haven't finished the pad/bloob toggle yet?" Told that it was live, and where the old tabs still are.
+- 5:24 PM, with a picture of their own post on Home, its two folder tabs "Skribl" and "Bloob" over it: "It is working.  It's this"
+- ~5:33 PM, asked "Shall I build the signature for posts right after the side tabs?": "Finish what can be ..and set up next session for the next.  Make sense?" CAL'S READING: the signature is next, and the next session is for it. It is their go to begin, and what it begins with is drawing what they have not seen; nothing of it is live before they have said yes to the real thing.
+- ~6:03 PM, after the pictures of the side tabs: "Do best for next session order.  Make best choice for sharpest model/effort for new ideas and operationalizing." The order below is Cal's for that. A minute or two later they named the model themselves, and max; the session that follows is opened so.
+- 6:22 PM, with a picture of the pill in the dark: "Also is there a way to put the enamel finish.  The slot is deep but the white drowns out the cool pill slider.   The pill has to be cool in light and dark mode". 6:40, of the first: "Maybe tone down the enamel I little.  The shading makes the pill look offset, like it's sticking out and and an angle.  Make sense?" 6:43, of the second: "You can see it needs to be custom.  It rides high in dark, and prob in light it's just less noticeable". They were right each time, the last by two thirds of a px.
+- 7:05 PM: "I love the midnight for dark, but I kind of like the light pill for light.  At the end of the day your pick looks easiest and it works in both best". 7:08 PM, to "Can the violet pill and the side tabs go live on blooby.app once their checks are green?": "Yes.  Finish up".
+
+WHAT COMES NEXT, in this order.
+0. WHAT THE OWNER SAYS of the pill, the Bloob or the side tabs on their own phone or computer: that first, always.
+1. SIGNING ONCE, AND THE SIGNATURE ON POSTS, with the first time somebody meets one. It is what they pointed at. The map is below.
+2. THE SIX WAYS the words can come (evening first, then the tide, still water, the wind, the pen, the lamp), one at a time, and where a maker picks one. 3. THE THREE that open their own way, each drawn beside a name first.
+4. A quiet half hour: How it works' other clips, filmed again with the pill in the bar (FUTURE.md 6az).
+
+THE SIGNATURE: A MAP, so the next session starts from one. Chosen in "The owner's answers: twelve yes, ten kept for another day"; drawn in "Skribl and Bloob, signed, and five more", "The signature, in the Pad, mocked" and "Yes or no". Try it: https://claude.ai/artifact/CFLHQiX8SV9cjzzEbhHUcU.
+WHAT IT IS. A drawing that has words carries its maker's own name in a corner, signed once with a finger, violet, the pen's stroke under it. Touched, the drawing's own lines become the words; touched again, they go back. No words, no name.
+WHAT STANDS THERE TODAY, and goes when the name comes: a post's two tabs. `_skribl_inline_player.html` (`bloob`, `data-skribl-two`), `lib/twosides.js` (turning over, and a second player for the words), `lib/bloobwatch.js` (the words over their ink, to be chosen, copied and heard: THIS STAYS, whatever brings them), `lib/papertabs.js`, `papertabs.css`; the link page's, `skribl_player.html` and `lib/linksides.js`;
+  BloobToob's, `social/static/watch.js` and social.css (`.wt-slide`); a search that opens a post on its words (`data-at`); the Post sheet's little picture. The words come from an address that asks who is asking (`/s/<id>/bloob.json`), and never with the drawing: a finger coming down on the name is when to ask.
+THE INK THAT MOVES IS WRITTEN, for a mock: `cal/lab-iphone-engine`, harness/lab/museum/pad/page, `ink.js` (threads, weave, near: 9 KB, no library) and `leaf.js` (the name, carried; where it and the ▶ stand on a foot they both want). It knows lines with a color, a width and a time. A real drawing also has rubbing out, fills, photos, paint, see-through ink, Recolor, Mirror, and in Flip a page for each.
+DRAWN FIRST, since nobody has seen them: a photo (it has no lines to lift); a very long drawing (a few hundred of its lines, and the rest step back?); a tall one on the owner's phone; BloobToob; full screen; a wrapped post; the link page, for somebody with no account; signing for the first time inside Blooby, and where a name is changed; somebody who has not signed (their name in one of the Pad's hands); a long name.
+  ONE PAGE, all of it working, in the owner's own phone frame and pressed in the iPhone's engine first; then its questions in one short list, each with its default.
+WHAT A BUILD WILL HAVE TO DECIDE, with Cal's leaning: a post shows its maker's name as it is NOW, not as it was then; the maker can carry it anywhere on the paper, and where it stands is kept with the post; a signature is a small drawing by somebody, so it can be reported and taken down like a face (`face_id`, social/models.py), leaves with an account that is deleted, and is in what a person can take away with them.
+IN PIECES, each live by itself and none of them losing the tabs until the last: the ink on a post, opened by the name in one of the Pad's hands; signing once; the first time, with Home's own tip; BloobToob, full screen and the link page; then the tabs go.
+WHAT RUNS: `verify_bloobread`, `verify_bloobpost`, `verify_postbloob`, `verify_socialbloobs`, `verify_findbloob`; the four script budgets (`verify_player_isolation`, `verify_jsstrip`, `verify_seam`, `verify_inline`); every `verify_social*` for what every page carries; `verify_socialauth` for a new table, `verify_social` for a new address; and the whole battery on the branch before it merges.
+
+STILL OPEN FROM BEFORE, in the owner's order: the two small questions (the Studio's own box looking through words; accents put aside in all of Search); no sign of words in Make; leaving full screen on a tall drawing's page goes back to the top; the trimming (`cal/less-to-do-at-the-start`), and Flip asking the store again.
+BRANCHES NOT TO BE DELETED: `cal/lab-iphone-engine` (never merged: every mock's source, both iPhone labs, and the side tabs' suite in the Mac's engine, `[webkit-tabs]`), `cal/less-to-do-at-the-start`, `cal/speed-rigs`.
+LEARNED, AND IN WORKING-AGREEMENTS: the shape a new drawing starts in is read beside the live one's; what takes the mark's place in the bar runs `verify_socialart`; what takes a button's place asks whether its own files came; a suite that opens a drawer asks which way in its window has; a screen's scale is asked of a browser that is itself at it. AND THE PICTURES CAL LOOKS AT ARE ON THE OWNER'S SCREEN TOO, as they are made: "It rides high in dark" was said of one, before the page had it. So none is made that would mislead somebody who sees only it (an old page read again did, once).
+THE WEEK'S ALLOWANCE was nearly used by this evening, and starts again at 4 PM on Dec 29: long work keeps a wake-up set, as WORKING-AGREEMENTS says.
+
+## After v331 -- The signature on posts, drawn where nobody had seen it (Dec 28, 7:15 to 9:12 PM; waiting on the owner)
+
+WHAT IT IS OF: "The owner's answers: twelve yes, ten kept for another day". The owner has said nothing in this session yet; what is quoted as theirs is in the entries before this one.
+THE PAGE, "Signed, on posts": https://claude.ai/artifact/K1VLd4CuR13pZSqDxTEgTA (the owner's alone; slug 91d5f5c1-4450-40f7-a243-6e95aa4d7b71). Fourteen screens, each but the last a real page of a practice Blooby, frozen, in their phone's frame (402 by 812): signing for the first time; Home; the first one anybody meets, which does it by itself; a photo; just a photo; a very long drawing; a tall one; BloobToob; full screen;
+a wrapped one; changing a name, in Edit profile; somebody who has not signed, and a long name; a link; the questions. What is signed on the first is on everything there that is theirs. THEIR ANSWERS ARE KEPT AS THEY ARE GIVEN, in the page's own store: claude-artifacts `db_list`, that slug, collection `answers` (`say` a, b or empty; `asked`, `means`, `at`), and `db_get` `notes/all`.
+THE SIX QUESTIONS, Cal's pick the first of each: `ask`, it asks you to sign once, the first time you post words, or never; `last`, a name is signed last, when the drawing is done, or is there the whole time; `every`, signed again, all you have signed get the new name, or keep the old; `hand`, until somebody signs, Skribl's hand or Script;
+`words`, touching the words writes them out again, or goes back to the drawing; `place`, bottom right and it can be slid when it is posted, starting in the quietest corner, or always bottom right.
+AND A SEVENTH, asked in the chat, not on the page: may it be merged, live behind a switch in Settings that only their account has, starting on the tabs.
+
+FOUND BY DRAWING IT, and what was done:
+- A PHOTO HAS NO LINES TO LIFT. What was drawn on it becomes the words, and the photo steps back into pale violet, all of it through the one hue, or a brown table is a pink paper. NOTHING DRAWN AT ALL, and the words run out of the name itself. (That screen was made last, once it was seen that a post can be only a photo.)
+- A LONG ONE: Leo's oak is 4,785 lines; 240 fly, the longest third and an even few of the rest from its first minute to its last, and the others step back with the picture.
+- A LINE THAT WAS RUBBED OUT, or painted over since, would come up out of nowhere: each is asked of the picture itself, and only what shows flies.
+- ON HOME A NAME IS WHERE THE PLAY PILL IS (seen in the Pad's mock): the pill steps to the other end. In full screen the controls stand there: the name stands on their heads while they are up.
+- NAME AND WORDS OVER A PICTURE THAT IS ALL COLOURS: its ink is violet, or a pale one on what is dark, with a hair of the ground round it.
+- Two rounded cuts, one inside the other, left black nicks at a paper's corners in a computer's Chrome; the lift has none of its own.
+PRESSED in the iPhone's engine before the owner was told of it (WebKit on GitHub, 52446507725), light and dark: 220 rows, none wrong. THE RUN BEFORE IT (52445914022) WAS RED on the wrapped one, in both lights, and it was right: the still of a wrapped drawing can come before anybody has opened it, and the name asked its paper for a colour it did not have yet. Made to happen here with the stills held back, then mended.
+AND THE RUN BEFORE THAT would have been the one, had the last screen not been newer than it: a page is pressed as it will be sent, or it has not been pressed. ON APPLE'S OWN iPHONE 17 (the simulator, iOS 26.5, the page's words a quarter larger): twelve screens looked at, light and dark, all right. NOT TESTED: the owner's own phone.
+Its source: `cal/lab-iphone-engine`, harness/lab/museum/posts (`[webkit-signed]`, `[iphone-signed]`).
+AGAINST THE PILLARS: powerful, any drawing, any photo, any words; playful, your lines get up and turn into what you meant; simple, one thing to touch, and it is the name of whoever made it; kind, nothing is taken off a drawing, and what comes back is the drawing to the pixel. DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? They sign it.
+
+
+## After v331 -- The signature on posts, built: its first piece (Dec 28, 8 to 11:15 PM; merged Dec 29 on the owner's yes, behind a switch only they have)
+
+THE FIRST OF FOUR PIECES, of what the entry before this one drew: a maker's name in the corner of a drawing that has words, and touched, the drawing's own lines become them. Written while the owner had not yet answered, so the only things in it that hang on an answer are Cal's own picks, each a line to change: signed last; Skribl's hand until somebody signs; touching the words writes them again; bottom right.
+NOBODY SEES IT BUT THE OWNER, and only once they have picked it: Settings, Watching, "Drawings with words: Two tabs | A name", a row nobody else has, kept on that browser alone (`social_try_names`; `signature.trying`). Everybody else has the two tabs, whose code is as it was but for one mend below. When the owner has seen the real thing and said so, the row, the tabs and `trying` go together.
+
+WHERE IT IS: Home, a post's page, a profile, BloobToob, full screen, and the page a link opens. WHAT MAKES IT: `skribl_inline(..., signed=)` and `set_signature_resolver` (Skribl knows of nobody, so a name is a host's to give: docs/INTEGRATION.md); `social/signature.py` (whose, and in the Skribl hand); `lib/signedname.js` (where it stands and in what ink; written as the drawing ends; then its ink stirs, once); `lib/inklift.js` (the flight); `signed.css`. They come only with a page that has one: nobody pays for it who has the tabs.
+
+FOUND BY BUILDING IT, each with a row that was red first:
+- A TOUCH ON THE WAY turns it round where it is. A drawing that is slow to come is waited for, and not for ever; one watched half way lifts only what has been drawn; words held half way through being written go back as far as they had got.
+- FULL STOPS AND THE DOTS OF AN i have hardly any ink to be given, so they came all at once at the landing: they are set down as the writing round them lands.
+- A NAME IS A FINGER'S 44px however small it is written. On a narrow paper with a long name the play pill has no room beside it and stands over it.
+- WHAT STANDS ON THE DRAWING ALONE, its Play and how long it took, lay over the words: it steps aside as they set out.
+- WITH THE TWO TABS TOO, what is under a paper went up by a line when it was turned (words have no "long pauses skipped"), and a link's paper came out 14px bigger. The two sides' lines are one height now, for everybody. This is the one thing in it that anybody but the owner could see, and it is something that no longer moves.
+- A name read the ground before it stood on it (light where it lands, dark where it is), and one that is away while a drawing draws itself could be come to with a key. Both found by reading it cold.
+
+CHECKED. `verify_signed.py`, a site of its own in a browser, light and dark. FORTY-ONE BREAKS, each one thing taken away in a copy of the tree: 34 were red at once; seven got past, and the rows were made stricter until all seven were red too. WHOLE, ON THE BRANCH, on GitHub (52455551895, 76bc58c): 29 jobs, all green, both databases, Firefox's and the iPhone's engine with them; and here, what it touches.
+ASKED OF THE iPHONE'S ENGINE AFTER THAT, row by row (its own suite, in WebKit on GitHub, `cal/lab-names`, for nothing), and it said two things the box had not:
+- A MACHINE THAT IS SLOW ALL ALONG TOOK FIVE TIMES AS LONG. No frame was let to count for more than 48 ms, so that one long one is no jump; where every frame is 200 ms the ink took nine seconds. A frame counts for what it is, unless it is much longer than the one before.
+- A NAME ON A PHOTO AS LIGHT AS IT IS DARK CHANGED ITS INK as the drawing was played: its still and the player's own picture of one photo are a shade apart, and either ink would do. The one it has is the one it keeps, until the other is plainly the better.
+And one thing a suite of ours had not been able to see: the class a link's page wears was written in two halves, so nothing in the tree could say it was applied.
+SPEED: a touch is answered in about 60 ms here, and in half a second on a machine six times slower with the two-hour oak.
+NOT TESTED: the owner's own phone.
+THE OWNER'S YES (Dec 29, about 5:25 AM): asked "may I merge two things into main, so they go live on blooby.app", the signature behind this switch and the two small mends for everybody, they said "Yes".
+WHAT WAITS ON THE OWNER: the real thing, seen and said yes to, and then the tabs go; the six questions on the page.
+
+## After v331 -- Signing it, once, with a finger; and the first name anybody meets (Dec 28, 10 PM to midnight; merged Dec 29 with the first piece, behind the same switch)
+
+THE SECOND AND THIRD OF THE FOUR PIECES, behind the same switch as the first: the owner alone has names, so the owner alone is asked to sign, and nobody else's page has a word of it.
+
+SIGNING. The first drawing of somebody's with words for everybody goes to its own page as any post does, and the page asks: "Sign it". A strip of a drawing's own paper, a brush pen, Start over. Signed, the name goes from the strip to the drawing's corner as one thing; "I'll sign later", and the drawing draws itself, and nobody asks again. IT IS POSTED ALREADY, and waits on nothing.
+In Edit profile, any day: Your signature, as it stands on their drawings; Sign it yourself, or again; "That's on all of them now. Put the old one back". (Cal's picks for `ask` and `every`, until the owner says: asked once; and signed again, every drawing of theirs has the new one.)
+WHAT IS KEPT is every line as it was written, how wide the pen was and how quick: a real stroke, never tidied. What a page draws of it is made from that on the site, on its own baseline, a tail hanging under it, a small one not magnified past what a pen is.
+
+WHOSE IT IS. One a person, in a table of its own (`social_signatures`); read for a whole page at once. A report's card shows the name its person signed, and an admin can take that off alone: kept, shown to nobody, and the person is told so where they sign, and can sign another. Somebody who leaves takes every one of theirs with them, and the page that deletes an account says so.
+
+A HAND IS NOT NEAT, and each of these was red before it was right:
+- THE TAP AFTER A FLOURISH. A name that ends with a flick is a flick to Chrome on a phone, which keeps the next tap for itself: "Use this one", pressed at once, did nothing. The strip says the touch is its own now, as the Pad's canvas does (the Pad and Flip were asked the same: right already).
+- OFF THE PAPER. A line that runs off its edge ends there and begins there again; kept as far as the finger went it was more than a name may be, and all of it was refused.
+- A LIFT NOBODY HEARS (the owner's iPhone, in the Pad, once): the pen would have waited for that finger for ever. Cal's first mend of it did not work, and the check that said it did was not deaf enough: a browser may give the next finger the last one's number.
+- AN ANSWER LOST ON ITS WAY: the name was kept, the phone was never told, "Use this one" was pressed again, and "Put the old one back" offered the new one: the old one was gone. The one before stays beside it now, until the next, shown to nobody. (Found by reading the code cold, a day's end after it was written.)
+- A SLIP: a sheet put away by a tap beside it has the name on it still when it comes up again; the first time, it is no answer, and the next drawing asks. PUT AWAY WHILE IT WAS ON ITS WAY: what was kept is said, and what did not go brings the strip up again, the name on it. A PHONE TURNED with a name on the strip: all of it stays on the paper.
+
+THE FIRST NAME ANYBODY MEETS (the owner's yes to "the first time"): on Home, in front of somebody who has stopped to look, the first drawing with a name does it by itself, once: its lines become its words, stand to be read, go back; under it, in the TV tip's own card, "Touch a name to read what's written". The first touch, key or scroll is theirs. Never over the splash, a sheet or the TV's own tip; somebody who has touched one already is told nothing; with no motion wanted, the line alone.
+
+CHECKED. `verify_signing.py`: with a real finger and with a mouse, on both databases, its table made and unmade on PostgreSQL; and what a hand does with it in the iPhone's engine. FIFTY BREAKS, each one thing taken away: six got past, and their rows were made stricter until all were red.
+AND ONE FOUND IN THE FIRST PIECE while a later one was being looked at: on the page a link opens, the paper's four corners went BLACK while the ink flew, in every Chrome. Two rounded cuts, one inside the other, as in the mock. 87 rows had not asked. There is a row now, on a post, Home, BloobToob and a link, red without the mend; an iPhone does not do it, and the page the owner was sent has none.
+REHEARSED (`harness/tools/rehearse.py`, main running, this in its place, main put back, this again): 50 of 50, three times. TWICE MORE IT STOPPED at a post, answered "resting": the rig's SQLite, "database is locked", as a page left open wrote its draft in the same instant. The live site is on PostgreSQL, which does not do that, and nothing here is on that line; a rehearsal that stops there is run again, its server's log read first.
+AGAINST THE PILLARS: powerful, your own hand on every drawing you make; playful, it flies to its corner; simple, one strip and one question, once; kind, nothing you wrote is lost to a slip. DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? It is their name, in their hand, on what they made.
+WITH A FINGER ON APPLE'S OWN iPHONE 17 (the simulator, on a standard Mac of GitHub's, for nothing: `cal/lab-names`, harness/lab/iphone/names.sh, the site itself with people of the lab's on it): asked by itself, four strokes, "Sign it", and it is in its corner, the page where it was and no larger; asked once and not again; started over at a tap straight after a flick; signed again, and the old one put back; Home left alone, and the first name does it and says how; a link. All right, light and dark.
+A CHECK'S OWN FAULT, found by the whole run (two shards): Home has twenty at a time, and `verify_signed` had come to post more than that before it asked for its first again. It brings the one it asks for back to the top now.
+NOT TESTED: a real finger on a real phone.
+
+## After v331 -- Two small mends: a short name's gap, and where a page is after its drawing has had the screen (Dec 28, 10:50 PM to 12:15 AM; merged Dec 29 on the owner's yes, beside the signature)
+
+Both for everybody, and neither anybody's design: found while the signature was being built, and mended beside it.
+- "You      · @owner". An artist's name under a title was kept 44px wide, for a finger, so one of two or three letters left 26px of nothing before the dot after it. It is as wide as its letters now, and a finger's 44px reach past them over the dot and the handle, which are nobody's link. (`social.css` .art-by; `verify_socialart` 3.)
+- LEAVING FULL SCREEN YOU WERE AT THE TOP OF THE PAGE. A drawing that has the screen has left its page, and a post that is mostly its drawing (a tall one) is then too short to be scrolled: it slid to its top, unseen, and that is where you came back to, in a tab, in the app's own frame and on a computer. Whatever was scrolled round it is kept as it opens and put back as it is left. (`lib/postfull.js` where; `verify_socialposts` 18, in a window its page is too short for without its drawing: the first row written for it passed without the mend, on a page that was long enough.) It was on the list of what was still open.
+
+## After v331 -- Evening, the first of the ways the words can come; and where one is picked (Dec 28, 10:50 PM to 1 AM; shown on film Dec 29, merged that morning on the owner's yes, behind the same switch as the signature)
+
+THE OWNER'S YES to evening was given on "Yes or no" (Dec 28); "evening first" is the order they were told. They were sent a film of it at 3:40 AM on Dec 29, ten seconds on a practice post, and asked at about 6:20 for four yeses at once (this merged, only their account seeing it; sliding a name as it is posted; the Studio's search looking through words; Search putting accents aside): "All yes". WHERE A WAY IS PICKED, on the Post sheet, is Cal's own drawing and was not in the film: they meet it live, on their account alone.
+
+WHAT IT IS. Their name touched, the sky goes through its colours over the drawing, which is a silhouette against it; the stars come out, one for each line of the writing, and each goes out as its letter is written from it. It is night while the words are up. Touched again the words go back to being stars, and it is morning. Three seconds there, two back.
+WHAT CHANGED FROM THE MOCK, which drew a drawing's own lines on a painted sky:
+- IT IS LAID OVER THE PICTURE, as light is, and asks nothing of its lines: so a photo, a painting, water and a paper of any colour have their evening too, and it begins as the very picture that was there, to the pixel. Leo's oak (4,785 lines) costs no more than a snail.
+- WHAT IS DRAWN KEEPS ITS SHAPE AT NIGHT, in the night's own colours; dark ink is black against the sky, light ink on dark paper pale. A photo has moonlight, or a cat's face was gone.
+- THE STARS GO OUT AS THEY ARE WRITTEN FROM. They stayed, at first, under their letters: with more words than the paper holds the words went up and their stars did not.
+- IN FULL SCREEN THE WHOLE GLASS GOES DARK, on a post and on a link, with no edge at the paper's, and what stands on it turns light.
+WHERE IT IS PICKED: the Post sheet, which has the drawing on it already. Its picture has the maker's own name in its corner, in place of the two little tabs: touched, it shows what whoever meets it will see. Under it, "How it comes, when your name is touched": each way a small picture of that very drawing and those words, painted by the way itself; pressed, it plays on the big one, and goes with the post. Kept beside who the words are for (`comes`), so a draft has it, and told to whoever may read them.
+WHAT MAKES IT: `lib/inklift.js` is the clock of all of them now, and a way says how it is dressed, one moment of it, what stays under the words, and what they are written in (`lib/evening.js`; the next five are a file each); `lib/postname.js`, the Post sheet's.
+
+FOUND ON THE WAY: as it landed its words dimmed for a tenth of a second (what stays under them was painted on the very canvas that was still showing them). And a fault that was not one: at its first frame the drawing seemed to move by half a pixel, on a browser told to imitate a phone; on one that is itself at that scale it does not. The repository's own rule, met again.
+READ COLD, the same night, and two more, each red first: touched to go back, and again half way, it stopped in mid-air and stayed there (what it wanted of the picture was the first touch's to know); and another way pressed while one was being shown did nothing at all. It is what is kept at once now, the night turns back, and it has its turn.
+AND ONE MORE, while the tide was being drawn: on a computer, in full screen, the controls' own fade is the drawing's colours, on the drawing alone, and lay over the night as a pale haze the width of the paper. It steps aside while a sky passes under it.
+CHECKED. `verify_ways.py`, on browsers at 2, 3 and 1.25 dots to a pixel, and in the iPhone's engine, every row. TWENTY-EIGHT BREAKS: three got past, and their rows were given finer eyes. The words read at 5.1 to 1 at the least of it, over a red line 40 thick.
+SPEED: 60 frames a second here, 30 on a machine four times slower with no graphics chip; it starts within 30 ms.
+WHOLE, ON GITHUB, THREE TIMES. The first (52487301383) was red in its own landing row: looked at as it went, a busy runner saw a frame too soon. It is held still now and looked at from its first moment to its last, on a browser that is itself at that scale, and that found a true thing: the last word's end was not there yet as it landed. The second (52502460116, b0cae8f): 28 jobs green, every suite of these on both databases, and one row elsewhere, a search's fade. The tide's (52502470960): two more, the record dot's breathing and the Library's Play. Each green alone, here and there. THREE ROWS THAT A BUSY MACHINE TRIPS, mended beside it: a step is judged by the frame's own time, a fade held up has taken its time all the same, and ink not painted yet is asked for again; the dot's was shown red on a page held up a third of a second as it was, green as it is, and red on a dot that really jumps.
+AGAINST THE PILLARS: powerful, any drawing has a night; playful, your letters were stars; simple, one thing to press and it shows you; kind, nothing is taken off the drawing. DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? They choose how their words are met.
+ON APPLE'S OWN iPHONE 17 (the simulator; harness/lab/iphone/names.sh on `cal/lab-names`), with a finger, light and dark: a post, its full screen, and the Post sheet, each way pressed: all right. ONCE THE MAC STOOD STILL FOR HALF A MINUTE as the name was touched: the way's file did not come in time, and the words came out of the ink, as they are meant to.
+NOT TESTED: a phone.
+
+## After v331 -- The Pad and Flip are ready sooner: every button is read before any is written (written Dec 26, run and measured Dec 29, merged that morning; THE OWNER, of what was started and not finished: "Then finish all those things")
+
+A BUTTON'S WORDS ARE WRAPPED AS A PAGE OPENS (`lib/labels.js`, so that they can be centred by their own letters). It read one button's style and wrote to it, then the next, and each write made the next read work the whole page's style out again. Now every one is read, and then every one written.
+COUNTED, on a phone's page with the CPU 4x slower: the Pad works its style out 54 times as it opens where it was 202, and Flip 100 times where it was 245; a tenth to an eighth of a second less before it can be drawn on. Nothing looks different.
+WRITTEN DEC 26 AND LEFT ("not run yet", `cal/less-to-do-at-the-start`) as the words came first. Run whole on GitHub Dec 29, every job green.
+
+## After v331 -- Search puts the accents aside, and the Studio's box looks through your words (Dec 29, 7 to 8 AM; THE OWNER: "All yes")
+
+THE TWO SMALL QUESTIONS THAT HAD WAITED SINCE DEC 28 ("Finding a Bloob"), asked again this morning in a list and answered: let the Studio's search look through your words, and let Search ignore accents.
+THE ACCENTS, IN ALL OF SEARCH AT ONCE: a drawing's own words, a post's words, a piece's title, whose it is; Search and the Gallery's box. People were found so already. Cafe finds Café, and café finds Cafe: an accent is looked past, never looked for.
+ONE PATTERN AND NOT A COLUMN. What was thought of on Dec 28 was a folded copy of every word, in a column with an index: a migration, a backfill, and a copy to keep true. A search of a small site reads every row anyway, so the pattern does it instead: each letter spelled as every one that is that letter, with an accent or without, in both cases (`skribl/finding.py`). TIMED ON POSTGRESQL over 20,000 posts of up to fifty words: 12 to 66 ms, where the old way was 34 to 49. For a drawing's words it takes the place of twenty-five replacements, one inside the other.
+AND A QUESTION THAT HAD NEVER BEEN ASKED NEED NOT BE: whether the live database knows that É is é. One made in no language does not, and `ilike` would have found neither from the other. Nothing is left to it now.
+A LETTER THAT IS ANOTHER LETTER STAYS ITSELF (ø, ł, ß, đ): what a name's own language calls a letter is not an accent on one.
+THE STUDIO'S BOX, "Find a piece by its name or words": what is in progress and what is released, by what is on the back of it as well as by its name, the ones just for you too, since it is yours. One found by its words says the line that has them in place of "Released 3 days ago", so nobody wonders why it is there. The words of a draft are read where they lie, in the database, and only by a search: the page itself reads nobody's.
+SKRIBL'S OWN OLD LIST (`/api/skribls?q=`) is as it was: nothing new is built for it.
+AGAINST THE PILLARS: powerful, what you wrote is a way back to what you drew; playful, not touched; simple, type what you remember; kind, nobody has to know how it was spelled. DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? Their own words, found again when they need them.
+CHECKED: `verify_findbloob.py` 9 and 10, on SQLite and on PostgreSQL.
+
+## After v331 -- Your name, slid where you like as you post (Dec 29, 6:30 to 8 AM; THE OWNER: "All yes, but what does this mean: Sliding your name when you post isn't built yet")
+
+WHAT IT IS. On the Post sheet a finger takes hold of your name on the drawing's picture and carries it anywhere on the paper; there it stands on the post, on Home, in BloobToob, in full screen and on its link. Behind the same switch as the rest of the signature: only the owner has names.
+WHERE IT STARTS. The bottom right, where a name is looked for. Where something is drawn there, or the words will lie there once they are up, it goes by itself to the quietest corner, in sight (how much there is in each corner is counted in the name's own size, the foot of the paper before its head). It is the FINISHED drawing's corner, which is what the name stands on, whatever the picture on the sheet shows before Play (an earlier moment, a wrapping paper); looked for once, as the sheet opens, and nothing pressed there after moves the name. That is sent with the post and never kept with the drawing: the drawing may have changed by the next time, and nobody chose it. What somebody slid is kept, with the words, and comes back with the drawing, a draft, Back to your Studio and Post it again.
+KEPT AS HOW FAR ACROSS AND HOW FAR DOWN, OF THE ROOM IT HAS ("0 1" is the bottom left), and not as a point on the paper: a name is as wide as its owner's hand made it, and is another size on every screen, so a corner is a corner everywhere. A small column of its own beside who the words are for (`skribl_post_bloobs.place`; a nullable column, no data work), because a card draws a name before anybody touches it and never opens the words.
+SAID ONCE, EVER, on the name, in the tips' own bubble: "Slide your name anywhere on it."; and the name slides a little and back to show what is meant. Tips stay under every sheet by an old rule (one lay on top of the Post sheet once), so this one is put IN the sheet (`hints.js`, `into`), solid, since it lies over the sheet's own words.
+A TOUCH IS STILL A TOUCH, AND IS ANSWERED AS THE FINGER COMES UP. A tap that comes within a quarter of a second of a slide is one Chrome keeps to itself (it takes it for the stopping of a scroll): the finger goes down and up and there is no click, five times in eight. FOUND BY A ROW THAT WAS RED ONCE IN A WHILE, and would have been a name that now and then does not answer.
+AND WITH A MOUSE the picture under the name began to be carried off (a browser's own way with a picture), and the name with it was let go: found the same way.
+THE KEYS: the arrows move it, a little at a time, for whoever has no finger on it.
+WHAT ELSE STANDS ON A DRAWING STEPS ASIDE wherever the name is: how long it took, Draw back, the player's bar.
+FLIP: shared, the one Post sheet.
+AGAINST THE PILLARS: powerful, anywhere; playful, it is under your finger; simple, it is already where it should be; kind, it never lands on what you drew, and nobody has to do a thing. DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? A painter signs where the picture asks for it.
+THREE OF ITS FAULTS WERE FOUND BY READING IT THROUGH AGAIN, the suites green: any press on the sheet sent the name to the bottom right and back; the corner was the picture's and not the finished drawing's; and a name somebody had put at the bottom right themselves was kept as if nobody had.
+CHECKED: `verify_nameplace.py`; each of thirty-six things taken away in turn, its rows red.
+ON APPLE'S OWN iPHONE 17 (the simulator; `cal/lab-names`), with a finger, light and dark: slid, it stands where it was let go, and the sheet under it does not move; a tap straight after a flick is answered; carried off the paper it stops at its edge; and what is said once is said, once. ONE THING THERE WAS NOT RIGHT AND IS NOT EXPLAINED: the first sheet of the first run, in the first minute of a cold Mac, had their name on a paper with no drawing on it. The three sheets after it had the drawing, and so had all three of a second run. The Pad has no answer for a canvas an iPhone lets go of, which is one way it could be (FUTURE 6bm).
+TWO CHECKS OLDER THAN IT MENDED ON THE WAY: `verify_sheetstill` took a glide that sets out again for a hop (red once on GitHub, on this branch: the wrapping paper's own picture coming one frame after the glide began; made to happen here, and the old real hop put back is still caught); and `verify_ways` 10 read where the name stands while the tip was nudging it (red once in the iPhone's engine).
+NOT TESTED: the owner's own phone.
+
+## After v331 -- The clips in How it works, filmed again (Dec 29, morning; THE OWNER, of what was started and not finished: "Then finish all those things")
+
+TWENTY-NINE OF THEM, light and dark, still had the old bar: "skribl pad" written in it, and Tune's button, which went with the pill (Dec 28). Filmed again in the real Pad and Flip as each was, by the same script; the lesson and the pace are what they were.
+EACH LOOKED AT, three moments of every one, and two beside the old ones, twelve moments each. They weigh 38.8 MB in all where they were 37.9, and a page loads the one it plays.
+CHECKED: `verify_helpdemos.py`, `verify_helpclaims.py`, `verify_learncard.py`.
+
+## After v331 -- Your name on a computer's Post sheet stood a few px off (Dec 29, 9:26 to 10 AM; Cal's own fault, live for the owner alone from 9:08)
+
+WHAT WAS WRONG. On a computer the Post sheet comes up from 0.97 of its size. The name measured itself on the way up, by what was seen then, so it was a thirtieth too small and stood up to a twenty-fifth of the picture away from where it had been put, and stayed so: nothing that is watched changes its size as a scale goes. On a phone the sheet only slides up, so there it was right. WHAT WAS KEPT AND POSTED WAS RIGHT ALL ALONG; the sheet's little picture was not.
+THE CHECK HAD SAID SO, AND IT WAS READ WRONG. The iPhone's engine was red on it before sliding went in, and Cal called it the check's: a sheet read while it was still rising. The check was made to wait, sliding went in, and the same row came back red with the same numbers. #1599's words on it are wrong; this is what it was. Here it had been green because this box's browser is a phone in that row, and that engine a computer.
+MENDED: the picture is measured as it is laid out, whatever it is seen at, and once more as the sheet stops (`lib/postname.js` sizeNow). A row of its own on a computer, in every engine: red on what was live, .845 .262 shown at .805 .239.
+TWO OLDER ROWS MENDED BESIDE IT, neither of them about names. `verify_sociallikes`, red on main after #1598 (PostgreSQL 1): a glide read after a frame five frames long is five frames on, and is judged so now (made to happen here by holding the page as the glide set out; a real snap is still red). `verify_musicthree`, red on a branch, here and on main alike: a beat tapped by a timer is as fast as it was really tapped, 118 where the timer had been asked for 120.
+FLIP: shared, the one Post sheet.
+
+## After v331 -- Make says whether a drawing's words go with it (Dec 29, morning; THE OWNER: "Yes", to the first of two ways drawn)
+
+WHAT WAS MISSING, seen by Cal on Dec 28 and kept as a question of look: a drawing with words, added to a post, showed no sign of them in Make. Whoever had said "Just for me" on the Post sheet had only their memory for it.
+AS IN THE PICTURE: one more quiet line under the drawing, over who can draw back on it. "Its words go with it · Change"; "Its words are just for you · Change". The other way drawn was the maker's name on the picture, as on the post: it says that there are words, and not who they are for.
+CHANGE IS THE EDITOR'S OWN SHEET, AT THAT CHOICE, and not a second pill in Make: a choice in two places can say two things, and this one is who may read somebody's words.
+FOUND BY PRESSING IT, and mended for Edit drawing too: a drawing already in the post, opened again before anything was written, had its sheet start at Post as art (the rule was: art where nothing is written yet), so its big button would have posted the drawing there and then, and in the check it did. A drawing that is in the post starts at Add to a post.
+AGAINST THE PILLARS: powerful, not touched; playful, not touched; simple, it says it where you are looking; kind, nobody finds out after posting who can read them. DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? What is private stays so on purpose, and not by luck.
+FLIP: the same.
+CHECKED: `verify_bloobpost.py` 13. NOT TESTED: a phone.
+
+## After v331 -- Four loose ends of the keeping (Dec 29, 7 to 8 AM; THE OWNER, of what was started and not finished: "Then finish all those things")
+
+1. FLIP GOES ON ASKING FOR A PHOTO THAT CAME LATE, as the Pad has since Dec 25. It asked its store once, as it opened, and where that one answer was late or refused, "Media missing" stood for the whole visit over a photo, a song or a paper that was kept. It asks three times by itself now, after a save, as the page is looked at again and as a drawer opens; not where the store has answered that it has none, not with the pen down, and not in a tab whose flip another tab has gone on with. WHEN IT IS ASKED IS ONE PIECE NOW, for both editors (`lib/othertab.js` again); what is owed stays each one's own. It was first written for Flip a second time over, and the rule that counts what the two editors have twice (`verify_surfaces`) said no.
+2. A LONG DRAWING SAVES IN A MOMENT. A save writes each of a drawing's points out in letters until there are so many that they are packed (`lib/pointpack.js`), and that began at 20,000, for room alone: so a drawing just under it was the slowest there is to save, and the next line felt it. It begins at 4,000 now, about three minutes of drawing, in both editors. MEASURED with the CPU 4x slower: one of 19,000 points is saved in 19 ms where it took 74, and read back in 5 where it took 39; and the most a plain one costs now is 12, inside one frame of the screen. It takes a fifteenth of the room. Everything that opens a kept drawing has read a packed one since they came.
+   AND A DRAWING THAT COULD NOT BE OPENED IS SAID. Where the packer's own file does not come (a weak signal), a packed drawing cannot be read that visit: it is kept, and set aside whole if somebody draws, but the canvas was empty and nothing said why. "Your last drawing is safe. It couldn't be opened just now.", and Try again. In Flip too.
+3. TWO TABS TIDYING IN THE SAME INSTANT. Where an old photo's bytes were moved to was written down in one list, read and written whole: two pages at once each wrote it without the other's, and the photo was nobody's, for the next sweep to take. Each place has a key of its own beside the list. MADE TO HAPPEN on the code before: the photo went.
+4. THE POST SHEET OPENS AT ITS HEAD. Closed scrolled down and opened again, it opened scrolled down, its picture out of sight; seen while sliding a name was being checked.
+PAD AND FLIP: one code for both in all four, but for what each has that can be owed.
+CHECKED: `verify_flipbytes.py` 15 and 16, `verify_ownbytes.py` 6, `verify_sheetstill.py`; each part taken away in turn, its rows red.
+
+## After v331 -- Report a problem, and it arrives (Dec 29, morning; THE OWNER: "When I hit report a problem, then copy info, where do I report the problem?", "Just that dead end", and "Yes" to it as in the pictures)
+
+NOWHERE, WAS THE ANSWER. The Pad's sheet copied what the page says of itself and said to send it, and never where. It was written before there was a site to send it to.
+AS IN THE PICTURES: one question, "What happened?", a row that opens on everything that goes with it, and Send. It lands on the admins' Reports, with who sent it and a way to write to them. Anybody may, signed out too (not getting in is a problem to have), ten a day each; and it is at the foot of Settings and of the page somebody joins on, and in the menu of a drawing's link.
+WHAT GOES IS WHAT IS SHOWN, word for word, and never a drawing, its title or its sound; Privacy says so, and that one is deleted a month after it is done. With its teller's account it goes at once.
+NO TOKEN, AND WHY: only that the page is the site's own is asked. What it writes is a line that admins read, and a page a phone has kept for no signal has an old token on the one day it is needed most.
+SKRIBL BY ITSELF COPIES, AS IT ALWAYS HAS: it has nobody to send one to. A host says where (`set_problem_url`, docs/INTEGRATION.md), and the sheet is this one.
+READ THROUGH AGAIN BY CAL before it went up, five things put right: the sheet stood behind an iPhone's keyboard with Send under it (it stands on the keyboard now, by the Post sheet's own way, moved to `lib/sheetswipe.js` so that there is one); one that nobody answered said "Sending" for good (twenty seconds, then it says so); one that did not go, closed and opened again, no longer said that it had not; a form with no script lost its words where it was not taken; and "deleted a month after" was true only if somebody marked another one done.
+AGAINST THE PILLARS: powerful, it reaches somebody who can mend it; playful, not touched; simple, one question; kind, nothing typed is lost and nobody has to know what a browser is. DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? No, and it need not: it is what lets somebody say that something is in the way.
+FLIP: the same sheet, one file.
+CHECKED: `verify_problem.py`, 33 rows, on SQLite and on PostgreSQL. The keyboard in it is stood in for. ON APPLE'S OWN iPHONE 17 (the simulator; `cal/lab-names`), with a finger and its own keyboard, light and dark: it opens calm, the field and Send both stand over the keys, and typed and sent it says so. NOT TESTED: the owner's own phone.
+
+## After v331 -- Handoff, Dec 29: the signature is live for the owner alone, with evening and with sliding it; the menus and the tide come next
+
+WHERE THINGS STAND. One session, opened Dec 28 at 8:02 PM on the note before this one, at max throughout; its conversation was shortened more than once.
+- LIVE BEHIND THE OWNER'S OWN SWITCH (Settings, Watching, "Drawings with words: A name"; everybody else has the two tabs, as before): the signature on posts, signing it once with a finger, the first name anybody meets (#1594, 5:29 AM); evening, and the place on the Post sheet where a way is picked (#1596, 6:29 AM); sliding your name as you post (#1599, 9:08 AM).
+- LIVE FOR EVERYBODY: two small mends (#1595, 5:34 AM); the Pad and Flip ready sooner (#1597, 7:44 AM); Search puts the accents aside and the Studio's box looks through your words (#1598, 8:06 AM); How it works' clips with today's bar (#1601, 9:52); your name on a computer's Post sheet where it was put (#1602, 10:18; for the owner alone); Make says whether a drawing's words go with it (#1603, 10:25); four loose ends of how a drawing is kept (#1605, 10:35); Report a problem, and it arrives (#1606, 10:52).
+- MAIN'S WHOLE RUNS: 6e1eb7f4 (evening) green, every job. 6ab74117 (the search): one red, `verify_sociallikes`, a check's own, mended in #1602. a41cc3b6 (sliding): two reds. `verify_bloobread` 2: its own little database could not be read for a moment, and its person was "signed out"; the log did not say why, and does since this entry. `verify_socialapp2` 22: a click timed out once, green in the run beside it and alone here, NOT EXPLAINED (a section that stops says its line now). 6f56eed4 (Make's line) still running and 819511ad (Report a problem) waiting as this was written: THE NEXT SESSION READS THEM FIRST, every job. (Everything from sliding to Report a problem was also run whole together on GitHub before it went in: 28 jobs green, one red, `verify_musicthree`, mended in #1602.)
+- NOT SEALED since v331.
+
+WHAT THE OWNER SAID, in order (as typed).
+- ~5:25 AM: "Yes" (to the signature behind the switch, and the two mends, going in).
+- ~5:50 AM: "When I hit report a problem, then copy info, where do I report the problem?"
+- ~6:00 AM: "Just that dead end.  Also, look at loose ends, what your doing now, and anything you started but didn't finish.  Then finish all those things.  But, if we need a new session, position that where it's best to not lose momentum or lose your place.  Let me know the list too"
+- ~6:22 AM: "All yes, but what does this mean: Sliding your name when you post isn't built yet. It's question 6." (to evening going in, sliding, the Studio's search through words, accents put aside)
+- ~8:07 AM: "Yes" (to Report a problem that sends and the line about words in Make, "as in the pictures")
+- ~8:10 AM: "Some of the menus are huge, can they be more manageable?  Like menu with submenu categories, so it more organized and things are more easily reachable.  Make sense?  If not, don't change, but if you can cluster things it might help.  Take your time and queue the idea according to whether it should occur down the road (in a new session)"
+- ASKED at about 9:10 AM and not answered when this was written: "Are Settings and the Post sheet the two you meant?" ASKED with the note that follows this one: whether the tide may go in, its film sent with it.
+
+WHAT COMES NEXT, in this order.
+0. WHAT THE OWNER SAYS of the signature, of evening or of sliding, on their own phone: that first, always.
+1. THE MENUS, CLUSTERED (FUTURE 6bn: measured, with the ways to draw it and Cal's picks). They named it for the new session. Mock first, light and dark, phone and desk, "now" beside each. Settings is 4.3 screens; the Post sheet has 335px out of sight with a drawing that has words. Those two are the default until the owner names others.
+2. THE TIDE, the second of the six ways: written, on `cal/tide`, NOT MERGED. Its seven suites are green on main as it was at #1602; it has not had a whole run on GitHub, and wants one, on the day's main, before it goes in. Its film was sent to the owner with the question; nothing of it goes in before their yes.
+3. The old tabs come off for everybody once the owner has lived with the signature and says so (FUTURE 6az lists what goes with it that day, Privacy's words among them). 4. Still water, the wind, the pen, the lamp, one at a time. 5. The three that open their own way, each drawn beside a name first.
+6. FUTURE 6bm: what an iPhone does with a canvas it lets go of.
+7. SMALL, SEEN AND NOT TOUCHED: leaving full screen on a tall drawing's page goes back to the page's top. WHILE THE SITE IS LOCKED ("Coming soon."), Report a problem is the owner's alone to send, like everything else past the splash; the day it opens, anybody's (social/lock.py).
+BRANCHES. NOT TO BE DELETED: `cal/lab-iphone-engine`, `cal/less-to-do-at-the-start`, `cal/speed-rigs`, `cal/tide`, `cal/lab-names` (the signature and the sheets on the iPhone's engine and on Apple's own iPhone: a push with [webkit] or [iphone] in its message, and [slide], [report] or [few] for less of it). About 250 older ones only the owner can delete.
+
+LEARNED.
+- A CLAIM IS WRITTEN WHEN THE RUN HAS REPORTED, NOT WHEN IT IS EXPECTED TO. The search was told to the owner as checked on PostgreSQL when three of its rows had been mended there and not run again; it was run whole after it was live (71 of 71), and they were told so.
+- A CHANGE TO BOTH EDITORS BEGINS WITH WHAT THE OTHER HAS: Flip's asking again was written a second time over the Pad's, and `verify_surfaces` said no. One pacer now (`lib/othertab.js` again).
+- A NEW FUNCTION'S NAME IS LOOKED FOR FIRST in the editors' files: `flipOwed` was there already, and the later one won, with nothing said.
+- ON AN iPHONE, WITH ITS KEYBOARD UP, a fixed sheet's box is given where it is SEEN: a test that takes the page's shift off it taps off the screen.
+- THE BOX FILMS IN REAL TIME: a clip is filmed with nothing heavier beside it than a browser at `nice -n 15`.
+- A TEST THAT SAYS NO IN ANOTHER ENGINE (WORKING-AGREEMENTS, "A red in another engine is a fault"): sliding went in over one, and was wrong on every computer for an hour.
+- SQUASHED PIECES AND A BRANCH THAT HELD THEM ALL do not merge back by themselves: the last one's own difference is laid on main as it is (`git diff <where it left main> <its last own commit>`, `git apply -3`), and committed with both parents.
+
+## After v331 -- The tide, the second of the ways the words can come (Dec 29, written 2 to 3 AM; merged that day on the owner's yes, behind the same switch as evening)
+
+THE OWNER'S YES to the tide was given on "Yes or no" (Dec 28), one of six, "one at a time", evening first. It was made while the pieces before it were run whole and waited on their yes: it is shown after evening is, and not with it. ON DEC 29, about 11:11 AM, they asked "Did you put the tide in?": it was not in, and had not been asked for in that session; they were sent its film, ten seconds, and asked whether it might go in for their account only, with one small mend beside it (below). "Yes", a minute or two later.
+
+WHAT IT IS. Their name touched, the water comes in over the drawing from the foot of the paper to its head, two waves, the far one paler, each with a white edge; and goes out again from the words, which are on a paper washed clean, in their own ink. Touched again it comes in over them, and goes out from the drawing. Under three seconds each way. As the drawing is signed, one small wave laps at its foot.
+WHAT CHANGED FROM THE MOCK:
+- IT IS LAID OVER THE PICTURE, as evening is, so a photo has it: a coffee with a little boat in it goes under.
+- ONE SEA. In full screen it is the glass's, and not the paper's: painted once behind the paper and once on it, from one corner, so there is no seam where they meet.
+- NO DINGE. On dark paper the wet shine it leaves was grey; it is violet.
+- THE NAME'S INK TURNS AS THE WATER PASSES IT, and as quickly: at the pace of evening's it wore a violet haze on bare paper for a third of a second.
+WHAT A WAY SAYS OF ITSELF is one thing more general for it: what lies over the paper at each moment (`over(s, y, h)`), and nothing at the end, where evening has its night.
+FOUND BY IT, in evening: in full screen on a computer the controls' own fade lay over the night as a pale haze (mended there).
+
+CHECKED. `verify_tide.py`, twenty rows, on browsers at 2, 3 and 1.25 dots. SIXTEEN BREAKS, every one red; two got past at first, one because no motion had been asked by its end alone, one because what it broke could not be seen.
+AGAINST THE PILLARS: powerful, any drawing has a sea; playful, a wave; simple, one thing to touch; kind, it washes nothing away: the drawing is there when it goes out. DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? One more way for their words to be theirs.
+IN THE iPHONE'S ENGINE (WebKit on GitHub): every row, at the first asking. WHOLE, ON GITHUB (52502470960, 7593014): 27 jobs green, every suite of the ways on both databases, and two rows elsewhere that a busy machine trips (evening's entry, above).
+RUN AGAIN ON THE DAY'S MAIN before it went in: its rows, the ways' and the rest are in its pull request.
+
+## After v331 -- The tip about sliding your name stands on the name (Dec 29, morning; the owner's "Yes", with the tide; for the owner alone)
+
+MAIN'S RUN AFTER #1603 (52574229986, 6f56eed4) WAS RED ON ONE ROW, `verify_nameplace` 6: on a computer the arrow of "Slide your name anywhere on it." stood 3px off the name. A GUESS MADE TO HAPPEN: the Post sheet comes up from 0.97 of its size there, and the tip waited for two frames that found the name in one place. On a machine held up as the sheet rose, two did, half way: held so on purpose, the arrow was 3, 9 and 11px off, and stayed there.
+MENDED: it asks the sheet itself whether it has stopped (`lib/postname.js` tell). A row of its own, on a computer and on a phone, the rise held half a second half way: red without the mend. (A phone's sheet only slides up, and the tip goes up with it.)
+FLIP: shared, the one Post sheet.
+
+## After v331 -- The big menus, made small: Settings and the Post sheet, two ways each, drawn on the real pages; the owner's picks; and Settings, built (Dec 29, 11 AM to the afternoon)
+
+THE ASK (Dec 29, about 8:10 AM): "Some of the menus are huge, can they be more manageable?  Like menu with submenu categories, so it more organized and things are more easily reachable." Measured and queued that morning (FUTURE.md 6bn); drawn in the session after.
+THE PAGE, "Two big menus, made small": https://claude.ai/artifact/LReCLkhEQv4JUjN3HUg8uv (the owner's alone; slug 9d4e6857-05a7-435e-ba8c-5c8533dcfbc1). Four screens. The first two are a phone in their own frame (402 by 812) with today's beside two ways, each a REAL page of a practice Blooby, frozen: Settings with its places, and the whole Pad with a cat on it, words behind it and its Post sheet up, so the slider, the papers, evening, the tide and sliding the name all work. Then a computer at their own window's size (1504 by 744), then the taps, counted, and Cal's pick.
+
+MEASURED, on their phone, with an iPhone and a Windows computer signed in, a passkey on each and notifications on:
+- SETTINGS IS 3,999px, SIX SCREENS of what shows between the top and the bar (it was 3,514 with notifications not turned on, that morning's count). Signing out is over four screens down.
+- THE POST SHEET with words: 1,135px in 800. On their computer's window, 1,056 in 720, and the drawing on it is 213 by 160: it gives its height to everything under it.
+
+SETTINGS, TWO WAYS.
+- A, A LIST (Cal's pick): Theme's switch where it always was, then a row for each place that says what it is set to ("Artist's pick · quiet · as they open", "iPhone and Windows computer", "Nothing needs you"), in How it works' own rows with the passkeys' tile; each opens a page of its own, and its arrow comes back. Eleven cards become seven rows, and Sign out. One screen; no place behind it is much longer than one (Notifications, the longest: 768 of 713). On a computer the list stays at the left and what is open stands beside it.
+- B, OPENS THERE: the same list, a row opening where it is, one at a time. 1,600px while Watching is open.
+WHERE EACH THING WENT: "New posts start as" and "Moving on your page" are Your posts; Muted and Blocked one place; Your passkeys, and Signing out as Signed in, a place each; Running Blooby goes straight to its page, a tap sooner; Delete my account… at the list's foot, under the rules. A member's Invite a friend is a row of its own over the rest.
+
+THE POST SHEET, TWO WAYS.
+- A, A LINE EACH (Cal's pick): Its words, Wrap, Viewers start at, Plays, each a line that says what is picked, opening where it stands, one at a time; 800 in 800, the drawing 350 by 263 where it was 320 by 240, and 322 by 242 on their computer. An opened line comes into sight as it grows, in the one movement, and never so far that the drawing goes off the top. It is the owner's own thought of Dec 5 ("Maybe make some accordions like caption and...?") and the composer's lines (2A, Dec 11); and the sheet keeps its one height (Dec 9, "The Post sheet holds still").
+- B, FOUR BUTTONS under the drawing, and one place below for whichever is picked: nothing moves between them, but Its words does not fit it (118px out of sight).
+"Wrap" keeps its name: called "Before Play" for an hour, it met the Before Play of a wrapping paper (Still, Draws itself).
+FLIP: the same sheet, so the same lines. Nothing else of the Pad or Flip changes.
+A TAP FURTHER THAN TODAY, said on the page: turning a notification on or off, and picking how the words come. For the rest a tap takes the place of a scroll.
+CONTRAST, as painted: a row's name 17.9 to 1 and what it says 7.6 (dark 14.0 and 8.6); a line's 16.2 and 9.0 (dark 16.7 and 9.7). Today's inks, on today's grounds.
+AGAINST THE PILLARS: powerful, every control is still there; playful, it is the drawing that gets bigger; simple, one thing to learn, a line says what is picked and is touched to change it; kind, nothing to hunt for. DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? A little: less menu, more drawing.
+PRESSED in the iPhone's engine before the owner was told of it (WebKit on GitHub, runs 52592656176 and 52594428702), light and dark: every row, line, switch and slider, 90 rows. THE RUN BEFORE IT was red on one row, which was the check's: "about a screen" had been written as 60px past it, in this box's letters, and in that machine's wide ones Notifications is 97. AND ON APPLE'S OWN iPHONE 17 (the simulator, iOS 26.5, the page's words a quarter larger): looked at, light and dark, all right. NOT TESTED: the owner's own phone.
+Its source: `cal/lab-iphone-engine`, harness/lab/menus; the prototype, `cal/menus`.
+
+THE OWNER'S PICKS (12:25 PM): "If I say an and b to the first two choices, what do I need to still decide?" Answered: one thing. B, as drawn, has four buttons, and Its words does not fit under them; five (Words, Comes, Wrap, Speed, Plays) splits it, and each is said by its own name; Cal's pick, shown beside the four. At 12:41 PM: "Yes you are right about a and b.  Then I like your pick of 5 buttons". So SETTINGS IS A, AND THE POST SHEET IS B WITH FIVE BUTTONS. The sheet is the next change, with its own entry.
+
+SETTINGS, AS BUILT, is the picture, and what the picture could not say:
+- EVERY FORM COMES BACK TO ITS PLACE, saying there what it did. AND ITS ARROW IS NOT "THE PAGE BEFORE": the page before a renamed passkey is that place with the old name on it. So a place's arrow is always the list, and the list's never leads into one of its places.
+- WHAT A ROW SAYS IS SAID IN ONE FILE (social/places.py), and a switch's answer carries it, so on a computer the list at the left changes as the switch beside it is pressed; one that did not reach the site changes nothing.
+- NOTIFICATIONS' ROW IS THE DEVICE'S: push.js fills it, from the first frame with what it said the last time.
+- A BROWSER THAT CANNOT BE NUDGED was shown nothing at all in Settings; now it has the row, and its place says so. Cal's call: a row that comes and goes is a jump, and "where is it?" is worse than "not here".
+- BETWEEN A PHONE AND A FULL WINDOW (900 to 1149px) there is not the room for two columns: the list, or the place.
+- A WAY-BACK LINK lands on Passkeys, not on the list: the new one is there, and the lost one to remove.
+
+REHEARSED (harness/tools/rehearse.py: main running, this in its place, main put back, this again): 50 of 50.
+READ COLD, AND IT FOUND EIGHT, two of them the worst in it. The reader had the code and what it was for, and nothing else. (1) THE ARROW WENT ROUND AND ROUND: Cal's first rule for it (a page a form came back to goes to its own address) sent the list's arrow back into the place, and the place's to the list, for ever; the profile was never reached. After any form in a place, and after the test nudge. The suites were green and the whole battery too, since every row pressed one arrow and none pressed two. (2) The same rule had changed the arrow on Reports, which nobody had asked. (3) Notifications' row said Off, and kept it, whenever the site was not reached. (4) A list the browser brought back had its rows put right and not the switches beside them. (5) A switch that was off the screen as the page came never had its tint. (6) Notifications was an empty screen without scripts. (7) and (8), a member taken down put out of their place, and the keyboard put back at the top of the page after Unmute. ALL MENDED THE SAME AFTERNOON, a row for each, each shown red without its mend. LEARNED: a way back is checked by pressing it until you are out.
+LEFT, AND SAID: two different switches of Watching pressed within a tenth of a second can leave its row without one of them until the next page.
+
+## After v331 -- The Post sheet, five buttons, built (Dec 29, afternoon; the owner's pick B: "Then I like your pick of 5 buttons")
+
+THE ASK AND THE PICKS are in "The big menus, made small", above. This is the second of the two.
+
+AS BUILT it is the picture: under the drawing, Words, Comes, Wrap, Speed and Plays, each saying what is picked, and one place below for the row of whichever is up. The same sheet serves the Pad and Flip, so both have it (a Flip has no Speed). Every control is the one that was there, in the row it was in; nothing a post carries has changed.
+
+WHAT THE PICTURE COULD NOT SAY:
+- THE DRAWING IS THE SIZE IT IS TODAY on the owner's phone, 320 by 240; the picture had it at 352 by 264. At that size the last line under Comes and under Wrap was out of sight, 37 and 47px down; now every row is whole, with nothing to scroll. Said to the owner. On their computer's window it is 248 by 186, where it was 213 by 160.
+- THE FIRST ROW IS THE FIRST THAT IS THERE (Words, where there are some; else Wrap) until somebody picks one; then theirs is the one that is up, the next time too.
+- A DESK'S CARD STANDS WHERE ITS TALLEST ROW FITS. It opened centred on the row that is up, and Flip's then ran 15px past the window as Comes came up. Found by the new check.
+- A TALL DRAWING UNDER ITS TWO TABS (everybody but the owner, for now) gives a little of its height, so that who its words are for stays in sight over Post.
+- HOW IT COMES STAYS under Just for me: they are still words the maker can watch come.
+- THE BUTTONS ARE TABS to a keyboard and a screen reader: one stop, the arrows between them.
+THE FOUR PILLARS: powerful, everything is still there; playful, the drawing keeps the middle of the sheet; simple, five words and what each is at; kind, nothing jumps and nothing hides under Post. DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? A little: less to get through between making it and letting it go.
+
+- A HOST'S "CHANGE" OPENS THE SHEET ON ITS OWN ROW: "Viewers start at Auto · Change" under a draw-back or a comment's drawing goes to Speed, "Before Play · Change" to Wrap. MISSED BY CAL AND FOUND BY THE CHECKS THAT WERE THERE (verify_socialcomments 54, verify_socialdrawback 25): the sheet came up on Wrap whatever was asked, since the whole of it had always been in view.
+
+CHECKED: verify_postchoices, new, 15 rows, on the owner's own phone frame, their computer's window and a laptop's; fifteen breaks in copies of the tree, each caught, TWO OF THEM ONLY AFTER THE CHECK WAS MENDED: its phone had no home bar, so it was 34px kinder than the owner's, and a looser Wrap row still "fitted". A THIRD had broken nothing: a rule of this change's own that did nothing, taken out. The checks that press the sheet's rows press the button first (browsing.post_row).
+AND THE PLAYER'S BUDGET, again: a line for the lit button in the shared forced-colours block went to the player whole, 50 bytes over. It is said on the button instead, as an outline nobody sees until colours are forced.
+WHOLE, ON GITHUB, with Settings' mends under it (52626989169): 23 jobs green, six red on three rows, the same on both databases and all of them checks that looked for "Viewers start at" standing open on the sheet (`verify_gallery`, `verify_composer`, `verify_socialposts`): they look for Speed's button now, and are green whole here (234, 62, 86). `verify_gallery` was on Cal's own list of the suites that read the sheet and had not been run. Nothing but those checks changed after that run.
+NOT TESTED: the owner's own phone and Windows; Segoe UI.
+
+## After v331 -- Handoff, Dec 29, evening: the tide and both small menus are live; a clean table, and everything on the shelf in one list
+
+THE OWNER ASKED FOR IT, about 12:50 PM: "Once you finish all these jobs can you tidy up, white glove and start a new session?  Clean up all other sessions first and make sure the tree is clean and do a very comprehensive handoff so we can get to a clean tidy place to address anything that has been shelved or requires a new session to think about". So this one is longer than the ones before it: THE SHELF, below, is everything that was shelved, half-decided or never answered, read out of FUTURE.md, the handoffs, the audits and the device list on Dec 29, with what turned out to be built already taken off.
+
+WHERE THINGS STAND. One session, opened Dec 29 at 11:04 AM, at max throughout; its conversation was shortened once.
+- LIVE, FOR THE OWNER ALONE: the tide, the second of the six ways the words can come (#1608, 12:39 PM), and with it the tip that stands on the name.
+- LIVE FOR EVERYBODY: SETTINGS IS A LIST OF PLACES (#1609, 4:11 PM) and THE POST SHEET'S FIVE BUTTONS, on the Pad and Flip (#1610, 4:28 PM; both on blooby.app at 4:30).
+- MAIN'S WHOLE RUNS: 1385f8e7 (the tide) green, every job. 7ffe547a (Settings): 29 jobs green, one red on two rows of `verify_follow` (postgresql 4/10), a check's own and nothing of Settings': MENDED, and shown: once Skribl has heard a song its loop glides to the part it would pick, and the check set its own loop in the middle of that glide, which went on over it (16 s became 8.25). The same two rows with the same numbers every time on a page slowed six times; it waits for the song to be heard and its ends to rest. (A person's hand stops that glide: `lib/musicdrawer.js` touched().) TWO GUESSES BEFORE IT WERE WRONG, and only trying them said so: the ears held back changed nothing, and waiting for rest alone was red at full speed. 9e08b648 (the Post sheet) has no run of its own, the next push having taken its place; c2a3e13d, with everything in it, was still going when this was written: THE NEXT SESSION READS IT FIRST, every job, and the run after it. (The same two changes were run whole together on GitHub just before, 52626989169: 23 jobs green, six red on three rows, all three checks that looked for "Viewers start at" standing open; mended, and green whole here.)
+- NO PULL REQUEST IS OPEN. NOT SEALED since v331.
+
+WHAT THE OWNER SAID, in order (as typed).
+- ~11:11 AM: "Did you put the tide in?"; ~11:13: "Yes" (to it and the small mend going in for their account only).
+- ~12:25 PM: "If I say an and b to the first two choices, what do I need to still decide?"; ~12:41: "Yes you are right about a and b.  Then I like your pick of 5 buttons".
+- ~12:50 PM: the ask above.
+- ~2:33 PM, with a close-up of the Post sheet's Comes button: "Next session, let's take a look at the  "comes" icon and text.  What does it do (text) and what icon would be better?" Answered the same minute what it does. THE FIRST THING OF THE NEXT SESSION (below).
+Nothing asked of them is unanswered but whether to make that tick in GitHub's settings (11 on the shelf).
+
+THE NEXT SESSION'S FIRST JOBS, in this order.
+0. What the owner says of the signature, the tide, evening, Settings or the Post sheet on their own phone: that first, always.
+1. READ MAIN'S RUNS after #1609, #1610 and this note, every job.
+2. THE COMES BUTTON, its word and its mark, drawn beside today's (their phone and their computer, light and dark). WHAT IT DOES: picks how your words come out when your name is touched. WHY IT FAILS: "Comes" is half of "How it comes", and the mark is a star over a wave, all three ways at once and so none. CAL'S FIRST THOUGHTS, said to them, not picked: the mark follows what is picked (a pen stroke for Ink, a star for Evening, a wave for Tide); the word "Appear", or "Magic". Not "Reveal": Flip has a tool of that name. The row's own title, "How it comes when your name is touched", is said again with it. Only the owner has the button so far.
+3. Then the shelf, with the owner, one thing at a time.
+
+THE SHELF, WHOLE. The page they have of it, in plain words and numbered the same: https://claude.ai/artifact/5CNa78zhKgxcrhfKgjNk3q (Yes, Later or No on each, kept on their device, and one button that copies the answers for the new session)
+
+A. WAITING ON THE OWNER'S WORD (a line is enough for each).
+ 1. The Comes button (above).
+ 2. The signature for everybody: once they have lived with it. The two old tabs come off that day, and what goes with them (FUTURE 6az, Privacy's words among it).
+ 3. DRAW TO IT: the song plays while you draw, and the Pad keeps where in it each line fell. "I like this idea, but we need to refine it" (Dec 22): five questions, 6bf.
+ 4. DRAW LIVE: "Important feature!" (Dec 22): seven questions, 6bg, and what a line held open to each watcher costs, estimated first.
+ 5. What BloobToob shows beside the Gallery's eye: A to D, or somebody drawing now (6ba; waits on 4).
+ 6. REAL PEOPLE FIRST: three to five friends with their invites (6ay 21). Before it: the ten-minute device check (docs/DEVICE-CHECKLIST.md) and backups in a second place (money, held Dec 6).
+ 7. How a drawing's impact is known on a profile's tiles, in Search and on the Studio's released pieces (6ao). They have ideas of their own: ask for them first.
+ 8. Blooby as an App Store app (6bh; Apple's yearly fee).
+ 9. Signing in by a code by email (6bj): parked by them; an email service costs.
+10. Small and theirs: bloobtoob.com sent on to blooby.app/bloobtoob where the name was bought; whether /feed and /host/, two developer demos, may show once the lock is off; the Gallery's address, /explore.
+11. The old branches on GitHub: 230 of the 262 hold nothing that is not in main or did not go in by a merged pull request of their own (each asked of GitHub, Dec 29), and may go, by the owner alone: A SESSION CANNOT DELETE A BRANCH. Cal asked whether to, without reading that here first; the owner, about 5:35 PM: "Yes but I'm not sure that you can", and they were right. Tried on one, it was refused by the connection a session goes through ("Write access to this GitHub API path is not permitted through this proxy"), as it had been before (above, "Deleting a branch from here is refused"); nothing was deleted, and no way round it was looked for. NOT TO BE OFFERED AGAIN. Cal's pick, told to them: leave the old ones, which cost nothing, and tick "Automatically delete head branches" in the repository's settings, so new ones go by themselves. KEEP cal/lab-iphone-engine (the ways kept for another day, and the iPhone's engine), cal/speed-rigs, cal/lab-names, cal/less-to-do-at-the-start. AND 28 MORE STAY UNTIL SOMEBODY READS THEM, since each has commits no merged pull request of its own carried: some are only main taken in once more, some went in by another branch, some are experiments. They are `cal/adoring-ride-3knlek`, `cal/ask-the-store-again`, `cal/audit-photo`, `cal/brave-brahmagupta-krx2xn`, `cal/elegant-darwin-ec4g1i`, `cal/great-hawking-uptibk`, `cal/keen-brahmagupta-ki3p0a`, `cal/lucid-rubin-jzqtab`, `cal/magical-einstein-20wnw7`, `cal/nifty-thompson-oqkywl`, `cal/no-signal-page`, `cal/one-keeper-of-the-words`, `cal/open-a-file`, `cal/pad-ahead`, `cal/pad-while-the-splash-plays`, `cal/passkey-shown-first`, `cal/the-museum-ways`, `cal/the-signature`, `cal/three-looks`, `claude/browser-vs-local-coding-88yabb`, `claude/four-together`, `claude/kept-and-edge`, `claude/kept-too-next`, `claude/make-centre`, `claude/new-session-dv5epf`, `claude/new-session-xgaf7l-handoff`, `claude/seal-v323`, `claude/two-more`.
+
+B. NEEDS A FRESH THINK, then a drawing of it.
+12. BECOMING (6bc): "Draw from here", a new draft from a moment of an old replay; and "What stayed with you?", theirs goes and a blank paper is left.
+13. THE WORDS AS AN ART FORM OF THEIR OWN (6az): a Bloob with no drawing behind it, one file for both or a file each, a page of its own in Make; lyrics in time with the replay.
+14. Selling a Skribl, numbered editions and a certificate of authenticity (6ag, 6bb): a lawyer first, then money.
+15. Draw Together (6an) and the compatibility profile (6ap), weighed with "no psychological profiling" (6bc).
+16. Blooby, more himself (6am): scratch to watch, words in your hand, drawn reactions, pass the page, your year in drawings, the daily doodle.
+17. The sticker tray (6ay 17), shelved whole: the Pad's half drawn again first.
+18. The big tools: two layers (6d), several loops in one Flip (6k), a smudge that carries ink (6f), a clip or a video to draw over (section 4).
+19. The Colour block (6j): shelved; the nib on violet undecided. A name to own (6aj): shelved.
+
+C. SAID YES TO, OR A PLAIN NEXT STEP; each drawn before it is built.
+20. Still water, the wind, the pen, the lamp: one at a time. Then the small picture, the opera line and the seal.
+21. Describe a drawing, for somebody who cannot see it (B07; its Bloob is not that).
+22. A moving glimpse when a drawing's link is shared (N3).  23. Draw along with anyone (X5).
+24. Your numbers in the Studio, off to start (B14, I21).  25. Download everything of yours (B12), words and all.
+26. An ordered series on your page, then the portfolio (B15, I26).  27. Be the first to draw back (B11).
+28. Flip letters (X1), typed words in a letter (B16), a wax seal on one (6av).
+29. Two hands finished, so its switch can go on (X4), then the conversation as one film (I02).
+30. A faster first open, what is left (18b: music, posting, export, watercolor, Text, recolor, the card on a button; Flip's own files while the splash plays).
+31. Blooby peeking from the empty places (X6); little touches (N6); moving profile pictures (I10).
+32. Everybody in a chain hears of it; a person's page, what they started and what they drew back (6ar).
+33. More Draw along drawings, one a tool (6p).
+
+D. SMALL THINGS SEEN, AND NOT TOUCHED.
+34. Leaving full screen on a tall drawing's page goes back to the page's top (since Dec 28).
+35. What an iPhone does with a canvas it lets go of (6bm): to look up.
+36. The WebM export: the Dec 24 audit's three-page flip at 4 fps wrote one block and said it had succeeded; not seen again, not tried here.
+37. How it works' strip of examples, with a screen reader; what Hot costs once there are many plays.
+38. verify_socialapp2 22, a click that timed out once, never explained. (verify_bloobread's "resting", twice in CI: the rig's SQLite and two writers in one instant; the maker of its posts asks again since #1610.)
+39. Two switches of Watching pressed within a tenth of a second can leave Settings' row without one of them until the next page.
+
+THE FOUR PILLARS, of this list: it is long because nothing said was let go. None of it is owed. The owner names what is next.
+
+BRANCHES AND SESSIONS, tidied. 62 old sessions of this repository are archived, on the owner's word; each was read first, and any can be brought back. Six of them said they held something unpushed: it was commits that had gone into main squashed (each one's last handoff and pull requests are in main). Three sessions about other things are the owner's own, and were left. No scheduled task is on. This session's worktrees, servers, practice sites and temporary files are gone. GitHub holds 262 branches, today's three among them (`cal/tide`, `cal/settings-places`, `cal/post-five`).
+STALENESS, CHECKED: what still described Settings as one page, or the Post sheet's rows as all in view, says what is there now; `docs/COLOR-TOKENS.md` made again; the site's sheet has no class that nothing draws; FUTURE's 6bn marked built.
+
+LEARNED.
+- A WAY BACK IS PRESSED UNTIL YOU ARE OUT. Settings' arrow went round and round between two pages, under green suites and a green battery, because every row pressed it once. A cold reader found it in the code in a quarter of an hour.
+- A ROW THAT WAS ALWAYS IN VIEW HAS DOORS TO IT ELSEWHERE. The Post sheet's rows, put behind buttons, broke "Viewers start at · Change" under a draw-back; the suites of the pages that open the sheet found it, not the sheet's own.
+- A PHONE IN A CHECK HAS ITS HOME BAR (harness/tools/ownphone.py): without it the sheet's new check was 34px kinder than the owner's phone.
+- TWO CHANGES THAT WAIT ON THE SAME MACHINES GO THROUGH ONE WHOLE RUN, the second branch holding the first; each still merges by itself.
+- THIS SESSION WAS THE EIGHTH IN A ROW opened one by the other, and the app allows eight: the owner opens the next one, and the count starts again.
+
+## After v331 -- The Comes button is Appear, and its mark is the way that is picked (Dec 29, evening; the owner's pick A; for the owner alone, as the signature is)
+
+THE ASK (Dec 29, ~2:33 PM, with a close-up of the button): "Next session, let's take a look at the  "comes" icon and text.  What does it do (text) and what icon would be better?" First on the shelf, and the first thing of the session they opened at 5:45 PM: "Max effort. Read docs/NEXT-SESSION.md on main and do what it says.  Also start with the shelf artifact from the last session".
+
+THE PAGE, "The Comes button": https://claude.ai/artifact/CokDBjHgknGSXh5ikLCC7t (the owner's alone). Today's beside three, on the real Post sheet of a practice Blooby, their phone's frame and their computer's window, light and dark; the two pictures of the four were in the conversation too, with the question in words under them.
+WHY TODAY'S FAILED: "Comes" is half of "how it comes", and its mark was a star over a wave, a bit of every way at once and so none.
+- A, APPEAR (Cal's pick): along the row it says what it does, Words, Appear; the mark is whichever way is picked, a line of the pen for Ink, a moon for Evening, a wave for the Tide; the row says it whole, "Words appear when your name is touched".
+- B, TOUCH: a finger, always the same. Clear about when, quiet about what.
+- C, MAGIC: the most playful word; but a wand with stars is what many apps put on their AI button now, and this is a person's own hand. (Today's own star was that one too.)
+THE OWNER'S PICK, about 6:25 PM: "A on the comes button".
+
+CONTRAST, as painted, and today's inks on today's grounds: the name 18.1 to 1 (dark 14.8), what is picked and the mark 10.1 (8.6), all three 8.5 when it is lit (9.8).
+FLIP: shared, the one Post sheet.
+AGAINST THE PILLARS: powerful, every way is still there; playful, the mark changes with you; simple, it says what it does; kind, nothing to puzzle over. DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? A little: their words get found.
+
+AS BUILT it is the picture. What the picture could not say:
+- ONE GOES AS THE OTHER COMES, a fifth of a second, and at once under Reduce Motion. A drawing opened again has its own way's mark as the sheet comes up.
+- THE WAYS ARE ONE TABLE on the sheet (`_ways`, `skribl/templates/skribl/_skribl_post.html`): name, mark, what it does. They were written out in three places. Still water and the rest each come with a row there, and a way with none is red (`verify_postchoices` 6).
+- THE LINE IS SHORT FOR A REASON: drawn first as "How your words appear when your name is touched", 327 of the 350px there are, in this box's letters. An iPhone's run wider, and a second line would push the last one under Post. As it is it has a fifth to spare, and a row holds it there.
+- IN THE CODE it is still `comes`, everywhere.
+CHECKED: `verify_postchoices` 6, new: each way has a mark of its own and only the picked one's shows, as it is painted; one goes as the other comes; a drawing opened again has its own, on the Pad and in Flip; the line. NINE BREAKS in copies of the tree, every one red; one of them was red only because a wait ran out, and says what is missing now. The nineteen suites that open this sheet, whole, here: green, at the first asking (`verify_contrast` and `verify_contrastdark` 375 each, `verify_onepill` 3,145, `verify_ways` 40, `verify_tide` 20, `verify_bloobpost` 77, `verify_nameplace` 33 and the rest: #1616).
+NOT TESTED: the owner's own phone and Windows; SF and Segoe UI.
+
+THE SHELF PAGE TELLS CAL (the same evening). Its answers were kept on the owner's own device and had to be copied across by hand. It has a store of its own now: what is pressed is there to be read (`db_list`, slug 21fb0792-aa0f-41ca-b178-97c29f740078, collection `answers`), and what had been pressed before came with the first opening. All thirty-three were answered by 6:50 PM.
+THE OWNER'S ANSWERS: YES to 1 (this), 2 your name for everybody, 13 words as their own art, 20 more ways for words, 21 describe a drawing, 22 a moving glimpse, 29 two hands, 30 a faster first open, 31 small delights, 32 everybody in a chain hears. LATER to all the rest, and in words, of 3: "Put Draw to it on the shelf." Not one No.
+THEIR ORDER: "What is best order to do all my yeses", and to Cal's answer, 6:52 PM: "Yes, start with my name for everybody". So: 2; then still water, with the wind, the pen and the lamp one after each bigger piece; 21; 31, the moving profile pictures last of the four; 13, talked through first; 30; then what needs other people on Blooby, 29 and then a conversation as one film, 32, 22 (while the site is locked nobody but the owner can open a shared drawing). If friends come sooner, those three move up.
+
+## After v331 -- Your name on drawings, for everybody (Dec 29, evening; THE OWNER: Yes to it on the shelf page, then "Yes, start with my name for everybody")
+
+WHAT IT IS. Whoever posts a drawing with words has their name in its corner, and whoever looks at it, signed in or not, touches the name and the lines become the words. It was the owner's alone for a day, behind a row in Settings. The row is gone, and with it the last page of Blooby's that had the paper's two tabs.
+WHAT GOES WITH IT, the list that was kept for this day (FUTURE.md 6az):
+- PRIVACY says it, and says what it had left out since Dec 27, the words themselves: what is kept of both ("The words you write behind a drawing, and who you said they're for. Your signature, if you sign one: the lines your finger drew, how wide and how quick."), who reads them, and that a signature goes with its account. (The list had Privacy's date moving. It has none of its own: `rules.TERMS_VERSION` is the Terms' and the Community rules', and neither has changed.)
+- HOW IT WORKS: two rows on the site's own ("Read a drawing's words", "Sign your drawings"), and the Pad's and Flip's, under Bloob, say that the name stands in the corner, that it slides, and what Appear is for. Skribl says so only where its host gives names (`names_given`).
+- WHOEVER HAD POSTED WORDS BEFORE anybody could sign is asked at their next, and nowhere else.
+- THE FIRST NAME ANYBODY MEETS, and its line, on everybody's Home.
+AND TWO THINGS SEEN ONCE IT WAS EVERYBODY'S, both words:
+- "EVERYBODY SEES IT, SO A FIRST NAME IS PLENTY", on the strip somebody signs on. People from 13 up will sign there, and a hand that has signed papers does it by itself.
+- EDIT PROFILE SAYS WHAT A SIGNATURE IS FOR to somebody who has never written words behind a drawing: "It goes in the corner of every drawing you post with words. You haven't signed yet, so this is Skribl's hand." It said only "You haven't signed yet, so it's in Skribl's hand."
+A NAME IS READ ONCE FOR A PAGE, and only for a page with a drawing that has words: a feed with none asks the database nothing more than it did.
+THE LAWYER'S NOTE has both, and a question: whether a name drawn with a finger, kept with how wide and how quick its lines were, is ever more in law than a picture of a name.
+LEFT ON THE OWNER'S OWN BROWSERS, read by nothing: the small cookie that remembered their pick, until it runs out.
+
+THE TWO TABS ARE SKRIBL'S STILL, for a host that names nobody, and are held as they were: `verify_bloobread` and three parts of `verify_bloobpost` serve this site with its names taken away (`harness/nameless.py`). What retiring them would take is in FUTURE.md 6az, and that it is not worth doing for its own sake.
+FLIP: the same, one Post sheet and one name.
+AGAINST THE PILLARS: powerful, everybody has it; playful, the first one shows them; simple, one thing to touch, and it is a name; kind, signing is asked once, and said to be seen before it is done. DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? It is their name, in their own hand, on what they made and meant.
+THE OWNER'S OK OF THE WORDS, 7:20 PM: "Yes", to "Are these words good to go live, or would you change any?", over "Your name, for everybody" (https://claude.ai/artifact/8vxZnhS1axbU7UA9VGPTYj, theirs alone): each new word where it stands, on the strip somebody signs on, in Edit profile, How it works and Privacy, light and dark, on their phone.
+
+CHECKED. Here (Chromium), all green once mended: `verify_signed`, `verify_signing`, `verify_ways`, `verify_tide`, `verify_nameplace`, `verify_bloobread`, `verify_bloobpost`, `verify_postbloob`, `verify_postchoices`, `verify_socialbloobs`, `verify_findbloob`, `verify_socialprofile`, `verify_socialwatching`, `verify_socialsettings`, `verify_socialsafety`, `verify_socialauth`, `verify_helpclaims`, the merge gate. Walked on a practice Blooby as three people: somebody else posting words was asked to sign, a friend saw both names on Home, and a stranger with a link saw the name in its corner.
+WHOLE, ON GITHUB (52661571328, c4e0d947), before it merged: 24 jobs green and five red, and every red row was read to its end. TWO WERE OF THIS: `verify_socialapp` 24 asked for the Pad's list of files as a stranger and compared the app's note with it, and a member's Pad asks for the files of their name too now (the app was right, and noted its own); and 12 used Edit profile as "a page that fits a phone", which scrolls now that everybody's signature is on it (Passkeys fits). THREE WERE A BUSY MACHINE, in rows older than this, and each was made to happen here before its mend, with a real fault beside it still red: `verify_problem` made the page's twenty seconds a fifth of one to be given up on and never gave them back, so the real report after it had 200 ms to be answered; `verify_sheetstill` took a glide of 380 ms, over before the page's next frame, for a hop; and `verify_wholesong` (red on main after #1616) the same of the Pad's fade between one time and the next: it judges each frame by its own time now, and so also sees a fade that stops short, which it never did.
+NOT TESTED: the owner's own phone and Windows; anybody else's hand on the strip.
+
+## After v331 -- Handoff, Dec 29, night: Appear is live and your name is everybody's; still water is built, shown, and not in yet
+
+THE OWNER ASKED FOR IT, 8:14 PM: "Let me know when we should start a new session". Told in the same few minutes: tonight, as soon as their name was live, since the conversation was long and had been shortened once already.
+
+WHERE THINGS STAND. One session, opened by the owner at 5:45 PM, at max. (READ BOTH: `get_session` said "medium" while the session's own environment had `CLAUDE_EFFORT=max`, which `.claude/settings.json` sets and which wins. Said to the owner at the start.)
+- LIVE FOR EVERYBODY: THE COMES BUTTON IS APPEAR (#1616, 7:03 PM), its mark whichever way is picked. YOUR NAME ON DRAWINGS (#1617, merged 8:30 PM; seen on blooby.app from outside at 8:34): the row in Settings is gone, and the two tabs with it.
+- BUILT, NOT MERGED: STILL WATER, the third of the six ways the words can come. On `cal/gracious-tesla-bsx5tv`, one commit on top of #1617, with its own entry in the record.
+- MAIN'S RUNS: 3c0fe639 (Appear), 29 jobs green and one red, a row of `verify_wholesong` that a page held up for a seventh of a second trips: mended in #1617. e59096f7 (the names) was going when this was written: READ IT, every job.
+- NO PULL REQUEST IS OPEN. NOT SEALED since v331. The shelf page has 1 and 2 marked done (https://claude.ai/artifact/5CNa78zhKgxcrhfKgjNk3q; its answers are read with `db_list`, slug 21fb0792-aa0f-41ca-b178-97c29f740078, collection `answers`).
+
+WHAT THE OWNER SAID, in order (as typed): "Hi Cal, new session. Max effort. Read docs/NEXT-SESSION.md on main and do what it says.  Also start with the shelf artifact from the last session"; "A on the comes button"; "Put Draw to it on the shelf."; "It says you have my answers recorded.  What is best order to do all my yeses"; "Yes, start with my name for everybody"; "Yes" (to the new words, 7:20 PM); "Let me know when we should start a new session".
+
+STILL WATER, WHAT IS LEFT OF IT, in this order:
+1. THE OWNER'S WORD. Its film (fourteen seconds: a cat, there and back; a jellyfish in full screen) was sent at about 8:17 PM with "May still water go in?", and has a page of its own: https://claude.ai/artifact/HjcrnDznfreEZ5TfTsvsy9 (theirs alone). NOT ANSWERED when this was written, about 8:50 PM: if it still is not, ask once, plainly, with that page.
+2. Its own check, `verify_still.py`, 28 rows, is green here, and nineteen breaks of it red. The merge gate is green. Twenty-six suites that open what it touches were run beside it: how they went is in its own entry, on the branch (two rows elsewhere counted three ways, and count what there are now).
+3. APPLE'S ENGINE has been asked, twice, on GitHub's own Mac and on Linux (52672241991, 52673095603). ON THE MAC EVERY ROW IS GREEN, the swaying too, which is the screen's own chip's. Linux's showed one true thing: a chip's canvas is BLACK until it has shown something, so the drawing's own picture stands over it for a flight's first frames now; and two of the check's own rows, mended, were not asked of Linux again. A real iPhone has not been: that is the owner's. (How to ask from a session's own branch: `harness/tools/ask-webkit.yml`, which comes with it.)
+4. WHOLE, on its branch, by GitHub; then the pull request, and what was checked into its entry.
+Only then the wind, and not before 21 (their order: "the wind, the pen and the lamp, one after each bigger piece").
+
+THE ORDER OF EVERYTHING THEY SAID YES TO is in "The Comes button is Appear", at its end. NEXT AFTER STILL WATER: 21, DESCRIBE A DRAWING, a few words read aloud to somebody who cannot see it, drawn first: where it is written (Cal's first thought, not said to them yet: on the Post sheet, in the Words row, since a drawing with words has most of it already), and what is read out where there is none.
+
+WHAT THIS EVENING TAUGHT, in WORKING-AGREEMENTS now: what changes for a member runs `verify_socialapp` and `verify_socialapp2`; and a row that reads a glide is tried with the page held up from outside, longer than the glide lasts.
+
+TO FILM THE NEXT WAY: `harness/tools/wayfilm.py`, which comes with still water, films any way on a practice Blooby in the owner's phone's own frame, each frame held and painted, as a strip to look at and an mp4 to send.
+
+SINCE THEN, Dec 30, about 2:41 AM. The owner: "Why aren't you just starting the new session?  And yes to still water". They had been told it was time and given the line to paste; "Let me know when we should start" had been read as theirs to open. So: STILL WATER WENT IN from this session, where the yes was given, and the numbered list above is done; MAIN'S RUN ON THE NAMES (52671445228) is green, all 30 jobs; and THIS SESSION OPENS THE NEXT ONE, at max. WHAT COMES FIRST NOW: 21, describe a drawing.
+
+## After v331 -- Still water, the third of the ways the words can come (Dec 29, evening; THE OWNER: Yes to it on "Yes or no", Dec 28; next in their order of Dec 29, right after their name for everybody)
+
+WHAT IT IS. The paper is water. The name is touched and rings go out from it over the drawing, which sways as they pass under it; behind them it is the words, on clear lilac that calms to their own paper. Touched again, rings go out from it and leave the drawing. A third way beside evening and the tide, and the quietest of them.
+THE SAME AS THE ONE THEY SAID YES TO, and where it is not:
+- THE DRAWING ITSELF SWAYS. In the clip on "Yes or no" its lines were moved, one by one, which only a drawing of lines has. Here it is the picture that is bent, dot by dot, by the screen's own chip (WebGL): so a photo and a painting sway too. A phone that has none to ask has the rings, the lilac and the words, and nothing sways.
+- THE WORDS COME BEHIND THE THIRD RING, not the first: so the drawing is seen to sway before it goes, and the ink's first stir (a drawing just signed) is one drop at the name with a ring or two, and no word given away.
+THREE THINGS THAT WERE WRONG ON THE WAY, each seen in a picture before it had a number: two drops at once, ten rings, was busy (one drop, four rings, as in the clip); the lilac lay over the ink and washed it grey (it tints the paper now, and ink stays as black, or on dark paper as pale, as it was); and a wave as steep as the first try swelled a line to a blot where the first ring crossed it (longer and gentler: no two dots of a line come from one).
+ON DARK PAPER the water is a deep violet, and the light beside each ring is violet too: a white one there was grey.
+WHAT EACH OF ITS PARTS COSTS A PHONE: two pictures handed to the chip once, a few sums for each dot at each frame, and one fine line for each ring. What it had of the chip is given back as it lands: a page may have a few at once and no more.
+
+THE ROW OF WAYS HAS FOUR NOW, and only three and a sliver fitted a phone: a sliver looks like a mistake. It sizes itself: all of them whole where there is room (a computer), and else as many as there is room for and a good part of the next, so it is plain that it goes on; and the one that is picked is brought to the middle of it. The three to come need nothing more of it, but one thing: ON A COMPUTER A FIFTH WILL NOT FIT WHOLE, and a mouse has no way along a row; a wheel over it, or arrows, comes with the wind.
+THE BUTTON SAYS "Water": "Still water" fits the owner's phone by 5px and is cut on a small one. Under its picture it has its whole name.
+FLIP: shared, the one Post sheet, and a Flip's words come this way too.
+AGAINST THE PILLARS: powerful, any drawing, a photo too; playful, a drop on somebody's cat; simple, touch the name; kind, the quietest of them, and nothing is hurried. DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? It gives a quiet thing to say a quiet way to arrive.
+
+THE FILM: https://claude.ai/artifact/HjcrnDznfreEZ5TfTsvsy9 (the owner's alone), fourteen seconds, sent about 8:17 PM: "May still water go in?" THE OWNER, Dec 30, about 2:41 AM: "yes to still water".
+
+CHECKED. `verify_still.py`, new, twenty-eight rows in eight parts: to the pixel at 2, 3 and 1.25 dots; the rings out to the furthest corner, never back and never a jump; the drawing swaying under them and nowhere else; the ink as black under the water as on paper; a photo, dark paper, a tall one; touched on the way; one water in full screen; one drop at the first stir and no word of it; a link's page; a browser with no chip; the Post sheet. NINETEEN BREAKS, every one red, three of them only once the rows were given finer eyes (a stir whose rings turned back, water not calm as it lands, a pressed tile left out of sight: a check's own tap brings it into sight).
+IN APPLE'S ENGINE, on a Mac at GitHub (52672241991, then 52673095603): every row, the second time. The first time it said the swaying is there, and Linux's said a true thing: A CHIP'S CANVAS IS BLACK UNTIL IT HAS SHOWN SOMETHING, so for a flight's first frames the drawing's own picture stands over it.
+ITS NEIGHBOURS, here, green: `verify_tide`, `verify_signed`, `verify_signing`, `verify_nameplace`, `verify_bloobpost`, `verify_postbloob`, `verify_socialbloobs`, `verify_findbloob`, `verify_onepill`, `verify_sheetstill`, `verify_sheetfit`, `verify_sheetswipe`, `verify_theme`, `verify_a11ypages`, `verify_helpclaims`, `verify_icons`, `verify_jsstrip`, `verify_player_isolation`, `verify_seam`, the merge gate. `verify_ways` and `verify_postchoices` were red in two rows each, which counted three ways or read the button before its fade was over: mended, and green. The contrast pair, `verify_composer`, `verify_rewrap`, `verify_plays`, `verify_amber` and `verify_dots` too, by 9:15 PM.
+WHOLE, ON GITHUB, on its branch, before it went in (52674753493, c4ba89e5; nothing but this record has changed since): every job green, 29 of them. NOT TESTED: a real iPhone, the owner's Windows.
+
+## After v331 -- Describe a drawing: three places to write it, drawn (Dec 30, 2:48 to 3:30 AM; 21 on the shelf; waiting on the owner)
+
+WHAT IT IS. A few words its maker writes once, read aloud to somebody who can't see the drawing. On file as B07 since an outside developer's review (Dec 14), among the owner's sixteen Yes of Dec 17, and Yes again on the shelf page of Dec 29 (21), where it is next after still water.
+WHAT SOMEBODY HEARS TODAY, read off the pages and not remembered: "Play Theo's drawing, drawn in 32 sec" on Home, on a post and in BloobToob; "Theo Lind: Our cat, who will not sit still for a portrait., drawn in 32 sec" on a tile of the Gallery; its title, "a Skribl, playing back", on the page its link opens. Whose it is, what it is called, how long it took; nothing of what is on it.
+
+THE PAGE, "Describe a drawing": https://claude.ai/artifact/Y5fkahjTts8mckHvCZpW1u (the owner's alone). IT IS HEARD, not only seen: three buttons over a post on Home say it as it is today, described, and with nothing written, in a stand-in voice (Kokoro's, free to use, made on this box; a recogniser was asked what it heard, since Cal cannot listen), with an iPhone's black ring and its strip of words drawn on. Then the places to write it, today's beside them, on the real Post sheet of a practice Blooby: the owner's phone's frame and their computer's window, light and dark.
+- A, WITH ITS WORDS (Cal's pick). The Words button is there for every drawing, and it is the row that is up until somebody picks another, as the first one always is. Under it "Describe it, for somebody who can't see it", one line; the button says None yet, then Described. One place for all of a drawing's words (Dec 20: "never two boxes doing almost the same job"), nothing on the drawing, and the drawing keeps its size.
+- B, ON THE PICTURE. A small "Describe" in its corner, as Bluesky has it: hard to miss, and it sits on the drawing. The corner a cat's ear is in, as it fell.
+- C, A LINE UNDER THE PICTURE, "Add a description", as the sheet's own "Add a caption" is: asks everybody, every time; the line needs its room, and the sheet is full, so the drawing on it is 245 by 184 where it is 319 by 240.
+WHICHEVER IT IS, ONE SMALL PLACE OPENS TO WRITE IN: the drawing whole, the words right under it, Done. DRAWN FIRST AS A FIELD ON THE SHEET ITSELF, and that was wrong twice: with four lines written and a drawing that has words already, 104px of it ran under Post; and over a phone's keyboard (336px), by the sums and not looked at, there was room for the words and the lowest 96px of the drawing, while somebody says what is on it. The same small place opens from a drawing that is posted already ("Describe it", under Edit post in its own ⋯), so there is one to learn and one to keep.
+ITS WORDS: "As you'd tell a friend on the phone", which is how long to be, how plain, and whose voice, in one line. "It's read aloud, not shown."
+LEFT EMPTY, THE DRAWING SAYS WHAT IT KNOWS BY ITSELF: "Theo's drawing, in black, pink and purple, drawn in 32 seconds", its inks by how much of it each is, off the recording. So every drawing on Blooby has something the day this goes in, and its maker is told, under the line, exactly what will be heard if they write nothing.
+
+CAL'S CALLS, on the page as "the rest, unless you say otherwise": nobody who can see it is shown anything new; no computer guesses at a drawing (it would go to another company, and bill, and be wrong about a doodle); a report shows it to whoever reads the report; it goes when the drawing goes; describing a drawing that is posted does not mark it edited.
+ON FILE, not offered: the words told a line at a time as the pen gets there, so that somebody who cannot see it hears it being drawn; and a button that reads them back to their maker, once an iPhone has been asked whether a page may speak with its ringer off.
+
+CONTRAST, as painted, the sheet's own inks on its own grounds: the name of the row 9.0 to 1 (dark 9.7), the line empty 10.1 (8.6), written 18.1 (14.8); B's 18.1 (14.8), C's 7.2 (9.1).
+FLIP: shared, the one Post sheet.
+AGAINST THE PILLARS: powerful, any drawing, old or new; playful, told their own way; simple, one line and one place; kind, somebody who had nothing gets the cat. DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? Yes: they are met by people who could not meet them before.
+
+## After v331 -- Main red after #1620, one job of thirty: two rows that said what a busy machine was doing (Dec 30, 3:43 to 4:15 AM)
+
+Still water's run on main (52724404415, 1fe7b9d2): 29 jobs green, one red (sqlite 13 of 16) on two rows, neither of them about water, both green on the other database the same hour. EACH MADE TO HAPPEN HERE BEFORE ITS MEND, the suite untouched and one thing done to the browser it drives.
+- `verify_bloobread` 2, Skribl's own two tabs in "a face wider than any here": 207px of paper where it is 243. 207 is the ORDINARY face's number, and that was the whole of it: the tabs take their width once, as their own file comes, and the check slipped its wide letters in as the page was DONE loading. On a machine whose last file was slow the tabs had been measured by then. With one file of the page held back a second, the same red, every time. The letters are there from the page's first moment now, as a phone's own face is.
+- `verify_firstlook`, "no task runs a third of the one call": 127 ms where the line was 117 (and once before, on Dec 22: 114 where it was 102). A task is timed by the clock on the wall, and a machine that looks away in the middle of one makes it longer and never shorter. The page stopped for a tenth of a second as the ink is laid: 286 of 502, that row alone. It is asked again now, up to three openings, and one that is free is enough: what a machine did to one it does not do to three, and a page that freezes does it every time.
+STILL RED WHERE SOMETHING IS WRONG, in copies of the tree: all the ink in one task, slices far too long (all three openings, and two rows beside it), a paper that never gives its tabs their room, a corner as round as it was.
+A STAND-IN FOR SOMETHING THAT IS THERE FROM THE START IS PUT IN FROM THE START. A wait would not have helped: by then it had been measured.

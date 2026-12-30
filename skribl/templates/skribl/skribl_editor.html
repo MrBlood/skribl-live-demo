@@ -19,7 +19,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ _brand_name }} Pad</title>
   <link rel="stylesheet" href="{{ skribl_asset('styles.css') }}">
-  {% if two_sides %}<link rel="stylesheet" href="{{ skribl_asset('sidepill.css') }}">{% endif %}{% if not (letters or tune) %}<link rel="stylesheet" href="{{ skribl_asset('sidetabs.css') }}">{% endif %}{% if bloob_goes %}<link rel="stylesheet" href="{{ skribl_asset('papertabs.css') }}">{% endif %}
+  {% if two_sides %}<link rel="stylesheet" href="{{ skribl_asset('sidepill.css') }}">{% endif %}{% if not (letters or tune) %}<link rel="stylesheet" href="{{ skribl_asset('sidetabs.css') }}">{% endif %}{% if bloob_goes %}<link rel="stylesheet" href="{{ skribl_asset('papertabs.css') }}">{% if signed|default(none) %}<link rel="stylesheet" href="{{ skribl_asset('signed.css') }}">{% endif %}{% endif %}
 {# learncard.css: the card on the button (lib/learncard.js), its own sheet so
    the Skribl site can wear the same card; see that sheet's header. #}
 <link rel="stylesheet" href="{{ skribl_asset('learncard.css') }}">
@@ -538,6 +538,7 @@
   {% if not (paper or tune) %}<script src="{{ skribl_asset('lib/composehost.js') }}" defer></script>{% endif %}
   <script src="{{ skribl_asset('lib/drawpaper.js') }}"{% if not (paper or tune) %} data-pad="{{ url_for('.skribl_editor', compose=1, paper=1) }}" data-tune="{{ url_for('.skribl_editor', compose=1, tune=1) }}"{% endif %} defer></script>
   <script src="{{ skribl_asset('lib/postsheet.js') }}" defer></script>
+  <script src="{{ skribl_asset('lib/postchoices.js') }}" defer></script>
   {# lib/rewrap.js: Wrap it again, only when ?wrap= names a posted drawing. #}
   {% if rewrap %}<script src="{{ skribl_asset('lib/rewrap.js') }}" defer></script>{% endif %}
   {# lib/reedit.js: Edit, only when ?edit= names a posted drawing (the Library's Edit). #}

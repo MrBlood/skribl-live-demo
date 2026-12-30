@@ -224,7 +224,7 @@ try:
             const shown = id => { const e = d.getElementById(id); return !!(e && e.getClientRects().length); };
             const box = d.getElementById('postPublicInput');
             return { box: !!box, ticked: box ? box.checked : null, title: shown('postTitleInput'),
-                     caption: shown('postCaptionInput'), speed: shown('postSpeedSeg') }; }""")
+                     caption: shown('postCaptionInput'), speed: shown('postChoice-speed') }; }""")
         check("the sheet asks: the gallery tick is there, and off", sheet["box"] and sheet["ticked"] is False,
               json.dumps(sheet))
         check("...no title field shows (the post's words are its title), nor the gallery caption while the tick is off",

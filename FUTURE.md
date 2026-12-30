@@ -2946,7 +2946,8 @@ sizing) up to 17, then, from Dec 20, by what matters (the owner's "What
 order should we do things?", below); the owner reorders at will. A fix
 merges on green; everything else is mocked first (light and dark, a phone
 and a desk, now beside it) and built only on the owner's OK of its mock.
-The next is the first item marked neither BUILT nor SHELVED.
+The next is the first item marked neither BUILT nor SHELVED. WHAT IS LEFT OF IT, and of every other section here, in one list on
+Dec 29: DECISIONS.md, "Handoff, Dec 29, evening", THE SHELF, WHOLE.
 
 Fixes
 1. B04 Everyone in your people lists. BUILT Dec 17 (DECISIONS.md,
@@ -3130,6 +3131,9 @@ Where the three days and the seven words stand is the newest Handoff's.
     that go with a drawing (a short description read aloud; the drawing's
     own story or lyrics), so they are designed as one, never two boxes
     doing almost the same job.
+    DRAWN Dec 30, three places on the Post sheet to write it, to be heard as
+    well as seen (https://claude.ai/artifact/Y5fkahjTts8mckHvCZpW1u;
+    DECISIONS.md, "Describe a drawing"); waiting on the owner's pick.
 26. B14 with I21, your numbers, behind one switch in Settings, "Numbers and
     alerts in the Studio", off to start (the owner's switch, Cal's A).
 27. B12 Download everything.
@@ -3416,10 +3420,14 @@ BEFORE THE FIRST LINE OF IT (read off the code, Dec 27, and Cal's thinking while
 
 THE SIGNATURE, Dec 28 (DECISIONS.md, the entries from "Skribl and Bloob, eight more ways, mocked" on). The owner, of twenty-two ways to go between a drawing and its words, all of them working: YES to the signature (the maker's own name, in the corner
 of any drawing that has words, turns its lines into them), to the first time somebody meets one, to evening, the tide, still water, the wind, the pen and the lamp as ways the words arrive once a name is touched, and to the small picture, the opera line and the seal, which open their own way. Nothing is built; what stands above the paper in the editors comes first ("The folder tab is best, but what other ways are there?": the owner's own pill, in Blooby's purple glass since they turned down its wood, six other ways and today's tabs, on "From Pad to Bloob", https://claude.ai/artifact/V18Dueuev5Rfpuyw7yz2Kv).
-THE PILL IS BUILT, the same day (their pick of the eight, "I like the pill (paper)"; DECISIONS.md, "The pill, built"): a card of paper in a groove, in the bar of the Pad and of Flip and of a post's own editor, pushed or pressed, the words coming over the drawing as far as it goes (`_skribl_side_pill.html`, `sidepill.css`, `lib/sidepill.js`, `lib/bloobside.js`);
-Tune is in the ⋯. A post, the link page and the Post sheet's little picture keep the two tabs until the signature takes their place.
-LEFT OF IT: the clips in How it works that do not open Tune still show the old bar (skribl pad written in it, and Tune's button). They teach what they taught. `SKRIBL_BASE=http://localhost:<a practice Blooby's port> python3 harness/tools/make_help_clips.py <names>` films them again, about a minute each with nothing else
-running on the box, and each is looked at before it goes in; the music drawer's want their song.
+THE PILL IS BUILT, the same day (their pick of the eight, "I like the pill (paper)"; DECISIONS.md, "The pill, built"): a slider in a groove (cream paper at first; violet enamel, level in its slot, since that evening: "The pill in violet enamel"), in the bar of the Pad and of Flip and of a post's own editor, pushed or pressed, the words coming over the drawing as far as it goes (`_skribl_side_pill.html`, `sidepill.css`, `lib/sidepill.js`, `lib/bloobside.js`);
+Tune is in the ⋯. A post, the link page and the Post sheet's little picture kept the two tabs until the signature took their place (Dec 29).
+THE SIGNATURE IS EVERYBODY'S (Dec 29, about 6:52 PM: "Yes, start with my name for everybody"; DECISIONS.md, "Your name on drawings, for everybody"), after a day for the owner alone. ITS FIRST PIECE (Dec 28, evening; DECISIONS.md, "The signature on posts, built: its first piece"): the name on a post, on Home, in BloobToob, in full screen and on the page a link opens, in the Skribl hand, for the owner alone at first, who picked it in Settings. AND THE SECOND AND THIRD (the same night; "Signing it, once, with a finger; and the first name anybody meets"): behind the same switch. EVENING, the first of the six ways, with the place a maker picks one, is live the same way ("Evening, the first of the ways the words can come"). THE TIDE, the second, since Dec 29 too ("The tide, the second of the ways the words can come"); STILL WATER, the third ("Still water, the third of the ways the words can come"); the wind, the pen and the lamp are to come, one at a time. AND SLIDING IT WHEN IT IS POSTED ("Your name, slid where you like as you post"). NEXT of them: the wind, the pen and the lamp, one after each bigger piece (the owner's order of Dec 29).
+LEFT IN THE ENGINE: Skribl's own two tabs, for a host that names nobody, which Blooby never is. They cost a stylesheet's half, `lib/papertabs.js`, their part of `lib/twosides.js` and `lib/linksides.js`, four rules of the site's sheet and the hundred rows of `verify_bloobread`, which serves this site with its names taken away. TO RETIRE THEM, a host with no name to give would get a word of Skribl's own in the corner instead, and one way would be left; best done when the words' side is opened up again for "words as their own art", and not for its own sake.
+THE CLIPS IN HOW IT WORKS SHOW TODAY'S BAR, all of them, since Dec 29 (`SKRIBL_BASE=http://localhost:<a practice Blooby's port> python3
+harness/tools/make_help_clips.py <names>`, with nothing else running on the box, and each looked at before it goes in).
+THE COMES BUTTON, its word and its mark (the owner, Dec 29, 2:33 PM, with a close-up of it: "Next session, let's take a look at the  "comes" icon and text.  What does it do (text) and what icon would be better?"): it is Appear, and its mark is the way that is
+picked, since that evening ("A on the comes button"; DECISIONS.md, "The Comes button is Appear").
 KEPT FOR ANOTHER DAY, by the owner's word ("don't totally scuttle the rest - some decent ideas we may come back too"): the flipbook, the wash, the violet light, the leaf, the scroll, the label, the note, two panels, the door, the walk. Every one of them works, on "Yes or no" (https://claude.ai/artifact/LPJW8ASs1jrZcps3QeisXr), and their source is on the branch
 `cal/lab-iphone-engine`, under harness/lab/museum: yes (all of them), pad, signed, own, more. THAT BRANCH IS NOT TO BE DELETED while they are kept.
 
@@ -4311,8 +4319,10 @@ THE FOURTEEN, by the audit's own numbers:
      drawing without it meanwhile.
    - FIXED Dec 26: **Saved, said early**: a draft, a file or Undo opened with a big song
      says Saved at its first save, before its bytes are written.
-   - The list of where the old one keys went is written whole: two tabs
-     tidying in the same instant could drop a place (a key for each place).
+   - FIXED Dec 29: **the list of where the old one keys went** was written
+     whole, so two tabs tidying in the same instant could drop a place, and
+     the file it was for went at the next sweep. Each place has a key of its
+     own beside the list.
    - A ROLLBACK KEEPS EVERYTHING ONLY WHILE THE PERSON JUST DRAWS under the
      version put back: to that code every keyed photo and song is "asked
      for again", and its own Open it, New then Undo and the pill's x drop
@@ -4358,9 +4368,10 @@ THE FOURTEEN, by the audit's own numbers:
    `lib/ownfile.js`, `lib/wrapbytes.js`, `verify_flipbytes.py`): a key each for
    its photo, its song and its paper, written once, and a save is the slot's
    copy alone. WHAT IT LEAVES, none of it a loss:
-   - Flip asks the store for a file as it opens, and again at New's Undo; the
-     Pad goes on asking by itself (`editor_owed.js`: at a save, as the page is
-     looked at, as a drawer opens). That could be one module for both.
+   - FIXED Dec 29: **Flip goes on asking the store** for a photo, a song or a
+     paper that came late, as the Pad does. WHEN it is asked is one piece for
+     both (`lib/othertab.js` again); WHAT is owed stays each editor's own
+     (`editor_owed.js`; flip.js `owes`), since each speaks to its own records.
    - The Pad's photo and song could be kept by `lib/ownfile.js` too: its picks
      (a file held aside while the editor looks at it) are what keeps them apart.
    - The record from before is moved and kept for thirty days beside the new
@@ -4384,11 +4395,10 @@ THE FOURTEEN, by the audit's own numbers:
     Save keeps both).
 12. ~~**Words typed for a post follow a different file** (Medium).~~ **FIXED
     Dec 24, #1525.**
-13. **A search for "été" misses "Été"** (Medium). On SQLite, which the checks
-    use. On a PostgreSQL whose letters are en_US.UTF-8 (CI's lane, and this
-    box's, asked Dec 24) `'Été' ILIKE 'été'` is true. THE LIVE DATABASE HAS
-    NOT BEEN ASKED: `SHOW lc_ctype` once, on Render, which wants the owner.
-    If it says "C": a folded column to search, with its migration.
+13. ~~**A search for "été" misses "Été"** (Medium).~~ **FIXED Dec 29**
+    (DECISIONS.md, "Search puts the accents aside"): every letter is looked
+    for in all its forms (`skribl/finding.py`), so the live database's own
+    letters, which were never asked about, no longer matter.
 14. ~~**A save that failed is called kept** (High).~~ **FIXED Dec 24,
     #1525**: a drawing that opens counts as a change. ~~Its other half: one
     point marked "not a start" outright makes a long drawing unpackable.~~
@@ -4418,9 +4428,10 @@ ITS SPEED NOTES (PERF.md), and where each stands:
   its rig, and the first thing seen a little later). Our own "eight files" of
   Dec 20, measured with our own rig. The owner, Dec 24, asked again: "Yes,
   stay on drawing first" (18b, above).
-- **The Pad's save stutters just under 20,000 points**, where packing begins
-  (75 ms against 19 at 4x slower): try packing from 8,000 to 10,000 points,
-  then measure the restore and two tabs. OPEN.
+- ~~**The Pad's save stutters just under 20,000 points**, where packing begins
+  (75 ms against 19 at 4x slower).~~ **FIXED Dec 29**: packed from 4,000, in
+  both editors (`SkriblPointPack.FROM`; DECISIONS.md, "Three loose ends of the
+  keeping").
 - **Hot's reads**: its own word is "profile separately". Counted with the
   Gallery's, above: no more than newest.
 
@@ -4484,6 +4495,34 @@ WHAT IT LEAVES FOR ANOTHER DAY:
 - Shape's kinds and Flip's tray of tools are not drawers and have no tab: they rise from the row, and are what is in the hand. If the owner misses them at the side, that is a mock of its own.
 - The letter sheet (Your hand) has its own drawers under its canvas, on a desk too.
 - How it works' pictures of Photo and music are a phone's, where the button is; on a computer a card says the tab. Filmed on a desk one day, if anybody asks.
+
+## 6bm. A canvas an iPhone lets go of (Cal, Dec 29) — TO LOOK UP, nobody has met it
+
+Once, on Apple's own iPhone (the simulator, the first minute of a cold Mac), the Post sheet's picture came up with no drawing on its paper; the six sheets
+after it had it (DECISIONS.md, "Your name, slid where you like as you post"). Its cause is not known. One way it could be is real on a phone too: a canvas's
+ink is kept by a part of the system apart from the page, and when that part is ended (an app left waiting in the background is where to look first) the canvas
+comes back empty. The Pad does nothing about it: no line of it listens for `contextlost` or `contextrestored`, or looks at its canvas as the app comes back. NO
+DRAWING IS LOST BY IT: the lines are kept apart from the canvas, so what would be wrong is the picture, on the screen and on a post made then.
+FIRST, look up what WebKit does and says (which events, since when), and ask the lab's iPhone: the Pad with a drawing on it, the app put away for minutes, and
+back. Then, if it is so: the drawing laid in again from its lines as it comes back.
+
+## 6bn. The big menus, clustered (owner, Dec 29: "Some of the menus are huge, can they be more manageable?") — BUILT Dec 29 (DECISIONS.md, "The big menus, made small" and "The Post sheet, five buttons, built")
+
+THE OWNER, about 8:10 AM: "Some of the menus are huge, can they be more manageable?  Like menu with submenu categories, so it more organized and things are more easily reachable.  Make sense?  If not, don't change, but if you can cluster things it might help.  Take your time and queue the idea according to whether it should occur down the road (in a new session)".
+CAL'S VIEW, SAID BACK TO THEM: it makes sense, and it is drawn before anything is built.
+
+MEASURED THAT MORNING on their phone (402 by 812), as the owner sees each:
+- **Settings: 3,514px, 4.3 screens, 37 things to press**, eleven cards in one list. The tallest: Watching 776 (the owner's own switches are in it), New posts start as 526, Signing out 474 (every device signed in on), Your passkeys 387.
+- **The Post sheet, for a drawing with words: 1,135px in 800**, so 335 are out of sight as it opens, and 6 of its 17 things (Flip's: 1,022). It grew by How it comes (Dec 29); the owner posts from it every day.
+- The Pad's ⋯: 702px, 13 things, nothing out of sight. Flip's Tune: 626px, 24 things. A post's ⋯ on Home: 599px, 8 rows. The site's ☰: 464px, 7 rows.
+So the two that are huge are Settings and the Post sheet; the others fit. ASK THE OWNER WHICH THEY MEANT, in a line, with those two as the default.
+
+WAYS TO DRAW IT (light and dark, phone and desk, "now" beside each):
+A. SETTINGS AS A SHORT LIST OF PLACES, each a row that says what it is now ("Theme · System", "Notifications · On", "New posts · Everyone can draw back", "Signed in · 2 devices") and opens its own page, the arrow going back to the list: one screen in place of four. The Pad's ⋯ does this already (Settings and Tune are pages of it), so it is one pattern and not a new one. Cal's pick for Settings.
+B. THE POST SHEET WITH ITS CHOICES FOLDED TO A LINE EACH, saying what is chosen ("Its words · Go with it, in ink", "Wrap · The finished drawing", "Plays · Once, as drawn"), one opened at a time where it stands. Everything stays on the one sheet, and Post is never a scroll away. Cal's pick for Post.
+C. Headings over groups, nothing hidden: the least change, and still as long.
+
+WHAT IT MUST KEEP (the owner's words, docs/MISSION.md): "exact control, not buttons that decide for me": a control is never taken away, only put where it belongs; "never stranded": every page of a menu has its arrow; "never busy"; words that follow what the person does; and what somebody changes often is not put a tap further away without saying so (count the taps, now and then, for the five things done most).
 
 ## 7. The honest state
 

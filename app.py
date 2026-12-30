@@ -539,6 +539,12 @@ def create_app():
             return None
         skribl.models.set_author_resolver(_resolve_any_author, app)
 
+    # WHOSE NAME IS ON IT: a drawing with words on its back, opened by its own
+    # link, has its maker's name in its corner as its post has (signature.py).
+    if app.extensions.get("social") is not None:
+        import social
+        skribl.models.set_signature_resolver(social.signed_link, app)
+
     # WHO SEES WHOM: a block on the site (both ways, quietly), and a person an
     # admin took down, reach Skribl's own pages too, through the two seams
     # docs/INTEGRATION.md gives a host for a block list: the listings
@@ -974,6 +980,11 @@ def _site_post_target(app):
         return skribl_post_target(request.path)
 
     skribl.set_post_target(target, app=app)
+
+    # ...AND WHERE THEY SAY THAT SOMETHING WENT WRONG (social/problems.py):
+    # the sheet in the Pad and Flip sends to the site, at the site's address.
+    from flask import url_for
+    skribl.set_problem_url(lambda: url_for("social.problems") if _at_home(request.host, homes) else None, app=app)
 
 
 def _site_studio(app):

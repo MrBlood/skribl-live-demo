@@ -96,6 +96,7 @@ from datetime import datetime, timezone
 import sqlalchemy as sa
 from flask import current_app, jsonify, redirect, render_template, request, url_for
 
+from . import places
 from .accounts import _hidden_in, _json_error, _page, _rests, profile_url
 from .safety import between
 from .models import PERSON_PREFIX, WORDS_MAX, Person, Post, as_utc, first_name, new_public_id, utcnow
@@ -936,6 +937,7 @@ def cards(entries, viewer, words=True, aligned=False):
     from .likes import stats
     from .mutes import muted_ids
     from .reposts import Quoted, makers_of, stats as repost_stats
+    from .signature import bring as bring_names, signature_of
     every = [e if isinstance(e, dict) else _entry(*e) for e in entries]
     # A COMMENT OR A REPLY OUT IN THE WORLD (the comment thread, step 3:
     # reposted, or kept in Bookmarks) is a card of its own, made by
@@ -1005,6 +1007,8 @@ def cards(entries, viewer, words=True, aligned=False):
     # make, or his strokes alone and why (hands_states).
     hands = hands_states([e["post"] for e in entries if e["kind"] == "p"], viewer, drawings)
     both_lines = hands_lines([pid for pid, st in hands.items() if st["view"] == "both"])
+    # THE NAMES of whoever made one that has words, in one read; a page with none of them asks for nothing.
+    bring_names([e["who"].id for e in entries if (drawings.get(e["post"].skribl_id if e["kind"] == "p" else e["sk"]["id"]) or {}).get("bloob")])
     made = {}
     for e in entries:
         who = e["who"]
@@ -1044,6 +1048,10 @@ def cards(entries, viewer, words=True, aligned=False):
                        created_at=e["at"])
             url = url_for("social.bloob_page", skribl_id=sid)
             gone = url_for("social.bloob_delete", skribl_id=sid)
+        # WORDS ON ITS BACK have its maker's name in the corner of it, and touched, its lines become them (signature.py).
+        if sk is not None and sk.get("bloob"):
+            sig = signature_of(who)
+            sk = dict(sk, signed=dict(sig, at=sk["name_at"]) if sig and sk.get("name_at") else sig)      # (where they slid it, as they posted)
         # TAKEN DOWN (piece 5): only its maker is ever shown it, with the note.
         down = (getattr(p, "taken_down_at", None) is not None or (sk or {}).get("visibility") == "withheld"
                 or getattr(who, "taken_down_at", None) is not None)
@@ -1107,6 +1115,10 @@ def cards(entries, viewer, words=True, aligned=False):
                        "pinned": bool(e.get("pinned")),
                        "pin": ((my_pin is not None and p.id == my_pin) if e["kind"] == "p" and mine and not down else None),
                        "quiet": e["kind"] == "p" and p.id in hushed,
+                       # DESCRIBE IT (post_told): on her own drawing, where her
+                       # few words for somebody who can't see it are sent.
+                       "tell": ((url_for("social.post_told", public_id=p.public_id) if e["kind"] == "p" else url_for("social.bloob_told", skribl_id=p.skribl_id))
+                                if mine and sk is not None and not down else None),
                        # WHO CAN QUOTE (Talking, mocked): on her own post, for
                        # the ⋯'s pill; and on a quote of a post of the
                        # viewer's, whether their drawing is in it ("in") or
@@ -1470,9 +1482,11 @@ def register(bp, skribl_blueprint="skribl"):
             made_by_key = site().session().execute(
                 sa.select(Post.public_id, Post.skribl_id).where(Post.person_id == me.id, Post.client_key == key)).first()
             if made_by_key is not None:
-                from skribl import read_bloob
-                words = read_bloob(made_by_key[1], viewer_id=me.public_id) if made_by_key[1] else None
-                return jsonify({"ok": True, "post": made_by_key[0], "again": True, **({"bloob": words["for"]} if words else {}),
+                from skribl import describe_posts, read_bloob
+                sid = made_by_key[1]
+                words = read_bloob(sid, viewer_id=me.public_id) if sid else None
+                told = (describe_posts([sid], viewer_id=me.public_id).get(sid) or {}).get("told") if sid else None
+                return jsonify({"ok": True, "post": made_by_key[0], "again": True, **({"bloob": words["for"]} if words else {}), **({"told": True} if told else {}),
                                 "go": url_for("social.post_page", public_id=made_by_key[0])})
         words, problem = check_words(body.get("words"))
         if problem:
@@ -1617,9 +1631,13 @@ def register(bp, skribl_blueprint="skribl"):
             from skribl import drop_draft
             drop_draft(me.public_id, released)
         mentioned(row)
-        # (`bloob`: who its words are for, once they are kept, so the editor that has them knows it may stop keeping them.)
-        return jsonify({"ok": True, "post": row.public_id, **({"bloob": made.bloob} if made.bloob else {}),
-                        "go": url_for("social.post_page", public_id=row.public_id)})
+        # (`bloob`: who its words are for, once they are kept, so the editor that has them knows it may stop keeping them; `told`, the same of the
+        # few that say what it shows, for somebody who can't see it.)
+        # THEIR FIRST WITH WORDS: its page asks them to sign it (sign.js), once. The post is up either way, and nothing waits on their name.
+        from .signature import asks
+        sign = {"_anchor": "sign"} if made.bloob == "all" and asks(me) else {}
+        return jsonify({"ok": True, "post": row.public_id, **({"bloob": made.bloob} if made.bloob else {}), **({"told": True} if made.post.told else {}),
+                        "go": url_for("social.post_page", public_id=row.public_id, **sign)})
 
     def _drawing_back(me, oid, payload):
         """A draw-back's drawing and columns ({"payload", "columns"}), or a
@@ -1896,6 +1914,7 @@ def register(bp, skribl_blueprint="skribl"):
         # WHO LIKED IT is the maker's alone (likes): the line and the sheet's
         # rows; nothing of likes on what is taken down.
         from .likes import for_maker
+        from .signature import asks, standing
         lk = for_maker(on, me) if not card["down"] else None
         # DRAW-BACKS ON IT (Draw back, step 2): newest first, a strip of their
         # drawings under the row, each opening its own page; nobody hidden
@@ -1936,7 +1955,7 @@ def register(bp, skribl_blueprint="skribl"):
         return _page("post.html", here="post", card=card, backs=backs, backs_shown=shown, backs_hidden=hidden,
                      backs_every=every, start=start, share_url=public_origin() + card["url"], token=csrf_token(), cm=cm,
                      lk=lk, signin_here=url_for("social.signin", next=card["url"]), share_pic=share_pic,
-                     bloob_at=letters_at())
+                     bloob_at=letters_at(), sign=standing(me) if card["mine"] and (card["sk"] or {}).get("bloob") and asks(me) else None)
 
     def _seen_post(public_id):
         """(its card, me) for a post this viewer may see, or None: as gone to
@@ -2134,6 +2153,9 @@ def register(bp, skribl_blueprint="skribl"):
         if words:
             payload["bloob"] = words
         sk = describe_posts([row.skribl_id], viewer_id=me.public_id).get(row.skribl_id) or {}
+        # ...and those that say what it shows, for somebody who can't see it.
+        if sk.get("told"):
+            payload["told"] = sk["told"]
         # ITS PICTURES, where it has them: a drawing read whole keeps no card
         # (read_payload leaves it out), and a copy posted straight from Make
         # would rest on a blank. The page reads them at these addresses.
@@ -2237,6 +2259,68 @@ def register(bp, skribl_blueprint="skribl"):
         return jsonify({"ok": True, "post": row.public_id, "edited": changed, **({"bloob": kept_words} if kept_words else {}),
                         "go": url_for("social.post_page", public_id=row.public_id)})
 
+    def _tell(skribl_id, me):
+        """DESCRIBE IT: a posted drawing's few words, from its maker, for
+        somebody who can't see it ({"told": "..."}, "" to take them off), put on
+        it by Skribl (describe_drawing). The answer has them as they are kept,
+        and what its player is called now. The post is not marked edited:
+        nothing anybody sees has changed."""
+        body = request.get_json(silent=True)
+        said = body.get("told") if isinstance(body, dict) else None
+        if not isinstance(said, str):
+            return _json_error("bad", 400)
+        from skribl import SkriblNotFound, SkriblRefused, ToldRefused, describe_drawing, describe_posts
+        from .words import heard
+        try:
+            told = describe_drawing(skribl_id, said, author_id=me.public_id)
+        except ToldRefused as exc:
+            return _json_error("rejected", 400, message=exc.message)
+        except SkriblNotFound:
+            return _json_error("gone", 404)
+        except SkriblRefused:
+            return _json_error("taken_down", 403)
+        site().session().flush()
+        sk = describe_posts([skribl_id], viewer_id=me.public_id).get(skribl_id)
+        return jsonify({"ok": True, "told": told or "", "skribl": skribl_id, "heard": heard(me.display_name, sk)})
+
+    @bp.post("/p/<public_id>/told")
+    @_rests(json_answer=True)
+    def post_told(public_id):
+        """Describe it, on the drawing in your own post (_tell)."""
+        me, refusal = _teller()
+        if refusal is not None:
+            return refusal
+        got, refusal = _editable(public_id, me)
+        if refusal is not None:
+            return refusal
+        if not got[1].skribl_id:
+            return _json_error("no_drawing", 400)
+        return _tell(got[1].skribl_id, me)
+
+    @bp.post("/b/<skribl_id>/told")
+    @_rests(json_answer=True)
+    def bloob_told(skribl_id):
+        """...and on one of yours shown outside a post. A drawing in one is
+        that post's to describe, at its own address; somebody else's is as gone
+        as one never made."""
+        me, refusal = _teller()
+        if refusal is not None:
+            return refusal
+        if site().session().execute(sa.select(Post.id).where(Post.skribl_id == skribl_id)).first() is not None:
+            return _json_error("gone", 404)
+        return _tell(skribl_id, me)
+
+    def _teller():
+        """(me, None), or (None, refusal): the guards every change has."""
+        if not origin_ok() or not token_ok():
+            return None, _json_error("stale", 403)
+        me = current_person()
+        if me is None:
+            return None, _json_error("signed_out", 401)
+        if over("gallery", "person|" + me.public_id):
+            return None, _json_error("limited", 429)
+        return me, None
+
     def _eye_asked(key="gallery"):
         """(me, in the Gallery or not), or the refusal: the eye's guards, as
         every change's (the token and Origin, signed in, the limit), and a
@@ -2308,7 +2392,7 @@ def register(bp, skribl_blueprint="skribl"):
         setattr(row, {"drawback": "new_drawback_by", "quote": "new_quote_by", "comment": "new_comment_by"}[which],
                 None if want == "everyone" else want)
         sess.flush()
-        return jsonify({"ok": True, "which": which, "by": want})
+        return jsonify({"ok": True, "which": which, "by": want, "line": places.posts(row)})
 
     @bp.post("/you/moving-over")
     @_rests(json_answer=True)
@@ -2359,7 +2443,7 @@ def register(bp, skribl_blueprint="skribl"):
         row = sess.execute(sa.select(Person).where(Person.id == me.id)).scalar_one()
         setattr(row, "watch_" + which, None if want == WATCHING[which][0] else want)
         sess.flush()
-        return jsonify({"ok": True, "which": which, "to": want})
+        return jsonify({"ok": True, "which": which, "to": want, "line": places.watching(row)})
 
     @bp.post("/p/<public_id>/quote-by")
     @_rests(json_answer=True)

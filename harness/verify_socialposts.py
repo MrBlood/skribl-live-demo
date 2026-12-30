@@ -665,7 +665,7 @@ def add_from_pad(pg, fr, tick=False):
       tick: [...document.querySelectorAll('#postSheet label')].map(l => l.textContent.trim())
               .filter(t => /gallery/i.test(t)),
       box: !!document.getElementById('postPublicInput'),
-      speed: (() => { const g = document.getElementById('postSpeedSeg'); return !!g && g.getClientRects().length > 0; })() })""")
+      speed: (() => { const g = document.getElementById('postChoice-speed'); return !!g && g.getClientRects().length > 0; })() })""")
     if tick:
         fr.evaluate("() => { const b = document.getElementById('postPublic') || document.querySelector('#postSheet input[type=checkbox]');"
                     " if (b && !b.checked) b.click(); }")
@@ -4322,6 +4322,32 @@ print("PLAN " + json.dumps(out))
                   " playhead), the button given the focus back",
                   not back["on"] and not back["immersive"] and back["head"] is not None and abs(back["head"] - 80) < 3
                   and back["focus"], str(back))
+            # WHERE THE PAGE WAS: a page that is mostly its drawing is too short to be
+            # scrolled while the drawing has the screen, and slid to its top (Dec 28).
+            # In a browser's tab, and in the app, whose body is what scrolls.
+            # (A window the page is 130px longer than with its drawing in it, and shorter without.)
+            pg.set_viewport_size({"width": 402, "height": pg.evaluate("() => document.documentElement.scrollHeight") - 130})
+            pg.wait_for_timeout(400)
+            was = {}
+            for frame in ("the window", "the app's frame"):
+                pg.evaluate("(app) => { document.documentElement.classList.toggle('is-app', app); }", frame != "the window")
+                pg.wait_for_timeout(200)
+                at = "() => Math.round(document.documentElement.classList.contains('is-app') ? document.body.scrollTop : window.scrollY)"
+                pg.evaluate("() => { const e = document.documentElement.classList.contains('is-app') ? document.body : document.scrollingElement; e.scrollTop = 110; }")
+                pg.wait_for_timeout(200)
+                was[frame] = [pg.evaluate(at)]
+                pg.evaluate("() => { window.MOVED = 0; const e = document.documentElement.classList.contains('is-app') ? document.body : window; e.addEventListener('scroll', () => { MOVED++; }, { passive: true }); }")
+                pg.evaluate("() => document.querySelector('.post-page .skribl-inline-full').click()")
+                pg.wait_for_timeout(500)
+                was[frame].append(pg.evaluate("() => document.querySelector('.post-page .skribl-post-stage').classList.contains('is-immersive-page') && MOVED > 0"))
+                pg.evaluate("() => document.querySelector('.post-page .skribl-post-stage .player-btn.full-exit').click()")
+                pg.wait_for_timeout(500)
+                was[frame].append(pg.evaluate(at))
+            pg.evaluate("() => { document.documentElement.classList.remove('is-app'); window.scrollTo(0, 0); }")
+            pg.set_viewport_size({"width": 402, "height": 874})
+            pg.wait_for_timeout(400)
+            check("...and leaving it, the page is where it was: in a tab, and in the app's own frame",
+                  all(v[0] > 60 and v[1] and v[2] == v[0] for v in was.values()), str(was))
             # Again, from the keyboard: the focus goes into the full screen, onto
             # its Play (the button that opened it is under the full screen, and
             # a keyboard's next Tab would land behind it); and the line is lent
@@ -5629,11 +5655,12 @@ print("PLAN " + json.dumps(out))
                   floating("light") and floating("dark"), json.dumps({"floats": floats, "pill": {k: (v or {}).get("the pill") for k, v in heights.items()}})[:700])
             # BloobToob's top (the owner's "All yes", Dec 19, to the top-bar mock, which drew them so): the TV's
             # tip, once, and the chip's three, open over the drawing, float, so each wears the toast's one shadow.
-            want_soft = {".mu-toast", ".mn-list", ".tv-tip", ".wt-shows"}
+            # And the line under the first name anybody meets (the signature, Dec 28): the TV's own tip, one rule.
+            want_soft = {".mu-toast", ".mn-list", ".tv-tip, .name-tip", ".wt-shows"}
             check("AND THE SITE'S SHEET DECLARES NO OTHER SOFT SHADOW, whatever the state: every box-shadow and text-shadow"
                   " in social.css resolved in light and in dark, and the only rules with a soft layer are the things that"
-                  " float (the toast, the list under an @, and since Dec 19 the TV's tip and BloobToob's three), each the"
-                  " same one shadow",
+                  " float (the toast, the list under an @, and since Dec 19 the TV's tip, with it the first name's, and"
+                  " BloobToob's three), each the same one shadow",
                   all(v and v["rules"] > 800 and v["shadows"] > 60 and not v["lost"] and {s[0] for s in v["soft"]} == want_soft
                       and all(s[1] == [[12, 22, -12]] for s in v["soft"]) for v in (sheet23.get("light"), sheet23.get("dark"))),
                   json.dumps(sheet23)[:600])

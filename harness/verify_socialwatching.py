@@ -3,8 +3,8 @@ Dec 19, to its mock; DECISIONS.md, "Watching, your own replay settings"),
 through the demo's own server, with Chromium's virtual authenticator for the
 site's people.
 
-  1. THE PANEL: on Settings, under Moving on your page and above Your
-     passkeys, "Watching" with three rows in the mock's words and order
+  1. THE PANEL: a place of Settings (/you/watching; social/places.py),
+     "Watching" with three rows in the mock's words and order
      (Drawings start at: Artist's pick, Fit, As drawn; Sound: Off, On;
      Playing by themselves: As they open, When I tap), each Moving's own
      pieces (the one pill, its line), the first of each pressed to start;
@@ -331,7 +331,7 @@ def set_watch(who, which, to):
 PANEL_READ = """() => {
   const p = document.querySelector('[data-watching]');
   if (!p) return null;
-  const sections = [...document.querySelectorAll('main section.panel, section.panel')];
+  const sections = [...document.querySelectorAll('.set-page section.panel')];
   const i = sections.indexOf(p);
   const before = sections[i - 1], after = sections[i + 1];
   return {
@@ -395,17 +395,16 @@ with sync_playwright() as p:
     PID = {k: post_path(v).rsplit("/", 1)[-1] for k, v in
            (("drawn", long_drawn), ("fit", long_fit), ("none", long_none), ("flip", a_flip))}
 
-    if part(1, "the panel: under Moving on your page, three rows in the mock's words, Moving's own pieces"):
+    if part(1, "the panel: a place of Settings, three rows in the mock's words, Moving's own pieces"):
         try:
             for screen in ("phone", "desk"):
                 ctx, pg = browser_as(b, viv, screen)
-                go(pg, "/you", 500)
+                go(pg, "/you/watching", 500)
                 got = pg.evaluate(PANEL_READ)
                 check(f"{screen}: Settings has Watching", bool(got) and got["title"] == "Watching", str(got)[:160])
                 if got:
-                    check(f"{screen}: between Moving on your page and Your passkeys",
-                          (got["before"], got["after"]) == ("Moving on your page", "Your passkeys"),
-                          f"{got['before']!r} / {got['after']!r}")
+                    check(f"{screen}: a place of its own (places.py), nothing before it and nothing after",
+                          (got["before"], got["after"]) == ("", ""), f"{got['before']!r} / {got['after']!r}")
                     want = [("Drawings start at", ["Artist’s pick", "Fit", "As drawn"]),
                             ("Sound", ["Off", "On"]),
                             ("Playing by themselves", ["As they open", "When I tap"])]
@@ -431,7 +430,7 @@ with sync_playwright() as p:
     if part(2, "a tap is the change, kept with the account; refusals change nothing"):
         try:
             ctx, pg = browser_as(b, viv)
-            go(pg, "/you", 500)
+            go(pg, "/you/watching", 500)
             kept = []
             for which, choice, col_want in (("start", "fit", "fit"), ("sound", "on", "on"), ("self", "tap", "tap")):
                 with pg.expect_response(lambda r: r.url.endswith("/you/watching")) as resp:
@@ -448,7 +447,7 @@ with sync_playwright() as p:
                       f"col={col!r} html={says!r}")
                 kept.append(col)
             ctx2, pg2 = browser_as(b, viv, "desk")
-            go(pg2, "/you", 500)
+            go(pg2, "/you/watching", 500)
             got = pg2.evaluate(PANEL_READ)
             check("another browser of the same person opens on them (kept with the account)",
                   [r["pressed"] for r in got["rows"]] == [["Fit"], ["On"], ["When I tap"]]
@@ -496,7 +495,7 @@ with sync_playwright() as p:
             for which, to in (("start", "drawn"), ("sound", "on"), ("self", "tap")):
                 set_watch(viv, which, to)
             ctx, pg = browser_as(b, viv)
-            for path in ("/", f"/p/{PID['drawn']}", "/bloobtoob", "/you"):
+            for path in ("/", f"/p/{PID['drawn']}", "/bloobtoob", "/you", "/you/watching"):
                 go(pg, path, 200)
                 check(f"{path}: <html> says drawn, on, tap", pg.evaluate(HTML_SAYS) == ["drawn", "on", "tap"],
                       str(pg.evaluate(HTML_SAYS)))

@@ -39,6 +39,7 @@ from flask import Blueprint, url_for
 
 from . import helppages
 from .bloobs import bloob_line, read_bloob, search_bloobs
+from .finding import any_accent
 from .brand import page_words, set_brand_resolver
 from .core import SKRIBL_VERSION
 from .creation import (CreatedPost, ReplacedPost, SkriblIdempotencyRace, SkriblRejected,
@@ -47,15 +48,16 @@ from .deletion import (SkriblNotFound, SkriblRefused, delete_post,
                        set_post_visibility)
 from .describing import describe_posts, list_public_posts, recent_plays, shared_skribls
 from .describing import line_of, read_payload
-from .drafts import list_drafts, max_drafts
+from .drafts import list_drafts, max_drafts, search_drafts
 from .drafts import drop_draft
 from .drafts import draft_from_post
 from .leaving import delete_author
 from .describing import author_skribls
 from .moderation import close_reports, list_reports
 from .models import (NO_SESSION, SkriblBase, bind_session, create_all,
-                     session, set_card_url, set_gallery_source, set_visibility_policy, visibility_held)
-from .posttarget import set_post_target
+                     session, set_card_url, set_gallery_source, set_signature_resolver, set_visibility_policy, visibility_held)
+from .telling import MAX_TOLD, ToldRefused, describe_drawing, heard, heard_as, knows, said_inks, told_in
+from .posttarget import problem_url, set_post_target, set_problem_url
 from .moved import set_moved
 from .moving import claim as moving_claim
 from .moving import read as moving_read
@@ -112,7 +114,14 @@ __all__ = ["create_blueprint", "init_skribl", "SKRIBL_VERSION",
            # host's search (skribl/bloobs.py; docs/INTEGRATION.md, "Finding
            # what a Bloob says"). Never one that is just for its maker,
            # except to its maker.
-           "search_bloobs", "bloob_line",
+           "search_bloobs", "bloob_line", "any_accent",
+           # ...and what a drawing shows, for somebody who can't see it: what a
+           # player says of it (`heard`), what a tile is called (`heard_as`;
+           # `told_in`, `said_inks` and `knows` are what it is made of), and its maker's
+           # few words put on one that is posted (skribl/telling.py;
+           # docs/INTEGRATION.md, "What it shows, for somebody who can't see
+           # it").
+           "heard", "heard_as", "told_in", "said_inks", "knows", "describe_drawing", "ToldRefused", "MAX_TOLD",
            # ...and the line of a drawing a host builds and serves itself
            # (skribl/describing.py line_of; docs/INTEGRATION.md, "A drawing
            # of several hands").
@@ -141,7 +150,7 @@ __all__ = ["create_blueprint", "init_skribl", "SKRIBL_VERSION",
            # made it with ?draft=<id>, as the editors' own Your drafts does
            # (skribl/drafts.py, docs/INTEGRATION.md "A person's drafts on
            # your own page").
-           "list_drafts",
+           "list_drafts", "search_drafts",
            # ...how many one person may keep, so that page can say how many
            # more fit near the limit (the Studio's "92 of 100 drafts", M4).
            "max_drafts",
@@ -176,6 +185,11 @@ __all__ = ["create_blueprint", "init_skribl", "SKRIBL_VERSION",
            # (skribl/models.py, docs/INTEGRATION.md "Where a Gallery card
            # opens"). Also init_skribl's card_url=.
            "set_card_url",
+           # Whose name stands on a drawing that has words, on the page its
+           # link opens, in place of the paper's two tabs (skribl/models.py,
+           # docs/INTEGRATION.md "Their maker's name, in place of the tabs").
+           # Also init_skribl's signature_resolver=.
+           "set_signature_resolver",
            # What Skribl's listing of many people's drawings (its Gallery,
            # search, a host's feed) holds at a host's address, in place of
            # public alone, never past what a link opens (skribl/models.py,
@@ -188,6 +202,11 @@ __all__ = ["create_blueprint", "init_skribl", "SKRIBL_VERSION",
            # docs/INTEGRATION.md "Posting from Skribl's own pages"). Also
            # init_skribl's post_target=.
            "set_post_target",
+           # Where Report a problem sends, on the Pad's and Flip's sheet and
+           # in the menu of Skribl's other pages; without it the sheet copies
+           # the details (skribl/posttarget.py, docs/INTEGRATION.md "Report a
+           # problem"). Also init_skribl's problem_url=.
+           "set_problem_url",
            # Where a person's Studio is, per request, on the Pad's and Flip's
            # own pages (in Skribl's own app too): the ☰'s Library tile goes
            # there (skribl/studiolink.py, docs/INTEGRATION.md "Your Studio on
@@ -603,8 +622,10 @@ def create_blueprint(session=None, url_prefix=None,
         # being typed into the HTML and drifting (they had, to 60/280 against
         # an 80/300 column — outside review, low severity).
         from .core import MAX_CAPTION_CHARS, MAX_TITLE_CHARS, THEME_GROUND
+        from .telling import MAX_TOLD
         from .wrapping import READY_PAPERS
         return {"skribl_asset": lambda filename: asset_url(bp, filename),
+                "skribl_problem_url": problem_url,
                 # The ready-made wrapping papers, name: words, in the shelf's
                 # order (the Post sheet's tiles; wrapping.py).
                 "skribl_papers": READY_PAPERS,
@@ -614,7 +635,8 @@ def create_blueprint(session=None, url_prefix=None,
                 # between each.
                 "skribl_worker_scopes": lambda: " ".join(bp.skribl_worker_scopes()),
                 "skribl_limits": {"title": MAX_TITLE_CHARS,
-                                  "caption": MAX_CAPTION_CHARS},
+                                  "caption": MAX_CAPTION_CHARS,
+                                  "told": MAX_TOLD},
                 # The two grounds _skribl_app_identity.html stamps on its
                 # theme-color meta (SK-AUD-013).
                 "skribl_theme_ground": THEME_GROUND,
@@ -694,6 +716,9 @@ def init_skribl(app, **kwargs):
     # Where a card of the Gallery opens, per request (models.set_card_url):
     # app-local too, so one host's pages never open another's.
     _cards = kwargs.pop("card_url", None)
+    # Whose name stands on a drawing that has words, on its own link page
+    # (models.set_signature_resolver): app-local, as the authors' names are.
+    _signed = kwargs.pop("signature_resolver", None)
     # What the listing of many people's drawings holds, per request
     # (models.set_gallery_source): app-local, so one host's Gallery never
     # decides another's.
@@ -701,6 +726,8 @@ def init_skribl(app, **kwargs):
     # Where a host's people post from Skribl's own editor pages, per request
     # (posttarget.set_post_target): app-local, as a brand is.
     _post_target = kwargs.pop("post_target", None)
+    # Where a problem somebody tells of is sent (posttarget.set_problem_url).
+    _problem_url = kwargs.pop("problem_url", None)
     bp = create_blueprint(**kwargs)
     # THE FIRST NAME SKRIBL PUTS IN THE HOST'S JINJA ENVIRONMENT, and it is here
     # because the in-post player needs it. _skribl_inline_player.html's macros
@@ -764,10 +791,14 @@ def init_skribl(app, **kwargs):
         set_brand_resolver(_brand, app=app)
     if _cards is not None:
         set_card_url(_cards, app=app)
+    if _signed is not None:
+        set_signature_resolver(_signed, app=app)
     if _gallery is not None:
         set_gallery_source(_gallery, app=app)
     if _post_target is not None:
         set_post_target(_post_target, app=app)
+    if _problem_url is not None:
+        set_problem_url(_problem_url, app=app)
     # Store the session factory PER APPLICATION. A module-level global meant the
     # most recently initialised app won for the whole process; see
     # skribl.models.session().

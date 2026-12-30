@@ -1223,7 +1223,7 @@ with sync_playwright() as p:
         time.sleep(0.05)
         c.post_json("/@gus/block", {})
         pg = eve.pg
-        pg.goto(BASE + "/you")
+        pg.goto(BASE + "/you/people")
         pg.wait_for_timeout(600)
         listed = pg.evaluate("() => [...document.querySelectorAll('.blocked-row')].map(r => r.querySelector('.blocked-who').innerText.replace(/\\s+/g, ' ').trim())")
         said = pg.evaluate("() => { const t = document.getElementById('blockedTitle'); return t ? t.nextElementSibling.textContent : null; }")
@@ -1236,7 +1236,7 @@ with sync_playwright() as p:
         check("Settings lists the people you blocked, newest first, each with Unblock, in the mock's words; Unblock comes"
               " back to Settings saying so, and they see each other again",
               listed == ["Gus Oyelaran @gus", "Fay Imre @fay"] and said == "You and they don’t see each other. They aren’t told."
-              and back["url"] == "/you?note=unblocked"
+              and back["url"] == "/you/people?note=unblocked"
               and back["note"] == "Unblocked. You’ll see each other’s posts and drawings again." and back["rows"] == 1
               and again == {"eve's home has fay": True, "fay at eve": 200, "eve at fay's post": 200},
               f"listed {listed}; said {said!r}; back {back}; again {again}")
@@ -1372,7 +1372,7 @@ with sync_playwright() as p:
                 cpg.goto(BASE + "/@kai")
                 cpg.wait_for_timeout(700)
                 seen[(screen, scheme, "blocked profile")] = cpg.evaluate(READ, "main")
-                cpg.goto(BASE + "/you")
+                cpg.goto(BASE + "/you/people")
                 cpg.wait_for_timeout(600)
                 cpg.evaluate("() => document.getElementById('blockedTitle').scrollIntoView({ block: 'center' })")
                 cpg.wait_for_timeout(300)
@@ -1428,14 +1428,14 @@ with sync_playwright() as p:
         not_admin = status(ora.pg, "/reports")
         not_admin_run = status(ora.pg, "/running")
         status(ora.pg, "/you")
-        ora_panel = ora.pg.evaluate("() => !!document.getElementById('runTitle')")
+        ora_panel = ora.pg.evaluate("() => !!document.querySelector('.set-list a[href$=\"/running\"]')")
         pg = mira.pg
         pg.goto(BASE + "/you")
         pg.wait_for_timeout(500)
         # RUNNING BLOOBY (FUTURE.md 6ay, 19; the mock's B, Dec 20): Settings
-        # gives an admin one panel in the place of Reports' and Invites', and
+        # gives an admin one row in the place of Reports' and Invites', and
         # says what needs them there; its page holds both.
-        panel = pg.evaluate("() => { const t = document.getElementById('runTitle'); return t ? t.nextElementSibling.textContent : null; }")
+        panel = pg.evaluate("() => { const t = document.querySelector('.set-list a[href$=\"/running\"] [data-set-line]'); return t ? t.textContent : null; }")
         old_panels = pg.evaluate("() => !!(document.getElementById('repTitle') || document.getElementById('invTitle'))")
         run_st = status(pg, "/running")
         run_row = pg.evaluate("""() => { const r = document.querySelector('[aria-labelledby=runNeeds] .key'); if (!r) return null;
@@ -1463,9 +1463,9 @@ with sync_playwright() as p:
         check("Your Reports is an admin's: anybody else, signed in or not, meets the same 404 as a page that is not there;"
               " Settings tells an admin how many wait, in Running Blooby's panel",
               sent == [202] * 5 and anon == 404 and not_admin == 404
-              and panel == "3 reports open." and old_panels is False,
+              and panel == "3 reports open" and old_panels is False,
               f"sent {sent}; signed out {anon}; not an admin {not_admin}; panel {panel!r}; Reports' or Invites' own panel still: {old_panels}")
-        check("Running Blooby is an admin's too: anybody else, signed in or not, meets the 404 and no panel in Settings;"
+        check("Running Blooby is an admin's too: anybody else, signed in or not, meets the 404 and no row in Settings;"
               " its page says the same count first, See taking you to Your Reports",
               run_st == 200 and anon_run == 404 and not_admin_run == 404 and ora_panel is False
               and run_row == {"name": "3 reports open", "go": "See", "href": "/reports"},
@@ -1728,7 +1728,7 @@ with sync_playwright() as p:
                 seen[(screen, scheme, "reports")] = cpg.evaluate(READ, "main")
                 cpg.goto(BASE + "/you")
                 cpg.wait_for_timeout(500)
-                cpg.evaluate("() => document.getElementById('runTitle').scrollIntoView({ block: 'center' })")
+                cpg.evaluate("() => document.querySelector('.set-list a[href$=\"/running\"]').scrollIntoView({ block: 'center' })")
                 cpg.wait_for_timeout(300)
                 seen[(screen, scheme, "settings")] = cpg.evaluate(READ, "main")
                 cpg.goto(BASE + "/running")
@@ -1801,8 +1801,8 @@ with sync_playwright() as p:
         pg.goto(BASE + "/you")
         pg.wait_for_timeout(500)
         settings = pg.evaluate(FOOT)
-        want = [[n, path] for path, n in RULES]
-        check("Join (from an invite) and Settings each link all three, at their foot", joined == want and settings == want,
+        want = [[n, path] for path, n in RULES] + [["Report a problem", "/problems"]]      # (and where to say that something went wrong, Dec 29)
+        check("Join (from an invite) and Settings each link all three, and Report a problem, at their foot", joined == want and settings == want,
               f"join {joined}; settings {settings}")
 
     # ------------------------------------------------------------------ 16

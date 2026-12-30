@@ -676,7 +676,7 @@ def register(bp, skribl_blueprint="skribl", files=""):
         endpoint, p256dh, auth = sub.endpoint, sub.p256dh, sub.auth
         sess = site().session()
         sess.rollback()                     # nothing written yet: let go of the database meanwhile
-        payload = {"title": test_title(), "body": said, "url": url_for("social.you"), "tag": "test",
+        payload = {"title": test_title(), "body": said, "url": url_for("social.you", place="notifications"), "tag": "test",
                    "icon": url_for("social.static", filename="blooby-icon-192.png"), "badge": None}
         status, reason = _send(endpoint, p256dh, auth, payload, "test", public_origin() + url_for("social.home"))
         who = service_of(endpoint)

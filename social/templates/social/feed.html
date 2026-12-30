@@ -40,7 +40,7 @@
 <script src="{{ social_asset('likes.js') }}" defer></script>
 <script src="{{ social_asset('follows.js') }}" defer></script>
 <script src="{{ social_asset('safety.js') }}" defer></script>
-<script src="{{ social_asset('mutes.js') }}" defer></script>{% endblock %}
+<script src="{{ social_asset('mutes.js') }}" defer></script><script src="{{ social_asset('nametip.js') }}" defer></script>{% endblock %}
 
 {% block main %}
 {% if note == 'deleted' %}<p class="note" role="status">Your post is gone, its drawing with it.</p>{% endif %}
@@ -55,6 +55,8 @@
     The row keeps its box, so the pill can give way on a narrow phone
     (social.css, .wt-row > .fo-seg). #}
 <div class="wt-row">{{ home_pill(show) }}</div>
+{#- THE FIRST NAME ANYBODY MEETS (nametip.js): under it, once, while it does it by itself. #}
+<p class="name-tip" data-name-tip role="status" hidden data-touch="Touch a name to read what’s written" data-click="Click a name to read what’s written"></p>
 <h2 class="sr">Posts</h2>
 <div class="feed-swap" data-feed-swap>
 {#- NEW DRAWINGS (the owner's "All yes", Nov 28, to the mock): the faces

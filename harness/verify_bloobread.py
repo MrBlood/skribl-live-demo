@@ -2,6 +2,9 @@
 """A drawing's own words, its Bloob, read where the drawing is watched (FUTURE.md 6az, step 4; lib/twosides.js, lib/bloobwatch.js lay, papertabs.css,
 _skribl_inline_player.html `bloob`, describing.py `bloob`, social/static/watch.js).
 
+WITH THE PAPER'S OWN TWO TABS, as a host that names nobody has them (nameless.py): on Blooby a maker's name stands in their place, and how a side is turned
+there is verify_signed.py's and verify_ways.py's. What is on the paper once it is turned is one code for both, and it is held here.
+
 On the site itself, in a browser, people signed in. The words are written by the Pad's own editor first, in every style, so what is read is what a
 person would have written. How they get into a post is verify_bloobpost.py's; what the server lets anybody have of them is verify_postbloob.py's.
 
@@ -31,6 +34,7 @@ import os
 import pathlib
 import re
 import sys
+import time
 import struct
 import tempfile
 import threading
@@ -60,11 +64,13 @@ for _k in ("SKRIBL_URL_PREFIX", "SKRIBL_FORCE_SECURE_COOKIES", "SKRIBL_SOCIAL_BL
 from werkzeug.serving import make_server  # noqa: E402
 from app import app, db  # noqa: E402
 import skribl  # noqa: E402
+import nameless  # noqa: E402
 import social.security as security  # noqa: E402
 from social.models import Follow, Person, new_person_id, utcnow  # noqa: E402
 
 for _bucket in list(security.LIMITS):
     security.LIMITS[_bucket] = (10 ** 9, security.LIMITS[_bucket][1])
+nameless.on()
 with app.app_context():
     db.create_all()
 SRV = make_server("127.0.0.1", 0, app, threaded=True)
@@ -160,7 +166,11 @@ def post(words="", bloob=None, who="all", size=WIDE, **more):
     p = drawing(size, **more)
     if bloob:
         p["bloob"] = {**bloob, "for": who}
-    a = MIRA.post("/posts", {"words": words, "payload": p})
+    for _ in range(4):      # (the rig's SQLite answers "resting" where two write in one instant, as a page left open keeps its draft; the live site's takes both)
+        a = MIRA.post("/posts", {"words": words, "payload": p})
+        if (a or {}).get("error") != "resting":
+            break
+        time.sleep(.4)
     assert a and a.get("ok") and (not bloob or a.get("bloob") == who), a
     return a["post"], OWN.connect().execute("select skribl_id from social_posts where public_id = ?", (a["post"],)).fetchone()[0]
 
@@ -431,8 +441,10 @@ with sync_playwright() as pw:
                 if not ok_ or z["round"] < 10 or (place == "toob" and z["tall"] > max(66.5, vh - 335.5)) or not -1.1 <= z["foot"] <= 1.1 or (place in ("page", "home") and not near(z["paper"] / z["tall"], TALL[0] / TALL[1], .02)):
                     bad_[f"{name} {place}"] = z
             s.close()
-        # ...in a face wider than any here.
-        s = See(b, before=lambda x: x.pg.add_init_script("document.addEventListener('DOMContentLoaded', () => { const e = document.createElement('style'); e.textContent = '.mode-side { letter-spacing: 3px !important; }'; document.head.appendChild(e); })"), **{**PHONE, "viewport": {"width": 874, "height": 402}}).page(thin[0])
+        # ...in a face wider than any here, THERE FROM THE FIRST, as a phone's own is. (It came as the page was done loading, and on a machine whose last file was slow the
+        # tabs had been measured by then, in the ordinary face: 207 where it is 243, main red after #1620. Made to happen with one file held back, the suite untouched.)
+        WIDE = "new MutationObserver((_, o) => { if (!document.head) return; o.disconnect(); const e = document.createElement('style'); e.textContent = '.mode-side { letter-spacing: 3px !important; }'; document.head.appendChild(e); }).observe(document, { childList: true, subtree: true })"
+        s = See(b, before=lambda x: x.pg.add_init_script(WIDE), **{**PHONE, "viewport": {"width": 874, "height": 402}}).page(thin[0])
         s.pg.wait_for_timeout(250)
         z = saw["side page, a wide face"] = s.pg.evaluate(EDGE_, s.q)
         if z["big"] != 1 or z["paper"] < 210 or min(z["left"], z["right"]) < z["round"] - .6:

@@ -36,7 +36,7 @@ from .creation import SkriblRejected
 from .deletion import SkriblNotFound
 from .describing import read_payload
 from .models import SkriblDraft, SkriblPost, normalise_user_id, session
-from .bloobs import bloob_for
+from .bloobs import bloob_for, remembered
 from .pictures import picture_for
 from .studiolink import page_studio
 from .validation import (MAX_AUDIO_BYTES, MAX_IMAGE_BYTES, _media_words, _payload_kind, _payload_line,
@@ -292,16 +292,19 @@ def _with_kept_bloob(payload, stored):
     again with no word of them: written over as it came, the draft would lose
     them. So a save that says NOTHING of them leaves the ones the draft has;
     every page that knows of them says what there is, `null` where there is
-    none (editor_menu.js), and that is taken at its word."""
-    if "bloob" in payload:
+    none (editor_menu.js), and that is taken at its word.
+    AND WHAT IT SHOWS, for somebody who can't see it (`told`; telling.py), the
+    same way: "" is none, and nothing said leaves what is there."""
+    quiet = [k for k in ("bloob", "told") if k not in payload]
+    if not quiet:
         return payload
     if isinstance(stored, str):
         try:
             stored = json.loads(stored)
         except ValueError:
             return payload
-    kept = stored.get("bloob") if isinstance(stored, dict) else None
-    return {**payload, "bloob": copy.deepcopy(kept)} if kept else payload
+    kept = {k: copy.deepcopy(stored[k]) for k in quiet if stored.get(k)} if isinstance(stored, dict) else None
+    return {**payload, **kept} if kept else payload
 
 
 def _draft_line(payload):
@@ -366,6 +369,22 @@ def list_drafts(author_id):
     return [_summary(d) for d in rows]
 
 
+def search_drafts(q, author_id):
+    """{draft id: its words}, for the author's drafts whose own words, on the
+    back of their paper, hold `q`, read as somebody remembers them (bloobs.py
+    search_bloobs, which is this for what is posted; bloob_line says which line
+    of them it was). A host's seam: the Skribl site's Studio looks through what
+    is in progress with it.
+
+    The words are read where they lie, in the database: no drawing crosses to
+    be read here, and only a search reads them at all."""
+    owner, like = _owner(author_id), remembered(q)
+    if not like:
+        return {}
+    said = SkriblDraft.payload_json[("bloob", "text")].as_string()
+    return dict(session().query(SkriblDraft.public_id, said).filter(SkriblDraft.user_id == owner, said.regexp_match(like)).all())
+
+
 def _find(owner, public_id):
     if not isinstance(public_id, str) or not public_id or len(public_id) > 32:
         raise DraftNotFound()
@@ -420,7 +439,7 @@ def save_draft(author_id, payload, *, kind, title=None, thumbnail=None, public_i
             raise DraftNotFound()
         if _instant(locked.updated_at) != _instant(base_updated_at):
             raise DraftConflict(_summary(locked))
-    if public_id is not None and "bloob" not in payload:
+    if public_id is not None and not ("bloob" in payload and "told" in payload):
         payload = _with_kept_bloob(payload, _find(owner, public_id).payload_json)
     # The thumbnail is stored beside the payload, so it counts too (the
     # PRE-331 review's 10: up to MAX_THUMBNAIL_CHARS a draft, outside the
@@ -599,7 +618,10 @@ def draft_from_post(public_id, author_id):
     # the editor writes them from their look.)
     words = bloob_for(public_id, author_id)[1]
     if words:
-        payload["bloob"] = {"v": words["v"], "text": words["text"], "look": words["look"], "for": words["for"]}
+        payload["bloob"] = {k: words[k] for k in ("v", "text", "look", "for", "comes", "place") if k in words}
+    # ...and what it shows, for somebody who can't see it (telling.py).
+    if post.told:
+        payload["told"] = post.told
     # ITS OWN SMALL PICTURE, as the tiles show it (pictures.picture_for: the
     # one kept beside the drawing, else the payload's own), when the drafts'
     # rule for a picture allows it; else none, and the Studio plays it.

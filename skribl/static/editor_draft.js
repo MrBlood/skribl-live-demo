@@ -581,7 +581,7 @@ function padAdoptLoadedMedia(data) {
 if (typeof resetAll === 'function') {
   const _resetAll = resetAll;
   resetAll = function () {   // eslint-disable-line no-global-assign
-    bloob.laid(null);        // ...and the words on its back, which its Undo's snapshot has (first: clearAutosave asks)
+    bloob.laid(null);        // ...and the words on its back, and what it shows in words, which its Undo's snapshot has (first: clearAutosave asks)
     const r = _resetAll.apply(this, arguments);
     try { padAdoptLoadedMedia({}); } catch (e) { console.error('[skribl] ' + _errName(e)); }
     if (window.SkriblWrapPaper) window.SkriblWrapPaper.none(); else padWrap.forget();   // a new drawing starts unwrapped
@@ -639,7 +639,7 @@ if (typeof loadSkribl === 'function') {
       // Undo's snapshot opens wrapped as it was saved; one with none, unwrapped.
       if (window.SkriblWrapPaper) window.SkriblWrapPaper.restore(data && data.wrap && data.wrap.paper);
       padWrap.forget();   // ...and the paper kept for the drawing that made way is not this one's (above)
-      bloob.laid(data && data.bloob, true);   // ...and the words on its back, or none
+      bloob.laid(data && data.bloob, true, data && data.told);   // ...and the words on its back, or none, and those that say what it shows
     }
     return r;
   };
@@ -747,6 +747,7 @@ function wordsWaiting() {
    brought is said again.) */
 const bloob = ((ed, b = null) => Object.assign({ goes: false, kept: () => b, laid: (x) => { b = x || null; }, typed: (x) => { b = x; ed.save(); }, real: (x) => x || null,
   said: () => (b ? { bloob: b } : {}), always: (d) => d, small: () => null, rests() {}, side() {}, again() {}, ready: () => Promise.resolve(), into: (p) => p,
+  told: () => '', tell() {},
   stays() { return !!this.kept(); } }, window.SkriblBloobKeep && window.SkriblBloobKeep(ed)))({
   save: () => scheduleAutosave(),
   soon: () => { if (durableRev !== draftRev) autosaveWhenLifted(); },
@@ -793,7 +794,7 @@ function serializeAutosave() {
   // origin's whole localStorage. Both lists or neither; anything the packer
   // will not describe exactly falls back to the plain form.
   let pk = null, rpk = null;
-  if (P && strokes.length + (deepest ? deepest.strokes.length : 0) >= PACK_FROM) {
+  if (P && strokes.length + (deepest ? deepest.strokes.length : 0) >= P.FROM) {
     pk = P.pack(strokes, strokeGroups);
     rpk = (pk && deepest) ? P.pack(deepest.strokes, deepest.strokeGroups || []) : null;
     if (deepest && !rpk) pk = null;
@@ -854,13 +855,6 @@ function serializeAutosave() {
     ...bloob.said(true)   // ...and the words on its back, with the side it was left on
   });
 }
-
-// Past this many points (applied and undone together) the draft is packed.
-// The plain form is then over a megabyte, a fifth of the origin's shared
-// localStorage on a browser that counts it in characters and more on one that
-// counts bytes; under it the draft stays the JSON every reader and every suite
-// has always read, byte for byte.
-const PACK_FROM = 20000;
 
 // A packed draft read back into the plain form every reader expects. Throws
 // on a damaged record, and the callers treat that as nothing to restore, never
@@ -1675,7 +1669,7 @@ function restoreAutosave(data) {
   // The wrap, and the words typed for it, now that its lines and its name are in.
   bringWrapBack(data.wrap);
   wordsBack(data);
-  bloob.laid(data.bloob);
+  bloob.laid(data.bloob, false, data.told);
 
   // The bytes are asked for next (reAddMediaFromStore, below). The route amber
   // is shown by the store lookup when it MISSES, not here: shown at this
@@ -1706,7 +1700,7 @@ function keptAsSkribl(text, media) {
     version: 2, schemaVersion: 2, playbackMode: 'replay', fps: null, title: d.title, canvasSize: d.canvasSize,
     pauseMode: d.pauseMode, playSpeed: d.playSpeed || 'auto', playLoop: d.playLoop, takes: d.takes,
     post: d.post,   // ...and the words typed for its post, not posted yet: Drafts lays them back (editor_menu.js load)
-    bloob: d.bloob,   // ...and those on its back
+    bloob: d.bloob, told: d.told,   // ...and those on its back, and those that say what it shows
     // (The paper as the copy sets it, with the bytes it left out: lib/wrapbytes.js whole.)
     wrap: media.wrap ? Object.assign({}, d.wrap, { paper: window.SkriblWrapBytes.whole(d.wrap && d.wrap.paper, media.wrap) || JSON.parse(media.wrap), id: undefined }) : d.wrap,
     frames: [{ strokes: pts, strokeGroups: groups, baseSnapshot: d.baseSnapshot, background: d.background, recolors: d.recolors,
@@ -1722,7 +1716,7 @@ if (window.SkriblKeep) window.SkriblKeep.attach({
     // The lines undone too, to Redo: they are the drawing's (redoStack[0] is it with every one of them).
     const all = redoStack.length ? redoStack[0] : { strokes, strokeGroups }, lines = [];
     for (const q of all.strokes) if (q.start && lines.push(q) > 23) break;
-    return { at: (liveTakes()[0] || {}).at, n: all.strokeGroups.length, lines, bloob: bloob.kept() };
+    return { at: (liveTakes()[0] || {}).at, n: all.strokeGroups.length, lines, bloob: bloob.kept(), told: bloob.told() };
   },
   shape: () => { const lg = getCanvasLogicalSize(); return Math.round(lg.width) + 'x' + Math.round(lg.height) + 'x1'; },
   text: () => JSON.stringify(serializeAutosave()),
@@ -1801,6 +1795,10 @@ if (window.SkriblKeep) window.SkriblKeep.attach({
     setTimeout(writeAutosave, 200);
     bloob.again(saved.side);   // left on its words, it is come back to there
   }
+  // KEPT, AND NOT TO BE OPENED THIS TIME: it is packed, and what unpacks it did not come (a weak signal). Said, with a way to try
+  // again: an empty canvas and no word is a drawing gone, to whoever left one here. (Drawn on, it waits: lib/othertab.js.)
+  else if (!PAD_DRAFT_OFF && !window.SkriblPointPack && /"packed":/.test(localStorage.getItem(AUTOSAVE_KEY) || ''))
+    showToast('Your last drawing is safe. It couldn\u2019t be opened just now.', null, { label: 'Try again', onClick: () => location.reload() });
   // A shape noted with no drawing to bring back (one left behind) is dropped,
   // so the next open lays out a new drawing's shape. A post box and the letter
   // sheet keep no draft, and leave the Pad's note alone.

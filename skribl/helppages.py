@@ -27,7 +27,8 @@ remembered between the two, so any worker of any server can answer.
 
 `which` says what the page is, where that changes the words: a drawing in a
 host's composer, and Your hand, keep nothing in a Studio; and whether the
-posts made there take the words on the back of the paper (`-bloob`).
+posts made there take the words on the back of the paper (`-bloob`). What they
+say of reading those turns on whether the host gives names (models.names_given).
 """
 import gzip
 import hashlib
@@ -35,6 +36,7 @@ import hashlib
 from flask import current_app, render_template, request, url_for
 
 from .brand import page_brand, page_words
+from .models import names_given
 from .studiolink import page_studio
 
 #: which: (Flip's, inside a host's composer, on Your hand, what its paper's back does: "stays" with the drawing, "goes" with its post, or there is none)
@@ -59,7 +61,7 @@ def script(which, brand, studio):
     flip, post, _hand, back = WHICH[which]
     under, full, book = render_template(
         "skribl/_skribl_help.html", kind="flip" if flip else "pad", W=page_words(brand, flip),
-        skribl_brand=brand, skribl_studio=studio, bloob=back, in_post=post).split(BETWEEN)
+        skribl_brand=brand, skribl_studio=studio, bloob=back, in_post=post, names=names_given()).split(BETWEEN)
     return ("(function(d){var w=d.getElementById('helpDrawer'),p=w&&w.querySelector('.help-drawer-inner'),"
             "l=d.getElementById('helpLost');if(!p||d.getElementById('helpWatch'))return;if(l)l.remove();"
             "p.insertAdjacentHTML('beforeend'," + _quoted(under) + ");"

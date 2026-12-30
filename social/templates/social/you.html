@@ -1,8 +1,18 @@
-{#  SETTINGS, the account (phase 1, piece 2; /you): your passkeys,
-    who you muted (mutes) and blocked (piece 5), signing out, and deleting
-    the account. Since piece 3 You is your profile
-    (/@<handle>), and this is where its gear leads, so it says
-    Settings; nothing on it changed but its name.
+{#  SETTINGS (phase 1, piece 2; /you), where your profile's gear leads.
+
+    A LIST OF PLACES (places.py; the owner, Dec 29: "Some of the menus are
+    huge, can they be more manageable?", and their yes to A of "Two big menus,
+    made small"). It was eleven cards in one page, six screens of a phone. Now
+    /you is Theme's switch and a row for each place, which says what it is set
+    to; /you/<place> is a place, a page of its own, its cards the ones that
+    were here, with their words. This one template draws both: the list
+    (.set-list) and the place (.set-page, `at`). On a phone one of them has
+    the screen; on a desk they stand side by side, and before any is opened
+    the first place is there (social.css).
+    The rows are How it works' own, each with its place's mark on the
+    passkeys' tile. What a row says is places.py's to say; Notifications'
+    alone is push.js's, from the words the row carries, since they are this
+    device's.
 
     THE THEME, FIRST (the Settings mock; the owner's "Yes to all", Nov 13):
     Pad's own row, in Pad's words and order (Theme: System, Dark, Light, and
@@ -19,15 +29,15 @@
     own time zone by you.js.
 
     NOTIFICATIONS ON THIS PHONE (push notifications; Blooby's Nudges, the
-    owner's "All yes", Nov 18), under Theme: a row a kind, each with Theme's
+    owner's "All yes", Nov 18), the list's first place: a row a kind, each with Theme's
     own switch (On, Off), starting at the dot's rule (Replies and comments,
     Mentions, Letters (the owner's yes, Nov 26) and the number on the icon
     on; Likes, New followers, Reposts and quotes off). The choices are this device's, as the permission is
-    (push.py). It is there hidden, and push.js shows the one state this
-    device is in: its switches; Turn on; told no (where to allow it); or, on
+    (push.py). Its card is there from the first, and push.js shows in it the
+    one state this device is in: its switches; Turn on; told no (where to allow it); or, on
     an iPhone or an iPad in a browser tab, the way to the Home Screen app
     (_homescreen.html's steps), where nudges come. A browser that cannot be
-    nudged shows none of it. A state known at once is there as the page is
+    nudged is told so. A state known at once is there as the page is
     drawn; one that waits on the site glides open as Activity's card does.
     Under the switches, Send me a test nudge (the owner's yes, Nov 18): one
     nudge to this device now, and the line under it says what its push
@@ -37,23 +47,84 @@
 {% import 'social/_icons.html' as ic %}
 {% from 'social/_post.html' import face with context %}
 
-{% block title %}{{ brand.page_title('Settings') }}{% endblock %}
+{% block title %}{{ brand.page_title(places[place] if place else 'Settings') }}{% endblock %}
 {% block scripts %}<script src="{{ social_asset('passkey.js') }}" defer></script>
 <script src="{{ social_asset('you.js') }}" defer></script>{% endblock %}
 
 {% block top %}
   {#- THE WAY BACK (the owner's "All yes", Nov 20, to its mock, A): the arrow and the screen's name, as a post's
-      top; it goes where you were (social.js), and opened from anywhere else, to this address. #}
-  <a class="icon-btn top-back" href="{{ url_for('social.profile', handle=me.handle) }}" aria-label="Back">{{ ic.back() }}</a>
-  <span class="top-title">Settings</span>
+      top; the list's goes where you were (social.js), and opened from anywhere else, to this address; a place's is the list, always. #}
+  <a class="icon-btn top-back" href="{{ url_for('social.you') if place else url_for('social.profile', handle=me.handle) }}" data-within="{{ url_for('social.you') }}" aria-label="Back">{{ ic.back() }}</a>
+  <span class="top-title">{{ places[place] if place else 'Settings' }}</span>
 {% endblock %}
 
 {% block main %}
-<div class="acct">
+<div class="acct set{% if place %} is-in{% endif %}">
   <div class="page-head in-top is-bare">
-    <h1 class="page-title">Settings</h1>
+    <h1 class="page-title">Settings{% if place %}<span class="sr">, {{ places[place] }}</span>{% endif %}</h1>
     <p class="page-sub">@{{ me.handle }}</p>
   </div>
+
+  {#- THE LIST. A member's Invite a friend first (the owner's A, Dec 11), then
+      Theme, whose switch works here and always has; the places; signing out of
+      this device, which was four screens down; and at the foot the rules and
+      the way to delete the account. #}
+  {%- macro row(place_, icon) %}
+      <a class="how-row set-row" href="{{ url_for('social.you', place=place_) }}"{% if place == place_ %} aria-current="page"{% elif not place and place_ == at %} data-first{% endif %}><span class="key-ic">{{ icon }}</span><span class="how-words"><b>{{ places[place_] }}</b><span data-set-line="{{ place_ }}">{{ lines[place_] }}</span></span>{{ ic.go() }}</a>
+  {%- endmacro %}
+  <div class="set-list">
+  {%- if invite %}
+    <div class="panel how-rows set-rows">{{ row('invite', ic.gift()) }}
+    </div>
+  {%- endif %}
+    <section class="panel theme-panel" aria-labelledby="themeTitle">
+      <div class="theme-row">
+        <div class="theme-words">
+          <h2 class="panel-title" id="themeTitle">Theme</h2>
+          <p class="panel-sub">For {{ brand.app_name }}, Pad and Flip</p>
+        </div>
+        <div class="theme-switch" role="group" aria-labelledby="themeTitle" data-theme-switch>
+          <span class="theme-pill" aria-hidden="true"></span>
+          <button type="button" data-choice="system" aria-pressed="false" title="Follow the device's appearance setting">System</button>
+          <button type="button" data-choice="dark" aria-pressed="false">Dark</button>
+          <button type="button" data-choice="light" aria-pressed="false">Light</button>
+        </div>
+      </div>
+    </section>
+    <nav aria-label="Settings">
+      <div class="panel how-rows set-rows">
+      {#- What this device is told, in the row's own words (push.js): the kinds that are on, or the state it is in. #}
+      <a class="how-row set-row" href="{{ url_for('social.you', place='notifications') }}"{% if place == 'notifications' %} aria-current="page"{% endif %}><span class="key-ic">{{ ic.bell() }}</span><span class="how-words"><b>{{ places.notifications }}</b><span data-push-line
+        data-off="Off on this {{ here_kind }}" data-denied="Turned off in this browser" data-install="They come to the Home Screen app" data-cannot="Not in this browser"
+        data-none="On, with nothing picked" data-all="Everything" data-more="{a}, {b} and {n} more" data-and=" and "
+        data-replies="Replies" data-mentions="Mentions" data-likes="Likes" data-follows="New followers" data-reposts="Reposts" data-letters="Letters">What may nudge you here</span></span>{{ ic.go() }}</a>
+      {{- row('watching', ic.play()) }}
+      {{- row('posts', ic.drawback()) }}
+      </div>
+      <div class="panel how-rows set-rows">
+      {{- row('people', ic.eye_closed()) }}
+      {{- row('passkeys', ic.passkey()) }}
+      {{- row('signed-in', ic.phone()) }}
+      {%- if me.is_admin %}
+      {#- RUNNING BLOOBY (FUTURE.md 6ay, 19; the owner's "All yes, build Running
+          Blooby", Dec 20, the mock's B): the admin's one row, in the place of
+          Reports' and Invites', which are on its page. It says what needs you
+          here, once, with how many: no bell, no push. #}
+      <a class="how-row set-row" href="{{ url_for('social.running') }}"><span class="key-ic">{{ ic.gear() }}</span><span class="how-words"><b>Running {{ brand.app_name }}</b><span data-set-line="running">{{ lines.running }}</span></span>{{ ic.go() }}</a>
+      {%- endif %}
+      </div>
+    </nav>
+    <form class="panel how-rows set-rows" method="post" action="{{ url_for('social.signout') }}">
+      <input type="hidden" name="csrf" value="{{ token }}">
+      <button class="how-row set-row" type="submit"><span class="key-ic">{{ ic.sign_out() }}</span><span class="how-words"><b>Sign out of this {{ here_kind }}</b></span></button>
+    </form>
+    {#- THE RULES (piece 5), at the foot as the Safety mock has them. #}
+    <nav class="legal-foot" aria-label="The rules"><a href="{{ url_for('social.terms') }}">Terms</a><a href="{{ url_for('social.privacy') }}">Privacy</a><a href="{{ url_for('social.rules') }}">Community rules</a><a href="{{ url_for('social.problems') }}">Report a problem</a></nav>
+    <p class="set-gone"><a class="danger-link" href="{{ url_for('social.delete_account') }}">Delete my account…</a></p>
+  </div>
+
+  {#- THE PLACE: its cards, as they always were. What a form did is said first, in the place it was done. #}
+  <div class="set-page" tabindex="-1">
   {% if note == 'added' %}<p class="note" role="status">Your new passkey is ready. It signs you in here from now on.</p>
   {% elif note == 'renamed' %}<p class="note" role="status">Renamed.</p>
   {% elif note == 'removed' %}<p class="note" role="status">That passkey is removed. It won’t sign you in anymore.</p>
@@ -68,16 +139,17 @@
   {% elif note == 'twice' %}<p class="note" role="status">Two at once, so neither link was made. Try once more.</p>
   {% elif note == 'signed_out' %}<p class="note" role="status">Signed out there. Coming back takes your passkey.</p>{% endif %}
 
+  {%- if at == 'invite' %}
   {#  INVITE A FRIEND (the owner's A, three each, Dec 11; DECISIONS.md,
-      "Bringing a friend"), first on a member's Settings, as mocked: how many
+      "Bringing a friend"), whose row is first on a member's list: how many
       are left, the same link as the site owner's (once, 14 days), its join
       page naming you; a link just made shown this once, to copy; each link
       still waiting with Take back (it stops working, and the invite comes
       back); and who joined with one. The site's owner has Invites instead
-      (below), and nobody taken down makes one (accounts.you_invite). #}
-  {% if invite %}
+      (Running Blooby leads to it), and nobody taken down makes one
+      (accounts.you_invite). #}
   <section class="panel inv-panel" aria-labelledby="invMineTitle">
-    <h2 class="panel-title" id="invMineTitle">Invite a friend</h2>
+    <h2 class="panel-title set-title" id="invMineTitle">Invite a friend</h2>
     {% if made %}
     <p class="panel-sub">Here’s your link. Copy it now: it won’t be shown again. Send it to one person.</p>
     <div class="copyrow">
@@ -116,32 +188,19 @@
     <p class="panel-sub inv-joined">{{ who.display_name }} joined with one of yours, <time datetime="{{ when_iso(when) }}">{{ when_day(when) }}</time>.</p>
     {% endfor %}
   </section>
-  {% endif %}
 
-  <section class="panel theme-panel" aria-labelledby="themeTitle">
-    <div class="theme-row">
-      <div class="theme-words">
-        <h2 class="panel-title" id="themeTitle">Theme</h2>
-        <p class="panel-sub">For {{ brand.app_name }}, Pad and Flip</p>
-      </div>
-      <div class="theme-switch" role="group" aria-labelledby="themeTitle" data-theme-switch>
-        <span class="theme-pill" aria-hidden="true"></span>
-        <button type="button" data-choice="system" aria-pressed="false" title="Follow the device's appearance setting">System</button>
-        <button type="button" data-choice="dark" aria-pressed="false">Dark</button>
-        <button type="button" data-choice="light" aria-pressed="false">Light</button>
-      </div>
-    </div>
-  </section>
-
-  <div class="push-fold" data-push-panel hidden>
+  {%- elif at == 'notifications' %}
+  <div class="push-fold is-open is-still" data-push-panel>
     <div class="push-fold-in">
       <section class="panel push-panel" aria-labelledby="pushTitle">
         <div class="push-head">
-          <h2 class="panel-title" id="pushTitle">Notifications on this <span data-push-device data-phone="phone" data-tablet="tablet" data-computer="computer">phone</span></h2>
+          <h2 class="panel-title" id="pushTitle">On this <span data-push-device data-phone="phone" data-tablet="tablet" data-computer="computer">phone</span></h2>
           <p class="panel-sub">What may nudge you when {{ brand.app_name }} isn’t open.</p>
         </div>
+        <noscript><p class="panel-text">Turning them on needs scripts, and they’re off in this browser.</p></noscript>
         <button class="btn btn-primary btn-wide" type="button" data-push-when="off" data-push-on hidden>Turn on</button>
         <p class="panel-text" data-push-when="denied" hidden>This browser was told not to show {{ brand.app_name }}’s notifications. To turn them on, allow notifications for this site in the browser’s settings, then come back here.</p>
+        <p class="panel-text" data-push-when="cannot" hidden>This browser can’t show {{ brand.app_name }}’s notifications. Another one on this <span data-push-device data-phone="phone" data-tablet="tablet" data-computer="computer">phone</span> may.</p>
         <div class="push-home" data-push-when="install" hidden>
           <p class="panel-text">On an iPhone or an iPad, nudges come to {{ brand.app_name }} on your Home Screen. Add it there, open it, and turn them on in its Settings.</p>
           <button class="btn btn-wide" type="button" data-push-home aria-haspopup="dialog" aria-controls="homeSteps">Add to Home Screen</button>
@@ -180,11 +239,50 @@
     </div>
   </div>
 
+  {%- elif at == 'watching' %}
+  {#- WATCHING (N4, your own replay settings: the owner's "All yes, build
+      it", Dec 19, to its mock): how drawings play for you, on every device
+      (Person.watch_start, watch_sound, watch_self; base.html says them on
+      <html>, where the players read them). "Moving on your page"'s own
+      pieces: a head, the one pill, a line that says what it does. A tap is
+      the change (you.js). Where a drawing starts never overrides the
+      artist for everybody: the artist's pick is where each starts unless
+      you pick otherwise, and a Flip keeps its own pace (the player). #}
+  {%- set w_start = me.watch_start if me.watch_start in ('fit', 'drawn') else 'artist' %}
+  {%- set w_sound = 'on' if me.watch_sound == 'on' else 'off' %}
+  {%- set w_self = 'tap' if me.watch_self == 'tap' else 'open' %}
+  {%- macro w_row(key, icon, head, choices, says, on) %}
+    <div class="who-block">
+      <p class="who-head" id="wt-{{ key }}">{{ icon }}<span>{{ head }}</span></p>
+      <div class="theme-switch who-switch" role="group" aria-labelledby="wt-{{ key }}" data-wt-switch="{{ key }}">
+        <span class="theme-pill" aria-hidden="true"></span>
+        {%- for c, word in choices %}
+        <button type="button" data-choice="{{ c }}" aria-pressed="{{ 'true' if c == on else 'false' }}" data-bold="{{ word }}">{{ word }}</button>
+        {%- endfor %}
+      </div>
+      <p class="who-say" data-wt-say{% for c, line in says %} data-says-{{ c }}="{{ line }}"{% endfor %}>{% for c, line in says if c == on %}{{ line }}{% endfor %}</p>
+    </div>
+  {%- endmacro %}
+  <section class="panel mv-panel wt-panel" aria-labelledby="wtTitle" data-watching="{{ url_for('social.watching') }}">
+    <h2 class="panel-title set-title" id="wtTitle">Watching</h2>
+    {{ w_row('start', ic.speed(), 'Drawings start at',
+             [('artist', 'Artist’s pick'), ('fit', 'Fit'), ('drawn', 'As drawn')],
+             [('artist', 'Each drawing starts at the speed its artist picked. You can change it as it plays.'),
+              ('fit', 'A long drawing fits into about 30 seconds; a short one plays as drawn. You can change it as it plays.'),
+              ('drawn', 'Every drawing plays at the pace it was drawn. You can change it as it plays.')], w_start) }}
+    {{ w_row('sound', ic.sound(), 'Sound', [('off', 'Off'), ('on', 'On')],
+             [('off', 'Drawings start quiet. Tap the speaker on one to hear it.'),
+              ('on', 'A drawing with music plays it as it starts.')], w_sound) }}
+    {{ w_row('self', ic.play(), 'Playing by themselves', [('open', 'As they open'), ('tap', 'When I tap')],
+             [('open', 'A drawing’s own page, ' ~ flows_ui.name ~ ' and a new letter play as they open. Home waits for your tap.'),
+              ('tap', 'Everything waits for your tap, ' ~ flows_ui.name ~ ' too.')], w_self) }}
+    <p class="say" data-wt-fail role="status" hidden data-network="{{ site_words.network }}"></p>
+  </section>
+
+  {%- elif at == 'posts' %}
   {#- NEW POSTS START AS… (Talking, mocked; the owner's "all yes", Nov 28):
       who can draw back on a new post of yours, and who can quote it, as
-      the composer starts it. A tap is the change, as Theme's. Under
-      Notifications, which stands under Theme (verify_socialpush: main red
-      after #1154, when it stood between them). #}
+      the composer starts it. A tap is the change, as Theme's. #}
   {% from 'social/_who.html' import who_switch, quote_switch, comment_switch %}
   <section class="panel np-panel" aria-labelledby="npTitle" data-new-posts="{{ url_for('social.new_posts') }}"
            data-np-drawback="{{ me.new_drawback_by or 'everyone' }}" data-np-quote="{{ me.new_quote_by or 'everyone' }}"
@@ -218,103 +316,7 @@
     <p class="say" data-mv-fail role="status" hidden data-network="{{ site_words.network }}"></p>
   </section>
 
-  {#- WATCHING (N4, your own replay settings: the owner's "All yes, build
-      it", Dec 19, to its mock): how drawings play for you, on every device
-      (Person.watch_start, watch_sound, watch_self; base.html says them on
-      <html>, where the players read them). "Moving on your page"'s own
-      pieces: a head, the one pill, a line that says what it does. A tap is
-      the change (you.js). Where a drawing starts never overrides the
-      artist for everybody: the artist's pick is where each starts unless
-      you pick otherwise, and a Flip keeps its own pace (the player). #}
-  {%- set w_start = me.watch_start if me.watch_start in ('fit', 'drawn') else 'artist' %}
-  {%- set w_sound = 'on' if me.watch_sound == 'on' else 'off' %}
-  {%- set w_self = 'tap' if me.watch_self == 'tap' else 'open' %}
-  {%- macro w_row(key, icon, head, choices, says, on) %}
-    <div class="who-block">
-      <p class="who-head" id="wt-{{ key }}">{{ icon }}<span>{{ head }}</span></p>
-      <div class="theme-switch who-switch" role="group" aria-labelledby="wt-{{ key }}" data-wt-switch="{{ key }}">
-        <span class="theme-pill" aria-hidden="true"></span>
-        {%- for c, word in choices %}
-        <button type="button" data-choice="{{ c }}" aria-pressed="{{ 'true' if c == on else 'false' }}" data-bold="{{ word }}">{{ word }}</button>
-        {%- endfor %}
-      </div>
-      <p class="who-say" data-wt-say{% for c, line in says %} data-says-{{ c }}="{{ line }}"{% endfor %}>{% for c, line in says if c == on %}{{ line }}{% endfor %}</p>
-    </div>
-  {%- endmacro %}
-  <section class="panel mv-panel wt-panel" aria-labelledby="wtTitle" data-watching="{{ url_for('social.watching') }}">
-    <h2 class="panel-title" id="wtTitle">Watching</h2>
-    {{ w_row('start', ic.speed(), 'Drawings start at',
-             [('artist', 'Artist’s pick'), ('fit', 'Fit'), ('drawn', 'As drawn')],
-             [('artist', 'Each drawing starts at the speed its artist picked. You can change it as it plays.'),
-              ('fit', 'A long drawing fits into about 30 seconds; a short one plays as drawn. You can change it as it plays.'),
-              ('drawn', 'Every drawing plays at the pace it was drawn. You can change it as it plays.')], w_start) }}
-    {{ w_row('sound', ic.sound(), 'Sound', [('off', 'Off'), ('on', 'On')],
-             [('off', 'Drawings start quiet. Tap the speaker on one to hear it.'),
-              ('on', 'A drawing with music plays it as it starts.')], w_sound) }}
-    {{ w_row('self', ic.play(), 'Playing by themselves', [('open', 'As they open'), ('tap', 'When I tap')],
-             [('open', 'A drawing’s own page, ' ~ flows_ui.name ~ ' and a new letter play as they open. Home waits for your tap.'),
-              ('tap', 'Everything waits for your tap, ' ~ flows_ui.name ~ ' too.')], w_self) }}
-    <p class="say" data-wt-fail role="status" hidden data-network="{{ site_words.network }}"></p>
-  </section>
-
-  <section class="panel" aria-labelledby="keysTitle">
-    <h2 class="panel-title" id="keysTitle">Your passkeys</h2>
-    <p class="panel-sub">Each one signs you in on a phone, a computer or a security key.</p>
-    <ul class="keys">
-      {% for k in keys %}
-      <li class="key">
-        <span class="key-ic">{{ ic.passkey() }}</span>
-        <div class="key-body">
-          <p class="key-name">{{ k.nickname }}</p>
-          <p class="key-meta">Made <time datetime="{{ when_iso(k.created_at) }}">{{ when_day(k.created_at) }}</time>{% if k.last_used_at %} · last used <time datetime="{{ when_iso(k.last_used_at) }}">{{ when_day(k.last_used_at) }}</time>{% endif %}</p>
-          <div class="key-acts">
-            <details class="key-more">
-              <summary class="btn btn-small">Rename</summary>
-              <form class="key-form" method="post" action="{{ url_for('social.passkey_rename', key_id=k.public_id) }}">
-                <input type="hidden" name="csrf" value="{{ token }}">
-                <label for="keyName{{ loop.index }}">A name you’ll know it by</label>
-                <input id="keyName{{ loop.index }}" name="nickname" type="text" value="{{ k.nickname }}" maxlength="40" required autocomplete="off">
-                <button class="btn btn-primary" type="submit">Save name</button>
-              </form>
-            </details>
-            {% if keys|length > 1 %}
-            <details class="key-more">
-              <summary class="btn btn-small btn-quiet-danger">Remove</summary>
-              <form class="key-form" method="post" action="{{ url_for('social.passkey_remove', key_id=k.public_id) }}" data-prove>
-                <input type="hidden" name="csrf" value="{{ token }}">
-                <p>Remove “{{ k.nickname }}”? It won’t sign you in after this.</p>
-                <button class="btn btn-danger" type="submit">Remove passkey</button>
-                <p class="say" data-say role="status" hidden></p>
-              </form>
-            </details>
-            {% endif %}
-          </div>
-          {% if keys|length == 1 %}<p class="key-last">Your only passkey. Add another before you remove this one.</p>{% endif %}
-        </div>
-      </li>
-      {% endfor %}
-    </ul>
-    <div class="panel-go">
-      <button class="btn btn-wide" type="button" data-passkey="add"
-              data-options="{{ url_for('social.passkey_add_options') }}"
-              data-verify="{{ url_for('social.passkey_add_verify') }}">{{ ic.passkey() }}<span>Add a passkey</span></button>
-      <p class="say" data-say role="status" hidden></p>
-      <p class="fine">For another phone or computer, or a security key.</p>
-    </div>
-  </section>
-
-  {% if me.is_admin %}
-  {#  RUNNING BLOOBY (FUTURE.md 6ay, 19; the owner's "All yes, build Running
-      Blooby", Dec 20, the mock's B): the admin's one panel, in the place of
-      Reports' and Invites', which are on its page. It says what needs you
-      here, once, with how many: no bell, no push. #}
-  <section class="panel" aria-labelledby="runTitle">
-    <h2 class="panel-title" id="runTitle">Running {{ brand.app_name }}</h2>
-    <p class="panel-sub">{% if open_reports or n_asks %}{% if open_reports %}{{ open_reports }} {{ 'report' if open_reports == 1 else 'reports' }} open{% endif %}{% if open_reports and n_asks %} · {% endif %}{% if n_asks %}{{ n_asks }} asking for a way back in{% endif %}.{% else %}Nothing needs you. How {{ brand.app_name }} is doing, its room and its switches.{% endif %}</p>
-    <a class="btn btn-wide" href="{{ url_for('social.running') }}">{{ ic.gear() }}<span>See how {{ brand.app_name }} is running</span></a>
-  </section>
-  {% endif %}
-
+  {%- elif at == 'people' %}
   {#  MUTED (mutes; the owner's "Yes to all", Nov 13), just above Blocked, in
       the Blocked panel's own rows: the people you muted, newest first, each
       with Unmute (a form: it comes back here). Nobody a block either way or
@@ -364,6 +366,54 @@
     {% endif %}
   </section>
 
+  {%- elif at == 'passkeys' %}
+  <section class="panel" aria-labelledby="keysTitle">
+    <h2 class="panel-title set-title" id="keysTitle">Passkeys</h2>
+    <p class="panel-sub">Each one signs you in on a phone, a computer or a security key.</p>
+    <ul class="keys">
+      {% for k in keys %}
+      <li class="key">
+        <span class="key-ic">{{ ic.passkey() }}</span>
+        <div class="key-body">
+          <p class="key-name">{{ k.nickname }}</p>
+          <p class="key-meta">Made <time datetime="{{ when_iso(k.created_at) }}">{{ when_day(k.created_at) }}</time>{% if k.last_used_at %} · last used <time datetime="{{ when_iso(k.last_used_at) }}">{{ when_day(k.last_used_at) }}</time>{% endif %}</p>
+          <div class="key-acts">
+            <details class="key-more">
+              <summary class="btn btn-small">Rename</summary>
+              <form class="key-form" method="post" action="{{ url_for('social.passkey_rename', key_id=k.public_id) }}">
+                <input type="hidden" name="csrf" value="{{ token }}">
+                <label for="keyName{{ loop.index }}">A name you’ll know it by</label>
+                <input id="keyName{{ loop.index }}" name="nickname" type="text" value="{{ k.nickname }}" maxlength="40" required autocomplete="off">
+                <button class="btn btn-primary" type="submit">Save name</button>
+              </form>
+            </details>
+            {% if keys|length > 1 %}
+            <details class="key-more">
+              <summary class="btn btn-small btn-quiet-danger">Remove</summary>
+              <form class="key-form" method="post" action="{{ url_for('social.passkey_remove', key_id=k.public_id) }}" data-prove>
+                <input type="hidden" name="csrf" value="{{ token }}">
+                <p>Remove “{{ k.nickname }}”? It won’t sign you in after this.</p>
+                <button class="btn btn-danger" type="submit">Remove passkey</button>
+                <p class="say" data-say role="status" hidden></p>
+              </form>
+            </details>
+            {% endif %}
+          </div>
+          {% if keys|length == 1 %}<p class="key-last">Your only passkey. Add another before you remove this one.</p>{% endif %}
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    <div class="panel-go">
+      <button class="btn btn-wide" type="button" data-passkey="add"
+              data-options="{{ url_for('social.passkey_add_options') }}"
+              data-verify="{{ url_for('social.passkey_add_verify') }}">{{ ic.passkey() }}<span>Add a passkey</span></button>
+      <p class="say" data-say role="status" hidden></p>
+      <p class="fine">For another phone or computer, or a security key.</p>
+    </div>
+  </section>
+
+  {%- elif at == 'signed-in' %}
   {#  SIGNING OUT, AND WHERE YOU'RE SIGNED IN (N7, your signed-in devices:
       the owner's "Yes to all", Dec 20, to its mock, A). Each phone and
       computer you're signed in on, in Your passkeys' own rows (signins.py):
@@ -372,7 +422,7 @@
       asks once. Its name is made from what its browser says, its two days
       in that device's own time. #}
   <section class="panel" aria-labelledby="outTitle">
-    <h2 class="panel-title" id="outTitle">Signing out</h2>
+    <h2 class="panel-title set-title" id="outTitle">Signed in</h2>
     {% if devices %}
     {% set n_signed = devices|length + (0 if devices|selectattr('here')|list else 1) %}
     <p class="panel-sub">{% if n_signed == 1 %}You’re signed in on this {{ here_kind }} only.{% else %}You’re signed in on these {{ n_signed }}.{% endif %}</p>
@@ -411,12 +461,8 @@
     <p class="fine">Everywhere means every phone and computer you’re signed in on, this one too.</p>
   </section>
 
-  <section class="panel" aria-labelledby="acctTitle">
-    <h2 class="panel-title" id="acctTitle">Your account</h2>
-    <a class="danger-link" href="{{ url_for('social.delete_account') }}">Delete my account…</a>
-  </section>
-  {#  THE RULES (piece 5), at the foot as the Safety mock has them. #}
-  <nav class="legal-foot" aria-label="The rules"><a href="{{ url_for('social.terms') }}">Terms</a><a href="{{ url_for('social.privacy') }}">Privacy</a><a href="{{ url_for('social.rules') }}">Community rules</a></nav>
+  {%- endif %}
+  </div>
 </div>
 {% include 'social/_passkey_words.html' %}
 {% include 'social/_homescreen.html' %}

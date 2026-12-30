@@ -8,6 +8,10 @@ Nov 12): what people reported, for the site's admins, and their two answers.
     /reports/down        Take it down: hidden for everybody at once, a copy
                          kept, its reports closed (a form).
     /reports/keep        Keep it: its reports closed, nothing hidden (a form).
+    /reports/unsign      Take their signature off: the name of whoever a card is
+                         about, as they signed it, and nothing else (a form).
+    /reports/problem     Mark it done: a problem somebody told us about
+                         (problems.py), which has its card here too (a form).
 
 ONE QUEUE FROM TWO. The site's own reports (social_reports: somebody, a post,
 a drawing shown outside a post, a comment) and Skribl's (what people reported on
@@ -27,6 +31,11 @@ or its drawing. Its maker sees "Taken down: it
 broke the rules" on it. Nothing is deleted, and every report on it is
 closed, saying who answered and when.
 
+A NAME THEY SIGNED (signature.py) is somebody's own lines, and stands on every
+drawing of theirs that has words, so a card says it as it stands, with a way to
+take it off alone: they are written in the Skribl hand again, a copy is kept,
+and the card stays, its own question still to be answered.
+
 A CHILD'S SAFETY: its card says what the law may ask (in the US, reporting
 to NCMEC) and that the owner's lawyer sets that up; taking it down keeps the
 copy the law may ask to be kept.
@@ -44,7 +53,7 @@ WORDS = {k: w for kind in REASONS.values() for k, w in kind}
 WORDS.setdefault("other", "Something else")
 
 #: The notes the page says once, on the way back (?note=).
-NOTES = ("down", "kept", "gone")
+NOTES = ("down", "kept", "gone", "unsigned", "done")
 
 
 def _admin():
@@ -57,9 +66,11 @@ def _admin():
 
 
 def open_count():
-    """How many things wait in the queue, the site's and Skribl's."""
+    """How many things wait in the queue, the site's and Skribl's, and the
+    problems somebody has told us about (problems.py)."""
+    from .problems import count
     try:
-        return len(queue())
+        return len(queue()) + count()
     except sa.exc.SQLAlchemyError:
         return 0
 
@@ -70,7 +81,8 @@ def queue():
     (the post or drawing, or None), reasons [(words, count)], count, notes
     [(who wrote it or None, the note)], reporters (names, or "somebody signed
     out" / "somebody through Skribl's own report"), child, latest; and of a post
-    or a drawing, bloob: what the back of its paper says, or None (_bloob)."""
+    or a drawing, bloob: what the back of its paper says, or None (_bloob), and
+    told: what its maker says it shows, for somebody who can't see it, or None."""
     from skribl import describe_posts, list_reports, read_bloob
     sess = site().session()
     cards = {}
@@ -148,6 +160,7 @@ def queue():
             c["poster"] = url_for(site_bp() + ".skribl_poster", public_id=p.skribl_id) if p and p.skribl_id else None
             c["url"] = url_for("social.post_page", public_id=p.public_id) if p else None
             c["bloob"] = _bloob(read_bloob, p.skribl_id if p else None)
+            c["told"] = (seen.get(p.skribl_id) or {}).get("told") if p else None
         elif c["kind"] == "comment":
             # A COMMENT'S CARD (phase 2): its words, whose it is, and a link to
             # it on its page: its post's, or its drawing's.
@@ -171,10 +184,16 @@ def queue():
             c["what"] = sk or None
             c["poster"] = url_for(site_bp() + ".skribl_poster", public_id=c["target"])
             c["bloob"] = _bloob(read_bloob, c["target"])
+            c["told"] = sk.get("told")
             c["url"] = (url_for("social.bloob_page", skribl_id=c["target"])
                         if str(sk.get("user_id") or "").startswith(PERSON_PREFIX) else
                         url_for(site_bp() + ".skribl_player", public_id=c["target"]))
         out.append(c)
+    # THE NAME THEY SIGNED, each card's person's, read at once (signature.py): what a page draws of it, or None.
+    from .signature import signed_marks
+    signs = signed_marks([c["who"].id for c in out if c["who"] is not None])
+    for c in out:
+        c["signed"] = signs.get(c["who"].id) if c["who"] is not None else None
     from .models import as_utc
     out.sort(key=lambda c: (not c["child"], -(as_utc(c["latest"]).timestamp() if c["latest"] else 0)))
     return out
@@ -275,9 +294,10 @@ def register(bp, skribl_blueprint="skribl"):
     @_rests()
     def reports():
         """The open reports, for an admin."""
+        from .problems import PLACES, open_ones
         me = _admin()
         note = request.args.get("note")
-        return _page("reports.html", here="reports", me=me, cards=queue(), token=csrf_token(),
+        return _page("reports.html", here="reports", me=me, cards=queue(), problems=open_ones(), places=PLACES, token=csrf_token(),
                      note=note if note in NOTES else None)
 
     def _answer(down):
@@ -292,6 +312,19 @@ def register(bp, skribl_blueprint="skribl"):
     def reports_down():
         """Take it down: hidden for everybody at once, a copy kept."""
         return _answer(True)
+
+    @bp.post("/reports/unsign")
+    @_rests()
+    def reports_unsign():
+        """Take their signature off: kept, shown to nobody, and nothing else of theirs touched."""
+        from .signature import put_down
+        _admin()
+        if not origin_ok() or not token_ok():
+            return _page("stale.html", 403, here="stale", hide_nav=True)
+        who = site().session().execute(sa.select(Person.id).where(Person.public_id == (request.form.get("who") or ""))).scalar_one_or_none()
+        if who is not None:
+            put_down(who)
+        return redirect(url_for("social.reports", note="unsigned" if who is not None else "gone"), 303)
 
     @bp.post("/reports/keep")
     @_rests()

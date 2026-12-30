@@ -51,3 +51,24 @@ MAKE_WORDS = {
     "too_big": "That drawing is too big to post. Try it without a photo or music?",
     "taken_down": "Your account was taken down, so nothing new can be shared from it.",
 }
+
+
+def heard(name, sk, what=None, mine=False):
+    """WHAT A DRAWING'S PLAYER IS CALLED, for somebody who can't see it (the
+    owner's Yes to "Describe a drawing", Dec 30): {"told", "label"} for Skribl's
+    skribl_inline: what it shows, its maker's few words or what it knows by
+    itself, then what a press does ("Play Theo’s drawing, drawn in 32 seconds").
+    An app-wide template global (__init__.py), so every place a drawing plays
+    says it the one way. `name` is its maker's, `sk` Skribl's description of it
+    or None, `what` a word for it that is not a drawing or a Flip, `mine` where
+    it is said to its maker ("your letter").
+
+    A TWO-HANDS DRAW-BACK (`api`: the site plays it, posts.hands_states) has two
+    people's colors in it and says its own hands' times, so it is told only in
+    its maker's words, where there are any."""
+    from skribl import heard as say
+    from .models import first_name
+    if sk and sk.get("api"):
+        sk = dict(sk, inks=None, wrap=None)
+    what = what or ("Flip" if sk and sk.get("kind") == "flip" else "drawing")
+    return say(sk, f"your {what}" if mine else f"{first_name(name)}’s {what}")

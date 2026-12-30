@@ -7,6 +7,8 @@
   <title>{% if og_title and og_title != W.app ~ ' Pad' %}{{ og_title }} · {% endif %}{{ W.app }} Pad</title>
   <meta name="description" content="{{ og_description }}">
 
+  {# (Its title, to go on from: "Our cat, in black and pink, drawn in 32 seconds"; a full stop of its own would stop it.) #}
+  {%- set said_title = og_title[:-1] if aloud.knows and og_title and og_title.endswith('.') and not og_title.endswith('..') else og_title %}
   {# Open Graph / Twitter card — server-rendered so shared links unfurl with a
      preview. Values are provided by the /s/<id> route (best-effort lookup). #}
   <meta property="og:type" content="website">
@@ -16,11 +18,13 @@
   {% if og_url %}<meta property="og:url" content="{{ og_url }}">{% endif %}
   {% if og_image %}<meta property="og:image" content="{{ og_image }}">
   <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">{% endif %}
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="{{ aloud.told or (said_title ~ aloud.knows) }}">{% endif %}
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="{{ og_title }}">
   <meta name="twitter:description" content="{{ og_description }}">
-  {% if og_image %}<meta name="twitter:image" content="{{ og_image }}">{% endif %}
+  {% if og_image %}<meta name="twitter:image" content="{{ og_image }}">
+  <meta name="twitter:image:alt" content="{{ aloud.told or (said_title ~ aloud.knows) }}">{% endif %}
 
   {% include 'skribl/_skribl_app_identity.html' %}
   <!-- player.css, NOT styles.css: a derived strict subset of the rules a
@@ -28,7 +32,7 @@
        match — measure both rather than trusting a figure here; this comment
        said 123 KB long after styles.css had grown past twice that. Regenerate with harness/tools/cssgraph.py;
        verify_cssplit.py fails if this file and styles.css disagree. -->
-  <link rel="stylesheet" href="{{ skribl_asset('player.css') }}">{% if bloob %}<link rel="stylesheet" href="{{ skribl_asset('papertabs.css') }}">{% endif %}
+  <link rel="stylesheet" href="{{ skribl_asset('player.css') }}">{% if bloob %}<link rel="stylesheet" href="{{ skribl_asset('papertabs.css') }}">{% endif %}{% if signed %}<link rel="stylesheet" href="{{ skribl_asset('signed.css') }}">{% endif %}
   {# The theme boot, so an embedding host's ?theme=light lands before first
      paint. The light ramp itself reaches player.css through css_live.json
      (":root[data-theme=\"light\"]" is listed as live for the player).
@@ -44,7 +48,7 @@
       of the body (player.css, THE APP'S TOP EDGE). -#}
   {% include 'skribl/_skribl_app_boot.html' %}
 </head>
-<body class="player-mode{% if skribl_home %} has-home{% endif %}{% if bloob %} has-two{% endif %}">
+<body class="player-mode{% if skribl_home %} has-home{% endif %}{% if bloob %}{{ ' has-name' if signed else ' has-two' }}{% endif %}">
   {#- THE APP'S TOP EDGE: a strip of the page's own ground, from the Home
       Screen alone, so iOS 26 lays no glass blur over the top of the page. -#}
   <div class="app-edge" aria-hidden="true"></div>
@@ -103,18 +107,25 @@
   {#- A DRAWING WITH WORDS ON ITS BACK (skribl/bloobs.py), for whoever may read them: the paper's two tabs, and under the paper the words' own bar, times
       and line, in the page's own clothes (lib/linksides.js). Nothing of it is here for any other drawing. -#}
   {%- if bloob %}
-  {%- set two = " data-skribl-two=\"" ~ url_for(".skribl_bloob", public_id=public_id) ~ "\" data-files=\"" ~ skribl_asset("inlineplayer.js") ~ " " ~ skribl_asset("lib/bloobwatch.js") ~ "\"" ~ (" data-wrapped" if bloob_wrapped else "") ~ (" style=\"--tab-fill: " ~ bloob_ground ~ "\"" if bloob_ground else "")
+  {%- set theirs = " data-files=\"" ~ skribl_asset("inlineplayer.js") ~ " " ~ skribl_asset("lib/bloobwatch.js") ~ "\"" ~ (" data-wrapped" if bloob_wrapped else "") ~ (" data-flip" if post_kind == "flip" else "")
       ~ " data-hold='<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><rect x=\"6\" y=\"5\" width=\"4\" height=\"14\" rx=\"1\"/><rect x=\"14\" y=\"5\" width=\"4\" height=\"14\" rx=\"1\"/></svg>'" %}
-  {%- from 'skribl/_skribl_mode_tab.html' import paper_tabs %}{% from 'skribl/_skribl_inline_player.html' import words_box %}
-  {% call paper_tabs('Skribl', more=two|safe, their='the') %}<template>{{ words_box() }}
-  <div class="skribl-inline-line two-line"><div class="skribl-inline-scrub player-progress rl-scrub" aria-label="Scrub"></div><div class="player-time" aria-hidden="true"><span>0:00</span><span>0:00</span></div><div class="skribl-inline-say"></div></div></template>{% endcall %}
+  {%- set words = url_for(".skribl_bloob", public_id=public_id) %}
+  {%- from 'skribl/_skribl_mode_tab.html' import paper_tabs %}{% from 'skribl/_skribl_inline_player.html' import skribl_name, words_box %}
+  {%- set back %}<template>{{ words_box() }}
+  <div class="skribl-inline-line two-line"><div class="skribl-inline-scrub player-progress rl-scrub" aria-label="Scrub"></div><div class="player-time" aria-hidden="true"><span>0:00</span><span>0:00</span></div><div class="skribl-inline-say"></div></div></template>{% endset %}
+  {% if signed %}{% call skribl_name(signed, words, theirs ~ (" data-ground=\"" ~ bloob_ground ~ "\"" if bloob_ground else "")) %}{{ back }}{% endcall %}
+  {%- else %}{% call paper_tabs('Skribl', more=(" data-skribl-two=\"" ~ words ~ "\"" ~ theirs ~ (" style=\"--tab-fill: " ~ bloob_ground ~ "\"" if bloob_ground else ""))|safe, their='the') %}{{ back }}{% endcall %}
+  {%- endif %}
   {%- endif %}
   <div class="canvas-wrap">
     <img id="photoBgImg" class="photo-bg-img" style="display:none" alt="">
     {# The player's canvas is read-only, so it is simply an image with the
        post's title for a name (SK-AUD-004). Server-rendered, because app.js
-       is on a byte ratchet and its reachable lines sit at their ceiling. #}
-    <canvas id="canvas" role="img" aria-label="{{ og_title }} — a {{ W.piece }}, playing back"></canvas>
+       is on a byte ratchet and its reachable lines sit at their ceiling.
+       WHAT IT SHOWS COMES FIRST, for somebody who can't see it (telling.py),
+       or the colors it is drawn in where nobody has said. One wrapped in paper
+       says neither until it is opened (lib/wrapopen.js open, data-told). #}
+    <canvas id="canvas" role="img" aria-label="{{ aloud.told ~ ' ' if aloud.told }}{{ said_title }} — a {{ W.piece }}, playing back{{ aloud.knows }}"{% if aloud.later %} data-told="{{ aloud.later }}"{% endif %}></canvas>
     {#- THE POST'S OWN PICTURE, AT ONCE (the posting mock's 2b, B): the card
         made when it was posted, cropped back to the drawing where the canvas
         is, while the drawing itself arrives and paints. app.js places it and
@@ -342,7 +353,8 @@
   <script src="{{ skribl_asset('lib/seekcache.js') }}" defer></script>
   {# lib/capmore.js: the caption at two lines with a more, as the gallery's. #}
   <script src="{{ skribl_asset('lib/capmore.js') }}" defer></script>
-  {% if bloob %}<script src="{{ skribl_asset('lib/papertabs.js') }}" defer></script><script src="{{ skribl_asset('lib/twosides.js') }}" defer></script><script src="{{ skribl_asset('lib/linksides.js') }}" defer></script>
+  {% if signed %}<script src="{{ skribl_asset('lib/inklift.js') }}" defer></script><script src="{{ skribl_asset('lib/signedname.js') }}" defer></script>
+  {% endif %}{% if bloob %}<script src="{{ skribl_asset('lib/papertabs.js') }}" defer></script><script src="{{ skribl_asset('lib/twosides.js') }}" defer></script><script src="{{ skribl_asset('lib/linksides.js') }}" defer></script>
   {% endif %}<script src="{{ skribl_asset('app.js') }}" defer></script>
 </body>
 </html>

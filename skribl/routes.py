@@ -25,7 +25,7 @@ from .core import (HOT_DAYS, MAX_REPORT_NOTE_CHARS, REPORT_REASONS,
                    OG_DEFAULT_TITLE, THEME_GROUND, _og_meta, _valid_public_id)
 from .models import (SkriblIdempotency, SkriblPost, SkriblPostMedia, SkriblPostPaper, SkriblReport, SkriblView,
                      _visibility_policy, as_utc, normalise_user_id,
-                     session, apply_feed_filter, author_dict, gallery_holds, sources_for, visibility_held)
+                     session, apply_feed_filter, author_dict, gallery_holds, signed_for, sources_for, visibility_held)
 from .views import count_view, purge_views
 from .pictures import copy_pictures, picture_for, sharp_for
 from .bloobs import bloob_for, bloob_told, kept_for
@@ -39,6 +39,7 @@ from .mediameta import STRIPPED, strip_payload
 from .storage import KEY_RE
 from .ratelimit import (_client_ip, _rate_commit_post, _rate_key, _rate_limited,
                         _rate_release_post, _rate_reserve_post)
+from .telling import inks_of, knows, told_in
 from .validation import _decode_data_url_audio, _decode_data_url_image
 from .creation import (CLIENT_TOKEN_RE, SkriblIdempotencyRace, SkriblRejected,
                        SkriblUnavailable, create_post, replace_post)
@@ -393,7 +394,7 @@ def register_routes(bp, *, index_route=False):
         @bp.get("/")
         def home():
             """Standalone-site root, registered only when index_route=True."""
-            return render_template("skribl/skribl_editor.html", skribl_brand=page_brand(),
+            return render_template("skribl/skribl_editor.html", signed=signed_for(None), skribl_brand=page_brand(),
                                    post_target=page_post_target(), skribl_studio=page_studio(),
                                    skribl_moving=app_moving())
 
@@ -500,7 +501,7 @@ def register_routes(bp, *, index_route=False):
         rewrap = _rewrap_id(compose or face or letters)
         reedit = _reedit_id(compose or face or letters or paper or tune)
         straight, into = _composing_for(compose and not (face or paper or tune))
-        return render_template("skribl/skribl_editor.html", compose=compose, straight=straight, into=into,
+        return render_template("skribl/skribl_editor.html", signed=signed_for(None), compose=compose, straight=straight, into=into,
                                bloob=_takes_words(compose and not (face or paper or tune or straight or into)),
                                skribl_brand=page_brand(composing=compose), rewrap=rewrap, reedit=reedit,
                                post_target=None if (compose or letters or rewrap or reedit) else page_post_target(),
@@ -545,7 +546,7 @@ def register_routes(bp, *, index_route=False):
         rewrap = _rewrap_id(compose)
         reedit = _reedit_id(compose)
         straight, into = _composing_for(compose)
-        return render_template("skribl/skribl_flip.html", compose=compose, straight=straight, into=into,
+        return render_template("skribl/skribl_flip.html", signed=signed_for(None), compose=compose, straight=straight, into=into,
                                bloob=_takes_words(compose and not (straight or into)),
                                skribl_brand=page_brand(composing=compose), rewrap=rewrap, reedit=reedit,
                                post_target=None if (compose or rewrap or reedit) else page_post_target(),
@@ -743,6 +744,9 @@ def register_routes(bp, *, index_route=False):
         ground = None           # the ground of a paper that draws itself
         kind = None             # "pad" or "flip", for the page's words (page_words)
         bloob = {}              # whether there is something on its back for whoever is looking (bloobs.py)
+        signed = None           # ...and its maker's name, where a host gives one (models.set_signature_resolver)
+        wrapped = None          # whether it is wrapped in paper: then it says nothing of what is in it until it is opened
+        aloud = {}              # what it shows, for somebody who can't see it (telling.py)
         try:
             # A savepoint, not a rollback: this route is render-always by
             # design, so a database error must not take the page down — but the
@@ -770,10 +774,10 @@ def register_routes(bp, *, index_route=False):
                         # where the post's picture (made with the paper on)
                         # would be. Read in the same statement, and only where
                         # the site keeps it (skribl/papers.py).
-                        got = (q.add_columns(SkriblPostPaper.ground)
+                        got = (q.add_columns(SkriblPostPaper.ground, SkriblPostPaper.post_id)
                                .outerjoin(SkriblPostPaper, SkriblPostPaper.post_id == SkriblPost.id)
                                .first())
-                        post, ground = got if got is not None else (None, None)
+                        post, ground, wrapped = got if got is not None else (None, None, None)
                     else:
                         post = q.first()
                 # Treat a post the viewer may not read as absent: the shell
@@ -795,6 +799,9 @@ def register_routes(bp, *, index_route=False):
                     ground = None
                 if post is not None:
                     title, caption, kind = post.title, post.caption, post.kind
+                    item = {"told": post.told, "inks": post.inks, "line": post.line, "wrap": {} if wrapped is not None else None}
+                    aloud = {"told": told_in(item), "knows": "" if told_in(item) else knows(item),
+                             "later": told_in(dict(item, wrap=None)) if item["wrap"] is not None else None}
                     bloob = bloob_told(post, bp.skribl_current_user_id())
                     # THE PAGE AT ONCE (the posting mock's 2b, B). A long
                     # drawing's payload takes seconds to arrive and to paint,
@@ -822,6 +829,9 @@ def register_routes(bp, *, index_route=False):
                                # four's A), the breaks in its strip from its first paint.
                                "line": {k: line[k] for k in ("drawn", "play", "speed", "intime", "over", "begins") if k in line}
                                        if "drawn" in line else None}
+                    signed = signed_for(post.public_id) if bloob else None
+                    if signed and bloob.get("name_at"):
+                        signed = dict(signed, at=bloob["name_at"])
         except Exception:
             # The savepoint has already unwound; the outer transaction — and
             # anything the host had pending on it — is untouched and remains
@@ -863,7 +873,7 @@ def register_routes(bp, *, index_route=False):
             og_image=url_for(".skribl_card", public_id=public_id, _external=True),
             og_url=url_for(".skribl_player", public_id=public_id, _external=True),
             pre=pre, pre_title=title, pre_caption=caption, paper_ground=ground,
-            skribl_brand=brand, post_kind=kind, **bloob,
+            skribl_brand=brand, post_kind=kind, signed=signed, aloud=aloud, **bloob,
         ), (404 if found is False else 200), ({"Cache-Control": "private, no-store"} if bloob.get("bloob") == "me" else {})
 
     def _onward(post, always=False):
@@ -1883,6 +1893,10 @@ def register_routes(bp, *, index_route=False):
         # Its small one (/s/<id>/poster?w=s) the same.
         payload.pop("thumbnail", None)
         payload.pop("thumbnailSmall", None)
+        # THE COLORS IT IS DRAWN IN (telling.py), for a post from before they
+        # were kept: the drawing is in hand here, and never in a feed. Once.
+        if post.inks is None:
+            post.inks = inks_of(payload)
 
         # ITS OWN WORDS, for its maker about to change it (?for=edit; bloobs.py), with the look they are opened again with: the
         # one place a drawing is handed out with them, and to nobody else. (A change that says nothing of them leaves them.)
@@ -1890,6 +1904,8 @@ def register_routes(bp, *, index_route=False):
             words = bloob_for(public_id, bp.skribl_current_user_id())[1]
             if words and "look" in words:
                 payload["bloob"] = words
+            # ...and what it shows, for somebody who can't see it, "" for nothing said.
+            payload["told"] = post.told or ""
 
         body = {
             "id": post.public_id,

@@ -56,7 +56,7 @@ from flask import (abort, current_app, g, jsonify, redirect, render_template, re
                    url_for)
 from werkzeug.routing import BuildError
 
-from . import passkeys
+from . import passkeys, places
 from .models import (BIO_LINES, BIO_MAX, LINK_MAX, WAY_BACK_NOTE_MAX, Challenge, Invite, Passkey, Person, Post,
                      WayBackAsk, as_utc, new_person_id, new_public_id, utcnow)
 from .security import (client_subject, csrf_token, current_person, guard, origin_ok, over,
@@ -424,9 +424,11 @@ def _what_goes(person):
     """What the page that deletes `person`'s account counts before anything
     goes: their passkeys, the invite links they made that nobody used, their
     posts, their drafts in the Studio and their drawings in no post (B: the
-    owner's "All yes", Dec 16; gallery.loose_count)."""
+    owner's "All yes", Dec 16; gallery.loose_count); and whether they have
+    signed their name (signature.py)."""
     from skribl import list_drafts
     from .gallery import loose_count
+    from .signature import signed_as
     sess = site().session()
     return {
         "n_keys": sess.execute(sa.select(sa.func.count()).select_from(Passkey)
@@ -437,6 +439,7 @@ def _what_goes(person):
                                 .where(Post.person_id == person.id)).scalar(),
         "n_drafts": len(list_drafts(person.public_id)),
         "n_loose": loose_count(person),
+        "signed": signed_as(person.id) is not None,
     }
 
 
@@ -462,7 +465,7 @@ def delete_person(sess, person_id):
     ways (follows); their mutes, both ways (mutes); the ways they were found
     (finding people); every letter they sent or received, with its drawing
     (letters); the devices nudged for them (push); their sign-ins
-    (signins: N7); and last, once nothing
+    (signins: N7); their name as they signed it (signature); and last, once nothing
     of the site's holds a drawing of theirs, everything Skribl keeps for
     them: their drawings in no post (at every visibility), their drafts in
     the Studio and the papers they kept (Skribl's delete_author: B, the
@@ -525,6 +528,10 @@ def delete_person(sess, person_id):
     # cascade).
     from .signins import drop_person_signins
     drop_person_signins(person_id, sess)
+    # Their name as they signed it, and any an admin took down (signature:
+    # said here too, never left to the cascade).
+    from .signature import drop as drop_signature
+    drop_signature(person_id, down=True, sess=sess)
     # Answers to them, by people who stay, stay too, answering nobody now
     # (notifications: Activity's "replied to your comment" reads whom).
     from .models import Comment
@@ -538,6 +545,12 @@ def delete_person(sess, person_id):
         sess.execute(sa.delete(Challenge).where(Challenge.invite_id.in_(ids)))
         sess.execute(sa.delete(Invite).where(Invite.id.in_(ids)))
     sess.execute(sa.delete(Passkey).where(Passkey.person_id == person_id))
+    # What they told us had gone wrong goes with them, and the ones they had
+    # seen to, where they were an admin, stay seen to (problems: said here too,
+    # never left to the cascade).
+    from .models import Problem
+    sess.execute(sa.delete(Problem).where(Problem.person_id == person_id))
+    sess.execute(sa.update(Problem).where(Problem.done_by_id == person_id).values(done_by_id=None))
     # An ask of theirs for a way back in (B02) goes too: said here, never
     # left to the cascade.
     sess.execute(sa.delete(WayBackAsk).where(WayBackAsk.person_id == person_id))
@@ -726,7 +739,7 @@ def register(bp):
     @_rests()
     def signin_out(public_id):
         """SIGN ONE DEVICE OUT (N7, your signed-in devices: the owner's "Yes
-        to all", Dec 20, to its mock): from Settings' Signing out, a row's
+        to all", Dec 20, to its mock): from Settings' Signed in, a row's
         Sign out, asked once. Its row ends, so its cookie is nobody's from
         its next page, and its nudges go. This device's own row signs out
         here, as Sign out does. Back to Settings, which says so."""
@@ -741,7 +754,7 @@ def register(bp):
         if here is not None and _is_here(public_id, here):
             return signout()
         end_one(person.id, public_id)
-        return redirect(url_for("social.you", note="signed_out"), 303)
+        return redirect(url_for("social.you", place="signed-in", note="signed_out"), 303)
 
     def _is_here(public_id, here):
         """Whether a row's public id is this sign-in's own."""
@@ -1007,16 +1020,18 @@ def register(bp):
             return _json_error("gone", 410)
         sign_in(person, _body().get("here"))
         back_in(sess, person.id)
-        return jsonify({"ok": True, "go": url_for("social.you")})
+        return jsonify({"ok": True, "go": url_for("social.you", place="passkeys")})      # (the new one, and the lost one to remove)
 
     # -- you ----------------------------------------------------------------------
 
     @bp.get("/you")
+    @bp.get("/you/<any(invite, notifications, watching, posts, people, passkeys, 'signed-in'):place>")
     @_rests()
-    def you(made=None):
-        """Settings: the theme (Skribl's one choice, set in the page by you.js),
-        your passkeys, who you blocked, signing out, deleting; a member's
-        invites (`made`: the link just made, shown this once)."""
+    def you(place=None, made=None):
+        """Settings (places.py): the theme (Skribl's one choice, set in the page
+        by you.js) and a list of its places, each a page of its own that the
+        list says something of; a member's invites (`made`: the link just made,
+        shown this once)."""
         person, away = me_or_signin()
         if away:
             return away
@@ -1032,13 +1047,20 @@ def register(bp):
         # your page sees first, "all" until you pick (posts.OVERS).
         own = sess.get(Person, person.id)
         moving_over = own.moving_over if own is not None and own.moving_over == "week" else "all"
+        invite = member_invites(sess, person)
+        if place == "invite" and invite is None:
+            return redirect(url_for("social.invites"), 303)      # (whoever runs the site has a page of them)
+        muted, blocked, devices = muted_people(person), blocked_people(person), listed(person)
+        reports = open_count() if person.is_admin else 0
+        asks = len(way_back_asks(sess)) if person.is_admin else 0
+        lines = {"watching": places.watching(own or person), "posts": places.posts(own or person),
+                 "people": places.people(len(muted), len(blocked)), "passkeys": places.passkeys(len(keys)),
+                 "signed-in": places.signed_in(devices, here_kind()), "running": places.running(reports, asks),
+                 "invite": places.invite(invite["left"]) if invite else ""}
         return _page("you.html", here="settings", me=person, keys=keys, token=csrf_token(),
-                     moving_over=moving_over,
-                     muted=muted_people(person), blocked=blocked_people(person),
-                     open_reports=open_count() if person.is_admin else 0,
-                     n_asks=len(way_back_asks(sess)) if person.is_admin else 0,
-                     invite=member_invites(sess, person), made=made,
-                     devices=listed(person), here_kind=here_kind(),
+                     place=place, at=place or places.FIRST, places=places.PLACES, lines=lines,
+                     moving_over=moving_over, muted=muted, blocked=blocked,
+                     invite=invite, made=made, devices=devices, here_kind=here_kind(),
                      note=note if note in ("added", "renamed", "removed", "last", "name",
                                            "unmuted", "unblocked", "limited", "taken_back",
                                            "no_invites", "twice", "signed_out", "prove") else None)
@@ -1061,14 +1083,14 @@ def register(bp):
         # The try is counted before anything is read through the session
         # (security.over: on SQLite a read held open keeps its commit waiting).
         if over("invite-make", "person|" + person.public_id):
-            return redirect(url_for("social.you", note="limited"), 303)
+            return redirect(url_for("social.you", place="invite", note="limited"), 303)
         from .comments import may_comment
         if person.is_admin or not may_comment(person):
-            return redirect(url_for("social.you"), 303)
+            return redirect(url_for("social.you", place="invite"), 303)
         sess = site().session()
         have = member_invites(sess, person)
         if have is None or have["held"] >= MEMBER_INVITES:
-            return redirect(url_for("social.you", note="no_invites"), 303)
+            return redirect(url_for("social.you", place="invite", note="no_invites"), 303)
         # THE READS END BEFORE THE WRITE BEGINS (security.over's "one statement
         # a transaction"): a transaction that read and then writes can wait on
         # another doing the same, and SQLite fails one of the two at once, a
@@ -1092,8 +1114,8 @@ def register(bp):
         if held > MEMBER_INVITES:
             sess.execute(sa.delete(Invite).where(Invite.id == made_id))
             sess.commit()
-            return redirect(url_for("social.you", note="twice"), 303)
-        return you(made=link_for(code, "join"))
+            return redirect(url_for("social.you", place="invite", note="twice"), 303)
+        return you(place="invite", made=link_for(code, "join"))
 
     @bp.post("/you/invite/<invite_id>/back")
     @_rests()
@@ -1113,7 +1135,7 @@ def register(bp):
             sess.execute(sa.delete(Challenge).where(Challenge.invite_id == inv.id))
             sess.delete(inv)
             sess.flush()
-        return redirect(url_for("social.you", note="taken_back"), 303)
+        return redirect(url_for("social.you", place="invite", note="taken_back"), 303)
 
     # -- it is you, shown once more (passkeys.proved: the security pass of Dec 24, S1) --
 
@@ -1235,7 +1257,7 @@ def register(bp):
                 sess.flush()
         except sa.exc.IntegrityError:
             return _json_error("already", 409)
-        return jsonify({"ok": True, "go": url_for("social.you", note="added")})
+        return jsonify({"ok": True, "go": url_for("social.you", place="passkeys", note="added")})
 
     def _my_key(person, key_id):
         sess = site().session()
@@ -1257,9 +1279,9 @@ def register(bp):
         sess, key = _my_key(person, key_id)
         name, err = check_name(request.form.get("nickname"))
         if err:
-            return redirect(url_for("social.you", note="name"), 303)
+            return redirect(url_for("social.you", place="passkeys", note="name"), 303)
         key.nickname = name
-        return redirect(url_for("social.you", note="renamed"), 303)
+        return redirect(url_for("social.you", place="passkeys", note="renamed"), 303)
 
     @bp.post("/you/passkeys/<key_id>/remove")
     @_rests()
@@ -1279,14 +1301,14 @@ def register(bp):
         count = sess.execute(sa.select(sa.func.count()).select_from(Passkey)
                              .where(Passkey.person_id == person.id)).scalar()
         if count <= 1:
-            return redirect(url_for("social.you", note="last"), 303)
+            return redirect(url_for("social.you", place="passkeys", note="last"), 303)
         # One that would go: its person's passkey shown a moment ago, first
         # (passkeys.proved). Another's key and the last one answer as they did.
         if not passkeys.proved(person):
-            return redirect(url_for("social.you", note="prove"), 303)
+            return redirect(url_for("social.you", place="passkeys", note="prove"), 303)
         sess.delete(key)
         sess.flush()
-        return redirect(url_for("social.you", note="removed"), 303)
+        return redirect(url_for("social.you", place="passkeys", note="removed"), 303)
 
     @bp.get("/you/delete")
     @_rests()
