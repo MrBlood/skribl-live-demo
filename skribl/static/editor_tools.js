@@ -267,6 +267,9 @@
       if (typeof scheduleAutosave === 'function') scheduleAutosave();
       clearBackup = _clearSnap; updateClearUndoBtn();
     });
+    // Its Undo (app.js restoreClear) brings back the lines, and this, before it, the words that said what they showed, unless some have been written since.
+    const undoClear = document.getElementById('clearUndoBtn');
+    if (undoClear) undoClear.addEventListener('click', () => { if (clearBackup && clearBackup.told && !bloob.told()) bloob.tell(clearBackup.told); }, true);
   }
 
   // Restore recent colors from a previous session.

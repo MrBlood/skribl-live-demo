@@ -279,6 +279,13 @@ def called(label, whose):
     return bool(re.match(rf"{w(first)}, .*\. (Play|Pause)$", label or "") or re.search(rf"(^|[.!?…] )(Play|Pause) {w(whose)}($|,)", label or ""))
 
 
+def press(label):
+    """What a press of a drawing's player does, as its name tells a screen reader: "Play", "Pause" or "Open", which it begins with, or has after what it
+    shows ("In purple. Pause Wren’s drawing, drawn in 1 second"); None for a name that says none of them."""
+    got = re.search(r"(?:^|[.!?…] )(Play|Pause|Open)\b", label or "")
+    return got[1] if got else None
+
+
 _INKS = "(?:black|white|gray|red|pink|orange|brown|tan|yellow|green|blue|purple|other colors)"
 
 
@@ -287,7 +294,7 @@ def bare(label, time=False):
     "Noa, 2 draw-backs on it, in black and pink, drawn in 20 seconds" is "Noa, 2 draw-backs on it" here, and with `time` "..., drawn in 20 sec", as the screen
     says it. verify_told holds what is taken away here."""
     said = re.sub(rf", in {_INKS}(?:(?:, | and ){_INKS})*(?=,|\.|$)", "", label or "")
-    return re.sub(r"\b(sec|min)(?:ond|ute)s?\b", r"\1", said) if time else re.sub(r", (?:drawn in \d+ \w+(?: \d+ \w+)?|\d+ pages)(?=,|\.|$)", "", said)
+    return re.sub(r"\b(?:(sec|min)(?:ond|ute)s?|hours?)\b", lambda m: m[1] or "hr", said) if time else re.sub(r", (?:drawn in \d+ \w+(?: \d+ \w+)?|\d+ pages)(?=,|\.|$)", "", said)
 
 
 def way_in(page, name):
