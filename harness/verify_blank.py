@@ -9,7 +9,7 @@ is, and how soon he is gone, is what this holds. social/static/blank.js, him.js 
      isn't Blooby's. Nothing of his is asked for while a hand moves, nor for two and a half seconds after; then it is, in its order. Drawn on by then: never.
   2. HIS EYES, AND NO MORE. He comes up over the paper's foot as one glide, to his eyes and no further, with no hand on it and nothing of him under it; he looks up at
      the paper, and about. The paper, its words and the page stay as they were.
-  3. GONE AS YOU BEGIN. A finger put down, right on him too, a key, a mouse come near him, the window another size, or something on the paper some other way: he is out
+  3. GONE AS YOU BEGIN. A finger put down, right on him or on a button, a key, a mouse come near him, the window another size, or something on the paper some other way: he is out
      of sight in a tenth of a second or so. The line is whole from its first dot and nothing of him is in it; and the paper blank again, he doesn't come again.
   4. HE CATCHES NOTHING. What is under a finger, anywhere on him, is the paper.
   5. HIS LINE CAN BE SEEN. On a dark paper a light comes up behind him, his line dark on it all the way round (3 to 1 at the least); on a light or a coloured one, none.
@@ -42,11 +42,12 @@ INK = (31, 27, 46)
 # and he is asked for, since a browser nobody is sitting at doesn't meet him.
 MOVING = """(() => { window.__bloobyBlankForce = %s; const move = window.MOVE = () => document.dispatchEvent(new PointerEvent('pointermove', { clientX: 2, clientY: 2, bubbles: true, pointerType: 'mouse' }));
   const t = setInterval(() => { if (window.STILL) clearInterval(t); else move(); }, 150); try { if (%s) localStorage.setItem('skribl_hints_seen_v1', JSON.stringify({ 'flip-intro': 1 })); } catch (e) {} })();"""
-# HIM, a step of the clock at a time: how far over the paper's foot he is, whether any of him is under it, how much of his smile is seen, where his eyes look, his light.
+# HIM, a step of the clock at a time: how far over the paper's foot he is, whether any of him is under it, or a line of a hand on it, how much of his smile is seen,
+# where his eyes look, his light.
 LOOK = """async ([ms, steps]) => { const out = []; for (let n = 0; n < steps; n++) { if (ms) CLOCK.step(ms); for (let i = 0; i < 6; i++) await null;
-  const h = document.querySelector('[data-him]'), c = h && h.querySelector('canvas.him'), l = h && h.querySelector('.him-light'), o = { t: (n + 1) * ms, box: !!h, up: 0, low: 0, smile: 0, eyes: null, light: l ? +(+getComputedStyle(l).opacity).toFixed(2) : 0 }; out.push(o); if (!c) continue;
+  const h = document.querySelector('[data-him]'), c = h && h.querySelector('canvas.him'), l = h && h.querySelector('.him-light'), o = { t: (n + 1) * ms, box: !!h, up: 0, low: 0, hands: 0, smile: 0, eyes: null, light: l ? +(+getComputedStyle(l).opacity).toFixed(2) : 0 }; out.push(o); if (!c) continue;
   const r = c.getBoundingClientRect(), k = c.width / r.width, W = c.width, H = c.height, d = c.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, W, H).data, foot = Math.round((h.getBoundingClientRect().bottom - r.top) * k), mid = (h.getBoundingClientRect().left - r.left) * k; let top = -1, ex = 0, ey = 0, en = 0;
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = (y * W + x) * 4; if (d[i + 3] < 40) continue; if (top < 0) top = y; if (y > foot + 1) o.low++; if (d[i] > 210 && d[i + 1] < 150) o.smile++; }
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = (y * W + x) * 4; if (d[i + 3] < 40) continue; if (top < 0) top = y; if (y > foot + 1) o.low++; if (d[i] > 210 && d[i + 1] < 150) o.smile++; if (d[i] < 70 && d[i + 2] < 110 && y > foot - 8 * k && Math.abs(x - mid) < 46 * k) o.hands++; }
   o.up = top < 0 ? 0 : +((foot - top) / k).toFixed(1); o.smile = Math.round(o.smile / k / k);
   if (o.up > 50) { for (let y = Math.round(foot - 47 * k); y < foot - 6 * k; y++) for (let x = Math.round(mid - 26 * k); x < mid + 24 * k; x++) { const i = (y * W + x) * 4; if (d[i] < 70 && d[i + 2] < 110 && d[i + 3] > 200) { ex += x; ey += y; en++; } } if (en) o.eyes = [+((ex / en - mid) / k).toFixed(1), +((foot - ey / en) / k).toFixed(1)]; } } return out; }"""
 PAPER = "() => { const h = document.querySelector('#canvasEmptyHint, #flipEmptyHint'), r = h.parentNode.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map((v) => Math.round(v * 10) / 10); }"
@@ -135,9 +136,9 @@ with sync_playwright() as pw:
             ups = [x["up"] for x in f]
             rise = next(i for i, u in enumerate(ups) if u > 0)      # (his own spring, as shown: at its quickest a quarter of the way in a fiftieth of a second)
             top, rest = max(ups), ups[rise + 32:]
-            hop = max(abs(q - p) for p, q in zip(ups[rise + 1:], ups[rise + 2:]))
-            check(f"{name}, {screen}: up over the foot of the paper to his eyes, in one glide, and no more of him than that", 60 <= min(rest) <= max(rest) <= 72 and top <= 84 and hop < 18 and max(x["low"] for x in f) == 0 and max(x["smile"] for x in f[rise + 32:]) < 45,
-                  json.dumps({"at rest": [min(rest), max(rest)], "highest": top, "longest step": round(hop, 1), "under the edge": max(x["low"] for x in f), "of his smile": max(x["smile"] for x in f[rise + 32:])}))
+            hop = max(abs(q - p) for p, q in zip(ups[rise - 1:], ups[rise:]))
+            check(f"{name}, {screen}: up over the foot of the paper to his eyes, in one glide, and no more of him than that", 60 <= min(rest) <= max(rest) <= 72 and top <= 84 and hop < 18 and max(x["low"] for x in f) == 0 and max(x["hands"] for x in f[rise + 32:]) == 0 and max(x["smile"] for x in f[rise + 32:]) < 45,
+                  json.dumps({"at rest": [min(rest), max(rest)], "highest": top, "longest step": round(hop, 1), "under the edge": max(x["low"] for x in f), "of a hand": max(x["hands"] for x in f[rise + 32:]), "of his smile": max(x["smile"] for x in f[rise + 32:])}))
             eyes = [x["eyes"] for x in f if x["eyes"]]
             home, looks = eyes[-1], min(e[0] for e in eyes)
             high = max(e[1] for e in eyes[30:])
@@ -177,17 +178,17 @@ with sync_playwright() as pw:
             check(f"{name}: the dot undone, the paper is blank again and he doesn't come again", blank == [True, False], json.dumps(blank))
             s.close()
             ways = {}
-            for how in ("a key", "another size", "on the paper some other way", "a mouse near him", "a mouse that isn't"):
+            for how in ("a finger on a button", "a key", "another size", "on the paper some other way", "a mouse near him", "a mouse that isn't"):
                 s = opened(path, **(DESK if "mouse" in how else PHONE))
                 up(s)
                 h = s.pg.evaluate(STAND)["him"]
-                do = {"a key": lambda: s.pg.keyboard.press("ArrowLeft"), "another size": lambda: (s.pg.set_viewport_size({"width": 402, "height": 700}), till(s, "() => innerHeight === 700"), s.pg.wait_for_timeout(60)),
+                do = {"a finger on a button": lambda: s.pg.locator("[aria-label*='raser']:visible").first.tap(), "a key": lambda: s.pg.keyboard.press("ArrowLeft"), "another size": lambda: (s.pg.set_viewport_size({"width": 402, "height": 700}), till(s, "() => innerHeight === 700"), s.pg.wait_for_timeout(60)),
                       "on the paper some other way": lambda: s.pg.evaluate("() => document.querySelector('#canvasEmptyHint, #flipEmptyHint').classList.add('hidden')"),
                       "a mouse near him": lambda: s.pg.mouse.move(h[0] - 12, h[1] + 20), "a mouse that isn't": lambda: s.pg.mouse.move(h[0] - 220, h[1] - 60)}[how]
                 ways[how] = leaves(s, do)
                 s.close()
             stays = ways.pop("a mouse that isn't")
-            check(f"{name}: a key, another size, something on the paper, a mouse come near him: gone as soon; a mouse further off, and he stays", all(w[0] is not None and w[0] <= 170 and w[1] is not None for w in ways.values()) and stays == (None, None), json.dumps({**ways, "further off": stays}))
+            check(f"{name}: a finger on a button, a key, another size, something on the paper, a mouse come near him: gone as soon; a mouse further off, and he stays", all(w[0] is not None and w[0] <= 170 and w[1] is not None for w in ways.values()) and stays == (None, None), json.dumps({**ways, "further off": stays}))
 
     @R.part(4)
     def no_touch():
