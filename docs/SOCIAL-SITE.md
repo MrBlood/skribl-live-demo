@@ -9182,8 +9182,8 @@ Whoever opens the Pad and draws never meets him, nor waits for him: nothing of h
 **Gone as you begin.** A finger, a pen or a mouse put down anywhere, on a button too, a key, a mouse come near him, or something on the paper some other way: he is under its
 edge in a tenth of a second, and doesn't come again for that drawing. He catches no touch, and he is no part of the drawing: a line begun right on him is whole.
 
-**One thing at a time, and never over the words.** He doesn't come while a drawer is open, another drawing is waiting, or the first visit's "New here?" or its small drawing
-is up, nor where the paper is too low for him to stand clear of its words (a phone on its side). A browser that is automated meets him only when it asks
+**One thing at a time, and never over the words.** He doesn't come while a drawer is open, the paper is turned over to its words, another drawing is waiting, or a first visit's hello,
+"New here?", small drawing or Home Screen card is up (that card lies just where he would stand), nor where the paper is too low for him to stand clear of its words (a phone on its side). A browser that is automated meets him only when it asks
 (`window.__bloobyBlankForce`), as with Skribl's hello.
 
 **His light** stands behind him where his own dark line would be lost, which the paper's own colour says, not the page's: a dark paper has it, a red or a violet one

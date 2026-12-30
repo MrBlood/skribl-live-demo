@@ -7,8 +7,8 @@
  * GONE THE MOMENT YOU BEGIN: a pen, a finger or a mouse put down anywhere, a key, a mouse come near him, or anything on the paper, and he is under its edge in a tenth of a
  * second, and does not come again for this drawing. He catches no touch, and he is no part of the drawing. With no motion wanted he is there, still, and then isn't.
  *
- * ONE THING AT A TIME, AND NEVER OVER THE WORDS: he doesn't come while something is open or asked over the paper, on the first visit's "New here?" or its small drawing, or
- * where the paper is too low for him to stand clear of what is written on it (a phone on its side).
+ * ONE THING AT A TIME, AND NEVER OVER THE WORDS: he doesn't come while something is open or asked over the paper, while it is turned over to its words (the Bloob side), on
+ * a first visit's hello, "New here?", small drawing or Home Screen card, or where the paper is too low for him to stand clear of what is written on it (a phone on its side).
  *
  * AUTOMATION MEETS HIM ONLY WHEN IT ASKS (window.__bloobyBlankForce), as it does Skribl's hello: he comes after a stillness, so every check that stops to think on an
  * empty canvas would have him on it, or not.
@@ -17,6 +17,9 @@
 (function () {
   'use strict';
   var RIGHT = 92, SIDE = 69, TALL = 81, AIR = 10;      // (his middle from the paper's right edge, half of him, how high he stands, and the room round him; in px)
+  /* (What comes by itself and is up: the first-open hello, a hint, a first visit's small drawing, another drawing waiting, the Home Screen's card, which lies just where
+     he would stand.) */
+  var UP = '#skriblHello, .skribl-hint.in, .canvas-empty-once.is-on, .othertab:not([hidden]), .hs-banner:not([hidden])';
   var doc = document, root = doc.documentElement, me = doc.currentScript, hint = doc.querySelector('#canvasEmptyHint, #flipEmptyHint'), paper = hint && hint.parentNode;
   var from = me && new URL(me.src, window.location.href).searchParams.get('him'), box = null, watch = null, over = false;
   var still = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -26,7 +29,7 @@
   function spot() { var r = paper.getBoundingClientRect(), x = r.right - RIGHT; return { left: x - SIDE, right: x + SIDE, top: r.bottom - TALL, bottom: r.bottom, wide: r.width }; }
   function clear() {
     var s = spot(), said = [].slice.call(hint.children);
-    return s.wide > (RIGHT + SIDE) * 1.2 && !root.classList.contains('skribl-covered') && !doc.querySelector('.skribl-hint.in, .canvas-empty-once.is-on, .othertab:not([hidden])')
+    return s.wide > (RIGHT + SIDE) * 1.2 && !root.classList.contains('skribl-covered') && !doc.body.classList.contains('on-bloob') && !doc.querySelector(UP)
       && !said.some(function (e) { var w = e.getBoundingClientRect(); return w.width && w.bottom > s.top - AIR && w.right > s.left - AIR && w.left < s.right + AIR; });
   }
   if (!blank() || !clear()) return;
