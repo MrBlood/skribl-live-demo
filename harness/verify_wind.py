@@ -478,11 +478,15 @@ with sync_playwright() as pw:
         s.pg.locator('#postComes [data-comes="ink"]').focus()
         for _k in range(4):
             s.pg.keyboard.press("Tab")
-        s.pg.wait_for_timeout(500)
+        for _k in range(50):      # (glided to, which another engine takes longer over)
+            if s.pg.evaluate(SEEN)[1][-1] == 1:
+                break
+            s.pg.wait_for_timeout(60)
         keys = [s.pg.evaluate("() => document.activeElement.dataset.comes"), s.pg.evaluate(SEEN)[1][-1]]
+        saw = s.pg.evaluate("() => [document.activeElement.matches(':focus-visible'), document.querySelector('.post-comes-row').scrollLeft]") + [_k * 60]
         s.close()
         check("...a mouse has an arrow at whichever end of the row there is more, and its wheel: there and back; a finger, which slides it, has none", no_mouse == [0, 0] and rest[0] == [0, 1] and rest[1][0] == 1 and rest[1][-1] < .9 and on_[0] == [1, 0] and on_[1][-1] == 1 and off[0] == [0, 1] and off[1][0] == 1 and wheel[0] == [1, 0] and wheel[1][-1] == 1 and away[0] == [0, 1], json.dumps([no_mouse, rest, on_, off, wheel, away]))
-        check("...and by the keys the row goes with whichever picture they are on, and stops at no arrow", keys == ["wind", 1], json.dumps(keys))
+        check("...and by the keys the row goes with whichever picture they are on, and stops at no arrow", keys == ["wind", 1], json.dumps(keys + saw))
 
     pen.close()
     b.close()
