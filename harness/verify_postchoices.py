@@ -40,10 +40,11 @@ READ = """() => { const s = document.getElementById('postSheet'), vis = (e) => !
     fits: up.length ? Math.round(foot.top - up[0].getBoundingClientRect().bottom) : null, over: s.scrollHeight - s.clientHeight, side: s.scrollWidth - s.clientWidth,
     cut: [...row.querySelectorAll('.post-choice:not([hidden]) > b, .post-choice:not([hidden]) > .post-choice-says')].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent),
     tall: [...row.children].filter((b) => !b.hidden).map((b) => Math.round(b.getBoundingClientRect().height)), titled: vis(document.getElementById('postTitleInput')) }; }"""
-# Every frame, from now for `ms`: where the drawing, the title and the buttons stand, and how wide each button is.
+# Every frame, from now for `ms`: where the drawing, the title and the buttons stand, and how wide each button is. AND FOR TWENTY FRAMES AT LEAST: a busy
+# machine shows fewer in the time, and the row that asks whether anything moved had fourteen of its fifteen (main after #1622, nothing moved).
 FILM = """(ms) => { const at = (e) => e && e.getClientRects().length ? Math.round(e.getBoundingClientRect().top * 10) / 10 : null, t = document.getElementById('postTitleInput');
-  window.__film = []; const t0 = performance.now(); (function f() { window.__film.push([at(document.getElementById('postPreview')), at(t), at(document.getElementById('postChoices')),
-    [...document.querySelectorAll('.post-choice')].map((b) => Math.round(b.getBoundingClientRect().width * 10) / 10)]); if (performance.now() - t0 < ms) requestAnimationFrame(f); })(); }"""
+  window.__film = []; window.__filmed = false; const t0 = performance.now(); (function f() { window.__film.push([at(document.getElementById('postPreview')), at(t), at(document.getElementById('postChoices')),
+    [...document.querySelectorAll('.post-choice')].map((b) => Math.round(b.getBoundingClientRect().width * 10) / 10)]); if (performance.now() - t0 < ms || window.__film.length < 20) requestAnimationFrame(f); else window.__filmed = true; })(); }"""
 
 with sync_playwright() as pw:
     b = getattr(pw, rows.engine).launch()
@@ -109,6 +110,7 @@ with sync_playwright() as pw:
                 s.pg.evaluate(FILM, 620)
                 s.pg.locator(f"#postChoice-{key}").click()
                 s.pg.wait_for_timeout(760)
+                s.pg.wait_for_function("() => window.__filmed")
                 z, film = s.pg.evaluate(READ), s.pg.evaluate("() => window.__film")
                 k = f"{where}, {name}: {key}"
                 room[k] = [z["fits"], z["over"], z["titled"]]
