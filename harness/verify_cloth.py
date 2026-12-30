@@ -55,14 +55,17 @@ def put(who, **more):
     return a
 
 
-def released(who, **kw):
-    """A piece of hers kept as a draft, then released: the whole answer."""
+def released(who, flip=False, **kw):
+    """A piece of hers kept as a draft, then released: the whole answer. `flip`: a Flip, three pages of it."""
     from skribl.drafts import save_draft
+    whole = drawing(**kw)
+    if flip:
+        whole.update(playbackMode="flip", fps=4, frames=whole["frames"] * 3)
     with app.app_context():
-        d = save_draft(who[1], drawing(**kw), kind="pad", title="A long piece")
+        d = save_draft(who[1], whole, kind="flip" if flip else "pad", title="A long piece")
         db.session.commit()
         d = d["id"] if isinstance(d, dict) else getattr(d, "public_id", d)
-    return put(who, draft=d, in_it=kw), d
+    return put(who, draft=d, payload=whole), d
 
 
 def reds(im, box=None):
@@ -226,9 +229,9 @@ with sync_playwright() as pw:
 
     @R.part(4)
     def in_order():
-        for screen, kw in (("a phone", PHONE), ("a desk", DESK)):
+        for screen, kw, flip in (("a phone", PHONE, False), ("a desk", DESK, False), ("a phone, a Flip", PHONE, True)):
             a = maker()
-            go, _ = released(a)
+            go, _ = released(a, flip=flip)
             s = held(a, go["post"], **kw)
             s.go()
             f = watch(s, 20, 330)
