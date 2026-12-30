@@ -1080,3 +1080,11 @@ the row under the drawing.
 - [ ] Again with another, and touch the cloth before he pulls → it's off at once.
 - [ ] The same in the dark: a soft light behind him, and none of the drawing seen before he pulls.
 - [ ] Draw something and post it from the Pad, not from the Studio → he leaps, as before.
+
+## Blooby over a blank paper (Dec 30)
+
+- [ ] Make → Draw, and hands off for three seconds → his eyes come up over the foot of the paper, look up at it, and about.
+- [ ] Put a finger down anywhere → he's gone, and your line is all there is. Undo it, and wait: he doesn't come back.
+- [ ] Open it and draw straight away → you never see him.
+- [ ] Choose Dark, and wait → a small soft light behind him, and you can see all of his outline. Turn the phone on its side with a new paper → he stays away from the words.
+- [ ] The same in Flip.
