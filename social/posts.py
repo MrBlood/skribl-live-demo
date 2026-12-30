@@ -2282,7 +2282,7 @@ def register(bp, skribl_blueprint="skribl"):
         except SkriblRefused:
             return _json_error("taken_down", 403)
         site().session().flush()
-        sk = (cards([_entry(row, me)], me, words=False)[0]["sk"] if row is not None
+        sk = ((cards([_entry(row, me)], me, words=False)[0] or {}).get("sk") if row is not None
               else describe_posts([skribl_id], viewer_id=me.public_id).get(skribl_id))
         return jsonify({"ok": True, "told": told or "", "skribl": skribl_id, "heard": heard(me.display_name, sk)})
 

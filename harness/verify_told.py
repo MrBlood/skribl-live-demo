@@ -970,7 +970,7 @@ with sync_playwright() as pw:
 
         for where, kind, box in (("the Pad", "pad", "composePad"), ("Flip", "flip", "composeFlip")):
             got = {}
-            for how, was, there, elsewhere in (("never touched", "", None, SAID), ("with older words, never touched", MORE, None, SAID), ("written there", "", MORE, SAID), ("taken off there", MORE, "", SAID), ("still open", "", None, SAID)):
+            for how, was, there, elsewhere in (("never touched", "", None, SAID), ("with older words, never touched", MORE, None, SAID), ("written there", "", MORE, SAID), ("taken off there", MORE, "", SAID), ("still open", "", None, SAID), ("still open, and taken off", MORE, None, "")):
                 pay = {**drawing(), **({"told": was} if was else {})}
                 if kind == "flip":
                     pay.update(playbackMode="flip", fps=4, frames=[pay["frames"][0]] * 2)
@@ -984,10 +984,10 @@ with sync_playwright() as pw:
                     fr.evaluate("(w) => bloob.tell(w)", there)
                 s.pg.wait_for_function(f"() => ({KEEPS})() > 0", timeout=15000)
                 s.pg.wait_for_timeout(900)
-                if how != "still open":
+                if not how.startswith("still open"):
                     s.pg.goto(BASE + "/how")      # (the app put away, nothing saved)
                 J.post(f"/p/{pid}/told", {"told": elsewhere})
-                if how != "still open":      # (else it is saved from the page it was opened on, on another device than the one it was described on)
+                if not how.startswith("still open"):      # (else it is saved from the page it was opened on, on another device than the one it was described on)
                     fr = change(s, pid, box)
                     fr.wait_for_function(f"() => ({LINES})() > {len(HOUSE)}")
                 back = fr.evaluate("() => bloob.told()")
@@ -998,7 +998,7 @@ with sync_playwright() as pw:
                     fr.evaluate("() => document.getElementById('postSubmitBtn').click()")
                 got[how] = [first, back, kept(sid_of(pid))[0], s.pg.evaluate(KEEPS)]
                 s.close()
-            want = {"never touched": ["", SAID, SAID, 0], "with older words, never touched": [MORE, SAID, SAID, 0], "written there": ["", MORE, MORE, 0], "taken off there": [MORE, "", None, 0], "still open": ["", "", SAID, 0]}
+            want = {"never touched": ["", SAID, SAID, 0], "with older words, never touched": [MORE, SAID, SAID, 0], "written there": ["", MORE, MORE, 0], "taken off there": [MORE, "", None, 0], "still open": ["", "", SAID, 0], "still open, and taken off": [MORE, MORE, None, 0]}
             check(f"{where}: a post changed, put away, and described from its ⋯ before it is changed again: the copy this device kept takes nothing off and brings nothing back, unless its words were changed there; and saved, the copy is let go of", got == want, json.dumps({k: [v, want[k]] for k, v in got.items() if v != want[k]}, ensure_ascii=False))
 
     b.close()
