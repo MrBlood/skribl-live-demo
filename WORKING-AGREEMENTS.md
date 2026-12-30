@@ -576,14 +576,25 @@ that local run is what justifies CI's PR-side trim.
   load-bearing. (Main red after #1254.)
 - **AN ICON IN A SHEET'S ROW RUNS `verify_icons`**: it reads every sheet's
   rows off the site's templates and holds each icon to a sheet's one height
-  (a `fit` drawing where a smaller one exists). (Main red after #1265.)
+  (a `fit` drawing where a smaller one exists). (Main red after #1265.) A NEW
+  ONE'S NAME IS LOOKED FOR FIRST: two macros of one name, and the later is
+  drawn in both places, with nothing said (Dec 30: Make's line for a drawing's
+  own words).
 - **WHAT A LIBRARY ROW OFFERS, OR THE LIBRARY'S WORDS, RUNS `verify_galib`
   AND `verify_names`** beside `verify_library` and `verify_posted`: they read
   the row's ⋯ and the page's subtitle word for word. (Main red after #1266.)
 - **A ROW IN A POST'S ⋯ RUNS `verify_editpost`** beside `verify_socialposts`,
   `verify_socialmute` and `verify_socialsafety`, which list the menu word for
   word: it opens your own post's ⋯ on a phone and reads how the sheet holds
-  it. (Main red after #1273.)
+  it. (Main red after #1273.) AND `verify_outcomes`, `verify_socialbookmarks`
+  AND `verify_socialprofile`: a row more pushes down what is under it, and what
+  "Who can draw back" says of a choice had gone under the screen's edge.
+- **WHAT A DRAWING IS CALLED TO A SCREEN READER** (its player's name, a
+  tile's: `skribl/telling.py`, `social/words.py`) RUNS `verify_told`,
+  `verify_socialposts`, `verify_socialposts2`, `verify_socialdrawback`,
+  `verify_socialart`, `verify_socialletters`, `verify_socialcomments` and
+  `verify_bloobread`, which quote it; `browsing.called`, `press` and `bare`
+  read one, so a row says what it is about and not the whole name.
 - **A SUITE THAT READS HOW IT WORKS WAITS FOR IT BY NAME** (`waits.help_in`):
   its pages are not in the Pad's or Flip's page any more, they come once the
   hand is still, as the ⋯ opens, or when they are asked for. BUT A ROW ABOUT
