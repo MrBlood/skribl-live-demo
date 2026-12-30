@@ -1989,15 +1989,16 @@ with sync_playwright() as pw:
             close_ctx(ctx, pg)
             ask = [["Post a drawing", "The pencil, then Draw"], ["Answer a drawing with a drawing", "Draw back: the pen under any drawing"],
                    ["Comment with a drawing", "The speech bubble, then Draw"], ["Read a drawing’s words", "Touch the name in its corner, if it has one"],
+                   ["Describe a drawing", "For somebody who can’t see it: in its ⋯, or as you post"],
                    ["Sign your drawings", "Once, with a finger, in Edit profile"], ["Draw your face", "On your profile"],
                    ["Draw someone a letter", "Write, on a friend’s page: only the two of you see it"]]
-            check("People often ask, signed in: seven rows, the question over its answer, each 60px and more with a chevron,"
+            check("People often ask, signed in: eight rows, the question over its answer, each 60px and more with a chevron,"
                   " each going where it is done: Post a drawing opens the composer on this page, focus in it; the"
-                  " three about answering and reading go to Home's Everyone; signing to Edit profile, at your signature;"
+                  " three about answering and reading go to Home's Everyone; describing one to your own page, where yours are; signing to Edit profile, at your signature;"
                   " Draw your face to your profile; a letter to Letters",
                   [r["words"] for r in rows_in[0]] == ask and all(r["h"] >= 60 and r["go"] for r in rows_in[0])
                   and [(r["tag"], r["href"], r["make"]) for r in rows_in[0]] == [("BUTTON", None, True), ("A", "/?tab=everyone", False),
-                                                                             ("A", "/?tab=everyone", False), ("A", "/?tab=everyone", False),
+                                                                             ("A", "/?tab=everyone", False), ("A", "/?tab=everyone", False), ("A", "/@mira", False),
                                                                              ("A", "/you/edit#signature", False), ("A", "/@mira", False),
                                                                              ("A", "/letters", False)]
                   and made == {"open": True, "at": "/how", "focus": True, "seen": "visible"},

@@ -1181,7 +1181,7 @@
      * a dropped connection) is worth another try, and a tap tries. "Drawing",
      * not "Skribl": on skribls.net every post is a Skribl, and "couldn't load
      * this Skribl" reads as the whole post failing. */
-    var label = el.getAttribute('aria-label'), told = el.getAttribute('data-skribl-told'), hands = false;
+    var label = el.getAttribute('aria-label'), told = el.getAttribute('data-skribl-told');
     /* WHAT IT SHOWS IS SAID FIRST, for somebody who can't see it (`told`: its
      * maker's few words, or what it knows by itself; skribl/telling.py), then
      * what a press does, playing or not. A wrapped box is sealed: it says so
@@ -1191,7 +1191,7 @@
     var sealed = el.hasAttribute('data-skribl-wrap');
     if (told && !sealed) label = label.slice(told.length + 1);
     function name(on) {
-      el.setAttribute('aria-label', (told && !sealed ? told + ' ' : '') + (on ? label.replace(/^Play/, 'Pause') : label) + (me.says && (!told || hands) ? ', ' + me.says[0] : ''));
+      el.setAttribute('aria-label', (told && !sealed ? told + ' ' : '') + (on ? label.replace(/^Play/, 'Pause') : label) + (me.says && (!told || me.shared) ? ', ' + me.says[0] : ''));
     }
     /* ...and said again as its maker describes it, on the page that shows it (a host's: skribl.heard's two). */
     el.addEventListener('skribl:told', function (e) {
@@ -2477,7 +2477,7 @@
       playEl.appendChild(document.createElement('span')).textContent = says;
       mark('is-says', true);
       label = label || 'Play this Skribl';
-      hands = !!(info.by || (info.parts && info.parts.length));
+      me.shared = !!(info.by || (info.parts && info.parts.length));      // (of several hands: the server leaves the time to its host's line)
       name();
       /* Fitted as its box is first laid out (an observer is told before that
        * frame is painted), all of a page's together: each fitted as it was

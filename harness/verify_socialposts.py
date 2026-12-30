@@ -1265,13 +1265,13 @@ with sync_playwright() as p:
         jp.wait_for_timeout(1200)
         thanks = jp.evaluate("() => document.querySelector('[data-report-say]').textContent")
         reported = db("select reason, note from social_reports where kind = 'post' and target = ?", (pid,))
-        check("your own post's ⋯ says Edit post (where Wrap it again was: DECISIONS.md \"Edit post, built\"), Bookmark"
+        check("your own post's ⋯ says Edit post (where Wrap it again was: DECISIONS.md \"Edit post, built\"), Describe it (Dec 30), Bookmark"
               " (bookmarks), Pin to your page (pins), Copy link, Copy drawing link (the owner's \"All yes\" to the link"
               " mock, Dec 9), Share…, Quiet this post (quiet), Back to your Studio (Dec 20), Delete post; Copy link gives"
               " the link (or says it to copy"
               " by hand); somebody else's says Bookmark, Copy link, Copy drawing link, Share…, Quiet this post, Mute"
               " @them (mutes), Report this post",
-              mine == ["Edit post", "Bookmark", "Pin to your page", "Copy link", "Copy drawing link", "Share…",
+              mine == ["Edit post", "Describe it", "Bookmark", "Pin to your page", "Copy link", "Copy drawing link", "Share…",
                        "Quiet this post", "Back to your Studio", "Delete post"]
               and theirs == ["Bookmark", "Copy link", "Copy drawing link", "Share…", "Quiet this post", "Mute @mira",
                              "Report this post", "Block @mira"]
@@ -1707,7 +1707,7 @@ with sync_playwright() as p:
               and f"/b/{another}" not in page["links"] and f"/p/{g_post}" not in page["links"]
               and theirs == ["Bookmark", "Copy link", "Copy drawing link", "Share…", "Mute @mira", "Report this post", "Block @mira"]
               and landed == f"/p/{g_post}"
-              and mine == ["Bookmark", "Copy link", "Copy drawing link", "Share…", "Delete post"] and ask.get("open")
+              and mine == ["Describe it", "Bookmark", "Copy link", "Copy drawing link", "Share…", "Delete post"] and ask.get("open")
               and "stopped" not in ask
               and ask.get("lede") == ["The drawing goes for good, from your page too. This can’t be undone."]
               and after["url"] == "/?note=deleted_drawing" and after["note"] == "Your drawing is gone." and gone,
@@ -3720,8 +3720,9 @@ print("PLAN " + json.dumps(out))
             # yours, "Who can quote" under who can draw back, its own card (Talking, mocked; verify_socialreposts 22),
             # and "Who can comment" between the two (B06, Dec 18; verify_socialcomments 56).
             # And Edit post first on yours, where Wrap it again was (Dec 9, DECISIONS.md "Edit post, built"); and
-            # Back to your Studio last in its first card, on yours with a drawing of yours (Dec 20).
-            WANT16 = {"your post's ⋯": [["Edit post", "Bookmark", "Pin to your page", "Copy link", "Copy drawing link",
+            # Back to your Studio last in its first card, on yours with a drawing of yours (Dec 20); and Describe it
+            # under Edit post, on one too (Dec 30).
+            WANT16 = {"your post's ⋯": [["Edit post", "Describe it", "Bookmark", "Pin to your page", "Copy link", "Copy drawing link",
                                          "Share…", "Quiet this post", "Back to your Studio"],
                                         ["Who can draw back"], ["Who can comment"], ["Who can quote"], ["Delete post"]],
                       "their post's ⋯": [["Bookmark", "Copy link", "Copy drawing link", "Share…", "Quiet this post",
@@ -6889,7 +6890,7 @@ print("PLAN " + json.dumps(out))
             t_tap = next((r["t"] for r in rec if r["off"] or not r["wrapped"]), None)
             t_ink = next((r["t"] for r in rec if r["ms"] > 0), None)
             t_gone = next((r["t"] for r in rec if t_tap is not None and r["t"] > t_tap and not r["off"] and not r["tag"]), None)
-            said = sorted({r["label"].split(" ")[0] for r in rec if r["label"]})
+            said = sorted({browsing.press(r["label"]) or "" for r in rec if r["label"]})
             check("a tap on the card takes its paper off the artist's way (Lift, 0.8 s): the drawing begins about a third"
                   " of the way in (after 0.2 s, by 0.5 s), the paper is gone by 1.2 s, and the box says Pause meanwhile",
                   None not in (t_tap, t_ink, t_gone) and 200 <= t_ink - t_tap <= 500 and t_gone - t_tap <= 1200
@@ -6980,7 +6981,7 @@ print("PLAN " + json.dumps(out))
             check("where the module that takes the paper off does not come, a wrapped card still plays at a tap: its"
                   " picture goes, no tag is left over the drawing, and it says Pause",
                   bool(bare) and bare["state"] == "playing" and not bare["poster"] and not bare["tagShown"]
-                  and "is-wrapped" not in bare["cls"] and bare["label"].startswith("Pause "), json.dumps(bare))
+                  and "is-wrapped" not in bare["cls"] and browsing.press(bare["label"]) == "Pause", json.dumps(bare))
             # 8. A SOLID PAPER THAT DRAWS ITSELF, on its card: a canvas on its ground at rest; scrolled half into view,
             # its ink grows over about four seconds (the stars' own recording), then rests.
             INK32 = """(id) => { const a = ON32, cv = a && a.querySelector('canvas.wrap-paper'); if (!cv) return null;
@@ -7324,7 +7325,7 @@ print("PLAN " + json.dumps(out))
             def says32(t_):
                 return (bool(t_) and t_["tag"] and bool(t_["words"]) and t_["shown"] is not None and t_["shown"] == t_["want"]
                         and t_["right"] <= t_["room"] + 0.5 and t_["weight"] == "400" and t_["open"] == "600"
-                        and t_["words"] in (t_["label"] or ""))
+                        and t_["words"] in browsing.bare(t_["label"], time=True))
             check("a wrapped card's Open tag says what its Play would say on a card at rest, after Open and quieter (400"
                   " to Open's 600): its words, the longest of them (all, or the time alone) that fits the room the tag has,"
                   " short of a turned corner; a paper that lifts, one that peels and a Flip (its pages) alike, and the card's"

@@ -353,6 +353,19 @@ with sync_playwright() as pw:
         s.pg.wait_for_function("(p) => /sec/.test((document.querySelector('[data-post=\"' + p + '\"] .skribl-inline') || { getAttribute() { return ''; } }).getAttribute('aria-label') || '')", arg=G)
         back = s.pg.evaluate("(p) => { const e = document.querySelector('[data-post=\"' + p + '\"] .skribl-inline'); return [e.getAttribute('aria-label'), e.querySelector('.skribl-inline-play').textContent.trim()]; }", G)
         check("a draw-back says whose hands it is and their time together, described or not", back[1] and " + Juno · " in back[1] and back[0] == f"{SAID} Play Juno’s drawing, {back[1]}", json.dumps(back, ensure_ascii=False))
+        # ...and played there, its line says each hand's own time (which had the same name in the player's file, for an hour, as whether there are two).
+        s.pg.evaluate("(p) => document.querySelector('[data-post=\"' + p + '\"] .skribl-inline').scrollIntoView({ block: 'center' })", G)
+        s.pg.locator(f'[data-post="{G}"] .skribl-inline').tap()
+        s.pg.wait_for_function("(p) => /Drawn in/.test(document.querySelector('[data-post=\"' + p + '\"]').innerText)", arg=G)
+        s.pg.wait_for_timeout(500)
+        says = s.pg.evaluate("(p) => (document.querySelector('[data-post=\"' + p + '\"]').innerText.match(/Drawn in[^\\n·]*/) || [''])[0].trim()", G)
+        check("...and played, the line under it says each hand's own", re.fullmatch(r"Drawn in \d+ sec \+ \d+ sec", says), says)
+        # ON A PAGE OF CARDS THE PLAYER HAS ITS OWN WORDS FOR THE TIME: said once, whoever says it.
+        s.pg.goto(BASE + "/@juno")
+        s.pg.wait_for_function("() => [...document.querySelectorAll('.post-card .skribl-inline')].some((e) => e.classList.contains('is-says'))")
+        s.pg.wait_for_timeout(300)
+        cards_ = s.pg.evaluate("(l) => l.map((id) => { const e = document.querySelector('.skribl-inline[data-skribl-id=\"' + id + '\"]'); return e && e.getAttribute('aria-label').replace('Pause', 'Play'); })", [d, n, x, f])
+        check("...and on a page of cards, where the play button says the time as well, each is called what it is called everywhere: the time once", cards_ == [want[k] for k in (d, n, x, f)], json.dumps(cards_, ensure_ascii=False))
         s.pg.goto(BASE + "/p/" + D)
         s.pg.wait_for_function("() => /Pause/.test(document.querySelector('.post-page .skribl-inline').getAttribute('aria-label'))", timeout=15000)
         plays = name()
@@ -368,6 +381,16 @@ with sync_playwright() as pw:
 
     # ...once it has risen: its foot on the screen's, or a desk's card in the middle of it, and nothing of it under way.
     RISEN = """(q) => { const e = document.querySelector(q), r = e.getBoundingClientRect(); return e.getAnimations().every((a) => a.playState !== 'running') && (Math.abs(r.bottom - innerHeight) < 1.5 || Math.abs((r.top + r.bottom) / 2 - innerHeight / 2) < 2); }"""
+
+    # ...and once it has stopped moving: eight frames the same, whatever moved it (the site's sheet glides up on the keys; how long, a browser says).
+    STILL = """(q) => new Promise((ok) => { const e = document.querySelector(q); let was = '', n = 0; (function f() { const r = e.getBoundingClientRect(), k = [r.top, r.bottom, e.scrollHeight].join();
+      n = k === was ? n + 1 : 0; was = k; if (n > 8) ok(true); else requestAnimationFrame(f); })(); })"""
+
+    def keys(s, k, q, page=None):
+        """A keyboard of `k` px, and the place `q` where it comes to rest over it."""
+        s.pg.evaluate("(k) => __keyboard(k)", k)
+        s.pg.wait_for_timeout(80)
+        (page or s.pg).evaluate(STILL, q)
 
     def stands(z, foot, least=120):
         """The place whole over whatever is at the foot of the screen: its drawing, its box and Done in sight, nothing to scroll."""
@@ -391,8 +414,7 @@ with sync_playwright() as pw:
         s.pg.wait_for_function("() => document.getElementById('tellSheet').classList.contains('is-open')")
         s.pg.wait_for_function(RISEN, arg="#tellSheet .make-sheet")
         low = s.pg.evaluate(PLACE, "#tellSheet .make-sheet")
-        s.pg.evaluate("(k) => __keyboard(k)", KEYS)
-        s.pg.wait_for_timeout(420)
+        keys(s, KEYS, "#tellSheet .make-sheet")
         up = s.pg.evaluate(PLACE, "#tellSheet .make-sheet")
         size = lambda z: [round(z["pic"][2] - z["pic"][0]), round(z["pic"][3] - z["pic"][1])]  # noqa: E731
         check("it opens the small place: the drawing, a box with the caret in it, and Done, whole on the owner's phone; and over its keyboard too, the drawing the size it was", stands(low, 812 - HOME) and stands(up, 812 - KEYS) and size(low) == size(up), json.dumps([low, up]))
@@ -650,8 +672,7 @@ with sync_playwright() as pw:
             low = s.pg.evaluate(PLACE, ".tell")
             up = low
             if kw is OWNERS:
-                s.pg.evaluate("(k) => __keyboard(k)", KEYS)
-                s.pg.wait_for_timeout(200)
+                keys(s, KEYS, ".tell")
                 up = s.pg.evaluate(PLACE, ".tell")
             size = lambda q: [round(q["pic"][2] - q["pic"][0]), round(q["pic"][3] - q["pic"][1])]  # noqa: E731
             if not stands(low, kw["viewport"]["height"] - (HOME if kw is OWNERS else 0)) or not stands(up, 812 - KEYS if kw is OWNERS else 744) or size(low) != size(up):
@@ -680,8 +701,7 @@ with sync_playwright() as pw:
         # what it says can be seen, and says nothing of it (the owner's, Nov 22: lib/textwrite.js over-bar).
         s = sheet(pad(what=drawing()))
         place(s)
-        s.pg.evaluate("() => __keyboard(470)")
-        s.pg.wait_for_timeout(250)
+        keys(s, 470, ".tell")
         tall = s.pg.evaluate(PLACE, ".tell")
         s.pg.locator(".tell .post-submit").tap()
         s.pg.evaluate("() => __keyboard(0)")
@@ -691,8 +711,7 @@ with sync_playwright() as pw:
         s.close()
         s = sheet(pad(what=drawing(), **{**OWNERS, "user_agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko)"}))
         place(s)
-        s.pg.evaluate("() => __keyboard(336)")
-        s.pg.wait_for_timeout(250)
+        keys(s, 336, ".tell")
         bare = s.pg.evaluate(PLACE, ".tell")
         s.close()
         size = lambda q: [round(q["pic"][2] - q["pic"][0]), round(q["pic"][3] - q["pic"][1])]  # noqa: E731
@@ -715,8 +734,7 @@ with sync_playwright() as pw:
         said = fr.evaluate(ROW)
         fr.locator("#postTellBtn").tap()
         s.pg.wait_for_timeout(400)
-        s.pg.evaluate("(k) => __keyboard(k)", KEYS)
-        s.pg.wait_for_timeout(300)
+        keys(s, KEYS, ".tell", fr)
         up = fr.evaluate(PLACE, ".tell")
         s.pg.keyboard.insert_text(SAID)
         fr.locator(".tell .post-submit").tap()
@@ -952,7 +970,7 @@ with sync_playwright() as pw:
 
         for where, kind, box in (("the Pad", "pad", "composePad"), ("Flip", "flip", "composeFlip")):
             got = {}
-            for how, was, there, elsewhere in (("never touched", "", None, SAID), ("with older words, never touched", MORE, None, SAID), ("written there", "", MORE, SAID), ("taken off there", MORE, "", SAID)):
+            for how, was, there, elsewhere in (("never touched", "", None, SAID), ("with older words, never touched", MORE, None, SAID), ("written there", "", MORE, SAID), ("taken off there", MORE, "", SAID), ("still open", "", None, SAID), ("still open, and taken off", MORE, None, "")):
                 pay = {**drawing(), **({"told": was} if was else {})}
                 if kind == "flip":
                     pay.update(playbackMode="flip", fps=4, frames=[pay["frames"][0]] * 2)
@@ -966,10 +984,12 @@ with sync_playwright() as pw:
                     fr.evaluate("(w) => bloob.tell(w)", there)
                 s.pg.wait_for_function(f"() => ({KEEPS})() > 0", timeout=15000)
                 s.pg.wait_for_timeout(900)
-                s.pg.goto(BASE + "/how")      # (the app put away, nothing saved)
+                if not how.startswith("still open"):
+                    s.pg.goto(BASE + "/how")      # (the app put away, nothing saved)
                 J.post(f"/p/{pid}/told", {"told": elsewhere})
-                fr = change(s, pid, box)
-                fr.wait_for_function(f"() => ({LINES})() > {len(HOUSE)}")
+                if not how.startswith("still open"):      # (else it is saved from the page it was opened on, on another device than the one it was described on)
+                    fr = change(s, pid, box)
+                    fr.wait_for_function(f"() => ({LINES})() > {len(HOUSE)}")
                 back = fr.evaluate("() => bloob.told()")
                 fr.evaluate("() => document.getElementById('postBtn').click()")
                 fr.wait_for_selector("#postOverlay.open")
@@ -978,7 +998,7 @@ with sync_playwright() as pw:
                     fr.evaluate("() => document.getElementById('postSubmitBtn').click()")
                 got[how] = [first, back, kept(sid_of(pid))[0], s.pg.evaluate(KEEPS)]
                 s.close()
-            want = {"never touched": ["", SAID, SAID, 0], "with older words, never touched": [MORE, SAID, SAID, 0], "written there": ["", MORE, MORE, 0], "taken off there": [MORE, "", None, 0]}
+            want = {"never touched": ["", SAID, SAID, 0], "with older words, never touched": [MORE, SAID, SAID, 0], "written there": ["", MORE, MORE, 0], "taken off there": [MORE, "", None, 0], "still open": ["", "", SAID, 0], "still open, and taken off": [MORE, MORE, None, 0]}
             check(f"{where}: a post changed, put away, and described from its ⋯ before it is changed again: the copy this device kept takes nothing off and brings nothing back, unless its words were changed there; and saved, the copy is let go of", got == want, json.dumps({k: [v, want[k]] for k, v in got.items() if v != want[k]}, ensure_ascii=False))
 
     b.close()

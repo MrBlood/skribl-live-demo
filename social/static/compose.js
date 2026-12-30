@@ -631,8 +631,9 @@
   }
 
   /* ITS OWN WORDS, its Bloob (Skribl's skribl/bloobs.py), and those that say what it shows (`told`; telling.py), ARE LET GO OF HERE ONLY ONCE THE ANSWER
-     SAYS THE POST HAS THEM: without that, what this device keeps of the drawing stays, whole, and they are not lost to a post that could not take them. */
-  function has(j, payload) { return !payload || ((!payload.bloob || !!j.bloob) && (!payload.told || !!j.told)); }
+     SAYS THE POST HAS THEM: without that, what this device keeps of the drawing stays, whole, and they are not lost to a post that could not take them. (What a change
+     to a post never touched is the post's own, whatever it has by now.) */
+  function has(j, payload) { return !payload || ((!payload.bloob || !!j.bloob) && (!payload.told || payload.told === payload.toldWas || !!j.told)); }
 
   /* ---- Post ----------------------------------------------------------------- */
   function post(url, body) {

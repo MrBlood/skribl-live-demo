@@ -484,7 +484,7 @@ Play {{ name|first_name }}’s {{ 'Flip' if sk and sk.kind == 'flip' and what ==
       {% if me %}<button class="post-act mu-act" type="button" data-act="edit" hidden>{{ ic.pen(fit=true) }}<span class="mu-words"><b>Edit post</b><span class="mu-say">Change the drawing, words or wrap. Hearts and comments stay.</span></span></button>{% endif %}
       {#- DESCRIBE IT (the owner's Yes, Dec 30), under it: what the drawing shows, in a few words of its maker's, for somebody who can't see it.
           It raises the same small place as the Post sheet's own row (#tellSheet, below). #}
-      {% if me %}<button class="post-act mu-act" type="button" data-act="describe" aria-haspopup="dialog" aria-controls="tellSheet" hidden>{{ ic.words() }}<span class="mu-words"><b>Describe it</b><span class="mu-say">A few words, read aloud to somebody who can’t see it.</span></span></button>{% endif %}
+      {% if me %}<button class="post-act mu-act" type="button" data-act="describe" aria-haspopup="dialog" aria-controls="tellSheet" hidden>{{ ic.page_of_words() }}<span class="mu-words"><b>Describe it</b><span class="mu-say">A few words, read aloud to somebody who can’t see it.</span></span></button>{% endif %}
       <button class="post-act bm-act" type="button" data-act="bookmark"{% if not me %} aria-haspopup="dialog" aria-controls="bookmarkOutSheet"{% endif %}>{{ ic.ribbon() }}<span data-bm-words>Bookmark</span></button>
       {#- PIN THIS POST (pins.py): on your own post alone, after Bookmark;
           Unpin once it is the one (posts.js, the card's data-pinnable and
