@@ -345,12 +345,16 @@ stays a sleep.
   is near, once, and nothing moved by it; whole at every moment of his wave, on
   a phone and a desk, his line dark on the light behind him all the way round in
   the dark; alive in sight and only there, and still where less motion is asked
-  for; brought by Load more; no gap where he never comes. HIM_ONLY=<n>[,<m>].
+  for; brought by Load more; no gap where he never comes. And in an empty place,
+  behind the button or his own line: all he does there, read at every step of a
+  clock of its own; his hands on the button, and a press on them the button's;
+  he ducks from a finger and waits for a mouse to go; his light comes and goes
+  as he does. HIM_ONLY=<n>[,<m>].
 - `verify_leap.py` — Blooby leaps as a drawing goes up: for its maker alone,
   once, and never for words by themselves; held at his highest, on a phone and a
   desk, by day and in the dark, a wide drawing or a tall one, an ordinary one or
   the very first, he is whole and not a dot of the drawing is different for him
-  or for his light; nothing in his shoes, and their line dark on the light; the
+  or for his light, and a long name as bright as it was; nothing in his shoes, and their line dark on the light; the
   drawing begins as he drops back, and plays all the same where his picture never
   comes; a glide, and with no motion wanted a fade. LEAP_ONLY=<n>[,<m>].
 - `verify_bloobyhelp.py` — How it works on Blooby is Blooby's: all it says in
