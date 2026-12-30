@@ -336,6 +336,12 @@ Blooby card is a Flip: it draws the card (with Blooby on the first page too),
 then loops him waving. That is where "a page that stays underneath plus a loop"
 came from (FUTURE.md 6i). Several loops in one Flip (6k) and Skribl as a reply
 (§4 idea 7) are on the list. The wordmark "skribl" uses the accent purple.
+HE NEVER HAS FINGERS (the owner, Dec 30, of a drawing of him with three small
+ones hung over an edge: "Make sure blooby never has fingers"): his hands are the
+round ones he was first drawn with, everywhere, at every size. And where he looks
+over something, a round hand at each side of a little of him is a small car on
+two wheels: so it is his eyes and no hands, or he comes right up, his smile with
+him, and then a hand on the edge is a hand.
 
 **A mark is a real stroke, never a tracing.** The owner, of the flourish
 under "draw themselves", traced from their own picture: "It looks fake and
