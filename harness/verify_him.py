@@ -220,20 +220,22 @@ with sync_playwright() as pw:
     # (On a line there is the line itself under him, so what is there is asked with it taken away.)
     LINE = "() => { const D = CanvasRenderingContext2D.prototype.drawImage; CanvasRenderingContext2D.prototype.drawImage = function (i, x, y, ...a) { if (this.canvas.className === 'him' && x === %d && y === %d) return; return D.call(this, i, x, y, ...a); }; }" % tuple(PARTS["line"][:2])
 
-    def empty(who, path, held=True, **kw):
-        """Somebody at an empty place, its clock ours from before he comes (`held`)."""
+    def empty(who, path, **kw):
+        """Somebody at an empty place, its clock ours from before he comes."""
         s, wait = See(b, who, before=lambda s: s.ctx.add_init_script(CLOCK), **{**PHONE, **kw}), []
-        if held:
-            s.pg.route("**/him.webp*", lambda r: wait.append(r))
-        s.pg.goto(BASE + path)
-        if held:
-            for _ in range(100):
-                if wait:
-                    break
+        s.pg.route("**/him.webp*", lambda r: wait.append(r))
+        s.pg.goto(BASE + path, wait_until="domcontentloaded")      # (his picture, held here, may be one of those the page's load waits for)
+
+        def till(this):      # (asked from here: a wait of the page's own would wait by the clock that is held)
+            for _ in range(300):
+                if this():
+                    return
                 s.pg.wait_for_timeout(50)
-            s.pg.evaluate("() => CLOCK.hold()")
-            wait.pop().continue_()
-            s.pg.wait_for_function("() => document.querySelector('.ae-him canvas.him')", polling=40)
+            raise AssertionError("he never came to " + path)
+        till(lambda: wait)
+        s.pg.evaluate("() => CLOCK.hold()")
+        wait.pop().continue_()
+        till(lambda: s.pg.evaluate("() => !!document.querySelector('.ae-him canvas.him')"))
         return s
 
     def act(s, ms, steps):
