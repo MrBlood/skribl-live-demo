@@ -167,7 +167,8 @@
              pinnable: p.hasAttribute('data-pinnable'), pinned: p.hasAttribute('data-pinned'),
              quiet: p.hasAttribute('data-quiet'), detachable: p.getAttribute('data-detachable'),
              edit: p.getAttribute('data-edit') || '', again: p.getAttribute('data-again') || '',
-             studio: p.getAttribute('data-studio') || '', studioName: p.getAttribute('data-studio-name') || '' };
+             studio: p.getAttribute('data-studio') || '', studioName: p.getAttribute('data-studio-name') || '',
+             tell: p.getAttribute('data-tell') || '' };
   }
   /* What a thing is, wherever the page shows it: a comment by its address,
      a post or a drawing by its card's (a drawing's is b-<its id>). */
@@ -364,6 +365,9 @@
       /* EDIT POST: on your own post, not taken down (its card's data-edit). */
       var ed = menuWrap.querySelector('[data-act="edit"]');
       if (ed) ed.hidden = !(current.mine && current.edit && current.kind === 'p');
+      /* DESCRIBE IT: on your own drawing, not taken down (its card's data-tell). */
+      var tl = menuWrap.querySelector('[data-act="describe"]');
+      if (tl) tl.hidden = !(current.mine && current.tell && tellSheet);
       /* BACK TO YOUR STUDIO: where Post again is, your own drawing in a post
          (its card's data-studio). */
       var bs = menuWrap.querySelector('[data-act="studio"]');
@@ -471,6 +475,67 @@
       });
   }
 
+  /* DESCRIBE IT (the owner's Yes to "Describe a drawing", Dec 30; Skribl's telling.py): what a drawing of yours that is posted shows, in a few
+     words, for somebody who can't see it. The same small place as on the editors' Post sheet (Skribl's lib/describe.js), by the site's own sheet:
+     the picture its card shows, a box, and Done.
+     THERE IS NO CANCEL AND NOTHING TO LOSE. Closed in any way, what is written goes (/p/<id>/told, /b/<id>/told), and the toast says it did; the
+     players of it on the page say the new words at once. As it is typed it is kept on this device, under the drawing's own id, until the site has
+     it: so words that did not go, and half of a sentence from an app that was put away, are in the box the next time. */
+  var tellWrap = doc.getElementById('tellSheet'), tellBox = tellWrap && tellWrap.querySelector('textarea');
+  var tellSays = doc.getElementById('tellSays'), telling = null, UNSENT = 'blooby.told.';
+  var tellSheet = tellWrap && window.SocialSheet ? window.SocialSheet(tellWrap, { doorCloses: false, ownTouch: '.post-note', first: function () { return tellBox; }, onSettled: tellSend }) : null;
+  var tellKeys = tellSheet && window.SocialKeyboard ? window.SocialKeyboard(tellWrap, 'ask-kb', function () { return tellSheet.isOpen(); }) : null;
+  function unsent(id, words) {
+    try {
+      if (words === undefined) return window.localStorage.getItem(UNSENT + id);
+      if (words === null) window.localStorage.removeItem(UNSENT + id); else window.localStorage.setItem(UNSENT + id, words);
+    } catch (e) { /* no room, or not allowed: they are in the box */ }
+    return null;
+  }
+  function tellLeft() {
+    var n = tellBox.maxLength - tellBox.value.length;
+    tellSays.textContent = tellSays.getAttribute('data-says') + (n > 60 ? '' : ' ' + (n > 0 ? tellSays.getAttribute('data-left').split('{n}').join(n) : tellSays.getAttribute('data-most')));
+  }
+  function tellOpen(p, opener) {
+    var box = p.el.querySelector('.skribl-inline'), img = box && !box.hasAttribute('data-skribl-wrap') && box.querySelector('img.skribl-inline-poster');
+    var pic = tellWrap.querySelector('[data-tell-pic]'), was = unsent(p.skribl);
+    telling = { p: p, opener: opener, had: p.el.getAttribute('data-told') || '' };
+    /* (Its picture as its card shows it, laid out by the player's own box; none for a wrapped one, whose paper is not what is in it.) */
+    pic.textContent = '';
+    pic.hidden = !img;
+    if (img) {
+      var b = doc.createElement('span'), i = img.cloneNode(false);
+      b.className = 'skribl-inline is-shaped';
+      b.style.cssText = box.style.cssText;
+      i.loading = 'eager';
+      b.appendChild(i);
+      pic.appendChild(b);
+    }
+    tellBox.value = was !== null ? was : telling.had;
+    tellLeft();
+    tellSheet.open(opener);
+    tellBox.setSelectionRange(tellBox.value.length, tellBox.value.length);
+    if (tellKeys) tellKeys.watch();
+  }
+  if (tellBox) tellBox.addEventListener('input', function () { tellLeft(); if (telling) unsent(telling.p.skribl, tellBox.value); });
+  function tellSend() {
+    var t = telling, words = tellBox.value.replace(/\s+/g, ' ').trim();
+    telling = null;
+    if (!t) return;
+    if (words === t.had) { unsent(t.p.skribl, null); return; }
+    post(t.p.tell, { told: words }, { 'X-Social-CSRF': token }).then(function (j) {
+      if (!j.ok) { markSay(markWhy(j) + ' ' + say('tell_kept'), null, 0, true); return; }
+      unsent(t.p.skribl, null);
+      Array.prototype.forEach.call(doc.querySelectorAll('[data-told][data-skribl]'), function (el) {
+        if (el.getAttribute('data-skribl') === j.skribl || el === t.p.el) el.setAttribute('data-told', j.told);
+      });
+      Array.prototype.forEach.call(doc.querySelectorAll('.skribl-inline[data-skribl-id]'), function (el) {
+        if (el.getAttribute('data-skribl-id') === j.skribl) el.dispatchEvent(new CustomEvent('skribl:told', { detail: j.heard }));
+      });
+      markSay(say(j.told ? 'tell_done' : 'tell_off'), null, 0, true);
+    });
+  }
+
   if (menuWrap) {
     menuWrap.addEventListener('click', function (e) {
       var c = e.target.closest('[data-who-card] [data-choice]');
@@ -500,6 +565,10 @@
         }
       }
       else if (act === 'edit' && current.mine && current.edit) editAct(current, a);
+      else if (act === 'describe' && current.tell && tellSheet) {
+        menu.close(true);
+        tellOpen(current, opener);
+      }
       else if (act === 'detach' && current.detachable) {
         menu.close();
         detachAct(current, current.detachable !== 'out', opener, false);

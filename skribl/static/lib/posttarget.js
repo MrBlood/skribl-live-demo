@@ -97,8 +97,9 @@
         // Opened where the host says: a path on this site, never another's.
         if (j.ok && typeof j.go === 'string' && j.go.charAt(0) === '/' && j.go.charAt(1) !== '/') {
           key = '';
-          // (ITS OWN WORDS ARE IN A POST ONCE THE HOST SAYS SO, `bloob`, posttarget.py: without that, the copy that has them is not let go of.)
-          if (!payload.bloob || j.bloob) forgetDrawing();
+          // (ITS OWN WORDS ARE IN A POST ONCE THE HOST SAYS SO, `bloob`, posttarget.py, and those that say what it shows, `told`: without that, the
+          // copy that has them is not let go of.)
+          if ((!payload.bloob || j.bloob) && (!payload.told || j.told)) forgetDrawing();
           global.location.assign(j.go);
           return;
         }

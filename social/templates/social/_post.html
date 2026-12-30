@@ -284,6 +284,11 @@ Play {{ name|first_name }}’s {{ 'Flip' if sk and sk.kind == 'flip' and what ==
     (where Wrap it again was: it moved inside the edit), asking what the edit
     opens with here (posts.post_edit_info). -#}
 {%- if c.mine and c.post and not c.post.taken_down_at %} data-edit="{{ url_for('social.post_edit_info', public_id=c.post.public_id) }}"{% endif %}
+{#- DESCRIBE IT (the owner's Yes to "Describe a drawing", Dec 30; Skribl's
+    telling.py): on your own drawing, not taken down, where its ⋯ sends the few
+    words and what is written already (yours alone: nobody else's page says
+    them but aloud). -#}
+{%- if c.tell %} data-tell="{{ c.tell }}" data-told="{{ c.sk.told or '' }}"{% endif %}
 {#- POST AGAIN (DECISIONS.md, "Edit post, part two"; the Edit post mock's fourth
     answer): on your own post with a drawing of your own (never a draw-back,
     which holds somebody else's lines too), not taken down, the repost sheet's
@@ -477,6 +482,9 @@ Play {{ name|first_name }}’s {{ 'Flip' if sk and sk.kind == 'flip' and what ==
           words, the drawing or its wrap; where Wrap it again was, which
           moved inside the edit (posts.js EDIT POST, compose.js EDITING). #}
       {% if me %}<button class="post-act mu-act" type="button" data-act="edit" hidden>{{ ic.pen(fit=true) }}<span class="mu-words"><b>Edit post</b><span class="mu-say">Change the drawing, words or wrap. Hearts and comments stay.</span></span></button>{% endif %}
+      {#- DESCRIBE IT (the owner's Yes, Dec 30), under it: what the drawing shows, in a few words of its maker's, for somebody who can't see it.
+          It raises the same small place as the Post sheet's own row (#tellSheet, below). #}
+      {% if me %}<button class="post-act mu-act" type="button" data-act="describe" aria-haspopup="dialog" aria-controls="tellSheet" hidden>{{ ic.words() }}<span class="mu-words"><b>Describe it</b><span class="mu-say">A few words, read aloud to somebody who can’t see it.</span></span></button>{% endif %}
       <button class="post-act bm-act" type="button" data-act="bookmark"{% if not me %} aria-haspopup="dialog" aria-controls="bookmarkOutSheet"{% endif %}>{{ ic.ribbon() }}<span data-bm-words>Bookmark</span></button>
       {#- PIN THIS POST (pins.py): on your own post alone, after Bookmark;
           Unpin once it is the one (posts.js, the card's data-pinnable and
@@ -523,6 +531,21 @@ Play {{ name|first_name }}’s {{ 'Flip' if sk and sk.kind == 'flip' and what ==
     <p class="say post-say" data-post-say role="status" hidden></p>
   </div>
 </div>
+
+{#  DESCRIBE IT, on a drawing that is posted already: the place the editors' Post sheet opens (Skribl's lib/describe.js), drawn by the
+    site's own sheet: the drawing, a box under it, and Done. There is no Cancel, for there is nothing to lose: closed in any way, what is
+    written is kept (posts.js, DESCRIBE IT). It rides above a phone's keyboard as a way back in's does (.ask-sheet). #}
+{% if me %}<div class="make post-sheet ask-sheet tell-sheet" id="tellSheet" hidden>
+  <div class="make-scrim" data-make-close></div>
+  <div class="make-sheet" role="dialog" aria-modal="true" aria-labelledby="tellTitle">
+    <div class="make-grip" data-make-close aria-hidden="true"></div>
+    <h2 class="tell-head" id="tellTitle"><b>Describe it</b> for somebody who can’t see it</h2>
+    <span class="tell-pic" data-tell-pic></span>
+    <textarea class="post-note" rows="4" maxlength="{{ told_max }}" dir="auto" aria-labelledby="tellTitle" aria-describedby="tellSays" placeholder="As you’d tell a friend on the phone"></textarea>
+    <p class="tell-says" id="tellSays" data-says="It’s read aloud, not shown." data-left="{n} letters left." data-most="That’s as long as it can be.">It’s read aloud, not shown.</p>
+    <button class="btn btn-primary btn-big btn-wide" type="button" data-make-close>Done</button>
+  </div>
+</div>{% endif %}
 
 {#  REPORT THIS POST: the Gallery's own reasons and "A child's safety"
     (safety.REASONS['post'], the owner's "all yes", Nov 12), sent to the
@@ -640,6 +663,9 @@ Play {{ name|first_name }}’s {{ 'Flip' if sk and sk.kind == 'flip' and what ==
   <span data-word="taken_down">Your account was taken down, so nothing new can be shared from it.</span>
   <span data-word="network">{{ site_words.network }}</span>
   <span data-word="failed">{{ site_words.failed }}</span>
+  <span data-word="tell_done">Saved. It’s read aloud to somebody who can’t see it.</span>
+  <span data-word="tell_off">Taken off.</span>
+  <span data-word="tell_kept">Your words are still there: open Describe it to try again.</span>
   <span data-word="bm_add">Bookmark</span>
   <span data-word="bm_remove">Remove bookmark</span>
   <span data-word="bm_added">Bookmarked. It’s on your page, under Bookmarks.</span>

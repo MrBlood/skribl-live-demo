@@ -1191,6 +1191,12 @@
     function name(on) {
       el.setAttribute('aria-label', (told && !sealed ? told + ' ' : '') + (on ? label.replace(/^Play/, 'Pause') : label));
     }
+    /* ...and said again as its maker describes it, on the page that shows it (a host's: skribl.heard's two). */
+    el.addEventListener('skribl:told', function (e) {
+      told = e.detail.told;
+      label = e.detail.label + (!told && me.says ? ', ' + me.says[0] : '');
+      if (!failed) name(state === 'playing');
+    });
     var FAIL_WORDS = { gone: ['This drawing isn’t here anymore.'],
                        retry: ['Couldn’t load this drawing.', 'Tap to try again.'],
                        unwired: ['This Skribl is not wired up.'] };

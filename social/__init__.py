@@ -589,8 +589,9 @@ def init_social(app, *, session=None, url_prefix="", skribl_blueprint="skribl"):
     bp.add_app_template_global(SITE_WORDS, "site_words")
     # ...and what a drawing shows, for somebody who can't see it, each half and
     # whole (Skribl's telling.py): a player's, a tile's, a small picture's.
-    from skribl import heard_as as _heard_as, said_inks as _said_inks, told_in as _told_in
+    from skribl import MAX_TOLD as _told_max, heard_as as _heard_as, said_inks as _said_inks, told_in as _told_in
     bp.add_app_template_global(_heard, "heard")
+    bp.add_app_template_global(_told_max, "told_max")      # (the most a drawing's description can be: Skribl's own number)
     bp.add_app_template_global(_heard_as, "heard_as")
     bp.add_app_template_global(_told_in, "told_in")
     bp.add_app_template_global(lambda sk: "" if not sk or sk.get("api") or sk.get("wrap") is not None else _said_inks(sk.get("inks")), "said_inks")
