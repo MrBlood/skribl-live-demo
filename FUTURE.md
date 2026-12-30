@@ -3208,7 +3208,7 @@ Later, when it's calm
     (`him.js`). LEFT, one at a time, each filmed (`harness/tools/clockfilm.py`)
     and shown before it goes in:
       a. AN EMPTY PLACE (no letters yet, nothing in Activity, a new Studio): he
-         looks over the button, comes up and waves; near him with a finger, and
+         looks over the button, comes up and waits, tapping it; near him with a finger, and
          he ducks. BUILT Dec 30 (docs/SOCIAL-SITE.md, section 171), and over his
          own line where there is no button.
       b. THE FIRST DRAW-BACK on you: he comes up holding theirs, still, and
