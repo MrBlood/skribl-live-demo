@@ -204,6 +204,7 @@
   --art-fill: #fff0bf;
   --art-ink: #6e4b00;
   --art-line: #e9b93a;
+  --him-lit: 0;                    /* the soft light behind Blooby (backlight.js): a dark page's */
 }
 
 /* THE THEME: SKRIBL'S ONE CHOICE (Settings, after v330; the owner's "Yes to
@@ -284,6 +285,7 @@
   --art-fill: #3a2e0e;
   --art-ink: #ffd774;
   --art-line: #8a6a1c;
+  --him-lit: 1;
 }
 /* ...and the same ramp where nothing is stamped and the device is dark. */
 @media (prefers-color-scheme: dark) {
@@ -353,6 +355,7 @@
     --art-fill: #3a2e0e;
     --art-ink: #ffd774;
     --art-line: #8a6a1c;
+    --him-lit: 1;
   }
 }
 /* "MORE CONTRAST", ANSWERED (the colour audit of Nov 21, choice 5; the
@@ -3397,6 +3400,15 @@ a.post-face { text-decoration: none; }
   }
 }
 
+/* BLOOBY LEAPS AS A DRAWING GOES UP (leap.js says when, from where and how big; the owner's Yes, Dec 30): a window that stands on the edge he leaps from
+   behind, the top of the drawing's or the screen's foot. What is over the edge is seen, what is under it is behind; a tap goes through; it goes with the page
+   where the edge is the page's, and stands where the edge is the screen's (is-foot: under the bar and what stands on it). */
+.leap { position: absolute; z-index: 8; left: 0; top: 0; overflow: hidden; pointer-events: none; }
+.leap.is-foot { position: fixed; z-index: 28; }
+.leap-him { position: absolute; left: 50%; bottom: 0; overflow: hidden; translate: -50% 0; }
+.leap-him img { display: block; width: 700%; max-width: none; height: 100%; }
+.leap-light { position: absolute; left: 50%; bottom: 0; translate: -50% 0; }
+
 /* COMMENTS (phase 2; the comments mock, and the owner's "all yes on both",
    Nov 12), in the mock's own sizes. The box on top is Home's composer, the
    card a little smaller; a comment is its face, name and when, its words,
@@ -4317,11 +4329,17 @@ button.fo-n {
 @media (prefers-reduced-motion: reduce) {
   .hn-pill { transform: none; transition: opacity 0.24s ease; }
 }
-/* FOLLOWING NEVER RUNS OUT: the people you follow, then a check and "You're
-   caught up…", then Fresh from everyone. Somebody who follows nobody gets a
-   kind card, then everyone's. */
-.fo-caught { display: flex; align-items: center; gap: 12px; margin: 8px 4px 0; color: var(--ink-2); font-size: 15px; line-height: 1.4; }
-.fo-caught .ic { width: 22px; height: 22px; color: var(--brand); }
+/* FOLLOWING NEVER RUNS OUT: the people you follow, then Blooby on his line and
+   "You're caught up…", then Fresh from everyone. Somebody who follows nobody
+   gets a kind card, then everyone's. */
+.fo-caught { display: grid; justify-items: center; gap: 14px; margin: 20px 4px 4px; color: var(--ink-2); font-size: 15px; line-height: 1.4; text-align: center; }
+.fo-caught p { position: relative; margin: 0; }
+/* BLOOBY, WHERE HE STAYS A WHILE (him.js): his own canvas, its foot where he stands, and his light behind it, which shows on a dark page alone. The room for
+   him is there from the start, so nothing moves when he comes. */
+.fo-him { position: relative; display: block; width: 162px; height: 156px; }
+.fo-him[hidden] { display: none; }
+.him { position: absolute; left: 50%; bottom: 0; }
+.him-light { position: absolute; left: 50%; bottom: -26px; translate: -50% 0; opacity: var(--him-lit); }
 .feed > .fo-fresh { margin: 8px 0 0; }
 .fo-none {
   display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 22px 18px 20px;
