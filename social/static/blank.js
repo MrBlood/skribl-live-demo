@@ -17,9 +17,9 @@
 (function () {
   'use strict';
   var RIGHT = 92, SIDE = 69, TALL = 81, AIR = 10;      // (his middle from the paper's right edge, half of him, how high he stands, and the room round him; in px)
-  /* (What comes by itself and is up: the first-open hello, a hint, a first visit's small drawing, another drawing waiting, the Home Screen's card, which lies just where
-     he would stand.) */
-  var UP = '#skriblHello, .skribl-hint.in, .canvas-empty-once.is-on, .othertab:not([hidden]), .hs-banner:not([hidden])';
+  /* (What comes by itself and is up: a hint, a first visit's small drawing, another drawing waiting, the Home Screen's card, which lies just where he would stand. And on
+     the one visit the first-open hello comes to, he doesn't, not even after it: that was the hello.) */
+  var UP = '.skribl-hint.in, .canvas-empty-once.is-on, .othertab:not([hidden]), .hs-banner:not([hidden])';
   var doc = document, root = doc.documentElement, me = doc.currentScript, hint = doc.querySelector('#canvasEmptyHint, #flipEmptyHint'), paper = hint && hint.parentNode;
   var from = me && new URL(me.src, window.location.href).searchParams.get('him'), box = null, watch = null, over = false;
   var still = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -29,7 +29,7 @@
   function spot() { var r = paper.getBoundingClientRect(), x = r.right - RIGHT; return { left: x - SIDE, right: x + SIDE, top: r.bottom - TALL, bottom: r.bottom, wide: r.width }; }
   function clear() {
     var s = spot(), said = [].slice.call(hint.children);
-    return s.wide > (RIGHT + SIDE) * 1.2 && !root.classList.contains('skribl-covered') && !doc.body.classList.contains('on-bloob') && !doc.querySelector(UP)
+    return s.wide > (RIGHT + SIDE) * 1.2 && !root.classList.contains('skribl-covered') && !doc.body.classList.contains('on-bloob') && !root.hasAttribute('data-hello-comes') && !doc.querySelector(UP)
       && !said.some(function (e) { var w = e.getBoundingClientRect(); return w.width && w.bottom > s.top - AIR && w.right > s.left - AIR && w.left < s.right + AIR; });
   }
   if (!blank() || !clear()) return;
