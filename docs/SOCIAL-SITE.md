@@ -9076,7 +9076,8 @@ comes and goes as a fade and stands still between.
 dark page neither would show. A soft light stands behind all of him there, arms, head and feet, in
 the lilac his icon has under him (`backlight.js`): on before he comes, off after, painted a dot at a
 time with a speckle, as the splash's is, so that no phone makes stripes of it, and never on the
-drawing: that stands in front of it. It is even behind his body, so that his line is dark on it all the
+drawing: that stands in front of it. It is under the words at the drawing's head too, where a long
+name reaches it, so they are as bright as they were. It is even behind his body, so that his line is dark on it all the
 way round. By day the page is his light. `BloobyLight(him, o)` is there for wherever else he turns up.
 
 **He is the splash's own strip** (`brand/blooby-splash-jump.webp`), so there is one Blooby that leaps.
@@ -9111,3 +9112,27 @@ still. He is nothing to a screen reader: the words say it.
 0 by day, so it holds however the theme was chosen, and as it is changed.
 
 Checks: `verify_him.py`.
+
+## 171. Blooby in an empty place (Dec 30)
+
+The owner's Yes to "An empty place" on "Where Blooby turns up"; and, shown him waving there: "Is there a way to communicate ho hum nothing here rather than Blooby
+saying hey what's up. Not sad but a little expectant?" So where there is nothing yet, he is waiting for it too. He looks over the button there for what there might be,
+comes right up with his two round hands on it and his mouth level, and taps it with one of them, three times; looks aside, and back; blinks once; looks up to where the
+first one would be; sighs; and a while later taps again. (Of three ways filmed: "Tapping the button. That's good", and "Maybe blink once". The others were his cheek on
+his hand, and just his eyes.) Near him with a finger, or a mouse, and he ducks.
+
+**Where.** Nothing in Activity ("Make a drawing"), no letters yet ("Write a letter"), and a new Studio. He is there instead of the small still picture of him those
+pages had, in the same 82px, so nothing on them is further down than it was; a new Studio had none, and he has his own room there, under Draw and Flip and over the
+quiet line. Once there is something there he isn't, and neither are his files (`_him.html`: `him('button')`, `him('line')`, `him_files()`).
+
+**Where there is no button it is his own line he looks over**, drawn first, as a pen draws it: a new Studio, and Letters for somebody who has nobody yet to write to.
+He taps it with the one hand: one at each end of a line is a small car.
+
+**He is behind it.** What is under the edge isn't seen, his hands lie over the button's own edge, and a press on them is the button's. In the dark his light comes up
+behind the button as he does, round, and goes as he goes; the words stand in front of it.
+
+**Quiet about it**, as at the end of Home: out of sight, or with the page put away, nothing of him runs, and he goes down meanwhile, so that he comes again as he
+came. With no motion wanted he is up, still, and doesn't duck. His picture not coming, the words and the button close up as if he had no place there. He is nothing
+to a screen reader.
+
+Checks: `verify_him.py` 6 to 10, his whole act read a step at a time by a clock of its own.

@@ -12,7 +12,8 @@ one). And of him: never fingers, never legs, his shoes his own black line and no
      for it, and twice where there isn't. A finger goes through him. AND THE PAGE IS NO WIDER FOR HIM, OR FOR HIS LIGHT, at any moment (it was, by 4px, on a phone
      in the dark, and the bar at its foot jumped 9px down and back).
   3. HIS SHOES, AND HIS LIGHT. There is nothing in a shoe: what is behind him shows in it. In the dark there is a light behind him, on before he comes, and his
-     line is dark on it all the way round him, his shoes' too (3 to 1 at the least); by day there is none.
+     line is dark on it all the way round him, his shoes' too (3 to 1 at the least); by day there is none. It is behind the words at the drawing's head too: a
+     name long enough to reach it is as bright as it was.
   4. IN ORDER, AND NOTHING WAITS FOR HIM. The drawing is at rest until he drops back, then draws itself; one to be signed is asked for after him; and with his
      picture never coming, the drawing plays all the same, in under two seconds, and nothing of him is left.
   5. A GLIDE, NOT A HOP: under way two frames after it begins, and no step of it further than its frame was long. With no motion wanted he only comes and goes,
@@ -42,7 +43,7 @@ HELD_HIM = """(() => { const A = Element.prototype.animate, T = window.setTimeou
   window.at = (t) => HIS.forEach((a) => { a.currentTime = t; }); })();"""
 # WHAT HAPPENED, at every frame: the frame's own time, his place and how much of him is there, how far the drawing has got, and whether anything is being asked.
 SEEN = """(() => { window.SEEN = []; (function look(t) { const l = document.querySelector('.leap:not([hidden])'), h = l && l.querySelector('.leap-him'), r = h && h.getBoundingClientRect(), p = document.querySelector('.post-page [data-skribl-inline]'), s = document.getElementById('signSheet');
-  SEEN.push({ t, top: r ? r.top : null, high: r ? r.height : 0, there: l ? +getComputedStyle(l).opacity : 0, drawn: p && p._skriblInline ? p._skriblInline.state().elapsedMs : 0, asked: !!(s && !s.hidden) }); requestAnimationFrame(look); })(document.timeline.currentTime || 0); })();"""
+  SEEN.push({ t, top: r ? r.top : null, over: r ? (l.getBoundingClientRect().bottom - r.top) / r.height : 0, high: r ? r.height : 0, there: l ? +getComputedStyle(l).opacity : 0, drawn: p && p._skriblInline ? p._skriblInline.state().elapsedMs : 0, asked: !!(s && !s.hidden) }); requestAnimationFrame(look); })(document.timeline.currentTime || 0); })();"""
 BOX = "(q) => { const e = document.querySelector(q), r = e && e.getBoundingClientRect(); return r && [r.left, r.top, r.width, r.height]; }"
 
 
@@ -72,10 +73,10 @@ def look(s, t):
 
 
 def without(s):
-    s.pg.evaluate("() => { document.querySelector('.leap').style.visibility = 'hidden'; }")
+    s.pg.evaluate("() => document.querySelectorAll('.leap').forEach((e) => { e.style.visibility = 'hidden'; })")
     s.pg.wait_for_timeout(60)
     im = Image.open(io.BytesIO(s.pg.screenshot())).convert("RGB")
-    s.pg.evaluate("() => { document.querySelector('.leap').style.visibility = ''; }")
+    s.pg.evaluate("() => document.querySelectorAll('.leap').forEach((e) => { e.style.visibility = ''; })")
     return im
 
 
@@ -136,6 +137,12 @@ with sync_playwright() as pw:
             db.session.execute(sa.update(Post).where(Post.public_id == MADE[size]).values(created_at=utcnow()))
             db.session.commit()
         return juno, MADE[size]
+
+    if R.engine != "chromium":      # (its first page of all is a slow one, and his picture is waited for a second and a half and no more: he comes to the next)
+        s = See(b, juno, **PHONE)
+        s.pg.goto(f"{BASE}/p/{a_drawing()[1]}{NOTE}")
+        s.pg.wait_for_timeout(2500)
+        s.close()
 
     @R.part(1)
     def when():
@@ -251,6 +258,22 @@ with sync_playwright() as pw:
                           contrast(ink, ground) >= 3 and min(round_.values()) >= 3 and max(abs(p - q) for p, q in zip(hole, was)) <= 8 and lit == (1 if theme == "dark" else 0) and (theme == "light" or before > 1500),
                           json.dumps({"line": ink, "on": ground, "contrast": round(contrast(ink, ground), 1), "round him": {w_: round(v, 1) for w_, v in round_.items()}, "in the shoe": hole, "behind it": was, "lights": lit, "lit before": before}))
                     s.close()
+        long = person("marguerite_ellery", "Marguerite Ellery")
+        put(long)
+        s = held(b, long, put(long)["post"], color_scheme="dark", **PHONE)
+        lit = look(s, s.first_ms * .95)      # (his light is on, and he has not come)
+        plain = without(s)
+        w = s.pg.evaluate("""() => { const l = document.querySelector('.leap canvas').getBoundingClientRect(), d = document.createRange(), out = []; const t = document.createTreeWalker(document.querySelector('.post-page .post-head'), NodeFilter.SHOW_TEXT);
+          while (t.nextNode()) { d.selectNodeContents(t.currentNode); for (const r of d.getClientRects()) { const x = Math.max(r.left, l.left + l.width * .12); if (r.right - x > 8 && r.height && getComputedStyle(t.currentNode.parentElement).visibility !== 'hidden') out.push([x, r.top, r.right, r.bottom]); } } return out; }""")
+        # (The dots that are all ink: a letter's own, where nothing of what is behind it shows.)
+        said = []
+        for x0, y0, x1, y1 in w:
+            box = [(x, y) for y in range(round(y0 * 2), round(y1 * 2)) for x in range(round(x0 * 2), round(x1 * 2))]
+            full = max(sum(plain.getpixel(q)) for q in box)
+            said += [(plain.getpixel(q), lit.getpixel(q)) for q in box if sum(plain.getpixel(q)) >= full - 6]
+        off = max((max(abs(p - q) for p, q in zip(*two)) for two in said), default=None)
+        check("in the dark his light is behind the words at the drawing's head too: a long name is as bright as it was", len(said) > 12 and off <= 8 and differ(lit, plain, (0, 0, lit.width, lit.height)) > 1500, json.dumps({"dots of ink asked": len(said), "furthest off": off, "words in it": len(w)}))
+        s.close()
 
     def ran(s, until, ms=9000):
         s.pg.wait_for_function(until, timeout=ms, polling=40)
@@ -292,15 +315,24 @@ with sync_playwright() as pw:
     @R.part(5)
     def a_glide():
         for screen, kw, first in (("a phone", PHONE, False), ("a phone", PHONE, True), ("a desk", DESK, False)):
-            who, pid = a_drawing(WIDE, first)
-            s = See(b, who, before=lambda s: s.ctx.add_init_script(SEEN), **kw)
-            s.pg.goto(f"{BASE}/p/{pid}{NOTE}")
-            seen = [f for f in ran(s, "() => SEEN.some((f) => f.top !== null) && !document.querySelector('.leap')") if f["top"] is not None]
+            # (A machine that looked away in the middle of it, as he set out or as he went saw neither how high he got nor how: asked again then, three times at the most.)
+            for _try in range(3):
+                who, pid = a_drawing(WIDE, first)
+                s = See(b, who, before=lambda s: s.ctx.add_init_script(SEEN), **kw)
+                s.pg.goto(f"{BASE}/p/{pid}{NOTE}")
+                all_ = ran(s, "() => SEEN.some((f) => f.top !== null) && !document.querySelector('.leap')")
+                at = [i for i, f in enumerate(all_) if f["top"] is not None]
+                seen, round_ = all_[at[0]:at[-1] + 1], all_[max(0, at[0] - 1):at[-1] + 2]
+                away = max(q["t"] - p["t"] for p, q in zip(round_, round_[1:]))
+                if away <= 90 or _try == 2:
+                    break
+                s.close()
             # (By the frames' own clock, and in shares of his height a millisecond: nothing thrown that high in that time goes faster than this.)
             steps = [(abs(q["top"] - p["top"]) / p["high"], q["t"] - p["t"]) for p, q in zip(seen, seen[1:])]
             worst = max(steps, key=lambda st: st[0] - .0075 * st[1])
-            moved = max(f["top"] for f in seen) - min(f["top"] for f in seen)
-            check(f"{screen}{', the very first' if first else ''}: he goes up and comes down as a thing thrown does, and never hops", len(seen) > 12 and moved > seen[0]["high"] * .8 and worst[0] <= .0075 * max(16.7, worst[1]) + .02, json.dumps({"frames": len(seen), "worst": [round(v, 3) for v in worst]}))
+            high, left, then = max(f["over"] for f in seen), seen[-1]["over"], round_[-1]["t"] - seen[-1]["t"]
+            check(f"{screen}{', the very first' if first else ''}: he goes up and comes down as a thing thrown does, and never hops", len(seen) > 12 and high > .8 and worst[0] <= .0075 * max(16.7, worst[1]) + .02, json.dumps({"frames": len(seen), "worst": [round(v, 3) for v in worst], "how much of him is over the edge": round(high, 2), "longest look away": round(away), "asked": _try + 1}))
+            check(f"{screen}{', the very first' if first else ''}: ...and he is down before he is taken away", left <= .0075 * max(16.7, then) + .02, json.dumps({"of him over the edge at the last": round(left, 3), "and then, in ms": round(then)}))
             s.close()
         who, pid = a_drawing()
         s = See(b, who, before=lambda s: s.ctx.add_init_script(SEEN), reduced_motion="reduce", **PHONE)
