@@ -3131,6 +3131,9 @@ Where the three days and the seven words stand is the newest Handoff's.
     that go with a drawing (a short description read aloud; the drawing's
     own story or lyrics), so they are designed as one, never two boxes
     doing almost the same job.
+    DRAWN Dec 30, three places on the Post sheet to write it, to be heard as
+    well as seen (https://claude.ai/artifact/Y5fkahjTts8mckHvCZpW1u;
+    DECISIONS.md, "Describe a drawing"); waiting on the owner's pick.
 26. B14 with I21, your numbers, behind one switch in Settings, "Numbers and
     alerts in the Studio", off to start (the owner's switch, Cal's A).
 27. B12 Download everything.
