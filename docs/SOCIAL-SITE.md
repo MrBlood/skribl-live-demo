@@ -9074,3 +9074,32 @@ drawing. By day the page is his light. `BloobyLight(him, room)` is there for whe
 **He is the splash's own strip** (`brand/blooby-splash-jump.webp`), so there is one Blooby that leaps.
 
 Checks: `verify_leap.py`.
+
+## 170. Blooby stands at the end of Home (Dec 30)
+
+The owner's Yes to "The end of Home" on "Where Blooby turns up", and what they asked for on the
+way there: no legs, his own arms, his shoes as they were first drawn, a light behind him in the
+dark. After the last of the people you follow he stands on his purple pen line, as on his card,
+over "You're caught up with the people you follow.", where a small tick was. He waves, blinks, has
+a look about and taps his feet.
+
+**He is his own strokes.** `brand/him.webp` is all of him in pieces, each drawn by the real Pad:
+his body, the arm at his side, the other in three moments of a wave, his eyes three ways, his
+smile, his shoes, his line. `him.js` lays them on one canvas as they were drawn, so he can look
+about and still be drawn by hand. `python3 harness/tools/blooby.py parts social/static` draws the
+picture again and writes where each piece is into `him.js`.
+
+**What he does in a place is a list** (`PLACES`): a number waits that long, a name is a thing he
+does, `{ ... }` is how he is from then on. The other places he was given a Yes for (an empty
+place, a blank canvas, the first draw-back, out of the Studio) are lines here, and what each of
+them needs that this one didn't.
+
+**Quiet about it.** His picture (80 KB) is asked for when he is near and not before. His room is
+there from the start, so nothing on the page moves as he comes; not come, he is no gap. Out of
+sight, or with the page put away, nothing of him runs. With no motion wanted he stands there,
+still. He is nothing to a screen reader: the words say it.
+
+**His light** (`backlight.js`, section 169) shows on a dark page alone: `--him-lit` is 1 there and
+0 by day, so it holds however the theme was chosen, and as it is changed.
+
+Checks: `verify_him.py`.

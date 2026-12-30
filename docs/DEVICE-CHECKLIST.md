@@ -1054,3 +1054,9 @@ the row under the drawing.
 - [ ] Post a drawing: Blooby leaps out from behind the top of it, his arms up, and it draws itself as he drops back. Reload: he isn't there.
 - [ ] The same in the dark: a soft light comes up first, behind where he'll be, and you can see all of him in it, his shoes too.
 - [ ] In the Home Screen app: he isn't cut off at the top of the screen.
+
+## Blooby at the end of Home (Dec 30)
+
+- [ ] Home, on Following, down to the end of the people you follow: he's standing on his purple line, and he waves.
+- [ ] The same in the dark: a round soft light behind him, and you can see all of his outline, the top of his head and his shoes too.
+- [ ] Scroll past him and back: nothing jumps.

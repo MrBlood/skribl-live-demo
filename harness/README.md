@@ -339,6 +339,13 @@ stays a sleep.
   input by `tools/artdraw.py` on `tools/handmotion.py`'s hand;
   `tools/review_art.py` shows each in the player before it ships. The clips
   are recorded inside a practice Blooby by `tools/make_help_clips.py`.
+- `verify_him.py` — Blooby where he stays a while, at the end of Home: each
+  piece of him where him.js says, whole, with nothing in his shoes; after the
+  last of the people you follow and nowhere else; his picture asked for when he
+  is near, once, and nothing moved by it; whole at every moment of his wave, on
+  a phone and a desk, his line dark on the light behind him all the way round in
+  the dark; alive in sight and only there, and still where less motion is asked
+  for; brought by Load more; no gap where he never comes. HIM_ONLY=<n>[,<m>].
 - `verify_leap.py` — Blooby leaps as a drawing goes up: for its maker alone,
   once, and never for words by themselves; held at his highest, on a phone and a
   desk, by day and in the dark, a wide drawing or a tall one, an ordinary one or
