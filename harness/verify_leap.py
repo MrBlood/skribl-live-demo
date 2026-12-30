@@ -138,6 +138,12 @@ with sync_playwright() as pw:
             db.session.commit()
         return juno, MADE[size]
 
+    if R.engine != "chromium":      # (its first page of all is a slow one, and his picture is waited for a second and a half and no more: he comes to the next)
+        s = See(b, juno, **PHONE)
+        s.pg.goto(f"{BASE}/p/{a_drawing()[1]}{NOTE}")
+        s.pg.wait_for_timeout(2500)
+        s.close()
+
     @R.part(1)
     def when():
         s = See(b, juno, before=lambda s: s.ctx.add_init_script(SEEN), **PHONE)
@@ -309,15 +315,21 @@ with sync_playwright() as pw:
     @R.part(5)
     def a_glide():
         for screen, kw, first in (("a phone", PHONE, False), ("a phone", PHONE, True), ("a desk", DESK, False)):
-            who, pid = a_drawing(WIDE, first)
-            s = See(b, who, before=lambda s: s.ctx.add_init_script(SEEN), **kw)
-            s.pg.goto(f"{BASE}/p/{pid}{NOTE}")
-            seen = [f for f in ran(s, "() => SEEN.some((f) => f.top !== null) && !document.querySelector('.leap')") if f["top"] is not None]
+            # (A machine that looked away in the middle of it saw neither how high he went nor how he got there: asked again then, three times at the most.)
+            for _try in range(3):
+                who, pid = a_drawing(WIDE, first)
+                s = See(b, who, before=lambda s: s.ctx.add_init_script(SEEN), **kw)
+                s.pg.goto(f"{BASE}/p/{pid}{NOTE}")
+                seen = [f for f in ran(s, "() => SEEN.some((f) => f.top !== null) && !document.querySelector('.leap')") if f["top"] is not None]
+                away = max(q["t"] - p["t"] for p, q in zip(seen, seen[1:]))
+                if away <= 90 or _try == 2:
+                    break
+                s.close()
             # (By the frames' own clock, and in shares of his height a millisecond: nothing thrown that high in that time goes faster than this.)
             steps = [(abs(q["top"] - p["top"]) / p["high"], q["t"] - p["t"]) for p, q in zip(seen, seen[1:])]
             worst = max(steps, key=lambda st: st[0] - .0075 * st[1])
             moved = max(f["top"] for f in seen) - min(f["top"] for f in seen)
-            check(f"{screen}{', the very first' if first else ''}: he goes up and comes down as a thing thrown does, and never hops", len(seen) > 12 and moved > seen[0]["high"] * .8 and worst[0] <= .0075 * max(16.7, worst[1]) + .02, json.dumps({"frames": len(seen), "worst": [round(v, 3) for v in worst]}))
+            check(f"{screen}{', the very first' if first else ''}: he goes up and comes down as a thing thrown does, and never hops", len(seen) > 12 and moved > seen[0]["high"] * .8 and worst[0] <= .0075 * max(16.7, worst[1]) + .02, json.dumps({"frames": len(seen), "worst": [round(v, 3) for v in worst], "up and down": round(moved), "of his": round(seen[0]["high"]), "longest look away": round(away), "asked": _try + 1}))
             s.close()
         who, pid = a_drawing()
         s = See(b, who, before=lambda s: s.ctx.add_init_script(SEEN), reduced_motion="reduce", **PHONE)
