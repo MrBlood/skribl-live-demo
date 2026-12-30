@@ -2973,6 +2973,18 @@ Your own places, with or without a mark (places alone need no `label`):
   (`lib/exportcredit.js`). `"name"` beside `who` (1 to 40: "Ana") is the name
   they go by, which a video from the Pad offers to write at its start, in
   their hand, unless they type another (`lib/videopage.js`).
+- **`blank`**: a list of one to four paths on your site, scripts of your own
+  about a blank paper, run in that order. The Pad and Flip bring them only
+  once the page is up, no finger, pen or key has moved for two and a half
+  seconds, and there is still nothing on the paper: whoever opens one and
+  draws never waits for them, or has them. A new drawing's or a new flip's
+  paper alone, on its own page or in your composer: never a face's, a
+  wrapping paper's, a tune's or a letter's. The paper is the parent of
+  `#canvasEmptyHint` (the Pad) or `#flipEmptyHint` (Flip), which has the class
+  `hidden` from the moment there is something on it. What you put there is
+  yours to take away then: catch no touch with it, cover none of the words,
+  and it is no part of the drawing. (Blooby looks up over the foot of it:
+  `social/static/blank.js`.)
 
 Each `href` is a path on your site. In Skribl's own app (below) none of this
 counts unless you say `own_app`: its ☰, its Library and Gallery, and a

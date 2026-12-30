@@ -43,7 +43,7 @@
     first: [250, 'light', 200, 'peek', 240, 'lean', 180, { low: 9 }, 440, { low: 0 }, 240, 'blink', 220, 'pull'] };
   PLACES.curtain = Object.assign({}, PLACES.cloth, { k: 0.8, light: false, stays: true });
   /* A BLANK PAPER, IN THE PAD AND IN FLIP (blank.js): his eyes over the foot of it, and no more of him, looking up at it; gone the moment anybody begins. */
-  PLACES.blank = { k: 0.5, seen: [236, 160, 274, 162], over: 322, light: true, shy: false, top: 1, leaves: 'gone',
+  PLACES.blank = { k: 0.5, seen: [236, 160, 274, 162], over: 322, light: true, glow: [216, 1.55, 32], shy: false, top: 1, leaves: 'gone',
     first: [100, 'light', 250, 'peek', 300, { look: -7, low: -7 }, 1300, { look: 0, low: 0 }, 'blink'], does: ABOUT.concat([900, { look: -7, low: -7 }, 1500, { look: 0, low: 0 }, 600]) };
   /* ...and where there is no button (a new Studio, no letters and nobody yet to write one to) it is his own line he looks over, drawn first. */
   PLACES.line = Object.assign({}, PLACES.button, { line: true, holds: false, light: 16, first: [300, 'line', 250] });
@@ -67,7 +67,7 @@
     if (edge) c.style.bottom = (edge - seen[1] - seen[3]) * k + 'px';      // (its edge is the foot of its box, and his hands lie over that)
     if (window.BloobyLight && place.light) {
       var low = edge ? (place.light === true ? 0 : place.light) : theirs ? 120 - size[1] * k : 26;      // (how far its foot is under his box's: round his face and his hands, where he holds something up)
-      var l = theirs ? window.BloobyLight(k * 290, { fade: size[1] * k + 154, under: low, wide: 1.7, mid: size[1] * k + 30 }) : edge ? window.BloobyLight(k * 290, { fade: 295 * k, under: low, wide: 2, mid: 38 * k }) : window.BloobyLight(k * 412, { fade: (STANDS - seen[1]) * k + 14, under: place.light, wide: 1.5 });
+      var glow = place.glow || [295, 2, 38], l = theirs ? window.BloobyLight(k * 290, { fade: size[1] * k + 154, under: low, wide: 1.7, mid: size[1] * k + 30 }) : edge ? window.BloobyLight(k * 290, { fade: glow[0] * k, under: low, wide: glow[1], mid: glow[2] * k }) : window.BloobyLight(k * 412, { fade: (STANDS - seen[1]) * k + 14, under: place.light, wide: 1.5 });
       l.className = 'him-light'; l.style.bottom = -low + 'px'; box.appendChild(l);
     }
     box.appendChild(c);

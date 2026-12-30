@@ -97,12 +97,14 @@ and, any of them with or without the five above, the host's own places:
                    ends as it always has;
     blank          what the host has about a blank paper: one to four paths on
                    this site to scripts of its own, in the order they run. The
-                   page brings them only once it is up, no finger, pen or key
-                   has moved for a couple of seconds, and there is still nothing
-                   on the paper, so nobody who opens it and draws ever waits for
-                   them or has them; never on the first open's way. What they
-                   put there is the host's to take away again: no touch may be
-                   caught by it, and it is no part of the drawing.
+                   Pad and Flip bring them only once the page is up, no finger,
+                   pen or key has moved for two and a half seconds, and there is
+                   still nothing on the paper, so nobody who opens it and draws
+                   ever waits for them, or has them. A new drawing's or a new
+                   flip's paper alone: never a face's, a wrapping paper's, a
+                   tune's or a letter's. What they put there is the host's to
+                   take away again: it may catch no touch, and it is no part of
+                   the drawing.
 
 THE MARK IS DRAWN IN SKRIBL'S HAND and stands in the slot Skribl's own takes,
 so nothing in the header moves: the hand is 30 units tall

@@ -888,11 +888,10 @@ def _site_brand(app):
             out["app"] = {"manifest": url_for("social.manifest"), "name": app_name, "icon": icon}
         # BLOOBY LOOKS UP OVER THE FOOT OF A BLANK PAPER (the owner's Yes, Dec
         # 30; social/static/blank.js), where nobody has moved for a moment and
-        # there is nothing on it. A new drawing's or a new flip's alone: not a
-        # face's, a wrapping paper's, a tune's or a letter's (nor a draw-back's,
-        # which blank.js can see).
+        # there is nothing on it: a new drawing's or a new flip's, the only
+        # papers Skribl brings this for (skribl/brand.py, `blank`).
         his = [busted(n) for n in ("backlight.js", "him.js", "blank.js", "brand/him.webp")]
-        if all(his) and not any(request.args.get(k) for k in ("face", "paper", "tune", "letters")):
+        if all(his):
             out["blank"] = [*his[:2], f"{his[2]}&him={quote(his[3], safe='')}"]
         # A CREDIT AT THE END (I28: the owner's "Yes to all", Dec 18, to its
         # mock's B): a GIF or a video from the Pad or Flip here ends with
