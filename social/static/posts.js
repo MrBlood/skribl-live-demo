@@ -484,7 +484,7 @@
   var tellWrap = doc.getElementById('tellSheet'), tellBox = tellWrap && tellWrap.querySelector('textarea');
   var tellSays = doc.getElementById('tellSays'), telling = null, UNSENT = 'blooby.told.';
   var tellSheet = tellWrap && window.SocialSheet ? window.SocialSheet(tellWrap, { doorCloses: false, ownTouch: '.post-note', first: function () { return tellBox; }, onSettled: tellSend }) : null;
-  var tellKeys = tellSheet && window.SocialKeyboard ? window.SocialKeyboard(tellWrap, 'ask-kb', function () { return tellSheet.isOpen(); }) : null;
+  if (tellSheet && window.SocialKeyboard) window.SocialKeyboard(tellWrap, 'ask-kb', function () { return tellSheet.isOpen(); });
   function unsent(id, words) {
     try {
       if (words === undefined) return window.localStorage.getItem(UNSENT + id);
@@ -515,7 +515,6 @@
     tellLeft();
     tellSheet.open(opener);
     tellBox.setSelectionRange(tellBox.value.length, tellBox.value.length);
-    if (tellKeys) tellKeys.watch();
   }
   if (tellBox) tellBox.addEventListener('input', function () { tellLeft(); if (telling) unsent(telling.p.skribl, tellBox.value); });
   function tellSend() {

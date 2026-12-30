@@ -8986,3 +8986,35 @@ They are tabs: one stop for Tab, the arrows, Home and End between them
 
 Checks: `verify_postchoices.py`; `verify_sheetstill.py` and `verify_sheetfit.py` hold the
 sheet still and in its window, as before.
+
+## 168. What a drawing shows, for somebody who can't see it (Dec 30)
+
+The owner's "Yes" to A of "Describe a drawing" (DECISIONS.md, "Describe a drawing, built").
+
+**Every drawing says something to a screen reader now.** With a few words of its maker's it
+says those first, and then what a press does: "A cat sitting up very straight... Play Theo's
+drawing, drawn in 32 seconds". With none, what it knows by itself: "Theo's drawing, in black,
+pink and purple, drawn in 32 seconds. Play", or a Flip's pages. On Home, a post, a page of
+somebody's, BloobToob, a comment and a letter; a tile of the Gallery and a small picture in a
+quote are named with it; and its own link and the picture a shared link shows say it too. One
+in its wrapping paper gives nothing away until it is opened. Two people's draw-back says its
+maker's words, where there are any, and else what it always did (its colours are two
+people's). One place composes all of it: `heard` in `social/words.py`, over Skribl's
+`skribl.heard`.
+
+**Nobody who can see is shown any of it.** No badge, no caption. A report shows it, whole, to
+whoever answers the report, for nobody else has read it.
+
+**Where it is written.** On the Post sheet, under Words, which is there for every drawing now
+("None yet", then "Described"; with a Bloob on its back the button goes on saying who that is
+for). On one that is posted, **Describe it** in your own ⋯, under Edit post: the same small
+place, by the site's own sheet (`#tellSheet`, `social/_post.html`; `posts.js` DESCRIBE IT),
+sent to `/p/<id>/told`, or `/b/<id>/told` for a drawing outside a post. It is not a new
+version and the post is not marked edited: nothing anybody sees has changed. The players of
+it that are on the page say the new words at once (`skribl:told`).
+
+**There is no Cancel, and nothing to lose.** Closed in any way, what is written is kept. Words
+that did not go stay on this device under the drawing's own id until the site has them, and
+are in the box the next time; so is half of a sentence, from an app that was put away.
+
+Checks: `verify_told.py`.
