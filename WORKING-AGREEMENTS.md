@@ -884,7 +884,10 @@ blank page as full, imports that parsed but did not import.)
   the page as the size comes, so a scroll made before it is undone. (Main red
   after #1515: verify_sheetswipe's door, "522px in a 17ms frame".) AND A GUESS
   AT A RED IS MADE TO HAPPEN BEFORE ITS MEND: the suite untouched, one thing
-  done to the browser it drives.
+  done to the browser it drives. AND A STAND-IN FOR WHAT IS THERE FROM
+  THE START (a wide face) IS PUT IN FROM THE START, and a task timed by the clock
+  on the wall is asked up to three times, one good one being enough: a machine
+  that looks away makes it longer, never shorter. (Main red after #1620, both.)
 - **NEVER `git checkout` OR `git stash` A FILE THAT HOLDS UNCOMMITTED WORK.**
   Read an old version with `git show <rev>:<path> > /tmp/copy`; fix forward.
 
