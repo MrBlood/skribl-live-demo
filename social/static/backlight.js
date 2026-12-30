@@ -16,7 +16,7 @@
   var FAR = [124, 92, 255], NEAR = [236, 229, 255], DOTS = 1.5;
   function ease(t) { t = t < 0 ? 0 : t > 1 ? 1 : t; return t * t * (3 - 2 * t); }
   window.BloobyLight = function (him, o) {
-    var tall = him * 566 / 540, w = Math.round(Math.min(him * (o.wide || 1.9), window.innerWidth)), under = o.under || 0, up = Math.round(o.mid === undefined ? Math.min(o.fade || 1e4, tall * 1.32) : o.fade), seen = Math.round(Math.min(up, o.cut || 1e4)), h = seen + under, mid = o.mid === undefined ? tall * 0.38 : o.mid;
+    var tall = him * 566 / 540, w = Math.round(Math.min(him * (o.wide || 1.9), window.innerWidth)), under = o.under || 0, up = Math.round(Math.min(o.fade || 1e4, tall * 1.32)), seen = Math.round(Math.min(up, o.cut || 1e4)), h = seen + under, mid = o.mid === undefined ? tall * 0.38 : o.mid;
     var c = document.createElement('canvas'), W = c.width = Math.round(w * DOTS), H = c.height = Math.round(h * DOTS), g = c.getContext('2d'), im = g.createImageData(W, H), d = im.data, i = 0;
     c.style.width = w + 'px'; c.style.height = h + 'px';
     for (var py = 0; py < H; py++) {

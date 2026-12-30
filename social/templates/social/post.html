@@ -60,7 +60,6 @@
 {% from 'social/_gallery.html' import plate_frame, plate_ground, plate_fill with context %}
 {% from 'social/_follow.html' import hands_pill with context %}
 {% from 'social/_who.html' import who_note %}
-{% from 'social/_him.html' import him_files with context %}
 {% from 'social/_backs.html' import back_tile, back_eye_words with context %}
 {% import 'social/_icons.html' as ic %}
 {% set p = card.post %}{% set who = card.who %}
@@ -98,11 +97,8 @@
     shown (blocking="render" holds the first paint for it where a browser
     knows the word; elsewhere it is deferred like the rest). #}
 {% block scripts %}<script src="{{ social_asset('postfit.js') }}" defer blocking="render"></script>{% if sign %}<script src="{{ social_asset('sign.js') }}" defer></script>{% endif %}
-{#- BLOOBY LEAPS AS IT GOES UP (leap.js; posts.py leaps(): its maker's, just posted): before posts.js, which has the drawing wait for him. ONE OUT OF THE
-    STUDIO HAS A CLOTH OVER IT (cloth.js), there before the page is first shown, as postfit.js is, and he pulls that off instead. #}
-{% if leap and leap.cloth %}{{ him_files() }}
-<script src="{{ social_asset('cloth.js') }}" defer blocking="render"></script>
-{% elif leap %}<script src="{{ social_asset('backlight.js') }}" defer></script><script src="{{ social_asset('leap.js') }}" defer></script>{% endif %}
+{#- BLOOBY LEAPS AS IT GOES UP (leap.js; posts.py leaps(): its maker's, just posted): before posts.js, which has the drawing wait for him. #}
+{% if leap %}<script src="{{ social_asset('backlight.js') }}" defer></script><script src="{{ social_asset('leap.js') }}" defer></script>{% endif %}
 <script src="{{ social_asset('posts.js') }}" defer></script>
 <script src="{{ social_asset('likes.js') }}" defer></script>
 <script src="{{ social_asset('safety.js') }}" defer></script>
@@ -121,7 +117,7 @@
 {% block main %}
 {#- --art-w and --art-h: the page's own drawing's shape, for a drawn comment
     under it, which is no taller than this drawing (social.css, .cm-art). #}
-<article class="post-page{% if leap and leap.cloth %} is-covered{% endif %}"{% if card.sk and card.sk.canvas_w and card.sk.canvas_h %} style="--art-w: {{ card.sk.canvas_w }}; --art-h: {{ card.sk.canvas_h }}"{% endif %} data-post="{{ p.public_id }}" data-url="{{ card.url }}" data-skribl="{{ p.skribl_id or '' }}"
+<article class="post-page"{% if card.sk and card.sk.canvas_w and card.sk.canvas_h %} style="--art-w: {{ card.sk.canvas_w }}; --art-h: {{ card.sk.canvas_h }}"{% endif %} data-post="{{ p.public_id }}" data-url="{{ card.url }}" data-skribl="{{ p.skribl_id or '' }}"
          data-handle="{{ who.handle }}" data-first="{{ who.display_name|first_name }}"{% if card.mine %} data-mine data-del="{{ card.delete }}"{% endif %}
          {%- if card.muted %} data-muted{% endif %}{% if card.markable %} data-markable{% endif %}{% if card.marked %} data-marked{% endif %}{% if card.who_draws %} data-who="{{ card.who_draws }}"{% endif %}{{ rp_data(card) }}{{ pin_data(card) }} data-kind="{{ card.kind }}"{% if p.skribl_id %} data-autoplay{% else %} data-no-art{% endif %} aria-labelledby="postWho">
   <header class="post-head">
@@ -227,8 +223,7 @@
   {% endif %}
   {% if lk and lk.line %}{{ liked_by(lk) }}{% endif %}
   {% if cm %}{{ comments_section(cm) }}{% endif %}
-{% if leap and leap.cloth %}<div class="cloth" data-cloth="{{ social_asset('brand/cloth-' ~ leap.cloth ~ '.webp') }}" data-him-from="{{ social_asset('brand/him.webp') }}" aria-hidden="true" hidden></div>
-{% elif leap %}<div class="leap" data-leap{% if leap.first %} data-first{% endif %} data-strip="{{ social_asset('brand/blooby-splash-jump.webp') }}" aria-hidden="true" hidden></div>{% endif %}
+{% if leap %}<div class="leap" data-leap{% if leap.first %} data-first{% endif %} data-strip="{{ social_asset('brand/blooby-splash-jump.webp') }}" aria-hidden="true" hidden></div>{% endif %}
 </article>
 <p class="say" data-page-say role="status" hidden></p>
 {{ post_words() }}

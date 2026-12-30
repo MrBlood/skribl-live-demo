@@ -1,12 +1,8 @@
 {#  WHERE BLOOBY TURNS UP AND STAYS A WHILE (social/static/him.js; docs/SOCIAL-SITE.md, section 170): the element he comes to, and the two files that bring
     him. `place` is one of him.js's PLACES: "button", behind the button that comes right after it; "line", behind his own line, over the words that do. He is
-    nothing to a screen reader: the words say it. Imported WITH CONTEXT: social_asset is the page's.
-    HE HOLDS A DRAWING UP (him_holding): `src` its sharp picture, `w` by `h` px of it in his hands. The foot of his box is the card's. #}
+    nothing to a screen reader: the words say it. Imported WITH CONTEXT: social_asset is the page's. #}
 {% macro him(place) -%}
 <span class="ae-him is-{{ place }}" data-him="{{ place }}" data-him-from="{{ social_asset('brand/him.webp') }}" aria-hidden="true"></span>
-{%- endmacro %}
-{% macro him_holding(src, w, h) -%}
-<span class="ae-him is-holding" style="height: {{ h + 118 }}px" data-him="holding" data-him-from="{{ social_asset('brand/him.webp') }}" data-him-holds="{{ src }}" data-him-size="{{ w }} {{ h }}" aria-hidden="true"></span>
 {%- endmacro %}
 {% macro him_files() -%}
 <script src="{{ social_asset('backlight.js') }}" defer></script>
