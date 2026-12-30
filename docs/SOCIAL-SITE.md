@@ -9069,7 +9069,8 @@ comes and goes as a fade and stands still between.
 dark page neither would show. A soft light stands behind all of him there, arms, head and feet, in
 the lilac his icon has under him (`backlight.js`): on before he comes, off after, painted a dot at a
 time with a speckle, as the splash's is, so that no phone makes stripes of it, and never on the
-drawing: that stands in front of it. It is even behind his body, so that his line is dark on it all the
+drawing: that stands in front of it. It is under the words at the drawing's head too, where a long
+name reaches it, so they are as bright as they were. It is even behind his body, so that his line is dark on it all the
 way round. By day the page is his light. `BloobyLight(him, o)` is there for wherever else he turns up.
 
 **He is the splash's own strip** (`brand/blooby-splash-jump.webp`), so there is one Blooby that leaps.
@@ -9125,3 +9126,22 @@ came. With no motion wanted he is up, still, and doesn't duck. His picture not c
 to a screen reader.
 
 Checks: `verify_him.py` 6 to 10, his whole act read a step at a time by a clock of its own.
+
+## 172. The first time somebody draws back on you (Dec 30)
+
+The owner's Yes to "The first draw-back" on "Where Blooby turns up", and the shake taken out of it and the happy blink put in on the way ("Maybe make him blink happy
+eyes"). The first time you open Activity after it, the very first draw-back there ever was on anything of yours has a card of its own over the list: "Theo drew back on
+your drawing", "Your first one", and what they wrote with it. Blooby comes up from the foot of the card holding theirs, holds it still, and blinks with happy eyes,
+twice and then a long one. The whole card opens it.
+
+**Once.** Opening Activity is what makes it seen, so the next time it is a row as any other, under Earlier. It is the oldest one by somebody else, and only while that
+is new to you: of two that came before you looked, the first; and none at all where that first one is one you can't see any more (taken down, by somebody muted or
+blocked) or have hidden from your post (`activity.py` `_the_first`). Its own row is not there beside it.
+
+**What he holds** is the draw-back's own sharp picture, whole whatever its shape: theirs over yours, or its wrapping paper where it came in one. His hands are on the
+top corners of it, as on his Home Screen icon. `him_holding` in `_him.html`; `him.js` `holding`.
+
+**In the dark** a light stands round behind his face and his hands (`--him-lit`, as anywhere he turns up), and stops short of the words. With no motion wanted he is
+there with it, still. With his picture, or theirs, not coming, the card is its words and opens it all the same.
+
+Checks: `verify_him.py` 11 and 12.

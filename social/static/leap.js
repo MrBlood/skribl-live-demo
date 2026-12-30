@@ -71,7 +71,7 @@
     spot.style.left = at.x - W / 2 - o.left + 'px'; spot.style.top = at.edge - T - o.top + 'px';
     if (lit) {
       lit.className = 'leap-light'; behind = spot;
-      if (!at.foot) { behind = page.insertBefore(spot.cloneNode(false), spot); behind.removeAttribute('data-leap'); behind.classList.add('is-behind'); page.classList.add('is-leapt'); }
+      if (!at.foot) { behind = page.insertBefore(spot.cloneNode(false), spot.nextSibling); behind.removeAttribute('data-leap'); behind.classList.add('is-behind'); page.classList.add('is-leapt'); }
       behind.appendChild(lit);
     }
     var him = say('div', 'leap-him', spot); him.style.width = w + 'px'; him.style.height = h + 'px'; him.appendChild(strip);

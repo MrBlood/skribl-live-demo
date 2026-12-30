@@ -3209,10 +3209,11 @@ Later, when it's calm
     and shown before it goes in:
       a. AN EMPTY PLACE (no letters yet, nothing in Activity, a new Studio): he
          looks over the button, comes up and waves; near him with a finger, and
-         he ducks. In the place of the small still picture there now
-         (`.act-empty`), so the page is no taller.
+         he ducks. BUILT Dec 30 (docs/SOCIAL-SITE.md, section 171), and over his
+         own line where there is no button.
       b. THE FIRST DRAW-BACK on you: he comes up holding theirs, still, and
-         blinks with happy eyes (two, then a long one).
+         blinks with happy eyes (two, then a long one). BUILT Dec 30
+         (docs/SOCIAL-SITE.md, section 172).
       c. OUT OF THE STUDIO: he pulls a cloth off a piece as it is released, in
          the leap's place that once.
       d. A BLANK CANVAS: his eyes over the foot of the paper, looking up at it,

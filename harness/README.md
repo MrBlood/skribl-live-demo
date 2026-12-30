@@ -349,7 +349,9 @@ stays a sleep.
   behind the button or his own line: all he does there, read at every step of a
   clock of its own; his hands on the button, and a press on them the button's;
   he ducks from a finger and waits for a mouse to go; his light comes and goes
-  as he does. HIM_ONLY=<n>[,<m>].
+  as he does. And holding up the first draw-back on you: once, the very first and
+  no other; whole in his hands whatever its shape; up in one glide, then still but
+  for his eyes. HIM_ONLY=<n>[,<m>].
 - `verify_leap.py` — Blooby leaps as a drawing goes up: for its maker alone,
   once, and never for words by themselves; held at his highest, on a phone and a
   desk, by day and in the dark, a wide drawing or a tall one, an ordinary one or
