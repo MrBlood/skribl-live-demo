@@ -1063,7 +1063,7 @@ the row under the drawing.
 
 ## Blooby in an empty place (Dec 30)
 
-- [ ] Somebody new (or you, on a second account): Activity with nothing in it → he looks over "Make a drawing", comes up with his hands on it, and waves.
+- [ ] Somebody new (or you, on a second account): Activity with nothing in it → he looks over "Make a drawing", comes up with his hands on it, and taps it, three times; looks aside, blinks once, looks up, sighs, and taps again.
 - [ ] Put a finger down near him → he ducks; a moment later he looks over it again. Touch the button through his hand → the button's own page.
 - [ ] A new Studio: a purple line is drawn under Draw and Flip, and he looks over that.
 - [ ] The same in the dark: a round soft light comes up behind him, and goes as he goes.

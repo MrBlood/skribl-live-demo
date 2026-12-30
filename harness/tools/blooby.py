@@ -1141,7 +1141,8 @@ def him_parts():
             "shut": [S([(333, 285), (344, 290), (355, 285)], "detail", size=8), S([(375, 285), (386, 290), (397, 285)], "detail", size=8)],
             "glad": JUMP_HAPPY}
     hand = [S(_fill(372, 323, 12, 12, turns=1.8, n=16), "fill", PURPLE, size=24, pace=2.0, taper=(0.03, 0.04)), S(_ellipse(372, 323, 23, 24, a0=-60), "form", size=8)]      # (his round hand on an edge, as on the Home Screen's icon: home_hands)
-    return {"body": [FILL, OUTL, OUTR, BLUSH], **waves, "rest": REST_L, "smile": [SMILE], **eyes, "shoeL": [FOOTL], "shoeR": [FOOTR], "hand": hand,
+    hm = [S([(339, 336), (356, 334), (374, 334)], "detail", size=7)]      # (waiting: his "hmm" mouth, from his thinking card, laid level)
+    return {"body": [FILL, OUTL, OUTR, BLUSH], **waves, "rest": REST_L, "smile": [SMILE], "hm": hm, **eyes, "shoeL": [FOOTL], "shoeR": [FOOTR], "hand": hand,
             "line": [s for s in pose("wave", "swoosh") if s.role == "accent" and s.color == PURPLE and len(s.pts) > 40]}      # (his purple pen line, as on his card)
 
 
