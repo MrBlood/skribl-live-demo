@@ -46,7 +46,7 @@ body.has-name .canvas-wrap > .skribl-inline.is-words.is-words { border-radius: 0
 .post-comes-row { display: flex; gap: 10px; overflow-x: auto; margin: 0 -3px; padding: 3px; scrollbar-width: none; }
 .post-comes-row::-webkit-scrollbar { display: none; }
 .post-comes-row > button { flex: none; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0; border: 0; background: none; color: var(--text-secondary); font: 600 14px/1.2 inherit; font-family: inherit; cursor: pointer; }
-.post-comes-pic { display: block; width: 104px; height: 78px; border-radius: 12px; overflow: hidden; background: var(--menu-card); box-shadow: 0 0 0 1px var(--menu-card-line); }
+.post-comes-pic { display: block; width: var(--post-comes-wide, 104px); aspect-ratio: 4 / 3; border-radius: 12px; overflow: hidden; background: var(--menu-card); box-shadow: 0 0 0 1px var(--menu-card-line); }
 .post-comes-pic canvas { display: block; width: 100%; height: 100%; object-fit: cover; }
 .post-comes-row > [aria-pressed="true"] { color: var(--text-primary); }
 .post-comes-row > [aria-pressed="true"] > .post-comes-pic { box-shadow: 0 0 0 2.5px var(--accent); }

@@ -91,7 +91,7 @@ with sync_playwright() as pw:
               " has no speeds), with words behind it and without", not bad, json.dumps(bad) or f"{len(got)} sheets")
         check("...and where a host names nobody it is not asked how the words come", two["buttons"] == [W, X, S, P] and two["up"] == ["words"], json.dumps(two["buttons"]))
         flip_none = ["postSpeedSeg", "postSpeedChips"]
-        lost = {f"{k}": v for k, v in kept.items() if v != ([*flip_none, 3] if k[0] == "Flip" else [3])}
+        lost = {f"{k}": v for k, v in kept.items() if v != ([*flip_none, 1 + len(bloobs.COMES)] if k[0] == "Flip" else [1 + len(bloobs.COMES)])}      # (the ink, and each way there is)
         check("every control the sheet had is still in it", not lost, json.dumps(lost))
         check("every button is 60px or more to a finger, and no word on one is cut", all(min(v["tall"]) >= 60 and not v["cut"] for v in got.values()), json.dumps({f"{k}": [v["tall"], v["cut"]] for k, v in got.items()}))
 
@@ -222,7 +222,9 @@ with sync_playwright() as pw:
         for way in [w for w in ways if w in z["ways"]]:      # (one that is not on the sheet is said by the row below, and not by a wait running out)
             if way != "ink":
                 s.pg.locator(f"#postComes [data-comes={way}]").tap()
-                s.pg.wait_for_timeout(500)
+                s.pg.wait_for_timeout(300)
+                # (Its own fade over, however busy the page is with the way itself, on the picture above.)
+                s.pg.wait_for_function("() => !document.getAnimations().some((a) => a.transitionProperty === 'opacity' && a.effect.target.closest('#postChoice-comes'))")
             m = s.pg.evaluate(MARKS)
             up[way], seen[way] = [m["up"], m["away"]], ink(s)
         dark = {w: sum(1 for v in im.tobytes() if abs(v - im.getpixel((1, 1))) > 60) for w, im in seen.items()}

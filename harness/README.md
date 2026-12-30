@@ -2301,7 +2301,13 @@ stays a sleep.
   is picked. WAYS_ONLY=<n>[,<m>]. And `verify_tide.py`, the tide: how far up
   the paper the water stands, a moment at a time; the words on a paper washed
   clean; the name's ink as the water passes it; one sea in full screen, with no
-  seam at the paper. TIDE_ONLY=<n>[,<m>]. And where it stands, `verify_nameplace.py`:
+  seam at the paper. TIDE_ONLY=<n>[,<m>]. And `verify_still.py`, still water: how
+  far out the rings are, a moment at a time; what they have not come to is as it
+  was, and what they pass over sways, but on a browser with no chip to ask; the
+  words' ink as black under the water as on paper; what a page had of the chip is
+  given back. STILL_ONLY=<n>[,<m>]. (To LOOK at a way, and to show it: `harness/tools/wayfilm.py`, a film of it
+  on a practice Blooby in the owner's phone's own frame; and to ask Apple's engine from a session's own
+  branch, `harness/tools/ask-webkit.yml`, which says how.) And where it stands, `verify_nameplace.py`:
   the corner it is given and the place it is slid to, with a real finger, a
   mouse and the keys, kept with the drawing and on every page that shows it.
   NAMEPLACE_ONLY=<n>[,<m>]. The site, the people and the flights these and

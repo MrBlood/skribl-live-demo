@@ -20,12 +20,12 @@ WORKING-AGREEMENTS.md, "Max effort, always"): `create_session` with
 back. The level is not handed down from the session that opens it. And the
 note's first paragraph after "new session" is always the one about it.
 
-WHO OPENS IT. The app allows eight sessions in a row opened one by the other;
-the one of Dec 29's evening the owner opened themselves, so the count began
-again with it. They asked to be told when it is time ("Let me know when we
-should start a new session"), so the next is theirs to open, or a session's if
-they say so. They were given this to paste, on this repository, with the
-effort at max:
+CAL OPENS IT, once the handoff is on main, and gives the owner its link (the
+owner, Dec 30: "Why aren't you just starting the new session?"). The app allows
+eight in a row opened one by the other, and `get_session` says how many there
+have been (`lineage`: the one of Dec 29's evening, which the owner opened
+themselves, was 0). At the eighth it is theirs to open again, and they are
+given this to paste, on this repository, with the effort at max:
 
     Hi Cal, new session. Max effort. Read docs/NEXT-SESSION.md on main and do
     what it says.
@@ -49,19 +49,13 @@ list from the newest handoff:
     That is all; the rest is looked up.
 
     BEFORE ANYTHING: `git fetch origin main` (this box opens with an older
-    one). Read main's newest runs, every job, e59096f7's first: that is my
-    name on drawings, for everybody. Look at blooby.app from outside:
-    strangers should see only the "Coming soon." splash, and its files should
-    be main's.
+    one). Read main's newest runs, every job: still water went in last. Look
+    at blooby.app from outside: strangers should see only the "Coming soon."
+    splash, and its files should be main's.
 
-    THEN: what I say of the names, the Appear button, evening, the tide,
-    Settings or the Post sheet, on my phone or my computer: mend that first.
-    Do not ask for it, just listen.
-
-    THEN: STILL WATER, and it goes in before anything else is opened. It is
-    built, on the branch cal/gracious-tesla-bsx5tv: fetch it, and carry its
-    one commit over to your own branch, on today's main. What is left of it is
-    numbered in the handoff, my answer to its film among it.
+    THEN: what I say of still water, the names, the Appear button, evening,
+    the tide, Settings or the Post sheet, on my phone or my computer: mend
+    that first. Do not ask for it, just listen.
 
     THEN: DESCRIBE A DRAWING (21 on the shelf): a few words read aloud to
     somebody who can't see it. Draw it for me first, two or three ways, as I
