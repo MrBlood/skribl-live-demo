@@ -89,6 +89,7 @@ per person (security.LIMITS) before it reads anything.
 """
 import base64
 import hashlib
+import math
 import re
 import unicodedata
 from datetime import datetime, timedelta, timezone
@@ -132,6 +133,10 @@ NOTES = ("deleted", "deleted_drawing", "blocked", "welcome")
 #: like any other.
 JUST_POSTED = "posted"
 JUST_POSTED_FOR = timedelta(minutes=10)
+#: ...and one RELEASED FROM THE STUDIO comes up with a cloth over it, which he
+#: pulls off (cloth.js): the cloth nearest its shape of the four there are.
+JUST_RELEASED = "released"
+CLOTHS = {"classic": 4 / 3, "wide": 16 / 9, "square": 1.0, "tall": 9 / 16}
 
 
 #: A post's own key, as the composer makes it (post_new, PRESSED AGAIN).
@@ -1633,10 +1638,11 @@ def register(bp, skribl_blueprint="skribl"):
         # gone, or never theirs, changes nothing (skribl.drop_draft).
         # AND NEVER WITH WORDS THE POST HAS NOT: said to be on its back and
         # not kept (`made.bloob`), they are in the draft alone, so it stays.
-        released = body.get("draft") if art and (made.bloob or not drawing.get("bloob")) else None
+        released, up = body.get("draft") if art and (made.bloob or not drawing.get("bloob")) else None, JUST_POSTED
         if isinstance(released, str) and 0 < len(released) <= 32:
             from skribl import drop_draft
-            drop_draft(me.public_id, released)
+            if drop_draft(me.public_id, released):
+                up = JUST_RELEASED
         mentioned(row)
         # (`bloob`: who its words are for, once they are kept, so the editor that has them knows it may stop keeping them; `told`, the same of the
         # few that say what it shows, for somebody who can't see it.)
@@ -1644,7 +1650,7 @@ def register(bp, skribl_blueprint="skribl"):
         from .signature import asks
         sign = {"_anchor": "sign"} if made.bloob == "all" and asks(me) else {}
         return jsonify({"ok": True, "post": row.public_id, **({"bloob": made.bloob} if made.bloob else {}), **({"told": True} if made.post.told else {}),
-                        "go": url_for("social.post_page", public_id=row.public_id, note=JUST_POSTED, **sign)})
+                        "go": url_for("social.post_page", public_id=row.public_id, note=up, **sign)})
 
     def _drawing_back(me, oid, payload):
         """A draw-back's drawing and columns ({"payload", "columns"}), or a
@@ -1912,14 +1918,20 @@ def register(bp, skribl_blueprint="skribl"):
         """HE LEAPS AS IT GOES UP (the owner's Yes, Dec 30; leap.js): None, or
         whether this drawing is the maker's very first of their own (a
         draw-back is half somebody else's, and a newcomer's hello to Blooby
-        is one). Only for its maker, sent here by posting it, while it is new."""
-        row = card["post"]
-        if (not card["mine"] or not row.skribl_id or request.args.get("note") != JUST_POSTED
+        is one). Only for its maker, sent here by posting it, while it is new.
+        OUT OF THE STUDIO he pulls a cloth off it instead (cloth.js): `cloth`,
+        which one. Somebody's very first is the big leap wherever it is from:
+        that is once, ever."""
+        row, note = card["post"], request.args.get("note")
+        if (not card["mine"] or not row.skribl_id or note not in (JUST_POSTED, JUST_RELEASED)
                 or utcnow() - as_utc(row.created_at) > JUST_POSTED_FOR):
             return None
         own = site().session().execute(sa.select(Post.id).where(Post.person_id == me.id, Post.skribl_id.isnot(None),
                                                                 Post.drawn_on_id.is_(None)).limit(2)).all()
-        return {"first": len(own) == 1 and own[0][0] == row.id}
+        first, sk = len(own) == 1 and own[0][0] == row.id, card["sk"] or {}
+        shape = (sk.get("canvas_w") or 0) / (sk.get("canvas_h") or 1)
+        cloth = min(CLOTHS, key=lambda c: abs(math.log(shape / CLOTHS[c]))) if note == JUST_RELEASED and not first and shape else None
+        return {"first": first, "cloth": cloth}
 
     def _post_page(card, me):
         """A post's page, or a drawing's: the draw-backs on it and its

@@ -352,6 +352,22 @@ stays a sleep.
   as he does. And holding up the first draw-back on you: once, the very first and
   no other; whole in his hands whatever its shape; up in one glide, then still but
   for his eyes. HIM_ONLY=<n>[,<m>].
+- `verify_cloth.py` — a piece released from the Studio comes up under a cloth
+  and Blooby pulls it off: for its maker, once, by the Studio's own button; not a
+  dot of the drawing to be seen till he pulls, whatever its shape, on a phone and a
+  desk, by day and in the dark; over the drawing's top on the one and between the
+  cloth and the bare paper on the other; off as one glide, then the piece whole for
+  a second, then it draws itself; off at once for a touch or a key; and there all
+  the same where a picture or the script never comes. CLOTH_ONLY=<n>[,<m>].
+- `verify_blank.py` — Blooby looks up over the foot of a blank paper, in the Pad and
+  Flip: nothing of his asked for while a hand moves, nor for two and a half seconds
+  after; his eyes and no more of him, no hand, nothing of him under the edge; the
+  paper, its words and the page where they were; gone in a tenth of a second or so for
+  a finger, right on him or on a button, a key, a mouse come near, another size, the
+  dot whole and nothing else on the paper, and not again; no touch caught; a light
+  behind him on a dark paper and on no other; on nine sizes of screen clear of the
+  words, or not there; not beside a drawer, a waiting drawing or a first visit's hint;
+  still where less motion is asked for. BLANK_ONLY=<n>[,<m>].
 - `verify_leap.py` — Blooby leaps as a drawing goes up: for its maker alone,
   once, and never for words by themselves; held at his highest, on a phone and a
   desk, by day and in the dark, a wide drawing or a tall one, an ordinary one or

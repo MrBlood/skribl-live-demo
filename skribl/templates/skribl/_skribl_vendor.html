@@ -146,11 +146,21 @@
     function come() { window.skriblLoadHelp().catch(function () { /* asked for again as it is needed */ }); }
     {#- Its own address asks for it (?help=1, the site's rows for a visitor: lib/ask.js opens it as it starts). #}
     if (/[?&]help=1(&|$)/.test(location.search)) { come(); return; }
+    {%- set blank = skribl_brand.blank if skribl_brand and not (face or paper or tune or letters) else None %}
+    {%- if blank %}
+    {#- WHAT A HOST HAS ABOUT A BLANK PAPER (brand.py, `blank`): its own scripts, in their order, where nobody has moved for that moment and there is still nothing on
+        the paper, nor on its way there; so somebody who opens it and draws never has them. #}
+    function blank() {
+      var hint = document.querySelector('#canvasEmptyHint, #flipEmptyHint');
+      if (!hint || hint.classList.contains('hidden') || !hint.getClientRects().length || document.documentElement.classList.contains('skribl-coming')) return;
+      {{ blank | tojson }}.forEach(function (src) { var s = document.createElement('script'); s.src = src; s.async = false; document.head.appendChild(s); });
+    }
+    {%- endif %}
     function deaf() { clearTimeout(t); moves.forEach(function (e) { document.removeEventListener(e, still, true); }); }
     function still(e) {
       clearTimeout(t);
       if (e && e.type === 'pointerdown' && e.target.closest && e.target.closest('#menuBtn, #moreBtn')) { deaf(); setTimeout(come, 450); return; }
-      t = setTimeout(function () { deaf(); idle(come); }, 2500);
+      t = setTimeout(function () { deaf(); idle(come);{% if blank %} idle(blank);{% endif %} }, 2500);
     }
     idle(function () { if (!window._skriblHelp) HELP.forEach(fetched); });
     moves.forEach(function (e) { document.addEventListener(e, still, true); });

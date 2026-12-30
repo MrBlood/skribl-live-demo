@@ -3215,10 +3215,12 @@ Later, when it's calm
          blinks with happy eyes (two, then a long one). BUILT Dec 30
          (docs/SOCIAL-SITE.md, section 172).
       c. OUT OF THE STUDIO: he pulls a cloth off a piece as it is released, in
-         the leap's place that once.
+         the leap's place that once. BUILT Dec 30 (docs/SOCIAL-SITE.md,
+         section 173).
       d. A BLANK CANVAS: his eyes over the foot of the paper, looking up at it,
-         gone the moment a pen comes down. The Pad is Skribl's, which knows of
-         nobody: a host's own part has to be asked in.
+         gone the moment a pen comes down. BUILT Dec 30 (docs/SOCIAL-SITE.md,
+         section 174), through a place Skribl has for a host's own
+         (docs/INTEGRATION.md, `blank`).
     How he peeks, ducks, lifts and pulls is on the pages themselves, and in
     harness/lab/about on `cal/lab-iphone-engine`. What he never has, and that a
     new pose begins from one he has been drawn in: WORKING-AGREEMENTS.

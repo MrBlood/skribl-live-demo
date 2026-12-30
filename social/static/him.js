@@ -37,6 +37,14 @@
   /* THE FIRST TIME SOMEBODY DRAWS BACK ON YOU: he comes up holding theirs, still, and blinks with happy eyes, twice and then a long one. */
   PLACES.holding = { k: 0.68, light: 20, first: [250, 'light', 250, 'come', 650, 'beam', 170, 'beam', 1500, { eyes: 'glad' }, 1300, { eyes: 'eyes' }, 1400],
     does: ['beam', 2300, 'blink', 2100, { eyes: 'glad' }, 1300, { eyes: 'eyes' }, 1700] };
+  /* OUT OF THE STUDIO (cloth.js, which has the cloth): he looks over the top of a covered piece, takes hold, has a look down at it, and pulls, and is gone behind it with
+     the cloth; or, where he is between the cloth and the paper (curtain), holds on and goes down with it. */
+  PLACES.cloth = { k: 0.5, seen: [128, 78, 496, 276], over: 322, holds: true, light: true, shy: false, does: [1e6],
+    first: [250, 'light', 200, 'peek', 240, 'lean', 180, { low: 9 }, 440, { low: 0 }, 240, 'blink', 220, 'pull'] };
+  PLACES.curtain = Object.assign({}, PLACES.cloth, { k: 0.8, light: false, stays: true });
+  /* A BLANK PAPER, IN THE PAD AND IN FLIP (blank.js): his eyes over the foot of it, and no more of him, looking up at it; gone the moment anybody begins. */
+  PLACES.blank = { k: 0.5, seen: [236, 160, 274, 162], over: 322, light: true, glow: [216, 1.55, 32], shy: false, top: 1, leaves: 'gone',
+    first: [100, 'light', 250, 'peek', 300, { look: -7, low: -7 }, 1300, { look: 0, low: 0 }, 'blink'], does: ABOUT.concat([900, { look: -7, low: -7 }, 1500, { look: 0, low: 0 }, 600]) };
   /* ...and where there is no button (a new Studio, no letters and nobody yet to write one to) it is his own line he looks over, drawn first. */
   PLACES.line = Object.assign({}, PLACES.button, { line: true, holds: false, light: 16, first: [300, 'line', 250] });
 
@@ -45,20 +53,21 @@
   var asked = null;
   function picture(url) { return asked || (asked = load(url)); }
   function out(q) { return 1 - Math.pow(1 - q, 3); }
+  function tell(box, what) { box.dispatchEvent(new CustomEvent('him', { detail: what })); }
   function part(t, from, ms) { return Math.max(0, Math.min(1, (t - from) / ms)); }      // (how far into a piece of a movement it is)
 
   function Him(box, place, img, theirs) {
     var k = place.k, seen = place.seen, edge = place.over, size = theirs && box.getAttribute('data-him-size').split(' ').map(function (v) { return v / k; }), PAPER = 330;
     if (theirs) seen = [MID - Math.max(size[0] + 64, 260) / 2, PAPER + size[1] + 18 / k - box.offsetHeight / k, Math.max(size[0] + 64, 260), box.offsetHeight / k];      // (18px under the paper, whatever is over him)
     var dpr = Math.min(3, window.devicePixelRatio || 1), c = doc.createElement('canvas'), g = c.getContext('2d'), due = 0, run = 0, me = this;
-    var DOWN = { eyes: 'eyes', arm: -1, look: 0, up: 0, lift: 0, holdL: 0, holdR: 0 };
+    var DOWN = { eyes: 'eyes', arm: -1, look: 0, low: 0, up: 0, lift: 0, holdL: 0, holdR: 0 };
     var now = edge ? Object.assign({ line: 0 }, DOWN) : { eyes: 'eyes', arm: 2, look: 0, L: 0, R: 0, up: 0 };
     c.width = Math.round(seen[2] * k * dpr); c.height = Math.round(seen[3] * k * dpr); c.className = 'him';
     c.style.width = seen[2] * k + 'px'; c.style.height = seen[3] * k + 'px'; c.style.marginLeft = (seen[0] - MID) * k + 'px';
     if (edge) c.style.bottom = (edge - seen[1] - seen[3]) * k + 'px';      // (its edge is the foot of its box, and his hands lie over that)
     if (window.BloobyLight && place.light) {
-      var low = edge ? place.light : theirs ? 120 - size[1] * k : 26;      // (how far its foot is under his box's: round his face and his hands, where he holds something up)
-      var l = theirs ? window.BloobyLight(k * 290, { fade: size[1] * k + 154, under: low, wide: 1.7, mid: size[1] * k + 30 }) : edge ? window.BloobyLight(k * 290, { fade: 124, under: place.light, wide: 2, mid: 16 }) : window.BloobyLight(k * 412, { fade: (STANDS - seen[1]) * k + 14, under: place.light, wide: 1.5 });
+      var low = edge ? (place.light === true ? 0 : place.light) : theirs ? 120 - size[1] * k : 26;      // (how far its foot is under his box's: round his face and his hands, where he holds something up)
+      var glow = place.glow || [295, 2, 38], l = theirs ? window.BloobyLight(k * 290, { fade: size[1] * k + 154, under: low, wide: 1.7, mid: size[1] * k + 30 }) : edge ? window.BloobyLight(k * 290, { fade: glow[0] * k, under: low, wide: glow[1], mid: glow[2] * k }) : window.BloobyLight(k * 412, { fade: (STANDS - seen[1]) * k + 14, under: place.light, wide: 1.5 });
       l.className = 'him-light'; l.style.bottom = -low + 'px'; box.appendChild(l);
     }
     box.appendChild(c);
@@ -97,7 +106,7 @@
       for (; x <= end; x += 8) g.lineTo(x, top(x));
       g.lineTo(end, seen[1]); g.clip();
       g.translate(0, (1 - now.up) * (edge - LOW));
-      put('body'); put('smile'); put(now.eyes, now.look);
+      put('body'); put('smile'); g.save(); g.translate(0, now.low); put(now.eyes, now.look); g.restore();
       if (now.arm >= 0) { g.translate(0, now.lift); put('wave' + now.arm); }
       g.restore();
       if (place.line) { var p = PARTS.line; g.save(); g.beginPath(); g.rect(p[4], edge - 40, p[2] / DOTS * now.line, 80); g.clip(); g.translate(0, edge - GROUND); put('line'); g.restore(); }
@@ -134,6 +143,17 @@
       set({ arm: -1, eyes: 'eyes', holdR: held });
       glide(all, function (q) { var h = held * (1 - part(q * all, ms, 110)); set({ up: was * (1 - Math.pow(part(q * all, 0, ms), 3)), holdL: h, holdR: h }); }, mine, function () { set(DOWN); box.classList.remove('is-lit'); then(); });
     }
+    /* What he does is told to whoever has the rest of it: 'peek' and 'pull' as they begin, 'here' once he is made, 'none' where he isn't coming, and 'gone' (cloth.js,
+       blank.js). */
+    function pull(mine, then) {      // (a little up, and away behind it, his hands letting go as it passes)
+      var was = now.up, held = now.holdL;
+      tell(box, 'pull');
+      if (place.stays) return then();
+      glide(710, function (q) {
+        var t = q * 710, h = held * (1 - part(t, 150, 60));
+        set({ up: t < 150 ? was + 0.05 * q * q * 22 : (was + 0.05) * (1 - part(t, 150, 215)), holdL: h, holdR: h });
+      }, mine, function () { set(DOWN); box.classList.remove('is-lit'); then(); });
+    }
     function hello(mine, then) {      // (a hand lets go and comes up from behind; his own wave, twice; and it takes hold again)
       var held = now.holdR;
       glide(1500, function (q) {
@@ -154,11 +174,16 @@
       if (a === 'tapL' || a === 'tapR') return tap(a.charAt(3), mine, next);
       if (a === 'light') { box.classList.add('is-lit'); return next(); }
       if (a === 'line') return now.line === 1 ? next() : glide(420, function (q) { set({ line: q * q * (3 - 2 * q) }); }, mine, next);
-      if (a === 'peek') return rise(1, 600, mine, next);
+      if (a === 'peek') { tell(box, 'peek'); return rise(1, 600, mine, next); }
+      if (a === 'pull') return pull(mine, next);
       if (a === 'lean') return rise(FACE, 560, mine, next);
       if (a === 'hello') return hello(mine, next);
       if (a === 'duck') return duck(180, mine, next);
-      if (a.look !== undefined && a.look !== now.look) { var was = now.look; return glide(180, function (q) { set({ look: was + (a.look - was) * q * q * (3 - 2 * q) }); }, mine, next); }
+      if (a === 'gone') return duck(110, mine, function () { tell(box, 'gone'); });
+      if (a.low !== undefined || (a.look !== undefined && a.look !== now.look)) {
+        var was = now.look, high = now.low || 0, side = a.look === undefined ? was : a.look, down = a.low === undefined ? high : a.low;
+        return glide(a.low === undefined ? 180 : 220, function (q) { q = q * q * (3 - 2 * q); set({ look: was + (side - was) * q, low: high + (down - high) * q }); }, mine, next);
+      }
       set(a); next();
     }
 
@@ -171,11 +196,13 @@
       hid = true;
       duck(120, mine, function wait() { after(by ? 400 : 1900, mine, function () { if (by) return wait(); hid = false; go(place.does, 0, mine); }); });
     }
-    if (edge && !still) {
+    if (edge && !still && place.shy !== false) {
       doc.addEventListener('pointerdown', function (e) { if (near(e)) startled(); }, { passive: true });
       doc.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse' && alive) { by = near(e); if (by) startled(); } }, { passive: true });
       doc.documentElement.addEventListener('mouseleave', function () { by = false; });
     }
+
+    box.addEventListener('him-hurry', function () { if (alive && !still) { var mine = ++run; go([place.leaves || 'pull'], 0, mine, function () { go(place.does, 0, mine); }); } });
 
     me.rest = function (gone) {      // (gone: nobody can see him at all, so he goes down as he is)
       run++; alive = false;
@@ -185,8 +212,8 @@
       var mine = ++run;
       if (edge) {
         alive = true; hid = false;
-        if (still) { box.classList.add('is-lit'); return set({ up: FACE, holdL: place.holds ? 1 : 0, holdR: place.holds ? 1 : 0, line: 1 }); }
-        if (now.up > 0.02) return rise(FACE, 300, mine, function () { set({ arm: -1 }); go(ABOUT.concat(ABOUT, ['duck', 1600]), 0, mine, function () { go(place.does, 0, mine); }); });      // (part of him was in sight all along)
+        if (still) { box.classList.add('is-lit'); return set({ up: place.top || FACE, holdL: place.holds ? 1 : 0, holdR: place.holds ? 1 : 0, line: 1 }); }
+        if (now.up > 0.02) return rise(place.top || FACE, 300, mine, function () { set({ arm: -1 }); go(ABOUT.concat(ABOUT, ['duck', 1600]), 0, mine, function () { go(place.does, 0, mine); }); });      // (part of him was in sight all along)
         return go(place.first, 0, mine, function () { go(place.does, 0, mine); });
       }
       if (theirs) {
@@ -209,7 +236,7 @@
       near.disconnect();
       // (Not come, he is no gap in the page either.)
       var holds = box.getAttribute('data-him-holds');
-      Promise.all([picture(box.getAttribute('data-him-from')), holds && load(holds)]).then(function (got) { him = new Him(box, place, got[0], got[1]); told(); }, function () { box.hidden = true; });
+      Promise.all([picture(box.getAttribute('data-him-from')), holds && load(holds)]).then(function (got) { him = new Him(box, place, got[0], got[1]); tell(box, 'here'); told(); }, function () { box.hidden = true; tell(box, 'none'); });
     }, { rootMargin: '700px 0px' });
     near.observe(box);
     new IntersectionObserver(function (e) {
