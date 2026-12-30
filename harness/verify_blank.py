@@ -14,7 +14,7 @@ is, and how soon he is gone, is what this holds. social/static/blank.js, him.js 
   4. HE CATCHES NOTHING. What is under a finger, anywhere on him, is the paper.
   5. HIS LINE CAN BE SEEN. On a dark paper a light comes up behind him, his line dark on it all the way round (3 to 1 at the least); on a light or a coloured one, none.
   6. NEVER OVER THE WORDS, AND ONE THING AT A TIME. On every size of screen he is clear of what is written on the paper, or he isn't there; nor is he while a drawer is
-     open, another drawing is waiting, or the first visit's own hint or small drawing is up. A browser nobody is sitting at meets him only when it asks.
+     open, the paper is turned over to its words, another drawing is waiting, or a first visit's hello, hint, small drawing or Home Screen card is up. A browser nobody is sitting at meets him only when it asks.
   7. WITH NO MOTION WANTED he is there, still, and then he isn't. His picture never coming, the paper is as it always was.
 
 A practice site of its own (harness/namesite.py). BLANK_ONLY=<n>[,<m>] runs those parts alone.
@@ -38,6 +38,7 @@ check = R.check
 EDITORS = (("the Pad", "/skribl-pad"), ("Flip", "/flip"))
 HIS = ("backlight.js", "him.js", "blank.js", "him.webp")
 INK = (31, 27, 46)
+IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1"
 # A HAND THAT KEEPS MOVING until it is told to stop (STILL), so that however long a page takes to open, his moment is ours to say; Flip's first hint already met;
 # and he is asked for, since a browser nobody is sitting at doesn't meet him.
 MOVING = """(() => { window.__bloobyBlankForce = %s; const move = window.MOVE = () => document.dispatchEvent(new PointerEvent('pointermove', { clientX: 2, clientY: 2, bubbles: true, pointerType: 'mouse' }));
@@ -195,7 +196,7 @@ with sync_playwright() as pw:
                 s = opened(path, **(DESK if "mouse" in how else PHONE))
                 up(s)
                 h = s.pg.evaluate(STAND)["him"]
-                do = {"a finger on a button": lambda: s.pg.locator("[aria-label*='raser']:visible").first.tap(), "a key": lambda: s.pg.keyboard.press("ArrowLeft"), "another size": lambda: (s.pg.set_viewport_size({"width": 402, "height": 700}), till(s, "() => innerHeight === 700"), s.pg.wait_for_timeout(60)),
+                do = {"a finger on a button": lambda: s.pg.locator("[aria-label*='raser']:visible").first.tap(), "a key": lambda: s.pg.keyboard.press("ArrowLeft"), "another size": lambda: (s.pg.evaluate("() => window.addEventListener('resize', () => { window.SIZED = innerHeight; })"), s.pg.set_viewport_size({"width": 402, "height": 700}), till(s, "() => window.SIZED === 700")),
                       "on the paper some other way": lambda: s.pg.evaluate("() => document.querySelector('#canvasEmptyHint, #flipEmptyHint').classList.add('hidden')"),
                       "a mouse near him": lambda: s.pg.mouse.move(h[0] - 12, h[1] + 20), "a mouse that isn't": lambda: s.pg.mouse.move(h[0] - 220, h[1] - 60)}[how]
                 ways[how] = leaves(s, do)
@@ -252,10 +253,16 @@ with sync_playwright() as pw:
                 s.close()
             check(f"{name}: on nine sizes of screen he is clear of the words, or he isn't there", not over and {"402", "tablet", "desk"} <= set(there) and "its side" not in there, json.dumps({"there": there, "in the way": over}))
         got, open_ = {}, []
-        for how, path, kw in (("a drawer open", "/skribl-pad", {}), ("Flip's first hint", "/flip", {"met": False}), ("the first visit's small drawing", "/skribl-pad?compose=1", {"more": "window.__skriblOnceForce = true;"}), ("nobody sitting there", "/skribl-pad", {"force": False}), ("nothing of it", "/skribl-pad", {})):
-            s = opened(path, hold=False, **kw)
+        for how, path, kw in (("a drawer open", "/skribl-pad", {}), ("the Pad turned over to its words", "/skribl-pad", {}), ("Flip turned over", "/flip", {}), ("the first-open hello", "/skribl-pad", {"more": "window.__skriblHelloForce = true;"}), ("the Home Screen's card", "/skribl-pad", {"user_agent": IPHONE}), ("Flip's first hint", "/flip", {"met": False}), ("the first visit's small drawing", "/skribl-pad?compose=1", {"more": "window.__skriblOnceForce = true;"}), ("nobody sitting there", "/skribl-pad", {"force": False}), ("nothing of it", "/skribl-pad", {})):
+            more = {k: kw.pop(k) for k in ("force", "met", "more") if k in kw}
+            s = opened(path, hold=False, **more, **{**PHONE, **kw})
+            if how in ("the first-open hello", "the Home Screen's card"):
+                assert till(s, "() => !!document.querySelector('#skriblHello.is-on, .hs-banner:not([hidden])')"), how + " never came"
             if how == "a drawer open":
                 browsing.pad_drawer(s.pg, "photo")
+            if "turned over" in how:
+                s.pg.evaluate("() => skriblSide('bloob')")
+                assert till(s, "() => document.body.classList.contains('on-bloob') && !SkriblSides.moving()"), "it never turned over"
             if "small drawing" in how:
                 assert till(s, "() => !!document.querySelector('.canvas-empty-once.is-on')"), "the small drawing never came"
             s.pg.evaluate("() => MOVE()")
@@ -280,7 +287,7 @@ with sync_playwright() as pw:
         for how, s in open_:
             got[how] = ["blank.js" in s.all, s.pg.evaluate("() => !!document.querySelector('[data-him]')")]
             s.close()
-        check("nor is he while a drawer is open, another drawing is waiting, or the first visit's own hint or small drawing is up; and a browser nobody is sitting at doesn't meet him", got.pop("nothing of it") == [True, True] and "another drawing waiting" in got and all(v == [True, False] for v in got.values()), json.dumps(got))
+        check("nor is he while a drawer is open, the paper is turned over to its words, another drawing is waiting, or a first visit's hello, hint, small drawing or Home Screen card is up; and a browser nobody is sitting at doesn't meet him", got.pop("nothing of it") == [True, True] and "another drawing waiting" in got and all(v == [True, False] for v in got.values()), json.dumps(got))
 
     @R.part(7)
     def still_or_none():

@@ -82158,7 +82158,7 @@ WHAT IT IS. In the Pad and in Flip: a paper with nothing on it, nobody moving fo
 WHAT THE MOCK HAD NOT DECIDED, and what was:
 - WHEN: two and a half seconds of nobody moving, the same moment How it works is laid in. Nothing of his is asked for before it, so he is on nobody's way to a first line.
 - NEVER OVER THE WORDS. On a phone on its side, or a very small one, there is no room for him under them, and he doesn't come.
-- ONE THING AT A TIME: not beside a drawer that is open, another drawing waiting, or the first visit's "New here?" or small drawing.
+- ONE THING AT A TIME: not beside a drawer that is open, another drawing waiting, or a first visit's hello, "New here?", small drawing or Home Screen card (which lies just where he would stand); nor with the paper turned over to its words.
 - GONE for a finger on a button too, a key, a mouse come near him, or a phone turned; and not again for that drawing, undone or not.
 - WHERE: any new drawing's or new flip's paper, by itself, in Make or in a comment. Not a face's, a wrapping paper's, a tune's or a letter's: those have words of their own, and somebody waiting for them.
 - HIS LIGHT on a dark paper, which the mock had not: smaller than in his other places. As it was there it lit a third of the paper's width and more; made quieter instead it went grey, which is dinge. The paper's own colour decides, so a red one has none.
