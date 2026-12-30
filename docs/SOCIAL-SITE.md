@@ -9069,7 +9069,8 @@ comes and goes as a fade and stands still between.
 dark page neither would show. A soft light stands behind all of him there, arms, head and feet, in
 the lilac his icon has under him (`backlight.js`): on before he comes, off after, painted a dot at a
 time with a speckle, as the splash's is, so that no phone makes stripes of it, and never on the
-drawing: that stands in front of it. It is even behind his body, so that his line is dark on it all the
+drawing: that stands in front of it. It is under the words at the drawing's head too, where a long
+name reaches it, so they are as bright as they were. It is even behind his body, so that his line is dark on it all the
 way round. By day the page is his light. `BloobyLight(him, o)` is there for wherever else he turns up.
 
 **He is the splash's own strip** (`brand/blooby-splash-jump.webp`), so there is one Blooby that leaps.

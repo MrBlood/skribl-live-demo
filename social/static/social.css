@@ -3405,8 +3405,11 @@ a.post-face { text-decoration: none; }
    where the edge is the page's, and stands where the edge is the screen's (is-foot: under the bar and what stands on it). */
 .leap { position: absolute; z-index: 8; left: 0; top: 0; overflow: hidden; pointer-events: none; }
 .leap.is-foot { position: fixed; z-index: 28; }
-.leap.is-behind { z-index: -1; }
-.post-page.is-leapt { isolation: isolate; }
+/* His light under the words at the drawing's head, and he over them: a long name reaches it. (Never by laying it under the page's own things: the drawing would be
+   painted anew over it, some of its finest dots a shade other.) */
+.post-page.is-leapt > .post-head { position: relative; z-index: 9; }
+.post-page.is-leapt > .leap { z-index: 10; }
+.post-page.is-leapt > .leap.is-behind { z-index: 8; }
 .leap-him { position: absolute; left: 50%; bottom: 0; overflow: hidden; translate: -50% 0; }
 .leap-him img { display: block; width: 700%; max-width: none; height: 100%; }
 .leap-light { position: absolute; left: 50%; bottom: 0; translate: -50% 0; }
