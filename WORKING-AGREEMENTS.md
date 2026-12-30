@@ -711,6 +711,10 @@ that local run is what justifies CI's PR-side trim.
   `verify_postchoices`, and `verify_socialcomments` 54 and `verify_socialdrawback`
   25, which open it from a host's "Change". And a phone in a check has its home
   bar (`harness/tools/ownphone.py`): 34px decided whether a row fitted.
+- **WHAT CHANGES FOR EVERY MEMBER RUNS `verify_socialapp` AND `verify_socialapp2`**:
+  they read the list of files a member's Pad asks for ahead of time, and which of
+  the site's pages fit a phone whole. (#1617, the names: both red on GitHub's
+  whole run and neither among the eighteen suites it seemed to need.)
 - **A NEW ADDRESS RUNS `verify_social`** (SOCIAL_PART=1 is enough): the site
   and Skribl share the top of blooby.app since Dec 21, and where two rules
   want one address the second is there and never seen, with nothing said. The
@@ -859,7 +863,11 @@ blank page as full, imports that parsed but did not import.)
   #1583: a page held up is put on the browser from outside the suite, at a
   glide's start, middle and end). The same clock is still in three of
   verify_socialdrawback's recorders (FRAMES21, GLIDE22, and the card that
-  grows): mend each when it is red, by that recipe.
+  grows): mend each when it is red, by that recipe. (Dec 29, twice more: verify_wholesong
+  and verify_sheetstill. THE RECIPE IS ONE LINE: hold the page up for longer than the
+  glide lasts, and see that the row stays green while a real hop is red. AND WHAT A
+  CHECK TURNS DOWN IN A PAGE TO MAKE A POINT, IT TURNS BACK UP: verify_problem made
+  twenty seconds a fifth of one, and the real request after it had no more.)
 - **A CHECK WAITS FOR THE THING, NEVER FOR A PAUSE OF ITS OWN CHOOSING**, when
   the thing is another program's to bring: a list filled as its answers come,
   a drawing an editor hands back. A pause is a guess, and a busy runner
