@@ -1,7 +1,7 @@
 # Next session: where the handoff is
 
 The handoff is the newest "Handoff" entry at the bottom of `DECISIONS.md`
-(as of Dec 30's morning: "Handoff, Dec 30, morning"; "Handoff, Dec 29,
+(as of Dec 30's midday: "Handoff, Dec 30, midday"; "Handoff, Dec 29,
 evening" has everything on the shelf in one list), and how to work is
 `WORKING-AGREEMENTS.md`.
 Read `docs/MISSION.md` first, then that entry, then `START-HERE.md`, as
@@ -24,7 +24,7 @@ CAL OPENS IT, once the handoff is on main, and gives the owner its link (the
 owner, Dec 30: "Why aren't you just starting the new session?"). The app allows
 eight in a row opened one by the other, and `get_session` says how many there
 have been (`lineage`: the one of Dec 29's evening, which the owner opened
-themselves, was 0; Dec 30's before dawn was 1, and the next is 2). At the eighth it is theirs to open again, and they are
+themselves, was 0; Dec 30's before dawn was 1, its morning's 2, and the next is 3). At the eighth it is theirs to open again, and they are
 given this to paste, on this repository, with the effort at max:
 
     Hi Cal, new session. Max effort. Read docs/NEXT-SESSION.md on main and do
@@ -44,29 +44,32 @@ list from the newest handoff:
     said max). If it isn't max, that is your first line to me.
 
     READ FIRST: docs/MISSION.md to the end of "Saying it back"; then in
-    DECISIONS.md "Handoff, Dec 30, morning", whole. WORKING-AGREEMENTS.md
+    DECISIONS.md "Handoff, Dec 30, midday", whole. WORKING-AGREEMENTS.md
     loads itself. START-HERE.md is long: read the rows your change touches.
     That is all; the rest is looked up.
 
     BEFORE ANYTHING: `git fetch origin main` (this box opens with an older
-    one). Read main's newest runs, every job: describe a drawing went in last. Look
-    at blooby.app from outside: strangers should see only the "Coming soon."
-    splash, and its files should be main's.
+    one). Read main's newest runs, every job: Blooby's leap and the end of
+    Home went in last. Look at blooby.app from outside: strangers should see
+    only the "Coming soon." splash, and its files should be main's.
 
-    THEN: what I say of describe a drawing, still water, the names, the
-    Appear button, evening, the tide or the Post sheet, on my phone or my
-    computer: mend that first. Do not ask for it, just listen.
+    THEN: what I say of how it works, of Blooby leaping when I post, of him at
+    the end of Home, on my phone or my computer: mend that first. Do not ask
+    for it, just listen.
 
-    THEN: THE WIND, the fourth of the six ways the words can come. I said yes
-    to its clip on "Yes or no" (Dec 28). Build it the way still water was
-    built, film it as I would see it on my phone, show me, and put it in once
-    I have said yes. On my computer a fifth way will not fit whole in the row:
-    a way along it for a mouse comes with it, and that you draw first.
+    THEN: film the Post clip in How it works once more, with him leaping in
+    it. That is what I liked in the first place.
 
-    AFTER THAT, my own order: 31 on the shelf, the four small delights, each
-    drawn first, moving profile pictures last of them; and on as "The Comes
-    button is Appear, and its mark is the way that is picked" has it at its
-    end. The pen and the lamp come one after each bigger piece.
+    THEN: his four other places I said yes to: an empty place, the first
+    draw-back, out of the Studio, a blank canvas. One at a time. LOOK AT HIS
+    FIRST PICTURES before you draw him: no fingers, no legs, his own two arms,
+    his shoes open. Film each as I would see it, light and dark, show me, and
+    put it in once I have said yes.
+
+    THEN: THE WIND, which is part way on its own branch. The handoff says what
+    is left of it.
+
+    AFTER THAT, my own order, as the handoff has it. Leave the pill alone.
 
     WHAT YOU START NEXT IS WHAT I NAMED NEXT, and a piece that is written
     and green goes in before the next one is opened.
@@ -75,9 +78,9 @@ list from the newest handoff:
     "still running" notes. A cold read is worth its helper where addresses or
     the way back change; otherwise start none unless I say so.
 
-    A merge may be refused by the session's own auto mode until I have said
-    yes to it in that session, in my own words. Ask me once, plainly, naming
-    what goes in, and do not look for a way round.
+    A merge may be refused by the session's own auto mode until I allow that
+    one command. Finish everything else first and make it your turn's last
+    call: the app asks me then. Do not look for a way round.
 
     Nothing anybody makes is ever lost to it. Fixes merge on green;
     anything I would see differently, show me first.
