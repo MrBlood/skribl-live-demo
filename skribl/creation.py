@@ -320,10 +320,11 @@ def _take_told(payload, takes):
     None): for somebody who can't see it (telling.py). Let in where a caller's
     posts take a drawing's own words, as its Bloob is, and taken out before
     anything measures the drawing."""
-    if "told" not in payload:
+    if "told" not in payload and "toldWas" not in payload:
         return payload, None
     payload = dict(payload)
-    said = payload.pop("told")
+    said = payload.pop("told", None)
+    payload.pop("toldWas", None)      # (a change's own: replace_post)
     if not takes:
         return payload, None
     try:
@@ -798,7 +799,10 @@ def replace_post(public_id, payload, *, author_id=None, delete_token=None,
     alone: one kept because a draw-back answered it keeps its drawing, and no
     words its maker has changed or taken back.
     ITS DESCRIPTION, for somebody who can't see it (`told`; telling.py), goes by
-    that rule too.
+    that rule too; and a change that says beside it what it was as the drawing
+    was fetched to be changed (`toldWas`: ?for=edit), and has it the same, says
+    nothing of it: it may have been written since, from somewhere else
+    (describe_drawing).
 
     keep_previous  keep the version before it whole, because something of
                    the host's names it (a draw-back keeps the drawing it
@@ -824,7 +828,7 @@ def replace_post(public_id, payload, *, author_id=None, delete_token=None,
     if "caption" not in payload and old.caption:
         payload["caption"] = old.caption
     said = bloob and "bloob" in payload
-    described = bloob and "told" in payload
+    described = bloob and "told" in payload and not ("toldWas" in payload and (payload["told"] or "") == (payload["toldWas"] or ""))
     made = create_post(payload, author_id=old.user_id, media_store=media_store, bloob=bloob)
     new = made.post
     # WHAT IT SHOWS, by the same rule: a change that says nothing of it leaves

@@ -167,7 +167,7 @@ function clearAllWithUndo(again) {
     const work = hasContent || recorded || (typeof _mediaPresent === 'function' && _mediaPresent())
       || (window.SkriblCanvasGround && bgColor !== window.SkriblCanvasGround.start()) || !!bgGrain
       || !!(window.SkriblText && window.SkriblText.words && window.SkriblText.words())
-      || !!(typeof bloob !== 'undefined' && bloob.kept());      // ...and the words on its back
+      || !!(typeof bloob !== 'undefined' && (bloob.kept() || bloob.told()));      // ...and the words on its back, and those that said what the last one showed
     // Redo after an Undo is this Start again, the shape it picked included.
     // It kept the old drawing's shape, so a Redo was not the new drawing.
     const again = () => {

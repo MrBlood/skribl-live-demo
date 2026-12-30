@@ -59,7 +59,11 @@ LEAST = 0.01
 #: What no voice can say: a control character of a paste, and the marks that
 #: turn a line of text around.
 _UNSAID = re.compile("[\x00-\x1f\x7f-\x9f\u200b\u200e\u200f\u202a-\u202e\u2066-\u2069\ufeff]")
-_HEX = re.compile(r"#[0-9a-fA-F]{6}")
+#: The two ways a point says its color (lib/recolorplay.js hexOf): "#rrggbb", an
+#: alpha after it or not, and "rgba(r, g, b, a)", which is every see-through ink:
+#: Watercolor, Marker, Pencil, Airbrush, and any pen with its Opacity down.
+_HEX = re.compile(r"#([0-9a-fA-F]{6})(?:[0-9a-fA-F]{2})?")
+_RGBA = re.compile(r"rgba?\( *([0-9]{1,3}) *, *([0-9]{1,3}) *, *([0-9]{1,3}) *(?:, *([0-9.]{1,20}) *)?\)", re.I)
 
 
 class ToldRefused(ValueError):
@@ -146,6 +150,18 @@ def ink_name(color):
     return "purple" if light < 0.56 or (strong < 0.1 and light < 0.7) else "pink"
 
 
+def _ink(said):
+    """"#rrggbb" for a color as a point says it; None for one that says none, or
+    that nobody could see."""
+    got = _HEX.fullmatch(said)
+    if got:
+        return "#" + got[1].lower()
+    got = _RGBA.fullmatch(said)
+    if not got or got[4] is not None and not got[4].strip("0."):
+        return None
+    return "#" + "".join(f"{min(255, int(n)):02x}" for n in got.group(1, 2, 3))
+
+
 def inks_of(payload):
     """The colors a drawing is drawn in, the most of it first, as its column
     keeps them: "black pink purple"; "" for a drawing with no line.
@@ -154,19 +170,21 @@ def inks_of(payload):
     dot its own width across; every page of a Flip. What was rubbed out is not
     ink, and neither is a line in the paper's own color, which is how some
     people rub out (over a photo it is seen, and is: a Flip's one photo is under
-    every page, and its first says so). Pure, and one walk of the points.
+    every page, and its first says so); nor clear water, which has no paint in it
+    (Watercolor's: lib/watercolor.js). A see-through ink is the color it was picked
+    as: blue, laid thin, is blue. Pure, and one walk of the points.
     lib/describe.js inksOf is this, line for line."""
     if not isinstance(payload, dict):
         return ""
     frames = payload.get("frames")
     pages = [f for f in frames if isinstance(f, dict)] if isinstance(frames, list) and frames else [payload]
     photo = any(page.get("photo") for page in pages)
-    much = {}
+    much, read = {}, {}
     for page in pages:
         points, ground = page.get("strokes"), page.get("background")
         ground = ground.get("color") if isinstance(ground, dict) else None
-        ground = ground[:7].lower() if isinstance(ground, str) and not photo else None
-        last = None
+        ground = _ink(ground) if isinstance(ground, str) and not photo else None
+        last, clear = None, False
         for p in points if isinstance(points, list) else ():
             if not isinstance(p, dict):
                 last = None
@@ -176,15 +194,19 @@ def inks_of(payload):
                     and isinstance(color, str)):
                 last = None
                 continue
+            if p.get("start") or last is None:
+                clear = isinstance(p.get("wc"), dict) and not p["wc"].get("p")
             go = size if p.get("start") or last is None else math.hypot(x - last[0], y - last[1])
             last = (x, y)
-            if not p.get("erase"):
-                color = color[:7].lower()
-                if color != ground:
+            if not p.get("erase") and not clear:
+                if color not in read:
+                    read[color] = _ink(color)
+                color = read[color]
+                if color and color != ground:
                     much[color] = much.get(color, 0.0) + go * size
     named = {}
     for color, n in much.items():
-        if _HEX.fullmatch(color) and math.isfinite(n) and n > 0:
+        if math.isfinite(n) and n > 0:
             name = ink_name(color)
             named[name] = named.get(name, 0.0) + n
     whole = sum(named.values())
@@ -250,7 +272,7 @@ def _took(item, hands=False):
 def _sentence(words):
     """What somebody wrote, ending as a sentence does, so a voice draws breath
     before it says what a press does."""
-    return words if words[-1:] in ".!?\u2026" or words[-2:-1] in ".!?\u2026" else words + "."
+    return words if any(c in ".!?\u2026" for c in words[-2:]) else words + "."
 
 
 def _wrapped(item):
@@ -293,19 +315,21 @@ def heard(item, whose="this Skribl"):
     """{"told", "label"} for a drawing's player (skribl_inline's own two):
     `told` is what is said before the press, or None; `label` what a press does,
     which begins with Play. `item` is describe_posts' own, or None; `whose` is
-    the host's words for it: "Theo's drawing"."""
+    the host's words for it: "Theo's drawing".
+
+    HOW LONG IT TOOK is said here, its words whole, wherever `told` is; else its
+    player says it, as it always has, and for one of several hands too, whose line
+    is its host's (_took). A WRAPPED ONE keeps `told` until its paper is off, and
+    says then the colors it is drawn in where its maker said nothing: "In black and
+    pink. Play Theo's drawing, drawn in 32 seconds"."""
     play = f"Play {whose}"
     if not item:
         return {"told": None, "label": play}
-    if _wrapped(item):
-        # Said once it is open, and not before: the player keeps it until then.
-        told = item.get("told")
-        return {"told": _sentence(told) if told else None, "label": play}
-    if item.get("told"):
-        took = _took(item)
-        return {"told": _sentence(item["told"]), "label": play + (f", {took}" if took else "")}
-    if not said_inks(item.get("inks")):
-        return {"told": None, "label": play}      # (its player says how long it took, as it always has)
+    told, inks, took = item.get("told"), said_inks(item.get("inks")), _took(item)
+    if told or (inks and _wrapped(item)):
+        return {"told": _sentence(told or f"In {inks}"), "label": play + (f", {took}" if took else "")}
+    if not inks:
+        return {"told": None, "label": play}
     return {"told": whose[:1].upper() + whose[1:] + _known(item) + ".", "label": "Play"}
 
 

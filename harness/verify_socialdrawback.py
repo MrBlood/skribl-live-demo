@@ -1969,8 +1969,8 @@ with app.test_request_context("/"):
                   all(x and x["says"] == "2" and x["pen"] and x["ink"] and x["under"] and x["inLine"] and x["painted"]
                       for x in (tp, td_, ap))
                   and abs(tp["end"]) <= 0.5 and abs(td_["end"]) <= 0.5 and ap["eyeGap"] is not None and ap["eyeGap"] >= 0
-                  and tp["named"] == "Noa, 2 draw-backs on it" and ap["named"] == "Noa, 2 draw-backs on it"
-                  and bool(st6) and st6["says"] == "1" and st6["named"] == "Kai, 1 draw-back on it" and st6["painted"]
+                  and tp["named"] == "Noa, 2 draw-backs on it" and browsing.bare(ap["named"]) == "Noa, 2 draw-backs on it"
+                  and bool(st6) and st6["says"] == "1" and browsing.bare(st6["named"]) == "Kai, 1 draw-back on it" and st6["painted"]
                   and bool(al) and al["says"] == "1" and lea_back not in counts6["theo page"]
                   and others and all(v is None for v in others) and bool(kid1) and bool(kid2),
                   json.dumps({k: {i[:4]: v for i, v in d.items() if v} for k, d in counts6.items()})[:900])
@@ -2223,7 +2223,7 @@ with app.test_request_context("/"):
                   " \"A draw-back by Theo Lin on Ana’s drawing\" (the owner's L3, Dec 6: section 24)",
                   line["drawn"] == f"Drawn in {c_s} sec + 5 sec ·" and line["skip"] is False
                   and tile and tile["says"].strip() == both and tile["back"]
-                  and f"A draw-back by Theo Lin on Ana\u2019s drawing, drawn in {both}" in (tile["label"] or ""),
+                  and f"A draw-back by Theo Lin on Ana\u2019s drawing, drawn in {both}" in browsing.bare(tile["label"], time=True),
                   json.dumps({"line": line, "tile": tile}))
             # A JAM: a draw-back on a draw-back holds every hand before it.
             hers2 = slow(answer(n=31, seed=82), 300)                    # 30 gaps of 300ms: 9 sec
@@ -2509,7 +2509,7 @@ with app.test_request_context("/"):
             def eyed(v):
                 return bool(v and v["label"] == "3 draw-backs" and v["note"] is None and v["eyejs"] and v["eyes"] == 3 and len(v["tiles"]) == 3
                             and [t["who"] for t in v["tiles"]] == ["Sam", "Uma", "Theo"]
-                            and all(t["h"] == 147 and t["w"] == 132 and not t["hidden"] and t["plate"] == 1 and t["name"] == t["who"]
+                            and all(t["h"] == 147 and t["w"] == 132 and not t["hidden"] and t["plate"] == 1 and browsing.bare(t["name"]) == t["who"]
                                     and t.get("eye") and t["eye"]["pressed"] == "true" and t["eye"]["says"] == f"On your post: {t['who']}’s draw-back"
                                     and t["eye"]["w"] >= 44 and t["eye"]["h"] == 44 and t["eye"]["chip"] == 30 and t["eye"]["under"] >= 10
                                     and t["eye"]["inCell"] and t["eye"]["hit"] and t["eye"]["word"] == 0 for t in v["tiles"]))
@@ -2568,7 +2568,7 @@ with app.test_request_context("/"):
                   " no eye; the site has kept it (the draw-back's own flag)",
                   s1.get("hidden") and s1["eye"]["pressed"] == "false" and at_once["label"] == "2 draw-backs"
                   and at_once["note"] == "1 hidden from your post" and at_once["pen"] == "2" and at_once["penName"] == "Draw back, 2 draw-backs"
-                  and s2.get("hidden") and s2["plate"] == 0.55 and s2["eye"]["word"] >= 30 and s2["name"] == "Sam, hidden from your post"
+                  and s2.get("hidden") and s2["plate"] == 0.55 and s2["eye"]["word"] >= 30 and browsing.bare(s2["name"]) == "Sam, hidden from your post"
                   and s2["h"] == 147 and all(tile(rested, w).get("plate") == 1 and not tile(rested, w).get("hidden") for w in ("Uma", "Theo"))
                   and toast == {"words": "Hidden. Sam isn’t told.", "undo": True} and covered == 0 and flagged == [(1,)],
                   json.dumps({"at once": [s1, at_once["label"], at_once["note"], at_once["pen"], at_once["penName"]], "rested": s2,
@@ -6247,9 +6247,9 @@ with app.test_request_context("/"):
             check("its link says it in Home's words: \"A draw-back by Lu Park on Kit’s drawing\", \"on their own drawing\""
                   " for Kit's second sitting, \"10 pages\" for the Flip, and to Rue, who blocked Kit, \"on a drawing\" (still a"
                   " draw-back's foot); a new drawing's says no draw-back",
-                  (lab["lu back"] or "").startswith("A draw-back by Lu Park on Kit’s drawing, drawn in ")
-                  and (lab["kit own"] or "").startswith("A draw-back by Kit Mora on their own drawing, drawn in ")
-                  and (lab["flip back"] or "").startswith("A draw-back by Lu Park on Kit’s drawing, 10 pages")
+                  browsing.bare(lab["lu back"], time=True).startswith("A draw-back by Lu Park on Kit’s drawing, drawn in ")
+                  and browsing.bare(lab["kit own"], time=True).startswith("A draw-back by Kit Mora on their own drawing, drawn in ")
+                  and browsing.bare(lab["flip back"], time=True).startswith("A draw-back by Lu Park on Kit’s drawing, 10 pages")
                   and "312 plays" in (lab["kit back"] or "")
                   and "draw-back" not in (lab["kit"] or "draw-back").split(", drawn in")[0]
                   and bool(rue24.get("lu back")) and (rue24["lu back"]["label"] or "").startswith("A draw-back by Lu Park on a drawing")

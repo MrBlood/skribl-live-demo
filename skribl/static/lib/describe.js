@@ -58,24 +58,35 @@
     if (way < 326) return 'purple';
     return light < 0.56 || (strong < 0.1 && light < 0.7) ? 'purple' : 'pink';
   }
-  /* Its colours, the most of it first: how far its lines go times how wide they are. `d`: a payload, or as much of one as this reads. */
+  /* '#rrggbb' for a colour as a point says it, see-through or not; null for one that says none, or that nobody could see. */
+  function ink(said) {
+    var m = /^#([0-9a-f]{6})(?:[0-9a-f]{2})?$/i.exec(said);
+    if (m) return '#' + m[1].toLowerCase();
+    m = /^rgba?\( *([0-9]{1,3}) *, *([0-9]{1,3}) *, *([0-9]{1,3}) *(?:, *([0-9.]{1,20}) *)?\)$/i.exec(said);
+    if (!m || (m[4] !== undefined && /^[0.]*$/.test(m[4]))) return null;
+    return '#' + [m[1], m[2], m[3]].map(function (n) { return ('0' + Math.min(255, +n).toString(16)).slice(-2); }).join('');
+  }
+  /* Its colours, the most of it first: how far its lines go times how wide they are. Clear water has none. `d`: a payload, or as much of one as this
+     reads. */
   function inksOf(d) {
     var pages = d && Array.isArray(d.frames) && d.frames.length ? d.frames.filter(function (f) { return f && typeof f === 'object'; }) : [d || {}];
-    var photo = pages.some(function (f) { return !!f.photo; }), much = new Map();
+    var photo = pages.some(function (f) { return !!f.photo; }), much = new Map(), read = new Map();
     pages.forEach(function (page) {
-      var ground = !photo && page.background && typeof page.background.color === 'string' ? page.background.color.slice(0, 7).toLowerCase() : null, last = null;
+      var ground = !photo && page.background && typeof page.background.color === 'string' ? ink(page.background.color) : null, last = null, clear = false;
       (Array.isArray(page.strokes) ? page.strokes : []).forEach(function (p) {
         if (!p || typeof p.x !== 'number' || typeof p.y !== 'number' || typeof p.size !== 'number' || typeof p.color !== 'string') { last = null; return; }
+        if (p.start || !last) clear = !!p.wc && typeof p.wc === 'object' && !(p.wc.p && p.wc.p.length);
         var go = p.start || !last ? p.size : Math.hypot(p.x - last[0], p.y - last[1]);
         last = [p.x, p.y];
-        if (p.erase) return;
-        var color = p.color.slice(0, 7).toLowerCase();
-        if (color !== ground) much.set(color, (much.get(color) || 0) + go * p.size);
+        if (p.erase || clear) return;
+        if (!read.has(p.color)) read.set(p.color, ink(p.color));
+        var color = read.get(p.color);
+        if (color && color !== ground) much.set(color, (much.get(color) || 0) + go * p.size);
       });
     });
     var named = {}, whole = 0;
     much.forEach(function (n, color) {
-      if (!/^#[0-9a-f]{6}$/.test(color) || !isFinite(n) || !(n > 0)) return;
+      if (!isFinite(n) || !(n > 0)) return;
       var name = inkName(color);
       named[name] = (named[name] || 0) + n;
       whole += n;

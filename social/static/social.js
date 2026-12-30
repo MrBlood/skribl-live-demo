@@ -616,7 +616,7 @@
       if (e.key === 'Escape') { e.preventDefault(); close(); return; }
       if (e.key !== 'Tab') return;
       var stops = Array.prototype.filter.call(
-        sheet.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]):not([type=hidden]), [tabindex="0"]'), shown);
+        sheet.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]):not([type=hidden]), textarea:not([disabled]), select:not([disabled]), [tabindex="0"]'), shown);
       if (!stops.length) return;
       var first = stops[0], last = stops[stops.length - 1], at = doc.activeElement;
       if (e.shiftKey && (at === first || !sheet.contains(at))) { e.preventDefault(); last.focus(); }

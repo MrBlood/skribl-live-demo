@@ -615,7 +615,7 @@ def tiles(entries, viewer, eye=False):
     the Gallery (a post's by its flag, a drawing shown outside a post by
     being link-only), where its eye sends the change, and what it is called
     to a screen reader; a hidden one's link says so too."""
-    from skribl import heard_as
+    from .words import heard_as
     from .posts import cards
     out = []
     for c in (cards(entries, viewer, words=False) if entries else []):

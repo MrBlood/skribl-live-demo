@@ -1195,7 +1195,7 @@ function wordsWaiting(){
    copy brought is said again.) */
 const bloob = ((ed, b = null) => Object.assign({ goes: false, kept: () => b, laid: (x) => { b = x || null; }, typed: (x) => { b = x; ed.save(); }, real: (x) => x || null,
   said: () => (b ? { bloob: b } : {}), always: (d) => d, small: () => null, rests() {}, side() {}, again() {}, ready: () => Promise.resolve(), into: (p) => p,
-  told: () => '', tell() {},
+  told: () => '', tell() {}, over: (d) => ({ told: d.told }),
   stays() { return !!this.kept(); } }, window.SkriblBloobKeep && window.SkriblBloobKeep(ed)))({
   // (New's way back would write over them, and has no end: a line drawn ends it too.)
   save: () => { if(clearFramesBackup && clearFramesBackup.media) invalidateClearUndo(); scheduleSave(); },
@@ -1552,7 +1552,7 @@ function applyPayload(d, boot){
   // the pages and the beat it came with.
   beatBars = beatOf(d.beat);
   beatRefit();
-  bloob.laid(d.bloob, !boot, d.told);   // ...and the words on its back, or none (which side is up as Flip opens is the boot's to say), and those that say what it shows
+  bloob.laid(d.bloob, !boot, d.told, d.toldWas);   // ...and the words on its back, or none (which side is up as Flip opens is the boot's to say), and those that say what it shows
   return frames.some(f => f.strokes.length);
 }
 /* WHAT A COPY NAMES, BROUGHT BACK FROM THE STORE. The pages are the slot's own
@@ -13279,7 +13279,7 @@ function restoreClear(){
   docPlaysLoop = !!clearFramesBackup.plays;   // and whether it plays on a loop
   owedBack(clearFramesBackup.owed);
   if(clearFramesBackup.media) bloob.laid(clearFramesBackup.bloob, true, clearFramesBackup.told);   // and the words on its back, and those that say what it shows
-  else bloob.tell(clearFramesBackup.told);
+  else if(!bloob.told()) bloob.tell(clearFramesBackup.told);   // (...unless something has been said since of what was left: the photo)
   clearFramesBackup=null; redoStack.length=0; actionLog.length=0;
   document.getElementById('clearUndo').disabled=true;
   if(_db) dbConform();   // drawing back: on her pages, as it was drawn there
@@ -13620,7 +13620,7 @@ bindEl('miInfo', 'click',()=>{ closeMenu(); openHelpDrawer(); });
     const reshape=!!(preset && preset.id!==currentSizeId());
     // Words typed in Text's box and not yet written are work too (the Pad's).
     const empty = frames.length===1 && frames[0].strokes.length===0 && !flipHasMedia()
-      && !(window.SkriblText && window.SkriblText.words && window.SkriblText.words()) && !bloob.kept();
+      && !(window.SkriblText && window.SkriblText.words && window.SkriblText.words()) && !bloob.kept() && !bloob.told();
     closeMenu(); disarmAll();
     if(!empty) newSkriblWithUndo(preset);
     else if(reshape){ applyCanvasSize(preset.w, preset.h); syncCanvasSeg(); }
@@ -13725,13 +13725,13 @@ if(window.SkriblKeep) window.SkriblKeep.attach({
   /* ANOTHER TAB'S, WAITING FOR THE SAME DOOR, offered as Flip's own page
      offers one (lib/composekeep.js offer; lib/othertab.js keepLater). */
   later: (text, media, at) => {
-    let d; try{ d = keptAsFlip(text, media); }catch(e){ console.error('[skribl] a waiting animation could not be read:', e); return false; }
+    let d; try{ d = keptAsFlip(text, media); d.toldWas = undefined; }catch(e){ console.error('[skribl] a waiting animation could not be read:', e); return false; }
     return window.SkriblOtherTab.keepLater('flip', d, at, d.text, chip);
   },
   keepShown: () => window.SkriblOtherTab.keepShown(),
   fresh: () => window.SkriblOtherTab.wordsAway(),
   note: (words) => chip(words),
-  lay: (text, media) => applyFlipDraftObject(keptAsFlip(text, media))
+  lay: (text, media) => { const d = keptAsFlip(text, media); applyFlipDraftObject(Object.assign(d, bloob.over(d))); }
 });
 function keptAsFlip(text, media){
   const d = unpackFrames(JSON.parse(text));

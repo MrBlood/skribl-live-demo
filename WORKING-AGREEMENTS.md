@@ -973,7 +973,9 @@ Liberation Sans.
   owner's own pictures a month before ("The moving bottom bar"). A mock of
   a screen with anything on its foot is taken in that frame; the build is
   looked at in it before the yes is read back; and a yes on sizes that were
-  wrong is asked again, the mistake said first and nothing merged.
+  wrong is asked again, the mistake said first and nothing merged. ITS KEYBOARD IS
+  403px OF THAT 812, never 336: the keys, and the bar the phone lays over them (Dec
+  30, a yes on a small sheet over a keyboard drawn without it; `ownphone.KEYS`).
 
 - **A MOCK THAT CAN BE PRESSED IS PRESSED IN THE iPHONE'S ENGINE BEFORE THE OWNER
   SEES IT**, and what holds a word is sized by that word, never by a guess at

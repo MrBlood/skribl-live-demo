@@ -1997,6 +1997,7 @@ function restoreClear() {
   strokeGroups = clearBackup.strokeGroups.slice();
   recolors = (clearBackup.recolors || []).slice();
   syncStateAfterHistoryChange(clearBackup.hasContent);
+  if (clearBackup.told && !bloob.told()) bloob.tell(clearBackup.told);   // what it shows, in words (editor_draft.js), unless some have been written since
   clearBackup = null; updateClearUndoBtn();
   if (typeof showToast === 'function') showToast('Drawing restored', null);
 }

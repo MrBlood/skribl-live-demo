@@ -542,7 +542,7 @@ Play {{ name|first_name }}’s {{ 'Flip' if sk and sk.kind == 'flip' and what ==
     <h2 class="tell-head" id="tellTitle"><b>Describe it</b> for somebody who can’t see it</h2>
     <span class="tell-pic" data-tell-pic></span>
     <textarea class="post-note" rows="4" maxlength="{{ told_max }}" dir="auto" aria-labelledby="tellTitle" aria-describedby="tellSays" placeholder="As you’d tell a friend on the phone"></textarea>
-    <p class="tell-says" id="tellSays" data-says="It’s read aloud, not shown." data-left="{n} letters left." data-most="That’s as long as it can be.">It’s read aloud, not shown.</p>
+    <p class="tell-says" id="tellSays" data-says="It’s read aloud, not shown." data-left="{n} letters left." data-most="That’s as long as it can be." data-off="Where you left off. It’s not saved yet.">It’s read aloud, not shown.</p>
     <button class="btn btn-primary btn-big btn-wide" type="button" data-make-close>Done</button>
   </div>
 </div>{% endif %}

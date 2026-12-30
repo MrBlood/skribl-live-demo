@@ -257,9 +257,10 @@
       }
       clearTimeout(armTimer);
       disarm();
-      const _clearSnap = hasContent ? makeHistoryState() : null;
+      const _clearSnap = hasContent ? Object.assign(makeHistoryState(), { told: bloob.told() }) : null;
       if (typeof padSlot !== 'undefined' && padSlot) padSlot.leave();   // (it may still be on another tab)
       clearCanvas();
+      if (_clearSnap) bloob.tell('');   // ...what it showed has gone, and so have the words that said it (its Undo has them), as Flip's Clear all pages has it
       // The drawing goes and the photo and the music stay (clearCanvas keeps
       // media), so the autosave is rewritten, not dropped: dropping it took
       // their bytes with it (after v326, the Pad review).

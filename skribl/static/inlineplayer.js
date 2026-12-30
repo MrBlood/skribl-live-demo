@@ -1181,20 +1181,22 @@
      * a dropped connection) is worth another try, and a tap tries. "Drawing",
      * not "Skribl": on skribls.net every post is a Skribl, and "couldn't load
      * this Skribl" reads as the whole post failing. */
-    var label = el.getAttribute('aria-label'), told = el.getAttribute('data-skribl-told');
+    var label = el.getAttribute('aria-label'), told = el.getAttribute('data-skribl-told'), hands = false;
     /* WHAT IT SHOWS IS SAID FIRST, for somebody who can't see it (`told`: its
      * maker's few words, or what it knows by itself; skribl/telling.py), then
      * what a press does, playing or not. A wrapped box is sealed: it says so
-     * only once its paper is off (unwrap). */
+     * only once its paper is off (unwrap). HOW LONG IT TOOK is the server's to
+     * say with it, its words whole; the play button's own words say it (says,
+     * below) where nothing is told, and for one of several hands. */
     var sealed = el.hasAttribute('data-skribl-wrap');
     if (told && !sealed) label = label.slice(told.length + 1);
     function name(on) {
-      el.setAttribute('aria-label', (told && !sealed ? told + ' ' : '') + (on ? label.replace(/^Play/, 'Pause') : label));
+      el.setAttribute('aria-label', (told && !sealed ? told + ' ' : '') + (on ? label.replace(/^Play/, 'Pause') : label) + (me.says && (!told || hands) ? ', ' + me.says[0] : ''));
     }
     /* ...and said again as its maker describes it, on the page that shows it (a host's: skribl.heard's two). */
     el.addEventListener('skribl:told', function (e) {
       told = e.detail.told;
-      label = e.detail.label + (!told && me.says ? ', ' + me.says[0] : '');
+      label = sealed ? e.detail.label.replace(/^Play/, 'Open') : e.detail.label;
       if (!failed) name(state === 'playing');
     });
     var FAIL_WORDS = { gone: ['This drawing isn’t here anymore.'],
@@ -1765,7 +1767,7 @@
     function openLine(now) {
       var s = line.style, c = line.classList, h;
       waits = false;
-      if (says) { label = label.replace(', ' + says, ''); says = ''; playEl.removeChild(playEl.lastChild); mark('is-says', false); }
+      if (says) { me.says = says = ''; playEl.removeChild(playEl.lastChild); mark('is-says', false); }
       if (now) { c.remove('is-waiting'); return; }      // (open already on the paper's other side, so the card is that tall: lib/twosides.js)
       /* Its own height, read with nothing holding it in before anything is
        * painted: not scrollHeight, which rounds and counts the tap areas that
@@ -2475,7 +2477,7 @@
       playEl.appendChild(document.createElement('span')).textContent = says;
       mark('is-says', true);
       label = label || 'Play this Skribl';
-      if (!told || sealed) label += ', ' + says;      // (told, the server has said it already, its words whole)
+      hands = !!(info.by || (info.parts && info.parts.length));
       name();
       /* Fitted as its box is first laid out (an observer is told before that
        * frame is painted), all of a page's together: each fitted as it was

@@ -8996,8 +8996,8 @@ says those first, and then what a press does: "A cat sitting up very straight...
 drawing, drawn in 32 seconds". With none, what it knows by itself: "Theo's drawing, in black,
 pink and purple, drawn in 32 seconds. Play", or a Flip's pages. On Home, a post, a page of
 somebody's, BloobToob, a comment and a letter; a tile of the Gallery and a small picture in a
-quote are named with it; and its own link and the picture a shared link shows say it too. One
-in its wrapping paper gives nothing away until it is opened. Two people's draw-back says its
+quote are named with it; and its own link, and the picture a shared link shows, the post's or
+the drawing's, say it too. One in its wrapping paper gives nothing away until it is opened. Two people's draw-back says its
 maker's words, where there are any, and else what it always did (its colours are two
 people's). One place composes all of it: `heard` in `social/words.py`, over Skribl's
 `skribl.heard`.
@@ -9014,7 +9014,14 @@ version and the post is not marked edited: nothing anybody sees has changed. The
 it that are on the page say the new words at once (`skribl:told`).
 
 **There is no Cancel, and nothing to lose.** Closed in any way, what is written is kept. Words
-that did not go stay on this device under the drawing's own id until the site has them, and
-are in the box the next time; so is half of a sentence, from an app that was put away.
+that did not go stay on this device, under the address they are sent to (a drawing's own id is
+another once its post is edited), until the site has them, and are in the box the next time; so
+is half of a sentence, from an app that was put away. The line under the box says then that
+they are not saved yet, and closed again with nothing pressed they are only looked at: what the
+site has may be whole. They go one at a time, in the order they were written.
+AND EDIT POST TAKES NOTHING OFF: a change to a post says what the words were as it was opened
+beside what they are, so one that never touched them leaves what the post has by then
+(`toldWas`; Skribl's `replace_post`), and this device's own copy of a change gives way too.
+A comment's drawing, a letter's and a face take none, at any address.
 
 Checks: `verify_told.py`.
