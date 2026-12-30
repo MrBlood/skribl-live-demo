@@ -362,7 +362,8 @@ viewer_id=...)` hands back, by public id, the listing's own item for each
 `views`, `user_id`, `visibility`, `created_at`), its `ground`, its
 `on_photo`, its `wrap`, its `comes_off`, its `sharp` and its `bloob`
 (whether there are words on its back for this viewer, below; and `name_at`,
-where their maker's name stands on it), so a page of
+where their maker's name stands on it), its `told` and its `inks` (what it
+shows, for somebody who can't see it, below), so a page of
 your feed reads its drawings' sizes, lines, plays, grounds, pictures and
 papers in one query without importing Skribl's models:
 
@@ -2212,6 +2213,60 @@ show them to again, and `create_post` raises `SkriblRejected`, so whoever has
 them goes on having them. Where the revision that adds the table has not run,
 a post is made as ever and `made.bloob` is None. (`harness/verify_postbloob.py`.)
 
+## What it shows, for somebody who can't see it
+
+A drawing's maker can say what it shows, in a few words, for somebody who can't
+see it; and one nobody has described still says what it knows: its colors, and
+how long it took. Both are **heard and never seen** (`skribl/telling.py`), and
+no computer guesses at a drawing. It comes with a post that takes a drawing's
+own words, by the same `bloob=True`: the Post sheet has a line for it under
+Words, and the payload brings it as `payload["told"]`, one string.
+
+`create_post` keeps it (`skribl.MAX_TOLD` characters at most, 500, or
+`SkriblRejected` with words for the person), and `made.post.told` is what was kept: have your answer say
+`"told": true` where there is some, as it says `"bloob"`, or the editor goes on
+keeping its copy. `replace_post` leaves a drawing the words it has unless the
+change brings others (`""` takes them off). A drawing fetched to be changed
+(`?for=edit`) brings them twice, `told` and `toldWas`, and the editors send both
+back: the same, and the change never touched them, so what the drawing has by
+then stands (it may have been described from your own page meanwhile).
+
+`describe_posts` hands back `told` and `inks` with each drawing. **Say them
+where it plays**, first, before what a press does:
+
+```jinja
+{% set say = heard(sk, post.author.first_name ~ "’s drawing") %}
+{{ skribl_inline(post.skribl_id, ..., label=say.label, told=say.told) }}
+```
+
+where `heard` is `skribl.heard(item, whose)`, put in your templates by you. A
+screen reader then hears "A cat sitting up very straight... Play Theo's
+drawing, drawn in 32 seconds", or with nothing written "Theo's drawing, in
+black, pink and purple, drawn in 32 seconds. Play". A link with a drawing in it
+(a tile, a quote) is named by `skribl.heard_as("Our cat, art by Theo", item)`;
+`skribl.told_in(item)` and `skribl.said_inks(item["inks"])` are its two halves alone.
+**A wrapped drawing tells nothing until it is opened**, and all of these know
+it; its player says it then. For a drawing of several hands the time is your
+line's to say, and its player adds it. Skribl's own link page, and the picture a shared link shows, say it by
+themselves.
+
+**On a drawing that is posted already**, from a page of your own:
+
+```python
+from skribl import ToldRefused, describe_drawing
+
+told = describe_drawing(public_id, words, author_id=current_user.id)   # "" takes it off
+```
+
+It is not a new version of the drawing: its link, its date and its pictures are
+as they were. It raises `ToldRefused` (its `message` is for the person),
+`SkriblNotFound` for one that is not theirs, and `SkriblRefused` for one that
+was taken down; it flushes and never commits. Where the drawing is on the page,
+`box.dispatchEvent(new CustomEvent('skribl:told', { detail: heard }))`, with
+`skribl.heard`'s answer, has its player say the new words at once. Show it to
+whoever answers your reports: nobody who can see a drawing has read it.
+(`harness/verify_told.py`; the site's own is `social/posts.py` `_tell`.)
+
 ## Your own reports page: list_reports and close_reports
 
 The Gallery puts Report on every tile, and a drawing's link page has one too;
@@ -3104,7 +3159,8 @@ page carries as data and never runs:
   words ("A drawing's own words: its Bloob", above): the sheet then asks who
   they are for and sends them in the payload, and your answer says
   `"bloob": "all"` or `"me"` once they are kept, or this page goes on
-  keeping them.
+  keeping them; and `"told": true` once it has kept what the drawing shows, for
+  somebody who can't see it ("What it shows", above).
 - `words`: each a string of your own: `art` and `post` (the sheet's two
   ways), `line` and `post_line` (the line under each), `button`, `busy`
   and `untitled` (art's button, what it says while it goes, the title's

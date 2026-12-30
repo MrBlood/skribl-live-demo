@@ -615,6 +615,7 @@ def tiles(entries, viewer, eye=False):
     the Gallery (a post's by its flag, a drawing shown outside a post by
     being link-only), where its eye sends the change, and what it is called
     to a screen reader; a hidden one's link says so too."""
+    from .words import heard_as
     from .posts import cards
     out = []
     for c in (cards(entries, viewer, words=False) if entries else []):
@@ -656,8 +657,10 @@ def tiles(entries, viewer, eye=False):
         title = (c.get("title") or words or UNTITLED) if art else None
         if art:
             label = f"{title}, art by {name}"
-        if said:
-            label += ", " + (said if pages else "drawn in " + said)
+        # ...and WHAT IT SHOWS, for somebody who can't see it (Skribl's
+        # telling.py; the owner's Yes, Dec 30): its maker's few words, or the
+        # colors it is drawn in, and how long it took.
+        label = heard_as(label, sk)
         # Art's tile shows the pen and its count alone (round three's b, and
         # round seven's a), so its link says that and no other count: a screen
         # reader hears what the tile shows.

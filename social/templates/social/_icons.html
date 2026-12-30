@@ -349,6 +349,12 @@
 {%- else %}{{ _svg('<path d="M15.15 5.65 18.55 9.05"/><path d="M4.5 19.5l1-4.2L16.2 4.6a2.4 2.4 0 0 1 3.4 3.4L8.9 18.7z"/>', sw='2') }}{% endif -%}
 {%- endmacro %}
 
+{# A page of words: Describe it, the mark its button wears on the editors' Post sheet (skribl/_skribl_post.html, Words), as big
+   as a sheet's row icon is. (`words`, above, is Make's own line's, drawn in the pen.) #}
+{% macro page_of_words() -%}
+{{ _svg('<path d="M 5.91,3.88 H 14.43 L 18.09,7.74 V 20.12 H 5.91 Z"/><path d="M 8.96,11.19 H 15.04"/><path d="M 8.96,14.03 H 15.04"/><path d="M 8.96,16.87 H 12.61"/>') }}
+{%- endmacro %}
+
 {# A file you saved (Open a file..., as the editors' own menu draws it). #}
 {% macro folder() -%}
 {{ _svg('<path d="M21 18.5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2h4.5l2 3H19a2 2 0 0 1 2 2z"/>') }}

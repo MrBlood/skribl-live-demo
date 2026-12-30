@@ -150,9 +150,17 @@
             <span class="seg" id="postItsBloobSeg" role="group" aria-labelledby="postItsBloobLabel"><span class="seg-slider"></span><button type="button" data-who="all" class="on">Goes with it</button><button type="button" data-who="me">Just for me</button></span>
             <span class="post-speed-hint" id="postItsBloobHint" data-all="Anyone who can see the drawing can read it." data-me="Only you can read it. Nobody else is told it&rsquo;s there.">Anyone who can see the drawing can read it.</span>
           </div>
+          {#- WHAT IT SHOWS, FOR SOMEBODY WHO CAN'T SEE IT (skribl/telling.py; the owner's Yes to A of "Describe a drawing", Dec 30): always there, whatever
+              is or is not on its back. One line that looks like the field it opens (lib/describe.js, the one small place), with the first of the words in it;
+              under it, what is heard where there are none. #}
+          <div class="post-field post-tell" id="postTell">
+            <span class="post-field-label" id="postTellLabel">Describe it <span class="post-field-optional">for somebody who can&rsquo;t see it</span></span>
+            <button type="button" class="post-input post-tell-line is-empty" id="postTellBtn" dir="auto" aria-haspopup="dialog" aria-labelledby="postTellLabel postTellBtn" aria-describedby="postTellHint" data-empty="As you&rsquo;d tell a friend on the phone" data-most="{{ skribl_limits.told }}">As you&rsquo;d tell a friend on the phone</button>
+            <span class="post-speed-hint post-tell-hint" id="postTellHint" data-told="It&rsquo;s read aloud, not shown.">It&rsquo;s read aloud, not shown.</span>
+          </div>
+          </div>
           {#- HOW THEY COME to whoever touches their maker's name (FUTURE.md 6az; the owner's yes to six ways, Dec 28, one at a time): each a small
               picture of this drawing and these words, and pressed it is shown on the big one (lib/postname.js). #}
-          </div>
 {% if signed|default(none) %}
           <div class="post-room" role="tabpanel" id="postRoom-comes" aria-labelledby="postChoice-comes">
           <div class="post-field post-comes" id="postComes" hidden>

@@ -73,18 +73,22 @@
     a post of words alone, Blooby's own picture. Read by whatever draws the
     preview; nothing on the page. -#}
 {% block head %}{% set _said = card.title if card.art else ((p.words|truncate(90, true, '…', 0)) if p.words else 'A drawing') %}
+{#- (...and what that picture shows, for whoever is sent the link and can't see it: Skribl's telling.py; the link page has the same.) #}
+{%- set _shows = (told_in(card.sk) or heard_as(card.title if card.art else who.display_name|first_name ~ '’s ' ~ ('Flip' if card.sk and card.sk.kind == 'flip' else 'drawing'), card.sk)) if p.skribl_id else brand.app_name %}
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="{{ brand.app_name }}">
 <meta property="og:title" content="{{ _said }}">
 <meta property="og:description" content="by {{ who.display_name }} on {{ brand.app_name }}">
 <meta property="og:url" content="{{ share_url }}">
 <meta property="og:image" content="{{ share_pic }}">
+<meta property="og:image:alt" content="{{ _shows }}">
 {% if p.skribl_id %}<meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">{% endif %}
 <meta name="twitter:card" content="{{ 'summary_large_image' if p.skribl_id else 'summary' }}">
 <meta name="twitter:title" content="{{ _said }}">
 <meta name="twitter:description" content="by {{ who.display_name }} on {{ brand.app_name }}">
-<meta name="twitter:image" content="{{ share_pic }}">{% endblock %}
+<meta name="twitter:image" content="{{ share_pic }}">
+<meta name="twitter:image:alt" content="{{ _shows }}">{% endblock %}
 {# A drawing answer (phase 2): the Pad and Flip over the post, run by
    Skribl's lib/composehost.js, as the composer's are; base.html loads it on
    every page of somebody signed in, the only one who can make one. #}

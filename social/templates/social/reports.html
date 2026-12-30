@@ -68,6 +68,8 @@
       </div>
       {#- WHAT THE BACK OF ITS PAPER SAYS (its Bloob, FUTURE.md 6az), whole: it is read here, not only looked at. #}
       {% if c.bloob %}<p class="rep-note"{% if c.child %} hidden data-veil-show{% endif %}><span>On the back of it:</span>{% for line in c.bloob.split('\n') %}<br>{{ line }}{% endfor %}</p>{% endif %}
+      {#- WHAT ITS MAKER SAYS IT SHOWS, for somebody who can't see it (Skribl's telling.py): heard and never seen, so it is read here. #}
+      {% if c.told %}<p class="rep-note"{% if c.child %} hidden data-veil-show{% endif %}><span>Read aloud to somebody who can’t see it:</span><br>{{ c.told }}</p>{% endif %}
       {#- THE NAME THEY SIGNED (signature.py), as it stands on their drawings, and a way to take it off alone. #}
       {% if c.signed %}
       <div class="rep-signed"{% if c.child %} hidden data-veil-show{% endif %}>

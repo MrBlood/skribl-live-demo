@@ -60,8 +60,9 @@
   function isBottomSheet(sheet) {
     if (!sheet.offsetWidth) return false;
     var p = sheet.offsetParent;
-    var top = (p ? p.getBoundingClientRect().top + p.clientTop : 0) + sheet.offsetTop;
-    return Math.abs(top + sheet.offsetHeight - window.innerHeight) <= 3;
+    var top = (p ? p.getBoundingClientRect().top + p.clientTop : 0) + sheet.offsetTop, foot = top + sheet.offsetHeight, v = window.visualViewport;
+    // (Or on the foot of what can be seen, over a phone's keyboard: overKeys, below. It closes on a swipe there too.)
+    return Math.abs(foot - window.innerHeight) <= 3 || !!v && Math.abs(foot - v.offsetTop - v.height) <= 3;
   }
 
   // The nearest element between the touch and the sheet that scrolls.

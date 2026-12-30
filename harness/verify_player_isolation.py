@@ -1376,7 +1376,12 @@ with sync_playwright() as sp:
     # drawing that needs one, for a drawing on a paper. 14,649 measured.
     # +78 B (watercolor, Dec 16): the water's module named for the page to
     # fetch (SKRIBL_WATERCOLOR), as the paper's is.
-    HTML_RATCHET = 14_727
+    # RAISED (what a drawing shows, for somebody who can't see it, Dec 30: the
+    # owner's Yes to "Describe a drawing"), for one named cost: +212 B -- the
+    # picture a shared link shows has words of its own (og:image:alt and
+    # twitter:image:alt), and the drawing's name on its page says its colours
+    # and how long it took. 14,939 measured.
+    HTML_RATCHET = 14_939
 
     present = pg.evaluate(
         "(names) => names.filter(n => typeof window[n] !== 'undefined')",

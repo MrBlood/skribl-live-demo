@@ -223,7 +223,7 @@
 <button type="button" class="skribl-name" data-skribl-name="{{ words }}" data-say="{{ signed.say }}" data-wide="{{ signed.wide }}" data-high="{{ signed.high }}"{% if signed.at %} data-place="{{ signed.at[0] }} {{ signed.at[1] }}"{% endif %}{{ more|safe }} data-ways="{{ skribl_asset('lib/evening.js') }} {{ skribl_asset('lib/tide.js') }} {{ skribl_asset('lib/still.js') }}" aria-label="Read what {{ signed.say }} wrote" hidden>{{ name_paths(signed) }}{{ caller() }}</button>
 {%- endmacro %}
 
-{% macro skribl_inline(public_id, alt='', bp='skribl', canvas_w=None, canvas_h=None, progress=true, title=None, line=true, line_info=None, line_waits=false, marks=None, full=false, full_meta=None, api=None, poster=None, label=None, wrap=None, sharp=false, comes_off=None, ground=None, bloob=none, bloob_at=none, signed=none) -%}
+{% macro skribl_inline(public_id, alt='', bp='skribl', canvas_w=None, canvas_h=None, progress=true, title=None, line=true, line_info=None, line_waits=false, marks=None, full=false, full_meta=None, api=None, poster=None, label=None, told=None, wrap=None, sharp=false, comes_off=None, ground=None, bloob=none, bloob_at=none, signed=none) -%}
 {# is-muted and is-silent are the pre-script truth: sound is off by default, and
    nothing yet knows whether this Skribl has any. inlineplayer.js clears
    is-silent when the payload turns out to carry a loop.
@@ -279,6 +279,12 @@
    words for whose drawing it is: "Play Juno’s drawing"; the Bluesky
    diagnostic, Nov 28); none says "Play this Skribl", as before. It becomes
    "Pause …" while it plays, and the line's "drawn in" is added to it.
+   `told` (Dec 30: describe a drawing) is what is said BEFORE it, for
+   somebody who can't see the drawing: the few words its maker wrote, or what
+   it knows by itself, both off skribl.heard(item, "Juno’s drawing"), which
+   says `label` too ("A cat sitting up... Play Juno’s drawing, drawn in 32
+   seconds"). It is said playing and at rest, and never shown. A wrapped box
+   keeps it (data-skribl-told) and says it once the paper is off.
    `full_meta` is who drew it, for the full screen's corner: {"title": ...,
    "name": ..., "handle": ...}, the title the bold line and the name and the
    handle under it (the Skribl site gives the post's words, and its maker's
@@ -399,7 +405,8 @@
 {%- endif %}
      role="button"
      tabindex="0"
-     aria-label="{{ said }}">
+     aria-label="{% if told and not wrapped %}{{ told }} {% endif %}{{ said }}"
+{%- if told %} data-skribl-told="{{ told }}"{% endif %}>
   {# The idle state. /s/<id>/poster is visibility-checked server-side and
      falls back to a blank canvas (NOT the branded share card, which cropped
      to the drawing's band is a fragment of a wordmark — v287 audit

@@ -3133,7 +3133,10 @@ Where the three days and the seven words stand is the newest Handoff's.
     doing almost the same job.
     DRAWN Dec 30, three places on the Post sheet to write it, to be heard as
     well as seen (https://claude.ai/artifact/Y5fkahjTts8mckHvCZpW1u;
-    DECISIONS.md, "Describe a drawing"); waiting on the owner's pick.
+    DECISIONS.md, "Describe a drawing"). BUILT Dec 30 (the owner's "Yes" to
+    A; DECISIONS.md, "Describe a drawing, built"). On file, not offered yet:
+    the words told a line at a time as the pen gets there, and a button that
+    reads them back to their maker.
 26. B14 with I21, your numbers, behind one switch in Settings, "Numbers and
     alerts in the Studio", off to start (the owner's switch, Cal's A).
 27. B12 Download everything.

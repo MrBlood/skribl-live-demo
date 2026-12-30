@@ -861,6 +861,19 @@ class SkriblPost(SkriblBase):
     # reaches it. "" is an answer (no ground), and so is False.
     ground = Column(String(7), nullable=True)
     on_photo = Column(Boolean, nullable=True)
+    # WHAT IT SHOWS, FOR SOMEBODY WHO CAN'T SEE IT (telling.py, the one place
+    # that knows; the owner's Yes to "Describe a drawing", Dec 30). Heard with
+    # the drawing wherever it is, and never shown.
+    #
+    # `told` is the few words its maker wrote, None where nobody has.
+    # `inks` is what it knows by itself, the colors it is drawn in, the most of
+    # it first: "black pink purple", "" for none. Written at post time for the
+    # line's own reason (a feed never reads a drawing). Null means "not looked
+    # yet": a post from before the column, which the next play of it fills in,
+    # the drawing being in hand then (routes.py get_skribl); until it has, it
+    # says how long it took and no colors.
+    told = Column(Text, nullable=True)
+    inks = Column(String(80), nullable=True)
 
     @property
     def line(self):

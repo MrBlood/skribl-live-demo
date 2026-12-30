@@ -792,6 +792,48 @@
       if (!b || !B || posting || b.classList.contains('on')) return;
       settle([forHint], function () { B.choose(b.getAttribute('data-who')); forSay(B.who()); });
     });
+    /* WHAT IT SHOWS, FOR SOMEBODY WHO CAN'T SEE IT (skribl/telling.py; the
+     * owner's Yes to A of "Describe a drawing", Dec 30): in the same room, a
+     * Bloob or none. The line says the first of the words, or what to write
+     * there; under it, what is heard where nothing is written, which is worked
+     * out off the drawing itself (cfg.shows; lib/describe.js, which comes as
+     * the sheet opens). A press opens the one small place they are written in. */
+    var tellRow = $('postTell'), tellBtn = $('postTellBtn'), tellHint = $('postTellHint'), hears = '', shown = null;
+    function describer() {
+      if (window.SkriblDescribe) return window.SkriblDescribe.ready().then(function () { return window.SkriblDescribe; });
+      return (window.skriblLoadVendor ? window.skriblLoadVendor('describe') : Promise.reject(new Error('no loader'))).then(describer);
+    }
+    function syncTell() {
+      var B = keeper(), t = tellRow && B && B.told ? B.told() : '';
+      if (!tellRow) return;
+      tellBtn.textContent = t || tellBtn.getAttribute('data-empty');
+      tellBtn.classList.toggle('is-empty', !t);
+      // (With a Bloob's own row over it there is no room for a line more: the place itself says it.)
+      tellHint.hidden = !!(B && B.kept());
+      tellHint.textContent = !t && hears ? 'Left empty, they hear: \u201c' + hears + '\u201d' : tellHint.getAttribute('data-told');
+    }
+    function tellReady() {
+      if (!tellRow || !cfg.shows) return;
+      hears = '';
+      describer().then(function (D) {
+        var by = nameTpl && nameTpl.content.querySelector('[data-say]');
+        if (by) hears = D.hears(Object.assign({ name: by.getAttribute('data-say') }, cfg.shows()));
+        if (!overlay.hidden) syncTell();
+      }).catch(function () { /* the line says what is always so; asked for again by a press */ });
+    }
+    function tellOpen(D) {
+      D.open({ picture: shown && shown.src, ground: shown && shown.bg, ratio: shown && shown.ratio, text: keeper().told(), most: +tellBtn.getAttribute('data-most'), opener: tellBtn,
+        wrote: function (words) { keeper().tell(words); }, done: function () { keeper().rests(); syncTell(); } });
+    }
+    if (tellBtn) tellBtn.addEventListener('click', function () {
+      if (posting || !keeper()) return;
+      if (window.SkriblDescribe && window.SkriblDescribe.isReady()) { tellOpen(window.SkriblDescribe); return; }
+      tellBtn.setAttribute('aria-busy', 'true');
+      describer().then(function (D) { if (!overlay.hidden) tellOpen(D); }, function () {
+        tellHint.hidden = false;
+        tellHint.textContent = 'That didn\u2019t reach us. Check your connection and try again.';
+      }).then(function () { tellBtn.removeAttribute('aria-busy'); });
+    });
     /* The picture's two sides: the tabs are the paper's own, its colour and its
      * edge, and the words are laid on it when they are asked for. It opens on
      * the drawing. */
@@ -897,7 +939,7 @@
       // The editor's own picture of what is being posted: the Pad flattens its
       // canvas, Flip its poster page. Shaped like the drawing so it shows whole
       // (no crop), on the drawing's own ground so there are never odd bars.
-      var preview = cfg.preview ? cfg.preview() : null;
+      var preview = shown = cfg.preview ? cfg.preview() : null;
       previewBg = preview ? preview.bg || null : null;
       previewRatio = (preview && preview.ratio) || 1.6;
       if (jumpImg && !jumpImg.getAttribute('src')) jumpImg.src = jumpImg.getAttribute('data-src');
@@ -918,6 +960,8 @@
       overlay.hidden = false;
       sheet.scrollTop = 0;      // (at its head, its picture first: it kept where the last look at it had been scrolled to)
       syncBloob();
+      syncTell();
+      tellReady();
       keepBar();
       capHand = false; captionInput.style.height = ''; fitCaption(true);   // the caption fits its words again
       footEdge();

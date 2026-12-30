@@ -1428,6 +1428,26 @@ body.focus .top { justify-content: center; }
 .ask-field { margin: 0 0 12px; }
 .ask-field > label { margin: 0 4px; }
 .ask-sheet .make-sheet::after { content: ""; display: block; height: var(--ask-kb, 0px); transition: height 0.25s ease; }
+/* DESCRIBE IT (posts.js; the owner's A, Dec 30): the small place the editors' Post sheet opens (Skribl's describe.css), by the site's own sheet: the
+   drawing, the box right under it, one line, and Done. The drawing is the size it is with the keyboard up from the start (an iPhone's keys and its own
+   bar over them, 403px), so it does not change under somebody's eyes; and the paper's own foot goes under the keyboard, not over it. */
+.tell-sheet .make-sheet { --tell-high: clamp(72px, calc(100dvh - 680px), 240px); display: flex; flex-direction: column; gap: 8px; max-width: 460px; padding-inline: 26px; }
+@media (max-width: 899.98px) { .post-sheet.tell-sheet .make-sheet { max-height: calc(100dvh - 12px); } }
+.tell-sheet .make-sheet > * { flex: none; }
+.tell-sheet .make-sheet::after { flex: none; height: max(0px, calc(var(--ask-kb, 0px) - 16px - env(safe-area-inset-bottom))); }
+.tell-sheet .make-grip { margin: 0 -26px -4px; }
+.tell-head { margin: 0; color: var(--ink-2); font-size: 15px; font-weight: 400; line-height: 1.35; }
+.tell-head b { color: var(--ink); font-weight: 700; }
+.tell-pic { display: flex; justify-content: center; }
+.tell-pic[hidden] { display: none; }
+.tell-pic > .skribl-inline { width: min(100%, calc(var(--tell-high) * var(--skribl-ar, 1.7778))); margin: 0; border-radius: 14px; pointer-events: none; }
+.tell-sheet .post-note { height: 110px; resize: none; line-height: 1.4; }
+.tell-says { margin: 0; color: var(--ink-2); font-size: 13px; line-height: 1.35; }
+.tell-sheet .btn-wide { width: auto; min-height: 46px; margin: 2px -4px 0; }
+@media (min-width: 900px) {
+  .tell-sheet .make-sheet { --tell-high: clamp(96px, calc(100dvh - 330px), 285px); gap: 10px; padding-top: 18px; }
+  .tell-sheet .make-grip { display: none; }
+}
 /* Asking or asked, one at a time: a row's own display (the field's flex, the
    buttons' row) would beat the hidden attribute and show both. */
 .ask-sheet [data-ask-part][hidden], .ask-sheet [data-ask-done][hidden] { display: none; }
@@ -2140,14 +2160,14 @@ button.make-door { width: 100%; border: 0; font: inherit; text-align: left; curs
    picture and its one line, a bright frame round a drawing on dark paper. The box's ground is the drawing's own
    (--plate-ground, which the page sets from what Skribl says of it, as a Gallery tile's is), so the picture runs
    to its line; the waiting colour only where a drawing's ground is not known. */
-.post-art, .composer-draft, .cm-art, .how-pic {
+.post-art, .composer-draft, .cm-art, .how-pic, .tell-pic {
   --border: transparent; --radius: 14px; --bg-elev: var(--plate-ground, var(--draw-wait));
   --accent: #7c5cff; --accent-2: #7c5cff; --text-dim: var(--ink-2);
 }
 /* ONE SCREEN PIXEL (THE EDGES, part four): the player's border is kept, its
    token transparent, so nothing moves, and the box wears a ring of --edge in
    the drawing's line over its own ground, and the lift on the light page. */
-:is(.post-art, .composer-draft, .cm-art, .hello-art, .how-pic) .skribl-inline {
+:is(.post-art, .composer-draft, .cm-art, .hello-art, .how-pic, .tell-pic) .skribl-inline {
   box-shadow: 0 0 0 var(--edge) var(--draw-edge), var(--draw-lift); }
 /* CRISP (B): IN A CARD, THE EDGE AND NOTHING ELSE. A drawing inside a post's
    card, a comment's bubble or the comment box wears its ring alone (a quote's
@@ -2156,7 +2176,7 @@ button.make-door { width: 100%; border: 0; font: inherit; text-align: left; curs
    is the stack the owner called muddy. On the page itself (a post's own page,
    a feed's posts since SHEETS, How it works, the front door) and on a sheet's
    paper it keeps the one line, as a card does. Dark has no line either way. */
-:is(.cm-bubble, .cm-main > .cm-art, .composer) .skribl-inline { --draw-lift: 0 0 0 transparent; }
+:is(.cm-bubble, .cm-main > .cm-art, .composer, .tell-pic) .skribl-inline { --draw-lift: 0 0 0 transparent; }
 
 /* THE COMMENT BOX'S CARD (it was Home's box too, until Home's went: the
    owner's "All yes", Nov 14, Make being the way to post): your face beside

@@ -40,10 +40,11 @@ READ = """() => { const s = document.getElementById('postSheet'), vis = (e) => !
     fits: up.length ? Math.round(foot.top - up[0].getBoundingClientRect().bottom) : null, over: s.scrollHeight - s.clientHeight, side: s.scrollWidth - s.clientWidth,
     cut: [...row.querySelectorAll('.post-choice:not([hidden]) > b, .post-choice:not([hidden]) > .post-choice-says')].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent),
     tall: [...row.children].filter((b) => !b.hidden).map((b) => Math.round(b.getBoundingClientRect().height)), titled: vis(document.getElementById('postTitleInput')) }; }"""
-# Every frame, from now for `ms`: where the drawing, the title and the buttons stand, and how wide each button is.
+# Every frame, from now for `ms`: where the drawing, the title and the buttons stand, and how wide each button is. AND FOR TWENTY FRAMES AT LEAST: a busy
+# machine shows fewer in the time, and the row that asks whether anything moved had fourteen of its fifteen (main after #1622, nothing moved).
 FILM = """(ms) => { const at = (e) => e && e.getClientRects().length ? Math.round(e.getBoundingClientRect().top * 10) / 10 : null, t = document.getElementById('postTitleInput');
-  window.__film = []; const t0 = performance.now(); (function f() { window.__film.push([at(document.getElementById('postPreview')), at(t), at(document.getElementById('postChoices')),
-    [...document.querySelectorAll('.post-choice')].map((b) => Math.round(b.getBoundingClientRect().width * 10) / 10)]); if (performance.now() - t0 < ms) requestAnimationFrame(f); })(); }"""
+  window.__film = []; window.__filmed = false; const t0 = performance.now(); (function f() { window.__film.push([at(document.getElementById('postPreview')), at(t), at(document.getElementById('postChoices')),
+    [...document.querySelectorAll('.post-choice')].map((b) => Math.round(b.getBoundingClientRect().width * 10) / 10)]); if (performance.now() - t0 < ms || window.__film.length < 20) requestAnimationFrame(f); else window.__filmed = true; })(); }"""
 
 with sync_playwright() as pw:
     b = getattr(pw, rows.engine).launch()
@@ -75,7 +76,9 @@ with sync_playwright() as pw:
     @part(1)
     def _():
         W, C, X, S, P = ["Words", "With it"], ["Appear", "Ink"], ["Wrap", "Finished"], ["Speed", "Auto"], ["Plays", "Once"]
-        want = {("the Pad", True): [W, C, X, S, P], ("the Pad", False): [X, S, P], ("Flip", True): [W, C, ["Wrap", "Page 1"], P], ("Flip", False): [["Wrap", "Page 1"], P]}
+        # (With no words behind it the drawing can still be described, for somebody who can't see it: verify_told.)
+        N = ["Words", "None yet"]
+        want = {("the Pad", True): [W, C, X, S, P], ("the Pad", False): [N, X, S, P], ("Flip", True): [W, C, ["Wrap", "Page 1"], P], ("Flip", False): [N, ["Wrap", "Page 1"], P]}
         got, kept = {}, {}
         for (where, words), w in want.items():
             s = sheet(where, words)
@@ -107,6 +110,7 @@ with sync_playwright() as pw:
                 s.pg.evaluate(FILM, 620)
                 s.pg.locator(f"#postChoice-{key}").click()
                 s.pg.wait_for_timeout(760)
+                s.pg.wait_for_function("() => window.__filmed")
                 z, film = s.pg.evaluate(READ), s.pg.evaluate("() => window.__film")
                 k = f"{where}, {name}: {key}"
                 room[k] = [z["fits"], z["over"], z["titled"]]
@@ -162,7 +166,9 @@ with sync_playwright() as pw:
           if (performance.now() - t0 < ms) requestAnimationFrame(f); }); }"""
         for name, kw in (("moving", {}), ("Reduce Motion", {"reduced_motion": "reduce"})):
             s = sheet("the Pad", viewport={"width": 1504, "height": 744}, **kw)
-            for key in ("comes", "words"):
+            s.pg.locator("#postChoice-plays").click()      # (the shortest of the rows, and then the tallest, and back)
+            s.pg.wait_for_timeout(850)
+            for key in ("comes", "plays"):
                 s.pg.evaluate(FOOT, 700)
                 s.pg.locator(f"#postChoice-{key}").click()
                 s.pg.wait_for_timeout(850)
@@ -172,9 +178,9 @@ with sync_playwright() as pw:
                 step = max(abs(q[1] - a[1]) / max(1, (q[0] - a[0]) / 16.7) for a, q in zip(f, f[1:]))
                 seen[f"{name}, {key}"] = {"way": round(way, 1), "places": len({z[1] for z in f}), "step": round(step, 1), "frames": len(f)}
             s.close()
-        on = [seen["moving, comes"], seen["moving, words"]]
+        on = [seen["moving, comes"], seen["moving, plays"]]
         check("on a desk the card grows at its foot as a taller row comes up and shrinks as it goes, over many frames, none a jump", all(z["way"] >= 25 and z["places"] >= 6 and z["step"] <= 0.45 * z["way"] for z in on), json.dumps(seen))
-        check("...and under Reduce Motion, at once", all(seen[f"Reduce Motion, {k}"]["places"] <= 2 for k in ("comes", "words")), json.dumps(seen))
+        check("...and under Reduce Motion, at once", all(seen[f"Reduce Motion, {k}"]["places"] <= 2 for k in ("comes", "plays")), json.dumps(seen))
         s = sheet("the Pad", **OWNERS)
         again = s.pg.evaluate("""() => { const q = document.getElementById('postSheet'); q.classList.add('is-rewrap'); return new Promise((ok) => setTimeout(() => ok([document.getElementById('postChoices').getClientRects().length,
           [...document.querySelectorAll('.post-room')].filter((r) => r.getClientRects().length).map((r) => r.id), document.getElementById('postWrap').getClientRects().length]), 120)); }""")

@@ -1181,7 +1181,24 @@
      * a dropped connection) is worth another try, and a tap tries. "Drawing",
      * not "Skribl": on skribls.net every post is a Skribl, and "couldn't load
      * this Skribl" reads as the whole post failing. */
-    var label = el.getAttribute('aria-label');
+    var label = el.getAttribute('aria-label'), told = el.getAttribute('data-skribl-told');
+    /* WHAT IT SHOWS IS SAID FIRST, for somebody who can't see it (`told`: its
+     * maker's few words, or what it knows by itself; skribl/telling.py), then
+     * what a press does, playing or not. A wrapped box is sealed: it says so
+     * only once its paper is off (unwrap). HOW LONG IT TOOK is the server's to
+     * say with it, its words whole; the play button's own words say it (says,
+     * below) where nothing is told, and for one of several hands. */
+    var sealed = el.hasAttribute('data-skribl-wrap');
+    if (told && !sealed) label = label.slice(told.length + 1);
+    function name(on) {
+      el.setAttribute('aria-label', (told && !sealed ? told + ' ' : '') + (on ? label.replace(/^Play/, 'Pause') : label) + (me.says && (!told || me.shared) ? ', ' + me.says[0] : ''));
+    }
+    /* ...and said again as its maker describes it, on the page that shows it (a host's: skribl.heard's two). */
+    el.addEventListener('skribl:told', function (e) {
+      told = e.detail.told;
+      label = sealed ? e.detail.label.replace(/^Play/, 'Open') : e.detail.label;
+      if (!failed) name(state === 'playing');
+    });
     var FAIL_WORDS = { gone: ['This drawing isn’t here anymore.'],
                        retry: ['Couldn’t load this drawing.', 'Tap to try again.'],
                        unwired: ['This Skribl is not wired up.'] };
@@ -1207,7 +1224,7 @@
       failed = false;
       el.classList.remove('is-failed', 'is-retry');
       if (line) line.classList.remove('is-failed');
-      el.setAttribute('aria-label', label);
+      name();
       if (errEl) { errEl.hidden = true; errEl.textContent = ''; }
     }
 
@@ -1738,7 +1755,7 @@
       if (on && waits) openLine();
       el.classList.toggle('is-playing', on);
       el.classList.toggle('is-paused', !on);
-      if (label && !failed) el.setAttribute('aria-label', on ? label.replace(/^Play/, 'Pause') : label);
+      if (label && !failed) name(on);
     }
 
     /* THE WAITING LINE OPENS, once: the play button's words go (the line says
@@ -1750,7 +1767,7 @@
     function openLine(now) {
       var s = line.style, c = line.classList, h;
       waits = false;
-      if (says) { label = label.replace(', ' + says, ''); says = ''; playEl.removeChild(playEl.lastChild); mark('is-says', false); }
+      if (says) { me.says = says = ''; playEl.removeChild(playEl.lastChild); mark('is-says', false); }
       if (now) { c.remove('is-waiting'); return; }      // (open already on the paper's other side, so the card is that tall: lib/twosides.js)
       /* Its own height, read with nothing holding it in before anything is
        * painted: not scrollHeight, which rounds and counts the tap areas that
@@ -2293,7 +2310,8 @@
       me.opening = poster = null;
       hasPoster = false;
       el.classList.remove('is-wrapped');
-      if (label) el.setAttribute('aria-label', label = label.replace(/^Open/, 'Play'));
+      sealed = false;
+      if (label) { label = label.replace(/^Open/, 'Play'); name(); }
       var l = o(q, payload.wrap);
       /* ITS TUNE (lib/gifttune.js), from the tap that opened it, the sound
        * on: the drawing's music waits for the hand over and rises as the
@@ -2458,7 +2476,9 @@
     if (says) {
       playEl.appendChild(document.createElement('span')).textContent = says;
       mark('is-says', true);
-      el.setAttribute('aria-label', label = (label || 'Play this Skribl') + ', ' + says);
+      label = label || 'Play this Skribl';
+      me.shared = !!(info.by || (info.parts && info.parts.length));      // (of several hands: the server leaves the time to its host's line)
+      name();
       /* Fitted as its box is first laid out (an observer is told before that
        * frame is painted), all of a page's together: each fitted as it was
        * attached laid the whole page out again, once a player. */

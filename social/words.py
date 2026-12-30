@@ -51,3 +51,41 @@ MAKE_WORDS = {
     "too_big": "That drawing is too big to post. Try it without a photo or music?",
     "taken_down": "Your account was taken down, so nothing new can be shared from it.",
 }
+
+
+def _theirs(sk):
+    """A TWO-HANDS DRAW-BACK, shown as the two together (`api`: the site plays it,
+    posts.hands_states; `both`: a quote's small card, reposts.Quoted), has two
+    people's colors in it, and says its own hands' times: so it is told only in
+    its maker's words, where there are any. `sk`, with the rest left out."""
+    return dict(sk, inks=None, wrap=None) if sk and (sk.get("api") or sk.get("both")) else sk
+
+
+def heard_as(name, sk):
+    """A tile's name, or a link's, with what it shows (Skribl's own heard_as)."""
+    from skribl import heard_as as say
+    return say(name, _theirs(sk))
+
+
+def said_inks(sk):
+    """The colors a small picture is drawn in, for a link that is named by what is
+    in it: "black and pink"; "" for a wrapped one, whose paper is what is seen."""
+    from skribl import said_inks as say
+    sk = _theirs(sk)
+    return say(sk.get("inks")) if sk and sk.get("wrap") is None else ""
+
+
+def heard(name, sk, what=None, mine=False):
+    """WHAT A DRAWING'S PLAYER IS CALLED, for somebody who can't see it (the
+    owner's Yes to "Describe a drawing", Dec 30): {"told", "label"} for Skribl's
+    skribl_inline: what it shows, its maker's few words or what it knows by
+    itself, then what a press does ("Play Theo’s drawing, drawn in 32 seconds").
+    An app-wide template global (__init__.py), so every place a drawing plays
+    says it the one way. `name` is its maker's, `sk` Skribl's description of it
+    or None, `what` a word for it that is not a drawing or a Flip, `mine` where
+    it is said to its maker ("your letter")."""
+    from skribl import heard as say
+    from .models import first_name
+    sk = _theirs(sk)
+    what = what or ("Flip" if sk and sk.get("kind") == "flip" else "drawing")
+    return say(sk, f"your {what}" if mine else f"{first_name(name)}’s {what}")

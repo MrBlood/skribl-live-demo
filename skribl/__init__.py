@@ -56,6 +56,7 @@ from .describing import author_skribls
 from .moderation import close_reports, list_reports
 from .models import (NO_SESSION, SkriblBase, bind_session, create_all,
                      session, set_card_url, set_gallery_source, set_signature_resolver, set_visibility_policy, visibility_held)
+from .telling import MAX_TOLD, ToldRefused, describe_drawing, heard, heard_as, knows, said_inks, told_in
 from .posttarget import problem_url, set_post_target, set_problem_url
 from .moved import set_moved
 from .moving import claim as moving_claim
@@ -114,6 +115,13 @@ __all__ = ["create_blueprint", "init_skribl", "SKRIBL_VERSION",
            # what a Bloob says"). Never one that is just for its maker,
            # except to its maker.
            "search_bloobs", "bloob_line", "any_accent",
+           # ...and what a drawing shows, for somebody who can't see it: what a
+           # player says of it (`heard`), what a tile is called (`heard_as`;
+           # `told_in`, `said_inks` and `knows` are what it is made of), and its maker's
+           # few words put on one that is posted (skribl/telling.py;
+           # docs/INTEGRATION.md, "What it shows, for somebody who can't see
+           # it").
+           "heard", "heard_as", "told_in", "said_inks", "knows", "describe_drawing", "ToldRefused", "MAX_TOLD",
            # ...and the line of a drawing a host builds and serves itself
            # (skribl/describing.py line_of; docs/INTEGRATION.md, "A drawing
            # of several hands").
@@ -614,6 +622,7 @@ def create_blueprint(session=None, url_prefix=None,
         # being typed into the HTML and drifting (they had, to 60/280 against
         # an 80/300 column — outside review, low severity).
         from .core import MAX_CAPTION_CHARS, MAX_TITLE_CHARS, THEME_GROUND
+        from .telling import MAX_TOLD
         from .wrapping import READY_PAPERS
         return {"skribl_asset": lambda filename: asset_url(bp, filename),
                 "skribl_problem_url": problem_url,
@@ -626,7 +635,8 @@ def create_blueprint(session=None, url_prefix=None,
                 # between each.
                 "skribl_worker_scopes": lambda: " ".join(bp.skribl_worker_scopes()),
                 "skribl_limits": {"title": MAX_TITLE_CHARS,
-                                  "caption": MAX_CAPTION_CHARS},
+                                  "caption": MAX_CAPTION_CHARS,
+                                  "told": MAX_TOLD},
                 # The two grounds _skribl_app_identity.html stamps on its
                 # theme-color meta (SK-AUD-013).
                 "skribl_theme_ground": THEME_GROUND,

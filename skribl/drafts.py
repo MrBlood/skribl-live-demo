@@ -292,16 +292,19 @@ def _with_kept_bloob(payload, stored):
     again with no word of them: written over as it came, the draft would lose
     them. So a save that says NOTHING of them leaves the ones the draft has;
     every page that knows of them says what there is, `null` where there is
-    none (editor_menu.js), and that is taken at its word."""
-    if "bloob" in payload:
+    none (editor_menu.js), and that is taken at its word.
+    AND WHAT IT SHOWS, for somebody who can't see it (`told`; telling.py), the
+    same way: "" is none, and nothing said leaves what is there."""
+    quiet = [k for k in ("bloob", "told") if k not in payload]
+    if not quiet:
         return payload
     if isinstance(stored, str):
         try:
             stored = json.loads(stored)
         except ValueError:
             return payload
-    kept = stored.get("bloob") if isinstance(stored, dict) else None
-    return {**payload, "bloob": copy.deepcopy(kept)} if kept else payload
+    kept = {k: copy.deepcopy(stored[k]) for k in quiet if stored.get(k)} if isinstance(stored, dict) else None
+    return {**payload, **kept} if kept else payload
 
 
 def _draft_line(payload):
@@ -436,7 +439,7 @@ def save_draft(author_id, payload, *, kind, title=None, thumbnail=None, public_i
             raise DraftNotFound()
         if _instant(locked.updated_at) != _instant(base_updated_at):
             raise DraftConflict(_summary(locked))
-    if public_id is not None and "bloob" not in payload:
+    if public_id is not None and not ("bloob" in payload and "told" in payload):
         payload = _with_kept_bloob(payload, _find(owner, public_id).payload_json)
     # The thumbnail is stored beside the payload, so it counts too (the
     # PRE-331 review's 10: up to MAX_THUMBNAIL_CHARS a draft, outside the
@@ -616,6 +619,9 @@ def draft_from_post(public_id, author_id):
     words = bloob_for(public_id, author_id)[1]
     if words:
         payload["bloob"] = {k: words[k] for k in ("v", "text", "look", "for", "comes", "place") if k in words}
+    # ...and what it shows, for somebody who can't see it (telling.py).
+    if post.told:
+        payload["told"] = post.told
     # ITS OWN SMALL PICTURE, as the tiles show it (pictures.picture_for: the
     # one kept beside the drawing, else the payload's own), when the drafts'
     # rule for a picture allows it; else none, and the Studio plays it.

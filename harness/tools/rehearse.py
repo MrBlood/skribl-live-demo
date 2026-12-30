@@ -598,7 +598,7 @@ def rehearse(p):
         v["whose"] = "me" if v["boot"] == "pad" else "all"
         v["found"], v["asks"], v["said"] = back_post(bctx, v["path"], v["boot"], v["slot"], v["whose"])
         v["text"] = "Moss asleep on the stone,\nand nobody told him"
-        pid = (v["said"].get("go") or "").split("/p/")[-1].split("?")[0]
+        pid = re.split("[?#]", (v["said"].get("go") or "").split("/p/")[-1])[0]      # ("#sign": a first one with words asks for a signature, since Dec 29)
         v["pid"] = pid
         v["mine"], v["theirs"] = back_read(pid, cookies(bctx)), back_read(pid, None)
         want = (200, 1, v["text"])

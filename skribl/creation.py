@@ -74,6 +74,7 @@ from .deletion import SkriblRefused
 from .papers import drop_paper, keep_paper, paper_draws_ready, paper_tune_ready
 from .wrapping import check_paper, check_tune, paper_recording, without_fade
 from .pictures import clean_sharp, drop_pictures, keep_pictures
+from .telling import ToldRefused, check_told, inks_of
 from .storage import _MEDIA_LABEL_RE, claim_media, externalise_payload, pending_media_ready
 from .validation import (_iter_media_items, _payload_has_audio,
                          _payload_canvas, _payload_kind, _payload_pages,
@@ -314,6 +315,24 @@ def _take_bloob(payload, takes, author_id):
     return payload, got
 
 
+def _take_told(payload, takes):
+    """(payload without `told`, the few words that say what the drawing shows, or
+    None): for somebody who can't see it (telling.py). Let in where a caller's
+    posts take a drawing's own words, as its Bloob is, and taken out before
+    anything measures the drawing."""
+    if "told" not in payload and "toldWas" not in payload:
+        return payload, None
+    payload = dict(payload)
+    said = payload.pop("told", None)
+    payload.pop("toldWas", None)      # (a change's own: replace_post)
+    if not takes:
+        return payload, None
+    try:
+        return payload, check_told(said)
+    except ToldRefused as exc:
+        raise SkriblRejected(exc.message)
+
+
 def create_post(payload, *, author_id=None, media_store=None,
                 idempotency=None, delete_token=None, bloob=False):
     """Validate `payload` and insert a Skribl post on the host's session.
@@ -344,6 +363,9 @@ def create_post(payload, *, author_id=None, media_store=None,
                   Bloob (payload["bloob"]; bloobs.py). False, and they are
                   left out as if they had not been sent: what makes a face or
                   a letter of a drawing says nothing here and takes none.
+                  AND WHAT IT SHOWS, for somebody who can't see it, by the same
+                  word (payload["told"]; telling.py): a post that takes a
+                  drawing's words takes those.
 
     Returns CreatedPost. Raises SkriblRejected for anything the caller can fix,
     SkriblIdempotencyRace when a concurrent request won the key, and
@@ -367,6 +389,8 @@ def create_post(payload, *, author_id=None, media_store=None,
     payload, sharp = _take_sharp(payload)
     # ITS WORDS, its Bloob, the same way: kept beside it, never in it.
     payload, words = _take_bloob(payload, bloob, author_id)
+    # ...and what it shows, for somebody who can't see it.
+    payload, told = _take_told(payload, bloob)
     for key in ("strokes", "strokeGroups"):
         if key in payload and not isinstance(payload[key], list):
             raise SkriblRejected(f"'{key}' must be a list.")
@@ -554,6 +578,9 @@ def create_post(payload, *, author_id=None, media_store=None,
     # (describe_posts). One place for both editors: the Pad and Flip post here.
     _ground_col = _payload_ground(payload)
     _on_photo = _payload_on_photo(payload)
+    # ...and the colors it is drawn in, which is what it says of itself aloud
+    # where nobody has described it (telling.py).
+    _inks = inks_of(payload)
 
     for _attempt in range(5):
         candidate = secrets.token_urlsafe(8)
@@ -582,6 +609,8 @@ def create_post(payload, *, author_id=None, media_store=None,
                                if _line else None),
                     ground=_ground_col,
                     on_photo=_on_photo,
+                    told=told,
+                    inks=_inks,
                     visibility=visibility,
                     delete_token_hash=delete_token_hash,
                 )
@@ -769,6 +798,11 @@ def replace_post(public_id, payload, *, author_id=None, delete_token=None,
     drafts have (drafts._with_kept_bloob). And they are the newest version's
     alone: one kept because a draw-back answered it keeps its drawing, and no
     words its maker has changed or taken back.
+    ITS DESCRIPTION, for somebody who can't see it (`told`; telling.py), goes by
+    that rule too; and a change that says beside it what it was as the drawing
+    was fetched to be changed (`toldWas`: ?for=edit), and has it the same, says
+    nothing of it: it may have been written since, from somewhere else
+    (describe_drawing).
 
     keep_previous  keep the version before it whole, because something of
                    the host's names it (a draw-back keeps the drawing it
@@ -794,8 +828,14 @@ def replace_post(public_id, payload, *, author_id=None, delete_token=None,
     if "caption" not in payload and old.caption:
         payload["caption"] = old.caption
     said = bloob and "bloob" in payload
+    described = bloob and "told" in payload and not ("toldWas" in payload and (payload["told"] or "") == (payload["toldWas"] or ""))
     made = create_post(payload, author_id=old.user_id, media_store=media_store, bloob=bloob)
     new = made.post
+    # WHAT IT SHOWS, by the same rule: a change that says nothing of it leaves
+    # it, and it is the newest version's alone.
+    if not described:
+        new.told = old.told
+    old.told = None
     s = session()
     if said:
         drop_bloob(old.id)
