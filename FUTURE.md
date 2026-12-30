@@ -3199,7 +3199,28 @@ Later, when it's calm
     an outside audit's measure of the editors' files sent as about eight
     (6bi, its speed notes; our own "eight files" of Dec 20), and asked
     whether to stay: "Yes, stay on drawing first".
-34. X6 Blooby peeking from the empty places.
+34. X6 Blooby peeking from the empty places. GROWN INTO SIX MOMENTS, Dec 30,
+    each the owner's Yes on "Where Blooby turns up"
+    (https://claude.ai/artifact/U3qffSjvhAxGS4xF6KYBGE; DECISIONS.md, by that
+    name and "Blooby leaps as a drawing goes up"), and the end of Home beside
+    them. BUILT Dec 30: he leaps as a drawing goes up, a big one for the very
+    first (`social/static/leap.js`), and he stands at the end of Home and waves
+    (`him.js`). LEFT, one at a time, each filmed (`harness/tools/clockfilm.py`)
+    and shown before it goes in:
+      a. AN EMPTY PLACE (no letters yet, nothing in Activity, a new Studio): he
+         looks over the button, comes up and waves; near him with a finger, and
+         he ducks. In the place of the small still picture there now
+         (`.act-empty`), so the page is no taller.
+      b. THE FIRST DRAW-BACK on you: he comes up holding theirs, still, and
+         blinks with happy eyes (two, then a long one).
+      c. OUT OF THE STUDIO: he pulls a cloth off a piece as it is released, in
+         the leap's place that once.
+      d. A BLANK CANVAS: his eyes over the foot of the paper, looking up at it,
+         gone the moment a pen comes down. The Pad is Skribl's, which knows of
+         nobody: a host's own part has to be asked in.
+    How he peeks, ducks, lifts and pulls is on the pages themselves, and in
+    harness/lab/about on `cal/lab-iphone-engine`. What he never has, and that a
+    new pose begins from one he has been drawn in: WORKING-AGREEMENTS.
 35. N6 Little touches from the first brief: undo you can feel, a colour
     picker that blooms, export progress drawn as a sketch filling in.
 36. I10 Animated profile pictures.

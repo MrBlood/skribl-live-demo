@@ -487,7 +487,7 @@ code they describe changes; a config check before a release) and not its maratho
 ## Start here (read order for a new session)
 
 0. **`docs/MISSION.md`**: what we're doing here, in the owner's own words:
-   the mission, the vibe, every principle, and 234 of their quotes with their
+   the mission, the vibe, every principle, and 236 of their quotes with their
    sources. Read it first, and be ready to say it back to the owner. Then the
    newest "Handoff" entry at the bottom of `DECISIONS.md`: where things stand.
 1. **`START-HERE.md`**: the session primer and the tree's current state. Its
@@ -531,7 +531,8 @@ that local run is what justifies CI's PR-side trim.
   re-runs ALONE any red suite that measures (release_run.py's tag) before
   believing it. A red beside others that goes green alone is INTERMITTENT, not
   ok (exit 3, both logs kept): quote both counts in the PR and say whether the
-  red was load or a defect. `./harness/run_harness.sh [suites]` is the serial runner and,
+  red was load or a defect. (That second try is on the server it began with: a
+  mend in a template or in Python wants a run of its own.) `./harness/run_harness.sh [suites]` is the serial runner and,
   with the seal, the record. A run reporting `skipped N` is not the run you
   think it is.
 - **Name the affected suites one by one** (the ones that exercise the files the
@@ -747,6 +748,11 @@ that local run is what justifies CI's PR-side trim.
   they read the list of files a member's Pad asks for ahead of time, and which of
   the site's pages fit a phone whole. (#1617, the names: both red on GitHub's
   whole run and neither among the eighteen suites it seemed to need.)
+- **WHERE A POST SENDS ITS MAKER (`go`) RUNS `verify_signing`** beside the Pad's
+  and the composer's own suites: it reads the address whole. (Dec 30, the note
+  that lets Blooby leap, red here before the push.) AND A CLIP OF HOW IT WORKS
+  FILMED AGAIN RUNS `verify_book`: it can come out another shape, and the page
+  keeps each one's.
 - **A NEW ADDRESS RUNS `verify_social`** (SOCIAL_PART=1 is enough): the site
   and Skribl share the top of blooby.app since Dec 21, and where two rules
   want one address the second is there and never seen, with nothing said. The
