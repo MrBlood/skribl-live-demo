@@ -137,7 +137,10 @@ Play {{ name|first_name }}’s {{ 'Flip' if sk and sk.kind == 'flip' and what ==
 {%- endmacro %}
 {% macro player(c, waits=true, bloob_at=none) -%}
 {%- set p = c.post %}{% set sk = c.sk -%}
-{%- set lbl = play_label(c.who.display_name, sk)|trim -%}
+{#- WHAT IT SHOWS, SAID FIRST, for somebody who can't see it (words.py heard;
+    the owner's Yes, Dec 30): its maker's few words, or the colors it is drawn
+    in, then what a press does. Heard, never shown. #}
+{%- set say = heard(c.who.display_name, sk) -%}
 {%- set marks = c.likes.marks if not c.down else none -%}
 {%- set fm = {'title': c.title or p.words or c.who.display_name, 'name': c.who.display_name if (c.art or p.words) else '', 'handle': '@' ~ c.who.handle} -%}
 {#- ON INTO WATCH: signed in, a swipe up in this drawing's full screen
@@ -147,8 +150,8 @@ Play {{ name|first_name }}’s {{ 'Flip' if sk and sk.kind == 'flip' and what ==
     for a drawing Skribl plays; one the site plays itself (`sk.api`, two
     hands) is the site's picture, with no paper of Skribl's to take off. #}
 {%- set wrap = sk.wrap if sk and not sk.api else none -%}
-{%- if sk and sk.canvas_w %}{{ skribl_inline(p.skribl_id, canvas_w=sk.canvas_w, canvas_h=sk.canvas_h, line_info=sk.line, bp=skribl_bp, line_waits=waits, marks=marks, full=true, full_meta=fm, api=sk.api, poster=sk.poster, label=lbl, wrap=wrap, sharp=sk.sharp, comes_off=sk.comes_off, ground=sk.ground, bloob=sk.bloob if not sk.api else none, bloob_at=bloob_at, signed=sk.signed) }}
-{%- else %}{{ skribl_inline(p.skribl_id, bp=skribl_bp, line_waits=waits, marks=marks, full=true, full_meta=fm, api=sk.api if sk else none, poster=sk.poster if sk else none, label=lbl, wrap=wrap) }}{% endif %}
+{%- if sk and sk.canvas_w %}{{ skribl_inline(p.skribl_id, canvas_w=sk.canvas_w, canvas_h=sk.canvas_h, line_info=sk.line, bp=skribl_bp, line_waits=waits, marks=marks, full=true, full_meta=fm, api=sk.api, poster=sk.poster, label=say.label, told=say.told, wrap=wrap, sharp=sk.sharp, comes_off=sk.comes_off, ground=sk.ground, bloob=sk.bloob if not sk.api else none, bloob_at=bloob_at, signed=sk.signed) }}
+{%- else %}{{ skribl_inline(p.skribl_id, bp=skribl_bp, line_waits=waits, marks=marks, full=true, full_meta=fm, api=sk.api if sk else none, poster=sk.poster if sk else none, label=say.label, told=say.told, wrap=wrap) }}{% endif %}
 {%- endmacro %}
 
 {#  DRAW BACK, TWO HANDS, HERS NOT SHOWN (the first and third answers): his

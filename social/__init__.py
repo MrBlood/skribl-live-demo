@@ -585,8 +585,15 @@ def init_social(app, *, session=None, url_prefix="", skribl_blueprint="skribl"):
     # place, each written once; app-wide, as first_name is, so a macro
     # imported without its page's context says them too.
     from .cards import HELP_CARDS
-    from .words import MAKE_WORDS, SITE_WORDS
+    from .words import MAKE_WORDS, SITE_WORDS, heard as _heard
     bp.add_app_template_global(SITE_WORDS, "site_words")
+    # ...and what a drawing shows, for somebody who can't see it, each half and
+    # whole (Skribl's telling.py): a player's, a tile's, a small picture's.
+    from skribl import heard_as as _heard_as, said_inks as _said_inks, told_in as _told_in
+    bp.add_app_template_global(_heard, "heard")
+    bp.add_app_template_global(_heard_as, "heard_as")
+    bp.add_app_template_global(_told_in, "told_in")
+    bp.add_app_template_global(lambda sk: "" if not sk or sk.get("api") or sk.get("wrap") is not None else _said_inks(sk.get("inks")), "said_inks")
     # THE NAMES (the owner's naming brief, Dec 16; social/brand.py): the
     # product's and the mascot's, the homepage's headline and title, read at
     # each use, so every page, its tab and its preview say the one source.

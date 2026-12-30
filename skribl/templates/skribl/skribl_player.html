@@ -16,11 +16,13 @@
   {% if og_url %}<meta property="og:url" content="{{ og_url }}">{% endif %}
   {% if og_image %}<meta property="og:image" content="{{ og_image }}">
   <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">{% endif %}
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="{{ aloud.told or (og_title ~ aloud.knows) }}">{% endif %}
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="{{ og_title }}">
   <meta name="twitter:description" content="{{ og_description }}">
-  {% if og_image %}<meta name="twitter:image" content="{{ og_image }}">{% endif %}
+  {% if og_image %}<meta name="twitter:image" content="{{ og_image }}">
+  <meta name="twitter:image:alt" content="{{ aloud.told or (og_title ~ aloud.knows) }}">{% endif %}
 
   {% include 'skribl/_skribl_app_identity.html' %}
   <!-- player.css, NOT styles.css: a derived strict subset of the rules a
@@ -117,8 +119,11 @@
     <img id="photoBgImg" class="photo-bg-img" style="display:none" alt="">
     {# The player's canvas is read-only, so it is simply an image with the
        post's title for a name (SK-AUD-004). Server-rendered, because app.js
-       is on a byte ratchet and its reachable lines sit at their ceiling. #}
-    <canvas id="canvas" role="img" aria-label="{{ og_title }} — a {{ W.piece }}, playing back"></canvas>
+       is on a byte ratchet and its reachable lines sit at their ceiling.
+       WHAT IT SHOWS COMES FIRST, for somebody who can't see it (telling.py),
+       or the colors it is drawn in where nobody has said. One wrapped in paper
+       says neither until it is opened (lib/wrapopen.js open, data-told). #}
+    <canvas id="canvas" role="img" aria-label="{{ aloud.told ~ ' ' if aloud.told }}{{ og_title }} — a {{ W.piece }}, playing back{{ aloud.knows }}"{% if aloud.later %} data-told="{{ aloud.later }}"{% endif %}></canvas>
     {#- THE POST'S OWN PICTURE, AT ONCE (the posting mock's 2b, B): the card
         made when it was posted, cropped back to the drawing where the canvas
         is, while the drawing itself arrives and paints. app.js places it and

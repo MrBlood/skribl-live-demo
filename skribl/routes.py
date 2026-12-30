@@ -39,6 +39,7 @@ from .mediameta import STRIPPED, strip_payload
 from .storage import KEY_RE
 from .ratelimit import (_client_ip, _rate_commit_post, _rate_key, _rate_limited,
                         _rate_release_post, _rate_reserve_post)
+from .telling import inks_of, knows, told_in
 from .validation import _decode_data_url_audio, _decode_data_url_image
 from .creation import (CLIENT_TOKEN_RE, SkriblIdempotencyRace, SkriblRejected,
                        SkriblUnavailable, create_post, replace_post)
@@ -744,6 +745,8 @@ def register_routes(bp, *, index_route=False):
         kind = None             # "pad" or "flip", for the page's words (page_words)
         bloob = {}              # whether there is something on its back for whoever is looking (bloobs.py)
         signed = None           # ...and its maker's name, where a host gives one (models.set_signature_resolver)
+        wrapped = None          # whether it is wrapped in paper: then it says nothing of what is in it until it is opened
+        aloud = {}              # what it shows, for somebody who can't see it (telling.py)
         try:
             # A savepoint, not a rollback: this route is render-always by
             # design, so a database error must not take the page down — but the
@@ -771,10 +774,10 @@ def register_routes(bp, *, index_route=False):
                         # where the post's picture (made with the paper on)
                         # would be. Read in the same statement, and only where
                         # the site keeps it (skribl/papers.py).
-                        got = (q.add_columns(SkriblPostPaper.ground)
+                        got = (q.add_columns(SkriblPostPaper.ground, SkriblPostPaper.post_id)
                                .outerjoin(SkriblPostPaper, SkriblPostPaper.post_id == SkriblPost.id)
                                .first())
-                        post, ground = got if got is not None else (None, None)
+                        post, ground, wrapped = got if got is not None else (None, None, None)
                     else:
                         post = q.first()
                 # Treat a post the viewer may not read as absent: the shell
@@ -796,6 +799,9 @@ def register_routes(bp, *, index_route=False):
                     ground = None
                 if post is not None:
                     title, caption, kind = post.title, post.caption, post.kind
+                    item = {"told": post.told, "inks": post.inks, "line": post.line, "wrap": {} if wrapped is not None else None}
+                    aloud = {"told": told_in(item), "knows": "" if told_in(item) else knows(item),
+                             "later": told_in(dict(item, wrap=None)) if item["wrap"] is not None else None}
                     bloob = bloob_told(post, bp.skribl_current_user_id())
                     # THE PAGE AT ONCE (the posting mock's 2b, B). A long
                     # drawing's payload takes seconds to arrive and to paint,
@@ -867,7 +873,7 @@ def register_routes(bp, *, index_route=False):
             og_image=url_for(".skribl_card", public_id=public_id, _external=True),
             og_url=url_for(".skribl_player", public_id=public_id, _external=True),
             pre=pre, pre_title=title, pre_caption=caption, paper_ground=ground,
-            skribl_brand=brand, post_kind=kind, signed=signed, **bloob,
+            skribl_brand=brand, post_kind=kind, signed=signed, aloud=aloud, **bloob,
         ), (404 if found is False else 200), ({"Cache-Control": "private, no-store"} if bloob.get("bloob") == "me" else {})
 
     def _onward(post, always=False):
@@ -1887,6 +1893,10 @@ def register_routes(bp, *, index_route=False):
         # Its small one (/s/<id>/poster?w=s) the same.
         payload.pop("thumbnail", None)
         payload.pop("thumbnailSmall", None)
+        # THE COLORS IT IS DRAWN IN (telling.py), for a post from before they
+        # were kept: the drawing is in hand here, and never in a feed. Once.
+        if post.inks is None:
+            post.inks = inks_of(payload)
 
         # ITS OWN WORDS, for its maker about to change it (?for=edit; bloobs.py), with the look they are opened again with: the
         # one place a drawing is handed out with them, and to nobody else. (A change that says nothing of them leaves them.)
@@ -1894,6 +1904,8 @@ def register_routes(bp, *, index_route=False):
             words = bloob_for(public_id, bp.skribl_current_user_id())[1]
             if words and "look" in words:
                 payload["bloob"] = words
+            # ...and what it shows, for somebody who can't see it, "" for nothing said.
+            payload["told"] = post.told or ""
 
         body = {
             "id": post.public_id,
