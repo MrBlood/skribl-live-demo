@@ -249,8 +249,9 @@ with sync_playwright() as pw:
         whole = [pg.evaluate(PART)]
         before, own, pts = pg.evaluate(SAY), pg.evaluate(LINES), pg.evaluate("() => JSON.stringify(strokes)")
         check("off to start: its card says the drawing keeps its own pace, and nothing more", before["card"] and before["on"] == "false" and before["sub"] == "Your drawing keeps its own pace." and not before["near"], json.dumps(before))
-        # The lane's blocks, on every frame of the change, by the frames' own time.
-        pg.evaluate("""() => { window.__g = []; const root = document.getElementById('musicTimeline'), f = (t) => { if (root._painted && root._painted.marks.length) __g.push([document.timeline.currentTime, root._painted.marks.map(m => m[0])]); if (__g.length < 90) requestAnimationFrame(f); }; requestAnimationFrame(f); }""")
+        # The lane's blocks, on every frame of the change, by the frames' own time. (This looks before the lane has moved in the same frame, so what it sees is what the
+        # frame before it left: read against its own time, a page held up made the step after it a hop.)
+        pg.evaluate("""() => { window.__g = []; let was = document.timeline.currentTime; const root = document.getElementById('musicTimeline'), f = (t) => { if (root._painted && root._painted.marks.length) __g.push([was, root._painted.marks.map(m => m[0])]); was = t; if (__g.length < 90) requestAnimationFrame(f); }; requestAnimationFrame(f); }""")
         pg.click("#musicInTimeOn")
         pg.wait_for_timeout(1700)
         on, fitted, glide = pg.evaluate(SAY), pg.evaluate(LINES), pg.evaluate("() => window.__g")
