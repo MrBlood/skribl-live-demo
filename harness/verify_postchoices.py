@@ -75,7 +75,9 @@ with sync_playwright() as pw:
     @part(1)
     def _():
         W, C, X, S, P = ["Words", "With it"], ["Appear", "Ink"], ["Wrap", "Finished"], ["Speed", "Auto"], ["Plays", "Once"]
-        want = {("the Pad", True): [W, C, X, S, P], ("the Pad", False): [X, S, P], ("Flip", True): [W, C, ["Wrap", "Page 1"], P], ("Flip", False): [["Wrap", "Page 1"], P]}
+        # (With no words behind it the drawing can still be described, for somebody who can't see it: verify_told.)
+        N = ["Words", "None yet"]
+        want = {("the Pad", True): [W, C, X, S, P], ("the Pad", False): [N, X, S, P], ("Flip", True): [W, C, ["Wrap", "Page 1"], P], ("Flip", False): [N, ["Wrap", "Page 1"], P]}
         got, kept = {}, {}
         for (where, words), w in want.items():
             s = sheet(where, words)
@@ -162,7 +164,9 @@ with sync_playwright() as pw:
           if (performance.now() - t0 < ms) requestAnimationFrame(f); }); }"""
         for name, kw in (("moving", {}), ("Reduce Motion", {"reduced_motion": "reduce"})):
             s = sheet("the Pad", viewport={"width": 1504, "height": 744}, **kw)
-            for key in ("comes", "words"):
+            s.pg.locator("#postChoice-plays").click()      # (the shortest of the rows, and then the tallest, and back)
+            s.pg.wait_for_timeout(850)
+            for key in ("comes", "plays"):
                 s.pg.evaluate(FOOT, 700)
                 s.pg.locator(f"#postChoice-{key}").click()
                 s.pg.wait_for_timeout(850)
@@ -172,9 +176,9 @@ with sync_playwright() as pw:
                 step = max(abs(q[1] - a[1]) / max(1, (q[0] - a[0]) / 16.7) for a, q in zip(f, f[1:]))
                 seen[f"{name}, {key}"] = {"way": round(way, 1), "places": len({z[1] for z in f}), "step": round(step, 1), "frames": len(f)}
             s.close()
-        on = [seen["moving, comes"], seen["moving, words"]]
+        on = [seen["moving, comes"], seen["moving, plays"]]
         check("on a desk the card grows at its foot as a taller row comes up and shrinks as it goes, over many frames, none a jump", all(z["way"] >= 25 and z["places"] >= 6 and z["step"] <= 0.45 * z["way"] for z in on), json.dumps(seen))
-        check("...and under Reduce Motion, at once", all(seen[f"Reduce Motion, {k}"]["places"] <= 2 for k in ("comes", "words")), json.dumps(seen))
+        check("...and under Reduce Motion, at once", all(seen[f"Reduce Motion, {k}"]["places"] <= 2 for k in ("comes", "plays")), json.dumps(seen))
         s = sheet("the Pad", **OWNERS)
         again = s.pg.evaluate("""() => { const q = document.getElementById('postSheet'); q.classList.add('is-rewrap'); return new Promise((ok) => setTimeout(() => ok([document.getElementById('postChoices').getClientRects().length,
           [...document.querySelectorAll('.post-room')].filter((r) => r.getClientRects().length).map((r) => r.id), document.getElementById('postWrap').getClientRects().length]), 120)); }""")
