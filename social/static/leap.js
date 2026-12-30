@@ -85,21 +85,22 @@
       spot.animate([{ opacity: 0 }, { opacity: 1, offset: 0.12 }, { opacity: 1, offset: 0.86 }, { opacity: 0 }], { duration: 2200, fill: 'both' }).onfinish = end;
       return done();
     }
-    var big = at.w > 200 ? 1.2 : 1, before = lit ? 520 : 0, one = (RISE + HANG + DROP) * big, all = before + one * at.times, k = function (ms) { return ms / one; };
+    var big = at.w > 200 ? 1.2 : 1, before = lit ? 520 : 0, one = (RISE + HANG + DROP) * big, all = before + one * at.times, k = function (ms) { return ms / one; }, last;
     him.style.transform = y(-0.1); strip.style.transform = pose(1);
     for (var n = 0; n < at.times; n++) (function (n) {
       var top = at.times > 1 && !n ? at.up * 0.72 : at.up, o_ = { duration: one, delay: before + n * one, fill: n ? 'forwards' : 'both' };
       // Up as anything thrown goes, fast and then slower; a moment in the air, never quite still; and down as anything falls.
-      him.animate([{ transform: y(0), easing: 'cubic-bezier(.25,.46,.45,.94)' }, { transform: y(top), offset: k(RISE * big), easing: 'cubic-bezier(.4,0,.6,1)' },
+      last = him.animate([{ transform: y(0), easing: 'cubic-bezier(.25,.46,.45,.94)' }, { transform: y(top), offset: k(RISE * big), easing: 'cubic-bezier(.4,0,.6,1)' },
         { transform: y(top + 0.05), offset: k((RISE + HANG / 2) * big), easing: 'cubic-bezier(.4,0,.6,1)' }, { transform: y(top), offset: k((RISE + HANG) * big), easing: 'cubic-bezier(.55,.085,.68,.53)' },
         { transform: y(-0.02) }], o_);
       strip.animate([{ transform: pose(1), easing: 'step-end' }, { transform: pose(2), offset: k(150 * big), easing: 'step-end' }, { transform: pose(3), offset: k(RISE * big), easing: 'step-end' },
         { transform: pose(4), offset: k((RISE + HANG) * big), easing: 'step-end' }, { transform: pose(4) }], o_);
     })(n);
-    if (lit) lit.animate([{ opacity: 0, easing: 'ease-in-out' }, { opacity: 1, offset: 440 / (all + 480), easing: 'linear' }, { opacity: 1, offset: (all + 40) / (all + 480), easing: 'ease-in-out' }, { opacity: 0 }],
+    if (lit) last = lit.animate([{ opacity: 0, easing: 'ease-in-out' }, { opacity: 1, offset: 440 / (all + 480), easing: 'linear' }, { opacity: 1, offset: (all + 40) / (all + 480), easing: 'ease-in-out' }, { opacity: 0 }],
       { duration: all + 480, fill: 'both' });
     setTimeout(done, all - DROP * big);
-    setTimeout(end, all + (lit ? 500 : 20));
+    // (Taken away as the last of it ends, by its own clock: the page's runs on while a slow phone sets out on the drawing, and he would be gone in the middle of his fall.)
+    if (last.finished) last.finished.then(end, end); else last.onfinish = end;
   }
   function end() { [spot, behind].forEach(function (e) { if (e && e.parentNode) e.parentNode.removeChild(e); }); page.classList.remove('is-leapt'); done(); }
 
