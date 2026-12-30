@@ -9037,3 +9037,40 @@ beside what they are, so one that never touched them leaves what the post has by
 A comment's drawing, a letter's and a face take none, at any address.
 
 Checks: `verify_told.py`.
+
+## 169. Blooby leaps as a drawing goes up (Dec 30)
+
+The owner: "I like it with the blooby jumping when the post goes through", then a Yes to "It's
+posted" and to "Your very first drawing" on the page "Where Blooby turns up". So on the post's own
+page, for its maker, once: he leaps out from behind the top of the drawing, his arms in the air,
+and as he drops back the drawing begins to draw itself.
+
+**Who is shown him.** A post's answer sends its maker to `/p/<id>?note=posted` (`posts.py`
+JUST_POSTED: a new drawing, one as art, one with somebody's post under it, a draw-back, an older
+drawing made a post, and the same one pressed twice; never words by themselves). `leaps()` lets him
+leap there only for its maker, and for ten minutes; the address loses the note at once (`leap.js`),
+so a reload, a Back and the address passed on are the page as any other. Nobody else's page has him,
+or his files.
+
+**Where he leaps from** is measured, never worked out, since it turns on words that wrap and on the
+drawing's shape. On a phone, the top of the drawing, at its right, where the head's words are not.
+THE VERY FIRST of their own (a draw-back is half somebody else's, and a newcomer's hello to Blooby is
+one) is a big leap, twice as wide, from behind the bar at the screen's foot, where that leaves the
+drawing alone; under a tall one there is no such room, and he leaps twice. On a desk the drawing
+stands at the very top of the window, so he comes up from the window's foot, under the talk, where a
+new post has nothing yet.
+
+**Never on the drawing, and nothing waits for him.** Not a dot of the drawing is different for him or
+for his light. A tap goes through him. His picture is waited for a second and a half and no more; the
+name of a first one with words is asked for as he drops back (section 163). With no motion wanted he
+comes and goes as a fade and stands still between.
+
+**His light.** His line is a dark ink and his shoes are two loops of it with nothing in them, so on a
+dark page neither would show. The lamp he has when the app opens hangs over him (`lamp.js`): on before
+he comes, off after, painted a dot at a time with a speckle, as the splash's is, so that no phone makes
+stripes of it. By day the page is his light. `BloobyLight(wide, tall, over)` is there for wherever else
+he turns up.
+
+**He is the splash's own strip** (`brand/blooby-splash-jump.webp`), so there is one Blooby that leaps.
+
+Checks: `verify_leap.py`.

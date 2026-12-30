@@ -339,6 +339,13 @@ stays a sleep.
   input by `tools/artdraw.py` on `tools/handmotion.py`'s hand;
   `tools/review_art.py` shows each in the player before it ships. The clips
   are recorded inside a practice Blooby by `tools/make_help_clips.py`.
+- `verify_leap.py` — Blooby leaps as a drawing goes up: for its maker alone,
+  once, and never for words by themselves; held at his highest, on a phone and a
+  desk, by day and in the dark, a wide drawing or a tall one, an ordinary one or
+  the very first, he is whole and not a dot of the drawing is different for him
+  or for his light; nothing in his shoes, and their line dark on the light; the
+  drawing begins as he drops back, and plays all the same where his picture never
+  comes; a glide, and with no motion wanted a fade. LEAP_ONLY=<n>[,<m>].
 - `verify_bloobyhelp.py` — How it works on Blooby is Blooby's: all it says in
   the Pad and in Flip, alone and inside what somebody is writing, has no word
   of Skribl's by itself; every place that teaches posting says where it goes

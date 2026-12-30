@@ -352,6 +352,7 @@ BATCHES = [
     ["verify_still.py"],                   # measures -- the same: how far out the rings are at each moment of a flight
     ["verify_told.py"],                    # in process, a database of its own, and in a browser
     ["verify_bloobyhelp.py"],              # in process, a database of its own, and in a browser
+    ["verify_leap.py"],                    # measures — his leap, frame by frame
     ["verify_latestore.py"],               # measures -- a store that refuses what a flip kept there, and each save after it
     ["verify_postwords.py"],               # measures -- two tabs of one browser, as verify_twotabs
     ["verify_padedges.py"],                # measures — canvas pixels: an export mid-replay, a draft's see-through strokes
