@@ -1042,3 +1042,9 @@ the row under the drawing.
       Done keeps them.
 - [ ] **Who can draw back**, in your own ⋯: press a choice at the foot of the screen →
       the line under it comes up into sight.
+
+## How it works shows Blooby (Dec 30)
+
+- [ ] The Pad's ⋯, "How the Pad works": the Post card says "Put it on Blooby", and its clip ends on a post's own page, the drawing drawing itself.
+- [ ] How Blooby works, "The Pad": the same page, over a post; its answer to "post" says to tap Add, and the button at the top says Add.
+- [ ] Any clip, as it plays: the menu it opens is the one you have (Studio, "Everyone's art on Blooby").

@@ -338,7 +338,13 @@ stays a sleep.
   strokes, `tools/artworks.py` and `tools/flipworks.py`, performed as real pen
   input by `tools/artdraw.py` on `tools/handmotion.py`'s hand;
   `tools/review_art.py` shows each in the player before it ships. The clips
-  are recorded from the app by `tools/make_help_clips.py`.
+  are recorded inside a practice Blooby by `tools/make_help_clips.py`.
+- `verify_bloobyhelp.py` — How it works on Blooby is Blooby's: all it says in
+  the Pad and in Flip, alone and inside what somebody is writing, has no word
+  of Skribl's by itself; every place that teaches posting says where it goes
+  there, and names the button that is there; what the Post tip names is on the
+  sheet, and pressing it does what it says; and every clip was filmed inside
+  Blooby and is the one that was. BLOOBYHELP_ONLY=<n>[,<m>].
 - `verify_keys.py` — the global keydown map. flip.js attaches eight listeners,
   five of them Escape, and ArrowLeft/Right were once bound twice and both
   fired on one press.

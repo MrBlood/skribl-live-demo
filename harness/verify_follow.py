@@ -249,8 +249,9 @@ with sync_playwright() as pw:
         whole = [pg.evaluate(PART)]
         before, own, pts = pg.evaluate(SAY), pg.evaluate(LINES), pg.evaluate("() => JSON.stringify(strokes)")
         check("off to start: its card says the drawing keeps its own pace, and nothing more", before["card"] and before["on"] == "false" and before["sub"] == "Your drawing keeps its own pace." and not before["near"], json.dumps(before))
-        # The lane's blocks, on every frame of the change, by the frames' own time.
-        pg.evaluate("""() => { window.__g = []; const root = document.getElementById('musicTimeline'), f = (t) => { if (root._painted && root._painted.marks.length) __g.push([document.timeline.currentTime, root._painted.marks.map(m => m[0])]); if (__g.length < 90) requestAnimationFrame(f); }; requestAnimationFrame(f); }""")
+        # The lane's blocks, on every frame of the change, by the frames' own time. (This looks before the lane has moved in the same frame, so what it sees is what the
+        # frame before it left: read against its own time, a page held up made the step after it a hop.)
+        pg.evaluate("""() => { window.__g = []; let was = document.timeline.currentTime; const root = document.getElementById('musicTimeline'), f = (t) => { if (root._painted && root._painted.marks.length) __g.push([was, root._painted.marks.map(m => m[0])]); was = t; if (__g.length < 90) requestAnimationFrame(f); }; requestAnimationFrame(f); }""")
         pg.click("#musicInTimeOn")
         pg.wait_for_timeout(1700)
         on, fitted, glide = pg.evaluate(SAY), pg.evaluate(LINES), pg.evaluate("() => window.__g")
@@ -259,9 +260,13 @@ with sync_playwright() as pw:
         check("on, the replay is as long as the music, and the drawer says so in its own words", fitted["end"] == 16000 and fitted["rest"] and on["on"] == "true" and "lasts as long" in on["line"] and on["name"].endswith("16s") and on["badge"] == "0:16"
               and on["sub"] == "It lasts as long, and its lines start on the beat." and on["near"] and not on["times"], json.dumps({**on, "end": fitted["end"]}))
         last = [(t, m[-1]) for t, m in glide]           # her last whisker's block: the one with the farthest to go
-        moved = [abs(c[1] - a[1]) * 16.7 / max(16.7, min(c[0] - a[0], 50)) for a, c in zip(last, last[1:])]
+        # (A step is judged for a frame of ordinary length, however long the frame before it was; and a glide takes its time, by the frames' own clock, where a hop
+        #  is one frame. Counted in frames, and a long one's step taken for three frames' at most, a page held up was "19 of 35px in a step", and main was red, Dec 30.)
+        moved = [abs(c[1] - a[1]) * 16.7 / max(16.7, c[0] - a[0]) for a, c in zip(last, last[1:])]
         far = abs(last[-1][1] - last[0][1])
-        check("...its lines glide to their places in the strip, no frame's step more than a third of the way", far > 20 and max(moved) < far / 3 and sum(m > 0.3 for m in moved) >= 6, f"{far:.0f}px, the biggest step {max(moved):.1f}px, over {sum(m > 0.3 for m in moved)} frames")
+        off = max((t for t, x in last if abs(x - last[0][1]) <= 0.3), default=0)
+        took = min((t for t, x in last if t > off and abs(x - last[-1][1]) <= 0.3), default=0) - off
+        check("...its lines glide to their places in the strip, no frame's step more than a third of the way, and it takes its time", far > 20 and max(moved) < far / 3 and took > 100, f"{far:.0f}px, the biggest step {max(moved):.1f}px, in {took:.0f} ms")
         check("...and the drawing itself is not touched: every point where it was, at the time it was drawn", pg.evaluate("() => JSON.stringify(strokes)") == pts)
         PLAY = """() => { window.__p = []; window.__e = 0; const t0 = performance.now(); document.getElementById('playBtn').click();
           const f = () => { if (playing) { const e = performance.now() - playStart; __p.push([e, playIndex, playTimeline.filter(p => p.playT <= e).length, _waLoop.playing() ? _waLoop.elapsed() * 1000 : null]); } else if (__p.length) { __e = performance.now() - t0; return; } requestAnimationFrame(f); }; requestAnimationFrame(f); }"""
