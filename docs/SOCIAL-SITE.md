@@ -9145,3 +9145,27 @@ top corners of it, as on his Home Screen icon. `him_holding` in `_him.html`; `hi
 there with it, still. With his picture, or theirs, not coming, the card is its words and opens it all the same.
 
 Checks: `verify_him.py` 11 and 12.
+
+## 173. Out of the Studio, Blooby pulls the cloth off (Dec 30)
+
+The owner's Yes to "Out of the Studio" on "Where Blooby turns up": "You've worked on a piece for days, and you release it. He pulls the cloth off." A piece released
+from the Studio comes up on its own page with a cloth over it. He looks over the top of it, takes hold, has a look down at it, and pulls; the piece is there, whole,
+for about a second, and then it draws itself.
+
+**When.** The Studio's Release posts the piece with its draft's id, and where that draft was hers and has gone with it (`posts.py`, `drop_draft`) the address says
+`note=released` instead of `note=posted`. `leaps()` hands its page the cloth, to its maker alone, once, for ten minutes, as it hands any other the leap (section
+169). SOMEBODY'S VERY FIRST drawing has the big leap wherever it is from: that is once, ever.
+
+**Covered from the start.** The page is sent covered (`is-covered`: the paper is bare, none of the drawing is seen), and `cloth.js` lays the cloth before the page is
+first shown. Not a dot of the drawing is to be seen until he pulls. Its script never coming, it uncovers itself in three seconds.
+
+**Where he is.** On a phone he looks over the drawing's top edge, as he leaps from behind it. On a computer the drawing stands at the very top of the window, so there he
+is between the cloth and the paper: the cloth comes down a little for him, and he goes down with it. The paper is bare behind him, so he never stands on a drawing.
+
+**Nobody waits who would rather not.** A touch on the cloth, or any key, and it is off at once. Its picture or his late, and the piece is simply there. With no motion
+wanted he holds it, still, and they fade.
+
+**The cloth is drawn by the Pad**, lilac with darker folds, one for each shape of paper (`brand/cloth-classic.webp`, `-wide`, `-square`, `-tall`) so that no line of
+it is stretched; `python3 harness/tools/blooby.py cloth social/static/brand` draws them. The page brings the one nearest its drawing's shape.
+
+Checks: `verify_cloth.py`.

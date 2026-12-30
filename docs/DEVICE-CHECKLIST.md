@@ -1073,3 +1073,10 @@ the row under the drawing.
 - [ ] On an account nobody has drawn back on: somebody draws back on a drawing of yours → Activity has a card at its top; Blooby comes up holding theirs, and his eyes smile twice, then for longer.
 - [ ] Touch it anywhere → their draw-back's own page. Back to Activity → it's a row like the others, and he isn't there.
 - [ ] The same in the dark: you can see all of his outline and both his hands, and "Your first one" is easy to read.
+
+## Out of the Studio (Dec 30)
+
+- [ ] Studio → a piece in progress → Release → Post as art: its page comes up with a lilac cloth over the drawing; Blooby looks over it, and pulls it off; a moment later it draws itself. Reload: no cloth.
+- [ ] Again with another, and touch the cloth before he pulls → it's off at once.
+- [ ] The same in the dark: a soft light behind him, and none of the drawing seen before he pulls.
+- [ ] Draw something and post it from the Pad, not from the Studio → he leaps, as before.

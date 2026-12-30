@@ -34,6 +34,8 @@
   var o = spot.getBoundingClientRect();      // (from where it stands, whatever it is placed by)
   spot.style.left = at.left - o.left + 'px'; spot.style.top = at.top - o.top + 'px'; spot.style.width = at.width + 'px'; spot.style.height = at.height + 'px';
   var him = doc.createElement('span'), frame = add('div', 'cloth-window', spot), mover = add('div', 'cloth-mover', frame), sheet = add('img', 'cloth-sheet', mover);
+  /* (Over the drawing he and his light are in a window of their own, as wide as the screen and no wider: past the side of it they would make the whole page wider.) */
+  var over_ = inside ? null : doc.createElement('div');
   him.className = 'cloth-him' + (inside ? ' is-inside' : ''); him.setAttribute('data-him', inside ? 'curtain' : 'cloth'); him.setAttribute('data-him-from', spot.getAttribute('data-him-from'));
   sheet.alt = '';
   var foot = inside ? Math.max(26, window.innerHeight - at.bottom) : 26;      // (coming down it hangs over what is under the drawing, to the foot of the window)
@@ -78,7 +80,10 @@
   Promise.all([both(sheet), both(early)]).then(function () {
     if (over || off) return;
     clearTimeout(late);
-    if (inside) { mover.insertBefore(him, null); if (still) mover.style.transform = 'translateY(' + SINK + 'px)'; } else spot.insertBefore(him, frame);
+    if (inside) { mover.insertBefore(him, null); if (still) mover.style.transform = 'translateY(' + SINK + 'px)'; } else {
+      over_.className = 'cloth-over'; over_.style.left = -at.left + 'px'; over_.style.width = doc.documentElement.clientWidth + 'px'; over_.style.height = at.top + 18 + 'px';
+      him.style.left = at.right - 74 + 'px'; over_.appendChild(him); spot.insertBefore(over_, frame);
+    }
     window.BloobyHim.look(spot);
     if (still) setTimeout(function () { off = true; page.classList.remove('is-covered'); then(spot.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 360, fill: 'both' }), function () { bare(); done(); }); }, 1300);
   }, function () { clearTimeout(late); bare(); done(); });

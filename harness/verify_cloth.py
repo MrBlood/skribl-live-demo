@@ -9,7 +9,7 @@ off." social/static/cloth.js, him.js (cloth, curtain); posts.py leaps(); brand/c
   2. COVERED, WHATEVER ITS SHAPE. On a phone and a desk, by day and in the dark, from before the page is first shown until he pulls, not a dot of the drawing is to
      be seen: not at an edge, not behind him, not while the cloth is still on its way.
   3. HE LOOKS OVER IT. Over the drawing's top edge on a phone, his hands on it and nothing else of him under it, the words at its head in front of his light; on a
-     desk he is between the cloth and the bare paper, and comes down with it.
+     desk he is between the cloth and the bare paper, and comes down with it. And the page is no wider for any of it, and its bar stays where it is.
   4. IN ORDER, AND A GLIDE. He looks over, takes hold, looks down at it, and pulls; it swings away with no hop; the piece is there whole for about a second; then it
      draws itself. One to be signed is asked for after that.
   5. NOBODY WAITS WHO WOULD RATHER NOT. A touch on the cloth, or a key, and it is off at once. Its picture or his never coming, or its script, the piece is there
@@ -204,6 +204,14 @@ with sync_playwright() as pw:
             around = {q: round(contrast((31, 27, 46), behind.getpixel((round((him[0] + x) * 2), round((paper[1] + y) * 2)))), 1) for q, (x, y) in {"over his head": (0, -90), "at his left": (-55, -40), "at his right": (55, -40)}.items()}
             check(f"a phone, {theme}: he looks over the top of the drawing, his hands on it, " + ("a light behind him that shows his line all the way round" if theme == "dark" else "no light but the page's"),
                   abs(him[1] - paper[1]) <= 1.5 and paper[0] < him[0] < paper[0] + paper[2] and f["up"] > 80 and lit == (1 if theme == "dark" else 0) and min(around.values()) >= 3 and on[1], json.dumps({"him": him, "paper": paper, "round him": around, "light": lit}))
+            s.close()
+        for screen, kw in (("a phone", PHONE), ("a desk", DESK)):
+            a = maker()
+            go, _ = released(a)
+            s = held(a, go["post"], color_scheme="dark", **kw)
+            s.go()
+            wide = {tuple(s.pg.evaluate("() => { const n = [...document.querySelectorAll('.nav')].find((e) => e.getClientRects().length); return [document.documentElement.scrollWidth - document.documentElement.clientWidth, innerWidth, Math.round(n.getBoundingClientRect().top)]; }")) for _ in range(24) if s.pg.evaluate(LOOK, [20, 10])}
+            check(f"{screen}: the page is as wide as the screen all along, and its bar stays where it is", len(wide) == 1 and next(iter(wide))[0] == 0 and next(iter(wide))[1] == kw["viewport"]["width"], json.dumps(sorted(wide)))
             s.close()
         a = maker()
         go, _ = released(a, lines=GRID)

@@ -3434,7 +3434,8 @@ a.post-face { text-decoration: none; }
 .cloth-window { position: absolute; z-index: 8; inset: -7px -6px; overflow: hidden; cursor: pointer; }
 .cloth-mover { position: absolute; inset: 0; transform-origin: 0 0; }
 .cloth-sheet { display: block; width: 100%; height: 100%; }
-.cloth-him { position: absolute; left: calc(100% - 74px); bottom: calc(100% - 1px); width: 0; height: 0; pointer-events: none; }
+.cloth-over { position: absolute; bottom: calc(100% - 18px); overflow: hidden; pointer-events: none; }
+.cloth-him { position: absolute; bottom: 17px; width: 0; height: 0; pointer-events: none; }
 .cloth-him.is-inside { left: 70%; bottom: 100%; }
 .cloth-him .him { z-index: 10; }
 .cloth-him .him-light { z-index: 8; opacity: 0; transition: opacity 0.36s ease; }
