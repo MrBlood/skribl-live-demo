@@ -1,8 +1,19 @@
 #!/usr/bin/env python3
 """Record the screen clips How it works plays -- from the real app, both themes.
 
-    python3 harness/tools/make_help_clips.py            # every clip
-    python3 harness/tools/make_help_clips.py music      # just these
+    CLIPS_SITE=FOLDER python3 harness/tools/make_help_clips.py            # every clip
+    CLIPS_SITE=FOLDER python3 harness/tools/make_help_clips.py music      # just these
+
+FILMED INSIDE BLOOBY, BY SOMEBODY WHO LIVES THERE (Dec 30; the owner: "It seems
+we have two separate platforms operating in juxtaposition"). FOLDER is a
+practice Blooby's (practice_site.py FOLDER PORT --dressed), and every clip
+begins where a person does: signed in, on the Studio, Draw or Flip pressed. Until
+then they were filmed in Skribl standing alone, and sixteen of thirty-eight
+showed what nobody on Blooby has: its Library, its public gallery, "Post to
+Skribl", a card that comes up once it is posted. So this films nothing else: a
+word of Skribl's own on the screen at any press stops it, by name. And what each
+clip was filmed in is written beside them (filmed.json), which
+verify_helpdemos.py reads.
 
 Some things are shown by the screen rather than by a drawing (adding a song,
 posting), so these are short silent videos of the real editor at phone size,
@@ -12,10 +23,11 @@ soft on a phone), cropped to the part of the screen that matters, and encoded
 H.264 with ffmpeg so every iPhone plays them. One per theme, so a clip always
 matches the app around it: skribl/static/help/clips/<name>-<dark|light>.mp4.
 
-Needs the local server (harness/bootstrap.sh) and ffmpeg.
+Needs that practice site up, started from the tree the clips are for, and ffmpeg.
 """
 import base64
 import io
+import json
 import math
 import os
 import pathlib
@@ -32,7 +44,13 @@ sys.path.insert(0, str(HERE.parent))
 import browsing  # noqa: E402
 
 OUT = ROOT / "skribl" / "static" / "help" / "clips"
-BASE = os.environ.get("SKRIBL_BASE", "http://127.0.0.1:5001")
+# The practice Blooby, and who is at the Pad.
+SITE = os.environ.get("CLIPS_SITE", "")
+WHO = os.environ.get("CLIPS_WHO", "mira")
+BASE = json.loads((pathlib.Path(SITE) / "site.json").read_text())["base"] if SITE else ""
+HOUSE = "Blooby"
+# What only Skribl by itself says or has. (A drawing kept as a file is a .skribl anywhere.)
+OLD = r"""() => { const t = document.body.innerText, m = t.match(/(?<![.\w])skribl\b[^\n]*|[^\n]*\bpublic gallery\b[^\n]*|\blibrary\b/i); return m && m[0].slice(0, 80); }"""
 # Phone WIDTH, so the phone layout; a tall screen, so opening a drawer never
 # scrolls the page and a fixed crop holds the whole gesture.
 VW, VH, DPR = 390, 1300, 2
