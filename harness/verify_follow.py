@@ -117,6 +117,11 @@ def pad(b, opts=DESK, *, drawing="cat", song=True, on=False, ctx=None, path="/sk
         pg.set_input_files("#musicInput", SONG)
         pg.wait_for_function("() => !!currentAudioBuffer && audioDuration > 15", timeout=20000)
         pg.wait_for_function("() => !document.querySelector('#musicDoors .dp-tile[data-dp=\"beat\"]').classList.contains('listening')", timeout=20000)
+        # HEARD, AND ITS ENDS AT REST, in that order. A song Skribl has heard is given its beat, and its loop glides to the part Skribl would pick: a loop set
+        # here in the middle of that glide is glided over, and this one of 16 s became 8.25. (Main red after #1609, the postgresql lane: a half beat at
+        # 8.2452, a line let go of in the second round. The same two rows, with the same numbers, every time on a page slowed six times.)
+        pg.wait_for_function("() => !!musicTempo && !!musicTempo.heard", timeout=20000)
+        pg.wait_for_function("() => { const z = window.__ends = (window.__ends || []).concat(trimEnd).slice(-10); return z.length === 10 && z.every((v) => v === trimEnd); }", timeout=20000)
         pg.evaluate("(on) => { trimStart = 0; trimEnd = 16; loopCrossfadeMs = 0; musicTempo = { bpm: 120, phase: 0 }; musicFollow = on ? { near: 100 } : null; updateTrimUI(); syncMusicDrawer(); }", on)
     return ctx, pg
 
