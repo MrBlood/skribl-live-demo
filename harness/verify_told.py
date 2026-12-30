@@ -287,6 +287,9 @@ with sync_playwright() as pw:
       return { sheet: r(P), pic: r(pic.firstElementChild || pic), frame: r(pic.matches('[data-tell-pic]') ? pic.firstElementChild : pic), box: r(box), done: r(done), over: P.scrollHeight - P.clientHeight, foot: vv.height, on: [hit(box), hit(done)], caret: document.activeElement === box, size: parseFloat(getComputedStyle(box).fontSize),
         named: (document.getElementById(P.getAttribute('aria-labelledby')) || {}).textContent, modal: P.getAttribute('role') + ' ' + P.getAttribute('aria-modal') }; }"""
 
+    # ...once it has risen: its foot on the screen's, or a desk's card in the middle of it, and nothing of it under way.
+    RISEN = """(q) => { const e = document.querySelector(q), r = e.getBoundingClientRect(); return e.getAnimations().every((a) => a.playState !== 'running') && (Math.abs(r.bottom - innerHeight) < 1.5 || Math.abs((r.top + r.bottom) / 2 - innerHeight / 2) < 2); }"""
+
     def stands(z, foot, least=120):
         """The place whole over whatever is at the foot of the screen: its drawing, its box and Done in sight, nothing to scroll."""
         return (z["over"] <= 0 and z["on"] == [True, True] and z["caret"] and z["size"] >= 16 and z["sheet"][1] >= 0 and z["done"][3] <= foot + .5 and z["pic"][3] <= z["box"][1] and z["box"][3] <= z["done"][1] and z["pic"][2] - z["pic"][0] >= least and z["pic"] == z["frame"]
@@ -307,7 +310,7 @@ with sync_playwright() as pw:
         check("on your own drawing's ⋯ there is Describe it, right under Edit post", acts[:3] == ["edit", "describe", "bookmark"], json.dumps(acts))
         s.pg.locator('[data-act="describe"]').tap()
         s.pg.wait_for_function("() => document.getElementById('tellSheet').classList.contains('is-open')")
-        s.pg.wait_for_timeout(420)
+        s.pg.wait_for_function(RISEN, arg="#tellSheet .make-sheet")
         low = s.pg.evaluate(PLACE, "#tellSheet .make-sheet")
         s.pg.evaluate("(k) => __keyboard(k)", KEYS)
         s.pg.wait_for_timeout(420)
@@ -439,7 +442,7 @@ with sync_playwright() as pw:
         t = s.pg.locator("#postTellBtn")
         (t.tap if s.touch else t.click)()
         s.pg.wait_for_function("() => !!window.SkriblDescribe && SkriblDescribe.isOpen()")
-        s.pg.wait_for_timeout(380)
+        s.pg.wait_for_function(RISEN, arg=".tell")
 
     told = lambda s: s.pg.evaluate("() => bloob.told()")  # noqa: E731
     is_open = lambda s: s.pg.evaluate("() => [SkriblDescribe.isOpen(), !document.querySelector('.tell-over').hidden, document.getElementById('postOverlay').classList.contains('open')]")  # noqa: E731
