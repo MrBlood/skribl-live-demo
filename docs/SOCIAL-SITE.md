@@ -8817,7 +8817,7 @@ is found again the next time. The arrow keys move it too.
 **How the words come** (`skribl/bloobs.py` COMES; the owner's yes to six ways, one
 at a time, evening first). On the Post sheet the drawing has their name on it, in its
 corner, in place of the two little tabs: touched, it shows what whoever meets it will
-see. Under "How it comes, when your name is touched", each way is a small picture of
+see. Under "Words appear when your name is touched", each way is a small picture of
 that very drawing and those words; pressed, it plays on the big one, and goes with
 the post. EVENING (`lib/evening.js`): the sky goes through its colours over the
 drawing, any drawing, a photo too; the drawing is a silhouette; the stars come out,
@@ -8943,11 +8943,11 @@ the words are, how they come, Wrap, Viewers start at, Plays. For a drawing with 
 was 1,135px in a phone's 800. The owner picked B of "Two big menus, made small", with
 five buttons.
 
-**A button for each choice** (Words, Comes, Wrap, Speed, Plays), its mark over its name
+**A button for each choice** (Words, Appear, Wrap, Speed, Plays), its mark over its name
 over what is picked: With it, Tide, Finished or At 0:12 or Page 3 or a paper's own name,
 Auto, Once. Under them is the row of whichever is up, the same row it always was, every
 control in it. A button is there where its row is: no words behind the drawing, no Words
-and no Comes; no speeds in a Flip; and where only one row is left (a wrap done again)
+and no Appear; no speeds in a Flip; and where only one row is left (a wrap done again)
 there are no buttons, and it stands alone. The first is up until somebody picks another,
 and theirs is kept while the page is.
 
@@ -8958,6 +8958,14 @@ tallest row has the window's room (`lib/postsheet.js` holdTop). The drawing is t
 was on a phone, and larger on a short desk window (248 by 186 where it was 213 by 160). A
 tall drawing under its two tabs gives a little of its height, so that who its words are for
 stays in sight over Post.
+
+**Appear is how the words come.** It was called Comes until the evening of the day it
+was built: half of "how it comes", under a star over a wave, a bit of every way at once.
+The owner picked A of "The Comes button": read along the row it says what it does, Words,
+Appear, and its mark is that of the way that is picked (a line of the pen for Ink, a moon
+for Evening, a wave for the Tide), one fading into the next. Its row says it whole:
+"Words appear when your name is touched". A new way brings its own mark, in one row of
+the sheet's own table (`_ways`, `skribl/_skribl_post.html`).
 
 They are tabs: one stop for Tab, the arrows, Home and End between them
 (`lib/postchoices.js`; `skribl/_skribl_post.html` writes the buttons and the rooms).

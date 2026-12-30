@@ -81818,3 +81818,30 @@ LEARNED.
 - A PHONE IN A CHECK HAS ITS HOME BAR (harness/tools/ownphone.py): without it the sheet's new check was 34px kinder than the owner's phone.
 - TWO CHANGES THAT WAIT ON THE SAME MACHINES GO THROUGH ONE WHOLE RUN, the second branch holding the first; each still merges by itself.
 - THIS SESSION WAS THE EIGHTH IN A ROW opened one by the other, and the app allows eight: the owner opens the next one, and the count starts again.
+
+## After v331 -- The Comes button is Appear, and its mark is the way that is picked (Dec 29, evening; the owner's pick A; for the owner alone, as the signature is)
+
+THE ASK (Dec 29, ~2:33 PM, with a close-up of the button): "Next session, let's take a look at the  "comes" icon and text.  What does it do (text) and what icon would be better?" First on the shelf, and the first thing of the session they opened at 5:45 PM: "Max effort. Read docs/NEXT-SESSION.md on main and do what it says.  Also start with the shelf artifact from the last session".
+
+THE PAGE, "The Comes button": https://claude.ai/artifact/CokDBjHgknGSXh5ikLCC7t (the owner's alone). Today's beside three, on the real Post sheet of a practice Blooby, their phone's frame and their computer's window, light and dark; the two pictures of the four were in the conversation too, with the question in words under them.
+WHY TODAY'S FAILED: "Comes" is half of "how it comes", and its mark was a star over a wave, a bit of every way at once and so none.
+- A, APPEAR (Cal's pick): along the row it says what it does, Words, Appear; the mark is whichever way is picked, a line of the pen for Ink, a moon for Evening, a wave for the Tide; the row says it whole, "Words appear when your name is touched".
+- B, TOUCH: a finger, always the same. Clear about when, quiet about what.
+- C, MAGIC: the most playful word; but a wand with stars is what many apps put on their AI button now, and this is a person's own hand. (Today's own star was that one too.)
+THE OWNER'S PICK, about 6:25 PM: "A on the comes button".
+
+CONTRAST, as painted, and today's inks on today's grounds: the name 18.1 to 1 (dark 14.8), what is picked and the mark 10.1 (8.6), all three 8.5 when it is lit (9.8).
+FLIP: shared, the one Post sheet.
+AGAINST THE PILLARS: powerful, every way is still there; playful, the mark changes with you; simple, it says what it does; kind, nothing to puzzle over. DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? A little: their words get found.
+
+AS BUILT it is the picture. What the picture could not say:
+- ONE GOES AS THE OTHER COMES, a fifth of a second, and at once under Reduce Motion. A drawing opened again has its own way's mark as the sheet comes up.
+- THE WAYS ARE ONE TABLE on the sheet (`_ways`, `skribl/templates/skribl/_skribl_post.html`): name, mark, what it does. They were written out in three places. Still water and the rest each come with a row there, and a way with none is red (`verify_postchoices` 6).
+- THE LINE IS SHORT FOR A REASON: drawn first as "How your words appear when your name is touched", 327 of the 350px there are, in this box's letters. An iPhone's run wider, and a second line would push the last one under Post. As it is it has a fifth to spare, and a row holds it there.
+- IN THE CODE it is still `comes`, everywhere.
+CHECKED: `verify_postchoices` 6, new: each way has a mark of its own and only the picked one's shows, as it is painted; one goes as the other comes; a drawing opened again has its own, on the Pad and in Flip; the line. NINE BREAKS in copies of the tree, every one red; one of them was red only because a wait ran out, and says what is missing now. The nineteen suites that open this sheet, whole, here: green, at the first asking (`verify_contrast` and `verify_contrastdark` 375 each, `verify_onepill` 3,145, `verify_ways` 40, `verify_tide` 20, `verify_bloobpost` 77, `verify_nameplace` 33 and the rest: #1616).
+NOT TESTED: the owner's own phone and Windows; SF and Segoe UI.
+
+THE SHELF PAGE TELLS CAL (the same evening). Its answers were kept on the owner's own device and had to be copied across by hand. It has a store of its own now: what is pressed is there to be read (`db_list`, slug 21fb0792-aa0f-41ca-b178-97c29f740078, collection `answers`), and what had been pressed before came with the first opening. All thirty-three were answered by 6:50 PM.
+THE OWNER'S ANSWERS: YES to 1 (this), 2 your name for everybody, 13 words as their own art, 20 more ways for words, 21 describe a drawing, 22 a moving glimpse, 29 two hands, 30 a faster first open, 31 small delights, 32 everybody in a chain hears. LATER to all the rest, and in words, of 3: "Put Draw to it on the shelf." Not one No.
+THEIR ORDER: "What is best order to do all my yeses", and to Cal's answer, 6:52 PM: "Yes, start with my name for everybody". So: 2; then still water, with the wind, the pen and the lamp one after each bigger piece; 21; 31, the moving profile pictures last of the four; 13, talked through first; 30; then what needs other people on Blooby, 29 and then a conversation as one film, 32, 22 (while the site is locked nobody but the owner can open a shared drawing). If friends come sooner, those three move up.
