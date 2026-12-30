@@ -349,9 +349,10 @@ def address():
     return f"10.{140 + _addr[0] // 250}.{_addr[0] % 250}.9"
 
 
-def get(path):
-    """(status, headers, body bytes) of a GET with no cookies."""
-    req = urllib.request.Request(BASE + path, headers={"X-Forwarded-For": address()})
+def get(path, who=None):
+    """(status, headers, body bytes) of a GET with no cookies; or with WHO's."""
+    has = {"Cookie": "; ".join(f"{c['name']}={c['value']}" for c in who.ctx.cookies(BASE))} if who else {}
+    req = urllib.request.Request(BASE + path, headers={"X-Forwarded-For": who.xff if who else address(), **has})
     try:
         with urllib.request.urlopen(req, timeout=60) as r:
             return r.status, r.headers, r.read()
@@ -4116,8 +4117,11 @@ with sync_playwright() as pw:
                     u = a.get("src") if tag == "script" else a.get("href") if tag == "link" and a.get("rel") == "stylesheet" else None
                     if u and u not in self.got:
                         self.got.append(u)
-            st24, h24, body24 = get(LIST24)
-            pst24, ph24, page24 = get("/skribl-pad?compose=1&bloob=1")
+            # (Asked by whoever has the app open below: a member's Pad asks for the files of their name, and a stranger's does not.)
+            _st, h24, _b = get(LIST24)
+            _st, ph24, _p = get("/skribl-pad?compose=1&bloob=1")
+            st24, _h, body24 = get(LIST24, olga)
+            pst24, _ph, page24 = get("/skribl-pad?compose=1&bloob=1", olga)
             named24 = Names24(page24.decode("utf-8")).got
             files24 = body24.decode("utf-8").split("\n")
             whole24 = "\n".join(files24)
