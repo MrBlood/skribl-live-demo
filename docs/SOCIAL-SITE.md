@@ -9009,7 +9009,7 @@ whoever answers the report, for nobody else has read it.
 ("None yet", then "Described"; with a Bloob on its back the button goes on saying who that is
 for). On one that is posted, **Describe it** in your own ⋯, under Edit post: the same small
 place, by the site's own sheet (`#tellSheet`, `social/_post.html`; `posts.js` DESCRIBE IT),
-sent to `/p/<id>/told`, or `/b/<id>/told` for a drawing outside a post. It is not a new
+sent to `POST /p/<public_id>/told`, or `POST /b/<skribl_id>/told` for a drawing outside a post. It is not a new
 version and the post is not marked edited: nothing anybody sees has changed. The players of
 it that are on the page say the new words at once (`skribl:told`).
 

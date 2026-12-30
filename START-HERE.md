@@ -1002,6 +1002,7 @@ rather than a shared rule.
 | `composehost.js` | Pad+Flip+HOST | The pad button's lifecycle, for a HOST's composer. |
 | `composekeep.js` | Pad+Flip | KEPT WHILE IT IS DRAWN: the drawing in an editor opened over a host's page. |
 | `constrain.js` | Pad+Flip | Shift-to-constrain — snap a stroke to the nearest axis, shared by both editors. |
+| `describe.js` | Pad+Flip | DESCRIBE IT: the one small place where somebody says what their drawing shows, for somebody who can't see it (skribl/telling.py; FUTURE.md B07; the owner's Yes to A of "Describe a drawing", Dec 30). |
 | `draftstore.js` | Pad+Flip+library | Draft media persistence — the bytes localStorage cannot hold. |
 | `dragtrack.js` | Pad+Flip | A horizontal drag on a track: the plumbing, once, for both editors. |
 | `drawalong.js` | Pad+Flip | Draw along: a drawing from the little book, laid faintly on your own canvas one stroke at a time, for you to trace at your pace (owner, after v323: the little book mock, "Yes to all as long as it's kind"; FUTURE.md 6p). |

@@ -1,7 +1,7 @@
 /* DESCRIBE IT: the one small place where somebody says what their drawing shows, for somebody who can't see it (lib/describe.js, which asks for this;
    the owner's Yes to A, Dec 30). The Post sheet's own field, hint and button (styles.css) on the menu's paper: a sheet at a phone's foot, over its
    keyboard when that is up, and a card in the middle of a desk. */
-.tell-over { position: fixed; inset: 0; z-index: 400; background-color: rgba(23, 19, 31, .5); }
+.tell-over { position: fixed; inset: 0; z-index: 400; background-color: rgba(var(--on-canvas-shade-rgb), .5); }
 .tell-over[hidden], .tell-pic[hidden] { display: none; }
 /* THE SIZE IT IS OVER THE KEYBOARD, from the start: the drawing is given what a phone's keyboard (336px) and the rest of this leave of the screen, and
    gives some back where that is not enough, never the box. */
