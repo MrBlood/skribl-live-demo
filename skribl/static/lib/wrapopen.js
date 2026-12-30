@@ -423,8 +423,8 @@
       btn.classList.add('going');
       if (next && document.activeElement === btn) next.focus({ preventScroll: true });
       // What it shows, for somebody who can't see it, is said once it is open (the link's page; a post's box says it itself, inlineplayer.js unwrap).
-      var cv0 = document.querySelector('canvas[data-told]');
-      if (cv0) { cv0.setAttribute('aria-label', cv0.getAttribute('data-told') + ' ' + cv0.getAttribute('aria-label')); cv0.removeAttribute('data-told'); }
+      var told = document.querySelector('canvas[data-told]');
+      if (told) told.setAttribute('aria-label', told.getAttribute('data-told'));
       if (under) under.style.zIndex = '1';
       var r = img.getBoundingClientRect(), end = function () { btn.remove(); if (under) under.style.zIndex = ''; };
       if (hand) { r = hand.open(quick, end); me.took = hand.took; return r; }
