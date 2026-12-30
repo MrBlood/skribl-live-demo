@@ -382,6 +382,16 @@ with sync_playwright() as pw:
     # ...once it has risen: its foot on the screen's, or a desk's card in the middle of it, and nothing of it under way.
     RISEN = """(q) => { const e = document.querySelector(q), r = e.getBoundingClientRect(); return e.getAnimations().every((a) => a.playState !== 'running') && (Math.abs(r.bottom - innerHeight) < 1.5 || Math.abs((r.top + r.bottom) / 2 - innerHeight / 2) < 2); }"""
 
+    # ...and once it has stopped moving: eight frames the same, whatever moved it (the site's sheet glides up on the keys; how long, a browser says).
+    STILL = """(q) => new Promise((ok) => { const e = document.querySelector(q); let was = '', n = 0; (function f() { const r = e.getBoundingClientRect(), k = [r.top, r.bottom, e.scrollHeight].join();
+      n = k === was ? n + 1 : 0; was = k; if (n > 8) ok(true); else requestAnimationFrame(f); })(); })"""
+
+    def keys(s, k, q, page=None):
+        """A keyboard of `k` px, and the place `q` where it comes to rest over it."""
+        s.pg.evaluate("(k) => __keyboard(k)", k)
+        s.pg.wait_for_timeout(80)
+        (page or s.pg).evaluate(STILL, q)
+
     def stands(z, foot, least=120):
         """The place whole over whatever is at the foot of the screen: its drawing, its box and Done in sight, nothing to scroll."""
         return (z["over"] <= 0 and z["on"] == [True, True] and z["caret"] and z["size"] >= 16 and z["sheet"][1] >= 0 and z["done"][3] <= foot + .5 and z["pic"][3] <= z["box"][1] and z["box"][3] <= z["done"][1] and z["pic"][2] - z["pic"][0] >= least and z["pic"] == z["frame"]
@@ -404,8 +414,7 @@ with sync_playwright() as pw:
         s.pg.wait_for_function("() => document.getElementById('tellSheet').classList.contains('is-open')")
         s.pg.wait_for_function(RISEN, arg="#tellSheet .make-sheet")
         low = s.pg.evaluate(PLACE, "#tellSheet .make-sheet")
-        s.pg.evaluate("(k) => __keyboard(k)", KEYS)
-        s.pg.wait_for_timeout(420)
+        keys(s, KEYS, "#tellSheet .make-sheet")
         up = s.pg.evaluate(PLACE, "#tellSheet .make-sheet")
         size = lambda z: [round(z["pic"][2] - z["pic"][0]), round(z["pic"][3] - z["pic"][1])]  # noqa: E731
         check("it opens the small place: the drawing, a box with the caret in it, and Done, whole on the owner's phone; and over its keyboard too, the drawing the size it was", stands(low, 812 - HOME) and stands(up, 812 - KEYS) and size(low) == size(up), json.dumps([low, up]))
@@ -663,8 +672,7 @@ with sync_playwright() as pw:
             low = s.pg.evaluate(PLACE, ".tell")
             up = low
             if kw is OWNERS:
-                s.pg.evaluate("(k) => __keyboard(k)", KEYS)
-                s.pg.wait_for_timeout(200)
+                keys(s, KEYS, ".tell")
                 up = s.pg.evaluate(PLACE, ".tell")
             size = lambda q: [round(q["pic"][2] - q["pic"][0]), round(q["pic"][3] - q["pic"][1])]  # noqa: E731
             if not stands(low, kw["viewport"]["height"] - (HOME if kw is OWNERS else 0)) or not stands(up, 812 - KEYS if kw is OWNERS else 744) or size(low) != size(up):
@@ -693,8 +701,7 @@ with sync_playwright() as pw:
         # what it says can be seen, and says nothing of it (the owner's, Nov 22: lib/textwrite.js over-bar).
         s = sheet(pad(what=drawing()))
         place(s)
-        s.pg.evaluate("() => __keyboard(470)")
-        s.pg.wait_for_timeout(250)
+        keys(s, 470, ".tell")
         tall = s.pg.evaluate(PLACE, ".tell")
         s.pg.locator(".tell .post-submit").tap()
         s.pg.evaluate("() => __keyboard(0)")
@@ -704,8 +711,7 @@ with sync_playwright() as pw:
         s.close()
         s = sheet(pad(what=drawing(), **{**OWNERS, "user_agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko)"}))
         place(s)
-        s.pg.evaluate("() => __keyboard(336)")
-        s.pg.wait_for_timeout(250)
+        keys(s, 336, ".tell")
         bare = s.pg.evaluate(PLACE, ".tell")
         s.close()
         size = lambda q: [round(q["pic"][2] - q["pic"][0]), round(q["pic"][3] - q["pic"][1])]  # noqa: E731
@@ -728,8 +734,7 @@ with sync_playwright() as pw:
         said = fr.evaluate(ROW)
         fr.locator("#postTellBtn").tap()
         s.pg.wait_for_timeout(400)
-        s.pg.evaluate("(k) => __keyboard(k)", KEYS)
-        s.pg.wait_for_timeout(300)
+        keys(s, KEYS, ".tell", fr)
         up = fr.evaluate(PLACE, ".tell")
         s.pg.keyboard.insert_text(SAID)
         fr.locator(".tell .post-submit").tap()
