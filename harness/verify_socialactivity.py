@@ -1352,7 +1352,7 @@ with sync_playwright() as p:
             stopped(8, exc)
 
     # ------------------------------------------------------------------ 9
-    if part(9, "the empty state: Blooby's icon, Nothing new yet, and Make a drawing"):
+    if part(9, "the empty state: Nothing new yet, Blooby behind Make a drawing"):
         try:
             sky = someone(b, "sky", "Sky Rowe")
             got = {}
@@ -1360,10 +1360,8 @@ with sync_playwright() as p:
                 ctx, pg = browser_as(b, sky, screen=screen)
                 go(pg, "/activity")
                 got[screen] = pg.evaluate("""() => { const s = document.querySelector('.act-empty'); if (!s) return null;
-                  const i = s.querySelector('img.si-icon'), ir = i ? i.getBoundingClientRect() : { left: 0, top: 0, width: 0, height: 0 },
-                        b = s.querySelector('.btn'), br = b.getBoundingClientRect(),
-                        at = i ? document.elementFromPoint(ir.left + ir.width / 2, ir.top + ir.height / 2) : null;
-                  return { icon: i ? new URL(i.src).pathname.split('/').pop() : null, w: ir.width, h: ir.height, painted: !!i && at === i,
+                  const i = s.querySelector('[data-him]'), b = s.querySelector('.btn'), br = b.getBoundingClientRect();
+                  return { him: i && i.getAttribute('data-him'), before: !!i && i.nextElementSibling === b, small: s.querySelectorAll('img').length,
                            title: s.querySelector('.act-empty-title').textContent, words: s.querySelector('.act-empty-words').textContent,
                            button: b.textContent.trim(), bh: br.height, lists: document.querySelectorAll('.act-list, .act-sec').length }; }""")
                 if screen == "phone":
@@ -1376,16 +1374,16 @@ with sync_playwright() as p:
                                                    " && m.querySelector('.make-sheet').contains(document.activeElement)"
                                                    " && m.querySelector('[data-compose-words]').getAttribute('placeholder'); }")
                 close_ctx(ctx, pg)
-            # blooby.app's own icon, the site's Home Screen app's (the owner's "All yes", Nov 15; verify_socialapp 3)
-            want = {"icon": "blooby-icon-180.png", "title": "Nothing new yet",
+            # Blooby looks over the button (the owner's Yes, Dec 30, to "An empty place"; what he does there is verify_him 6 to 10), where his icon in small was.
+            want = {"him": "button", "before": True, "small": 0, "title": "Nothing new yet",
                     # likes (the likes mock), follows (the follow mock), reposts (the reposts
                     # mock) and mentions (the mentions mock): each is in Activity too
                     "words": "When someone follows you, likes or reposts your post, says something on it, draws back on it, replies to you or mentions you, you’ll see it here.",
                     "button": "Make a drawing"}
-            check("with nothing yet: Blooby as his Home Screen icon (64px, painted), \"Nothing new yet\", the words, and"
-                  " Make a drawing (52px); no New, no Earlier; phone and desk",
-                  all(got[s] and all(got[s][k] == v for k, v in want.items()) and got[s]["w"] == 64 and got[s]["h"] == 64
-                      and got[s]["painted"] and got[s]["bh"] >= 52 and got[s]["lists"] == 0 for s in ("phone", "desk")),
+            check("with nothing yet: \"Nothing new yet\", the words, and Make a drawing (52px), Blooby behind it; no New,"
+                  " no Earlier; phone and desk",
+                  all(got[s] and all(got[s][k] == v for k, v in want.items())
+                      and got[s]["bh"] >= 52 and got[s]["lists"] == 0 for s in ("phone", "desk")),
                   json.dumps({s: {k: v for k, v in (got[s] or {}).items() if k != 'sheet'} for s in got}))
             check("Make a drawing opens the composer, Make's own since Nov 14, focus in it and its words' field there (a tap on a phone,"
                   " a click on a desk)",

@@ -78,10 +78,12 @@
 {% extends 'social/base.html' %}
 {% from 'social/_post.html' import face, post_words, player with context %}
 {% import 'social/_icons.html' as ic %}
+{% from 'social/_him.html' import him, him_files with context %}
 
 {% block title %}{{ brand.page_title('Activity') }}{% endblock %}
 {% block scripts %}<script src="{{ social_asset('posts.js') }}" defer></script>
-<script src="{{ social_asset('activity.js') }}" defer></script>{% endblock %}
+<script src="{{ social_asset('activity.js') }}" defer></script>{% if not fresh and not earlier %}
+{{ him_files() }}{% endif %}{% endblock %}
 
 {% block top %}
   {#- BACK GOES WHERE YOU WERE (social.js): the page you came from on this site; opened from anywhere
@@ -166,9 +168,9 @@
   {% endif %}
   {% if not fresh and not earlier %}
   <section class="act-empty" aria-labelledby="actEmptyTitle">
-    <img class="si-icon" src="{{ social_asset('blooby-icon-180.png') }}" alt="" width="64" height="64">
     <h2 class="act-empty-title" id="actEmptyTitle">Nothing new yet</h2>
     <p class="act-empty-words">When someone follows you, likes or reposts your post, says something on it, draws back on it, replies to you or mentions you, you’ll see it here.</p>
+    {{ him('button') }}{#- BLOOBY LOOKS OVER IT (the owner's Yes, Dec 30, to "An empty place"). #}
     <button class="btn btn-primary btn-big" type="button" data-make aria-haspopup="dialog" aria-controls="composeSheet"
             aria-expanded="false">{{ ic.pen() }}<span>Make a drawing</span></button>
   </section>
