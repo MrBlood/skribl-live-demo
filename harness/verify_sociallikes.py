@@ -1593,16 +1593,22 @@ with sync_playwright() as p:
             go(pg, f"/p/{p6}")
             fs = frames(pg)
             offs = [f["off"] for f in fs]
-            steps = [abs(q - p) for p, q in zip(offs, offs[1:])]
+            # (A step is judged for a frame of ordinary length, by the frames' own clock, and a glide by the time it took, where a hop is one frame: a page held up
+            #  had carried 0.418 of the line in one read, and main's lanes were red of it, Dec 30.)
+            steps = [abs(q["off"] - p["off"]) * 16.7 / max(16.7, q["ts"] - p["ts"]) for p, q in zip(fs, fs[1:])]
+
+            def took(key):
+                first, last = fs[0][key], fs[-1][key]
+                left = max((f["ts"] for f in fs if abs(f[key] - first) <= 0.02), default=0)
+                return min((f["ts"] for f in fs if f["ts"] > left and abs(f[key] - last) <= 0.02), default=left) - left
+            took = {k: round(took(k)) for k in ("off", "fill", "line")} if len(fs) > 2 else {}
             end = fs[-1] if fs else {}
             check("liked, the blush line draws itself round over many frames (none carries a third of it), the blush"
                   " fills behind it and the grey line fades under it; the heart's box never grows or moves",
-                  len([o for o in offs if 0.02 < o < 0.98]) >= 8 and max(steps or [1]) <= 0.34
-                  and faded([f["fill"] for f in fs]) >= 3 and faded([f["line"] for f in fs]) >= 3
+                  took.get("off", 0) > 130 and max(steps or [1]) <= 0.34 and took["fill"] > 60 and took["line"] > 60
                   and end.get("off") == 0 and end.get("fill") == 1 and end.get("line") == 0 and end.get("ink") == 1
                   and all(spread(fs, k) < 0.5 for k in ("x", "y", "w", "h")),
-                  f"{len(fs)} frames: drawing on {len([o for o in offs if 0.02 < o < 0.98])}, biggest {round(max(steps or [0]), 3)};"
-                  f" fill {faded([f['fill'] for f in fs])}, line {faded([f['line'] for f in fs])} part-way;"
+                  f"{len(fs)} frames: drawing on {len([o for o in offs if 0.02 < o < 0.98])}, biggest {round(max(steps or [0]), 3)}; ms taken {took};"
                   f" box moved {[spread(fs, k) for k in ('x', 'y', 'w', 'h')]}")
             fs = frames(pg)
             moving = [f for f in fs if 0.03 < f["ink"] < 0.97]

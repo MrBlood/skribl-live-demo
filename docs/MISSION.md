@@ -133,7 +133,7 @@ is waiting on the owner).
 
 ## The owner's words, all of them
 
-234 quotes: 197 gathered and checked against their sources on Dec 1, 2026,
+236 quotes: 197 gathered and checked against their sources on Dec 1, 2026,
 one added Dec 12 (the Studio), three Dec 13 (blooby.app only), three Dec 19
 (a drawing's words, the .bloob; tidying before a new session; a key for a
 certificate of authenticity), three Dec 20 (questions about direction:
@@ -150,8 +150,9 @@ while people watch, section 6; the question of the three days, section 7,
 tells its outcome, section 4), four Dec 26 (max effort, always, one of them
 said Dec 20, section 5; letters that are Blooby, section 3;
 the question of that evening, section 7, 24), one Dec 27 (the words' editor
-as an art form of its own, section 1), and one Dec 28 (a high class museum,
-section 3).
+as an art form of its own, section 1), one Dec 28 (a high class museum,
+section 3), and two Dec 30 (what Blooby never has, section 3; two platforms
+or one, section 7, 25).
 Sources are file:line as they stood that day; DECISIONS.md only grows at the
 bottom, so its numbers hold. The other files are edited above their lines, so
 a `FUTURE.md:2398` or a `WORKING-AGREEMENTS.md:93` is read at the commit of
@@ -159,7 +160,7 @@ the day it was gathered (`git show 34ebff6b:FUTURE.md | sed -n 2398p`): Dec 1
 `34ebff6b`; Dec 12 `a20b6eb5`; Dec 13 `ed379353`; the Dec 19 quotes' FUTURE.md
 lines, settled Dec 20, `f7a6aa01`. Checked Dec 21: all ninety-seven such
 citations read right there. Dec 21's own name a section (`FUTURE.md` 6bc) or
-a DECISIONS.md line; Dec 22's name a section (`FUTURE.md` 6bg) and a DECISIONS.md line; Dec 23's name a section (`FUTURE.md` 6aw); Dec 24's name DECISIONS.md lines; Dec 25's, Dec 26's and Dec 28's name a DECISIONS.md entry; Dec 27's names a section (`FUTURE.md` 6az).
+a DECISIONS.md line; Dec 22's name a section (`FUTURE.md` 6bg) and a DECISIONS.md line; Dec 23's name a section (`FUTURE.md` 6aw); Dec 24's name DECISIONS.md lines; Dec 25's, Dec 26's, Dec 28's and Dec 30's name a DECISIONS.md entry; Dec 27's names a section (`FUTURE.md` 6az).
 
 ### How to read this
 
@@ -366,6 +367,7 @@ a DECISIONS.md line; Dec 22's name a section (`FUTURE.md` 6bg) and a DECISIONS.m
 
 #### Blooby: the face of the brand, hand-drawn
 
+- Of new drawings of him, one after another, that had each made something up: "Make sure blooby never has fingers", then "Blooby cannot have legs, it looks weird", then of his shoes, filled in: "I don't remember them being solid", then "that blooby looks weird with his arms". They were right each time: his first pictures have none of it. — Dec 30, 8:59 to 10:22 AM — `DECISIONS.md`, "Where Blooby turns up" and "Blooby leaps as a drawing goes up"
 - Of letters for Text, shown six ready-made fonts: "I don't love any of those fonts.  I want it to BE blooby.  It will be blooby.  So try harder and think blooby." — Dec 26, late morning — `DECISIONS.md:79600`
 - "You talked a lot about not losing the sloppiness of him, then you made him perfect and changed the vibe completely." — (undated) — `WORKING-AGREEMENTS.md:215`
   - In the record, of a tidied vector Blooby: "you made him perfect and changed the vibe" — (undated; after #316) — `DECISIONS.md:13604`
@@ -648,3 +650,5 @@ In order, as far as the record allows; each with what came of it.
     - What came of it: Cal's honest answer, against the owner's own seven words: *partly, and this morning, no* (edge cases, real work; speed measured and not improved; the look at every screen not begun; security not touched, and not in the brief at all); *the best way? No: too much of the time goes to the checks and the record*; and of the last two, *not to be said without looking*. Then the order turned round: Blooby used first-hand before its checks are tended, and the fixes in the owner's order (what breaks, security, speed, the looks), the checks kept to about an hour a day (WORKING-AGREEMENTS, *What a day's work is weighed against*).
 24. "Are you getting hazy on the mission?", then "What are we doing here?" — Dec 26, about 6:45 and 7:25 PM, three hours into the session for speed — `DECISIONS.md`, "Handoff, Dec 26 evening"
     - What came of it: Cal's honest answers, *on the mission, no; on tonight's work, yes, a bit* (nothing had reached Blooby in three hours, and Cal had begun on the piece after the one the owner had just put next), and *we're making a place where people talk in drawings; tonight is one small part of that*. The rule it left is WORKING-AGREEMENTS', "What is started next is what the owner named next"; and "Yes, mock my idea after Home and Flip's photos": a drawing and its words on one canvas comes before the rest of the speed list.
+25. "So, a lot of what you do is on skribl, for instance filming making a post on how it works.  I like it with the blooby jumping when the post goes through, but that's not what it looks like on blooby.  There's a lot of that going on.  Can you see how much crossover there is.  It seems we have two separate platforms operating in juxtaposition.  So there is some confusing conflation?" — Dec 30, about 7:30 AM — `DECISIONS.md`, "How it works shows Blooby, not Skribl by itself"
+    - What came of it: Cal's honest count, *every page a member can come to is Blooby's; the help was not*: what the Pad and Flip said of themselves, and every clip in it, was Skribl standing alone. It says and shows Blooby since that morning, and the jump they liked is Blooby's own now, on the post's own page.
