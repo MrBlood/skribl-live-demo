@@ -65,11 +65,13 @@
     if (!at) return end();
     var w = at.w, h = w * TALL, lit = dark() && window.BloobyLight ? window.BloobyLight(w, { cut: at.free }) : null;
     var W = Math.ceil(Math.max(w, lit ? parseFloat(lit.style.width) : 0)), T = Math.ceil(Math.max(h * 1.08, lit ? parseFloat(lit.style.height) : 0));
-    spot.style.width = W + 'px'; spot.style.height = T + 'px'; spot.classList.toggle('is-foot', !!at.foot); spot.hidden = false;
+    // (Never past the side of the screen, where his light would reach: that makes the whole page wider, and the bar at a phone's foot jumps down and back.)
+    var left = at.x - W / 2, most = doc.documentElement.clientWidth - left;
+    spot.style.width = Math.min(W, most) + 'px'; spot.style.height = T + 'px'; spot.classList.toggle('is-foot', !!at.foot); spot.hidden = false;
     var o = spot.getBoundingClientRect();      // (from where it stands, whatever it is placed by)
-    spot.style.left = at.x - W / 2 - o.left + 'px'; spot.style.top = at.edge - T - o.top + 'px';
-    if (lit) { lit.className = 'leap-light'; spot.appendChild(lit); }
-    var him = say('div', 'leap-him', spot); him.style.width = w + 'px'; him.style.height = h + 'px'; him.appendChild(strip);
+    spot.style.left = left - o.left + 'px'; spot.style.top = at.edge - T - o.top + 'px';
+    if (lit) { lit.className = 'leap-light'; lit.style.left = W / 2 + 'px'; spot.appendChild(lit); }
+    var him = say('div', 'leap-him', spot); him.style.left = W / 2 + 'px'; him.style.width = w + 'px'; him.style.height = h + 'px'; him.appendChild(strip);
     function y(q) { return 'translateY(' + ((1 - q) * 100).toFixed(2) + '%)'; }
     function pose(i) { return 'translateX(' + (-i * 100 / 7).toFixed(4) + '%)'; }
 
