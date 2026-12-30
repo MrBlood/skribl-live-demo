@@ -1450,13 +1450,15 @@ _wd_missing = {
     "alone flip": _says(_wd_alone_flip, 'class="menu-version">Skribl Flip · ', '<h2 class="menu-page-title">New Skribl</h2>',
                         '<div class="export-head">Export your Skribl</div>'),
 }
+# (Nobody posts ON this host: it gave no `gallery` of its own, so posting is a link of Skribl's, as it is where Skribl stands alone. One that did: verify_bloobyhelp.)
+_wd_nowhere = {"gallery": "Public gallery", "site": None}
 _wd_want = {
     "pad": {"app": "Example", "piece": "drawing", "Piece": "Drawing", "pieces": "drawings", "any": "drawing",
-            "untitled": "Untitled drawing", "library": "Your Example Library", "how": "How the Pad works"},
+            "untitled": "Untitled drawing", "library": "Your Example Library", "how": "How the Pad works", **_wd_nowhere},
     "flip": {"app": "Example", "piece": "flip", "Piece": "Flip", "pieces": "flips", "any": "drawing",
-             "untitled": "Untitled flip", "library": "Your Example Library", "how": "How Flip works"},
+             "untitled": "Untitled flip", "library": "Your Example Library", "how": "How Flip works", **_wd_nowhere},
     "alone": {"app": "Skribl", "piece": "Skribl", "Piece": "Skribl", "pieces": "Skribls", "any": "Skribl",
-              "untitled": "Untitled Skribl", "library": "Your Skribl Library", "how": "How it works"},
+              "untitled": "Untitled Skribl", "library": "Your Skribl Library", "how": "How it works", **_wd_nowhere},
 }
 _wd_got = {"pad": _words_of(_wd_pad), "flip": _words_of(_wd_flip), "alone": _words_of(_wd_alone),
            "alone flip": _words_of(_wd_alone_flip)}
