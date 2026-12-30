@@ -81,7 +81,8 @@ def queue():
     (the post or drawing, or None), reasons [(words, count)], count, notes
     [(who wrote it or None, the note)], reporters (names, or "somebody signed
     out" / "somebody through Skribl's own report"), child, latest; and of a post
-    or a drawing, bloob: what the back of its paper says, or None (_bloob)."""
+    or a drawing, bloob: what the back of its paper says, or None (_bloob), and
+    told: what its maker says it shows, for somebody who can't see it, or None."""
     from skribl import describe_posts, list_reports, read_bloob
     sess = site().session()
     cards = {}
@@ -159,6 +160,7 @@ def queue():
             c["poster"] = url_for(site_bp() + ".skribl_poster", public_id=p.skribl_id) if p and p.skribl_id else None
             c["url"] = url_for("social.post_page", public_id=p.public_id) if p else None
             c["bloob"] = _bloob(read_bloob, p.skribl_id if p else None)
+            c["told"] = (seen.get(p.skribl_id) or {}).get("told") if p else None
         elif c["kind"] == "comment":
             # A COMMENT'S CARD (phase 2): its words, whose it is, and a link to
             # it on its page: its post's, or its drawing's.
@@ -182,6 +184,7 @@ def queue():
             c["what"] = sk or None
             c["poster"] = url_for(site_bp() + ".skribl_poster", public_id=c["target"])
             c["bloob"] = _bloob(read_bloob, c["target"])
+            c["told"] = sk.get("told")
             c["url"] = (url_for("social.bloob_page", skribl_id=c["target"])
                         if str(sk.get("user_id") or "").startswith(PERSON_PREFIX) else
                         url_for(site_bp() + ".skribl_player", public_id=c["target"]))

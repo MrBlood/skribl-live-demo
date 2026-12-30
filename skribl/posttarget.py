@@ -29,7 +29,9 @@ and answers None (Skribl's own Post, as it is) or a mapping of:
                 they are for and sends them, `payload["bloob"]`, and the
                 host's answer says "bloob" once they are kept, or the editor
                 goes on keeping them. Without it they stay with their maker,
-                and the sheet says so
+                and the sheet says so. The sheet asks what the drawing shows
+                too, for somebody who can't see it (skribl/telling.py):
+                `payload["told"]`, and "told" in the answer once it is kept
     words       the host's words, each a string: art, post (the sheet's two
                 ways), line, post_line (the line under each), button, busy,
                 untitled; signin_title, signin_line, signin_button, signin_how,

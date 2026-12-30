@@ -80,7 +80,7 @@
   window.addEventListener('load', function () {
     var come = function () {
       if (!window.fetch || coming) return;
-      ['bloobcss'].concat(ALL).forEach(function (n) {
+      ['bloobcss'].concat(ALL, V.describe ? ['describe', 'describecss'] : []).forEach(function (n) {
         fetch(V[n], { credentials: 'same-origin' }).then(function (r) { return r.arrayBuffer(); }).catch(function () { /* asked for again by a press */ });
       });
     };

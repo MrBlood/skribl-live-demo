@@ -7,6 +7,8 @@
   <title>{% if og_title and og_title != W.app ~ ' Pad' %}{{ og_title }} · {% endif %}{{ W.app }} Pad</title>
   <meta name="description" content="{{ og_description }}">
 
+  {# (Its title, to go on from: "Our cat, in black and pink, drawn in 32 seconds"; a full stop of its own would stop it.) #}
+  {%- set said_title = og_title[:-1] if aloud.knows and og_title and og_title.endswith('.') and not og_title.endswith('..') else og_title %}
   {# Open Graph / Twitter card — server-rendered so shared links unfurl with a
      preview. Values are provided by the /s/<id> route (best-effort lookup). #}
   <meta property="og:type" content="website">
@@ -17,12 +19,12 @@
   {% if og_image %}<meta property="og:image" content="{{ og_image }}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="{{ aloud.told or (og_title ~ aloud.knows) }}">{% endif %}
+  <meta property="og:image:alt" content="{{ aloud.told or (said_title ~ aloud.knows) }}">{% endif %}
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="{{ og_title }}">
   <meta name="twitter:description" content="{{ og_description }}">
   {% if og_image %}<meta name="twitter:image" content="{{ og_image }}">
-  <meta name="twitter:image:alt" content="{{ aloud.told or (og_title ~ aloud.knows) }}">{% endif %}
+  <meta name="twitter:image:alt" content="{{ aloud.told or (said_title ~ aloud.knows) }}">{% endif %}
 
   {% include 'skribl/_skribl_app_identity.html' %}
   <!-- player.css, NOT styles.css: a derived strict subset of the rules a
@@ -123,7 +125,7 @@
        WHAT IT SHOWS COMES FIRST, for somebody who can't see it (telling.py),
        or the colors it is drawn in where nobody has said. One wrapped in paper
        says neither until it is opened (lib/wrapopen.js open, data-told). #}
-    <canvas id="canvas" role="img" aria-label="{{ aloud.told ~ ' ' if aloud.told }}{{ og_title }} — a {{ W.piece }}, playing back{{ aloud.knows }}"{% if aloud.later %} data-told="{{ aloud.later }}"{% endif %}></canvas>
+    <canvas id="canvas" role="img" aria-label="{{ aloud.told ~ ' ' if aloud.told }}{{ said_title }} — a {{ W.piece }}, playing back{{ aloud.knows }}"{% if aloud.later %} data-told="{{ aloud.later }}"{% endif %}></canvas>
     {#- THE POST'S OWN PICTURE, AT ONCE (the posting mock's 2b, B): the card
         made when it was posted, cropped back to the drawing where the canvas
         is, while the drawing itself arrives and paints. app.js places it and

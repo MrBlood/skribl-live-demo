@@ -136,8 +136,11 @@
       close();
     }, true);
     if (global.visualViewport) ['resize', 'scroll'].forEach(function (k) { global.visualViewport.addEventListener(k, keys); });
+    ['focusin', 'focusout'].forEach(function (k) { over.addEventListener(k, rest); });
   }
-  /* The phone's keyboard under it (lib/sheetswipe.js overKeys), and the room its foot keeps for the home bar given up while it is. */
+  /* The phone's keyboard under it (lib/sheetswipe.js overKeys), and the room its foot keeps for the home bar given up while it is. READ AGAIN UNTIL IT RESTS:
+     coming or going, a phone can say a size it is only passing through, and then nothing more (the owner's iPhone, Nov 14: social/static/social.js). */
+  function rest() { keys(); [120, 300, 700, 1600].forEach(function (ms) { setTimeout(keys, ms); }); }
   function keys() {
     if (!on) return;
     var S = global.SkriblSheetSwipe, vv = global.visualViewport;
