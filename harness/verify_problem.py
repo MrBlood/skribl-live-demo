@@ -154,7 +154,7 @@ with sync_playwright() as pw:
                   and again == (no, True) and len(kept()) == n, json.dumps([said, gone, no, still[:20], again]))
             s.pg.unroute("**/problems")
             # (one nobody ever answers: its twenty seconds are a fifth of one here)
-            s.pg.evaluate("() => { const was = window.setTimeout; window.setTimeout = (f, ms, ...a) => was(f, ms === 20000 ? 200 : ms, ...a); }")
+            s.pg.evaluate("() => { const was = window.ownClock = window.setTimeout; window.setTimeout = (f, ms, ...a) => was(f, ms === 20000 ? 200 : ms, ...a); }")
             held = []
             s.pg.route("**/problems", lambda r: held.append(r))
             s.pg.locator("#reportSend").tap()
@@ -163,6 +163,7 @@ with sync_playwright() as pw:
             check("...one that nobody answers is given up on, and says so", going == ("Sending\u2026", True) and s.pg.locator("#reportSend").text_content() == "Send" and s.pg.locator("#reportSay").text_content() == no and s.pg.input_value("#reportWords") == WORDS, json.dumps(going))
             [r.abort() for r in held]
             s.pg.unroute("**/problems")
+            s.pg.evaluate("() => { window.setTimeout = window.ownClock; }")      # (the real one below has its twenty seconds: a busy machine took longer than a fifth of one, Dec 29)
             # A phone's keyboard, stood in: the window keeps its height and less of it is seen.
             KEYS = """(h) => { const vv = window.realView || (window.realView = window.visualViewport); Object.defineProperty(window, 'visualViewport', { configurable: true, get: () => ({ width: innerWidth, height: h, offsetTop: 0, offsetLeft: 0, scale: 1, addEventListener() {}, removeEventListener() {} }) });
               vv.dispatchEvent(new Event('resize')); }"""

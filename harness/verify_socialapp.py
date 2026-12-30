@@ -2355,14 +2355,14 @@ with sync_playwright() as pw:
             pg.wait_for_timeout(REST)
             desk = pg.evaluate(ASKED)
             close_ctx(ctx, pg)
-            ctx, pg = phone("/you/edit", y=None)
+            ctx, pg = phone("/you/passkeys", y=None)
             fits = pg.evaluate("() => document.scrollingElement.scrollHeight <= innerHeight + 1")
             pg.evaluate("() => window.__vv({ short: 336 })")
             pg.wait_for_timeout(REST)
             short_page = pg.evaluate(ASKED)
             close_ctx(ctx, pg)
             check("never on a desk (a mouse's pointer: a scrollbar makes the same numbers honestly), and never on a page that "
-                  "cannot scroll (Edit profile on this phone: nothing can ride there)",
+                  "cannot scroll (Passkeys on this phone: nothing can ride there)",
                   fine and desk["asked"] == [] and fits and short_page["asked"] == [],
                   json.dumps({"desk": desk["asked"], "fine": fine, "a page that fits": short_page["asked"], "fits": fits}))
 
