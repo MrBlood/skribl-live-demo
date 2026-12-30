@@ -82007,6 +82007,17 @@ WHAT THIS SESSION TAUGHT, in WORKING-AGREEMENTS now: an iPhone's keyboard takes 
 
 STALENESS, CHECKED: START-HERE's module index and rows, INTEGRATION, SOCIAL-SITE 168, FUTURE B07, the device checklist, the shelf page. No check-in is left behind. `cal/describe-a-drawing` is merged; the kept branches are `cal/lab-iphone-engine`, `cal/speed-rigs`, `cal/lab-names` and `cal/less-to-do-at-the-start`.
 
+## After v331 -- A dot the pen tapped went out the instant a name was touched, and so could a whole drawing (Dec 30, 7:30 to 9 AM; a bug, found while the wind was being made)
+
+WHAT WAS WRONG, live for everybody since Dec 29. When a maker's name is touched the drawing's lines are taken out of its picture and flown. Everything the pen had drawn was taken out, and only what is long enough to be given some of the writing was flown:
+- A DOT (an eye, a freckle: one tap, the hand moving a hair as it did) went out at the flight's first moment, and was back as it landed. A dot tapped with a perfectly still hand stayed, which is why nobody's check had met it.
+- A LONG DRAWING WITH A WORD OR TWO BEHIND IT: a line worth less than a letter's hair of writing was left out, and with "Hi" behind 220 short lines that was all of them. Two hundred and twelve lines were there; the name was touched; none.
+- NOTHING BUT DOTS: nothing flew, and the words were simply there at the end.
+MENDED (`lib/inklift.js`): only what flies is taken out of the picture, and the rest steps back with it. A line flies however little writing it is worth. Where there is nothing but dots the ink runs out of the name, as it does over a photo.
+THE WAYS OF THEIR OWN (evening, the tide, still water) never took a line out, and never had it.
+FLIP: the same, one file.
+CHECKED: `verify_signed.py` 7, three rows, each red on the code that was live beside it. A row's own mistake on the way: a browser told to imitate a phone lays everything half a dot over, so a flight's first moment is asked for in a desk's window; and "how unlike are two pictures" was the wrong question for 220 thin lines, all edges: each is asked whether it is there.
+
 ## After v331 -- How it works shows Blooby, not Skribl by itself (Dec 30, 7:30 AM on; THE OWNER SAW IT IN A CLIP)
 
 THE OWNER, about 7:30 AM, as typed: "So, a lot of what you do is on skribl, for instance filming making a post on how it works.  I like it with the blooby jumping when the post goes through, but that's not what it looks like on blooby.  There's a lot of that going on.  Can you see how much crossover there is.  It seems we have two separate platforms operating in juxtaposition.  So there is some confusing conflation?" Told what was found, about 8:20: "I like your ideas of fixing the filming.. show blooby kind of feeds in with more blooby hanging out (on the shelf).  I'm not sure how many ideas you have to show blooby peeking or interacting, but success on post seems like an example of that."
