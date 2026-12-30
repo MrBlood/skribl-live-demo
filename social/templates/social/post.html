@@ -98,7 +98,7 @@
     knows the word; elsewhere it is deferred like the rest). #}
 {% block scripts %}<script src="{{ social_asset('postfit.js') }}" defer blocking="render"></script>{% if sign %}<script src="{{ social_asset('sign.js') }}" defer></script>{% endif %}
 {#- BLOOBY LEAPS AS IT GOES UP (leap.js; posts.py leaps(): its maker's, just posted): before posts.js, which has the drawing wait for him. #}
-{% if leap %}<script src="{{ social_asset('lamp.js') }}" defer></script><script src="{{ social_asset('leap.js') }}" defer></script>{% endif %}
+{% if leap %}<script src="{{ social_asset('backlight.js') }}" defer></script><script src="{{ social_asset('leap.js') }}" defer></script>{% endif %}
 <script src="{{ social_asset('posts.js') }}" defer></script>
 <script src="{{ social_asset('likes.js') }}" defer></script>
 <script src="{{ social_asset('safety.js') }}" defer></script>

@@ -1052,5 +1052,5 @@ the row under the drawing.
 ## Blooby leaps as a drawing goes up (Dec 30)
 
 - [ ] Post a drawing: Blooby leaps out from behind the top of it, his arms up, and it draws itself as he drops back. Reload: he isn't there.
-- [ ] The same in the dark: the lamp comes on over him first, and you can see his shoes.
+- [ ] The same in the dark: a soft light comes up first, behind where he'll be, and you can see all of him in it, his shoes too.
 - [ ] In the Home Screen app: he isn't cut off at the top of the screen.

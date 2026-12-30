@@ -3,7 +3,7 @@
 
 The owner, Dec 30: "I like it with the blooby jumping when the post goes through", and a Yes to two of the eight moments on the page "Where Blooby turns up":
 "It's posted" (he leaps out from behind the drawing, his arms in the air, and it begins to draw itself as he drops back) and "Your very first drawing" (a big
-one). And of him: never fingers, never legs, his shoes his own black line and nothing in them. social/static/leap.js, lamp.js; posts.py leaps().
+one). And of him: never fingers, never legs, his shoes his own black line and nothing in them. social/static/leap.js, backlight.js; posts.py leaps().
 
   1. WHEN. Posted from the Pad by its own button, the page that comes has him, once: the address loses the note that asked for him, and read again he is not
      there. Every way a drawing goes up asks for him; words by themselves don't. Nobody else is shown him, nor its maker once it is not new.
@@ -147,7 +147,7 @@ with sync_playwright() as pw:
         check("posted from the Pad, by its own button: on the post's page he leaps, and is gone; and the address is the post's own again", up[0] - up[1] > 80 and up[2] == "", json.dumps(up))
         s.pg.reload()
         s.pg.wait_for_timeout(900)
-        check("...and read again he isn't there, nor anything he is made of", s.pg.evaluate("() => !document.querySelector('[data-leap], script[src*=\"leap.js\"], script[src*=\"lamp.js\"]') && !window.BloobyLeap && !SEEN.some((f) => f.top !== null)"))
+        check("...and read again he isn't there, nor anything he is made of", s.pg.evaluate("() => !document.querySelector('[data-leap], script[src*=\"leap.js\"], script[src*=\"backlight.js\"]') && !window.BloobyLeap && !SEEN.some((f) => f.top !== null)"))
         s.close()
 
         mine = put(juno, "A house")

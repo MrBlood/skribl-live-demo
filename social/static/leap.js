@@ -37,8 +37,8 @@
   function dark() { var c = (window.getComputedStyle(doc.body).backgroundColor.match(/[\d.]+/g) || [255, 255, 255]).map(Number); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2] < 90; }
   function fits(room, share) { return room / share / TALL; }
 
-  /* WHERE HE LEAPS FROM: across, the edge, how wide he is, how much of him comes over it, how many times, how much is free over the edge (his lamp hangs in
-     that, and lights nothing over it), and whether the edge is the screen's own. */
+  /* WHERE HE LEAPS FROM: across, the edge, how wide he is, how much of him comes over it, how many times, how much is free over the edge (his light stands
+     in that, and falls on nothing over it), and whether the edge is the screen's own. */
   function place() {
     var p = paper.getBoundingClientRect(), H = window.innerHeight, edge = H, low = p.bottom, w;
     var desk = !!(window.matchMedia && window.matchMedia('(min-width: 900px)').matches);
@@ -64,8 +64,7 @@
   function leap() {
     var at = place();
     if (!at) return end();
-    // (The lens hangs just over his hands, as high as he goes, or as high as there is room for it.)
-    var w = at.w, h = w * TALL, high = Math.min((at.up + 0.07) * h, at.free - 10), lit = dark() && window.BloobyLight ? window.BloobyLight(w, high, Math.min(26, at.free - high)) : null;
+    var w = at.w, h = w * TALL, lit = dark() && window.BloobyLight ? window.BloobyLight(w, at.free) : null;
     var W = Math.ceil(Math.max(w, lit ? parseFloat(lit.style.width) : 0)), T = Math.ceil(Math.max(h * 1.08, lit ? parseFloat(lit.style.height) : 0));
     spot.style.width = W + 'px'; spot.style.height = T + 'px'; spot.classList.toggle('is-foot', !!at.foot); spot.hidden = false;
     var o = spot.getBoundingClientRect();      // (from where it stands, whatever it is placed by)
@@ -80,7 +79,7 @@
       spot.animate([{ opacity: 0 }, { opacity: 1, offset: 0.12 }, { opacity: 1, offset: 0.86 }, { opacity: 0 }], { duration: 2200, fill: 'both' }).onfinish = end;
       return done();
     }
-    var big = at.w > 200 ? 1.2 : 1, before = lit ? 620 : 0, one = (RISE + HANG + DROP) * big, all = before + one * at.times, k = function (ms) { return ms / one; };
+    var big = at.w > 200 ? 1.2 : 1, before = lit ? 520 : 0, one = (RISE + HANG + DROP) * big, all = before + one * at.times, k = function (ms) { return ms / one; };
     him.style.transform = y(-0.1); strip.style.transform = pose(1);
     for (var n = 0; n < at.times; n++) (function (n) {
       var top = at.times > 1 && !n ? at.up * 0.72 : at.up, o_ = { duration: one, delay: before + n * one, fill: n ? 'forwards' : 'both' };
@@ -91,8 +90,8 @@
       strip.animate([{ transform: pose(1), easing: 'step-end' }, { transform: pose(2), offset: k(150 * big), easing: 'step-end' }, { transform: pose(3), offset: k(RISE * big), easing: 'step-end' },
         { transform: pose(4), offset: k((RISE + HANG) * big), easing: 'step-end' }, { transform: pose(4) }], o_);
     })(n);
-    if (lit) lit.animate([{ opacity: 0 }, { opacity: 0.55, offset: 90 / (all + 480) }, { opacity: 0.3, offset: 160 / (all + 480) }, { opacity: 1, offset: 360 / (all + 480), easing: 'linear' },
-      { opacity: 1, offset: (all + 160) / (all + 480), easing: 'ease-in' }, { opacity: 0 }], { duration: all + 480, fill: 'both' });
+    if (lit) lit.animate([{ opacity: 0, easing: 'ease-in-out' }, { opacity: 1, offset: 440 / (all + 480), easing: 'linear' }, { opacity: 1, offset: (all + 40) / (all + 480), easing: 'ease-in-out' }, { opacity: 0 }],
+      { duration: all + 480, fill: 'both' });
     setTimeout(done, all - DROP * big);
     setTimeout(end, all + (lit ? 500 : 20));
   }
