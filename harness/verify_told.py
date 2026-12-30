@@ -50,9 +50,9 @@ MORE = "One small door, and nobody at the window."
 KNOWN = "in black and purple"
 
 # A PHONE'S KEYBOARD, STOOD IN (verify_socialcomments' own): this box has none, so the visual viewport is, and one of `px` said as an iPhone says it.
-# AS TALL AS THE OWNER'S iPHONE'S: its keys (336px) and the bar it lays over them, an arrow up, one down and a tick (67), as Apple's own iPhone 17 said it
-# (Dec 30, cal/lab-iphone-engine; it was 336 here, and in the pictures the owner said yes to, and there the drawing was cut at its foot).
-KEYS = 403
+# AS TALL AS THE OWNER'S iPHONE'S, its own bar over the keys in it (ownphone.KEYS; at 336, as the pictures the owner said yes to had it, the drawing was cut
+# at its foot on Apple's own).
+KEYS = ownphone.KEYS
 KEYBOARD = """(() => { const t = new EventTarget(); let h = null; const vv = { get width() { return innerWidth; }, get height() { return h === null ? innerHeight : h; },
     get offsetTop() { return 0; }, get offsetLeft() { return 0; }, get scale() { return 1; }, addEventListener: (...a) => t.addEventListener(...a), removeEventListener: (...a) => t.removeEventListener(...a) };
   Object.defineProperty(window, 'visualViewport', { configurable: true, get: () => vv });
@@ -84,6 +84,19 @@ def sid_of(pid):
     return OWN.connect().execute("select skribl_id from social_posts where public_id = ?", (pid,)).fetchone()[0]
 
 
+DEMO = {k: json.loads((pathlib.Path(__file__).resolve().parent.parent / "skribl/static/help/demos" / f"{k}.json").read_text()) for k in ("watercolor", "jellyfish", "brushes")}
+#: The line of a draw-back, as its host hands it over: each hand's time, and who they are.
+HANDS = {"drawn": 20000, "parts": [15000, 5000], "people": 2, "by": "Ana + Theo"}
+
+
+def said_as(lines, colors, **more):
+    """A drawing whose points say their colour another way: {"#00a95c": "rgba(0, 169, 92, 0.55)"}."""
+    d = drawing(lines, **more)
+    for p in d["frames"][0]["strokes"]:
+        p["color"] = colors.get(p["color"], p["color"])
+    return d
+
+
 def frames(*pages, ground=PAPER, **more):
     return {"frames": [{**drawing(p, ground=ground)["frames"][0]} for p in pages], **more}
 
@@ -108,6 +121,17 @@ with sync_playwright() as pw:
         want = dict(zip(inks, ["black purple", "purple black", "black", "tan black" if telling.ink_name(PAPER) == "tan" else f"{telling.ink_name(PAPER)} black", "black", "red black", "black purple", f"{telling.ink_name(PAPER)} black", "", ""]))
         want["(but over a photo that is seen)"] = want["(but over a photo that is seen)"] if inks["(but over a photo that is seen)"].startswith(telling.ink_name(PAPER)) else inks["(but over a photo that is seen)"]
         check("a drawing's colours are what it is drawn in, the most of it first, by how far its lines go and how wide they are", inks == want, json.dumps({k: [v, want[k]] for k, v in inks.items() if v != want[k]}))
+        # SEE-THROUGH INK, which is every line of Watercolor, Marker, Pencil and Airbrush, and any pen's with its Opacity down, is said "rgba(r, g, b, a)"; the
+        # app's own examples have it as the brushes lay it.
+        thin, wet = line("#00a95c", (.1, .5), (.9, .5), size=20), line("#ff48b0", (.1, .3), (.6, .3), size=20, pen="water", wc={"p": [["rose", 1]]})
+        clear, tilt = line("#dfe8f5", (.1, .7), (.9, .7), size=60, pen="water", wc={"p": []}), line("#e00000", (.1, .1), (.9, .1), size=60, pen="water", wc={"do": "tilt", "a": 20})
+        rgba = lambda c, a: "rgba(%d, %d, %d, %s)" % (*(int(c[i:i + 2], 16) for i in (1, 3, 5)), a)  # noqa: E731
+        at = lambda a, *cs: {c: rgba(c, a) for c in cs}  # noqa: E731
+        inks = {"a wash is the colour it was picked as": telling.inks_of(said_as([thin, wet], at(.55, "#00a95c", "#ff48b0"))), "clear water has none, nor a tilt of the paper": telling.inks_of(said_as([thin, clear, tilt], at(.55, "#00a95c", "#dfe8f5"))),
+                "nor what nobody could see": telling.inks_of(said_as([thin, line(RED, (.1, .1), (.9, .1), size=40)], at(0, RED))), "the paper's own, laid thin, is still the paper's": telling.inks_of(said_as([thin, line(PAPER, (.1, .8), (.9, .8), size=40)], at(.5, PAPER))),
+                **{k: telling.inks_of(DEMO[k]) for k in DEMO}}
+        want = dict(zip(inks, ["green pink", "green", "green", "green", "purple green black pink orange blue", "purple pink black", "purple"]))
+        check("see-through ink has its colour too: Watercolor's, Marker's, Pencil's and Airbrush's, and any pen's laid thin; clear water has none", inks == want, json.dumps({k: [v, want[k]] for k, v in inks.items() if v != want[k]}))
         said = [telling.said_inks(x) for x in ("", None, "black", "black pink", "black pink purple", "black pink purple red green")]
         check("...said as a person says them, three at the most", said == ["", "", "black", "black and pink", "black, pink and purple", "black, pink, purple and other colors"], json.dumps(said))
         times = [telling.spoken(ms) for ms in (0, 900, 1400, 31999, 59499, 59500, 90000, 3599000, 3900000, 7200000)]
@@ -116,10 +140,12 @@ with sync_playwright() as pw:
         whose = "Theo’s drawing"
         said = {"with no words": telling.heard(cat, whose), "with some": telling.heard({**cat, "told": "A cat"}, whose), "that end by themselves": telling.heard({**cat, "told": "Is it a cat?"}, whose)["told"],
                 "a flip": telling.heard({**cat, "line": {"pages": 12, "over": 3 * 7 * 864e5}}, whose)["told"], "a photo and no line": telling.heard({**cat, "inks": "", "line": {}}, whose), "nobody has looked": telling.heard({**cat, "inks": None}, whose),
-                "wrapped": telling.heard({**cat, "told": "A cat", "wrap": {}}, whose), "wrapped, no words": telling.heard({**cat, "wrap": {}}, whose), "none at all": telling.heard(None, whose)}
+                "wrapped": telling.heard({**cat, "told": "A cat", "wrap": {}}, whose), "wrapped, no words": telling.heard({**cat, "wrap": {}}, whose), "none at all": telling.heard(None, whose),
+                "of two hands": telling.heard({**cat, "line": HANDS}, whose), "of two hands, described": telling.heard({**cat, "told": "A cat", "line": HANDS}, whose), "one letter": telling.heard({**cat, "told": "\U0001f408"}, whose)["told"]}
         want = {"with no words": {"told": "Theo’s drawing, in black, pink and purple, drawn in 32 seconds.", "label": "Play"}, "with some": {"told": "A cat.", "label": "Play Theo’s drawing, drawn in 32 seconds"}, "that end by themselves": "Is it a cat?",
                 "a flip": "Theo’s drawing, in black, pink and purple, 12 pages, over 3 weeks.", "a photo and no line": {"told": None, "label": "Play Theo’s drawing"}, "nobody has looked": {"told": None, "label": "Play Theo’s drawing"},
-                "wrapped": {"told": "A cat.", "label": "Play Theo’s drawing"}, "wrapped, no words": {"told": None, "label": "Play Theo’s drawing"}, "none at all": {"told": None, "label": "Play Theo’s drawing"}}
+                "wrapped": {"told": "A cat.", "label": "Play Theo’s drawing, drawn in 32 seconds"}, "wrapped, no words": {"told": "In black, pink and purple.", "label": "Play Theo’s drawing, drawn in 32 seconds"}, "none at all": {"told": None, "label": "Play Theo’s drawing"},
+                "of two hands": {"told": "Theo’s drawing, in black, pink and purple.", "label": "Play"}, "of two hands, described": {"told": "A cat.", "label": "Play Theo’s drawing"}, "one letter": "\U0001f408."}
         check("a player says what it shows and then what a press does", said == want, json.dumps({k: v for k, v in said.items() if v != want[k]}, ensure_ascii=False))
         named = [telling.heard_as("Our cat, art by Theo", cat), telling.heard_as("Our cat, art by Theo", {**cat, "told": "A cat"}), telling.heard_as("Is it a cat?", {**cat, "told": "A cat"}), telling.heard_as("Our cat", {**cat, "told": "A cat", "wrap": {}}), telling.heard_as("Our cat", None)]
         check("...and a link with a drawing in it is named with what it shows, but for a wrapped one", named == ["Our cat, art by Theo, in black, pink and purple, drawn in 32 seconds", "Our cat, art by Theo. A cat. Drawn in 32 seconds", "Is it a cat? A cat. Drawn in 32 seconds",
@@ -139,7 +165,10 @@ with sync_playwright() as pw:
         draws = [drawing(), drawing([]), drawing([line(PAPER, (.1, .8), (.9, .8), size=40), line(RED, (.1, .7), (.9, .7), size=9)], photo=photo()), frames(HOUSE[:1], HOUSE[2:3], [line("#00a95c", (.2, .2), (.8, .8), size=30)]),
                  drawing([line(c, (.1, .1 * i), (.9, .1 * i), size=3 + i) for i, c in enumerate(("#ff48b0", "#00a95c", "#0078bf", "#ffe800", INK, VIOLET), 1)]),
                  {"frames": [None, "x", {"strokes": [None, {"x": 1}, {"x": 1, "y": 2, "size": 3, "color": "red"}, {"x": 5, "y": 2, "size": 3, "color": "#FF48B0AA"}]}]},
-                 {"strokes": drawing()["frames"][0]["strokes"]}, {"frames": [{**drawing([line(RED, (.1, .2), (.9, .2), size=9, erase=True), line(PAPER, (.1, .8), (.9, .8))])["frames"][0]}]}]
+                 {"strokes": drawing()["frames"][0]["strokes"]}, {"frames": [{**drawing([line(RED, (.1, .2), (.9, .2), size=9, erase=True), line(PAPER, (.1, .8), (.9, .8))])["frames"][0]}]},
+                 said_as([line(f"#0000{i:02x}", (.1, .08 * i), (.9, .08 * i), size=3 + i) for i in range(1, 12)], {f"#0000{i:02x}": c for i, c in enumerate(("rgba(255, 72, 176, 0.72)", "RGBA(0,169,92,.5)", "rgb(0, 120, 191)", "rgba(300, 0, 0, 1)", "rgba(255, 232, 0, 0.0)",
+                                                                                                                            "rgba(139, 90, 43)", "rgba(1, 2, 3, 0.5.0)", "rgba(1, 2, 3, 1e-9)", "#ff6c2f80", "#abc", "hsl(1, 2%, 3%)"), 1)}),
+                 said_as([line(VIOLET, (.1, .2), (.9, .2), size=9), line("#dfe8f5", (.1, .7), (.9, .7), size=60, pen="water", wc={"p": []}), line(RED, (.1, .1), (.9, .1), size=60, pen="water", wc={"do": "dry"})], {VIOLET: "rgba(124, 92, 255, 0.4)"}), *DEMO.values()]
         mine, theirs = [telling.inks_of(d) for d in draws], s.pg.evaluate("(l) => l.map(SkriblDescribe.inksOf)", draws)
         check("...and every drawing's colours, in the same order", mine == theirs, json.dumps([mine, theirs]))
         ink_sets, ms = ["", "black", "black pink", "black pink purple", "black pink purple red green"], [0, 900, 1499, 1500, 31999, 59499, 59500, 90000, 3569999, 3570000, 3599000, 3900000, 7200000, 9e7]
@@ -177,11 +206,21 @@ with sync_playwright() as pw:
         _r, s4 = edit(pid, told="")
         check("an edit that says nothing of it leaves it, on the newest drawing alone, and the colours are the new drawing's; one that says others, or none, is taken at its word", was == [(SAID, "black purple red"), None] and other == MORE and kept(s4)[0] is None and len({sid, s2, s3, s4}) == 4,
               json.dumps([was, other, kept(s4) and kept(s4)[0]]))
+        # DESCRIBED SOMEWHERE ELSE MEANWHILE: a change says what it was as it was fetched beside what it is, and one that never touched it takes nothing off.
+        J.post(f"/p/{pid}/told", {"told": SAID})
+        r5, s5 = edit(pid, told="", toldWas="")
+        r6, s6 = edit(pid, told=MORE, toldWas=MORE)
+        stays = [kept(s5)[0] or kept(s6)[0], kept(s6)[0]]
+        r7, s7 = edit(pid, told=MORE, toldWas="")
+        theirs = kept(s7)[0]
+        r8, s8 = edit(pid, told="", toldWas=MORE)
+        check("an edit that was opened before it was described, and never touched that, leaves what is there; one that did is taken at its word, words or none; and it says when it has them, so whoever does may stop keeping them", stays == [SAID, SAID] and theirs == MORE and kept(s8)[0] is None
+              and [r.get("told") for r in (r5, r6, r7, r8)] == [True, True, True, None] and "toldWas" not in kept(s7)[2], json.dumps([stays, theirs, kept(s8)[0], r5, r8]))
         q, qs = post("Mine again.", more={"told": SAID})
         got = J.c.get(f"/p/{q}/again", headers=J.h, base_url=BASE).get_json()
         for_edit = J.c.get(f"/api/skribls/{qs}?for=edit", base_url=BASE).get_json()["skribl"]
         anybody = [Asks(w).c.get(f"/api/skribls/{qs}", base_url=BASE).get_data(as_text=True) for w in (None, owner)]
-        check("posted again, or opened to be changed, it comes with the drawing; a play of the drawing has none of it", got["payload"].get("told") == SAID and for_edit.get("told") == SAID and not any("zephyrine" in x for x in anybody), json.dumps([got["payload"].get("told"), for_edit.get("told")]))
+        check("posted again, or opened to be changed, it comes with the drawing; a play of the drawing has none of it", got["payload"].get("told") == SAID and "toldWas" not in got["payload"] and for_edit.get("told") == for_edit.get("toldWas") == SAID and not any("zephyrine" in x for x in anybody), json.dumps([got["payload"].get("told"), for_edit.get("told")]))
         J.ask(f"/p/{q}/studio", {})
         d = [r[0] if isinstance(r[0], str) else json.dumps(r[0]) for r in OWN.connect().execute("select payload_json from skribl_drafts").fetchall()]
         check("back in the Studio, a draft again, it has it", any(json.loads(x).get("told") == SAID for x in d), str(len(d)))
@@ -208,7 +247,7 @@ with sync_playwright() as pw:
         X, x = post("Wrapped.", more={"told": SAID, "wrap": {"paper": {"see": 0}}, "wrapPaper": url(cloth)})
         F, f = post("A flip.", more={**frames(HOUSE, HOUSE, HOUSE), "playbackMode": "flip", "fps": 4})
         took = "drawn in 3 seconds"
-        want = {d: f"{SAID} Play Juno’s drawing, {took}", n: f"Juno’s drawing, {KNOWN}, {took}. Play", x: "Open Juno’s drawing", f: f"Juno’s Flip, {KNOWN}, 3 pages. Play"}
+        want = {d: f"{SAID} Play Juno’s drawing, {took}", n: f"Juno’s drawing, {KNOWN}, {took}. Play", x: f"Open Juno’s drawing, {took}", f: f"Juno’s Flip, {KNOWN}, 3 pages. Play"}
         places = {"Home": (owner, "/?feed=everyone"), "their page": (None, "/@juno"), "BloobToob": (owner, "/bloobtoob?show=everyone&start=" + D), "the post": (None, "/p/{}"), "to its maker": (juno, "/p/{}")}
         got, wrong = {}, {}
         for where, (who, path) in places.items():
@@ -232,6 +271,12 @@ with sync_playwright() as pw:
         drawn = {sid: pick(sid, r'<canvas[^>]*id="canvas"[^>]*aria-label="([^"]*)"') for sid in link}
         check("its own link says it, and so does the picture a shared link shows; a wrapped one says neither its words nor its colours", SAID in alts[d] and KNOWN in alts[n] and SAID in drawn[d] and KNOWN in drawn[n]
               and not any("zephyrine" in t or "purple" in t for t in (alts[x], drawn[x])), json.dumps([alts, drawn], ensure_ascii=False))
+        # ...AND A POST'S OWN ADDRESS, which is the one Share and Copy link give.
+        A = Asks(juno).post("/posts", {"art": True, "title": "Our house.", "payload": drawing()})["post"]
+        W = Asks(juno).post("/posts", {"words": "Only words."})["post"]
+        both = {pid: [html.unescape(t) for t in re.findall(r'<meta (?:property|name)="(?:og|twitter):image:alt" content="([^"]*)"', Asks(None).page("/p/" + pid))] for pid in (D, N, X, A, W, F)}
+        its = {D: SAID, N: f"Juno’s drawing, {KNOWN}, {took}", X: f"Juno’s drawing, {took}", A: f"Our house, {KNOWN}, {took}", W: "Blooby", F: f"Juno’s Flip, {KNOWN}, 3 pages"}
+        check("...and so does the picture of a post that is shared: its maker's words, or what it knows by itself after its title or whose it is; a wrapped one's how long it took, and no more; words alone, Blooby's own", all(v == [its[k]] * 2 for k, v in both.items()), json.dumps({k: [v, its[k]] for k, v in both.items() if v != [its[k]] * 2}, ensure_ascii=False))
         # A small picture of it, in a quote and among a drawing's draw-backs, says it where it stands.
         B, J = Asks(owner), Asks(juno)
         Q = B.post("/posts", {"words": "Look.", "quote": D})["post"]
@@ -274,6 +319,28 @@ with sync_playwright() as pw:
         s.pg.wait_for_function("() => !document.querySelector('.post-page .skribl-inline').classList.contains('is-wrapped')", timeout=15000)
         s.pg.wait_for_function("(w) => document.querySelector('.post-page .skribl-inline').getAttribute('aria-label').includes(w)", arg="zephyrine", timeout=8000)
         check("a wrapped one says it once its paper is off", "zephyrine" not in shut and "purple" not in shut and name().startswith(SAID), json.dumps([shut, name()], ensure_ascii=False))
+        # ...with nothing written, the colours it is drawn in.
+        Y, _y = post("Wrapped too.", more={"wrap": {"paper": {"see": 0}}, "wrapPaper": url(cloth)})
+        s.pg.goto(BASE + "/p/" + Y)
+        s.pg.wait_for_function("() => document.querySelector('.post-page .skribl-inline').classList.contains('is-wrapped')")
+        s.pg.wait_for_timeout(300)
+        shut = name()
+        s.pg.locator(".post-page .skribl-inline.is-wrapped").first.tap()
+        s.pg.wait_for_function("() => !document.querySelector('.post-page .skribl-inline').classList.contains('is-wrapped')", timeout=15000)
+        s.pg.wait_for_timeout(120)
+        check("...and one nobody described says then what it is drawn in; until then whose it is and how long it took, once", shut == f"Open Juno’s drawing, {took}" and re.sub("Pause", "Play", name()) == f"I{KNOWN[1:]}. Play Juno’s drawing, {took}", json.dumps([shut, name()], ensure_ascii=False))
+        link = See(b, None, before=QUIET, **PHONE)
+        link.pg.goto(BASE + "/s/" + sid_of(Y))
+        shut = link.pg.evaluate("() => document.getElementById('canvas').getAttribute('aria-label')")
+        link.pg.locator(".wrap-open-tag, .wrap-open").first.click(force=True)
+        link.pg.wait_for_function("(w) => document.getElementById('canvas').getAttribute('aria-label').startsWith(w)", arg=f"I{KNOWN[1:]}.", timeout=15000)
+        check("...and so on its own link's page", "black" not in shut, shut)
+        link.close()
+        # A DRAW-BACK: the time is its two hands', and who they are, which its player says as it always has.
+        s.pg.goto(BASE + "/@juno")
+        s.pg.wait_for_function("(p) => /sec/.test((document.querySelector('[data-post=\"' + p + '\"] .skribl-inline') || { getAttribute() { return ''; } }).getAttribute('aria-label') || '')", arg=G)
+        back = s.pg.evaluate("(p) => { const e = document.querySelector('[data-post=\"' + p + '\"] .skribl-inline'); return [e.getAttribute('aria-label'), e.querySelector('.skribl-inline-play').textContent.trim()]; }", G)
+        check("a draw-back says whose hands it is and their time together, described or not", back[1] and " + Juno · " in back[1] and back[0] == f"{SAID} Play Juno’s drawing, {back[1]}", json.dumps(back, ensure_ascii=False))
         s.pg.goto(BASE + "/p/" + D)
         s.pg.wait_for_function("() => /Pause/.test(document.querySelector('.post-page .skribl-inline').getAttribute('aria-label'))", timeout=15000)
         plays = name()

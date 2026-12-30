@@ -39,7 +39,7 @@ from .mediameta import STRIPPED, strip_payload
 from .storage import KEY_RE
 from .ratelimit import (_client_ip, _rate_commit_post, _rate_key, _rate_limited,
                         _rate_release_post, _rate_reserve_post)
-from .telling import inks_of, knows, told_in
+from .telling import heard, inks_of, knows, told_in
 from .validation import _decode_data_url_audio, _decode_data_url_image
 from .creation import (CLIENT_TOKEN_RE, SkriblIdempotencyRace, SkriblRejected,
                        SkriblUnavailable, create_post, replace_post)
@@ -801,7 +801,7 @@ def register_routes(bp, *, index_route=False):
                     title, caption, kind = post.title, post.caption, post.kind
                     item = {"told": post.told, "inks": post.inks, "line": post.line, "wrap": {} if wrapped is not None else None}
                     aloud = {"told": told_in(item), "knows": "" if told_in(item) else knows(item),
-                             "later": told_in(dict(item, wrap=None)) if item["wrap"] is not None else None}
+                             "later": heard(item)["told"] if item["wrap"] is not None else None}
                     bloob = bloob_told(post, bp.skribl_current_user_id())
                     # THE PAGE AT ONCE (the posting mock's 2b, B). A long
                     # drawing's payload takes seconds to arrive and to paint,
@@ -1904,8 +1904,9 @@ def register_routes(bp, *, index_route=False):
             words = bloob_for(public_id, bp.skribl_current_user_id())[1]
             if words and "look" in words:
                 payload["bloob"] = words
-            # ...and what it shows, for somebody who can't see it, "" for nothing said.
-            payload["told"] = post.told or ""
+            # ...and what it shows, for somebody who can't see it, "" for nothing said; twice, so that a change which never touched it is known by it
+            # (creation.replace_post).
+            payload["told"] = payload["toldWas"] = post.told or ""
 
         body = {
             "id": post.public_id,

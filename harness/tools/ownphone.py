@@ -52,6 +52,10 @@ import sys
 # The app's page on the owner's iPhone 17: the glass (402 by 874) less the status bar's 62px.
 SCREEN = dict(viewport={"width": 402, "height": 812}, is_mobile=True, has_touch=True, device_scale_factor=2)
 HOME_BAR = 34  # px the phone keeps at the foot
+#: What its keyboard takes of the 812 while somebody writes on a page: the keys (336) and the bar it lays over them, an arrow up, one
+#: down and a tick (67). Asked of Apple's own iPhone 17 (cal/lab-iphone-engine, Dec 30). A picture with a keyboard in it, or a check of
+#: one, has all of it: drawn at 336, "Describe a drawing" promised the owner a drawing half as wide again as there is room for.
+KEYS = 403
 
 _APP = """Object.defineProperty(navigator, 'standalone', { value: true, configurable: true });
 try { sessionStorage.setItem('blooby.splash.launch', '1'); localStorage.setItem('blooby.splash.v1', '1'); } catch (e) { /* a page with no storage */ }"""

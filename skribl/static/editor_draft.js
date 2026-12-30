@@ -639,7 +639,7 @@ if (typeof loadSkribl === 'function') {
       // Undo's snapshot opens wrapped as it was saved; one with none, unwrapped.
       if (window.SkriblWrapPaper) window.SkriblWrapPaper.restore(data && data.wrap && data.wrap.paper);
       padWrap.forget();   // ...and the paper kept for the drawing that made way is not this one's (above)
-      bloob.laid(data && data.bloob, true, data && data.told);   // ...and the words on its back, or none, and those that say what it shows
+      bloob.laid(data && data.bloob, true, data && data.told, data && data.toldWas);   // ...and the words on its back, or none, and those that say what it shows
     }
     return r;
   };
@@ -747,7 +747,7 @@ function wordsWaiting() {
    brought is said again.) */
 const bloob = ((ed, b = null) => Object.assign({ goes: false, kept: () => b, laid: (x) => { b = x || null; }, typed: (x) => { b = x; ed.save(); }, real: (x) => x || null,
   said: () => (b ? { bloob: b } : {}), always: (d) => d, small: () => null, rests() {}, side() {}, again() {}, ready: () => Promise.resolve(), into: (p) => p,
-  told: () => '', tell() {},
+  told: () => '', tell() {}, over: (d) => ({ told: d.told }),
   stays() { return !!this.kept(); } }, window.SkriblBloobKeep && window.SkriblBloobKeep(ed)))({
   save: () => scheduleAutosave(),
   soon: () => { if (durableRev !== draftRev) autosaveWhenLifted(); },
@@ -1735,7 +1735,7 @@ if (window.SkriblKeep) window.SkriblKeep.attach({
   note: (words) => showToast(words, null),
   lay: (text, media) => {
     const { d, pts, groups, payload } = keptAsSkribl(text, media), pm = d.photoMeta, mm = d.musicMeta;
-    loadSkribl(payload, false);
+    loadSkribl(Object.assign(payload, bloob.over(d)), false);
     const undone = d.redoStrokes && d.redoStrokes.length;
     if (groups.length || undone) rebuildHistoryForRestore(undone ? d.redoStrokes : pts, undone ? d.redoStrokeGroups : groups, groups.length, !!preRecordSnapshot);
     blankUnder();

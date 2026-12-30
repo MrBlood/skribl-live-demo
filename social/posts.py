@@ -2257,14 +2257,16 @@ def register(bp, skribl_blueprint="skribl"):
             row.edited_at = utcnow()
         sess.flush()
         return jsonify({"ok": True, "post": row.public_id, "edited": changed, **({"bloob": kept_words} if kept_words else {}),
+                        **({"told": True} if payload is not None and made.post.told else {}),
                         "go": url_for("social.post_page", public_id=row.public_id)})
 
-    def _tell(skribl_id, me):
+    def _tell(skribl_id, me, row=None):
         """DESCRIBE IT: a posted drawing's few words, from its maker, for
         somebody who can't see it ({"told": "..."}, "" to take them off), put on
         it by Skribl (describe_drawing). The answer has them as they are kept,
-        and what its player is called now. The post is not marked edited:
-        nothing anybody sees has changed."""
+        and what its player is called now, as its card has it (`row`, its post:
+        a draw-back's says its own hands' times). The post is not marked
+        edited: nothing anybody sees has changed."""
         body = request.get_json(silent=True)
         said = body.get("told") if isinstance(body, dict) else None
         if not isinstance(said, str):
@@ -2280,7 +2282,8 @@ def register(bp, skribl_blueprint="skribl"):
         except SkriblRefused:
             return _json_error("taken_down", 403)
         site().session().flush()
-        sk = describe_posts([skribl_id], viewer_id=me.public_id).get(skribl_id)
+        sk = (cards([_entry(row, me)], me, words=False)[0]["sk"] if row is not None
+              else describe_posts([skribl_id], viewer_id=me.public_id).get(skribl_id))
         return jsonify({"ok": True, "told": told or "", "skribl": skribl_id, "heard": heard(me.display_name, sk)})
 
     @bp.post("/p/<public_id>/told")
@@ -2295,20 +2298,29 @@ def register(bp, skribl_blueprint="skribl"):
             return refusal
         if not got[1].skribl_id:
             return _json_error("no_drawing", 400)
-        return _tell(got[1].skribl_id, me)
+        return _tell(got[1].skribl_id, me, got[1])
 
     @bp.post("/b/<skribl_id>/told")
     @_rests(json_answer=True)
     def bloob_told(skribl_id):
         """...and on one of yours shown outside a post. A drawing in one is
-        that post's to describe, at its own address; somebody else's is as gone
-        as one never made."""
+        that post's to describe, at its own address; a comment's, a letter's and a
+        face take no words (nothing would show whoever answers a report that they
+        are there); somebody else's is as gone as one never made."""
         me, refusal = _teller()
         if refusal is not None:
             return refusal
-        if site().session().execute(sa.select(Post.id).where(Post.skribl_id == skribl_id)).first() is not None:
+        if _held(skribl_id):
             return _json_error("gone", 404)
         return _tell(skribl_id, me)
+
+    def _held(skribl_id):
+        """Whether a drawing is something else's: a post's, a comment's, a
+        letter's, or a face; never one shown on its own."""
+        from .models import Comment, Letter
+        sess = site().session()
+        return any(sess.execute(sa.select(m.id).where(m.skribl_id == skribl_id).limit(1)).first() is not None for m in (Post, Comment, Letter)) \
+            or sess.execute(sa.select(Person.id).where(Person.face_id == skribl_id).limit(1)).first() is not None
 
     def _teller():
         """(me, None), or (None, refusal): the guards every change has."""
@@ -2577,17 +2589,14 @@ def register(bp, skribl_blueprint="skribl"):
         visibility, public ("In the gallery") or unlisted ("Link only"),
         through Skribl's set_post_visibility as its author, as the Library's
         own switch changes it. Never a post's drawing (its post's eye says),
-        a face or a comment's drawing; somebody else's is SkriblNotFound, and
+        a face, a comment's or a letter's drawing; somebody else's is SkriblNotFound, and
         one Skribl withheld can't be changed by its author."""
         me, want, refusal = _eye_asked()
         if refusal is not None:
             return refusal
         from skribl import SkriblNotFound, SkriblRefused, set_post_visibility
-        from .models import Comment
         sess = site().session()
-        if (sess.execute(sa.select(Post.id).where(Post.skribl_id == skribl_id)).first() is not None
-                or sess.execute(sa.select(Comment.id).where(Comment.skribl_id == skribl_id).limit(1)).first() is not None
-                or sess.execute(sa.select(Person.id).where(Person.face_id == skribl_id)).first() is not None):
+        if _held(skribl_id):
             return _json_error("gone", 404)
         try:
             set_post_visibility(skribl_id, "public" if want else "unlisted", author_id=me.public_id)

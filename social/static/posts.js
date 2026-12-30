@@ -478,20 +478,30 @@
   /* DESCRIBE IT (the owner's Yes to "Describe a drawing", Dec 30; Skribl's telling.py): what a drawing of yours that is posted shows, in a few
      words, for somebody who can't see it. The same small place as on the editors' Post sheet (Skribl's lib/describe.js), by the site's own sheet:
      the picture its card shows, a box, and Done.
-     THERE IS NO CANCEL AND NOTHING TO LOSE. Closed in any way, what is written goes (/p/<id>/told, /b/<id>/told), and the toast says it did; the
-     players of it on the page say the new words at once. As it is typed it is kept on this device, under the drawing's own id, until the site has
-     it: so words that did not go, and half of a sentence from an app that was put away, are in the box the next time. */
+     THERE IS NO CANCEL AND NOTHING TO LOSE. Closed in any way, what was written goes (/p/<id>/told, /b/<id>/told), and the toast says it did; the
+     players of it on the page say the new words at once. As it is typed it is kept on this device, under the address it goes to (the drawing's own
+     id is another once its post is edited), until the site has it: so words that did not go, and half of a sentence from an app that was put away,
+     are in the box the next time, and its line says so. BUT THOSE ARE ONLY SHOWN: closed again without a key pressed, nothing goes, for what the
+     site has may be whole, and newer; a key, or Done, says they are what was meant. One goes at a time, in the order they were written. */
   var tellWrap = doc.getElementById('tellSheet'), tellBox = tellWrap && tellWrap.querySelector('textarea');
-  var tellSays = doc.getElementById('tellSays'), telling = null, UNSENT = 'blooby.told.';
+  var tellSays = doc.getElementById('tellSays'), telling = null, UNSENT = 'blooby.told.', going = {}, sent = Promise.resolve();
   var tellSheet = tellWrap && window.SocialSheet ? window.SocialSheet(tellWrap, { doorCloses: false, ownTouch: '.post-note', first: function () { return tellBox; }, onSettled: tellSend }) : null;
   if (tellSheet && window.SocialKeyboard) window.SocialKeyboard(tellWrap, 'ask-kb', function () { return tellSheet.isOpen(); });
-  function unsent(id, words) {
+  /* What this device has that the site has not, for a fortnight: { t, at }. */
+  function unsent(to, words) {
     try {
-      if (words === undefined) return window.localStorage.getItem(UNSENT + id);
-      if (words === null) window.localStorage.removeItem(UNSENT + id); else window.localStorage.setItem(UNSENT + id, words);
+      var L = window.localStorage, k = UNSENT + to, old = Date.now() - 14 * 864e5, read = function (x) { try { return JSON.parse(L.getItem(x)) || {}; } catch (e) { return {}; } };
+      if (words === null) L.removeItem(k);
+      else if (words !== undefined) L.setItem(k, JSON.stringify({ t: words, at: Date.now() }));
+      else {
+        Object.keys(L).forEach(function (x) { if (x.indexOf(UNSENT) === 0 && !(read(x).at > old)) L.removeItem(x); });
+        words = read(k).t;
+        return typeof words === 'string' ? words : null;
+      }
     } catch (e) { /* no room, or not allowed: they are in the box */ }
     return null;
   }
+  function tidy(words) { return words.replace(/\s+/g, ' ').trim(); }
   function tellLeft() {
     var n = tellBox.maxLength - tellBox.value.length;
     tellSays.textContent = tellSays.getAttribute('data-says') + (n > 60 ? '' : ' ' + (n > 0 ? tellSays.getAttribute('data-left').split('{n}').join(n) : tellSays.getAttribute('data-most')));
@@ -508,8 +518,9 @@
   }
   function tellOpen(p, opener) {
     var box = p.el.querySelector('.skribl-inline'), img = box && !box.hasAttribute('data-skribl-wrap') && box.querySelector('img.skribl-inline-poster');
-    var pic = tellWrap.querySelector('[data-tell-pic]'), was = unsent(p.skribl);
-    telling = { p: p, opener: opener, had: p.el.getAttribute('data-told') || '' };
+    var pic = tellWrap.querySelector('[data-tell-pic]'), was = unsent(p.tell);
+    /* `had`: what the site has, or will once what was sent is there; `meant`: somebody wrote, or pressed Done. */
+    telling = { p: p, had: p.tell in going ? going[p.tell] : p.el.getAttribute('data-told') || '', meant: false };
     /* (Its picture as its card shows it, laid out by the player's own box; none for a wrapped one, whose paper is not what is in it.) */
     pic.textContent = '';
     pic.hidden = !img;
@@ -523,6 +534,7 @@
     }
     tellBox.value = was !== null ? was : telling.had;
     tellLeft();
+    if (tidy(tellBox.value) !== telling.had) tellSays.textContent = tellSays.getAttribute('data-off');
     var fit = null;
     try { fit = JSON.parse(window.localStorage.getItem(TELL_FIT)); } catch (e) { /* the size it has by itself */ }
     if (fit && fit.w === window.innerWidth) tellSheet.sheet.style.setProperty('--tell-high', fit.h + 'px'); else tellSheet.sheet.style.removeProperty('--tell-high');
@@ -530,15 +542,24 @@
     [500, 1200].forEach(function (ms) { setTimeout(tellFit, ms); });
     tellBox.setSelectionRange(tellBox.value.length, tellBox.value.length);
   }
-  if (tellBox) tellBox.addEventListener('input', function () { tellLeft(); if (telling) unsent(telling.p.skribl, tellBox.value); });
+  if (tellBox) {
+    tellBox.addEventListener('input', function () { tellLeft(); if (telling) { telling.meant = true; unsent(telling.p.tell, tellBox.value); } });
+    tellWrap.querySelector('button').addEventListener('click', function () { if (telling) telling.meant = true; });
+  }
   function tellSend() {
-    var t = telling, words = tellBox.value.replace(/\s+/g, ' ').trim();
+    var t = telling, words = tidy(tellBox.value), to = t && t.p.tell;
     telling = null;
-    if (!t) return;
-    if (words === t.had) { unsent(t.p.skribl, null); return; }
-    post(t.p.tell, { told: words }, { 'X-Social-CSRF': token }).then(function (j) {
-      if (!j.ok) { markSay(markWhy(j) + ' ' + say('tell_kept'), null, 0, true); return; }
-      unsent(t.p.skribl, null);
+    if (!t || !t.meant) return;
+    if (words === t.had) { unsent(to, null); return; }
+    going[to] = words;
+    sent = sent.then(function () { return post(to, { told: words }, { 'X-Social-CSRF': token }); }).then(function (j) {
+      if (going[to] === words) delete going[to];
+      if (!j.ok) {
+        if (telling && telling.p.tell === to) telling.had = t.p.el.getAttribute('data-told') || '';      // (open again: it is not there after all)
+        markSay(markWhy(j) + ' ' + say('tell_kept'), null, 0, true);
+        return;
+      }
+      if (tidy(unsent(to) || '') === words) unsent(to, null);      // (and not what has been written since)
       Array.prototype.forEach.call(doc.querySelectorAll('[data-told][data-skribl]'), function (el) {
         if (el.getAttribute('data-skribl') === j.skribl || el === t.p.el) el.setAttribute('data-told', j.told);
       });

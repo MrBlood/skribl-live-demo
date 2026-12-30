@@ -338,7 +338,7 @@ class Quoted:
         st = self._hands.get(post.id)
         if not st or st["view"] != "both":
             return sk
-        return dict(sk, line=self._both_lines.get(post.id) or sk.get("line"),
+        return dict(sk, both=True, line=self._both_lines.get(post.id) or sk.get("line"),
                     poster=url_for("social.hands_picture", skribl_id=post.skribl_id))
 
     def lead(self, pid, described, makers):
