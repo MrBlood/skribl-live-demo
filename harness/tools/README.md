@@ -80,6 +80,11 @@ new sign-in links. `--check` reads a site and changes nothing: every post
 made shows its drawing's own picture, every face is set, and the old blank
 drawings are gone.
 
+`clockfilm.py` films a page of that Blooby a frame at a time by a clock of the
+page's own (its timers, its frames, everything that moves), so a film of a new
+thing is as smooth as a phone's however busy the box is, and lays films side by
+side with a word over each. `wayfilm.py` films how a drawing's words come.
+
 `practice_site.py` makes a LOCAL Blooby with those people in it, for looking
 and for measuring (Dec 22): the app on a database of its own with what the
 site's people need, an owner in on the first invite, Rook and Pip on the
