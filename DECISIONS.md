@@ -82006,3 +82006,14 @@ THE iPHONE, FOR THE NEXT PIECE. `cal/lab-iphone-engine` has a finger that opens,
 WHAT THIS SESSION TAUGHT, in WORKING-AGREEMENTS now: an iPhone's keyboard takes 403px of the page's 812, its own bar with it (`ownphone.KEYS`), and a picture without that bar was said yes to; what one row more in a post's ⋯ runs, what a new icon's name can take, and what a change to how a drawing is said aloud runs. And one that is no rule: A COLD READ WAS STARTED FOR WHAT IS KEPT IN MORE THAN ONE PLACE, not for an address, and it found fourteen faults with every check of the piece's own green, three of them ways to lose words.
 
 STALENESS, CHECKED: START-HERE's module index and rows, INTEGRATION, SOCIAL-SITE 168, FUTURE B07, the device checklist, the shelf page. No check-in is left behind. `cal/describe-a-drawing` is merged; the kept branches are `cal/lab-iphone-engine`, `cal/speed-rigs`, `cal/lab-names` and `cal/less-to-do-at-the-start`.
+
+## After v331 -- A dot the pen tapped went out the instant a name was touched, and so could a whole drawing (Dec 30, 7:30 to 9 AM; a bug, found while the wind was being made)
+
+WHAT WAS WRONG, live for everybody since Dec 29. When a maker's name is touched the drawing's lines are taken out of its picture and flown. Everything the pen had drawn was taken out, and only what is long enough to be given some of the writing was flown:
+- A DOT (an eye, a freckle: one tap, the hand moving a hair as it did) went out at the flight's first moment, and was back as it landed. A dot tapped with a perfectly still hand stayed, which is why nobody's check had met it.
+- A LONG DRAWING WITH A WORD OR TWO BEHIND IT: a line worth less than a letter's hair of writing was left out, and with "Hi" behind 220 short lines that was all of them. Two hundred and twelve lines were there; the name was touched; none.
+- NOTHING BUT DOTS: nothing flew, and the words were simply there at the end.
+MENDED (`lib/inklift.js`): only what flies is taken out of the picture, and the rest steps back with it. A line flies however little writing it is worth. Where there is nothing but dots the ink runs out of the name, as it does over a photo.
+THE WAYS OF THEIR OWN (evening, the tide, still water) never took a line out, and never had it.
+FLIP: the same, one file.
+CHECKED: `verify_signed.py` 7, three rows, each red on the code that was live beside it. A row's own mistake on the way: a browser told to imitate a phone lays everything half a dot over, so a flight's first moment is asked for in a desk's window; and "how unlike are two pictures" was the wrong question for 220 thin lines, all edges: each is asked whether it is there.
