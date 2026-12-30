@@ -401,6 +401,12 @@ def page_words(brand=None, flip=False):
                   name it: "Your Skribl Library"; the host's own (its
                   `library` place's `name`), or "Your <label> Library" where
                   the host keeps Skribl's
+        gallery   where everybody's are, as the menus name it: "Public
+                  gallery", or the host's own (its `gallery` place's `label`)
+        site      the host's name where people post ON it (it has a `gallery`
+                  of its own), and None where a post is a link of Skribl's.
+                  Every place that teaches posting asks this and nothing else:
+                  How it works, its answers, the Post button's card, the book
 
     The templates ask it as skribl_words(skribl_brand, is_flip); the page's
     scripts read the same answer as window.SKRIBL_WORDS
@@ -409,10 +415,11 @@ def page_words(brand=None, flip=False):
     if not hosted:
         return {"app": "Skribl", "piece": "Skribl", "Piece": "Skribl", "pieces": "Skribls",
                 "any": "Skribl", "untitled": UNTITLED, "library": "Your Skribl Library",
-                "how": "How it works"}
+                "how": "How it works", "gallery": "Public gallery", "site": None}
     piece = "flip" if flip else "drawing"
-    place = brand.get("library")
-    return {"app": brand["label"], "piece": piece, "Piece": piece.capitalize(), "pieces": piece + "s",
+    place, everybodys = brand.get("library"), brand.get("gallery")
+    return {"app": brand["label"], "gallery": everybodys["label"] if everybodys else "Public gallery",
+            "site": brand["label"] if everybodys else None, "piece": piece, "Piece": piece.capitalize(), "pieces": piece + "s",
             "any": "drawing", "untitled": "Untitled " + piece,
             "how": "How Flip works" if flip else "How the Pad works",
             "library": place["name"] if place else "Your " + brand["label"] + " Library"}

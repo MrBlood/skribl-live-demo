@@ -55,6 +55,7 @@
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var touchFirst = window.matchMedia && window.matchMedia('(hover: none)').matches;
   var FLIP = !!document.getElementById('strip');   // a Flip plays its pages; a Pad drawing draws itself
+  var SITE = (window.SKRIBL_WORDS || {}).site;      // (where people post on a host, its name: brand.py page_words)
 
   // name, sentence, example (demo: a real Skribl from How it works; clip: a
   // phone recording), the How it works search that More opens, and tagOnly
@@ -127,8 +128,8 @@
       line: 'A song that loops while your ' + (FLIP ? 'flip' : 'drawing') + ' plays.',
       do: [['Click', 'Choose one, pick its loop'], ['Again', 'Puts it away']] },
     { sel: '#postBtn', name: 'Post', tag: 'Post', clip: 'post',
-      line: FLIP ? 'Get a link anyone can open to watch it play.' : 'Get a link anyone can open to watch your drawing draw itself.',
-      do: [['Tap', 'A title and caption, then post']] },
+      line: SITE ? 'Put it on ' + SITE + ', where it ' + (FLIP ? 'plays' : 'draws itself') + ' for everybody.' : FLIP ? 'Get a link anyone can open to watch it play.' : 'Get a link anyone can open to watch your drawing draw itself.',
+      do: [['Tap', SITE ? 'Say where it goes, then post' : 'A title and caption, then post']] },
     { sel: '#menuBtn, #moreBtn', name: 'Menu', tag: 'Menu', more: 'Export',
       line: 'New, Save, Export, Tune, your drafts, and help.',
       do: [['Tap', 'Opens the menu']] },
