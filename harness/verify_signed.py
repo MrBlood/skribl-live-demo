@@ -5,7 +5,7 @@ lib/signedname.js, lib/inklift.js, signed.css): touched, the drawing's own lines
 On the site itself, in a browser, people signed in. What the words are once they are up, and who may read them, is verify_bloobread.py's; this is the name,
 and how one side becomes the other.
 
-  1. who has names: the site's admin, once they have picked them in Settings, and nobody else; everybody's page is as it was.
+  1. who has names: everybody who posts a drawing with words, for whoever looks at it; no page of the site has the two tabs.
   2. whose name it is: their first name as it is now, in the Skribl hand, whatever letters it has.
   3. where it stands: in the corner of its paper, on any drawing and any screen, clear of what says how long it took, with a finger's room.
   4. its ink, on any paper and on a photo.
@@ -21,6 +21,7 @@ and how one side becomes the other.
 
 SIGNED_ONLY=<n>[,<m>] runs those parts (calibration). SIGNED_ENGINE=webkit asks another engine.
 """
+import contextlib
 import json
 import os
 import pathlib
@@ -30,6 +31,7 @@ import sys
 sys.path[:0] = [str(pathlib.Path(__file__).resolve().parent)]
 
 from namesite import (app, Asks, BASE, contrast, cookie, db, DESK, drawing, HOUSE, Image, INK, juno, line, near, new_person_id, NIGHT, OWN, owner, PAPER, Pen, Person, PHONE, photo, POEM, post, RED, rgb, Rows, security, See, signature, SQUARE, STAND, still, sync_playwright, TALL, unlike, url, utcnow, VIOLET, waits, WIDE)  # noqa: E402
+import nameless  # noqa: E402
 
 rows = Rows("SIGNED", __file__)
 part, check = rows.part, rows.check
@@ -58,49 +60,41 @@ with sync_playwright() as pw:
     @part(1)
     def _():
         N, _n = post("Nothing on its back.")
-        n = lambda who, path, names=True: [Asks(who, names).page(path).count(x) for x in ('data-skribl-name="', 'data-skribl-two="')]  # noqa: E731
-        say = {k: n(*v) for k, v in {"the owner": (owner, "/p/" + A), "not picked": (owner, "/p/" + A, False), "somebody else": (juno, "/p/" + A), "nobody": (None, "/p/" + A), "none on its back": (owner, "/p/" + N)}.items()}
-        check("a drawing with words has its maker's name for the site's admin once they have picked it, in the two tabs' place; everybody else has the tabs, whatever their browser says, and a drawing with none has neither",
-              say == {"the owner": [1, 0], "not picked": [0, 1], "somebody else": [0, 1], "nobody": [0, 1], "none on its back": [0, 0]}, json.dumps(say))
-        feeds = [n(owner, p) for p in ("/?feed=everyone", "/bloobtoob?show=everyone&start=" + A, "/s/" + a_sid)] + [n(juno, "/s/" + a_sid), n(None, "/s/" + a_sid)]
-        check("...on Home, in BloobToob, and on the page its link opens", feeds == [[1, 0]] * 3 + [[0, 1]] * 2, json.dumps(feeds))
+        n = lambda who, path: [Asks(who).page(path).count(x) for x in ('data-skribl-name="', 'data-skribl-two="')]  # noqa: E731
+        everybody = {"the owner": owner, "its maker": juno, "nobody signed in": None}
+        say = {k: n(who, "/p/" + A) + n(who, "/p/" + N) for k, who in everybody.items()}
+        check("a drawing with words has its maker's name for whoever looks at it, signed in or not, and no page has the two tabs; a drawing with none has neither", all(v == [1, 0, 0, 0] for v in say.values()), json.dumps(say))
+        feeds = {k: [n(who, p) for p in ("/@juno", "/s/" + a_sid, "/?feed=everyone", "/bloobtoob?show=everyone&start=" + A)] for k, who in everybody.items()}
+        check("...on their profile and on the page its link opens, and on Home and in BloobToob, which are for people signed in", feeds == {**{k: [[1, 0]] * 4 for k in feeds}, "nobody signed in": [[1, 0]] * 2 + [[0, 0]] * 2}, json.dumps(feeds))
         k = Asks(owner)
-        got = [k.ask("/you/watching", {"which": "signed", "to": "names"})]
-        up = n(owner, "/p/" + A, False), k.page("/p/" + A).count('data-skribl-name="')
-        got.append(k.ask("/you/watching", {"which": "signed", "to": "tabs"}))
-        back = k.page("/p/" + A).count('data-skribl-name="')
-        others = [Asks(juno).ask("/you/watching", {"which": "signed", "to": "names"}).status_code, k.ask("/you/watching", {"which": "signed", "to": "both"}).status_code, k.ask("/you/watching", {"which": "signed", "to": None}).status_code]
-        check("...it is picked in Settings, on the browser it is picked in, and put back there; nobody else can pick it, and nothing else can be picked", [r.status_code for r in got] == [200, 200] and up == ([0, 1], 1) and back == 0 and others == [400] * 3
-              and "HttpOnly" in got[0].headers["Set-Cookie"], json.dumps([up, back, others, got[0].headers.get("Set-Cookie")]))
-        rows = [Asks(who).page("/you/watching").count('data-wt-switch="signed"') for who in (owner, juno)]
-        s = See(b, names=False)
-        s.pg.goto(BASE + "/you/watching")
-        s.pg.locator('[data-wt-switch="signed"] [data-choice="names"]').click()
-        s.pg.wait_for_function("() => document.querySelector('[data-wt-switch=signed] [data-choice=names]').getAttribute('aria-pressed') === 'true'")
-        s.pg.wait_for_load_state("networkidle")
-        said = s.pg.locator('[data-wt-switch="signed"] + [data-wt-say]').text_content()
-        s.page(A)
-        names = s.pg.locator("[data-skribl-name]").count()
-        s.pg.goto(BASE + "/you/watching")
-        on = s.pg.locator('[data-wt-switch="signed"] [data-choice="names"]').get_attribute("aria-pressed")
-        s.pg.locator('[data-wt-switch="signed"] [data-choice="tabs"]').click()
-        s.pg.wait_for_load_state("networkidle")
-        s.pg.goto(BASE + "/p/" + A)
-        s.pg.wait_for_selector("[data-skribl-two]:not([hidden])")
-        check("...the row is on the owner's own Settings and on nobody else's; a press is the change, it says what it does, and it is there when they come back", rows == [1, 0] and names == 1 and "Only you" in said and on == "true" and s.pg.locator("[data-skribl-name]").count() == 0, json.dumps([rows, names, said, on]))
-        s.close()
+        k.c.set_cookie("social_try_names", "tabs", domain="localhost")      # (what the owner's own browser was given while only they had names: nothing reads it)
+        left = [k.page("/p/" + A).count('data-skribl-name="'), k.ask("/you/watching", {"which": "signed", "to": "tabs"}).status_code, Asks(juno).ask("/you/watching", {"which": "signed", "to": "names"}).status_code]
+        rows_ = [Asks(who).page("/you/watching").count("data-wt-switch=") for who in (owner, juno)]
+        check("...there is nothing to pick: Settings has the same three rows for the owner as for everybody, and what was picked while it was tried is asked for by nobody", left == [1, 400, 400] and rows_ == [3, 3], json.dumps([left, rows_]))
+        read = []
+        from sqlalchemy import event
+        with app.app_context():
+            engine = db.engine
+        hear = lambda *a: read.append(a[2]) if "social_signatures" in a[2] else None  # noqa: E731
+        event.listen(engine, "before_cursor_execute", hear)
+        reads = {}
+        for name, path in (("one with words", "/p/" + A), ("one with none", "/p/" + N), ("Home, with both", "/?feed=everyone")):
+            read.clear()
+            Asks(owner).page(path)
+            reads[name] = len(read)
+        event.remove(engine, "before_cursor_execute", hear)
+        check("...whose they are is read once for a page, however many are on it, and not at all for one with no words on it", reads == {"one with words": 1, "one with none": 0, "Home, with both": 1}, json.dumps(reads))
         mine = {"signed.css", "signedname.js", "inklift.js", "papertabs.css", "papertabs.js", "twosides.js", "bloobwatch.js"}
         files = {}
-        for name, who, names_, pid in (("a name", owner, True, A), ("two tabs", juno, False, A), ("no words", owner, True, N)):
-            s = See(b, who, names=names_)
+        for name, who, pid in (("a name", owner, A), ("somebody else's look", juno, A), ("no words", owner, N)):
+            s = See(b, who)
             s.pg.goto(BASE + "/p/" + pid)
             s.pg.wait_for_function("() => document.querySelector('.post-page [data-skribl-inline]')._skriblInline")
             s.pg.wait_for_timeout(700)
             files[name] = sorted(mine & set(s.files))
             s.close()
-        check("a page with a name on it brings the name's three files with the words' own; one with the tabs brings none of the three, and one with no words nothing at all",
-              files["a name"] == sorted(mine) and files["two tabs"] == sorted(mine - {"signed.css", "signedname.js", "inklift.js"}) and files["no words"] == [], json.dumps(files))
-        t = Asks(owner, True).page("/p/" + A)
+        check("a page with a name on it brings the name's three files with the words' own, and one with no words nothing at all", files["a name"] == files["somebody else's look"] == sorted(mine) and files["no words"] == [], json.dumps(files))
+        t = Asks(owner).page("/p/" + A)
         check("...and what it says is not in the page: the words come from their own address, as ever", "moss begins" not in t and "never locked" not in t)
 
     @part(2)
@@ -109,7 +103,7 @@ with sync_playwright() as pw:
             """What a page draws of somebody called `name`: what it says, how many paths, and their picture."""
             with app.app_context():
                 p = Person(handle=handle, display_name=name)
-            with app.test_request_context("/", headers={"Cookie": f"{security.COOKIE}={cookie(owner)}; {signature.TRY_COOKIE}=names"}):
+            with app.test_request_context("/", headers={"Cookie": f"{security.COOKIE}={cookie(owner)}"}):
                 return signature.signature_of(p)
         got = {n_: shown(n_, "th_park") for n_ in ("Juno Park", "José", "ÉMILIE", "Zoë B.", "Dr. Ana Ruiz", "Ольга", "李雷", "Theo ☂", "x")}
         says = {k: v["say"] for k, v in got.items()}
@@ -124,13 +118,13 @@ with sync_playwright() as pw:
               all(v and v != spare.get(c) for c, v in made.items()) and tops(made["É"]) > tops(hand["E"]) + .05 and tops(made["é"]) > tops(hand["e"]) + .05 and signature._letter("å", False) == spare["å"], json.dumps({c: len(v or []) for c, v in made.items()}, ensure_ascii=False))
         sizes = {k: (v["wide"], v["high"], sum(len(d) for d, _w in v["d"])) for k, v in got.items()}
         check("...a few lines of it, light enough for every card on a page", all(s_[2] < 2600 for s_ in sizes.values()) and sizes["Dr. Ana Ruiz"][0] <= signature.WIDEST + 30, json.dumps(sizes, ensure_ascii=False))
-        m = re.search(r'<button type="button" class="skribl-name".*?</svg>', Asks(owner, True).page("/p/" + A), re.S).group(0)
+        m = re.search(r'<button type="button" class="skribl-name".*?</svg>', Asks(owner).page("/p/" + A), re.S).group(0)
         check("...lines and never letters on the page: a button that says what it does, and nothing in it for a reader to spell", 'aria-label="Read what Juno wrote"' in m and "<text" not in m and 'aria-hidden="true"' in m and "Juno" not in re.sub(r'\w[\w-]*="[^"]*"', "", m), m[:260])
         with app.app_context():
             p = db.session.get(Person, juno[0])
             p.display_name = "June Park"
             db.session.commit()
-        now = Asks(owner, True).page("/p/" + A)
+        now = Asks(owner).page("/p/" + A)
         with app.app_context():
             db.session.get(Person, juno[0]).display_name = "Juno Park"
             db.session.commit()
@@ -649,7 +643,8 @@ with sync_playwright() as pw:
         z.append(s.run("() => W.box.hidden"))
         s.close()
         check("...a Flip's name is there while it goes round, here too", z == [[False, "visible"], False], json.dumps(z))
-        s = See(b, juno, names=False, **PHONE)
+        nameless.on()
+        s = See(b, juno, **PHONE)
         s.pg.goto(BASE + "/s/" + r_sid)
         s.pg.wait_for_function("() => { const t = document.querySelector('[data-skribl-two]'); return t && t._two && !t.hidden && !t.getAnimations().length && typeof strokes !== 'undefined' && strokes.length; }")
         s.pg.wait_for_timeout(500)
@@ -659,12 +654,14 @@ with sync_playwright() as pw:
         two.append(s.pg.evaluate(box))
         s.close()
         said = Asks(juno).page("/s/" + r_sid)
-        check("...nor with the two tabs, as everybody has them: the paper is the size it was, and what is under it where it was", all(near(x, y, .6) for x, y in zip(*two)) and '"drawn"' in said, json.dumps(two))
+        nameless.off()
+        check("...nor with the two tabs, where a host names nobody: the paper is the size it was, and what is under it where it was", all(near(x, y, .6) for x, y in zip(*two)) and '"drawn"' in said, json.dumps(two))
         row = "() => { const r = document.querySelector('.post-page .post-row').getBoundingClientRect(), l = [...document.querySelectorAll('.post-page .post-art .skribl-inline-line')].filter((e) => !e.hidden)[0]; return [+r.top.toFixed(1), l.innerText.includes('long pauses skipped')]; }"
         hops = {}
-        for name, who, names_, way in (("a name", owner, True, "[data-skribl-name]"), ("two tabs", juno, False, '[data-side="bloob"]')):
-            s = See(b, who, names=names_, **PHONE)
-            s.pg.goto(BASE + "/p/" + R_)
+        for name, way in (("a name", "[data-skribl-name]"), ("two tabs", '[data-side="bloob"]')):
+            s = See(b, juno, **PHONE)
+            with contextlib.nullcontext() if name == "a name" else nameless.host():
+                s.pg.goto(BASE + "/p/" + R_)
             s.pg.wait_for_function("() => { const e = document.querySelector('.post-page [data-skribl-inline]'), t = e && e.previousElementSibling; return t && t._two && !t.hidden && e._skriblInline.state().loaded; }")
             s.pg.evaluate("() => { document.querySelector('.post-page [data-skribl-inline]')._skriblInline.seek(1e9); }")
             s.pg.wait_for_timeout(900)

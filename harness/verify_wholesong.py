@@ -613,9 +613,13 @@ with sync_playwright() as pw:
         # As it plays by itself, over one of those moments: read on every frame.
         pg.evaluate("() => { audioEl && (window.__was = musicEnabled, musicEnabled = true); }")
         run = pg.evaluate("""async ([from, to]) => { playBtn.click(); await new Promise(r => setTimeout(r, 300)); editorSeek(from / playTotal); const out = []; await new Promise(res => { const f = () => { const t = Math.min(playTotal, (performance.now() - playStart) * replayRate); out.push([Math.round(t), canvas.style.opacity === '' ? 1 : +canvas.style.opacity, playIndex]); if (t < to && playing) requestAnimationFrame(f); else res(); }; requestAnimationFrame(f); }); stopPlayback(); return out; }""", [turns[0] - 700, turns[0] + 500])
-        fade = [a for t, a, i in run if turns[0] - 400 < t < turns[0]]
+        # (HOW MUCH OF IT THERE IS, AT EACH FRAME, IS FOR ITS OWN MOMENT: one between the frame before and now, however long that one was. Judged by its step from
+        #  the one before, a page held up a seventh of a second was "a hop", and main was red for it once, Dec 29. The fade is even, over the last 400 ms.)
+        due = lambda t: max(0, min(1, (turns[0] - t) / 400)) if t < turns[0] else 1  # noqa: E731
+        off = [max(0, due(t) - a, a - due(was)) if t < turns[0] else 0 for (was, _a, _i), (t, a, _j) in zip(run, run[1:]) if t > turns[0] - 400]
         after = [(t, a, i) for t, a, i in run if t > turns[0] + 30]
-        check("played through, it fades a little on every frame and is whole again with the new first line: nothing hops", len(fade) >= 6 and all(p >= q for p, q in zip(fade, fade[1:])) and max([p - q for p, q in zip(fade, fade[1:])] or [1]) < 0.35 and after and all(a == 1 for t, a, i in after) and after[-1][2] > pg.evaluate("() => strokes.length"), json.dumps([len(run), fade[:12], after[:2], after[-1:]]))
+        check("played through, it fades a little on every frame and is whole again with the new first line: nothing hops", len(off) >= 6 and max(off) < 0.05 and after and all(a == 1 for t, a, i in after) and after[-1][2] > pg.evaluate("() => strokes.length"),
+              json.dumps([len(run), round(max(off or [9]), 3), [r for r in run if turns[0] - 400 < r[0] < turns[0] + 30], after[:2], after[-1:]]))
 
         # POSTED: its link, the feed, and the line a listing keeps.
         got = sent_by(pg)

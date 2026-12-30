@@ -501,8 +501,6 @@ def register(bp, skribl_blueprint="skribl"):
         me = current_person()
         if me is None:
             return _json_error("signed_out", 401)
-        if not names.trying():
-            return _json_error("gone", 404)
         if over("signature", "person|" + me.public_id):
             return _json_error("limited", 429)
         body = request.get_json(silent=True)

@@ -23,6 +23,7 @@ verify_postbloob.py's; the typing is verify_bloob.py's; the Pad's own two sides 
 
 BLOOBPOST_ONLY=<n>[,<m>] runs those parts (calibration).
 """
+import contextlib
 import io
 import hashlib
 import hmac
@@ -62,6 +63,7 @@ from app import app, db  # noqa: E402
 import skribl  # noqa: E402
 import skribl.bloobs as bloobs  # noqa: E402
 import skribl.drafts as drafts  # noqa: E402
+import nameless  # noqa: E402
 import social.security as security  # noqa: E402
 from social.models import Follow, Person, new_person_id, utcnow  # noqa: E402
 
@@ -100,15 +102,17 @@ check = make_check(results, with_detail=True)
 ERRS = []
 
 
-def part(n):
-    """Run what follows, if it is asked for. What stops it is a red row of its own, and the others go on."""
+def part(n, tabs=False):
+    """Run what follows, if it is asked for. What stops it is a red row of its own, and the others go on. `tabs`: on a site that names nobody, whose Post
+    sheet has the paper's two tabs on its picture where this one's has the name of whoever is posting (verify_ways.py, verify_nameplace.py)."""
     def run(f):
         if ONLY and str(n) not in ONLY:
             return
         print(f"\n{n}")
         switch(True)
         try:
-            f()
+            with nameless.host() if tabs else contextlib.nullcontext():
+                f()
         except Exception as e:  # noqa: BLE001 -- said as a row
             import traceback
             at = [f"{x.lineno}: {x.line}" for x in traceback.extract_tb(e.__traceback__) if x.filename == __file__]      # (its own line, never the driver's)
@@ -402,20 +406,20 @@ with sync_playwright() as pw:
     def _():
         ROW = """() => { const q = (s) => document.querySelector(s), r = q('#postItsBloob'), box = (e) => e.getBoundingClientRect(), ti = q('#postTitleInput').closest('.post-field');
           return { there: !r.hidden && box(r).height > 0, on: [...document.querySelectorAll('#postItsBloobSeg button')].map((x) => [x.textContent.trim(), x.getAttribute('aria-pressed')]), says: q('#postItsBloobHint').textContent.trim(), who: bloob.who(),
-            after: box(r).top >= box(ti).bottom - .5, before: q('#postChoices').firstElementChild.id === 'postChoice-words' && !q('#postRoom-words').hidden, tabs: !!q('#postTabs') && !q('#postTabs').hidden, tall: box(q('#postItsBloobSeg')).height }; }"""
+            after: box(r).top >= box(ti).bottom - .5, before: q('#postChoices').firstElementChild.id === 'postChoice-words' && !q('#postRoom-words').hidden, named: !!q('#postName') && !q('#postName').hidden, tall: box(q('#postItsBloobSeg')).height }; }"""
         s = See(b)
         fr = s.make()
         s.line()
         s.sheet()
         none = fr.evaluate(ROW)
-        check("a drawing with nothing on its back is asked nothing about it, and its picture has no tabs", not none["there"] and not none["tabs"], json.dumps(none))
+        check("a drawing with nothing on its back is asked nothing about it, and its picture has no name on it", not none["there"] and not none["named"], json.dumps(none))
         fr.evaluate("() => SkriblPostSheet.current.close()")
         s.pg.wait_for_timeout(420)
         s.write()
         s.sheet()
         r = fr.evaluate(ROW)
-        check("with words it is: under the title, the first of the sheet's buttons and its row up, “Goes with it” chosen, what that means under it, a finger's height",
-              r["there"] and r["after"] and r["before"] and r["on"] == [["Goes with it", "true"], ["Just for me", "false"]] and r["says"] == "Anyone who can see the drawing can read it." and r["who"] == "all" and r["tabs"] and r["tall"] >= 44, json.dumps(r))
+        check("with words it is: under the title, the first of the sheet's buttons and its row up, “Goes with it” chosen, what that means under it, a finger's height; and their name is on its picture",
+              r["there"] and r["after"] and r["before"] and r["on"] == [["Goes with it", "true"], ["Just for me", "false"]] and r["says"] == "Anyone who can see the drawing can read it." and r["who"] == "all" and r["named"] and r["tall"] >= 44, json.dumps(r))
         s.choose("me")
         s.pg.wait_for_timeout(450)
         r = fr.evaluate(ROW)
@@ -450,7 +454,7 @@ with sync_playwright() as pw:
         check("...and words changed after are still for whom they were", s.fr.evaluate("() => [bloob.who(), bloob.kept().for, bloob.kept().text]") == ["me", "me", "Something else"], json.dumps(s.fr.evaluate("() => bloob.kept()")))
         s.close()
 
-    @part(3)
+    @part(3, tabs=True)
     def _():
         SEEN = """() => { const q = (s) => document.querySelector(s), box = q('.post-words'), t = q('#postTabs'), p = q('#postPreview').getBoundingClientRect(), r = t.getBoundingClientRect(), v = box.querySelector('.bw-view');
           let ink = 0; box.querySelectorAll('canvas').forEach((c) => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; for (let i = 3; i < d.length; i += 4) if (d[i] > 40) ink++; });
@@ -944,7 +948,7 @@ with sync_playwright() as pw:
         check("...and never in the other editor's", fr.evaluate("() => bloob.kept()") is None)
         s.close()
 
-    @part(10)
+    @part(10, tabs=True)
     def _():
         FRIEND = Asks(juno)
         s = See(b)
@@ -976,7 +980,7 @@ with sync_playwright() as pw:
         check("...and on Flip's own page, posted to the site", a["bloob"] == "all" and rows(sid_of(a["post"])) == [(POEM, "all")] and under, json.dumps(a))
         s.close()
 
-    @part(12)
+    @part(12, tabs=True)
     def _():
         s = See(b, color_scheme="dark")
         fr = s.make()

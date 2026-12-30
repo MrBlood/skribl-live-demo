@@ -2280,7 +2280,9 @@ stays a sleep.
   and what is in the way of it (a wrapped drawing, words that do not come).
   SOCIALBLOOBS_ONLY=<n>[,<m>]; SOCIALBLOOBS_ENGINE=webkit where there is one.
   AND A MAKER'S NAME IN THE TWO TABS' PLACE, `verify_signed.py` (the
-  signature; the owner's alone to see so far): who has names, whose hand,
+  signature; everybody's since Dec 29, so `verify_bloobread.py` and the rows of
+  others about the tabs themselves serve the site with its names taken away:
+  `nameless.py`): that everybody has one, whose hand,
   where one stands on every shape and screen, its ink on a photo, the flight
   held and stepped a frame at a time (it begins as the drawing that was there
   and lands where the words lie, every dot with them), turned round on the way,

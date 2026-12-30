@@ -15,9 +15,9 @@
   <div class="make-sheet sign-card" role="dialog" aria-modal="true" aria-labelledby="signTitle" aria-describedby="signWhy">
     <div class="make-grip" data-make-close aria-hidden="true"></div>
     <h2 class="sign-title" id="signTitle" tabindex="-1" data-first="Sign it" data-new="Sign your name" data-again="Sign it again">Sign your name</h2>
-    <p class="sign-why" id="signWhy" data-first="It’s posted. Your name goes in its corner, and when people touch it, your lines become your words."
-       data-new="It goes in the corner of every drawing you post with words. When people touch it, your lines become your words."
-       data-again="The new one goes on everything you’ve posted with words.">It goes in the corner of every drawing you post with words. When people touch it, your lines become your words.</p>
+    <p class="sign-why" id="signWhy" data-first="It’s posted. Your name goes in its corner, and when people touch it, your lines become your words. Everybody sees it, so a first name is plenty."
+       data-new="It goes in the corner of every drawing you post with words. When people touch it, your lines become your words. Everybody sees it, so a first name is plenty."
+       data-again="The new one goes on everything you’ve posted with words.">It goes in the corner of every drawing you post with words. When people touch it, your lines become your words. Everybody sees it, so a first name is plenty.</p>
     <div class="sign-strip" data-sign-strip>
       <canvas role="img" aria-label="Where you sign, with a finger, a pen or a mouse"></canvas>
       <span class="sign-here" data-sign-here>Sign here</span>
@@ -31,7 +31,7 @@
 {%- endmacro %}
 
 {% macro sign_panel(sign) -%}
-{%- set says = {"own": "In the corner of every drawing you post with words.", "none": "You haven’t signed yet, so it’s in Skribl’s hand.",
+{%- set says = {"own": "In the corner of every drawing you post with words.", "none": "It goes in the corner of every drawing you post with words. You haven’t signed yet, so this is Skribl’s hand.",
                 "off": "The one you signed was taken off: it broke the rules. It’s in Skribl’s hand until you sign another."} -%}
 <section class="panel sign-panel" id="signature" aria-labelledby="signPanelTitle" data-sign-panel>
   <h2 class="panel-title" id="signPanelTitle">Your signature</h2>

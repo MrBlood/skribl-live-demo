@@ -198,10 +198,14 @@ def lone_jumps(rec, key):
     the first one's glide from where it stands, and a glide set going between two frames is at its start in the
     next, so a second step that comes just after the first frame reads 0, 55, 0, 76, 64... with nothing gone at
     once. (Red on GitHub Dec 29, sliding the name's run, PostgreSQL 10: 54.61px, one ordinary first step of that
-    glide; made to happen here by handing the picture over in a task after the first frame.)"""
+    glide; made to happen here by handing the picture over in a task after the first frame.)
+    AND ONLY OF A FRAME THAT CAME IN GOOD TIME: a page held up for longer than the glide lasts has all of it in the
+    one frame that comes after, and nothing hopped. (Red on GitHub the same evening, "2x", 64px; made to happen here
+    with the page held up 430ms as the glide sets out. A glide taken away altogether is red all the same.)"""
     xs = [f[key] for f in rec["v"]]
+    took = [0.0] + [b["t"] - a["t"] for a, b in zip(rec["v"], rec["v"][1:])]
     st = [0.0] + [abs(y - x) for x, y in zip(xs, xs[1:])] + [0.0, 0.0]
-    return [round(st[i], 2) for i in range(1, len(st) - 2) if st[i] >= 2 and max(st[i - 1], st[i + 1], st[i + 2]) < 0.5]
+    return [round(st[i], 2) for i in range(1, len(st) - 2) if st[i] >= 2 and max(st[i - 1], st[i + 1], st[i + 2]) < 0.5 and took[i] < 300]
 
 
 def col(rec, key, i=None):

@@ -2,6 +2,9 @@
 """A drawing's own words, its Bloob, read where the drawing is watched (FUTURE.md 6az, step 4; lib/twosides.js, lib/bloobwatch.js lay, papertabs.css,
 _skribl_inline_player.html `bloob`, describing.py `bloob`, social/static/watch.js).
 
+WITH THE PAPER'S OWN TWO TABS, as a host that names nobody has them (nameless.py): on Blooby a maker's name stands in their place, and how a side is turned
+there is verify_signed.py's and verify_ways.py's. What is on the paper once it is turned is one code for both, and it is held here.
+
 On the site itself, in a browser, people signed in. The words are written by the Pad's own editor first, in every style, so what is read is what a
 person would have written. How they get into a post is verify_bloobpost.py's; what the server lets anybody have of them is verify_postbloob.py's.
 
@@ -61,11 +64,13 @@ for _k in ("SKRIBL_URL_PREFIX", "SKRIBL_FORCE_SECURE_COOKIES", "SKRIBL_SOCIAL_BL
 from werkzeug.serving import make_server  # noqa: E402
 from app import app, db  # noqa: E402
 import skribl  # noqa: E402
+import nameless  # noqa: E402
 import social.security as security  # noqa: E402
 from social.models import Follow, Person, new_person_id, utcnow  # noqa: E402
 
 for _bucket in list(security.LIMITS):
     security.LIMITS[_bucket] = (10 ** 9, security.LIMITS[_bucket][1])
+nameless.on()
 with app.app_context():
     db.create_all()
 SRV = make_server("127.0.0.1", 0, app, threaded=True)

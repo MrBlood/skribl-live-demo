@@ -14,13 +14,15 @@ manageable?", and "I like your pick of 5 buttons"; docs/SOCIAL-SITE.md section 1
 
 POSTCHOICES_ONLY=<n>[,<m>] runs those parts only (namesite.py).
 """
+import contextlib
 import json
 import pathlib
 import sys
 
 sys.path[:0] = [str(pathlib.Path(__file__).resolve().parent), str(pathlib.Path(__file__).resolve().parent / "tools")]
 
-from namesite import BASE, OWN, PHONE, POEM, Image, ImageChops, Pen, Rows, See, drawing, io, juno, sync_playwright, waits  # noqa: E402
+from namesite import BASE, OWN, PHONE, POEM, Image, ImageChops, Pen, Rows, See, drawing, io, sync_playwright, waits  # noqa: E402
+import nameless  # noqa: E402
 import browsing  # noqa: E402
 import ownphone  # noqa: E402
 from skribl import bloobs  # noqa: E402
@@ -48,12 +50,13 @@ with sync_playwright() as pw:
     pen = Pen(b)
     poem = {k: v for k, v in pen.write(POEM, {"style": "script", "size": .058}).items() if k != "as"}
 
-    def sheet(where, words=True, who=None, before=TOLD, comes=None, **kw):
+    def sheet(where, words=True, named=True, before=TOLD, comes=None, **kw):
         """The Post sheet up over a drawing, on the Pad or in Flip. `comes`: the way its words had when it was kept."""
-        s = See(b, **({"who": who, "names": False} if who else {}), before=before, **(kw or PHONE))
+        s = See(b, before=before, **(kw or PHONE))
         if kw.get("viewport") == OWNERS["viewport"]:
             ownphone.frame(s.pg)
-        s.pg.goto(BASE + ("/flip" if where == "Flip" else "/skribl-pad"))
+        with contextlib.nullcontext() if named else nameless.host():
+            s.pg.goto(BASE + ("/flip" if where == "Flip" else "/skribl-pad"))
         s.pg.wait_for_function(waits.EDITOR_UP)
         p = {**drawing(), **({"bloob": {**poem, **({"comes": comes} if comes else {})}} if words else {})}
         if where == "Flip":
@@ -63,8 +66,8 @@ with sync_playwright() as pw:
         if words:
             s.pg.wait_for_function("() => (window.bloob || bloob).kept()")
         s.pg.locator("#postBtn").click()
-        s.pg.wait_for_function("(w) => { const o = document.getElementById('postOverlay'), n = document.getElementById(w ? 'postName' : 'postWrap'); return !o.hidden && !!n && !n.hidden; }", arg=words and not who)
-        if words and not who:
+        s.pg.wait_for_function("(w) => { const o = document.getElementById('postOverlay'), n = document.getElementById(w ? 'postName' : 'postWrap'); return !o.hidden && !!n && !n.hidden; }", arg=words and named)
+        if words and named:
             s.pg.wait_for_function("() => [...document.querySelectorAll('#postComes .post-comes-pic')].every((e) => e.firstElementChild)")
         s.pg.wait_for_timeout(700)
         return s
@@ -80,13 +83,13 @@ with sync_playwright() as pw:
             kept[(where, words)] = s.pg.evaluate("""() => ['postItsBloobSeg', 'postWrapMode', 'postWrapRange', 'postWrapPaper', 'postWrapSee', 'postSpeedSeg', 'postSpeedChips', 'postPlaysSeg', 'postTitleInput', 'postSubmitBtn', 'postAs']
               .filter((i) => !document.getElementById(i) || !document.getElementById('postSheet').contains(document.getElementById(i))).concat(document.querySelectorAll('#postComes [data-comes]').length)""")
             s.close()
-        s = sheet("the Pad", True, who=juno)
+        s = sheet("the Pad", True, named=False)
         two = s.pg.evaluate(READ)
         s.close()
         bad = {f"{k}": [v["buttons"], v["up"], v["lit"]] for k, v in got.items() if not (v["buttons"] == want[k] and len(v["up"]) == 1 and v["up"] == v["lit"] == [{"Words": "words", "Wrap": "wrap"}[want[k][0][0]]])}
         check("a button for each choice the drawing has, in their order, with its name and what is picked, the first one's row up and no other: on the Pad and in Flip (which"
               " has no speeds), with words behind it and without", not bad, json.dumps(bad) or f"{len(got)} sheets")
-        check("...somebody whose drawings still wear the two tabs is not asked how the words come", two["buttons"] == [W, X, S, P] and two["up"] == ["words"], json.dumps(two["buttons"]))
+        check("...and where a host names nobody it is not asked how the words come", two["buttons"] == [W, X, S, P] and two["up"] == ["words"], json.dumps(two["buttons"]))
         flip_none = ["postSpeedSeg", "postSpeedChips"]
         lost = {f"{k}": v for k, v in kept.items() if v != ([*flip_none, 3] if k[0] == "Flip" else [3])}
         check("every control the sheet had is still in it", not lost, json.dumps(lost))

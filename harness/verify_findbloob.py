@@ -357,8 +357,8 @@ def _():
     pid, sid = mira.share("a wren in the wall")
     kept, _s = mira.share("a wren in my pocket", "me")
     plain, _s = mira.share(words="No words behind it")
-    TABS = re.compile(r'data-skribl-two="[^"]*"(?: data-at="([^"]*)")?')
-    told = lambda w, path: (lambda m: m and (m.group(1) or ""))(TABS.search(w.get(path).get_data(as_text=True)))  # noqa: E731
+    NAME = re.compile(r'data-skribl-name="[^"]*"[^>]*?(?: data-at="([^"]*)")?(?: data-ground="[^"]*")? data-ways=')
+    told = lambda w, path: (lambda m: m and (m.group(1) or ""))(NAME.search(w.get(path).get_data(as_text=True)))  # noqa: E731
     row = juno.finds("wren in the")[0][0]
     check("the post a row opens is told which letters were found", row == f"/p/{pid}?bloob=2-13" and told(juno, row) == "2-13" and told(nobody, row) == "2-13", str([row, told(juno, row)]))
     check("...a post opened as any other is told none", told(juno, f"/p/{pid}") == "")

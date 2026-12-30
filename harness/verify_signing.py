@@ -89,8 +89,7 @@ def part(n):
     return run
 
 
-def person(handle, name, admin=True):
-    """Somebody who has names: the site's admins alone, so far."""
+def person(handle, name, admin=False):
     with app.app_context():
         p = Person(public_id=new_person_id(), handle=handle, handle_key=handle, display_name=name, user_handle=os.urandom(32), session_gen=1, age_confirmed_at=utcnow(), is_admin=admin)
         db.session.add(p)
@@ -104,16 +103,14 @@ def cookie(who):
 
 
 class Asks:
-    """The site asked with no browser. `names`: with the pick a browser keeps."""
-    def __init__(self, who=None, names=True):
+    """The site asked with no browser."""
+    def __init__(self, who=None):
         self.c, self.h = app.test_client(), {}
         if who:
             sid = "signs-" + who[1][-12:]
             with app.test_request_context("/"):
                 self.h = {security.CSRF_HEADER: security._b64(hmac.new(security.site().key, ("csrf|" + sid).encode(), hashlib.sha256).digest())}
             self.c.set_cookie(security.COOKIE, cookie(who), domain="localhost")
-        if names:
-            self.c.set_cookie(signature.TRY_COOKIE, "names", domain="localhost")
 
     def page(self, path):
         return self.c.get(path, base_url=BASE).get_data(as_text=True)
@@ -150,7 +147,7 @@ asked_of = lambda who: OWN.connect().execute("select sign_asked_at from social_p
 name_on = lambda t: (re.search(r'<button type="button" class="skribl-name".*?</button>', t, re.S) or re.search("$", "")).group(0)  # noqa: E731
 paths = lambda t: re.findall(r'<path d="([^"]+)"', t)  # noqa: E731
 
-owner = person("mr_bloob", "Mr. Bloob")
+owner = person("mr_bloob", "Mr. Bloob", admin=True)
 LINES = [((.06, .78), (.94, .78)), ((.3, .78), (.3, .5), (.46, .3), (.62, .5), (.62, .78))]
 POEM = "Turn left where the moss begins."
 
@@ -217,11 +214,11 @@ def _():
 
 @part(3)
 def _():
-    ann, bob = person("ann", "Ann Lee"), person("bob", "Bob Ray", admin=False)
+    ann = person("ann", "Ann Lee")
     a = Asks(ann)
     refused = {"signed out": Asks(None).ask("/you/signature", {"name": TY}).status_code, "another site's page": a.ask("/you/signature", {"name": TY}, {"Origin": "https://elsewhere.example"}).status_code, "no token": a.c.post("/you/signature", json={"name": TY}, base_url=BASE).status_code,
-               "somebody with the tabs": Asks(bob).sign(TY)[0], "an admin who has the tabs": Asks(ann, names=False).sign(TY)[0], "no name": a.ask("/you/signature", {}).status_code, "not a name": a.sign({"wide": 1})[0], "not JSON": a.c.post("/you/signature", data="x", headers=a.h, base_url=BASE).status_code}
-    check("a name is kept for somebody signed in, on a page of the site's, who has names; and for nobody else, and nothing that is not one", refused == {"signed out": 403, "another site's page": 403, "no token": 403, "somebody with the tabs": 404, "an admin who has the tabs": 404, "no name": 400, "not a name": 400, "not JSON": 400}
+               "no name": a.ask("/you/signature", {}).status_code, "not a name": a.sign({"wide": 1})[0], "not JSON": a.c.post("/you/signature", data="x", headers=a.h, base_url=BASE).status_code}
+    check("a name is kept for somebody signed in, on a page of the site's, and for nobody else, and nothing that is not one", refused == {"signed out": 403, "another site's page": 403, "no token": 403, "no name": 400, "not a name": 400, "not JSON": 400}
           and kept_of(ann) == [] and asked_of(ann) is None, json.dumps(refused))
     code, first = a.sign(TY)
     check("signed, the answer is what a page will draw of it, that it is theirs, and that there was none before", code == 200 and first["ok"] and first["own"] is True and first["was"] is None and first["name"]["say"] == "Ann" and len(first["name"]["d"]) >= 4 and len(kept_of(ann)) == 1 and asked_of(ann) is not None, json.dumps([code, first["own"], first["was"]]))
@@ -345,7 +342,7 @@ class See:
         self.ctx.set_default_timeout(12000)
         self.touch = bool(kw.get("has_touch"))
         self.ctx.add_init_script(QUIET + WATCH + DEAF)
-        self.ctx.add_cookies([{"name": security.COOKIE, "value": cookie(who), "url": BASE}, {"name": signature.TRY_COOKIE, "value": "names", "url": BASE}])
+        self.ctx.add_cookies([{"name": security.COOKIE, "value": cookie(who), "url": BASE}])
         self.pg = self.ctx.new_page()
         self.sent = []
         self.pg.on("request", lambda r: self.sent.append(r.post_data) if r.url.endswith("/you/signature") else None)
@@ -555,9 +552,14 @@ with sync_playwright() as pw:
         c = post(quinn)
         who = Asks(owner).page("/p/" + c["post"])
         check("nobody else's page has the strip", "signSheet" not in who and "sign.js" not in who and "signSheet" in Asks(quinn).page("/p/" + c["post"]))
-        ray = person("ray", "Ray Holt", admin=False)
+        ray = person("ray", "Ray Holt")
         c = post(ray)
-        check("...and somebody who has the two tabs is not asked", "#" not in c["go"] and "signSheet" not in Asks(ray).page("/p/" + c["post"]) and "data-sign-panel" not in Asks(ray).page("/you/edit"))
+        with app.app_context():      # (posted while nobody could sign)
+            db.session.get(Person, ray[0]).sign_asked_at = None
+            db.session.commit()
+        home = Asks(ray).page("/?feed=everyone")
+        d = post(ray)
+        check("...and somebody who posted some before anybody could sign is asked at their next, and nowhere else until then", d["go"].endswith("#sign") and "signSheet" not in home and "signSheet" in Asks(ray).page("/p/" + d["post"]) and "data-sign-panel" in Asks(ray).page("/you/edit"), json.dumps([c["go"], d["go"]]))
         sid = post(quinn)["post"]
         t = Asks(quinn).page("/p/" + sid)
         check("...one of theirs opened as any other asks nothing: the strip is there for the post they have just made, and no script opens it without that", "signSheet" in t, "")
@@ -773,8 +775,7 @@ with sync_playwright() as pw:
         s.pg.wait_for_function(UP)
         z = s.pg.evaluate(TIP)
         s.close()
-        t = Asks(wes, names=False).page("/?feed=everyone")
-        check("on a desk it says click; and nobody who has the two tabs has any of it", z["say"] == "Click a name to read what’s written" and z["under"] and "nametip.js" not in t and "data-name-tip" not in t, json.dumps(z))
+        check("on a desk it says click", z["say"] == "Click a name to read what’s written" and z["under"], json.dumps(z))
 
     b.close()
 

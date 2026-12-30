@@ -2567,8 +2567,8 @@ button.gal-tile { width: 100%; margin: 0; padding: 0; border: 0; background: non
   .post-card { cursor: pointer; }
 }
 .post-art { margin-top: 12px; }
-/* A DRAWING WITH WORDS ON ITS BACK HAS THE PAPER'S TWO TABS ON IT (Skribl's papertabs.css; the owner's "Yes to all" to
-   it drawn, Dec 27): the room they stand in is over the paper, beside the 12px it has and never in place of it, so a card on
+/* A DRAWING WITH WORDS ON ITS BACK HAS THE PAPER'S TWO TABS ON IT WHERE A SITE NAMES NOBODY (this one names everybody since
+   Dec 29, and has none; harness/nameless.py. Skribl's papertabs.css; the owner's "Yes to all" to it drawn, Dec 27): the room they stand in is over the paper, beside the 12px it has and never in place of it, so a card on
    Home is 26px taller. On its own page the paper is 22 lower: the words over it have air of their own there. */
 .post-art:has(> [data-skribl-two]) { display: flow-root; }
 .post-page > .post-art:has(> [data-skribl-two]) { margin-top: 8px; }
