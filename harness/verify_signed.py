@@ -436,6 +436,61 @@ with sync_playwright() as pw:
         s.close()
         check("where nothing is drawn, a photo alone, the ink runs out of the name and into the words, and back", z[0] == 0 and z[1] > 60 and z[2] > .3, json.dumps(z))
 
+        def first(s):
+            """A flight held at its first moment of all, before any frame of it."""
+            s.pg.evaluate("() => { HOLD = true; }")
+            s.press()
+            s.until("!!E.querySelector('.skribl-lift')")
+            s.pg.wait_for_timeout(260)
+
+        # A DOT IS NO LINE: an eye, tapped once with the pen, and tapped by a hand that moved a hair as it did. And lines worth less writing than would show.
+        dot = lambda x, y, by=0: (RED, 34, [(x, y), (x + by, y)], {})  # noqa: E731
+        LEFT = """([want, x, y]) => { const c = E.querySelector('.skribl-lift').children[1], k = c.width, a = +getComputedStyle(c).opacity; if (a < .02) return 0;
+          const d = c.getContext('2d').getImageData(Math.round(x * k), Math.round(y * c.height), 1, 1).data; return d[3] > 200 && Math.abs(d[0] - want[0]) + Math.abs(d[1] - want[1]) + Math.abs(d[2] - want[2]) < 60 ? +a.toFixed(2) : 0; }"""
+        D_, _d = post("Two eyes.", poem, lines=[*HOUSE, dot(.2, .16), dot(.8, .16, .003)])
+        s = See(b, **DESK).page(D_).end()      # (its first moment is held to the drawing's own dots, which a browser that only imitates a phone lays half a one over)
+        s.pg.wait_for_timeout(300)
+        was = s.shot()
+        first(s)
+        z = [unlike(was, s.shot(), leave=(.3, .3, .7, .75)), [s.run(LEFT, [[224, 0, 0], x, .16]) for x in (.2, .8)]]
+        early_ = [s.pg.evaluate("() => { for (let i = 0; i < 60 && S[S.length - 1][1] < %s; i++) frame(16); return S[S.length - 1][1]; }" % at) and [s.run(LEFT, [[224, 0, 0], x, .16]) for x in (.2, .8)] for at in (.12, .5)]
+        s.pg.evaluate("() => letGo()")
+        s.lands("bloob")
+        s.press("skribl")
+        s.pg.wait_for_timeout(420)
+        back = unlike(was, s.shot())
+        s.close()
+        check("a dot the pen tapped is there as the lines set off, steps back with the picture, and is there again at the end: it never goes out by itself", z[0] < .2 and z[1] == [1, 1] and all(.4 < v < 1 for v in early_[0]) and early_[1] == [0, 0] and back < .02, json.dumps([z, early_, back]))
+        O_, _o = post("Nothing but dots.", poem, lines=[dot(.2 + .2 * i, .3, .002 * i) for i in range(4)])
+        s = See(b, **PHONE).page(O_).end()
+        early(s, .2)
+        z = [s.run("() => { const c = E.querySelector('.skribl-lift').lastElementChild, d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 120) n++; return n; }"), s.run(LEFT, [[224, 0, 0], .2, .3])]
+        s.pg.evaluate("() => letGo()")
+        s.lands("bloob")
+        s.close()
+        check("...and where there is nothing but dots the ink runs out of the name, as it does over a photo, and they step back", z[0] > 60 and 0 < z[1] < 1, json.dumps(z))
+        hi = write("Hi", {"style": "print", "size": .05})
+        few = [line(INK if i % 2 else VIOLET, (.05 + .9 * (i % 20) / 20, .08 + .8 * (i // 20) / 11), (.07 + .9 * (i % 20) / 20, .1 + .8 * (i // 20) / 11), size=5) for i in range(220)]
+        H_, _h = post("A long one, and two letters.", hi, lines=few)
+        s = See(b, **DESK).page(H_).end()
+        s.pg.wait_for_timeout(300)
+        def there(im):
+            """How many of its lines are there: the middle of each is its own ink."""
+            n = 0
+            for col, _w, at, _m in few:
+                x, y = at[len(at) // 2]
+                n += sum(abs(p - q) for p, q in zip(im.getpixel((round(x * im.width), round(y * im.height))), [int(col[k:k + 2], 16) for k in (1, 3, 5)])) < 120
+            return n
+        z = [there(s.shot())]      # (its Play lies over a few of them, and steps aside)
+        first(s)
+        z.append(there(s.shot()))
+        s.pg.evaluate("() => letGo()")
+        s.lands("bloob")
+        s.pg.wait_for_timeout(300)
+        z.append(there(s.shot()))
+        s.close()
+        check("...and a long drawing with two letters behind it begins as itself: lines worth next to no writing fly too, and none goes out", 200 <= z[0] < 220 and z[1] == 220 and z[2] < 12, json.dumps(z))
+
     @part(8)
     def _():
         s = See(b, **PHONE)

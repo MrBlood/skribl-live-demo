@@ -102,6 +102,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import traceback
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -373,9 +374,11 @@ def press(pg, sel):
 
 
 def stopped(n, exc):
-    """A section that cannot go on is a red row of its own, never a stop."""
+    """A section that cannot go on is a red row of its own, never a stop; and it says where it stopped, the step first (main after #1624: "outside of the
+    viewport", on one database of two, and nothing to say which of five taps)."""
     said = str(exc).splitlines()[0][:200] if str(exc) else ""
-    check(f"section {n} ran to its end", False, f"{type(exc).__name__}: {said}")
+    at = [f"{f.lineno}: {f.line}" for f in traceback.extract_tb(exc.__traceback__) if f.filename.endswith("verify_keepdrawing.py")]
+    check(f"section {n} ran to its end", False, f"{type(exc).__name__}: {said} @ {' < '.join(reversed(at))[:420]}")
 
 
 def editor_frame(pg, needle, timeout=30):

@@ -88,7 +88,7 @@
     var L = 0, out = [];
     out.dots = [];
     list.forEach(function (s) {
-      var q = { col: s.color, x: [], y: [], w: [], l: [], from: L, t0: s.t0, t1: s.t1 };
+      var q = { of: s, col: s.color, x: [], y: [], w: [], l: [], from: L, t0: s.t0, t1: s.t1 };
       s.pts.forEach(function (p, i) { if (i) L += Math.hypot(p.x - s.pts[i - 1].x, p.y - s.pts[i - 1].y); q.x.push(p.x); q.y.push(p.y); q.w.push(p.size); q.l.push(L); });
       q.to = L;
       if (L - q.from > q.w[0] * 0.8) out.push(q);
@@ -145,7 +145,8 @@
     return list.filter(function (s, i) { return take[i]; });
   }
 
-  /* THREADS: each knows where every one of its points is in the drawing, where in the words, and where along the line of writing before a letter rises. */
+  /* THREADS: each knows where every one of its points is in the drawing, where in the words, and where along the line of writing before a letter rises.
+     A line that has one, `flies`. (It has, however little writing it is worth: only what there is hardly any of at either end is left out.) */
   function threads(D, W, pace) {
     var words = [], out = [], F = function (n) { return new Float32Array(n); };
     out.dots = W.dots.map(function (d) { return { q: d.q, u: W.long ? d.l / W.long : 0 }; });
@@ -170,7 +171,8 @@
       while (first < words.length - 1 && words[first].to < g0) first++;
       for (var wi = first; wi < words.length && words[wi].from < g1; wi++) {
         var w = words[wi], a = Math.max(g0, w.from), b = Math.min(g1, w.to), j, k, was = -1, l, p, r, m;
-        if (b - a < 1) continue;
+        if (b - a < 1 && (b - a) * D.long < 3 * W.long) continue;
+        d.flies = true;
         // (Fine enough for the writing, and for the line it was; a broad brush hides its corners.)
         var n = Math.max(3, Math.ceil((b - a) / 3.1), Math.ceil((b - a) / W.long * D.long / Math.max(4, Math.min(12, fat * 0.45))));
         var T = { n: n, col: rgba(d.col), x0: F(n), y0: F(n), w0: F(n), x1: F(n), y1: F(n), w1: F(n), bx: F(n), by: F(n), u: F(n), gap: new Uint8Array(n), to: new Array(n) };
@@ -229,20 +231,20 @@
       stage.appendChild(trace);
       was = canvas(px, py, stage); lay(was.getContext('2d'), o.picture, px, py);
       fly = canvas(px, py, stage);
-      var lines = chosen(showing(o.lines || [], o.picture, o.size)), mine = lines.length > 0, D, V = o.top || 0, seen = V + H;
-      if (!mine) lines = o.source ? o.source(o.size) : [];
-      D = measured(lines);
+      var D = measured(chosen(showing(o.lines || [], o.picture, o.size))), mine = D.length > 0, V = o.top || 0, seen = V + H;
+      if (!mine && o.source) D = measured(o.source(o.size));
       // The words there are to see: those on the part of their paper that is up.
       var L = o.words, w = measured(L.strokes.filter(function (q) { return q.y > V - 0.2 * L.cap && q.y - 1.2 * L.cap < seen && q.pts[0].t <= o.wrote; }).map(function (q) {
         return { color: q.color, t0: q.pts[0].t, t1: q.pts[q.pts.length - 1].t, pts: q.pts.filter(function (p) { return p.t <= o.wrote; }).map(function (p) { return { x: p.x, y: p.y - V, size: p.size }; }) };
       }));
       w.high = L.cap;
       list = threads(D, w, o.pace || 4);
-      // (Where a line flies, the picture has only its paper left: or it would leave and be there still.)
+      // (Where a line flies, the picture has only its paper left: or it would leave and be there still. A dot is no line, and nothing of it flies: an eye, tapped
+      //  once with the pen, stays in the picture and steps back with it, where it had gone out as the first line set off.)
       if (mine) {
         var c = was.getContext('2d');
         c.setTransform(px / W, 0, 0, px / W, 0, 0); c.globalCompositeOperation = 'destination-out'; c.lineCap = c.lineJoin = 'round';
-        lines.forEach(function (q) { for (var i = 1; i < q.pts.length; i++) { c.lineWidth = (q.pts[i].size + q.pts[i - 1].size) / 2 + 0.9; c.beginPath(); c.moveTo(q.pts[i - 1].x, q.pts[i - 1].y); c.lineTo(q.pts[i].x, q.pts[i].y); c.stroke(); } });
+        D.forEach(function (d) { if (d.flies) for (var q = d.of, i = 1; i < q.pts.length; i++) { c.lineWidth = (q.pts[i].size + q.pts[i - 1].size) / 2 + 0.9; c.beginPath(); c.moveTo(q.pts[i - 1].x, q.pts[i - 1].y); c.lineTo(q.pts[i].x, q.pts[i].y); c.stroke(); } });
       }
       return { all: [was, trace, fly], empty: !list.length, put: function (s) {
         var c = fly.getContext('2d');
