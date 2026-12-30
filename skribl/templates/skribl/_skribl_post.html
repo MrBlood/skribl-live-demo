@@ -7,11 +7,24 @@
 {% from 'skribl/_skribl_marks.html' import mark %}
 {% from 'skribl/_skribl_inline_player.html' import skribl_inline_draft, skribl_name with context %}
 {% from 'skribl/_skribl_mode_tab.html' import paper_tabs %}
+{#- THE WAYS A DRAWING'S WORDS CAN APPEAR once their maker's name is touched: the drawing's own ink, then skribl/bloobs.py COMES, in that order. Each has its
+    name, the lines of its mark, and what it does. Its button (Appear) wears the mark of the one that is picked (the owner's pick A of "The Comes button",
+    Dec 29). A NEW WAY IS A ROW HERE, its mark with it: a pen's line, 24 by 24 (verify_postchoices 6). #}
+{% set _ways = [
+  ('ink', 'Ink', [['M2.8 18.4c2.4-6 5.6-13 8.2-13 2.8 0-1.4 8.8.9 8.8 1.9 0 3-5.6 4.8-5.6 1.7 0-.6 5.4 1.1 5.4 1.2 0 2-1 3.4-2.8']],
+   'The lines you drew get up and become your words.'),
+  ('evening', 'Evening', [['M18.8 15.4A7.7 7.7 0 1 1 10.3 4.6a6.1 6.1 0 0 0 8.5 10.8z'],
+                          ['M17.9 3.95l.68 1.57 1.57.68-1.57.68-.68 1.57-.68-1.57-1.57-.68 1.57-.68z', '1.55']],
+   'It gets dark, the stars come out, and your words are written from them.'),
+  ('tide', 'Tide', [['M2.6 15.4C7 15.4 7.2 5.2 14.2 5.2c3.4 0 5.8 2.1 5.8 4.6 0 2-1.4 3.4-3.1 3.4-1.5 0-2.6-1-2.6-2.4'],
+                    ['M2.6 19.6c1.6-1.5 3.1-1.5 4.7 0s3.1 1.5 4.7 0 3.1-1.5 4.7 0 3.1 1.5 4.7 0']],
+   'The water comes in over your drawing, and goes out from your words.'),
+] %}
 {#- One of the sheet's five buttons: its mark, its name, and what is picked (lib/postchoices.js writes it, off the row itself). #}
 {% macro post_choice(key, name) -%}
           <button type="button" class="post-choice" role="tab" id="postChoice-{{ key }}" data-post-choice="{{ key }}" aria-controls="postRoom-{{ key }}" aria-selected="false" tabindex="-1"><svg aria-hidden="true" viewBox="0 0 24 24">
             {%- if key == 'words' %}<path d="M6 4h8.4L18 7.8V20H6z"/><path d="M9 11.2h6M9 14h6M9 16.8h3.6"/>
-            {%- elif key == 'comes' %}<path d="M3 15.6c1.5-1.8 3-1.8 4.5 0s3 1.8 4.5 0 3-1.8 4.5 0 3 1.8 4.5 0"/><path d="M12 3.4l1.3 3.3 3.3 1.3-3.3 1.3L12 12.6l-1.3-3.3L7.4 8l3.3-1.3z"/>
+            {%- elif key == 'comes' %}{% for way, _n, lines, _l in _ways %}<g data-way="{{ way }}"{% if loop.first %} class="is-at"{% endif %}>{% for d in lines %}<path d="{{ d[0] }}"{% if d[1] is defined %} stroke-width="{{ d[1] }}"{% endif %}/>{% endfor %}</g>{% endfor %}
             {%- elif key == 'wrap' %}<path d="M4.6 10.4h14.8V20H4.6z"/><path d="M3.6 7h16.8v3.4H3.6zM12 7v13"/><path d="M12 7C9.4 7 7.6 6 7.9 4.6 8.3 3.1 11 3.6 12 7zM12 7c2.6 0 4.4-1 4.1-2.4C15.7 3.1 13 3.6 12 7z"/>
             {%- elif key == 'speed' %}<path d="M4.4 17.4a8.6 8.6 0 1 1 15.2 0"/><path d="M12 13.4l4-4.6"/><circle cx="12" cy="13.6" r="1.3" fill="currentColor"/>
             {%- else %}<path d="M8.2 8.2c-2.4 0-4.2 1.7-4.2 3.8s1.8 3.8 4.2 3.8c3.6 0 4-7.6 7.6-7.6 2.4 0 4.2 1.7 4.2 3.8s-1.8 3.8-4.2 3.8c-3.6 0-4-7.6-7.6-7.6z"/>{% endif %}</svg><b>{{ name }}</b><span class="post-choice-says"></span></button>
@@ -115,7 +128,7 @@
               a phone. A row the host did not ask for has no button. #}
           {% if bloob_goes|default(false) or wrap_row or speed_row or plays_row %}
           <div class="post-choices" id="postChoices" role="tablist" aria-label="How it goes" hidden>
-            {%- if bloob_goes|default(false) %}{{ post_choice('words', 'Words') }}{% if signed|default(none) %}{{ post_choice('comes', 'Comes') }}{% endif %}{% endif %}
+            {%- if bloob_goes|default(false) %}{{ post_choice('words', 'Words') }}{% if signed|default(none) %}{{ post_choice('comes', 'Appear') }}{% endif %}{% endif %}
             {%- if wrap_row %}{{ post_choice('wrap', 'Wrap') }}{% endif %}
             {%- if speed_row %}{{ post_choice('speed', 'Speed') }}{% endif %}
             {%- if plays_row %}{{ post_choice('plays', 'Plays') }}{% endif -%}
@@ -141,13 +154,13 @@
 {% if signed|default(none) %}
           <div class="post-room" role="tabpanel" id="postRoom-comes" aria-labelledby="postChoice-comes">
           <div class="post-field post-comes" id="postComes" hidden>
-            <span class="post-field-label" id="postComesLabel">How it comes <span class="post-field-optional">when your name is touched</span></span>
+            <span class="post-field-label" id="postComesLabel">Words appear <span class="post-field-optional">when your name is touched</span></span>
             <span class="post-comes-row" role="group" aria-labelledby="postComesLabel">
-              <button type="button" data-comes="ink" aria-pressed="true"><span class="post-comes-pic" aria-hidden="true"></span>Ink</button>
-              <button type="button" data-comes="evening" aria-pressed="false"><span class="post-comes-pic" aria-hidden="true"></span>Evening</button>
-              <button type="button" data-comes="tide" aria-pressed="false"><span class="post-comes-pic" aria-hidden="true"></span>Tide</button>
+              {%- for way, called, _m, _l in _ways %}
+              <button type="button" data-comes="{{ way }}" aria-pressed="{{ 'true' if loop.first else 'false' }}"><span class="post-comes-pic" aria-hidden="true"></span>{{ called }}</button>
+              {%- endfor %}
             </span>
-            <span class="post-speed-hint" role="status" data-hint data-ink="The lines you drew get up and become your words." data-evening="It gets dark, the stars come out, and your words are written from them." data-tide="The water comes in over your drawing, and goes out from your words."></span>
+            <span class="post-speed-hint" role="status" data-hint{% for way, _n, _m, does in _ways %} data-{{ way }}="{{ does }}"{% endfor %}></span>
           </div>
           </div>
           {% endif %}

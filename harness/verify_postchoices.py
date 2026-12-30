@@ -9,6 +9,8 @@ manageable?", and "I like your pick of 5 buttons"; docs/SOCIAL-SITE.md section 1
   4. KINDLY: on a desk the card grows and shrinks at its foot over many frames as a taller row comes up, and at once under Reduce Motion (a phone's sheet
      holds one height: 2). And a wrap done again has the Wrap row alone, no buttons.
   5. THE KEYBOARD: one stop for Tab, the arrows, Home and End between them, each row named by its button; forced colours leave the lit one an edge.
+  6. APPEAR, how the words come, wears the mark of the way that is picked (the owner's pick A of "The Comes button", Dec 29): each way has one of its own,
+     only one is up, one goes as the other comes, and a drawing opened again has its own from the start; and its row says what it does, in a line.
 
 POSTCHOICES_ONLY=<n>[,<m>] runs those parts only (namesite.py).
 """
@@ -18,9 +20,10 @@ import sys
 
 sys.path[:0] = [str(pathlib.Path(__file__).resolve().parent), str(pathlib.Path(__file__).resolve().parent / "tools")]
 
-from namesite import BASE, OWN, PHONE, POEM, Pen, Rows, See, drawing, juno, sync_playwright, waits  # noqa: E402
+from namesite import BASE, OWN, PHONE, POEM, Image, ImageChops, Pen, Rows, See, drawing, io, juno, sync_playwright, waits  # noqa: E402
 import browsing  # noqa: E402
 import ownphone  # noqa: E402
+from skribl import bloobs  # noqa: E402
 
 rows = Rows("POSTCHOICES", __file__)
 part, check = rows.part, rows.check
@@ -45,14 +48,14 @@ with sync_playwright() as pw:
     pen = Pen(b)
     poem = {k: v for k, v in pen.write(POEM, {"style": "script", "size": .058}).items() if k != "as"}
 
-    def sheet(where, words=True, who=None, before=TOLD, **kw):
-        """The Post sheet up over a drawing, on the Pad or in Flip."""
+    def sheet(where, words=True, who=None, before=TOLD, comes=None, **kw):
+        """The Post sheet up over a drawing, on the Pad or in Flip. `comes`: the way its words had when it was kept."""
         s = See(b, **({"who": who, "names": False} if who else {}), before=before, **(kw or PHONE))
         if kw.get("viewport") == OWNERS["viewport"]:
             ownphone.frame(s.pg)
         s.pg.goto(BASE + ("/flip" if where == "Flip" else "/skribl-pad"))
         s.pg.wait_for_function(waits.EDITOR_UP)
-        p = {**drawing(), **({"bloob": poem} if words else {})}
+        p = {**drawing(), **({"bloob": {**poem, **({"comes": comes} if comes else {})}} if words else {})}
         if where == "Flip":
             s.pg.evaluate("(p) => { applyFlipDraftObject(p); }", {**p, "playbackMode": "flip", "fps": 4, "frames": [p["frames"][0]] * 3})
         else:
@@ -68,7 +71,7 @@ with sync_playwright() as pw:
 
     @part(1)
     def _():
-        W, C, X, S, P = ["Words", "With it"], ["Comes", "Ink"], ["Wrap", "Finished"], ["Speed", "Auto"], ["Plays", "Once"]
+        W, C, X, S, P = ["Words", "With it"], ["Appear", "Ink"], ["Wrap", "Finished"], ["Speed", "Auto"], ["Plays", "Once"]
         want = {("the Pad", True): [W, C, X, S, P], ("the Pad", False): [X, S, P], ("Flip", True): [W, C, ["Wrap", "Page 1"], P], ("Flip", False): [["Wrap", "Page 1"], P]}
         got, kept = {}, {}
         for (where, words), w in want.items():
@@ -197,7 +200,58 @@ with sync_playwright() as pw:
               walk == want and after and names == ["tablist", True], json.dumps([walk, after, names]))
         check("in forced colours, where a tint cannot show, the lit one wears an edge and no other does", edge == [True, False, False, False, False], json.dumps(edge))
 
+    @part(6)
+    def _():
+        MARKS = """() => { const b = document.getElementById('postChoice-comes'), g = [...b.querySelectorAll('[data-way]')], seen = (e) => +getComputedStyle(e).opacity;
+          return { ways: [...document.querySelectorAll('#postComes [data-comes]')].map((e) => e.dataset.comes), says: [...document.querySelectorAll('#postComes [data-comes]')].map((e) => document.querySelector('#postComes [data-hint]').getAttribute('data-' + e.dataset.comes)),
+            marks: g.map((e) => [e.dataset.way, [...e.querySelectorAll('path')].map((q) => q.getAttribute('d')).join(' ')]), up: g.filter((e) => seen(e) === 1).map((e) => e.dataset.way), away: g.filter((e) => seen(e) === 0).length }; }"""
+
+        def ink(s):
+            """The mark as it is painted, with nothing else in the picture."""
+            return Image.open(io.BytesIO(s.pg.locator("#postChoice-comes svg").screenshot())).convert("L")
+
+        def alike(a, q):
+            return sum(1 for v in ImageChops.difference(a, q.resize(a.size)).tobytes() if v > 60)
+        s = sheet("the Pad", **OWNERS)
+        browsing.post_row(s.pg, "comes")
+        z = s.pg.evaluate(MARKS)
+        ways, up, seen = ["ink", *bloobs.COMES], {}, {}
+        for way in [w for w in ways if w in z["ways"]]:      # (one that is not on the sheet is said by the row below, and not by a wait running out)
+            if way != "ink":
+                s.pg.locator(f"#postComes [data-comes={way}]").tap()
+                s.pg.wait_for_timeout(500)
+            m = s.pg.evaluate(MARKS)
+            up[way], seen[way] = [m["up"], m["away"]], ink(s)
+        dark = {w: sum(1 for v in im.tobytes() if abs(v - im.getpixel((1, 1))) > 60) for w, im in seen.items()}
+        apart = min(alike(seen[x], seen[y]) for i, x in enumerate(seen) for y in list(seen)[i + 1:])
+        check("each way the words can come (skribl/bloobs.py COMES, and the drawing's own ink before them) is on the sheet, with a line that says what it does and a mark of its own on the button",
+              z["ways"] == ways == [k for k, _d in z["marks"]] and all(z["says"]) and len({d for _k, d in z["marks"] if d}) == len(ways), json.dumps(z))
+        check("...the mark on the button is that of the way that is picked, and no other's: as painted, too", list(up) == ways and all(v == [[w], len(ways) - 1] for w, v in up.items()) and min(dark.values()) > 90 and apart > 90, json.dumps([up, dark, apart]))
+        # (Asked two frames on, in a page nobody is reading: whoever reads a thing at each frame can start what would not have started.)
+        TURN = """([way]) => new Promise((ok) => { document.querySelector('#postComes [data-comes=' + way + ']').click(); requestAnimationFrame(() => requestAnimationFrame(() => ok(document.getAnimations().filter((a) => a.playState === 'running' && a.transitionProperty === 'opacity'
+          && a.effect.target.closest('#postChoice-comes')).map((a) => a.effect.target.dataset.way).sort()))); })"""
+        turning = s.pg.evaluate(TURN, ["ink"])
+        s.pg.wait_for_timeout(400)
+        rest = s.pg.evaluate(MARKS)["up"]
+        line = s.pg.evaluate("""() => { const l = document.getElementById('postComesLabel'), g = document.createRange(); g.selectNodeContents(l); const r = g.getBoundingClientRect(); return [l.textContent.trim(), g.getClientRects().length && new Set([...g.getClientRects()].map((q) => Math.round(q.bottom))).size,
+          Math.round(r.width), Math.round(l.getBoundingClientRect().width)]; }""")
+        s.close()
+        s = sheet("the Pad", reduced_motion="reduce", **OWNERS)
+        browsing.post_row(s.pg, "comes")
+        still_ = [s.pg.evaluate(TURN, ["evening"]), s.pg.evaluate(MARKS)["up"]]
+        s.close()
+        check("...one goes as the other comes, and under Reduce Motion it is there at once", turning == sorted(["ink", list(up)[-1]]) and rest == ["ink"] and still_ == [[], ["evening"]], json.dumps([turning, rest, still_]))
+        again = {}
+        for where, way in (("the Pad", "tide"), ("Flip", "evening")):
+            s = sheet(where, comes=way, **OWNERS)
+            s.pg.wait_for_timeout(300)
+            again[f"{where}, {way}"] = [s.pg.evaluate(MARKS)["up"], s.pg.locator("#postChoice-comes .post-choice-says").text_content()]
+            s.close()
+        check("a drawing opened again has the mark of its own way as its sheet comes up, on the Pad and in Flip", again == {"the Pad, tide": [["tide"], "Tide"], "Flip, evening": [["evening"], "Evening"]}, json.dumps(again))
+        # (An iPhone's letters are wider than any here: a line with a fifth to spare is a line there too. The row under it has no height to give a second.)
+        check("its row says what it does, in one line with room to spare on the owner's phone: Words appear when your name is touched", line[0] == "Words appear when your name is touched" and line[1] == 1 and line[2] * 1.2 <= line[3], json.dumps(line))
+
     pen.close()
     b.close()
 
-rows.end(5)
+rows.end(6)

@@ -2,8 +2,9 @@
    manageable?", and of the ways shown them, B, with "your pick of 5 buttons"; DECISIONS.md, "The Post sheet, five buttons").
 
    The sheet had a row for each choice, one under the other, and was half as tall again as a phone. Now a button for each says what is picked (Words,
-   Comes, Wrap, Speed, Plays), and under them is the row of whichever is up, the same row it always was, in one place. Every control stays the sheet's own
+   Appear, Wrap, Speed, Plays), and under them is the row of whichever is up, the same row it always was, in one place. Every control stays the sheet's own
    (lib/postsheet.js, lib/postname.js, each editor's): this only says which row is up, and reads what each has picked off the row itself.
+   APPEAR, how the words come (`comes` everywhere in the code), wears the mark of the way that is picked as well: each way's is in the button, and one shows.
 
    A BUTTON IS THERE WHERE ITS ROW IS: words on the back or none, a name or none, the Pad's speeds (a Flip has none); what is there is known as the sheet
    opens, and does not change while it is up. Where fewer than two are (a wrap done again: lib/rewrap.js) there is nothing to pick between, and the row
@@ -45,6 +46,8 @@
       if (c.says.textContent !== t) c.says.textContent = t;
       if (c.btn.hidden === there(c)) c.btn.hidden = !there(c);
     });
+    var way = $('#postComes [aria-pressed="true"]');
+    if (way) row.querySelectorAll('[data-way]').forEach(function (g) { g.classList.toggle('is-at', g.getAttribute('data-way') === way.getAttribute('data-comes')); });
     if (!picked || !up || !there(up)) { picked = picked && !!up && there(up); pick(here[0] || null, !picked || overlay.hidden); }
   }
   function pick(c, now) {

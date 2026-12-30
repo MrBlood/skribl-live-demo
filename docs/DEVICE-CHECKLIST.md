@@ -1008,9 +1008,12 @@ the row under the drawing.
 - [ ] **Notifications' row.** With them on, it names what you are told ("Replies,
       mentions and letters"). Send me a test nudge, lock the phone, tap the nudge
       → Notifications opens; its arrow is the list.
-- [ ] **The five buttons.** The Pad, a drawing with words → Post → Words, Comes,
+- [ ] **The five buttons.** The Pad, a drawing with words → Post → Words, Appear,
       Wrap, Speed, Plays under the drawing. Tap each → the row under them changes,
       nothing over them moves, and its last line stands clear of the Post button.
+- [ ] **Appear's mark.** Appear → Evening → the button wears a moon; Tide → a wave;
+      Ink → a line of the pen, one fading into the next. "Words appear when your
+      name is touched" is one line over the pictures.
 - [ ] **By voice.** VoiceOver on: swipe through the five → each says its name, what
       is picked, "tab", and which is selected.
 - [ ] **A Change.** Draw back on somebody's drawing → Done → "Viewers start at ·
