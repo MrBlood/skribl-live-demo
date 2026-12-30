@@ -16,7 +16,7 @@
  *   BloobyHim.look(root)     every place of his in `root` that has not been met yet (a page's own are met as it comes; Home's feed is watched) */
 (function () {
   'use strict';
-  var PARTS = {body: [0, 0, 494, 574, 249, 186], wave0: [494, 0, 320, 312, 453, 157], wave1: [0, 574, 208, 386, 452, 120], wave2: [208, 574, 176, 372, 439, 126], rest: [384, 574, 142, 308, 218, 287], smile: [526, 574, 118, 58, 331, 322], eyes: [644, 574, 132, 70, 332, 265], shut: [776, 574, 138, 30, 329, 280], glad: [0, 960, 138, 42, 330, 275], shoeL: [138, 960, 110, 72, 300, 462], shoeR: [248, 960, 104, 70, 394, 463], hand: [352, 960, 112, 116, 344, 294], line: [0, 1076, 566, 50, 228, 492]};
+  var PARTS = {body: [0, 0, 494, 574, 249, 186], wave0: [494, 0, 320, 312, 453, 157], wave1: [0, 574, 208, 386, 452, 120], wave2: [208, 574, 176, 372, 439, 126], rest: [384, 574, 142, 308, 218, 287], smile: [526, 574, 118, 58, 331, 322], hm: [644, 574, 82, 20, 335, 330], chin: [726, 574, 216, 308, 178, 279], eyes: [0, 960, 132, 70, 332, 265], shut: [132, 960, 138, 30, 329, 280], glad: [270, 960, 138, 42, 330, 275], shoeL: [408, 960, 110, 72, 300, 462], shoeR: [518, 960, 104, 70, 394, 463], hand: [622, 960, 112, 116, 344, 294], line: [0, 1076, 566, 50, 228, 492]};
   var doc = document, DOTS = 2, MID = 372, STANDS = 496;      // (dots to a px of his own canvas; his middle on it; the foot of his shoes)
   var LOW = 180, FACE = 1.26, HANDS = [296, 448], GROUND = 504;      // (behind an edge: just over the top of him; how far up all of his face is; where his hands take hold; the middle of his line)
   var still = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -31,6 +31,17 @@
     button: { k: 0.42, seen: [128, 78, 496, 276], over: 322, holds: true, light: 34, first: [450],
       does: ['light', 250, 'peek', 320, { look: -8 }, 420, { look: 8 }, 380, { look: 0 }, 'blink', 200, 'lean', 120, 'hello'].concat(ABOUT, ABOUT, ABOUT, ['duck', 1600]) }
   };
+  if (window.HOHUM) (function () {      // (A MOCK'S: three ways of waiting)
+    var UP = 1.33, SLOW = [{ eyes: 'shut' }, 280, { eyes: 'eyes' }], SIGH = [{ ms: 650, up: UP - 0.08 }, 260, { ms: 900, up: UP }];
+    var SEEKS = ['light', 250, 'peek', 350, { ms: 260, look: -8 }, 560, { ms: 300, look: 8 }, 480, { ms: 220, look: 0 }, 'blink', 250];
+    var W = {
+      a: { first: [300].concat(SEEKS, [{ mouth: 'hm' }, 'lean', 260, { ms: 130, holdL: 0 }, { ms: 560, chin: 1, tilt: -9, up: UP }, 800]),
+        does: [].concat(SIGH, 300, SLOW, 400, [{ ms: 320, look: 8, low: -2 }, 1050], SLOW, 250, [{ ms: 300, look: 0, low: 0 }, 300, { ms: 230, tilt: 3, chin: 0, up: UP + 0.14, look: -5, low: -8, mouth: 'smile' }, 1200, 'blink', 420, { ms: 800, tilt: -9, chin: 1, up: UP, look: 0, low: 0, mouth: 'hm' }, 900]) },
+      b: { first: [300].concat(SEEKS, [{ mouth: 'hm' }, 'lean', 260, { ms: 300, up: UP }, 500]),
+        does: [].concat([{ ms: 90, pat: 1 }, { ms: 80, pat: 0 }, 130, { ms: 90, pat: 1 }, { ms: 80, pat: 0 }, 130, { ms: 90, pat: 1 }, { ms: 80, pat: 0 }, 650, { ms: 320, look: 8, low: -2 }, 1100], SLOW, 300, [{ ms: 380, look: -5, low: -8 }, 1200, { ms: 320, look: 0, low: 0 }, 300], SIGH, 450) },
+      c: { holds: false, first: [300].concat(SEEKS), does: [].concat([{ ms: 380, look: -4, low: -8 }, 1200, { ms: 340, look: 0, low: 0 }, 350], SLOW, 400, [{ ms: 700, up: 0.8 }, 350, { ms: 900, up: 1 }, 700, { ms: 320, look: 8 }, 950, { ms: 380, look: -8 }, 900, { ms: 260, look: 0 }, 'blink', 400]) } };
+    PLACES.button = Object.assign({}, PLACES.button, W[window.HOHUM]);
+  })();
   /* ...and where there is no button (a new Studio, no letters and nobody yet to write one to) it is his own line he looks over, drawn first. */
   PLACES.line = Object.assign({}, PLACES.button, { line: true, holds: false, light: 16, first: [300, 'line', 250] });
 
@@ -45,7 +56,7 @@
 
   function Him(box, place, img) {
     var k = place.k, seen = place.seen, edge = place.over, dpr = Math.min(3, window.devicePixelRatio || 1), c = doc.createElement('canvas'), g = c.getContext('2d'), due = 0, run = 0, me = this;
-    var DOWN = { eyes: 'eyes', arm: -1, look: 0, up: 0, lift: 0, holdL: 0, holdR: 0 };
+    var DOWN = { mouth: 'smile', low: 0, tilt: 0, chin: 0, pat: 0, eyes: 'eyes', arm: -1, look: 0, up: 0, lift: 0, holdL: 0, holdR: 0 };
     var now = edge ? Object.assign({ line: 0 }, DOWN) : { eyes: 'eyes', arm: 2, look: 0, L: 0, R: 0 };
     c.width = Math.round(seen[2] * k * dpr); c.height = Math.round(seen[3] * k * dpr); c.className = 'him';
     c.style.width = seen[2] * k + 'px'; c.style.height = seen[3] * k + 'px'; c.style.marginLeft = (seen[0] - MID) * k + 'px';
@@ -73,18 +84,20 @@
       put('shoeL', 0, now.L, 338, 468); put('shoeR', 0, now.R, 408, 468);
     }
     function top(x) { return edge - (place.line ? 7 * Math.sin((x - 232) / 276 * 2 * Math.PI) : 0); }      // (his line has the lie blooby.py drew it with)
-    function hand(x, s) { if (s > 0.05) { g.save(); g.translate(x, top(x) + 1); g.scale(s, s); g.translate(-MID, -edge - 1); put('hand'); g.restore(); } }
+    function hand(x, s, lift) { if (s > 0.2) { g.save(); g.translate(x, top(x) + 1 - 13 * (lift || 0)); g.scale(s, s); g.translate(-MID, -edge - 1); put('hand'); g.restore(); } }
     function behind() {
       var x = seen[0], end = x + seen[2];
       g.save(); g.beginPath(); g.moveTo(x, seen[1]);
       for (; x <= end; x += 8) g.lineTo(x, top(x));
       g.lineTo(end, seen[1]); g.clip();
       g.translate(0, (1 - now.up) * (edge - LOW));
-      put('body'); put('smile'); put(now.eyes, now.look);
+      if (now.tilt) { g.translate(MID, edge + 40); g.rotate(now.tilt * Math.PI / 180); g.translate(-MID, -edge - 40); }
+      put('body'); put(now.mouth); g.save(); g.translate(0, now.low); put(now.eyes, now.look); g.restore();
+      if (now.chin > 0) { g.save(); g.translate((now.chin - 1) * 26, (1 - now.chin) * 120); put('chin'); g.restore(); }
       if (now.arm >= 0) { g.translate(0, now.lift); put('wave' + now.arm); }
       g.restore();
       if (place.line) { var p = PARTS.line; g.save(); g.beginPath(); g.rect(p[4], edge - 40, p[2] / DOTS * now.line, 80); g.clip(); g.translate(0, edge - GROUND); put('line'); g.restore(); }
-      hand(HANDS[0], now.holdL); hand(HANDS[1], now.holdR);
+      hand(HANDS[0], now.holdL); hand(HANDS[1], now.holdR, now.pat);
     }
     function set(more) { for (var n in more) now[n] = more[n]; if (!due) due = window.requestAnimationFrame(paint); }
 
@@ -139,6 +152,10 @@
       if (a === 'lean') return rise(FACE, 560, mine, next);
       if (a === 'hello') return hello(mine, next);
       if (a === 'duck') return duck(180, mine, next);
+      if (a.ms) {      // (how he is, glided to: as many of them at once as are said)
+        var was_ = {}, n; for (n in a) if (n !== 'ms') { if (typeof a[n] === 'number') was_[n] = now[n] || 0; else now[n] = a[n]; }
+        return glide(a.ms, function (q) { var o = {}, e = q * q * (3 - 2 * q); for (var n in was_) o[n] = was_[n] + (a[n] - was_[n]) * e; set(o); }, mine, next);
+      }
       if (a.look !== undefined && a.look !== now.look) { var was = now.look; return glide(180, function (q) { set({ look: was + (a.look - was) * q * q * (3 - 2 * q) }); }, mine, next); }
       set(a); next();
     }
