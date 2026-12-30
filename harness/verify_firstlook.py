@@ -489,20 +489,29 @@ with sync_playwright() as p:
     c.close()
 
     print("\nNEVER A FROZEN PAGE, the CPU 4x slower")
-    c, pg, release = open_held(b, LONG, DESK, rate=4)
-    shown = waited(pg, "() => window.__fl.shown != null", 30000)
-    pg.evaluate("() => { window.__fl.sample = true; }")
-    release()
-    left = waited(pg, "() => window.__fl.left != null", 120000 if shown else 1500)
-    f = pg.evaluate("() => window.__fl")
-    end_ = pg.evaluate(SOME)
-    fade = f.get("fade") or float("inf")
-    tasks = [d for t, d in f["lt"] if f["release"] <= t <= fade]
-    frames = len([1 for t, o in f["op"] if f["release"] <= t <= fade])
-    one = pg.evaluate("""() => { const t = performance.now(); clearAndRestore(() => paintStrokesStatic(strokes));
-      document.getElementById('canvas').getContext('2d').getImageData(0, 0, 1, 1); return performance.now() - t; }""")
+
+    def laid():
+        """One opening of the long drawing, from its data's arrival to its ink whole; and what the one call takes on the same page."""
+        c, pg, release = open_held(b, LONG, DESK, rate=4)
+        o = {"shown": waited(pg, "() => window.__fl.shown != null", 30000)}
+        pg.evaluate("() => { window.__fl.sample = true; }")
+        release()
+        o["left"] = waited(pg, "() => window.__fl.left != null", 120000 if o["shown"] else 1500)
+        o["f"] = f = pg.evaluate("() => window.__fl")
+        o["end"] = pg.evaluate(SOME)
+        fade = f.get("fade") or float("inf")
+        o["tasks"] = [d for t, d in f["lt"] if f["release"] <= t <= fade]
+        o["frames"] = len([1 for t, _ in f["op"] if f["release"] <= t <= fade])
+        o["one"] = pg.evaluate("""() => { const t = performance.now(); clearAndRestore(() => paintStrokesStatic(strokes));
+          document.getElementById('canvas').getContext('2d').getImageData(0, 0, 1, 1); return performance.now() - t; }""")
+        o["free"] = bool(o["left"] and o["tasks"] and max(o["tasks"]) <= o["one"] / 3)
+        c.close()
+        return o
+
+    o = laid()
+    shown, left, f, end_ = o["shown"], o["left"], o["f"], o["end"]
     check("the long drawing's ink is laid over many frames, the page answering between them",
-          shown and left and frames >= 10, f"{frames} frames between the data and the ink whole")
+          shown and left and o["frames"] >= 10, f"{o['frames']} frames between the data and the ink whole")
     # Partway, the canvas under the picture holds some of the ink and not all,
     # read on the frames themselves. ONE READ after 20 frames was the first
     # instrument, and on a quicker box it came after the slices had nearly
@@ -513,10 +522,18 @@ with sync_playwright() as p:
     check("...shown as it goes: partway, the canvas under the picture holds some of the ink, not all",
           shown and left and bool(part_),
           f"{len(part_)} of {len(f['ns'])} frames read held part of the {end_['n']} inked cells: {f['ns'][:16]}")
+    # UP TO THREE OPENINGS, AND ONE THAT IS FREE IS ENOUGH. A task is timed by the
+    # clock on the wall, and a machine that looks away in the middle of one makes
+    # it longer, never shorter: 127 ms where the line was 117 (main red after
+    # #1620), 114 where it was 102 (Dec 22). What a machine did to one opening it
+    # does not do to three; a page that freezes does it every time. (Made to
+    # happen with the page stopped for a tenth of a second, the suite untouched.)
+    tries = [o]
+    while not tries[-1]["free"] and len(tries) < 3:
+        tries.append(laid())
     check("...and no task from the data's arrival to the ink whole runs a third of the one call",
-          left and tasks and max(tasks) <= one / 3,
-          f"one call {one:.0f} ms; the tasks {[round(x) for x in sorted(tasks, reverse=True)[:8]]} ({len(tasks)} over 50 ms)")
-    c.close()
+          tries[-1]["free"],
+          "; ".join(f"one call {q['one']:.0f} ms; the tasks {[round(x) for x in sorted(q['tasks'], reverse=True)[:8]]} ({len(q['tasks'])} over 50 ms)" for q in tries))
 
     print("\nPLAY WHILE IT PAINTS")
     c, pg, release = open_held(b, LONG, DESK, rate=4)

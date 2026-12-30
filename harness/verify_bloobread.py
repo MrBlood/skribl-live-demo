@@ -441,8 +441,10 @@ with sync_playwright() as pw:
                 if not ok_ or z["round"] < 10 or (place == "toob" and z["tall"] > max(66.5, vh - 335.5)) or not -1.1 <= z["foot"] <= 1.1 or (place in ("page", "home") and not near(z["paper"] / z["tall"], TALL[0] / TALL[1], .02)):
                     bad_[f"{name} {place}"] = z
             s.close()
-        # ...in a face wider than any here.
-        s = See(b, before=lambda x: x.pg.add_init_script("document.addEventListener('DOMContentLoaded', () => { const e = document.createElement('style'); e.textContent = '.mode-side { letter-spacing: 3px !important; }'; document.head.appendChild(e); })"), **{**PHONE, "viewport": {"width": 874, "height": 402}}).page(thin[0])
+        # ...in a face wider than any here, THERE FROM THE FIRST, as a phone's own is. (It came as the page was done loading, and on a machine whose last file was slow the
+        # tabs had been measured by then, in the ordinary face: 207 where it is 243, main red after #1620. Made to happen with one file held back, the suite untouched.)
+        WIDE = "new MutationObserver((_, o) => { if (!document.head) return; o.disconnect(); const e = document.createElement('style'); e.textContent = '.mode-side { letter-spacing: 3px !important; }'; document.head.appendChild(e); }).observe(document, { childList: true, subtree: true })"
+        s = See(b, before=lambda x: x.pg.add_init_script(WIDE), **{**PHONE, "viewport": {"width": 874, "height": 402}}).page(thin[0])
         s.pg.wait_for_timeout(250)
         z = saw["side page, a wide face"] = s.pg.evaluate(EDGE_, s.q)
         if z["big"] != 1 or z["paper"] < 210 or min(z["left"], z["right"]) < z["round"] - .6:
