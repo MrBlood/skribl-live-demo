@@ -9068,8 +9068,8 @@ comes and goes as a fade and stands still between.
 **His light.** His line is a dark ink and his shoes are two loops of it with nothing in them, so on a
 dark page neither would show. The lamp he has when the app opens hangs over him (`lamp.js`): on before
 he comes, off after, painted a dot at a time with a speckle, as the splash's is, so that no phone makes
-stripes of it. By day the page is his light. `BloobyLight(wide, tall, over)` is there for wherever else
-he turns up.
+stripes of it. It is wider than he is from the top of him down ("a little wider to cover his sides").
+By day the page is his light. `BloobyLight(him, tall, over)` is there for wherever else he turns up.
 
 **He is the splash's own strip** (`brand/blooby-splash-jump.webp`), so there is one Blooby that leaps.
 

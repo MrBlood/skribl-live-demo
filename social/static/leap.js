@@ -58,14 +58,14 @@
       if (w >= 180) return { x: p.left + p.width / 2, edge: edge, w: w, up: 0.98, times: 1, free: edge - low - 1, foot: true };
     }
     w = Math.min(SMALL, fits(p.top - 2, 0.9));
-    return w >= LEAST ? { x: Math.max(p.left + p.width / 2, p.right - w / 2 - 18), edge: p.top - 1, w: w, up: 0.84, times: first ? 2 : 1, free: p.top - 1 } : null;
+    return w >= LEAST ? { x: Math.max(p.left + p.width / 2, p.right - w * 0.66 - 16), edge: p.top - 1, w: w, up: 0.84, times: first ? 2 : 1, free: p.top - 1 } : null;
   }
 
   function leap() {
     var at = place();
     if (!at) return end();
     // (The lens hangs just over his hands, as high as he goes, or as high as there is room for it.)
-    var w = at.w, h = w * TALL, high = Math.min((at.up + 0.07) * h, at.free - 10), lit = dark() && window.BloobyLight ? window.BloobyLight(w * 1.03, high, Math.min(26, at.free - high)) : null;
+    var w = at.w, h = w * TALL, high = Math.min((at.up + 0.07) * h, at.free - 10), lit = dark() && window.BloobyLight ? window.BloobyLight(w, high, Math.min(26, at.free - high)) : null;
     var W = Math.ceil(Math.max(w, lit ? parseFloat(lit.style.width) : 0)), T = Math.ceil(Math.max(h * 1.08, lit ? parseFloat(lit.style.height) : 0));
     spot.style.width = W + 'px'; spot.style.height = T + 'px'; spot.classList.toggle('is-foot', !!at.foot); spot.hidden = false;
     var o = spot.getBoundingClientRect();      // (from where it stands, whatever it is placed by)
