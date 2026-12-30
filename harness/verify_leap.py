@@ -43,7 +43,7 @@ HELD_HIM = """(() => { const A = Element.prototype.animate, T = window.setTimeou
   window.at = (t) => HIS.forEach((a) => { a.currentTime = t; }); })();"""
 # WHAT HAPPENED, at every frame: the frame's own time, his place and how much of him is there, how far the drawing has got, and whether anything is being asked.
 SEEN = """(() => { window.SEEN = []; (function look(t) { const l = document.querySelector('.leap:not([hidden])'), h = l && l.querySelector('.leap-him'), r = h && h.getBoundingClientRect(), p = document.querySelector('.post-page [data-skribl-inline]'), s = document.getElementById('signSheet');
-  SEEN.push({ t, top: r ? r.top : null, high: r ? r.height : 0, there: l ? +getComputedStyle(l).opacity : 0, drawn: p && p._skriblInline ? p._skriblInline.state().elapsedMs : 0, asked: !!(s && !s.hidden) }); requestAnimationFrame(look); })(document.timeline.currentTime || 0); })();"""
+  SEEN.push({ t, top: r ? r.top : null, over: r ? (l.getBoundingClientRect().bottom - r.top) / r.height : 0, high: r ? r.height : 0, there: l ? +getComputedStyle(l).opacity : 0, drawn: p && p._skriblInline ? p._skriblInline.state().elapsedMs : 0, asked: !!(s && !s.hidden) }); requestAnimationFrame(look); })(document.timeline.currentTime || 0); })();"""
 BOX = "(q) => { const e = document.querySelector(q), r = e && e.getBoundingClientRect(); return r && [r.left, r.top, r.width, r.height]; }"
 
 
@@ -315,21 +315,24 @@ with sync_playwright() as pw:
     @R.part(5)
     def a_glide():
         for screen, kw, first in (("a phone", PHONE, False), ("a phone", PHONE, True), ("a desk", DESK, False)):
-            # (A machine that looked away in the middle of it saw neither how high he went nor how he got there: asked again then, three times at the most.)
+            # (A machine that looked away in the middle of it, as he set out or as he went saw neither how high he got nor how: asked again then, three times at the most.)
             for _try in range(3):
                 who, pid = a_drawing(WIDE, first)
                 s = See(b, who, before=lambda s: s.ctx.add_init_script(SEEN), **kw)
                 s.pg.goto(f"{BASE}/p/{pid}{NOTE}")
-                seen = [f for f in ran(s, "() => SEEN.some((f) => f.top !== null) && !document.querySelector('.leap')") if f["top"] is not None]
-                away = max(q["t"] - p["t"] for p, q in zip(seen, seen[1:]))
+                all_ = ran(s, "() => SEEN.some((f) => f.top !== null) && !document.querySelector('.leap')")
+                at = [i for i, f in enumerate(all_) if f["top"] is not None]
+                seen, round_ = all_[at[0]:at[-1] + 1], all_[max(0, at[0] - 1):at[-1] + 2]
+                away = max(q["t"] - p["t"] for p, q in zip(round_, round_[1:]))
                 if away <= 90 or _try == 2:
                     break
                 s.close()
             # (By the frames' own clock, and in shares of his height a millisecond: nothing thrown that high in that time goes faster than this.)
             steps = [(abs(q["top"] - p["top"]) / p["high"], q["t"] - p["t"]) for p, q in zip(seen, seen[1:])]
             worst = max(steps, key=lambda st: st[0] - .0075 * st[1])
-            moved = max(f["top"] for f in seen) - min(f["top"] for f in seen)
-            check(f"{screen}{', the very first' if first else ''}: he goes up and comes down as a thing thrown does, and never hops", len(seen) > 12 and moved > seen[0]["high"] * .8 and worst[0] <= .0075 * max(16.7, worst[1]) + .02, json.dumps({"frames": len(seen), "worst": [round(v, 3) for v in worst], "up and down": round(moved), "of his": round(seen[0]["high"]), "longest look away": round(away), "asked": _try + 1}))
+            high, left, then = max(f["over"] for f in seen), seen[-1]["over"], round_[-1]["t"] - seen[-1]["t"]
+            check(f"{screen}{', the very first' if first else ''}: he goes up and comes down as a thing thrown does, and never hops", len(seen) > 12 and high > .8 and worst[0] <= .0075 * max(16.7, worst[1]) + .02, json.dumps({"frames": len(seen), "worst": [round(v, 3) for v in worst], "how much of him is over the edge": round(high, 2), "longest look away": round(away), "asked": _try + 1}))
+            check(f"{screen}{', the very first' if first else ''}: ...and he is down before he is taken away", left <= .0075 * max(16.7, then) + .02, json.dumps({"of him over the edge at the last": round(left, 3), "and then, in ms": round(then)}))
             s.close()
         who, pid = a_drawing()
         s = See(b, who, before=lambda s: s.ctx.add_init_script(SEEN), reduced_motion="reduce", **PHONE)
