@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Describe a drawing</title>
+<meta name="claude:search" content="Three places on Blooby's Post sheet where the maker of a drawing could write a few words for somebody who can't see it, shown beside today's sheet on a phone and a computer, in light and dark. Press a button to hear what is read aloud today and with a description. Lilac page with a drawing of a cat. Also: alt text, image description, accessibility mock-up.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#efeafe,#15121f);--ink:light-dark(#17131f,#f4f1fb);--dim:light-dark(#4a4460,#c3bcd8);--line:light-dark(#d3c8f6,#3a3260);--violet:light-dark(#4b2fd0,#b9a6ff);--tint:light-dark(#ded5ff,#2c2358);--card:light-dark(#fff,#201b30);--go:light-dark(#6d4bf0,#6d4bf0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,-apple-system,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+header,section{max-width:1080px;margin:auto;padding:0 18px}
+h1{margin:0;font-size:clamp(33px,7vw,48px);line-height:1.06;letter-spacing:-.02em}
+h2{margin:0;font-size:26px;line-height:1.2;letter-spacing:-.01em}
+h3{margin:0;font-size:18px;line-height:1.3}
+h3 b{display:inline-block;margin-left:6px;padding:2px 10px;border-radius:13px;background:var(--tint);color:var(--violet);font-size:14px;font-weight:650;vertical-align:1px}
+p{margin:6px 0 0;max-width:62ch;color:var(--dim)}
+section{padding-block:40px 0}
+img{display:block;width:100%;height:auto}
+.dark{display:none}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .light{display:none}:root:not([data-theme=light]) .dark{display:block}}
+:root[data-theme=dark] .light{display:none}:root[data-theme=dark] .dark{display:block}
+/* hear it */
+header{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,402px);gap:20px 56px;align-items:center;padding-block:40px 0}
+.lead{font-size:18px;color:var(--ink)}
+.says{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.says button{flex:0 1 auto;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:6px 16px 6px 8px;border:0;border-radius:24px;background:var(--card);box-shadow:0 0 0 1px var(--line);color:var(--ink);font:600 16px/1.2 Inter,-apple-system,"Segoe UI",system-ui,sans-serif;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.says button:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
+.says i{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--go);color:#fff}
+.says svg{width:16px;height:16px;fill:currentColor}
+.says .stop{display:none}.says .is-on .stop{display:block}.says .is-on .play{display:none}
+.says .is-on{background:var(--tint);box-shadow:0 0 0 1.5px var(--violet)}
+.ear{margin:0;border-radius:24px;overflow:hidden;box-shadow:0 0 0 1px var(--line);background:#141416}
+.ear p{margin:0;max-width:none;min-height:134px;padding:12px 16px 14px;color:#fff;font-size:17px;font-weight:500;line-height:1.36}
+.small{font-size:14px;line-height:1.45}
+/* the doors */
+.row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin:18px 0 0;padding:0;list-style:none}
+.row img{border-radius:22px;box-shadow:0 0 0 1px var(--line)}
+.row p{font-size:15px;line-height:1.45}
+.row h3{margin-top:12px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px;max-width:680px}
+.two figure{margin:0}.two img{border-radius:22px;box-shadow:0 0 0 1px var(--line)}
+figcaption{margin-top:8px;font-size:15px;line-height:1.4;color:var(--dim)}
+.desk .row img,.desk .two img{border-radius:14px}
+ul.plain{margin:12px 0 0;padding:0 0 0 20px;max-width:64ch;color:var(--dim)}ul.plain li{margin-top:8px}ul.plain b{color:var(--ink)}
+.ask{padding-block:44px 64px}.ask p{font-size:19px;color:var(--ink)}
+@media(max-width:900px){.row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:780px){header{grid-template-columns:minmax(0,1fr);justify-items:center;padding-block:26px 0;gap:16px}header>div{width:100%}.ear{width:100%;max-width:402px}}
+@media(max-width:560px){header,section{padding-inline:14px}
+.says{margin-top:12px;gap:6px}.says button{flex:1 1 auto;padding:6px 11px 6px 7px;gap:7px}
+.row.swipe{display:flex;gap:12px;margin-inline:-14px;padding:1px 14px 6px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:14px;-webkit-overflow-scrolling:touch}
+.row.swipe>li{flex:0 0 80%;scroll-snap-align:start}
+.two{gap:10px}.two img,.row img{border-radius:18px}}
+</style></head><body>
+<header>
+<div><h1>Describe a drawing</h1><p class="lead">A few words you write once, read aloud to somebody who can’t see it. Press, and hear what they hear.</p>
+<div class="says" id="says">
+<button type="button" id="hearToday" data-clip="today"><i><svg class="play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><svg class="stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></i>Today</button>
+<button type="button" id="hearWords" data-clip="words"><i><svg class="play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><svg class="stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></i>Described</button>
+<button type="button" id="hearEmpty" data-clip="empty"><i><svg class="play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><svg class="stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></i>Left empty</button></div></div>
+<figure class="ear"><img class="light" src="img/home-light.webp" width="804" height="642" alt="A post on Home: Theo’s drawing of a cat, with a black ring round it, the way an iPhone marks what it is reading aloud."><img class="dark" src="img/home-dark.webp" width="804" height="642" alt="The same post in dark."><p id="strip" aria-live="polite">Play Theo’s drawing, drawn in 32 sec. Button.</p></figure>
+</header>
+<main>
+<section style="padding-top:22px"><p>Today they get whose it is and how long it took. Nothing about the cat. If Theo writes nothing, the drawing says what it knows by itself: its colors and its time.</p><p class="small">The voice is a stand-in I made; a phone reads in its own. The black ring and the dark strip are how an iPhone shows what it’s reading, and I drew them in. The rest is a practice Blooby, its real pages.</p></section>
+
+<section><h2>Three places to write them</h2><p>All on the Post sheet, the same for the Pad and Flip. On a phone, swipe across.</p>
+<ul class="row swipe" id="light"></ul><ul class="row swipe" id="dark"></ul></section>
+
+<section><h2>Whichever it is, this opens</h2><p>Your drawing, whole, and the words right under it. Nothing else to look at. You can say it instead of typing: the microphone on your keyboard works here.</p>
+<div class="two"><figure><img src="img/phone-place-light.webp" width="804" height="1624" alt="The place where the words are written, in light: the cat, a box with the words about her, a line that says It’s read aloud, not shown, and Done, over a phone’s keyboard."></figure><figure><img src="img/phone-place-dark.webp" width="804" height="1624" alt="The same in dark."></figure></div></section>
+
+<section><h2>And then, in A</h2>
+<div class="two"><figure><img src="img/phone-after-light.webp" width="804" height="1624" alt="The Post sheet afterwards: the Words button says Described, and the first of the words show in one line."><figcaption>The button says it’s done.</figcaption></figure><figure><img src="img/phone-both-dark.webp" width="804" height="1624" alt="A drawing that already has words behind it, in dark: who they’re for, and under it the description."><figcaption>A drawing with words behind it already: both in one place, and it all still fits.</figcaption></figure></div></section>
+
+<section class="desk"><h2>On your computer</h2>
+<ul class="row" id="deskLight"></ul><ul class="row" id="deskDark"></ul>
+<h3 style="margin-top:22px">What opens there</h3><div class="two"><figure><img src="img/desk-place-light.webp" width="1008" height="1448" alt="The same small place on a computer, light."></figure><figure><img src="img/desk-place-dark.webp" width="1008" height="1448" alt="The same small place on a computer, dark."></figure></div></section>
+
+<section><h2>Drawings you’ve already posted</h2><p>One new line in your own drawing’s ⋯, under Edit post. It opens the same small place, and doesn’t mark the post as edited.</p>
+<div class="two"><figure><img src="img/dots-light.webp" width="804" height="1624" alt="A post’s menu in light, with a new line: Describe it. A few words, read aloud to somebody who can’t see it."></figure><figure><img src="img/dots-dark.webp" width="804" height="1624" alt="The same in dark."></figure></div></section>
+
+<section><h2>The rest, unless you say otherwise</h2>
+<ul class="plain"><li><b>Nobody who can see it is shown anything new.</b> It’s heard on Home, on the post, in the Gallery, in BloobToob, on your page and by its link.</li>
+<li><b>No computer guesses at it.</b> That would send your drawing to another company, cost money, and often get it wrong. You know what you drew.</li>
+<li><b>It goes where the drawing goes:</b> gone when the drawing is, and whoever looks at a report reads it too.</li>
+<li><b>Powerful:</b> any drawing, old or new. <b>Playful:</b> you tell it your way. <b>Simple:</b> one box. <b>Kind:</b> somebody who had nothing gets your cat. Does it help somebody become more themselves? Yes: they’re met by people who couldn’t meet them before.</li>
+<li>Every new word reads at 7 to 1 or better on what’s behind it, light and dark, in inks the sheet already has.</li></ul></section>
+
+<section class="ask"><h2>My pick is A</h2><p>Everything about a drawing’s words in one place, nothing on top of your drawing, and it stays its full size.</p><p><b>May I build A?</b></p></section>
+</main>
+<script>
+{
+const T = {
+  now: ['Today', 'No place for it.'],
+  a: ['A. With its words <b>my pick</b>', 'The Words button is always there, and it’s the one that’s open until you pick another. It doesn’t insist: it tells you what they’ll hear if you leave it empty.'],
+  b: ['B. On the picture', 'A small Describe on the drawing, the way Bluesky has it. Hard to miss. But it sits on the drawing: here, on her ear.'],
+  c: ['C. A line under the picture', 'It asks everybody, every time. The line needs room, so your drawing gets about a quarter smaller.']};
+const A = { now: 'The Post sheet today', a: 'A: a Words button, and under it Describe it, for somebody who can’t see it', b: 'B: a small Describe button on the picture of the cat', c: 'C: Add a description, a line under a smaller picture' };
+const row = (id, where, theme, w, h, say) => { document.getElementById(id).innerHTML = Object.keys(T).map((k) => `<li><img src="img/${where}-${k}-${theme}.webp" width="${w}" height="${h}" alt="${A[k]}, ${where === 'desk' ? 'on a computer' : 'on a phone'}, ${theme}."><h3>${say ? T[k][0] : T[k][0].replace(/ <b>.*/, '')}</h3>${say ? `<p>${T[k][1]}</p>` : ''}</li>`).join(''); };
+row('light', 'phone', 'light', 804, 1624, true); row('dark', 'phone', 'dark', 804, 1624, false);
+row('deskLight', 'desk', 'light', 1008, 1448, false); row('deskDark', 'desk', 'dark', 1008, 1448, false);
+const SAY = { today: 'Play Theo’s drawing, drawn in 32 sec. Button.',
+  words: 'A cat sitting up very straight, looking sideways, as if she hasn’t noticed you. Purple eyes, pink ears, three whiskers each side. Play Theo’s drawing, drawn in 32 seconds. Button.',
+  empty: 'Theo’s drawing, in black, pink and purple, drawn in 32 seconds. Play. Button.' };
+const strip = document.getElementById('strip'), all = [...document.querySelectorAll('[data-clip]')], snd = {};
+all.forEach((b) => { const a = snd[b.dataset.clip] = new Audio('snd/' + b.dataset.clip + '.mp3'); a.preload = 'auto';
+  const off = () => b.classList.remove('is-on'); a.addEventListener('ended', off); a.addEventListener('pause', off);
+  b.addEventListener('click', () => { const was = b.classList.contains('is-on'); Object.values(snd).forEach((x) => x.pause()); if (was) return;
+    strip.textContent = SAY[b.dataset.clip]; a.currentTime = 0; b.classList.add('is-on');
+    const p = a.play(); if (p) p.catch(off); }); });
+}
+</script></body></html>
