@@ -2896,7 +2896,12 @@ all, and the page is Skribl's own, byte for byte. Otherwise, a mapping of:
   read the same words as `window.SKRIBL_WORDS` (`_skribl_words_boot.html`,
   written only where your `label` names the app: elsewhere there is none,
   each script says Skribl's own words, and the page is byte for byte as it
-  was), and a template asks `skribl_words(skribl_brand, is_flip)`. The `.skribl` file, the `/s/` links
+  was), and a template asks `skribl_words(skribl_brand, is_flip)`. WHERE
+  PEOPLE POST ON YOUR SITE (you gave a `gallery` of your own), How it works
+  teaches that: Post puts it on your site by your `label` ("Put it on
+  Example"), the two ways your Post sheet offers, and `gallery`'s own name,
+  never a link to copy, a public gallery or a Library (Dec 30; `site` and
+  `gallery` in the same words; `verify_bloobyhelp.py`). The `.skribl` file, the `/s/` links
   and the code keep Skribl's name. Required with any of the others.
 - **`hello`** and **`hello_key`**, together: your first-open hello. `hello` is
   a Skribl payload, a Flip as Skribl's own hello is
