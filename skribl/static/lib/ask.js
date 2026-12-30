@@ -27,7 +27,7 @@
   var answerEl = document.getElementById('askAnswer');
   if (!drawer || !input || !answerEl) return;
   var isFlip = !!document.getElementById('strip');
-  var SITE = (window.SKRIBL_WORDS || {}).site;      // (where people post on a host, its name: brand.py page_words)
+  var POST = (window.SkriblLearnCard || {}).posting || function () { return { word: 'Post' }; };      // (what posting is here; its file is another, and may not have come)
   var MENU = isFlip ? '#moreBtn' : '#menuBtn';
   // Where Save keeps a draft: the account when signed in (lib/savedrafts.js
   // picks the same way), this browser otherwise.
@@ -74,14 +74,10 @@
               ['Draw, then tap <b>Done</b>.'],
               ['Tap <b>Play</b>: the replay plays it all in order.', '#playBtn', 'Play']],
       related: ['speed', 'post'] },
-    { id: 'post', title: SITE ? 'Post it on ' + SITE : 'Share it as a link', sub: 'Post', clip: 'post',
+    { id: 'post', title: POST().title || 'Share it as a link', sub: 'Post', clip: 'post',
       words: ['share', 'link', 'post', 'publish', 'send'],
-      // (Where a host's people post on the host: brand.py page_words `site`.)
-      steps: [['Tap <b>Post</b>.', '#postBtn', 'Post']].concat(SITE
-              ? [['<b>Post as art</b> is your drawing by itself. <b>Add to a post</b> is for writing something with it.'],
-                 ['Tap the big button. Its page opens, and it draws itself there.']]
-              : [['Give it a title, and a caption if you like.'],
-                 ['Post it, then copy the link.']]),
+      steps: [function () { var w = POST().word; return ['Tap <b>' + w + '</b>.', '#postBtn', w]; }].concat((POST().then
+              || ['Give it a title, and a caption if you like.', 'Post it, then copy the link.']).map(function (s) { return [s]; })),
       related: ['export'] },
     { id: 'export', title: 'Save it as a video or GIF', sub: 'Export', clip: 'export',
       words: ['export', 'video', 'gif', 'mp4', 'download', 'png', 'picture'],

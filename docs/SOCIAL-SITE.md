@@ -6867,7 +6867,19 @@ screen, Skribl in the code"):
   the app, and `page_words` says the rest); and Skribl at any other address,
   every word as it was.
 
-Nothing left on Blooby's screens that says Skribl, that Cal knows of: a
+- **What it teaches is Blooby's too, since Dec 30.** Until then the names
+  were Blooby's and the lessons were not: Post was "a link anyone can open",
+  a box to tick for "the public gallery" and "the Library's Drafts tab", on
+  Blooby, which has none of them; and all thirty-eight of its clips were
+  filmed in Skribl standing alone. The owner saw it in the clip of a post
+  going up. Now Post says it goes on Blooby, as art or in a post; inside
+  what you are writing, that Add puts it in there; and every clip is filmed
+  here, by a member who came from the Studio (`skribl/brand.py` `site`,
+  `lib/learncard.js` `posting`, `harness/tools/make_help_clips.py`;
+  `verify_bloobyhelp.py`).
+
+Nothing left on Blooby's screens that says Skribl, that Cal knows of, but the
+name of one of the letterings and "Skribl's hand" beside it on Edit profile: a
 drawing opened full screen on Blooby's own pages has Blooby's title (the
 post's words or the artist's name), and on one without sound its sound
 button steps aside; "This Skribl has no sound" is said only on Skribl's own

@@ -12,8 +12,8 @@ then they were filmed in Skribl standing alone, and sixteen of thirty-eight
 showed what nobody on Blooby has: its Library, its public gallery, "Post to
 Skribl", a card that comes up once it is posted. So this films nothing else: a
 word of Skribl's own on the screen at any press stops it, by name. And what each
-clip was filmed in is written beside them (filmed.json), which
-verify_helpdemos.py reads.
+clip was filmed in is written beside them (filmed.json), with a print of the file
+it made, which verify_bloobyhelp.py reads.
 
 Some things are shown by the screen rather than by a drawing (adding a song,
 posting), so these are short silent videos of the real editor at phone size,
@@ -26,6 +26,7 @@ matches the app around it: skribl/static/help/clips/<name>-<dark|light>.mp4.
 Needs that practice site up, started from the tree the clips are for, and ffmpeg.
 """
 import base64
+import hashlib
 import io
 import json
 import math
@@ -268,12 +269,15 @@ def flip_ready(page):
     """Flip at 4:3 on paper with the pen, as the illustrations are drawn."""
     import artdraw
     page.evaluate("""() => { const t = window.SkriblCanvasSizes, id = t.SIZES.find(s => s.label === '4:3').id;
-        const b = document.querySelector(`[data-size='${id}']`); if (b) b.click(); }""")
+        document.querySelector(`#canvasSeg button[data-size='${id}']`).click(); }""")      # (this flip's own shape: New's list has the same names, for the next one)
     page.wait_for_timeout(300)
     page.evaluate(f"""() => {{ setBg('{artdraw.PAPER}'); onion = false;
         if (window.SkriblPressure) SkriblPressure.setEnabled(true); shelfSetTool('pen'); }}""")
     page.wait_for_timeout(200)
-    return page.evaluate("() => [CW, CH]")
+    logical = page.evaluate("() => [CW, CH]")
+    if abs(logical[0] / logical[1] - 4 / 3) > 0.01:
+        raise SystemExit(f"Flip's paper is {logical}, not 4:3: a clip of it would be cut in half")
+    return logical
 
 
 def flip_draw(page, strokes, logical):
@@ -1538,7 +1542,7 @@ def arrive(ctx, route):
     ctx.add_init_script("try { localStorage.setItem('skribl.hello.v1', '1'); sessionStorage.setItem('blooby.splash.launch', '1'); } catch (e) {}")
     page = ctx.new_page()
     page.goto(BASE + "/studio")
-    page.locator(f"main a[href*='{route}']").first.click()
+    page.locator(f"main a.make-door[href='{route}']").click()      # (a new one: what is on the easel says Keep drawing, and has an address of its own)
     page.wait_for_url("**" + route + "**")
     page.wait_for_function(waits.EDITOR_UP)
     page.wait_for_timeout(1100)
@@ -1574,10 +1578,10 @@ def make(browser, name, dark):
         raise SystemExit(f"{name}: page errors {errs[:2]}")
     out = OUT / f"{name}-{'dark' if dark else 'light'}.mp4"
     encode(rec.frames, crop, out, PACE.get(name) or (SCREEN_SPEED if name in SCREEN else SPEED))
-    # WHAT IT WAS FILMED IN is kept beside it, for whoever cannot look (verify_helpdemos.py).
+    # WHAT IT WAS FILMED IN is kept beside it, for whoever cannot look (verify_bloobyhelp.py).
     note = OUT / "filmed.json"
     kept = json.loads(note.read_text()) if note.exists() else {}
-    kept[out.stem] = HOUSE
+    kept[out.stem] = [HOUSE, hashlib.sha256(out.read_bytes()).hexdigest()[:16]]
     note.write_text(json.dumps(dict(sorted(kept.items())), indent=0) + "\n")
     print(f"{out.stem:14s} {len(rec.frames):4d} frames  mp4 {out.stat().st_size:8,d} B  webm {out.with_suffix('.webm').stat().st_size:8,d} B")
 
