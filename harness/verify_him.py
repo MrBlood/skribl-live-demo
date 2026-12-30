@@ -14,8 +14,9 @@ morning a Yes to "An empty place": "he looks over the button and has a look arou
   5. BROUGHT BY LOAD MORE he comes as he does on a page that has him from the start; and his picture never coming, he is no gap in the page.
   6. AN EMPTY PLACE. Nothing in Activity, no letters yet, a new Studio, each on a phone and a desk: he is there and his small picture isn't, the page no taller; over
      the button where there is one and over his own line where there is none; and once there is something there, neither he nor his files are.
-  7. ALL HE DOES THERE, read at every step of a clock of its own: first his eyes and no hand, then all of his face and both hands, then his wave; he looks about, and
-     goes. Nothing of him is seen under the edge but his hands, none of him is cut off or reaches the words, and he never hops.
+  7. ALL HE DOES THERE, read at every step of a clock of its own ("ho hum nothing here ... Not sad but a little expectant"; "Tapping the button. That's good"): first his
+     eyes and no hand, then all of his face, his mouth level, his hands on it; he taps it with one, three times, looks aside, blinks once, looks up, sighs, and taps again,
+     and there he stays. Nothing of him is seen under the edge but his hands, none of him is cut off or reaches the words, and he never hops.
   8. BEHIND THE BUTTON: a press on his hand is the button's. A finger near him, and he ducks and comes again; one that is not near him is nothing to him; a mouse he
      waits for until it has gone.
   9. IN THE DARK a light comes up behind him and goes as he does, and his line is dark on it all the way round; by day there is none.
@@ -213,10 +214,13 @@ with sync_playwright() as pw:
              ("no letters yet", PAL, "/letters", "button", "Write a letter"), ("a new Studio", NEW, "/studio", "line", None))
     # HIS ACT, read off his own canvas a step at a time: how high he is over the edge, how far across, what is under it and where, and whether he is lit.
     ACT = """([ms, steps]) => { const box = document.querySelector('.ae-him'), c = box.querySelector('canvas.him'), g = c.getContext('2d', { willReadFrequently: true }), B = box.getBoundingClientRect(), r = c.getBoundingClientRect(), W = c.width, H = c.height, k = W / r.width, edge = Math.round((B.bottom - r.top) * k), mid = (B.left + B.width / 2 - r.left) * k, said = [];
-      for (let n = 0; n < steps; n++) { CLOCK.step(ms); const d = g.getImageData(0, 0, W, H).data; let top = -1, low = new Set(), side = 0, over = 0;
-        for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] > 40) { if (y < edge - 6 * k) { if (top < 0) top = y; over++; } else if (y > edge + 5 * k) low.add(Math.round((x - mid) / k / 4) * 4); if (!y || !x || x === W - 1 || y === H - 1) side++; }
+      for (let n = 0; n < steps; n++) { CLOCK.step(ms); const d = g.getImageData(0, 0, W, H).data; let top = -1, low = new Set(), side = 0, over = 0, foot = [0, 0], ink = [];
+        for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] > 40) { if (y < edge - 6 * k) { if (top < 0) top = y; over++; } else if (y > edge + 5 * k) { low.add(Math.round((x - mid) / k / 4) * 4); foot[x < mid ? 0 : 1] = Math.max(foot[x < mid ? 0 : 1], (y - edge) / k); } if (!y || !x || x === W - 1 || y === H - 1) side++; }
+        // (His face, by the rows of ink in the middle of him: his eyes, how high they are and where they look, and his mouth under them.)
+        const at = (y, x) => { const i = (y * W + x) * 4; return d[i + 3] > 200 && d[i] < 90 && d[i + 2] < 130; }; for (let y = Math.max(0, top) + Math.round(13 * k); top >= 0 && y < edge - 2 * k; y++) { let n = 0, sum = 0; for (let x = Math.round(mid - 19 * k); x < mid + 14 * k; x++) if (at(y, x)) { n++; sum += x; } if (n) { const last = ink[ink.length - 1]; if (last && y - last.to <= 3 * k) { last.to = y; last.n += n; last.sum += sum; } else ink.push({ from: y, to: y, n, sum }); } }
+        const eyes = ink[0], mouth = ink[1];
         const xs = [...low].sort((a, b) => a - b), hands = []; xs.forEach((x) => { const h = hands[hands.length - 1]; if (h && x - h[1] <= 4) h[1] = x; else hands.push([x, x]); });
-        said.push({ t: Math.round((n + 1) * ms), up: top < 0 ? 0 : +((edge - top) / k).toFixed(1), hands, side, lit: box.classList.contains('is-lit') }); } return said; }"""
+        said.push({ t: Math.round((n + 1) * ms), up: top < 0 ? 0 : +((edge - top) / k).toFixed(1), hands, side, lit: box.classList.contains('is-lit'), foot: foot.map((v) => +v.toFixed(1)), eyes: eyes ? [+((eyes.to - eyes.from) / k).toFixed(1), +((eyes.sum / eyes.n - mid) / k).toFixed(1), +(((eyes.from + eyes.to) / 2 - top) / k).toFixed(1)] : null, mouth: mouth ? +((mouth.to - mouth.from) / k).toFixed(1) : 0 }); } return said; }"""
     # (On a line there is the line itself under him, so what is there is asked with it taken away.)
     LINE = "() => { const D = CanvasRenderingContext2D.prototype.drawImage; CanvasRenderingContext2D.prototype.drawImage = function (i, x, y, ...a) { if (this.canvas.className === 'him' && x === %d && y === %d) return; return D.call(this, i, x, y, ...a); }; }" % tuple(PARTS["line"][:2])
 
@@ -277,24 +281,34 @@ with sync_playwright() as pw:
             if kind == "line":
                 s.pg.evaluate(LINE)
             words = s.pg.evaluate("() => { const h = document.querySelector('.ae-him'), e = h.getBoundingClientRect(), up = [...document.querySelectorAll('.act-empty-words, .act-empty-title, .st-ways, .page-sub')].map((x) => x.getBoundingClientRect()).filter((r) => r.bottom <= e.bottom); return e.bottom - Math.max(...up.map((r) => r.bottom)); }")
-            a = act(s, 20, 900)      # (eighteen seconds, fifty steps to one)
+            a = act(s, 20, 1050)      # (twenty-one seconds, fifty steps to one)
             up = [f["up"] for f in a]
             come = next(i for i, u in enumerate(up) if u > 20)
             right = next(i for i, u in enumerate(up) if u > 66)
-            waves = next(i for i, u in enumerate(up) if u > 85)
-            goes = next(i for i in range(waves, len(up)) if up[i] == 0)
-            held = 2 if kind == "button" else 0      # (his line is nothing he could hold on to)
-            two = next((i for i, f in enumerate(a) if len(f["hands"]) == 2), None)
+            held = 2 if kind == "button" else 1      # (his line has the one hand: one at each end of it is a small car)
+            on = next((i for i, f in enumerate(a) if len(f["hands"]) == held), None)
             check(f"{name}: he is behind it to begin with, then his eyes come over it and no hand", up[come - 1] < 20 and come * 20 > 600 and all(not f["hands"] for f in a[:right - 3]) and 48 < max(up[come:come + 60]) < 66 and right - come > 80,
                   json.dumps({"comes at": a[come]["t"], "right up at": a[right]["t"], "his eyes": up[come + 40]}))
-            check(f"{name}: then all of his face, " + ("both his hands on it, and he waves with one" if held else "no hand on so thin a thing, and he waves"),
-                  90 < max(up) < 104 and (right <= two <= right + 25 and waves > two and all(len(f["hands"]) == 1 for f in a[waves:waves + 40]) if held else two is None and not any(f["hands"] for f in a)),
-                  json.dumps({"both hands at": two and a[two]["t"], "waves at": a[waves]["t"], "highest": max(up)}))
-            check(f"{name}: a while later he goes, all of him, and comes again", 8000 < a[goes]["t"] - a[waves]["t"] < 14000 and any(u > 20 for u in up[goes + 60:]), json.dumps({"gone at": a[goes]["t"]}))
+            stays = a[right + 40:]
+            check(f"{name}: then all of his face, his mouth level, and " + ("both his hands on it" if held == 2 else "the one hand on it") + "; and there he stays", right <= on <= right + 25 and all(66 < f["up"] < 90 and len(f["hands"]) == held and 0 < f["mouth"] <= 6 for f in stays),
+                  json.dumps({"on it at": on and a[on]["t"], "how high": [min(f["up"] for f in stays), max(f["up"] for f in stays)], "mouth": [min(f["mouth"] for f in stays), max(f["mouth"] for f in stays)]}))
+            # (A tap is that hand up off it and down again, the other where it is.)
+            rest = max(f["foot"][1] for f in stays)
+            taps = [f["t"] for p, f in zip(stays, stays[1:]) if f["foot"][1] < rest - 3 <= p["foot"][1]]
+            rounds = [t for p, t in zip([-9999] + taps, taps) if t - p > 1500]
+            each = [[t - r for t in taps if r <= t < r + 1500] for r in rounds]
+            left = {f["foot"][0] for f in stays}
+            check(f"{name}: he taps it with the one hand, three times and then not for a good while", len(rounds) >= 2 and all(len(e) == 3 and e[-1] < 900 for e in each[:-1]) and all(7000 < q - p < 11000 for p, q in zip(rounds, rounds[1:])) and max(left) - min(left) < 1, json.dumps({"taps at": taps, "the other hand": sorted(left)}))
+            turn = [f for f in stays if rounds[0] <= f["t"] < rounds[1]] if len(rounds) > 1 else []
+            shut = [f["t"] for p, f in zip(turn, turn[1:]) if f["eyes"][0] < 9 <= p["eyes"][0]]
+            open_ = [f["eyes"] for f in turn if f["eyes"][0] >= 9]
+            home = open_[0] if open_ else [0, 0, 0]
+            check(f"{name}: between, he looks aside, blinks once, looks up, and sighs", len(shut) == 1 and max(e[1] for e in open_) - home[1] > 2.5 and home[2] - min(e[2] for e in open_) > 2.5 and 2 < up[right + 60] - min(f["up"] for f in turn) < 8,
+                  json.dumps({"blinks at": shut, "eyes at home, aside, up": [home[1:], max(e[1] for e in open_) if open_ else None, min(e[2] for e in open_) if open_ else None], "sinks": round(up[right + 60] - min((f["up"] for f in turn), default=0), 1)}))
             wrong = [f for f in a if f["side"] or any(not (-48 <= q[0] and q[1] <= 48 and q[1] - q[0] <= 28) for q in f["hands"])]
             check(f"{name}: nothing of him is cut off, nothing but a round hand is under the edge, and he never reaches the words", not wrong and max(up) < words, json.dumps({"wrong": wrong[:3], "highest": max(up), "words over it": round(words, 1)}))
-            car = [f["t"] for f in a[:goes - 16] if len(f["hands"]) == 2 and f["up"] < 66]
-            check(f"{name}: never a hand at each side of only a little of him, and he never hops", not car and max(abs(y - x) for x, y in zip(up[come:waves - 5], up[come + 1:waves - 5])) < 16, json.dumps(car[:5]))
+            car = [f["t"] for f in a if len(f["hands"]) == 2 and f["up"] < 66]
+            check(f"{name}: never a hand at each side of only a little of him, and he never hops", not car and max(abs(y - x) for x, y in zip(up[come:], up[come + 1:])) < 16, json.dumps(car[:5]))
             s.close()
 
         s = empty(NEW, "/studio")
@@ -307,12 +321,10 @@ with sync_playwright() as pw:
         s.close()
 
     def right_up(s, hands=2):
-        """On to where he has waved and is right up, `hands` of his on it, looking about."""
-        waved = False
+        """On to where he is right up, `hands` of his on it, waiting."""
         for _ in range(60):
             a = act(s, 20, 10)
-            waved = waved or max(f["up"] for f in a) > 85
-            if waved and all(66 < f["up"] < 80 and len(f["hands"]) == hands for f in a):
+            if all(66 < f["up"] < 84 and len(f["hands"]) == hands and f["mouth"] for f in a):
                 return a[-1]
         raise AssertionError(f"he is never right up with {hands} hands on it: {a[-1]}")
 
@@ -356,21 +368,22 @@ with sync_playwright() as pw:
                 s = empty(who, path, color_scheme=theme)
                 # (The light's own fade is the page's, so it is let come: what is asked is where it ends.)
                 before = s.pg.evaluate("() => +getComputedStyle(document.querySelector('.him-light')).opacity")
-                right_up(s, 2 if kind == "button" else 0)
+                right_up(s, 2 if kind == "button" else 1)
                 s.pg.evaluate("() => { document.querySelector('.him-light').getAnimations().forEach((a) => a.finish()); }")
                 on = s.pg.evaluate("() => +getComputedStyle(document.querySelector('.him-light')).opacity")
                 over = shot(s)
                 s.pg.evaluate("() => { document.querySelector('.ae-him canvas.him').style.visibility = 'hidden'; }")
                 behind = shot(s)
                 s.pg.evaluate("() => { document.querySelector('.ae-him canvas.him').style.visibility = ''; }")
-                own = over.getpixel(tuple(round(v * 2) for v in s.pg.evaluate(AT, [(300 - 372) * .42, (262 - 322 - 37) * .42])))      # (his own purple, beside his eyes: nothing lies over him)
-                ink, px, up = (31, 27, 46), lambda x, y: behind.getpixel(tuple(round(v * 2) for v in s.pg.evaluate(AT, [(x - 372) * .42, (y - 322 - 37) * .42]))), {}
+                own = over.getpixel(tuple(round(v * 2) for v in s.pg.evaluate(AT, [(300 - 372) * .42, (262 - 322 - 47) * .42])))      # (his own purple, beside his eyes: nothing lies over him)
+                ink, px, up = (31, 27, 46), lambda x, y: behind.getpixel(tuple(round(v * 2) for v in s.pg.evaluate(AT, [(x - 372) * .42, (y - 322 - 47) * .42]))), {}
                 for where, (x, y) in {"over his head": (372, 184), "at his left": (262, 262), "at his right": (484, 262), "by his shoulder": (249, 330), "by the other": (496, 330)}.items():
                     up[where] = round(contrast(ink, px(x, y)), 1)
-                a = act(s, 20, 700)
+                s.pg.touchscreen.tap(*s.pg.evaluate(AT, [60, -40]))      # (a finger near him, and he goes)
+                a = act(s, 20, 60)
                 down = next(i for i, f in enumerate(a) if f["up"] == 0 and not f["hands"])
                 check(f"{name}, {theme}: " + ("a light comes up behind him, his line dark on it all the way round, and it goes as he does" if theme == "dark" else "no light but the page's"),
-                      before == 0 and on == (1 if theme == "dark" else 0) and min(up.values()) >= 3 and max(abs(p - q) for p, q in zip(own, (124, 92, 255))) <= 6 and a[down - 14]["lit"] and not a[down + 10]["lit"], json.dumps({"before": before, "on": on, "contrast": up, "his own colour": own}))
+                      before == 0 and on == (1 if theme == "dark" else 0) and min(up.values()) >= 3 and max(abs(p - q) for p, q in zip(own, (124, 92, 255))) <= 6 and a[0]["lit"] and not a[down + 10]["lit"], json.dumps({"before": before, "on": on, "contrast": up, "his own colour": own}))
                 s.close()
 
     @R.part(10)
