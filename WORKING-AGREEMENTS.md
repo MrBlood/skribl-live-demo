@@ -340,9 +340,15 @@ HE NEVER HAS FINGERS (the owner, Dec 30, of a drawing of him with three small
 ones hung over an edge: "Make sure blooby never has fingers"): his hands are the
 round ones he was first drawn with, everywhere, at every size. AND NEVER LEGS
 ("Blooby cannot have legs, it looks weird", an hour later, of him sitting with
-two): his shoes are right under him, as he was first drawn; AND THEY ARE BLACK,
-never white: where a page is dark a light behind him shows them ("How might we
-backlight him so the shoes stay black?"). And where he looks over something, a round hand at each side of a little of him is a small car on
+two): his shoes are right under him, as he was first drawn; AND THEY ARE HIS OWN
+LINE, a black loop each with nothing in it, never filled in: not white, and not
+black either (filled white by Cal so that a dark page would show them: "I'm
+concerned about his white shoes ... How might we backlight him so the shoes stay
+black?"; then filled black: "his shoes are still wrong, aren't they?  I don't
+remember them being solid"). Whatever is behind him shows through them, as the
+lilac does on his icon; so where a page is dark, a light behind him shows them.
+What somebody remembers of him is looked up in his first pictures before he is
+drawn again. And where he looks over something, a round hand at each side of a little of him is a small car on
 two wheels: so it is his eyes and no hands, or he comes right up, his smile with
 him, and then a hand on the edge is a hand.
 
