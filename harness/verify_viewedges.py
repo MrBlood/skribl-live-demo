@@ -327,7 +327,12 @@ with sync_playwright() as p:
     pg.wait_for_function("() => { const b = document.getElementById('btnFull'); return b && !b.hidden && !b.disabled; }", timeout=15000)
     pg.wait_for_timeout(500)
     pg.evaluate("() => document.getElementById('btnFull').click()")
-    pg.wait_for_timeout(1200)
+    # (Waited for by name: 1.2 s of a busy runner was not always enough for full screen to be up; the row then read nothing at all, on GitHub, Dec 30.)
+    try:
+        pg.wait_for_function("(F) => !!document.querySelector(F + ' > .fb-who')", arg=FULL["library"], timeout=15000)
+    except Exception:  # noqa: BLE001 -- the row below says it
+        pass
+    pg.wait_for_timeout(200)
     who = pg.evaluate("(F) => { const w = document.querySelector(F + ' > .fb-who'); return w ? w.innerText.replace(/\\s+/g, ' ').trim() : null; }",
                       FULL["library"])
     check("a host's Library names who drew it in full screen from the listing, never the signed-in id",

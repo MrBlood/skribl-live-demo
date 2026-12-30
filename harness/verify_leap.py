@@ -9,7 +9,8 @@ one). And of him: never fingers, never legs, his shoes his own black line and no
      there. Every way a drawing goes up asks for him; words by themselves don't. Nobody else is shown him, nor its maker once it is not new.
   2. WHERE. On a phone and on a desk, by day and in the dark, the drawing wide or tall, an ordinary one and somebody's very first: held at his highest he is
      whole, in the window, over the edge he leapt from, and NOT ONE DOT of the drawing is any different for him. The very first is a big one where there is room
-     for it, and twice where there isn't. A finger goes through him.
+     for it, and twice where there isn't. A finger goes through him. AND THE PAGE IS NO WIDER FOR HIM, OR FOR HIS LIGHT, at any moment (it was, by 4px, on a phone
+     in the dark, and the bar at its foot jumped 9px down and back).
   3. HIS SHOES, AND HIS LIGHT. There is nothing in a shoe: what is behind him shows in it. In the dark there is a light behind him, on before he comes, and his
      line is dark on it all the way round him, his shoes' too (3 to 1 at the least); by day there is none. It is behind the words at the drawing's head too: a
      name long enough to reach it is as bright as it was.
@@ -207,6 +208,19 @@ with sync_playwright() as pw:
                               and s.times == (2 if first and screen == "a phone" and shape == "tall" else 1),
                               json.dumps({"on the drawing": on, "seen": round(seen), "him": [round(v) for v in him], "paper": [round(v) for v in paper], "times": s.times, "under him": touch, "edge": round(edge)}))
                         s.close()
+        # HOW WIDE THE PAGE IS, and where its bar stands, at every frame of a leap that nobody holds.
+        WIDE_ = """(() => { window.WIDTHS = []; (function look() { const n = document.querySelector('nav.nav, .nav'), l = document.querySelector('.leap:not([hidden])'); if (n) WIDTHS.push([document.documentElement.scrollWidth, innerWidth, Math.round(n.getBoundingClientRect().top), !!l]); requestAnimationFrame(look); })(); })();"""
+        for theme in ("light", "dark"):
+            for first in (False, True):
+                who, pid = a_drawing(WIDE, first)
+                s = See(b, who, before=lambda s: s.ctx.add_init_script(WIDE_), color_scheme=theme, **PHONE)
+                s.pg.goto(f"{BASE}/p/{pid}{NOTE}")
+                s.pg.wait_for_function("() => WIDTHS.some((w) => w[3]) && !document.querySelector('.leap')", polling=40, timeout=15000)
+                said = s.pg.evaluate("() => WIDTHS")
+                up = [w for w in said if w[3]]
+                check(f"a phone, {theme}{', the very first' if first else ''}: the page is as wide as the screen while he is there, and its bar stays where it is",
+                      len(up) > 20 and {tuple(w[:2]) for w in said} == {(402, 402)} and len({w[2] for w in up}) == 1, json.dumps({"frames with him": len(up), "widths": sorted({tuple(w[:2]) for w in said}), "the bar at": sorted({w[2] for w in up})}))
+                s.close()
         check("...and the very first is a big one, wherever there is room for it",
               wide[("a phone", "wide", True)] > 1.8 * wide[("a phone", "wide", False)] and wide[("a desk", "wide", True)] > 1.4 * wide[("a desk", "wide", False)], str({" ".join(map(str, k_)): round(v) for k_, v in wide.items()}))
 
