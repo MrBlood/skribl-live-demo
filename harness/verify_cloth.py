@@ -174,7 +174,7 @@ with sync_playwright() as pw:
                 a = maker()
                 go, _ = released(a, lines=GRID, size=size)
                 s = held(a, go["post"], color_scheme=theme, **kw)
-                before = reds(shot(s))      # (the cloth is on, or on its way, and he is not)
+                before = reds(shot(s)) if R.engine == "chromium" else 0      # (the cloth is on, or on its way, and he is not; the iPhone's engine takes no picture of a page that is waiting for one)
                 s.go()
                 worst, seen = before, 0
                 for _ in range(16):
