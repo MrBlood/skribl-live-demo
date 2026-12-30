@@ -33,8 +33,7 @@
   var still = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches), first = spot.hasAttribute('data-first');
 
   function say(tag, cls, into) { var e = doc.createElement(tag); e.className = cls; into.appendChild(e); return e; }
-  /* Whether the page he is on is a dark one: by its own ground, so that it holds however the theme was chosen. */
-  function dark() { var c = (window.getComputedStyle(doc.body).backgroundColor.match(/[\d.]+/g) || [255, 255, 255]).map(Number); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2] < 90; }
+  function dark() { return window.getComputedStyle(doc.documentElement).getPropertyValue('--him-lit').trim() === '1'; }      // (the page's own word for it, however the theme was chosen)
   function fits(room, share) { return room / share / TALL; }
 
   /* WHERE HE LEAPS FROM: across, the edge, how wide he is, how much of him comes over it, how many times, how much is free over the edge (his light stands

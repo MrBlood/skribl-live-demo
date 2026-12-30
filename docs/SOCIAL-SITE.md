@@ -1487,8 +1487,8 @@ and the posts only fade.
 posts (posts only, as all of Home since the map's step 3; until then their
 drawings shown outside a post too, through Skribl's listing's `authors`:
 docs/INTEGRATION.md), newest first, nothing ranked. After the last of them,
-"You're caught up with the people you follow." with a small check in the pen,
-then Fresh from everyone: everybody else's, so nothing shows twice. Load more
+Blooby, on his own line, and "You're caught up with the people you follow."
+(section 170), then Fresh from everyone: everybody else's, so nothing shows twice. Load more
 carries on through both (a cursor of Following's own says which part it is
 in). Somebody who follows nobody and is on Following gets a kind card, "You're
 not following anyone yet", how, and Look around (Explore), then everyone's.

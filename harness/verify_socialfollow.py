@@ -642,11 +642,11 @@ FEED = r"""() => { const f = document.querySelector('[data-feed]'); if (!f) retu
   return [...f.children].map(e => e.matches('.post-card') ? 'p:' + e.getAttribute('data-post')
     : e.matches('.fo-caught') ? 'caught' : e.matches('.fo-fresh') ? 'fresh' : e.matches('.fo-none') ? 'none' : e.tagName.toLowerCase()); }"""
 
-# What Following says between its cards: the caught-up line (its check in the
-# pen), the heading, and the kind card for somebody who follows nobody.
+# What Following says between its cards: the caught-up line (Blooby over it,
+# him.js; verify_him), the heading, and the kind card for somebody who follows nobody.
 EXTRAS = r"""() => { const c = document.querySelector('.fo-caught'), h = document.querySelector('.fo-fresh'), n = document.querySelector('.fo-none');
   return { caught: c ? c.textContent.replace(/\s+/g, ' ').trim() : null,
-    check: c ? !!c.querySelector('svg.pen-ic') && c.querySelectorAll('svg path[pathLength="1"]').length === 2 : null,
+    him: c ? !!c.querySelector('[data-him="home"]') : null,
     fresh: h ? [h.tagName, h.textContent.trim()] : null,
     none: n ? { title: n.querySelector('h2').textContent.trim(), words: n.querySelector('p').textContent.replace(/\s+/g, ' ').trim(),
                 btn: n.querySelector('.btn').textContent.trim(), href: new URL(n.querySelector('.btn').href).pathname } : null,
@@ -822,8 +822,6 @@ MARKS = r"""() => {
     const f = b.classList.contains('is-following'), span = b.querySelector(f ? '.fo-on' : '.fo-off');
     if (!shown(span)) return;
     put(f ? 'check' : 'plus', read(getComputedStyle(span.querySelector('svg path')).stroke), ground(b)); });
-  document.querySelectorAll('.fo-caught svg').forEach(s => { if (!s.getClientRects().length) return;
-    put('caught', read(getComputedStyle(s.querySelector('path')).stroke), ground(s.parentElement)); });
   document.querySelectorAll('.fo-disc').forEach(d => { if (!d.getClientRects().length) return;
     put('disc', read(getComputedStyle(d).backgroundColor), ground(d.parentElement));
     put('disc plus', read(getComputedStyle(d.querySelector('svg path')).stroke), ground(d)); });
@@ -1826,12 +1824,12 @@ with sync_playwright() as p:
                   feed8 and feed8[:len(circle)] == circle and mine == circle and all(drawn8)
                   and not (set(drawn8) & set(sk8 or [])),
                   f"got {feed8}; want {circle} then {rest}; drawings on it {sorted(set(drawn8) & set(sk8 or []))}")
-            check("then 'You’re caught up with the people you follow.' with its check drawn in our pen, then 'Fresh from"
+            check("then Blooby and 'You’re caught up with the people you follow.', then 'Fresh from"
                   " everyone' (a heading) and everybody else's, newest first, nothing twice",
                   feed8 and feed8[len(circle):len(circle) + 2] == ["caught", "fresh"]
                   and [x for x in feed8[len(circle) + 2:] if x.startswith("p:")][:len(rest)] == rest
                   and len(feed8) == len(set(feed8)) and ex8["caught"] == "You’re caught up with the people you follow."
-                  and ex8["check"] and ex8["fresh"] == ["H2", "Fresh from everyone"],
+                  and ex8["him"] and ex8["fresh"] == ["H2", "Fresh from everyone"],
                   f"{feed8}; {ex8}")
             pg.locator("[data-home-pill] button[data-show=everyone]").tap()
             pg.wait_for_timeout(1300)
@@ -2324,8 +2322,8 @@ with sync_playwright() as p:
             kinds = {m["what"] for _, _, m in marks}
             weak = [(t, w, m) for t, w, m in marks if m["k"] < 3]
             check("every new mark at 3:1 or more on what is painted behind it, light and dark: Follow's plus, Following's"
-                  " check, the caught-up check, Activity's small Follow on the page and its white plus",
-                  {"plus", "check", "caught", "disc", "disc plus"} <= kinds and not weak,
+                  " check, Activity's small Follow on the page and its white plus",
+                  {"plus", "check", "disc", "disc plus"} <= kinds and not weak,
                   f"under {weak[:3]}; lowest by kind, light and dark: "
                   + json.dumps({k: [min((m["k"] for t, _, m in marks if m["what"] == k and t.endswith(sch)), default=None)
                                     for sch in ("light", "dark")] for k in sorted(kinds)}))
