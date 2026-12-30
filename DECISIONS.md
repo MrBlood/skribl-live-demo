@@ -81985,3 +81985,24 @@ NOT TESTED HERE: a finger, dictation, and VoiceOver's own voice; Windows. They a
 
 AGAINST THE PILLARS: powerful, every drawing there is, from the day it goes in; playful, told your own way; simple, one line, one place, and Done; kind, somebody who had "drawn in 32 sec" has the cat. DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? Yes: whoever drew it is met by people who could not meet them, and has to say, once, in their own words, what it is they made.
 
+## After v331 -- Handoff, Dec 30, morning: describe a drawing is live; the wind comes next
+
+THE OWNER ASKED FOR IT, about 6:13 AM: "We are ready for a new session when you finish current jobs". What was going was finished where its yes was given, and this session opens the next.
+
+WHERE THINGS STAND. One session, opened by the last one at 2:47 AM, at max.
+- LIVE FOR EVERYBODY: DESCRIBE A DRAWING (#1624, merged 7:05 AM, daee340d). On blooby.app two minutes later: from outside, 252 of 252 scripts and styles were main's, `/healthz` said ok (so the two new columns were made: a start stops without them), and a stranger saw only "Coming soon.". NOT SEEN: the owner's own signed-in pages.
+- MAIN'S RUNS: 291af1bf (still water, and the two rows after it) had 29 jobs green and one red, twice, another row each time; both are in "Describe a drawing, built". daee340d (52766048926) was going when this was written: READ IT, every job.
+- NO PULL REQUEST IS OPEN. NOT SEALED since v331. The shelf page has 1, 2 and 21 marked done and still water as live (https://claude.ai/artifact/5CNa78zhKgxcrhfKgjNk3q; its answers are read with `db_list`, slug 21fb0792-aa0f-41ca-b178-97c29f740078, collection `answers`).
+
+WHAT THE OWNER SAID, in order (as typed): "Yes" (4:17 AM, to "May I build A, and put it on Blooby once it's checked?"); "We are ready for a new session when you finish current jobs" (about 6:13); "Your pick" (about 6:19, to where Done sits on a phone: under the words).
+
+WHAT COMES FIRST NOW, in their order:
+1. WHAT THEY SAY OF DESCRIBE A DRAWING, on their own phone or computer. `docs/DEVICE-CHECKLIST.md` has what only a phone in a hand can say, VoiceOver's own voice among it.
+2. THE WIND, the fourth of the six ways the words can come: "the wind, the pen and the lamp, one after each bigger piece", and this was one. They said yes to its clip on "Yes or no" (Dec 28). As still water was made: from its clip, with a check on `verify_still`'s pattern, filmed (`harness/tools/wayfilm.py`), shown with one question, and in on a yes. IT BRINGS ONE THING WITH IT: on a computer a fifth way will not fit whole in the row of them, and a mouse has no way along it: a wheel over it, or arrows.
+3. THEN 31, SMALL DELIGHTS, each drawn first: Blooby peeking from empty places, an undo you can feel, a colour picker that blooms, and moving profile pictures the last of the four. The pen after it. 13, talked through first. 30. The lamp among them. And what needs other people on Blooby last: 29 and then a conversation as one film, 32, 22.
+
+THE iPHONE, FOR THE NEXT PIECE. `cal/lab-iphone-engine` has a finger that opens, taps, types, posts for real and says where everything stands, on Apple's own iPhone 17: `harness/lab/iphone/tell.sh`, `UITests/Tell.swift` and `harness/lab/pad/saytell.js`, started by `[iphone-told]` in a commit's message, thirteen minutes, its pictures read back by `harness/lab/iphone/read.py`. `[webkit-told]` asks its engine on Linux, one job for each part of a suite. Another piece copies those three files.
+
+WHAT THIS SESSION TAUGHT, in WORKING-AGREEMENTS now: an iPhone's keyboard takes 403px of the page's 812, its own bar with it (`ownphone.KEYS`), and a picture without that bar was said yes to; what one row more in a post's ⋯ runs, what a new icon's name can take, and what a change to how a drawing is said aloud runs. And one that is no rule: A COLD READ WAS STARTED FOR WHAT IS KEPT IN MORE THAN ONE PLACE, not for an address, and it found fourteen faults with every check of the piece's own green, three of them ways to lose words.
+
+STALENESS, CHECKED: START-HERE's module index and rows, INTEGRATION, SOCIAL-SITE 168, FUTURE B07, the device checklist, the shelf page. No check-in is left behind. `cal/describe-a-drawing` is merged; the kept branches are `cal/lab-iphone-engine`, `cal/speed-rigs`, `cal/lab-names` and `cal/less-to-do-at-the-start`.
