@@ -348,7 +348,9 @@ black?"; then filled black: "his shoes are still wrong, aren't they?  I don't
 remember them being solid"). Whatever is behind him shows through them, as the
 lilac does on his icon; so where a page is dark, a light behind him shows them.
 What somebody remembers of him is looked up in his first pictures before he is
-drawn again. And where he looks over something, a round hand at each side of a little of him is a small car on
+drawn again, and A NEW POSE OF HIM BEGINS FROM ONE HE HAS BEEN DRAWN IN ("that
+blooby looks weird with his arms": two alike, hung at his sides, that he had
+never had): one arm at his side and one up, as on his icon, or both up. And where he looks over something, a round hand at each side of a little of him is a small car on
 two wheels: so it is his eyes and no hands, or he comes right up, his smile with
 him, and then a hand on the edge is a hand.
 
