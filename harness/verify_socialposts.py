@@ -1077,7 +1077,12 @@ with sync_playwright() as p:
           comments: !!document.getElementById('comments'), label: (l => !!l && !l.hidden)(document.getElementById('commentsTitle')),
           line: (document.querySelector('.ans-bar .cm-say') || {}).textContent || null,
           box: !!document.querySelector('[data-cm-box]') })""")
-        playing = pg.evaluate(STATE)
+        # (Blooby leaps out from behind it first, and it begins as he drops back: leap.js, verify_leap. So the drawing is waited for, and not a pause.)
+        for _ in range(60):
+            playing = pg.evaluate(STATE)
+            if playing[:1] == ["playing"]:
+                break
+            pg.wait_for_timeout(100)
         check("Post sends the words and the drawing as one post: the post's own page, its row (the words as typed,"
               " the person), its skribl through create_post (unlisted without the tick, its title the first words,"
               " no caption, the person its author)",
