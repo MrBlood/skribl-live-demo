@@ -228,8 +228,8 @@ def describe_author(user_id):
 
 def signed_link(skribl_id):
     """For Skribl's signature resolver: the name of whoever made this drawing, as
-    the page its link opens draws it, or None and it has the two tabs
-    (signature.py)."""
+    the page its link opens draws it (signature.py); of None, the name of whoever
+    is looking, for the Post sheet. None where it is nobody's."""
     if not has_request_context() or "social" not in current_app.extensions:
         return None
     from .signature import signed_link as _signed

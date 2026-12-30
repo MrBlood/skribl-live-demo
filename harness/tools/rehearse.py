@@ -461,11 +461,12 @@ def back_post(ctx, path, boot, slot, who):
 
 
 def back_read(pid, who_is):
-    """What a post's words are for whoever is asking: (its page's tabs, the words' own answer)."""
+    """What a post's words are for whoever is asking: (whether its page says there are some, by its maker's name or by the two tabs there were before
+    it, and the words' own answer)."""
     sid = db(f"select skribl_id from social_posts where public_id = '{pid}'")[0][0]
     page = ask(BASE + "/p/" + pid, who_is)
     w = ask(f"{BASE}/s/{sid}/bloob.json", who_is)
-    return page[0], page[2].count("data-skribl-two="), (json.loads(w[2]).get("text") if w[0] == 200 else w[0])
+    return page[0], len(re.findall("data-skribl-(?:two|name)=", page[2])), (json.loads(w[2]).get("text") if w[0] == 200 else w[0])
 
 
 def cookies(ctx):

@@ -1042,7 +1042,6 @@ def register(bp):
         from .mutes import muted_people
         from .reports import open_count
         from .safety import blocked_people
-        from .signature import trying
         from .signins import here_kind, listed
         # MOVING ON YOUR PAGE (Settings): what somebody who picks Moving on
         # your page sees first, "all" until you pick (posts.OVERS).
@@ -1060,7 +1059,7 @@ def register(bp):
                  "invite": places.invite(invite["left"]) if invite else ""}
         return _page("you.html", here="settings", me=person, keys=keys, token=csrf_token(),
                      place=place, at=place or places.FIRST, places=places.PLACES, lines=lines,
-                     moving_over=moving_over, names_on=trying(), muted=muted, blocked=blocked,
+                     moving_over=moving_over, muted=muted, blocked=blocked,
                      invite=invite, made=made, devices=devices, here_kind=here_kind(),
                      note=note if note in ("added", "renamed", "removed", "last", "name",
                                            "unmuted", "unblocked", "limited", "taken_back",

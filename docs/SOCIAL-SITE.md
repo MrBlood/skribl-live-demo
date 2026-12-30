@@ -4175,7 +4175,8 @@ block, or for nobody by that name, the kind page for a wrong address.
 
 ACCOUNT DELETION's page says letters go too. HOW IT WORKS asks "Draw someone
 a letter" (Write, on a friend's page: only the two of you see it), opening
-Letters (`verify_socialapp` holds its five rows).
+Letters (`verify_socialapp` holds its rows; reading a drawing's words and signing
+yours since Dec 29, section 163).
 
 NOT BUILT, AND SAID: the mock's desk board put the list and the letter side
 by side, three columns; here a desk shows Letters and the two of you as two
@@ -8676,8 +8677,8 @@ back of a drawing in the Pad or Flip can go in its post.
   for something that holds no words, and each has its one tab as before.
 - **The Post sheet asks who they are for**, under the title: "Goes with it",
   chosen, "Anyone who can see the drawing can read it."; or "Just for me",
-  "Only you can read it. Nobody else is told it's there." Its picture has the
-  paper's own two tabs, so the words are read over as they will be.
+  "Only you can read it. Nobody else is told it's there." Its picture has its
+  maker's name in its corner (163), so the words are read over as they will be.
 - **"Just for me" is never sent to anybody else** (Skribl's
   `skribl/bloobs.py`), and is kept with the piece on every device of theirs.
 - **Nothing is let go of here until the answer says the post has them**
@@ -8688,11 +8689,11 @@ back of a drawing in the Pad or Flip can go in its post.
 - **Whoever answers a report** reads the ones everybody could: "On the back of
   it:", on the Reports page (`reports.py` _bloob).
 - **They are read where the drawing is watched**, by whoever may (`_post.html`
-  player, Skribl's `skribl_inline(bloob=...)`): two tabs on the paper's edge on
-  Home, on a post's own page, in BloobToob and in full screen, for a post that
-  has some and no other. On Home they are there whole until a tap; where the
-  drawing draws itself they write themselves; in BloobToob the side that is up
-  is the one a tap, Space and the next slide are about (`watch.js` playerOf).
+  player, Skribl's `skribl_inline(bloob=...)`): on Home, on a post's own page,
+  in BloobToob and in full screen, for a post that has some and no other. Its
+  maker's name turns it (163; for its first two days, two tabs on the paper's
+  edge). In BloobToob the side that is up is the one a tap, Space and the next
+  slide are about (`watch.js` playerOf).
 - **A small picture says nothing of them** (the owner, Dec 27: "the tab looks
   cheap on the gallery page"): the Gallery, a profile's tiles and the Studio
   are as they were.
@@ -8756,7 +8757,7 @@ time it is turned back to. One in its wrapping paper is opened first.
 
 Checks: `verify_findbloob.py` (in the merge gate) and `verify_socialbloobs.py`.
 
-## 163. A maker's name on a drawing that has words (Dec 28; the owner's alone so far)
+## 163. A maker's name on a drawing that has words (Dec 28; everybody's since Dec 29)
 
 The signature: the owner's pick of twenty-one ways between a drawing and its
 words (FUTURE.md 6az; DECISIONS.md, "The owner's answers: twelve yes, ten kept
@@ -8764,11 +8765,11 @@ for another day"). In place of the two tabs of section 161, the name of whoever
 made it stands in the drawing's corner. Touched, the drawing's own lines become
 its words; touched again, they go back.
 
-**Who has it.** The site's admin, on a browser where they have picked "A name"
-under "Drawings with words", in Settings, Watching (a row nobody else has; it is
-kept on that browser, `social_try_names`). Everybody else has the two tabs. When
-the owner has seen the real thing and says so, the row, the tabs and
-`signature.trying` go together.
+**Who has it.** Everybody: whoever posts a drawing with words, and whoever looks at
+one, signed in or not. For its first day it was the owner's alone, behind a row in
+Settings; then "Yes, start with my name for everybody", and the row went, and with it
+the last page of Blooby's with the two tabs. They are still Skribl's, for a host that
+names nobody (`harness/nameless.py` serves this site so, for the suites that hold them).
 
 **Whose name.** The one they signed; until they have, their first name as it is
 now, in the Skribl hand, the owner's own letters (`signature.py` lettered); one in
@@ -8784,6 +8785,13 @@ one back. What is kept is every line as it was written, how wide the pen was and
 quick (`POST /you/signature`, `social_signatures`, `signature.check`); what a page draws of it is made on
 the site and can be made again, better. A new one is on every drawing of theirs from
 the next page on, the old ones too.
+
+**What the strip says** is said once, where it matters: "Everybody sees it, so a first
+name is plenty." Somebody who had posted words before anybody could sign is asked at
+their next, and never all at once. Privacy says what is kept of a name and of the
+words, and who reads them; How it works has a row for each ("Read a drawing's words",
+for members, since a visitor needs no account for it; "Sign your drawings"), and the
+Pad's own says it under Bloob.
 
 The strip is a paper with edges, one finger at a time, and forgives: a finger that
 runs off it and is never said to have lifted (an iPhone does that), a sheet put away

@@ -140,13 +140,13 @@ ROWS = """() => [...document.querySelectorAll('.fb-row')].map((e) => { const r =
   return { row: [a.left, a.top, a.width, a.height], line: r('.fb-line'), by: r('.fb-by'), title: r('.fb-by > i'), mine: r('.fb-mine'), pic: r('.fb-pic'), plate: [plate.width, plate.height], mark: r('mark'), seen: !m || ml.top >= line.top - 2 && ml.bottom <= line.bottom + 3, on: !!mid && e.contains(mid),
     label: e.querySelector('a').getAttribute('aria-label'), links: e.querySelectorAll('a, button').length, img: e.querySelector('img').getAttribute('alt') }; })"""
 # Where a post's words are and what is lit of them.
-AT = "const T = document.querySelector('.post-page [data-skribl-two]'), E = T && T.nextElementSibling, W = T && T._two && T._two.words(), P = W && W.player;"
+AT = "const T = document.querySelector('.post-page [data-skribl-name]'), E = T && T.nextElementSibling, W = T && T._two && T._two.words(), P = W && W.player;"
 STATE = "() => { " + AT + """ if (!T) return null; const v = W && W.view.getBoundingClientRect(), L = E._skriblInline;
-  return { side: T._two && T._two.side(), moving: !!T.querySelector('.mode-move'), words: P ? P.state().state : null, drawing: L.state().state, ms: Math.round(L.state().elapsedMs), plain: !!(W && W.box.classList.contains('is-plain-words')), said: W && W.box.querySelector('.bw-said').textContent.slice(0, 60),
+  return { side: T._two && T._two.side(), moving: !!E.querySelector('.skribl-lift'), words: P ? P.state().state : null, drawing: L.state().state, ms: Math.round(L.state().elapsedMs), plain: !!(W && W.box.classList.contains('is-plain-words')), said: W && W.box.querySelector('.bw-said').textContent.slice(0, 60),
     lit: [...document.querySelectorAll('.skribl-words-lit')].map((e) => { const r = e.getBoundingClientRect(); return [r.left - v.left, r.top - v.top, r.width, r.height]; }), view: v && [v.width, v.height], at: W && W.view.scrollTop }; }"""
 # The ink inside a box of the words' paper, and how far it reaches either side along that line: [left, right] in px of the paper, or null.
-INK = "([x, y, w, h]) => { " + AT + """ const c = W.box.querySelector('canvas'), k = c.width / c.getBoundingClientRect().width, top = c.getBoundingClientRect().top - W.view.getBoundingClientRect().top, g = document.createElement('canvas'); g.width = c.width; g.height = Math.round(h * k);
-  const q = g.getContext('2d', { willReadFrequently: true }); q.drawImage(c, 0, -Math.round((y - top) * k)); const d = q.getImageData(0, 0, g.width, g.height).data, col = (i) => { for (let j = 0; j < g.height; j++) { const n = (j * g.width + i) * 4; if (Math.abs(d[n] - 246) + Math.abs(d[n + 1] - 242) + Math.abs(d[n + 2] - 234) > 150) return true; } return false; };
+INK = "([x, y, w, h]) => { " + AT + """ const c = W.box.querySelector('.skribl-inline-canvas'), k = c.width / c.getBoundingClientRect().width, top = c.getBoundingClientRect().top - W.view.getBoundingClientRect().top, g = document.createElement('canvas'); g.width = c.width; g.height = Math.round(h * k);
+  const q = g.getContext('2d', { willReadFrequently: true }); q.fillStyle = 'rgb(246, 242, 234)'; q.fillRect(0, 0, g.width, g.height); q.drawImage(c, 0, -Math.round((y - top) * k)); const d = q.getImageData(0, 0, g.width, g.height).data, col = (i) => { for (let j = 0; j < g.height; j++) { const n = (j * g.width + i) * 4; if (Math.abs(d[n] - 246) + Math.abs(d[n + 1] - 242) + Math.abs(d[n + 2] - 234) > 150) return true; } return false; };
   let a = null, b = null; for (let i = Math.max(0, Math.round(x * k)); i < Math.min(g.width, (x + w) * k); i++) if (col(i)) { if (a === null) a = i; b = i; } return a === null ? null : [a / k, b / k]; }"""
 
 
@@ -187,15 +187,17 @@ class See:
         return self.turned() if wait else self
 
     def turned(self, side="bloob"):
-        self.pg.wait_for_function("(to) => { " + AT + " return !!(T && T._two && T._two.side() === to && !T.querySelector('.mode-move')); }", arg=side)
+        self.pg.wait_for_function("(to) => { " + AT + " return !!(T && T._two && T._two.side() === to && !E.querySelector('.skribl-lift')); }", arg=side)
         return self
 
     def state(self):
         return self.pg.evaluate(STATE)
 
     def tab(self, side):
-        t = self.pg.locator(f'.post-page [data-skribl-two] > [data-side="{side}"]').first
-        (t.tap if self.touch else t.click)()
+        """Their maker's name touched, where the other side is up."""
+        t = self.pg.locator(".post-page [data-skribl-name]").first
+        if self.state()["side"] != side:
+            (t.tap if self.touch else t.click)()
         return self.turned(side)
 
     def close(self):
@@ -401,7 +403,7 @@ with sync_playwright() as pw:
         s.pg.wait_for_timeout(900)
         z = s.state()
         s.pg.evaluate("() => document.querySelector('.post-page .skribl-inline').classList.remove('is-wrapped')")
-        s.pg.wait_for_function("() => !document.querySelector('.post-page [data-skribl-two]').hidden")
+        s.pg.wait_for_function("() => !document.querySelector('.post-page [data-skribl-name]').hidden")
         s.tab("bloob")
         w = s.state()
         check("one in its wrapping paper is not turned over by itself: it is opened first, and its words are lit when somebody turns to them", z["side"] == "skribl" and w["side"] == "bloob" and len(w["lit"]) == 1, json.dumps([z, w]))
@@ -425,7 +427,7 @@ with sync_playwright() as pw:
         pid = post(poem, "me", words="Kept")
         s = See(b, juno).open(pid, POEM, "moss", wait=False)
         s.pg.wait_for_function("() => document.querySelector('.post-page .skribl-inline').classList.contains('is-playing')")
-        check("a post whose words are its maker's alone opens for anybody else as any post does: its drawing plays, and nothing is on its back", s.state() is None and s.pg.evaluate("() => document.querySelectorAll('[data-skribl-two]').length") == 0)
+        check("a post whose words are its maker's alone opens for anybody else as any post does: its drawing plays, and nothing is on its back", s.state() is None and s.pg.evaluate("() => document.querySelectorAll('[data-skribl-name], [data-skribl-two]').length") == 0)
         s.close()
 
     @part(7)

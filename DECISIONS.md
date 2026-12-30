@@ -81845,3 +81845,22 @@ NOT TESTED: the owner's own phone and Windows; SF and Segoe UI.
 THE SHELF PAGE TELLS CAL (the same evening). Its answers were kept on the owner's own device and had to be copied across by hand. It has a store of its own now: what is pressed is there to be read (`db_list`, slug 21fb0792-aa0f-41ca-b178-97c29f740078, collection `answers`), and what had been pressed before came with the first opening. All thirty-three were answered by 6:50 PM.
 THE OWNER'S ANSWERS: YES to 1 (this), 2 your name for everybody, 13 words as their own art, 20 more ways for words, 21 describe a drawing, 22 a moving glimpse, 29 two hands, 30 a faster first open, 31 small delights, 32 everybody in a chain hears. LATER to all the rest, and in words, of 3: "Put Draw to it on the shelf." Not one No.
 THEIR ORDER: "What is best order to do all my yeses", and to Cal's answer, 6:52 PM: "Yes, start with my name for everybody". So: 2; then still water, with the wind, the pen and the lamp one after each bigger piece; 21; 31, the moving profile pictures last of the four; 13, talked through first; 30; then what needs other people on Blooby, 29 and then a conversation as one film, 32, 22 (while the site is locked nobody but the owner can open a shared drawing). If friends come sooner, those three move up.
+
+## After v331 -- Your name on drawings, for everybody (Dec 29, evening; THE OWNER: Yes to it on the shelf page, then "Yes, start with my name for everybody")
+
+WHAT IT IS. Whoever posts a drawing with words has their name in its corner, and whoever looks at it, signed in or not, touches the name and the lines become the words. It was the owner's alone for a day, behind a row in Settings. The row is gone, and with it the last page of Blooby's that had the paper's two tabs.
+WHAT GOES WITH IT, the list that was kept for this day (FUTURE.md 6az):
+- PRIVACY says it, and says what it had left out since Dec 27, the words themselves: what is kept of both ("The words you write behind a drawing, and who you said they're for. Your signature, if you sign one: the lines your finger drew, how wide and how quick."), who reads them, and that a signature goes with its account. (The list had Privacy's date moving. It has none of its own: `rules.TERMS_VERSION` is the Terms' and the Community rules', and neither has changed.)
+- HOW IT WORKS: two rows on the site's own ("Read a drawing's words", "Sign your drawings"), and the Pad's and Flip's, under Bloob, say that the name stands in the corner, that it slides, and what Appear is for. Skribl says so only where its host gives names (`names_given`).
+- WHOEVER HAD POSTED WORDS BEFORE anybody could sign is asked at their next, and nowhere else.
+- THE FIRST NAME ANYBODY MEETS, and its line, on everybody's Home.
+AND TWO THINGS SEEN ONCE IT WAS EVERYBODY'S, both words:
+- "EVERYBODY SEES IT, SO A FIRST NAME IS PLENTY", on the strip somebody signs on. People from 13 up will sign there, and a hand that has signed papers does it by itself.
+- EDIT PROFILE SAYS WHAT A SIGNATURE IS FOR to somebody who has never written words behind a drawing: "It goes in the corner of every drawing you post with words. You haven't signed yet, so this is Skribl's hand." It said only "You haven't signed yet, so it's in Skribl's hand."
+A NAME IS READ ONCE FOR A PAGE, and only for a page with a drawing that has words: a feed with none asks the database nothing more than it did.
+THE LAWYER'S NOTE has both, and a question: whether a name drawn with a finger, kept with how wide and how quick its lines were, is ever more in law than a picture of a name.
+LEFT ON THE OWNER'S OWN BROWSERS, read by nothing: the small cookie that remembered their pick, until it runs out.
+
+THE TWO TABS ARE SKRIBL'S STILL, for a host that names nobody, and are held as they were: `verify_bloobread` and three parts of `verify_bloobpost` serve this site with its names taken away (`harness/nameless.py`). What retiring them would take is in FUTURE.md 6az, and that it is not worth doing for its own sake.
+FLIP: the same, one Post sheet and one name.
+AGAINST THE PILLARS: powerful, everybody has it; playful, the first one shows them; simple, one thing to touch, and it is a name; kind, signing is asked once, and said to be seen before it is done. DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? It is their name, in their own hand, on what they made and meant.

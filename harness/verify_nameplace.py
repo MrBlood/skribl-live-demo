@@ -136,7 +136,7 @@ with sync_playwright() as pw:
         A, a = post("Slid.", {**poem, "place": [0, 1]})
         B, b_ = post("Where it was.", poem)
         C, c = post("At the bottom right, said.", {**poem, "place": [1, 1]})
-        o = Asks(owner, names=True)
+        o = Asks(owner)
         kept = {k: OWN.connect().execute("select place from skribl_post_bloobs b join skribl_posts p on p.id = b.post_id where p.public_id = ?", (i,)).fetchone()[0] for k, i in (("slid", a), ("not", b_), ("said", c))}
         check("where it was slid to is kept with the words, the bottom right too where somebody put it there; and nothing where nobody did", kept == {"slid": "0 1", "not": None, "said": "1 1"}, json.dumps(kept))
         bad = {}
@@ -178,7 +178,7 @@ with sync_playwright() as pw:
             got[name] = z["at"] + [z["off"], z["kept"]]
             if name == "something at the bottom right":
                 pid, _sid = s.post()
-                got["posted"] = told(Asks(owner, names=True).page("/p/" + pid))
+                got["posted"] = told(Asks(owner).page("/p/" + pid))
             s.s.close()
         check("it starts at the bottom right; where the drawing is there already, or its words will be, in the quietest corner of the paper, and nobody has moved it", got["clear"][:2] == [1, 1] and got["something at the bottom right"][:2] == [0, 1] and got["and at the bottom left"][:2] == [1, 0]
               and got["words down to its foot"][:2] == [1, 0] and all(v[2] <= 0 and v[3] is None for k, v in got.items() if k != "posted"), json.dumps(got))
@@ -217,8 +217,8 @@ with sync_playwright() as pw:
         s.slide(1.06, 1.4) if rows.engine == "chromium" else s.slide(1.06, 1.4, False)
         pid, sid = s.post()
         s.s.close()
-        back = (Asks(owner, names=True).c.get(f"/api/skribls/{sid}?for=edit", base_url=BASE).get_json().get("skribl") or {}).get("bloob", {}).get("place")
-        check("...slid to the bottom right over what is drawn there, it is kept there, and is there when the drawing is opened again", told(Asks(owner, names=True).page("/p/" + pid)) == ["1 1"] and back == [1, 1], json.dumps([told(Asks(owner, names=True).page("/p/" + pid)), back]))
+        back = (Asks(owner).c.get(f"/api/skribls/{sid}?for=edit", base_url=BASE).get_json().get("skribl") or {}).get("bloob", {}).get("place")
+        check("...slid to the bottom right over what is drawn there, it is kept there, and is there when the drawing is opened again", told(Asks(owner).page("/p/" + pid)) == ["1 1"] and back == [1, 1], json.dumps([told(Asks(owner).page("/p/" + pid)), back]))
 
     @part(3)
     def _():
@@ -304,7 +304,7 @@ with sync_playwright() as pw:
         check("...the words typed again, it stands where it stood", near(kept[0], z[1]) and kept[0] == kept[1], json.dumps(kept))
         pid, sid = s.post()
         s.s.close()
-        t = told(Asks(owner, names=True).page("/p/" + pid))
+        t = told(Asks(owner).page("/p/" + pid))
         check("...and posted, that is where it stands", len(t) == 1 and near([float(v) for v in t[0].split(" ")], z[1]), json.dumps([t, z[1]]))
 
     @part(5)

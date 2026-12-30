@@ -27,6 +27,7 @@ sys.path[:0] = [str(pathlib.Path(__file__).resolve().parent)]
 
 from namesite import (AT, Asks, BASE, HOUSE, INK, Image, NIGHT, OWN, PAPER, PHONE, POEM, Pen, RED, Rows, See, TALL, VIOLET, WIDE, at_scale, contrast, drawing,  # noqa: E402
                       held, juno, landing, light, line, on, owner, photo, post, rgb, shade, sync_playwright, unlike, waits)
+import nameless  # noqa: E402
 import browsing  # noqa: E402
 
 rows = Rows("WAYS", __file__)
@@ -415,15 +416,16 @@ with sync_playwright() as pw:
                 sid = OWN.connect().execute("select skribl_id from social_posts where public_id = ?", (pid,)).fetchone()[0]
                 check("...and posted, that is how they come", comes_of(sid) == "evening", json.dumps([pid, comes_of(sid)]))
             s.close()
-        s = See(b, juno, names=False, **PHONE)
-        s.pg.goto(BASE + "/skribl-pad")
+        s = See(b, juno, **PHONE)
+        with nameless.host():
+            s.pg.goto(BASE + "/skribl-pad")
         s.pg.wait_for_function(waits.EDITOR_UP)
         s.pg.evaluate("(p) => { loadSkribl(p); }", {**payload, "bloob": kept})
         s.pg.locator("#postBtn").tap()
         s.pg.wait_for_function("() => { const n = document.getElementById('postTabs'); return n && !n.hidden; }")
         z = [s.pg.locator(q).count() for q in ("#postTabs", "#postName", "#postComes")]
         s.close()
-        check("somebody who has the two tabs has them there too, and is asked nothing new", z == [1, 0, 0], json.dumps(z))
+        check("where a host names nobody the picture has the paper's two tabs, and nothing is asked of how the words come", z == [1, 0, 0], json.dumps(z))
 
     pen.close()
     b.close()

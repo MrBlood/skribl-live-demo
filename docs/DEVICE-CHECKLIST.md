@@ -920,20 +920,20 @@ In the Blooby app, signed in.
       Done, tap **Bloob**, write four or five lines at your own speed: the
       line you are on stays in sight the whole time, nothing slides away.
 - [ ] **Add** (or Post as art): under the title, "Bloob its words", Goes with
-      it or Just for me. Tap **Bloob** over the little picture: your words, as
+      it or Just for me. Touch your name on the little picture: your words, as
       they will be read. Tap **Just for me**, then Post as art.
-- [ ] On the post, tap **Bloob**: they write themselves. Tap the paper, they
-      hold; again, they go on. Tap **Skribl**: the drawing goes on from where
-      it was, not from its start.
-- [ ] From another account, or signed out: that post has no tabs at all.
-- [ ] The same with "Goes with it": anybody has the tabs. On Home the words
-      are there whole, and a tap writes them.
+- [ ] On the post, touch your name: your lines become your words. Tap the paper,
+      they write themselves; again, they hold. Touch the name: the drawing goes on
+      from where it was, not from its start.
+- [ ] From another account, or signed out: that post has no name on it at all.
+- [ ] The same with "Goes with it": anybody has the name, in Skribl's hand until
+      its maker has signed. On Home a touch of it does the same.
 - [ ] Hold a finger on one of the words: that word lights up, by itself, with
       Copy under it. A tap beside it lets go.
 - [ ] A song longer than its paper: push it up with a finger; the page stays.
-- [ ] Full screen: wait until the controls fade, then tap a tab once: the
-      paper turns at that first tap.
-- [ ] Send yourself the post's link and open it in Safari: the two tabs, and
+- [ ] Full screen: wait until the controls fade, then touch the name once: it
+      turns at that first touch.
+- [ ] Send yourself the post's link and open it in Safari: the name is there, and
       Play writes the words. A Flip there: hold it with Pause, Play again, and
       it goes on from the page it was on.
 - [ ] The ⋯ on your post, Edit drawing: your words are behind it. Change one,

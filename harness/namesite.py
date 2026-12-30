@@ -2,8 +2,8 @@
 two people, drawings made to be looked at, words written by the Pad itself, a page whose frames can be held, and a flight heard at each of them.
 
   Rows(prefix, suite)      its parts and its rows;  .part(n), .check, .end(n)
-  Asks(who, names)         the site asked with no browser
-  See(b, who, names, **k)  somebody in one: .home, .page, .toob, .link, .end, .press, .shot, .run(js) with `T` the name, `E` its paper, `W` its words...
+  Asks(who)                the site asked with no browser
+  See(b, who, **k)         somebody in one: .home, .page, .toob, .link, .end, .press, .shot, .run(js) with `T` the name, `E` its paper, `W` its words...
   Pen(b)                   the Pad's own hand: .write(text, look, size, ground) -> the words as a post keeps them
   post(words, bloob, ...)  a post of somebody's, and its drawing's address
 """
@@ -115,16 +115,14 @@ def cookie(who):
 
 
 class Asks:
-    """The site asked with no browser. `names`: with the pick a browser keeps."""
-    def __init__(self, who=None, names=False):
+    """The site asked with no browser."""
+    def __init__(self, who=None):
         self.c, self.h = app.test_client(), {}
         if who:
             sid = "names-" + who[1][-12:]
             with app.test_request_context("/"):
                 self.h = {security.CSRF_HEADER: security._b64(hmac.new(security.site().key, ("csrf|" + sid).encode(), hashlib.sha256).digest())}
             self.c.set_cookie(security.COOKIE, cookie(who), domain="localhost")
-        if names:
-            self.c.set_cookie(signature.TRY_COOKIE, "names", domain="localhost")
 
     def page(self, path):
         return self.c.get(path, base_url=BASE).get_data(as_text=True)
@@ -248,8 +246,8 @@ STAND = """() => { const n = T.querySelector('svg').getBoundingClientRect(), f =
 
 
 class See:
-    """Somebody on the site, in a browser of their own: the owner, with names, unless it is said."""
-    def __init__(self, b, who=owner, names=True, before=None, **kw):
+    """Somebody on the site, in a browser of their own: the owner, unless it is said."""
+    def __init__(self, b, who=owner, before=None, **kw):
         self.ctx = b.new_context(**(kw if kw.get("no_viewport") else {**DESK, **kw}))      # (no_viewport: a browser that is itself at its scale, at_scale)
         self.ctx.set_default_timeout(15000)
         self.ctx.set_default_navigation_timeout(60000)
@@ -257,8 +255,6 @@ class See:
         self.ctx.add_init_script(QUIET + WATCH + HELD + HEAR)
         if who:
             self.ctx.add_cookies([{"name": security.COOKIE, "value": cookie(who), "url": BASE}])
-        if names:
-            self.ctx.add_cookies([{"name": signature.TRY_COOKIE, "value": "names", "url": BASE}])
         self.pg = self.ctx.new_page()
         self.asked, self.files = [], []
         self.pg.on("request", lambda r: self.asked.append(r.url.split(BASE)[-1]) if "bloob.json" in r.url or "/api/skribls/" in r.url else self.files.append(r.url.split("/")[-1].split("?")[0]) if r.resource_type in ("script", "stylesheet") else None)
@@ -383,7 +379,7 @@ def at_scale(pw, scale, engine="chromium", wide=760, high=900):
 class Pen:
     """THE PAD ITSELF, writing words on each paper they are read on."""
     def __init__(self, b):
-        self.see = See(b, juno, names=False)
+        self.see = See(b, juno)
         self.pg = self.see.pg
         self.pg.goto(BASE + "/skribl-pad")
         self.pg.wait_for_function(waits.EDITOR_UP)

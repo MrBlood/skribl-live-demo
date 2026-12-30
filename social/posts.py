@@ -100,7 +100,7 @@ from . import places
 from .accounts import _hidden_in, _json_error, _page, _rests, profile_url
 from .safety import between
 from .models import PERSON_PREFIX, WORDS_MAX, Person, Post, as_utc, first_name, new_public_id, utcnow
-from .security import csrf_token, current_person, is_https, origin_ok, over, public_origin, site, token_ok
+from .security import csrf_token, current_person, origin_ok, over, public_origin, site, token_ok
 
 # How a browser keeps a picture of the site's own that anybody may see (both
 # hands, an answer's tile): the words Skribl keeps its posters by
@@ -437,9 +437,6 @@ OVERS = ("all", "week")
 #: (Person.watch_start, watch_sound, watch_self; base.html says them on
 #: <html> for the players).
 WATCHING = {"start": ("artist", "fit", "drawn"), "sound": ("off", "on"), "self": ("open", "tap")}
-#: ...and one of the site's admin's alone, kept on the browser it is picked in and not with the account: whether a drawing with words has its
-#: paper's two tabs or its maker's name (signature.trying). It goes when the tabs do.
-WATCHING_TRY = ("tabs", "names")
 
 
 def person_moving_page(person, viewer, over="all"):
@@ -940,7 +937,7 @@ def cards(entries, viewer, words=True, aligned=False):
     from .likes import stats
     from .mutes import muted_ids
     from .reposts import Quoted, makers_of, stats as repost_stats
-    from .signature import bring as bring_names, signature_of, trying
+    from .signature import bring as bring_names, signature_of
     every = [e if isinstance(e, dict) else _entry(*e) for e in entries]
     # A COMMENT OR A REPLY OUT IN THE WORLD (the comment thread, step 3:
     # reposted, or kept in Bookmarks) is a card of its own, made by
@@ -1010,8 +1007,8 @@ def cards(entries, viewer, words=True, aligned=False):
     # make, or his strokes alone and why (hands_states).
     hands = hands_states([e["post"] for e in entries if e["kind"] == "p"], viewer, drawings)
     both_lines = hands_lines([pid for pid, st in hands.items() if st["view"] == "both"])
-    if trying():
-        bring_names([e["who"].id for e in entries])
+    # THE NAMES of whoever made one that has words, in one read; a page with none of them asks for nothing.
+    bring_names([e["who"].id for e in entries if (drawings.get(e["post"].skribl_id if e["kind"] == "p" else e["sk"]["id"]) or {}).get("bloob")])
     made = {}
     for e in entries:
         who = e["who"]
@@ -1051,7 +1048,7 @@ def cards(entries, viewer, words=True, aligned=False):
                        created_at=e["at"])
             url = url_for("social.bloob_page", skribl_id=sid)
             gone = url_for("social.bloob_delete", skribl_id=sid)
-        # WORDS ON ITS BACK have its maker's name in the corner of it, in the two tabs' place, for whoever has names (signature.py).
+        # WORDS ON ITS BACK have its maker's name in the corner of it, and touched, its lines become them (signature.py).
         if sk is not None and sk.get("bloob"):
             sig = signature_of(who)
             sk = dict(sk, signed=dict(sig, at=sk["name_at"]) if sig and sk.get("name_at") else sig)      # (where they slid it, as they posted)
@@ -1278,12 +1275,10 @@ def home_page(skribl_blueprint="skribl"):
     from .follows import home_cards, home_items, home_shows, home_top
     items, nxt, show = home_items(me, home_shows(me))
     note = request.args.get("note")
-    # THE FIRST NAME ANYBODY MEETS shows them what one does (nametip.js), where names are what they have.
-    from .signature import trying
     # NEW DRAWINGS (follows.home_new): where this page begins, to ask what
     # has come in above it.
     return _page("feed.html", here="home", cards=home_cards(items, me), next=nxt, show=show, token=csrf_token(),
-                 note=note if note in NOTES else None, top=home_top(items), names=trying())
+                 note=note if note in NOTES else None, top=home_top(items))
 
 
 def register(bp, skribl_blueprint="skribl"):
@@ -2369,14 +2364,6 @@ def register(bp, skribl_blueprint="skribl"):
         body = request.get_json(silent=True)
         which = body.get("which") if isinstance(body, dict) else None
         want = body.get("to") if isinstance(body, dict) else None
-        if which == "signed" and me.is_admin and want in WATCHING_TRY:
-            from .signature import TRY_COOKIE
-            resp = jsonify({"ok": True, "which": which, "to": want})
-            if want == "names":
-                resp.set_cookie(TRY_COOKIE, want, max_age=365 * 24 * 3600, path="/", secure=is_https(), httponly=True, samesite="Lax")
-            else:
-                resp.delete_cookie(TRY_COOKIE, path="/", secure=is_https(), httponly=True, samesite="Lax")
-            return resp
         if not isinstance(which, str) or which not in WATCHING or not isinstance(want, str) \
                 or want not in WATCHING[which]:
             return _json_error("bad", 400)

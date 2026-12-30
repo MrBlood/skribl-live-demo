@@ -617,16 +617,26 @@ def set_signature_resolver(fn, app=None):
     _SIGNATURE_RESOLVER = fn
 
 
-def signed_for(public_id):
-    """The host's answer for this drawing (set_signature_resolver), or None;
-    of None, for one being made now."""
-    fn = _SIGNATURE_RESOLVER
+def _signature_resolver():
     try:
         local = current_app.extensions.get("skribl", {}).get("signature_resolver", _POLICY_UNSET)
         if local is not _POLICY_UNSET:
-            fn = local
+            return local
     except RuntimeError:          # no application here: the process-wide one
         pass
+    return _SIGNATURE_RESOLVER
+
+
+def names_given():
+    """Whether the host gives names at all: what How it works says of a
+    drawing's words turns on it (helppages.py)."""
+    return _signature_resolver() is not None
+
+
+def signed_for(public_id):
+    """The host's answer for this drawing (set_signature_resolver), or None;
+    of None, for one being made now."""
+    fn = _signature_resolver()
     got = fn(public_id) if fn is not None else None
     return got if isinstance(got, dict) and got.get("d") else None
 

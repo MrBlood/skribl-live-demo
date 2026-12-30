@@ -3,14 +3,15 @@ Dec 28, DECISIONS.md, "The owner's answers"). Touched, the drawing's own lines b
 lib/signedname.js). A name is lines, never letters: the ones their finger drew, once, on a strip of paper; and until somebody has, their first name
 in the Skribl hand, the owner's own letters, which everybody has in Text.
 
-  * signature_of(who)       what a page draws of it, or None where the person looking has the paper's two tabs. bring(ids) reads a page's at once
+  * signature_of(who)       what a page draws of it. bring(ids) reads a page's at once
   * check(said)             a name as a browser sends it, made what is kept, or None: nothing past it is trusted
   * keep, drop, put_down    the one writer of social_signatures (models.Signature)
   * standing(me)            Edit profile's panel: how your name stands now, and whether you have signed it
   * asks(me), asked(me)     whether you are asked to, once, as the first drawing of yours with words is posted
   * signed_link(skribl_id)  the same for the page a drawing's link opens (Skribl's set_signature_resolver; app.py installs it)
-  * trying()                WHO HAS NAMES: the site's admin, once they have picked them in Settings (Watching). Everybody else has the two tabs, until
-                            the owner has seen the real thing and said so; then this goes, and the tabs with it
+
+EVERYBODY HAS ONE, since Dec 29 (the owner's "Yes, start with my name for everybody"; a day behind a switch only they had): whoever posts a drawing with
+words, and whoever looks at one, signed in or not. The two tabs a paper had (Skribl's own, for a host that names nobody) are on no page of this site.
 
 WHAT IS KEPT OF A SIGNED ONE: {"wide": the strip's width, "lines": [[x, y, w, t, dx, dy, dw, dt, ...], ...]}, whole numbers, each point said as how far
 it is from the one before: where (tenths of the strip's own pixels), how wide the pen was (the same) and when (ms from the first touch). So it is as it was
@@ -291,25 +292,11 @@ def put_down(person_id):
     _seen().pop(person_id, None)
 
 
-#: Which of the two a browser has, kept on it alone: "names", or nothing for the tabs.
-TRY_COOKIE = "social_try_names"
-
-
-def trying():
-    """Whether the person looking has names in the two tabs' place (see the top)."""
-    from flask import has_request_context, request
-    from .security import current_person
-    if not has_request_context():
-        return False
-    me = current_person()
-    return me is not None and bool(me.is_admin) and request.cookies.get(TRY_COOKIE) == "names"
-
-
 def signature_of(who):
     """`who`'s name as a page draws it (docs/INTEGRATION.md, "Their maker's name, in place of the tabs"), as it is NOW and not as it was when they
-    posted: or None, and the paper has its two tabs."""
+    posted; None of nobody."""
     from .models import first_name
-    if who is None or not trying():
+    if who is None:
         return None
     # (A name in letters no hand here has, Ольга or 李, is written as their @handle, which is always in ones it has; and said as it is.)
     first = first_name(who.display_name or "")
@@ -320,21 +307,22 @@ def signature_of(who):
 
 def standing(me):
     """{"name": what a page draws of your name now, "own": whether you signed it, "off": or did, and an admin took it off}, for Edit profile and the
-    strip it is signed on; None where the two tabs are what you have."""
+    strip it is signed on."""
     import sqlalchemy as sa
     from .models import Signature
     from .security import site
     made, own = signature_of(me), signed_as(me.id) is not None
-    off = bool(made) and not own and site().session().execute(sa.select(sa.exists().where(Signature.person_id == me.id))).scalar_one()
-    return {"name": made, "own": own, "off": off} if made else None
+    off = not own and site().session().execute(sa.select(sa.exists().where(Signature.person_id == me.id))).scalar_one()
+    return {"name": made, "own": own, "off": off}
 
 
 def asks(me):
-    """Whether to ask them to sign: they have names, have not signed, and have never been asked."""
+    """Whether to ask them to sign: they have not signed, and have never been asked. Asked as a drawing of theirs with words is posted and at no other
+    time, so somebody who posted some before anybody could sign is asked at their next."""
     import sqlalchemy as sa
     from .models import Person
     from .security import site
-    if not trying() or signed_as(me.id) is not None:
+    if signed_as(me.id) is not None:
         return False
     return site().session().execute(sa.select(Person.sign_asked_at).where(Person.id == me.id)).scalar_one() is None
 
@@ -354,8 +342,6 @@ def signed_link(skribl_id=None):
     from skribl import describe_posts
     from .models import Person
     from .security import current_person, current_user_id, site
-    if not trying():
-        return None
     if skribl_id is None:
         return signature_of(current_person())
     by = (describe_posts([skribl_id], viewer_id=current_user_id()).get(skribl_id) or {}).get("user_id")
