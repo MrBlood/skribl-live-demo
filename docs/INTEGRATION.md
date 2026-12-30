@@ -2226,7 +2226,10 @@ Words, and the payload brings it as `payload["told"]`, one string.
 for the person), and `made.post.told` is what was kept: have your answer say
 `"told": true` where there is some, as it says `"bloob"`, or the editor goes on
 keeping its copy. `replace_post` leaves a drawing the words it has unless the
-change brings others (`""` takes them off).
+change brings others (`""` takes them off). A drawing fetched to be changed
+(`?for=edit`) brings them twice, `told` and `toldWas`, and the editors send both
+back: the same, and the change never touched them, so what the drawing has by
+then stands (it may have been described from your own page meanwhile).
 
 `describe_posts` hands back `told` and `inks` with each drawing. **Say them
 where it plays**, first, before what a press does:
@@ -2243,7 +2246,8 @@ black, pink and purple, drawn in 32 seconds. Play". A link with a drawing in it
 (a tile, a quote) is named by `skribl.heard_as("Our cat, art by Theo", item)`;
 `skribl.told_in(item)` and `skribl.said_inks(item["inks"])` are its two halves alone.
 **A wrapped drawing tells nothing until it is opened**, and all of these know
-it. Skribl's own link page, and the picture a shared link shows, say it by
+it; its player says it then. For a drawing of several hands the time is your
+line's to say, and its player adds it. Skribl's own link page, and the picture a shared link shows, say it by
 themselves.
 
 **On a drawing that is posted already**, from a page of your own:

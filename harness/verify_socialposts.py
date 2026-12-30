@@ -6655,7 +6655,7 @@ print("PLAN " + json.dumps(out))
                   and all(at402[k]["time"] and at402[k]["time"] == at402["none"]["time"] and at402[k]["plays"] == said31[k]
                           for k in views31)
                   and at402["none"]["fold"] is None and "play" not in (at402["none"]["label"] or "")
-                  and all(f"drawn in {at402[k]['time']}, {said31[k]}" in (at402[k]["label"] or "") for k in ("one", "some", "lots")),
+                  and all(f"drawn in {at402[k]['time']}, {said31[k]}" in browsing.bare(at402[k]["label"], time=True) for k in ("one", "some", "lots")),
                   json.dumps({"words": words31, "labels": {k: t and t["label"] for k, t in at402.items()}}))
             s_ = at402["some"]
             check("on one line where it fits (312 plays, your phone): the plays on the time's line, a dot between with 4px"

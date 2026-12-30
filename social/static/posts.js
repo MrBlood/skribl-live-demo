@@ -570,14 +570,21 @@
     });
   }
 
+  /* A WHO CAN... PILL SAYS WHAT IT DOES IN THE LINE UNDER IT, and a pill at the screen's foot had that line under the edge (on her own drawing the menu is
+     a row longer since Describe it): its card is brought up whole as it is pressed. */
+  function whole(pill) {
+    var s = menu.sheet, more = pill.closest('.post-acts').getBoundingClientRect().bottom + parseFloat(getComputedStyle(s).paddingBottom) - s.getBoundingClientRect().bottom;
+    if (more > 0) s.scrollBy({ top: more, behavior: reduced && reduced.matches ? 'auto' : 'smooth' });
+  }
+
   if (menuWrap) {
     menuWrap.addEventListener('click', function (e) {
       var c = e.target.closest('[data-who-card] [data-choice]');
-      if (c && current) { whoSet(current, c.getAttribute('data-choice')); return; }
+      if (c && current) { whoSet(current, c.getAttribute('data-choice')); whole(c); return; }
       var qc = e.target.closest('[data-quote-by-card] [data-choice]');
-      if (qc && current) { quoteSet(current, qc.getAttribute('data-choice')); return; }
+      if (qc && current) { quoteSet(current, qc.getAttribute('data-choice')); whole(qc); return; }
       var cc = e.target.closest('[data-comment-by-card] [data-choice]');
-      if (cc && current) { commentSet(current, cc.getAttribute('data-choice')); return; }
+      if (cc && current) { commentSet(current, cc.getAttribute('data-choice')); whole(cc); return; }
       var a = e.target.closest('[data-act]');
       if (!a || !current) return;
       var act = a.getAttribute('data-act'), box = menuWrap.querySelector('[data-post-say]');
