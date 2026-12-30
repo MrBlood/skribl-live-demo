@@ -84,7 +84,7 @@ with sync_playwright() as pw:
             box = a.getbbox()
             if not box or box[0] < 1 or box[1] < 1 or box[2] > w - 1 or box[3] > h - 1 or box[2] - box[0] < w - 8 or box[3] - box[1] < h - 8:
                 bad[name] = [box, (w, h)]
-        want = {"body", "wave0", "wave1", "wave2", "rest", "smile", "eyes", "shut", "glad", "shoeL", "shoeR", "line", "hand"}
+        want = {"body", "wave0", "wave1", "wave2", "rest", "smile", "hm", "eyes", "shut", "glad", "shoeL", "shoeR", "line", "hand"}
         check(f"his {len(PARTS)} pieces are where him.js says, each whole, with clear paper round it", set(PARTS) == want and not bad, json.dumps(bad))
         holes = {}
         for name in ("shoeL", "shoeR"):
