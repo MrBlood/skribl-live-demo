@@ -82366,7 +82366,7 @@ BRANCHES. Merged, and the owner's to delete: `cal/undo-you-can-feel`, `cal/blur-
 `verify_socialsettings` 16, in one lane (postgresql 6/10 of 52998829705): Watching's row in Settings, pressed three times, said "when you tap" where the last press had made it "as they open". The page writes that line once it has read its answer, and the check looked 150 ms after the answer had come: a pause of its own choosing, on a machine that took longer. MADE TO HAPPEN HERE with the suite untouched, every answer's reading held up 400 ms: the same row, and the one after it. Now the press waits for the row to say what the answer said, and then reads the row: green held up and not, and still red where the row is never told. WENT IN as #1646, 10:44 AM.
 
 
-## After v331 -- Moving profile pictures, mocked (Dec 31, 10:10 AM on; the last of the small delights; NOT ANSWERED YET)
+## After v331 -- Moving profile pictures: a face that blinks (Dec 31, 10:10 AM on; the last of the small delights; THE OWNER, about 11:05 AM: "Yes", to "Shall I build Blinks for everybody's profile picture on Blooby, with 'Let it blink' in Your face?")
 
 THE ASK: "moving profile pictures", the last of 31 on the shelf (Yes, Dec 29), in the first plan as I10, "Flip learns to make a face". The three ways the handoff had thought of, made: each on Juno's real page of a practice Blooby, filmed sixty pictures a second by a clock of its own, beside now, at a phone's size and a computer's, by day and in the dark; and a page to press, "A face that moves" (https://claude.ai/artifact/9gXreCYec3Qt9VXiH3cBMF, the owner's alone). Everything on it was drawn through the real Pad and the real Flip.
 - NOW: it draws itself once as the page opens, then keeps still.
@@ -82384,3 +82384,13 @@ SMALL FACES STAY STILL EVERYWHERE, and every face does where no motion is wanted
 AGAINST THE PILLARS: powerful, whatever they draw it does; playful, it answers a finger; simple, two lines; kind, nobody has to, and nothing on the page is asked of them. DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? Their own face, in their own hand, looks back at whoever comes.
 PRESSED before it was shown: here in Chromium, and in WebKit on a Mac and on Linux, every step of it, the words told a quarter larger as their phone does.
 FOUND BY PRESSING IT: the profile moved up and down as the words over it changed length, which nothing should; every line shares one space now, at any size of letters.
+
+AS BUILT it is the page they pressed, on `cal/a-face-that-blinks` (docs/SOCIAL-SITE.md 174; Skribl's half docs/INTEGRATION.md, "A face that blinks"). It was begun on its branch while the question was open, as the papers' rainbow had been. WHAT THE PAGE COULD NOT SAY:
+- THE PEN IS IN THE FACE'S OWN INKS, as wide as its own lines, where the page had five; a slider for a broad one, and the paper itself the last ink, for a face that is all one line and has nothing under a new one to go (the snail).
+- A PAINTED EYE TAKES THE COLOUR ROUND IT. The pug, let blink on the real page, had two holes of bare paper where his eyes had been: nothing had been painted under them. A lid is the colour of the face it is on, so that is what they are; his pupil, half over the edge of its eye, goes too. Better than the page they were shown, and told to them the same minute.
+- KEPT AS THEIR SIGNATURE IS, beside the face and never in it (`social_blinks`), so a face is never posted again for it, a page with no such face pays nothing, and stopping it gives back the very face there was. A face only added to takes its closed eyes along.
+- IT IS DRAWN ON THE PLAYER'S OWN CANVAS, only where the two drawings differ, and put back dot for dot. (The page laid a canvas over it.)
+- A MOUSE THAT COMES TO IT IS BLINKED AT, once: a computer has no finger to keep on it. Cal's, and not on the page.
+- WHOEVER ANSWERS A REPORT SEES IT WHOLE, and can take it off alone: what is seen for a tenth of a second is where somebody would put what they should not.
+- The row waits, hidden, until its own file has come.
+FOUND ON THE WAY, before anybody met them: another pace, picked in Your face, drew the face again while it still thought itself at rest, and it could have blinked half drawn (its check was red); a new icon had the name of an old one, and the old one was drawn (WORKING-AGREEMENTS has the rule; the eye caught it); "Stop it blinking" stood there with nothing to stop. AND ONE THAT WAS THERE: Your face's sheet stood taller than a phone on its side, its top above the screen; it is held inside the window now, and scrolls.

@@ -18,33 +18,67 @@ use it: the demo's own server, people signed in with passkeys, a finger on the g
   9. SOMEBODY ANSWERING A REPORT sees all of it, and can take it off alone; an account that goes takes it along.
  10. ITS FILE LOST ON THE WAY: the face draws itself and rests; and no page, console or CSP errors anywhere.
 
-BLINK_PART=<n>[,<m>] runs those sections only.
+BLINK_PART=<n>[,<m>] runs those sections only (calibration). BLINK_ENGINE=webkit asks another engine, where the finger is a mouse.
 """
+import hashlib
+import hmac
+import importlib.util
 import json
 import math
 import os
 import re
-import secrets
-import socket
-import sqlite3
-import owndb
-import subprocess
 import sys
 import tempfile
-import time
-import urllib.error
+import threading
 import urllib.parse
-import urllib.request
 from pathlib import Path
 
-from assertions import make_check
-
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "harness"))
-sys.path.insert(0, str(ROOT / "harness" / "tools"))
+sys.path[:0] = [str(ROOT), str(ROOT / "harness"), str(ROOT / "harness" / "tools")]
+
+from assertions import make_check  # noqa: E402
+import owndb  # noqa: E402
+
+try:
+    from playwright.sync_api import sync_playwright
+except ImportError as exc:
+    print(f"SUITE-SKIPPED: {exc}")
+    print("No assertions were executed. This is NOT evidence a face blinks.")
+    raise SystemExit(77)
+import clockfilm  # noqa: E402
+
+OWN = owndb.fresh(os.path.join(tempfile.mkdtemp(prefix="blink-"), "site.db"))
+os.environ.update({"DATABASE_URL": OWN.url, "SECRET_KEY": "harness-blink-suite", "SKRIBL_CSRF_PROTECT": "1", "SKRIBL_RATE_MAX_POSTS": "1000000",
+                   "SKRIBL_RATE_MAX_ATTEMPTS": "1000000", "SKRIBL_SOCIAL_HOME_HOSTS": "localhost", "BLOOBY_LOCK": "0"})
+for _k in ("SKRIBL_URL_PREFIX", "SKRIBL_FORCE_SECURE_COOKIES", "SKRIBL_SOCIAL"):
+    os.environ.pop(_k, None)
+
+from werkzeug.serving import make_server  # noqa: E402
+from app import app, db as orm  # noqa: E402
+import social.security as security  # noqa: E402
+from social.accounts import delete_person  # noqa: E402
+from social.models import Person, new_person_id, utcnow  # noqa: E402
+
+LIMITS = dict(security.LIMITS)
+for _bucket in LIMITS:
+    security.LIMITS[_bucket] = (10 ** 9, LIMITS[_bucket][1])
+with app.app_context():
+    orm.create_all()
+SRV = make_server("127.0.0.1", 0, app, threaded=True)
+threading.Thread(target=SRV.serve_forever, daemon=True).start()
+BASE = f"http://localhost:{SRV.server_port}"
+import logging  # noqa: E402
+logging.getLogger("werkzeug").setLevel(logging.ERROR)
+
 PART = os.environ.get("BLINK_PART", "")
+ENGINE = os.environ.get("BLINK_ENGINE", "chromium")
 results = []
 check = make_check(results, with_detail=True)
+PHONE = dict(viewport={"width": 402, "height": 812}, device_scale_factor=1, is_mobile=True, has_touch=True)
+DESK = dict(viewport={"width": 1280, "height": 860}, device_scale_factor=1)
+ERRS = []
+WATCH = ("document.addEventListener('securitypolicyviolation', e => (window.__csp = window.__csp || []).push(e.violatedDirective + ' ' + e.blockedURI));"
+         "try { sessionStorage.setItem('blooby.splash.launch', '1'); localStorage.setItem('blooby.splash.v1', '1'); } catch (e) {}")
 
 
 def part(n, label):
@@ -54,185 +88,65 @@ def part(n, label):
     return True
 
 
-try:
-    from playwright.sync_api import sync_playwright
-except ImportError as exc:
-    print(f"SUITE-SKIPPED: {exc}")
-    print("No assertions were executed. This is NOT evidence a face blinks.")
-    raise SystemExit(77)
-try:
-    import webauthn  # noqa: F401  -- the site's own dependency (constraints.txt)
-except ImportError as exc:
-    print(f"SUITE-SKIPPED: {exc} (pip install -r constraints.txt --require-hashes)")
-    raise SystemExit(77)
-import clockfilm  # noqa: E402
-
-
-def free_port():
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        return s.getsockname()[1]
-
-
-# ---- the demo's own server, with what the site's people need -------------------
-TMP = tempfile.mkdtemp(prefix="blink-")
-DB = os.path.join(TMP, "site.db")
-OWN = owndb.fresh(DB)
-LOG = os.path.join(TMP, "server.log")
-PORT = free_port()
-BASE = f"http://localhost:{PORT}"
-FIRST = "first-" + secrets.token_urlsafe(18)
-ENV = dict(os.environ, DATABASE_URL=OWN.url, SECRET_KEY="verify-blink-" + secrets.token_hex(8),
-           SKRIBL_CSRF_PROTECT="1", SKRIBL_SOCIAL_FIRST_INVITE=FIRST, SKRIBL_STAND_IN="0",
-           SKRIBL_TRUSTED_PROXIES="1", SKRIBL_RATE_MAX_POSTS="100000", SKRIBL_RATE_MAX_ATTEMPTS="100000")
-for k in ("SKRIBL_SOCIAL", "SKRIBL_URL_PREFIX", "SKRIBL_FORCE_SECURE_COOKIES", "SKRIBL_DEMO_IDENTITY",
-          "SKRIBL_DEMO_LOGIN_KEY", "SKRIBL_SOCIAL_HOSTS"):
-    ENV.pop(k, None)
-subprocess.run([sys.executable, "-c", "from app import app, db; app.app_context().push(); db.create_all()"],
-               cwd=ROOT, env=ENV, check=True, capture_output=True, timeout=120)
-_logf = open(LOG, "w")
-SERVER = subprocess.Popen([sys.executable, "-m", "flask", "--app", "app", "run", "--port", str(PORT), "--no-reload"],
-                          cwd=ROOT, env=ENV, stdout=_logf, stderr=subprocess.STDOUT)
-
-
-def _stop():
-    SERVER.terminate()
-    try:
-        SERVER.wait(10)
-    except subprocess.TimeoutExpired:
-        SERVER.kill()
-
-
-import atexit  # noqa: E402
-atexit.register(_stop)
-for _ in range(120):
-    try:
-        with urllib.request.urlopen(BASE + "/api/skribls?limit=1", timeout=2) as r:
-            if r.status == 200:
-                break
-    except Exception:
-        time.sleep(0.25)
-else:
-    print(f"server on {PORT} did not answer; {open(LOG).read()[-800:]}")
-    raise SystemExit(1)
-
-PHONE = dict(viewport={"width": 402, "height": 874}, device_scale_factor=1, is_mobile=True, has_touch=True)
-DESK = dict(viewport={"width": 1280, "height": 860}, device_scale_factor=1)
-ERRS = []
-WATCH = ("document.addEventListener('securitypolicyviolation', e => "
-         "(window.__csp = window.__csp || []).push(e.violatedDirective + ' ' + e.blockedURI));")
-_addr = [0]
-
-
-def address():
-    _addr[0] += 1
-    return f"10.{70 + _addr[0] // 250}.{_addr[0] % 250}.9"
+def stopped(n, exc):
+    """A section that cannot go on is a red row of its own, never a stop."""
+    said_ = str(exc).splitlines()[0][:200] if str(exc) else ""
+    check(f"section {n} ran to its end", False, f"{type(exc).__name__}: {said_}")
 
 
 def db(sql, args=()):
     con = OWN.connect()
     try:
-        out = con.execute(sql, args).fetchall()
+        cur = con.execute(sql, args)
+        out = cur.fetchall() if sql.lstrip().lower().startswith("select") else []
         con.commit()
         return out
     finally:
         con.close()
 
 
-def cli(*args):
-    out = subprocess.run([sys.executable, "-m", "flask", "--app", "app", "social", *args, "--base", BASE],
-                         cwd=ROOT, env=ENV, capture_output=True, text=True, timeout=120)
-    return out.stdout.strip().splitlines()[-1] if out.returncode == 0 else None
+class Someone:
+    """Somebody on the site: signed in by the site's own cookie, asked for with no browser."""
 
-
-#: Is this page one of the site's (it wears the site's stylesheet), rather than the Pad's, Flip's or none? Their
-#: addresses do not say since Dec 21: the site is at the top, as they are.
-ON_THE_SITE = "() => !!document.querySelector('link[rel=stylesheet][href*=\"/social/static/social.css\"]')"
-
-
-class Person:
-    """One browser with its own passkey, from an address of its own."""
-
-    def __init__(self, b, screen="phone", scheme="light"):
-        self.xff = address()
-        self.ctx = b.new_context(color_scheme=scheme, extra_http_headers={"X-Forwarded-For": self.xff},
-                                 **(PHONE if screen == "phone" else DESK))
-        self.ctx.add_init_script(WATCH)
-        self.pg = self.ctx.new_page()
-        tag = f"{screen}/{scheme}"
-        self.pg.on("pageerror", lambda e: ERRS.append(f"{tag} pageerror: {e} @ {self.pg.url}"))
-        self.pg.on("console", lambda m: ERRS.append(f"{tag} console {m.type}: {m.text[:160]}")
-                   if m.type == "error" and "Failed to load resource" not in m.text else None)
-        cdp = self.ctx.new_cdp_session(self.pg)
-        cdp.send("WebAuthn.enable")
-        cdp.send("WebAuthn.addVirtualAuthenticator", {"options": {
-            "protocol": "ctap2", "transport": "internal", "hasResidentKey": True, "hasUserVerification": True,
-            "isUserVerified": True, "automaticPresenceSimulation": True}})
-        self.handle = None
+    def __init__(self, handle, name, admin=False):
+        with app.app_context():
+            p = Person(public_id=new_person_id(), handle=handle, handle_key=handle, display_name=name, user_handle=os.urandom(32), session_gen=1, age_confirmed_at=utcnow(), is_admin=admin)
+            orm.session.add(p)
+            orm.session.commit()
+            self.id, self.public_id, self.handle = p.id, p.public_id, handle
+        self.sid = "blink-" + self.public_id[-12:]
+        with app.test_request_context("/"):
+            self.cookie = security.site().serializer.dumps({"s": self.sid, "p": self.public_id, "g": 1})
+            self.token = security._b64(hmac.new(security.site().key, ("csrf|" + self.sid).encode(), hashlib.sha256).digest())
+        self.c = app.test_client()
+        self.c.set_cookie(security.COOKIE, self.cookie, domain="localhost")
 
     def api(self, method, path, body=None, token=True):
-        """A request as this person from their own page (its token, its Origin)."""
-        if not self.pg.evaluate(ON_THE_SITE):
-            self.pg.goto(BASE + "/explore")
-        return self.pg.evaluate("""async ([m, p, b, t]) => {
-          const tok = t ? ((document.querySelector('meta[name="social-csrf"]') || {}).content || '') : '';
-          const h = { 'Content-Type': 'application/json' }; if (tok) h['X-Social-CSRF'] = tok;
-          const r = await fetch(p, { method: m, credentials: 'same-origin', headers: h, redirect: 'manual',
-                                     body: b === null ? undefined : JSON.stringify(b) });
-          let j = null; try { j = await r.json(); } catch (e) {}
-          return [r.status, j]; }""", [method, path, body, token])
-
+        r = self.c.open(path, method=method, json=body, headers={security.CSRF_HEADER: self.token} if token else {}, base_url=BASE)
+        return [r.status_code, r.get_json(silent=True)]
 
 
 def browser_as(b, who, screen="phone", scheme="light", reduced=False, init=None):
-    kw = {"reduced_motion": "reduce"} if reduced else {}
-    ctx = b.new_context(color_scheme=scheme, extra_http_headers={"X-Forwarded-For": who.xff if who else address()},
-                        **(PHONE if screen == "phone" else DESK), **kw)
+    ctx = b.new_context(color_scheme=scheme, **(PHONE if screen == "phone" else DESK), **({"reduced_motion": "reduce"} if reduced else {}))
+    ctx.set_default_timeout(15000)
     ctx.add_init_script(WATCH)
     if init:
         ctx.add_init_script(init)
     if who:
-        ctx.add_cookies([{k: v for k, v in c.items() if k in ("name", "value", "domain", "path", "httpOnly",
-                                                             "sameSite", "secure", "expires")}
-                         for c in who.ctx.cookies(BASE)])
+        ctx.add_cookies([{"name": security.COOKIE, "value": who.cookie, "url": BASE}])
     pg = ctx.new_page()
     tag = f"{screen}/{scheme}{' reduced' if reduced else ''} as {who.handle if who else 'nobody'}"
     pg.on("pageerror", lambda e: ERRS.append(f"{tag} pageerror: {e} @ {pg.url}"))
-    pg.on("console", lambda m: ERRS.append(f"{tag} console {m.type}: {m.text[:160]}")
-          if m.type == "error" and "Failed to load resource" not in m.text else None)
+    pg.on("console", lambda m: ERRS.append(f"{tag} console {m.type}: {m.text[:160]}") if m.type == "error" and "Failed to load resource" not in m.text else None)
     return ctx, pg
 
 
 def close_ctx(ctx, pg):
     try:
         ERRS.extend(f"csp: {v}" for v in pg.evaluate("() => window.__csp || []"))
-    except Exception:
+    except Exception:  # noqa: BLE001 -- a page on its way somewhere
         pass
     ctx.close()
-
-
-_people = {}
-
-
-def someone(b, handle, name):
-    """Somebody who joined through an invite (the first through the first
-    invite code), signed in, in a browser of their own."""
-    if handle in _people:
-        return _people[handle]
-    p = Person(b)
-    link = (BASE + "/join#" + FIRST) if not db("select id from social_people limit 1") else cli("invite")
-    pg = p.pg
-    pg.goto(link)
-    pg.wait_for_function("() => { const c = document.querySelector('[data-link]'); return !!c && !c.classList.contains('is-checking'); }",
-                         timeout=15000)
-    pg.fill("#joinName", name)
-    pg.fill("#joinHandle", handle)
-    pg.check("#joinAge")
-    with pg.expect_navigation(timeout=20000):
-        pg.click("form[data-passkey] button[type=submit]")
-    p.handle = handle
-    _people[handle] = p
-    return p
 
 
 def go(pg, path, wait=500):
@@ -241,24 +155,8 @@ def go(pg, path, wait=500):
 
 
 def tap(pg, sel):
-    """A finger on a phone, a click on a desk; aria-disabled is pressed too."""
     loc = pg.locator(sel).first
-    if pg.viewport_size["width"] < 640:
-        loc.tap(force=True, timeout=5000)
-    else:
-        loc.click(force=True, timeout=5000)
-
-
-def press(pg, sel):
-    """A button's own click, without waiting for it to be pressable."""
-    pg.evaluate("(s) => { const e = document.querySelector(s); if (e) e.click(); }", sel)
-
-
-def stopped(n, exc):
-    """A section that cannot go on is a red row of its own, never a stop."""
-    said = str(exc).splitlines()[0][:200] if str(exc) else ""
-    check(f"section {n} ran to its end", False, f"{type(exc).__name__}: {said}")
-
+    (loc.tap if pg.viewport_size["width"] < 640 else loc.click)(force=True, timeout=5000)
 
 
 INK, PURPLE, PINK, PAPER = "#1f1b2e", "#7c5cff", "#ff9db4", "#f6f2ea"
@@ -321,16 +219,25 @@ def let_blink(who):
 
 
 class Finger:
+    """A finger on the glass; in an engine that has none to lend, a mouse."""
+
     def __init__(self, pg):
-        self.pg, self.cdp = pg, pg.context.new_cdp_session(pg)
+        self.pg, self.cdp = pg, pg.context.new_cdp_session(pg) if ENGINE == "chromium" else None
 
     def down(self, x, y):
+        if not self.cdp:
+            self.pg.mouse.move(x, y)
+            return self.pg.mouse.down()
         self.cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": x, "y": y, "id": 1}]})
 
     def to(self, x, y):
+        if not self.cdp:
+            return self.pg.mouse.move(x, y)
         self.cdp.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [{"x": x, "y": y, "id": 1}]})
 
     def up(self):
+        if not self.cdp:
+            return self.pg.mouse.up()
         self.cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
 
     def line(self, pts):
@@ -369,7 +276,8 @@ STAGE = """([x0, y0, x1, y1]) => { const c = document.querySelector('[data-blink
 LEFT, RIGHT, BROW, CHEEK = [196, 286, 284, 374], [423, 286, 511, 374], [180, 236, 300, 272], [170, 414, 222, 466]
 #: The page's own face as its player has it: its canvas, whole, as a hash; and its two eyes.
 EYES = """() => { const f = document.querySelector('.prof-face [data-skribl-face]'), c = f.querySelector('.skribl-inline-canvas'), k = c.width / 707, g = c.getContext('2d');
-  const read = (x0, y0, x1, y1) => { const w = Math.round((x1 - x0) * k), h = Math.round((y1 - y0) * k), d = g.getImageData(Math.round(x0 * k), Math.round(y0 * k), w, h).data; let purple = 0, top = -1, ink = []; for (let y = 0; y < h; y++) { let n = 0; for (let x = 0; x < w; x++) { const i = (y * w + x) * 4; purple += d[i + 2] > 200 && d[i] < 160; n += d[i] < 90 && d[i + 2] < 90; } ink.push(n); if (n && top < 0) top = y; } return { purple, top: top < 0 ? null : +(y0 + top / k).toFixed(1), ink: ink.reduce((a, b) => a + b, 0) }; };
+  const read = (x0, y0, x1, y1) => { const w = Math.round((x1 - x0) * k), h = Math.round((y1 - y0) * k), d = g.getImageData(Math.round(x0 * k), Math.round(y0 * k), w, h).data; let purple = 0, top = -1, ink = []; for (let y = 0; y < h; y++) { let n = 0; for (let x = 0; x < w; x++) { const i = (y * w + x) * 4; purple += d[i + 2] > 200 && d[i] < 160; n += d[i] < 90 && d[i + 2] < 90; } ink.push(n); if (n && top < 0) top = y; } const cols = new Set(); for (let y = Math.max(0, top); top >= 0 && y < Math.min(h, top + 13 * k); y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4; if (d[i] < 90 && d[i + 2] < 90) cols.add(x); }
+    return { purple, top: top < 0 ? null : +(y0 + top / k).toFixed(1), across: Math.round(cols.size / k), ink: ink.reduce((a, b) => a + b, 0) }; };
   const all = g.getImageData(0, 0, c.width, c.height).data; let h = 0; for (let i = 0; i < all.length; i += 1) h = (h * 31 + all[i]) | 0; const s = f._skriblBlink && f._skriblBlink.state();
   return { all: h, left: read(196, 286, 284, 374), right: read(423, 286, 511, 374), s: s ? { mode: s.mode, down: +s.down.toFixed(3), held: s.held, ready: s.ready, seen: s.seen, places: s.places } : null }; }"""
 RESTS = "() => { const f = document.querySelector('.prof-face [data-skribl-face]'), s = f && f._skriblBlink && f._skriblBlink.state(); return !!s && s.ready && s.mode === 'rest'; }"
@@ -384,8 +292,8 @@ def asked(pg):
 
 
 with sync_playwright() as p:
-    b = p.chromium.launch()
-    juno, ben, nia = someone(b, "juno", "Juno Vale"), someone(b, "ben", "Ben Ode"), someone(b, "nia", "Nia Osei")
+    b = getattr(p, ENGINE).launch()
+    juno, ben, nia = Someone("juno", "Juno Vale", admin=True), Someone("ben", "Ben Ode"), Someone("nia", "Nia Osei")
     set_face(juno)
     set_face(ben)
 
@@ -566,7 +474,9 @@ with sync_playwright() as p:
                 check(f"{screen}: it draws itself first, eyes open, and once it has it blinks: down in some 80 ms, shut a moment, up in 135",
                       early == [True, False] and 3 <= len(first) <= 6 and 40 <= shut[-1][0] - shut[0][0] <= 110 and 6 <= len(last) <= 10 and 450 <= first[0][0] - rows[0][0] <= 1100, json.dumps([early, len(first), len(shut), len(last), first[0][0] - rows[0][0]]))
                 lids = [r[1]["left"]["top"] for r in first]
-                check(f"{screen}: ...a lid that comes down from the top of each eye, the lashes on its edge, never back up on the way; both at once", all(z >= a - 0.6 for a, z in zip(lids, lids[1:])) and lids[-1] - still_["left"]["top"] > 20 and all(r[1]["left"]["ink"] > 0 and abs(r[1]["left"]["top"] - r[1]["right"]["top"]) < 3 for r in downs),
+                part_way = [r[1]["left"]["across"] for r in downs if 0.12 < r[1]["s"]["down"] < 0.6]      # (lower, they are where they were drawn)
+                check(f"{screen}: ...with the line of the lashes on its edge, right across the eye, half shut as shut", len(part_way) >= 2 and min(part_way) >= 70, json.dumps(part_way))
+                check(f"{screen}: ...a lid that comes down from the top of each eye, never back up on the way; both at once", all(z >= a - 0.6 for a, z in zip(lids, lids[1:])) and lids[-1] - still_["left"]["top"] > 20 and all(r[1]["left"]["ink"] > 0 and abs(r[1]["left"]["top"] - r[1]["right"]["top"]) < 3 for r in downs),
                       json.dumps([still_["left"]["top"], lids]))
                 check(f"{screen}: ...shut, there is nothing of the open eye", all(r[1]["left"]["purple"] == r[1]["right"]["purple"] == 0 for r in shut) and still_["left"]["purple"] > 50, json.dumps([still_["left"], shut[0][1]["left"]]))
                 check(f"{screen}: ...and what is left when it has is the very picture there was, every dot", rows[-1][1]["all"] == still_["all"] and shut[0][1]["all"] != still_["all"], json.dumps([still_["all"], rows[-1][1]["all"]]))
@@ -596,10 +506,14 @@ with sync_playwright() as p:
             check("a finger kept on a face shuts its eyes for as long as it is there, and they open when it goes, every dot as it was", a["left"]["purple"] == z["left"]["purple"] == 0 and a["s"]["held"] and z["s"]["mode"] == "shut" and after["all"] == open_["all"], json.dumps([a["s"], z["s"]["mode"], after["all"] == open_["all"]]))
             f.down(x, y)
             pg.wait_for_timeout(200)
-            for k in range(1, 14):
-                f.to(x, y - 14 * k)
-                pg.wait_for_timeout(16)
-            f.up()
+            if ENGINE == "chromium":
+                for k in range(1, 14):
+                    f.to(x, y - 14 * k)
+                    pg.wait_for_timeout(16)
+            else:      # (a mouse scrolls nothing: the page is told as an engine tells it, and is scrolled)
+                pg.evaluate("() => { window.dispatchEvent(new PointerEvent('pointercancel', { bubbles: true })); window.scrollBy(0, 182); }")
+                pg.wait_for_timeout(300)
+            f.up() if ENGINE == "chromium" else None
             pg.wait_for_timeout(700)
             gone = pg.evaluate("() => { const t = document.scrollingElement.scrollTop || document.body.scrollTop; return [t, document.querySelector('.prof-face [data-skribl-face]')._skriblBlink.state()]; }")
             check("a finger that goes on to scroll the page scrolls it, and the face is let go", gone[0] > 60 and not gone[1]["held"] and gone[1]["mode"] in ("rest", "up"), json.dumps(gone))
@@ -759,7 +673,6 @@ with sync_playwright() as p:
                    "too many lines": said([(INK, 9, SHUT[0][2])] * 61, []), "too many points": said([(INK, 9, [(100 + i % 400, 300) for i in range(3100)])], []), "a line that is not one": dict(good, gone=[-1]), "gone, a word": dict(good, gone="all"), "a colour that is not one": dict(good, gone=[[2, "fur"]]), "a pair that is not one": dict(good, gone=[[2]])}
             let_blink(juno)
             was = db(KEPT, ("juno",))
-            import importlib.util
             spec = importlib.util.spec_from_file_location("blink_alone", ROOT / "social" / "blink.py")
             alone = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(alone)
@@ -808,7 +721,9 @@ with sync_playwright() as p:
             close_ctx(ctx, pg)
             check("...and takes it off alone: kept, shown to nobody, the face untouched", note.startswith("Their face keeps its eyes open now") and len(rows) == 1 and rows[0][2] is not None and theirs == 0 and face_of("ben"), f"{note!r} {len(rows)} {theirs}")
             let_blink(ben)
-            subprocess.run([sys.executable, "-c", "from app import app, db\nfrom social.accounts import delete_person\nfrom social.models import Person\nwith app.app_context():\n    who = db.session.query(Person).filter_by(handle='ben').one(); delete_person(db.session, who.id); db.session.commit()"], cwd=ROOT, env=ENV, check=True, capture_output=True, timeout=120)
+            with app.app_context():
+                delete_person(orm.session, ben.id)
+                orm.session.commit()
             check("an account that goes takes them all along", db("select count(*) from social_blinks where person_id not in (select id from social_people)")[0][0] == 0 and db("select count(*) from social_people where handle = 'ben'")[0][0] == 0, str(db("select count(*) from social_blinks")))
         except Exception as exc:  # noqa: BLE001
             stopped(9, exc)
@@ -826,7 +741,6 @@ with sync_playwright() as p:
             check("without its file the face draws itself and rests, its eyes open", v["s"] is None and v["left"]["purple"] > 50, json.dumps(v["left"]))
         except Exception as exc:  # noqa: BLE001
             stopped(10, exc)
-    ERRS.extend(f"csp: {v}" for x in (juno, nia) for v in (x.pg.evaluate("() => window.__csp || []") if x.pg.url.startswith(BASE) else []))
     check("no page, console or CSP errors", not ERRS, "; ".join(ERRS[:4]))
     b.close()
 

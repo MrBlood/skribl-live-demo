@@ -2207,6 +2207,14 @@ stays a sleep.
   fetched; a visitor seeing it, for a face drawn in a second and one drawn in a
   minute; Reduce Motion; what is refused, and one that did not reach the account.
   `PACE_PART=<n>[,<m>]` runs those sections.
+- `verify_blink.py` — a face that blinks (docs/SOCIAL-SITE.md section 174), on a
+  server of its own, with a finger: the row and its step, on small phones, one on
+  its side and a computer; what goes under a closed eye and what does not, a
+  painted eye taking the colour round it, Undo dot for dot; kept beside the face;
+  the lid, every frame of it by a clock that is held; a finger on it; where it
+  does not blink; a face added to, a new one, another pace, stopped; what is
+  refused; a report; an account that goes; its file lost.
+  `BLINK_PART=<n>[,<m>]` runs those sections.
 - `verify_keepsheet.py` — what is put on the Post sheet is kept with the drawing
   (docs/SOCIAL-SITE.md section 147), on a server of its own, with a real pen on
   the Pad's and Flip's own pages and over the site's: the wrap (a ready-made
