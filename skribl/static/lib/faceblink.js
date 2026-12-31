@@ -206,7 +206,7 @@
     function met(e) { if (e.pointerType === 'mouse' && mode === 'rest' && ready === true && !still()) { twice = false; go('down', DOWN); } }      // (a mouse has no finger to keep there: it is blinked at as it comes)
     hand.addEventListener('pointerdown', touched); hand.addEventListener('pointerenter', met);
     ['pointerup', 'pointercancel', 'blur'].forEach(function (n) { global.addEventListener(n, release, true); });
-    if (global.IntersectionObserver) { io = new global.IntersectionObserver(function (es) { seen = es[es.length - 1].isIntersecting; if (mode === 'rest') { global.clearTimeout(timer); if (seen) rest(true); } }); io.observe(face); }
+    if (global.IntersectionObserver) { io = new global.IntersectionObserver(function (es) { if (!face.isConnected) return stop(); seen = es[es.length - 1].isIntersecting; if (mode === 'rest') { global.clearTimeout(timer); if (seen) rest(true); } }); io.observe(face); }
 
     /* It is drawing itself: once it has, it blinks. */
     function wait() {

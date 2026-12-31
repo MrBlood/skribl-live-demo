@@ -100,18 +100,22 @@
       eyes = eyes.filter(function (o) { if (o.at[0] > e.at[2] || o.at[2] < e.at[0] || o.at[1] > e.at[3] || o.at[3] < e.at[1]) return true; e.at = [Math.min(o.at[0], e.at[0]), Math.min(o.at[1], e.at[1]), Math.max(o.at[2], e.at[2]), Math.max(o.at[3], e.at[3])]; e.of = e.of.concat(o.of); return false; });
       eyes.push(e);
     });
-    function most(e, far) {      // the colour most of an oval round (or in) it is
-      var n = {}, best = '', m = 0, cx = (e.at[0] + e.at[2]) / 2, cy = (e.at[1] + e.at[3]) / 2, rx = (e.at[2] - e.at[0]) / 2, ry = (e.at[3] - e.at[1]) / 2;
+    // How much of an oval round (or in) an eye is of which colour: `low`, the cheek's side of it counts twice, since over an eye there may be hair.
+    function tell(e, far, low) {
+      var n = {}, all = 0, cx = (e.at[0] + e.at[2]) / 2, cy = (e.at[1] + e.at[3]) / 2, rx = (e.at[2] - e.at[0]) / 2, ry = (e.at[3] - e.at[1]) / 2;
       far.forEach(function (f) { for (var a = 0; a < 6.28; a += 0.26) {
-        var x = Math.round((cx + Math.cos(a) * (rx * f[0] + f[1])) * s), y = Math.round((cy + Math.sin(a) * (ry * f[0] + f[1])) * s);
+        var x = Math.round((cx + Math.cos(a) * (rx * f[0] + f[1])) * s), y = Math.round((cy + Math.sin(a) * (ry * f[0] + f[1])) * s), w = low && Math.sin(a) > -0.3 ? 2 : 1;
         if (x < 0 || y < 0 || x >= c.width || y >= c.height) continue;
         var d = g.getImageData(x, y, 1, 1).data, h = d[3] < 128 ? '' : '#' + [d[0], d[1], d[2]].map(function (v) { return ('0' + v.toString(16)).slice(-2); }).join('');
-        if ((n[h] = (n[h] || 0) + 1) > m) { m = n[h]; best = h; }
+        n[h] = (n[h] || 0) + w; all += w;
       } });
-      return best;
+      return { most: Object.keys(n).sort(function (p, q) { return n[q] - n[p]; })[0] || '', of: function (h) { return (n[h] || 0) / (all || 1); } };
     }
     var out = {};
-    eyes.forEach(function (e) { var round = most(e, [[1, 4], [1, 8]]), here = most(e, [[0.2, 0], [0.5, 0], [0.75, 0]]); e.of.forEach(function (i) { out[i] = round && round !== here ? [i, round] : i; }); });
+    eyes.forEach(function (e) {
+      var round = tell(e, [[1, 4], [1, 8]], true), here = tell(e, [[0.2, 0], [0.5, 0], [0.75, 0]]).most, hole = round.most && round.most !== here && round.of(here) < 0.25;      // (what shows there is about it too: no hole)
+      e.of.forEach(function (i) { out[i] = hole ? [i, round.most] : i; });
+    });
     return all.map(function (i) { return out[i]; });
   }
   function lay(g, c, a) { var m = Math.min(c.width, c.height); g.globalAlpha = a; g.drawImage(c, (c.width - m) / 2, (c.height - m) / 2, m, m, 0, 0, art.width, art.height); g.globalAlpha = 1; }

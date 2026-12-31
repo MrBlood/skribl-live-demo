@@ -53,6 +53,7 @@ os.environ.update({"DATABASE_URL": OWN.url, "SECRET_KEY": "harness-blink-suite",
 for _k in ("SKRIBL_URL_PREFIX", "SKRIBL_FORCE_SECURE_COOKIES", "SKRIBL_SOCIAL"):
     os.environ.pop(_k, None)
 
+from sqlalchemy import event  # noqa: E402
 from werkzeug.serving import make_server  # noqa: E402
 from app import app, db as orm  # noqa: E402
 import social.security as security  # noqa: E402
@@ -281,7 +282,16 @@ EYES = """() => { const f = document.querySelector('.prof-face [data-skribl-face
   const all = g.getImageData(0, 0, c.width, c.height).data; let h = 0; for (let i = 0; i < all.length; i += 1) h = (h * 31 + all[i]) | 0; const s = f._skriblBlink && f._skriblBlink.state();
   return { all: h, left: read(196, 286, 284, 374), right: read(423, 286, 511, 374), s: s ? { mode: s.mode, down: +s.down.toFixed(3), held: s.held, ready: s.ready, seen: s.seen, places: s.places } : null }; }"""
 RESTS = "() => { const f = document.querySelector('.prof-face [data-skribl-face]'), s = f && f._skriblBlink && f._skriblBlink.state(); return !!s && s.ready && s.mode === 'rest'; }"
+#: ...and it is `m` now ('shut', 'rest').
+IS = "(m) => document.querySelector('.prof-face [data-skribl-face]')._skriblBlink.state().mode === m"
 DRAWN = "() => { const f = document.querySelector('.prof-face [data-skribl-face]'), p = f && f._skriblPlayer && f._skriblPlayer.state(); return !!p && p.loaded && p.state !== 'playing' && p.elapsedMs >= p.totalMs; }"
+
+
+def settled(pg):
+    """A face that has drawn itself and blinked its first; and, its chance being even, one that does not again for five seconds of its own."""
+    pg.evaluate("() => { Math.random = () => 0.5; }")
+    pg.wait_for_function("() => { const f = document.querySelector('.prof-face [data-skribl-face]'), s = f && f._skriblBlink && f._skriblBlink.state(); return !!s && s.ready && ['down', 'shut', 'up'].includes(s.mode); }", timeout=20000)
+    pg.wait_for_function(IS, arg="rest", timeout=9000)
 
 
 def asked(pg):
@@ -362,7 +372,7 @@ with sync_playwright() as p:
             f.line(on_stage(pg, arc(300, 406, 610, 10)))      # (under the smile, touching nothing)
             pg.wait_for_timeout(700)
             both = read()
-            gone = pg.evaluate("() => { const S = SkriblFaceFrame, d = [...document.querySelectorAll('[data-skribl-face]')].find((f) => f._skriblDrawing)._skriblDrawing; return [S.under(d, [{ p: [{ x: 300, y: 610, w: 9 }, { x: 350, y: 620, w: 9 }, { x: 406, y: 610, w: 9 }] }]), S.under(d, [{ p: [{ x: 240, y: 330, w: 9 }] }])]; }")
+            gone = pg.evaluate("() => { const S = SkriblFaceFrame, d = [...document.querySelectorAll('[data-skribl-face]')].find((f) => f._skriblDrawing)._skriblDrawing; return [S.under(d, [{ p: [{ x: 300, y: 610, w: 9 }, { x: 350, y: 620, w: 9 }, { x: 406, y: 610, w: 9 }] }]), S.under(d, [{ p: [{ x: 240, y: 332, w: 16 }] }])]; }")
             check("both eyes, one after the other; and a line that touches nothing takes nothing's place, nor does a dot", both["left"]["bare"] == both["right"]["bare"] == 0 and both["cheek"]["hash"] == was["cheek"]["hash"] and both["brow"]["hash"] == was["brow"]["hash"] and gone == [[], []], json.dumps([both["left"], both["right"], gone]))
             for _ in range(3):
                 tap(pg, ".blink-undo")
@@ -371,15 +381,25 @@ with sync_playwright() as p:
             f.line(on_stage(pg, arc(262, 445, 480, 42)))
             pg.wait_for_timeout(700)
             mouth = pg.evaluate(STAGE, [262, 466, 445, 540])
+            # HAIR OVER AN EYE, skin under it, and the eye drawn on the skin: its lid is no hair.
+            set_face(ben, [("#ffe3d3", 200, [(200, 420), (500, 420)]), ("#ffe3d3", 90, [(150, 345), (560, 345)]), (PURPLE, 70, [(120, 262), (590, 262)]), (INK, 9, ring(240, 330, 34)), (INK, 9, ring(467, 330, 34))])
+            c2, p2 = browser_as(b, ben)
+            go(p2, "/@ben", wait=3800)
+            step(p2)
+            Finger(p2).line(on_stage(p2, arc(204, 276, 342, 16)))
+            p2.wait_for_timeout(900)
+            lid = p2.evaluate("() => { const c = document.querySelector('[data-blink-face]'), k = c.width / 707, d = c.getContext('2d').getImageData(Math.round(240 * k), Math.round(322 * k), 1, 1).data; return [d[0], d[1], d[2]]; }")
+            close_ctx(c2, p2)
+            check("under a fringe a lid is the colour of the skin, not of the hair", lid == [255, 227, 211], str(lid))
             # A PAINTED FACE: fur round an eye and none under it, and a pupil half over its edge (the pug's).
             fur = "#fbe1c0"
-            set_face(ben, [(fur, 60, ring(240, 330, 62, 40, 1.1)), (fur, 60, ring(467, 330, 62, 40, 1.1)), ("#ffffff", 30, ring(240, 330, 16, 16, 1.1)), (INK, 9, ring(240, 330, 34)), (INK, 18, ring(272, 326, 5, 10, 1.5)),
+            set_face(ben, [(fur, 60, ring(240, 330, 62, 40, 1.1)), (fur, 60, ring(467, 330, 62, 40, 1.1)), ("#ffffff", 30, ring(240, 330, 16, 16, 1.1)), (INK, 9, ring(240, 330, 34)), (INK, 18, ring(270, 306, 5, 10, 1.5)),
                            ("#ffffff", 30, ring(467, 330, 16, 16, 1.1)), (INK, 9, ring(467, 330, 34))])
             c2, p2 = browser_as(b, ben)
             go(p2, "/@ben", wait=3800)
             step(p2)
             COL = "([x, y]) => { const c = document.querySelector('[data-blink-face]'), k = c.width / 707, d = c.getContext('2d').getImageData(Math.round(x * k), Math.round(y * k), 1, 1).data; return [d[0], d[1], d[2], d[3]]; }"
-            spots = [(240, 312), (240, 330), (274, 326), (216, 322)]
+            spots = [(240, 312), (240, 330), (270, 306), (216, 322)]
             open_ = [p2.evaluate(COL, q) for q in spots]
             Finger(p2).line(on_stage(p2, arc(204, 276, 342, 16)))
             p2.wait_for_timeout(900)
@@ -489,21 +509,23 @@ with sync_playwright() as p:
         try:
             ctx, pg = browser_as(b, ben)
             go(pg, "/@juno")
-            pg.wait_for_function(RESTS, timeout=20000)
+            settled(pg)
             pg.evaluate("() => { const s = document.createElement('div'); s.style.height = '1500px'; document.querySelector('.prof-page').appendChild(s); }")      # (a page long enough to scroll)
             f, r = Finger(pg), pg.locator(".prof-face").bounding_box()
             x, y = r["x"] + r["width"] / 2, r["y"] + r["height"] * 0.7
-            pg.wait_for_function(RESTS, timeout=9000)
+            pg.evaluate("""() => { const b = document.querySelector('.prof-face [data-skribl-face]')._skriblBlink; window.__lags = [];
+              addEventListener('pointerdown', () => { const t0 = performance.now(); (function look() { if (b.state().mode === 'shut') window.__lags.push(Math.round(performance.now() - t0)); else if (performance.now() - t0 < 5000) setTimeout(look, 4); })(); }); }""")
             open_ = pg.evaluate(EYES)
             f.down(x, y)
-            pg.wait_for_timeout(330)
+            pg.wait_for_function(IS, arg="shut", timeout=9000)
             a = pg.evaluate(EYES)
-            pg.wait_for_timeout(1500)
+            pg.wait_for_timeout(1500)      # (longer than any blink of its own)
             z = pg.evaluate(EYES)
             f.up()
-            pg.wait_for_timeout(500)
+            pg.wait_for_function(IS, arg="rest", timeout=9000)
             after = pg.evaluate(EYES)
-            check("a finger kept on a face shuts its eyes for as long as it is there, and they open when it goes, every dot as it was", a["left"]["purple"] == z["left"]["purple"] == 0 and a["s"]["held"] and z["s"]["mode"] == "shut" and after["all"] == open_["all"], json.dumps([a["s"], z["s"]["mode"], after["all"] == open_["all"]]))
+            lags = pg.evaluate("() => window.__lags")
+            check("a finger kept on a face shuts its eyes for as long as it is there, and they open when it goes, every dot as it was", a["left"]["purple"] == z["left"]["purple"] == 0 and a["s"]["held"] and z["s"]["mode"] == "shut" and after["all"] == open_["all"], json.dumps([a["s"], z["s"]["mode"], after["all"] == open_["all"], "shut after, ms", lags]))
             f.down(x, y)
             pg.wait_for_timeout(200)
             if ENGINE == "chromium":
@@ -520,14 +542,20 @@ with sync_playwright() as p:
             close_ctx(ctx, pg)
             ctx, pg = browser_as(b, ben, screen="desk")
             go(pg, "/@juno")
-            pg.wait_for_function(RESTS, timeout=20000)
+            settled(pg)
             r = pg.locator(".prof-face").bounding_box()
+            pg.evaluate("() => { const f = document.querySelector('.prof-face [data-skribl-face]')._skriblBlink; window.__seen = []; (function look() { const s = f.state(); window.__seen.push([s.mode, s.down]); window.__look = requestAnimationFrame(look); })(); }")
             pg.mouse.move(r["x"] + 60, r["y"] + 120)
+            pg.wait_for_function("() => window.__seen.some((s) => s[1] > .9) && window.__seen[window.__seen.length - 1][0] === 'rest'", timeout=9000)
+            pg.wait_for_timeout(700)
+            hello = [q[0] for q in pg.evaluate("() => { cancelAnimationFrame(window.__look); return window.__seen; }")]
+            check("a mouse that comes to it is blinked at, once, and it rests again", hello[-1] == "rest" and len([1 for a, z in zip(["rest"] + hello, hello) if a == "rest" and z != "rest"]) == 1, json.dumps([hello[:3], hello[-3:], len(hello)]))
             pg.mouse.down()
-            pg.wait_for_timeout(330)
+            pg.wait_for_function(IS, arg="shut", timeout=9000)
+            pg.wait_for_timeout(700)
             m = pg.evaluate(EYES)
             pg.mouse.up()
-            pg.wait_for_timeout(500)
+            pg.wait_for_function(IS, arg="rest", timeout=9000)
             up_ = pg.evaluate(EYES)
             close_ctx(ctx, pg)
             check("...and a mouse kept down the same", m["left"]["purple"] == 0 and m["s"]["mode"] == "shut" and up_["left"]["purple"] > 50, json.dumps([m["s"], up_["left"]]))
@@ -540,8 +568,11 @@ with sync_playwright() as p:
             pg.wait_for_timeout(180)
             mid = pg.evaluate(EYES)["s"]["held"]
             f.up()
-            pg.wait_for_timeout(700)
-            sheet = pg.evaluate("() => document.getElementById('faceSheet').classList.contains('is-open')")
+            try:
+                pg.wait_for_function("() => document.getElementById('faceSheet').classList.contains('is-open')", timeout=6000)
+                sheet = True
+            except Exception:  # noqa: BLE001 -- it never came: the row says so
+                sheet = False
             close_ctx(ctx, pg)
             check("on your own page your face shuts its eyes under your finger too, and a tap on it is still the way to Your face", mid and sheet, f"held {mid}, sheet {sheet}")
         except Exception as exc:  # noqa: BLE001
@@ -585,8 +616,15 @@ with sync_playwright() as p:
             away = pg.evaluate("() => window.__b")
             pg.evaluate("() => { window.scrollTo(0, 0); document.body.scrollTop = 0; }")
             pg.wait_for_function("() => window.__b > 0", timeout=9000)
-            close_ctx(ctx, pg)
             check("out of sight it does nothing at all, and is itself again when it is back", away == 0, f"{away} looks found it blinking")
+            pg.evaluate("() => { clearInterval(window.__t); window.__f = document.querySelector('.prof-face [data-skribl-face]'); window.__f.remove(); }")
+            try:
+                pg.wait_for_function("() => window.__f._skriblBlink.state().mode === 'off'", timeout=5000)
+                off = True
+            except Exception:  # noqa: BLE001 -- it goes on: the row says so
+                off = False
+            close_ctx(ctx, pg)
+            check("taken off the page it stops for good, with nothing of it left listening", off, "")
         except Exception as exc:  # noqa: BLE001
             stopped(6, exc)
 
@@ -699,7 +737,7 @@ with sync_playwright() as p:
             told = pg.evaluate("() => [document.querySelector('[data-step=blink] [data-face-say]').textContent, document.querySelector('[data-blink-use]').disabled, document.querySelector('[data-blink-back]').disabled, location.pathname]")
             ink = pg.evaluate(STAGE, LEFT)
             close_ctx(ctx, pg)
-            check("one that did not arrive says so, the lines still there and the button ready", "connection" in told[0].lower() or "internet" in told[0].lower() or "signal" in told[0].lower() or len(told[0]) > 10 and told[1:] == [False, False, "/@juno"] and ink["ink"] > 0.03, json.dumps([told, ink]))
+            check("one that did not arrive says so, the lines still there and the button ready", "connection" in told[0].lower() and told[1:] == [False, False, "/@juno"] and ink["ink"] > 0.03, json.dumps([told, ink]))
         except Exception as exc:  # noqa: BLE001
             stopped(8, exc)
 
@@ -721,10 +759,13 @@ with sync_playwright() as p:
             close_ctx(ctx, pg)
             check("...and takes it off alone: kept, shown to nobody, the face untouched", note.startswith("Their face keeps its eyes open now") and len(rows) == 1 and rows[0][2] is not None and theirs == 0 and face_of("ben"), f"{note!r} {len(rows)} {theirs}")
             let_blink(ben)
+            told, note_ = [], lambda *a: told.append(a[2])  # noqa: E731
             with app.app_context():
+                event.listen(orm.engine, "before_cursor_execute", note_)
                 delete_person(orm.session, ben.id)
                 orm.session.commit()
-            check("an account that goes takes them all along", db("select count(*) from social_blinks where person_id not in (select id from social_people)")[0][0] == 0 and db("select count(*) from social_people where handle = 'ben'")[0][0] == 0, str(db("select count(*) from social_blinks")))
+                event.remove(orm.engine, "before_cursor_execute", note_)
+            check("an account that goes takes them all along, said by the code and not left to the database", any(q.lstrip().upper().startswith("DELETE FROM SOCIAL_BLINKS") for q in told) and db("select count(*) from social_blinks where person_id not in (select id from social_people)")[0][0] == 0 and db("select count(*) from social_people where handle = 'ben'")[0][0] == 0, str(db("select count(*) from social_blinks")))
         except Exception as exc:  # noqa: BLE001
             stopped(9, exc)
 
