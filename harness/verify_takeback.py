@@ -205,8 +205,8 @@ with sync_playwright() as pw:
                 q = s.pg.evaluate("() => [...document.querySelectorAll('input[type=file]')].filter((e) => /image/.test(e.accept))[0].id")
                 s.pg.set_input_files("#" + q, {"name": "t.jpg", "mimeType": "image/jpeg", "buffer": busy()})
                 s.pg.wait_for_function("() => { const e = document.getElementById('photoBgImg'); return e ? e.style.display !== 'none' && e.naturalWidth > 0 : !!(bgImageObj && bgImageObj.complete && bgImageObj.naturalWidth); }", polling=50)
-                if "soft" in what:
-                    s.pg.evaluate("() => { const e = document.getElementById('photoBlur'); e.value = 24; e.dispatchEvent(new Event('input', { bubbles: true })); }")
+                if "soft" in what:      # (asked again till it stays: a photo just come in begins sharp)
+                    s.pg.wait_for_function("() => { const e = document.getElementById('photoBlur'), b = typeof undoStroke === 'function' ? photoBlur : photoBlur_; if (b === 24) return (window.SOFT = (window.SOFT || 0) + 1) > 12; window.SOFT = 0; e.value = 24; e.dispatchEvent(new Event('input', { bubbles: true })); return false; }", polling=60)
                 s.pg.evaluate("() => { if (typeof openDrawer === 'function') openDrawer(null); else closePop(); }")
             s.pg.wait_for_timeout(400)
 
