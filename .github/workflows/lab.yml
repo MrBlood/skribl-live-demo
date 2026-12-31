@@ -433,6 +433,22 @@ jobs:
       - if: runner.os == 'macOS'
         run: python -m playwright install webkit
       - run: python harness/lab/undo/press.py ${{ matrix.th }}
+  # Where a line taken back is neither as it was nor as it will be, in the iPhone's engine: harness/lab/undo/dots.py.
+  webkit-dots:
+    if: contains(github.event.head_commit.message, '[webkit-dots]')
+    runs-on: ${{ matrix.on }}
+    timeout-minutes: 15
+    strategy: { fail-fast: false, matrix: { on: [ubuntu-latest, macos-26] } }
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
+        with: { python-version: "3.12", cache: pip }
+      - run: grep -oE '^[A-Za-z0-9_.-]+(\[[a-z,]+\])?==[^ ;\\]+' constraints.txt > "$RUNNER_TEMP/pins.txt"; python -m pip install --no-deps -r "$RUNNER_TEMP/pins.txt" && python -m pip install -r harness/requirements.txt
+      - if: runner.os == 'Linux'
+        run: bash harness/ci-apt-sources.sh; python -m playwright install --with-deps webkit
+      - if: runner.os == 'macOS'
+        run: python -m playwright install webkit
+      - run: python harness/lab/undo/dots.py
   webkit-start:
     if: contains(github.event.head_commit.message, '[webkit-start]')
     runs-on: ubuntu-latest
