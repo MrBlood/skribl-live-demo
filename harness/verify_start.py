@@ -213,7 +213,7 @@ with sync_playwright() as pw:
                 violet = [x[2] for x in seen if x[2] and x[0] > n[0] * .15][-1]
                 g = PAPER if th == "light" else DARK
                 check(f"{name}, {th}: its two or three words are in the middle of the paper, alone, and there to be read for a second or two", len(w) == 1 and w[0][0] in ("Draw anything", "Draw page 1") and max(mid) <= 1.5 and read is not None and read < .1 and 900 <= t <= 2400, json.dumps([w, mid, t, read]))
-                check(f"{name}, {th}: they come apart from just where they stood, thin out and rise, by way of the pen's violet, and are gone inside two seconds and a half", begins == "mist" and same <= 1.2 and n[-1] == 0 and 12 <= len(n) <= 26 and all(q <= p * 1.12 + 1 for p, q in zip(n[2:], n[3:])) and seen[len(n) // 2][1] < seen[0][1] - 4 and violet[2] > max(violet[:2]) + 18, json.dumps([begins, same, n, round(seen[0][1]), round(seen[len(n) // 2][1]), violet]))
+                check(f"{name}, {th}: they come apart from just where they stood, thin out and rise, by way of the pen's violet, and are gone inside two seconds and a half", begins == "mist" and same <= .12 and n[-1] == 0 and 12 <= len(n) <= 26 and all(q <= p * 1.12 + 1 for p, q in zip(n[2:], n[3:])) and seen[len(n) // 2][1] < seen[0][1] - 4 and violet[2] > max(violet[:2]) + 18, json.dumps([begins, same, n, round(seen[0][1]), round(seen[len(n) // 2][1]), violet]))
                 check(f"{name}, {th}: ...and then the paper is one colour from side to side: not a word, not a mark on it", [len(end), "#%02x%02x%02x" % end[0][1]] == [1, g] and not look(s)["words"], json.dumps([len(end), "#%02x%02x%02x" % end[0][1]]))
                 s.close()
             s = opened(path)
@@ -293,7 +293,7 @@ with sync_playwright() as pw:
         same = {}
         for th, ink, pen in (("light", [95, 95, 97], [109, 76, 240]), ("dark", [141, 143, 146], [150, 126, 255])):
             s = See(b, juno, before=lambda s: s.ctx.add_init_script(MET), **PHONE, color_scheme=th)
-            s.pg.route("**/inkmist.js*", lambda r: r.fulfill(body=open("skribl/static/lib/inkmist.js", encoding="utf-8").read() + TELL, content_type="text/javascript"))
+            s.pg.route("**/inkmist.js*", lambda r: r.fulfill(body=(pathlib.Path(__file__).resolve().parents[1] / "skribl/static/lib/inkmist.js").read_text(encoding="utf-8") + TELL, content_type="text/javascript"))
             s.pg.goto(BASE + "/skribl-pad")
             s.pg.wait_for_function("() => !!window.HANDED", polling=50)
             s.pg.evaluate("(c) => { (0, eval)(c); }", PRESSED + "\nwindow.vapour = vapour;")
