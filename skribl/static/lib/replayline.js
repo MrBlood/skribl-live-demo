@@ -468,7 +468,7 @@
         end: function () { bar.classList.remove('dragging'); o.end(); }
       });
     }
-    return { paint: paint, reset: function () { cols = null; }, drag: dragOn };
+    return (bar._bar = { o: o, paint: paint, reset: function () { cols = null; drawnCol = -2; }, drag: dragOn });
   }
 
   /* WHICH SITTING YOU ARE WATCHING (round four's A): "sitting 4 of 9" at the

@@ -70,6 +70,8 @@
                picture: rest ? k ? { of: rest, x: d[0] * k, y: d[1] * k, w: d[2] * k, h: d[3] * k } : null : z && { of: p.ink, x: 0, y: 0, w: p.ink.width, h: p.ink.height },
                upto: p.rest ? 1 / 0 : p.flip ? H && H.drawOf(p.page) ? H.dueCount(p.page, p.flip.progress) : 1 / 0 : p.next ? p.next.i : 1 / 0 };
     }
+    // Where the pen left the drawing: the end of its last line, in px of the paper, and its ink.
+    function tip() { var q = now(), all = q.size ? lines(q, el.clientWidth) : [], l = all[all.length - 1], p = l && l.pts[l.pts.length - 1]; return p ? { x: p.x, y: p.y, ink: l.color } : null; }
     // What is under it: the middle one of all it covers, by its light.
     function under() {
       var p = now().picture, f, a, k, c, d, i, all = [];
@@ -140,14 +142,17 @@
     /* ---- Signed ---- */
     function watch() {
       var is = el.classList.contains('is-playing') && !o.side(), s;
+      if (is && el.classList.contains('goes-on')) { global.clearTimeout(beat); el.classList.remove('goes-on'); }      // (played again. Taken away where it is not there, a class is a change all the same, and this is asked at every one)
       if (is === away || me.state().kind === 'flip' && !away) return;
       away = is;
       name.classList.toggle('is-away', is);
       if (is) return;
       s = me.state();
       shade();
-      write(s.elapsedMs >= s.totalMs ? 900 : 360);
-      if (s.elapsedMs >= s.totalMs) stir();
+      if (s.elapsedMs < s.totalMs) return void write(360);
+      if (way && way.goes && way.goes()) el.classList.add('goes-on');      // (what a host would raise over a finished drawing waits: it is not finished)
+      write(900);
+      if (el.classList.contains('goes-on')) onward(); else stir();
     }
     // Each of its lines as long as its share of it, one after another, as it was written. (Stopped and started and stopped again, it is written anew.)
     var pens = [];
@@ -155,7 +160,8 @@
       pens.forEach(function (a) { a.onfinish = null; a.cancel(); }); pens = [];
       var all = [].slice.call(svg.children).filter(function (e) { return e.nodeName === 'path'; }), far = all.map(function (e) { return e.getTotalLength(); }), sum = far.reduce(function (a, b) { return a + b; }, 0) || 1, t = 0;
       if (still.matches || !svg.animate) return;
-      svg.firstElementChild.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms, easing: 'ease-in' });
+      if (way && way.signs && ms > 400) { t = way.signs.lead; way.signs({ name: name, el: el, all: all, far: far, sum: sum, ms: ms, from: tip(), stays: el.classList.contains('goes-on'), dark: ratio(PALE, paper) > ratio(VIOLET, paper) }); }
+      svg.firstElementChild.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms, delay: t, fill: 'backwards', easing: 'ease-in' });
       all.forEach(function (e, i) {
         var l = far[i] + 1, d = ms * far[i] / sum;
         e.style.strokeDasharray = l + ' ' + (l + 20);
@@ -163,6 +169,16 @@
         a.onfinish = function () { e.style.strokeDasharray = ''; };
         pens.push(a); t += d;
       });
+    }
+    // ONE PERFORMANCE: the pen that signed it goes on to its words, once the finished drawing has been looked at.
+    var beat = 0;
+    function onward() {
+      global.clearTimeout(beat);
+      beat = global.setTimeout(function () {
+        el.classList.remove('goes-on');
+        if (!way || o.side() || o.busy() || away || el.classList.contains('is-playing') || !seen() || still.matches) return;
+        o.go();
+      }, (way.signs ? way.signs.lead : 0) + 900 + way.beat);
     }
     var stirring = null;
     function stir() {
@@ -236,7 +252,7 @@
       if (way && st) sky = st;
       measured();
       return I.make({ way: way, beyond: way && st, span: st && [(a.top - b.top) / b.height, (a.bottom - b.top) / b.height], glass: st && [a.left - b.left, a.top - b.top, a.width, a.height], box: el, name: name, size: L.page, ground: css(paper), picture: q.picture, lines: lines(q, L.page[0]), source: own, words: L, wrote: at.elapsedMs > 0 && at.elapsedMs < at.totalMs ? at.elapsedMs : 1 / 0, top: page.clientWidth ? B.view.scrollTop * L.page[0] / page.clientWidth : 0, pace: B.as.pace,
-        on: function (s) { var g = over(s); if (g !== lies) { lies = g; shade(); } } });
+        rate: way && way.paced && me.rate ? me.rate : null, on: function (s) { var g = over(s); if (g !== lies) { lies = g; shade(); } if (bar) bar(s); } });
     }
     // THE DRAWING STAYS UNDER ITS WORDS, a breath of itself; none is kept once it is back.
     function trace(B, picture, L) {
@@ -248,6 +264,17 @@
       c.className = 'skribl-words-trace'; if (c.alpha) c.style.opacity = c.alpha;
       B.box.insertBefore(c, B.box.firstChild);
     }
+    /* ---- One bar for the drawing and its words (a way's own: lib/pen.js) ---- */
+    var bar = null;
+    function one(two, line) { if (bar || !way || !way.bar) return !!bar; bar = way.bar({ el: el, me: me, name: name, two: two, line: line, words: o.words().laid }); return !!bar; }
+    // By hand: at a moment of the way between the two, and staying there; let go of, turn() goes on from it; and the drawing again, at once.
+    function by(s, landed) {
+      var B = o.words();
+      if (!going) { going = true; el.classList.add('is-worded'); lift = lifter(B, now()); }
+      turn.landed = landed;
+      lift.hold(s);
+    }
+    function drop() { if (lift) lift.drop(); going = false; lift = null; worded = 0; lies = null; trace(o.words()); el.classList.remove('is-worded'); shade(); if (bar) bar(0); }
     function turn(k, landed) {
       var B = o.words(), q;
       function there(s) { if (way && s && lift) trace(B, null, lift); if (way) { wide = sized(full()); if (sky && (!s || !way.over(1))) { way.beyond(sky, css(paper), 0); sky = null; } nights(s); } going = false; lift = null; worded = s; lies = over(s); shade(); if (!s) { trace(B); el.classList.remove('is-worded'); } landed(s); }
@@ -294,7 +321,7 @@
     function reset() { if (going) return; worded = 0; lies = null; if (o.words()) trace(o.words()); el.classList.remove('is-worded'); shade(); }
     // The ground of what is up, for whatever stands round it (lib/fullbar.js): the night's, from when it is one, on the way to it too.
     function ground(was) { return function () { var g = way && way.over(1); return g && lies === g ? css(g) : was.call(me); }; }
-    return { dress: dress, place: place, free: free, ground: ground, ready: ready, comes: comes, laid: laid, small: small, shade: shade, reset: reset, turn: turn, watch: watch, flying: function () { return !!lift; },
+    return { goes: function () { return !!(way && way.goes && way.goes()); }, one: one, by: by, drop: drop, dress: dress, place: place, free: free, ground: ground, ready: ready, comes: comes, laid: laid, small: small, shade: shade, reset: reset, turn: turn, watch: watch, flying: function () { return !!lift; },
              say: function (k) { name.setAttribute('aria-label', k ? 'Back to the drawing' : 'Read what ' + (said || 'its maker') + ' wrote'); } };
   }
 

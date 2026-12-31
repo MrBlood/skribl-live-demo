@@ -26,7 +26,7 @@ body.has-name .canvas-wrap > .skribl-inline.is-words.is-words { border-radius: 0
 .skribl-inline.is-signed.name-crowds.is-says .skribl-inline-veil { left: var(--sx, 0px); right: var(--sx, 0px); bottom: calc(var(--sy, 0px) + var(--name-high, 44px) - 6px); }
 .skribl-inline.is-signed:not(.is-immersive) .db-end:has(.db-go), .skribl-inline.is-signed.name-crowds:not(.is-immersive) .db-end { justify-content: center; left: 0; right: 0; margin-bottom: calc(var(--name-high, 44px) - 10px); }
 .skribl-inline.is-signed :is(.skribl-inline-veil, .db-end) { z-index: 14; transition: opacity .2s ease; }
-.skribl-inline.is-worded :is(.skribl-inline-veil, .db-end.db-end) { opacity: 0; pointer-events: none; }
+.skribl-inline.is-worded :is(.skribl-inline-veil, .db-end.db-end), .skribl-inline.goes-on :is(.skribl-inline-veil, .db-end.db-end) { opacity: 0; pointer-events: none; }
 /* IN FULL SCREEN its box is the drawing and no more, in the middle, so its words and its name lie on it and not on the screen; its ground runs out to the
    edges behind it, as any drawing's does. */
 .skribl-inline.is-signed.is-immersive { --tall: min(calc(100vw / var(--skribl-ar, 1.7778)), 100dvh); width: calc(var(--tall) * var(--skribl-ar, 1.7778)); height: auto; margin: auto; border-radius: 0; background: none; box-shadow: none; }

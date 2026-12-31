@@ -295,7 +295,7 @@
       // (What is under it is what it had come to, so it need only go: in a moment, for the hair's breadth between a line that flew and the same line at rest.)
       if (!old.animate) return gone();
       old.style.pointerEvents = 'none';
-      old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, easing: 'ease-out', fill: 'forwards' }).onfinish = gone;
+      old.animate([{ opacity: 0.99 }, { opacity: 0 }], { duration: 140, easing: 'ease-out', fill: 'forwards' }).onfinish = gone;
     }
     // Its box taken off the page in the middle: nobody is there to see it land, so it has.
     function lost() { if (box.isConnected) return false; stirs = false; land(); return true; }
@@ -304,7 +304,7 @@
       // (One long frame is a hiccup, and is no jump: it is let go by. A machine that is slow all along is not, or a second would be five on it.)
       var d = last ? t - last : 16, most = Math.max(48, before * 1.5);
       last = t; before = d; d = Math.min(d, most);
-      clock = clamp(clock + (want ? d : -d / way.back) / (now.ms || way.ms));
+      clock = clamp(clock + (want ? d : -d / way.back) * (o.rate ? o.rate() : 1) / (now.ms || way.ms));
       if (clock === want) return land();
       put(way.ease(clock));
       raf = global.requestAnimationFrame(go);
@@ -317,10 +317,13 @@
         want = side; done = then;
         if (raf && !stirs) return;
         if (stirs) { global.cancelAnimationFrame(raf); stirs = false; clock = when(s); }
-        else { dress(); put(clock = 1 - side); }
+        else if (!stage) { dress(); put(clock = 1 - side); }      // (held by hand, it goes on from where it is held)
         last = before = 0;
         raf = global.requestAnimationFrame(go);
       },
+      // By hand (a way with a bar of its own: lib/pen.js): at a moment of it, and staying there until it is told to go on; or gone, at once, and nothing lands.
+      hold: function (v) { if (v === 'from') { if (!stage) dress(); v = now.from || 0; } if (raf) global.cancelAnimationFrame(raf); raf = 0; stirs = false; if (!stage) dress(); clock = when(v); put(v); },
+      drop: function () { if (raf) global.cancelAnimationFrame(raf); raf = 0; stirs = false; done = null; if (stage) away()(); },
       stir: function () {
         if (raf) return;
         dress();

@@ -43,10 +43,14 @@
     var T = global.SkriblPaperTabs, named = tabs.hasAttribute('data-skribl-name'), bloob = named ? tabs : tabs.querySelector('[data-side="bloob"]'), stays = o && o.stays || [];
     if (!T || !line || tabs._two || named && !global.SkriblSignedName) return;
     if (!named) tabs.classList.toggle('is-in', !!(o && o.inside));
-    var up = 0, want = 0, going = false, B = null, coming = null, seen = false, ran = [false, false], fill, ink, edge, fit = null;
+    var single = false, up = 0, want = 0, going = false, B = null, coming = null, seen = false, ran = [false, false], fill, ink, edge, fit = null;
     var at = /^(\d+)-(\d+)$/.exec(tabs.getAttribute('data-at'));      // (opened on its words, those of them lit: the header)
-    tabs._two = { side: function () { return up ? 'bloob' : 'skribl'; }, words: function () { return B; } };
-    var N = named && global.SkriblSignedName.on({ el: el, me: me, name: tabs, side: function () { return up; }, busy: function () { return going; }, words: function () { return B; }, bring: function () {
+    tabs._two = { side: function () { return up ? 'bloob' : 'skribl'; }, words: function () { return B; },
+      // By hand, on the one bar of a way that has one: at a moment of the way to the words; let go of; and the drawing again.
+      by: function (s) { if (!B || !B.laid) return false; if (!going) { going = true; B.box.hidden = false; if (fit) fit(); B.been = true; write = false; } want = 1; N.by(s, landed); return true; },
+      on: function () { want = 1; N.turn(1, landed); },
+      back: function () { if (!going && !up) return; N.drop(); want = 0; going = false; if (up) { up = 0; N.say(0); reach(0); } B.box.hidden = true; } };
+    var N = named && global.SkriblSignedName.on({ el: el, me: me, name: tabs, side: function () { return up; }, busy: function () { return going; }, words: function () { return B; }, go: function () { turn(1); }, bring: function () {
       return B ? Promise.resolve(B) : ask().then(function (d) { if (!B && !d.not) lay(d); return B; });
     } });
 
@@ -125,6 +129,7 @@
       box.classList.toggle('is-whole', L.tall <= L.page[1] + .5);
       lines(d.text, L, page.querySelector('.skribl-words-lines'));
       L.strokes.forEach(function (s) { s.pts.forEach(function (p, i) { S.push({ x: p.x, y: p.y, t: p.t, color: s.color, size: p.size, start: !i }); }); });
+      if (N && N.one(tabs._two, line)) { single = true; box.addEventListener('click', function (e) { if (e.detail && !chosen() && !had) { e.stopPropagation(); e.preventDefault(); tabs._two.by('from'); tabs._two.on(); } }, true); }
       box._line = row;
       box.setAttribute('data-skribl-line', JSON.stringify({ play: L.ms, drawn: L.ms, speed: 1, sound: false, wrote: true }));
       // As sharp as it is seen, up to what a phone will draw at all.
@@ -268,6 +273,7 @@
     function says(l) { return l.querySelector('.skribl-inline-say') || l.querySelector('#playerLine') || l; }
     // The line under the paper is the side's that is up: one gives way to the other where it stands, and both are open once one is.
     function lineTo(k) {
+      if (single) return;      // (one for both)
       var a = k ? line : B.row, b = k ? B.row : line, to = k ? B.player : me, tall = says(a).getBoundingClientRect().height;
       if (!a.classList.contains('is-waiting')) { if (to) to.open(); else b.classList.remove('is-waiting'); }
       // (No shorter than the one it follows: a drawing's may say a second thing under the first, "long pauses skipped", and words have none, so all that is
@@ -305,7 +311,7 @@
       if (N && !tabs.hidden) N.watch();
       if (seen || !el.classList.contains('is-playing')) return;
       seen = true;
-      global.setTimeout(function () { if (!B) ask(); }, 700);      // (once its drawing is well under way)
+      global.setTimeout(function () { if (!B) ask().then(function (d) { if (N && N.goes() && !B && !d.not) lay(d); }); }, 700);      // (once its drawing is well under way; and laid, where they are the next part of it)
     }
     watched();
     if (at && !tabs.hidden) turn(1);
