@@ -163,7 +163,8 @@
       h = Math.max(h, 2 * most * 0.8 + 8);
       var R = Math.min(most, (h - 8) / 2), z = Math.min(3, W.devicePixelRatio || 1), A = R + 32, dr = wrap.getBoundingClientRect();
       box.style.top = panel.scrollTop + top + 'px'; box.style.height = h + 'px';
-      cv.width = Math.round(w * z); cv.height = Math.round(h * z); cv.style.width = w + 'px'; cv.style.height = h + 'px';
+      if (cv.width !== Math.round(w * z) || cv.height !== Math.round(h * z)) { cv.width = Math.round(w * z); cv.height = Math.round(h * z); }      // (said again, the same size would wipe it)
+      cv.style.width = w + 'px'; cv.style.height = h + 'px';
       geo = { w: w, h: h, x: Math.max(8, (w - 2 * R - 146) / 2 + 24) + R, y: h / 2, R: R, z: cv.width / w, A: A, a: -Math.asin((R - 6) / A), b: Math.asin((R - 11) / A) };      // (its knob is whole at both ends)
       if (!tray) from = [dr.left + dr.width / 2 - pr.left, dr.top + dr.height / 2 - pr.top - top, dr.width / 2];
       [ways[0], ways[1]].forEach(function (e, i) { e.style.cssText = 'left:' + (geo.x - R) + 'px;top:' + (geo.y - R + i * R) + 'px;width:' + 2 * R + 'px;height:' + R + 'px'; });

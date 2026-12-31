@@ -554,6 +554,9 @@ with sync_playwright() as pw:
           return { tray: [r.left, r.top, r.right, r.bottom].map(Math.round), hidden: t.hidden, v: Math.round(r.left + 1 + parseFloat(v.left) + parseFloat(v.width) / 2 - f.left - f.width / 2), over: Math.round(f.top - r.bottom), view: [innerWidth, innerHeight],
             up: SkriblFlower.up(), flowers: document.querySelectorAll('.fl').length, tall: t.style.minHeight, on: t.classList.contains('fl-on'), inert: [...t.children].some((e) => e.inert), bg: String(bgColor).toLowerCase(),
             wide: Math.max(0, document.documentElement.scrollWidth - innerWidth), lit: [...t.querySelectorAll('[aria-pressed=true]')].map((e) => e.dataset.paper), seen: b ? [...b.children].filter((e) => /fl-(more|done)/.test(e.className)).every((e) => { const q = e.getBoundingClientRect(), m = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2); return !!m && e.contains(m) && q.left >= r.left && q.right <= r.right && q.top >= r.top && q.bottom <= r.bottom; }) : null }; }"""
+        def rests(pg):
+            """The papers' tray is up, and has come to rest."""
+            pg.wait_for_function("() => { const t = document.getElementById('paperTray'), c = getComputedStyle(t), r = t.getBoundingClientRect(), k = [r.left, r.top, r.width, r.height].join(); window.STILL = !t.hidden && c.opacity === '1' && /^(none|0px)/.test(c.translate) && k === window.WAS ? (window.STILL || 0) + 1 : 0; window.WAS = k; return window.STILL > 6; }", polling=40, timeout=10000)
         SIZES = (("a phone", PHONE), ("the smallest phone", dict(PHONE, viewport={"width": 320, "height": 568})), ("a phone on its side", dict(PHONE, viewport={"width": 844, "height": 390})),
                  ("a tablet", dict(PHONE, viewport={"width": 820, "height": 1180})), ("a small window", dict(viewport={"width": 700, "height": 620})), ("a desk", DESK))
         for name, path in EDITORS:
@@ -561,7 +564,7 @@ with sync_playwright() as pw:
                 e = Ed(path, drawer=False, **kw)
                 pg = e.pg
                 e.press("#paperBtn")
-                pg.wait_for_timeout(500)
+                rests(pg)
                 papers = pg.evaluate(LAID)
                 w = e.open(".paper-any .fl-door")
                 pg.wait_for_timeout(150)
@@ -579,7 +582,7 @@ with sync_playwright() as pw:
                 pg.wait_for_timeout(350)
                 away = pg.evaluate(LAID)
                 e.press("#paperBtn")
-                pg.wait_for_timeout(500)
+                rests(pg)
                 again = pg.evaluate(LAID)
                 ok = (there["seen"] and there["up"] and abs(there["v"]) <= 1 and there["over"] == papers["over"] and there["tray"][0] >= 6 and there["tray"][1] >= 0 and there["tray"][2] <= there["view"][0] - 6 and there["wide"] == 0
                       and turned != papers["bg"] and kept not in (turned, papers["bg"]) and away["bg"] == kept and away["flowers"] == 0 and away["tall"] == "" and not away["on"] and not away["inert"]
@@ -590,15 +593,22 @@ with sync_playwright() as pw:
             e = Ed(path, drawer=False, **DESK)
             pg = e.pg
             e.press("#paperBtn")
-            pg.wait_for_timeout(500)
+            rests(pg)
             papers = pg.evaluate(LAID)
             back = []
-            for how in ("Escape", "Done"):
+            for how in ("Escape", "Done", "the fan"):
                 e.open(".paper-any .fl-door")
                 on = pg.evaluate("() => document.querySelector('.fl-more input').value")
-                pg.keyboard.press("Escape") if how == "Escape" else e.press(".fl-done")
+                if how == "the fan":      # (pressed again it puts its tray away, whatever is in it; and pressed once more, the papers)
+                    e.press("#paperBtn")
+                    pg.wait_for_function("() => document.getElementById('paperTray').matches('[hidden], .is-away')", polling=30, timeout=5000)
+                    pg.wait_for_timeout(700)
+                    e.press("#paperBtn")
+                    rests(pg)
+                else:
+                    pg.keyboard.press("Escape") if how == "Escape" else e.press(".fl-done")
                 e.gone()
-                pg.wait_for_timeout(500)
+                rests(pg)
                 now = pg.evaluate(LAID)
                 back.append([on == papers["bg"], now["bg"] == papers["bg"], not now["hidden"], [round((x - y) / 2) for x, y in zip(now["tray"], papers["tray"])] == [0] * 4, now["lit"] == papers["lit"], abs(now["v"]) <= 1, now["tall"] == "", not now["inert"]])
             w = e.open(".paper-any .fl-door")
@@ -615,13 +625,13 @@ with sync_playwright() as pw:
             pg.wait_for_timeout(600)
             line = pg.evaluate("() => [(typeof undoStroke === 'function' ? frame() : { strokeGroups }).strokeGroups.length, document.getElementById('paperTray').hidden, document.querySelectorAll('.fl').length, String(bgColor).toLowerCase()]")
             e.end()
-            check(f"{name}: Escape, or Done with nothing picked, gives the papers back as they were; and a line begun with it up is a line, on the paper it was left on, and puts it away",
+            check(f"{name}: Escape, Done with nothing picked, or the fan pressed twice, gives the papers back as they were; and a line begun with it up is a line, on the paper it was left on, and puts it away",
                   all(all(q) for q in back) and line == [1, True, 0, got] and got != papers["bg"], json.dumps([back, line, got]))
             # It grows: read by the frame's own clock, its edges go one way, and none goes further in a frame than an even growing does twice over.
             e = Ed(path, drawer=False)
             pg = e.pg
             e.press("#paperBtn")
-            pg.wait_for_timeout(500)
+            rests(pg)
             way = pg.evaluate("""() => new Promise((ok) => { const t = document.getElementById('paperTray'), f = document.getElementById('paperBtn').getBoundingClientRect(), out = []; let t0 = 0; document.querySelector('.paper-any .fl-door').click();
               requestAnimationFrame(function go(now) { t0 = t0 || now; const r = t.getBoundingClientRect(), v = getComputedStyle(t, '::after'); out.push([now - t0, r.left, r.top, r.left + 1 + parseFloat(v.left) + parseFloat(v.width) / 2 - f.left - f.width / 2, (() => { const b = document.querySelector('.fl'), q = b && b.getBoundingClientRect(); return !b || q.left >= r.left - 1 && q.right <= r.right + 1 && q.top >= r.top - 1 && q.bottom <= r.bottom + 1 && /clip|hidden/.test(getComputedStyle(b).overflowX); })()]); now - t0 < 600 ? requestAnimationFrame(go) : ok(out); }); })""")
             e.end()
