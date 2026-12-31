@@ -13,6 +13,9 @@
  * where it is a thing that can be held on to, and only while all of his face is over it: a hand at each side of a little of him, or at each end of a line, is a
  * small car on two wheels. A finger near him, or a mouse, and he ducks.
  *
+ * HE HOLDS A DRAWING UP (data-him-holds, its sharp picture; data-him-size, how big it is in his hands) by its top corners, as he holds his card on the Home
+ * Screen's icon, the drawing whole whatever its shape, and comes up from the foot of his box with it.
+ *
  *   BloobyHim.look(root)     every place of his in `root` that has not been met yet (a page's own are met as it comes; Home's feed is watched) */
 (function () {
   'use strict';
@@ -35,29 +38,33 @@
       does: ['pat', 130, 'pat', 130, 'pat', 650, { ms: 320, look: 8, low: -2 }, 1000, { ms: 300, look: 0, low: 0 }, 260, { eyes: 'shut' }, 200, { eyes: 'eyes' }, 500, { ms: 380, look: -5, low: -8 }, 1200, { ms: 320, look: 0, low: 0 }, 300,
         { ms: 650, up: 1.25 }, 260, { ms: 900, up: 1.33 }, 450] }
   };
+  /* THE FIRST TIME SOMEBODY DRAWS BACK ON YOU: he comes up holding theirs, still, and blinks with happy eyes, twice and then a long one. */
+  PLACES.holding = { k: 0.68, light: 20, first: [250, 'light', 250, 'come', 650, 'beam', 170, 'beam', 1500, { eyes: 'glad' }, 1300, { eyes: 'eyes' }, 1400],
+    does: ['beam', 2300, 'blink', 2100, { eyes: 'glad' }, 1300, { eyes: 'eyes' }, 1700] };
   /* ...and where there is no button (a new Studio, no letters and nobody yet to write one to) it is his own line he looks over, drawn first, and taps with the one hand (one
      at each end of a line is a small car on two wheels). */
   PLACES.line = Object.assign({}, PLACES.button, { line: true, seen: [128, 78, 496, 288], holds: 'one', light: 16, first: [300, 'line', 250] });
 
+  function load(url) { return new Promise(function (ok, no) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = no; i.src = url; }); }
   /* His one picture, asked for once, by the first place of his that comes near. */
   var asked = null;
-  function picture(url) {
-    if (!asked) asked = new Promise(function (ok, no) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = no; i.src = url; });
-    return asked;
-  }
+  function picture(url) { return asked || (asked = load(url)); }
   function out(q) { return 1 - Math.pow(1 - q, 3); }
   function part(t, from, ms) { return Math.max(0, Math.min(1, (t - from) / ms)); }      // (how far into a piece of a movement it is)
 
-  function Him(box, place, img) {
-    var k = place.k, seen = place.seen, edge = place.over, dpr = Math.min(3, window.devicePixelRatio || 1), c = doc.createElement('canvas'), g = c.getContext('2d'), due = 0, run = 0, me = this;
+  function Him(box, place, img, theirs) {
+    var k = place.k, seen = place.seen, edge = place.over, size = theirs && box.getAttribute('data-him-size').split(' ').map(function (v) { return v / k; }), PAPER = 330;
+    if (theirs) seen = [MID - Math.max(size[0] + 64, 260) / 2, PAPER + size[1] + 18 / k - box.offsetHeight / k, Math.max(size[0] + 64, 260), box.offsetHeight / k];      // (18px under the paper, whatever is over him)
+    var dpr = Math.min(3, window.devicePixelRatio || 1), c = doc.createElement('canvas'), g = c.getContext('2d'), due = 0, run = 0, me = this;
     var DOWN = { eyes: 'eyes', mouth: 'smile', look: 0, low: 0, up: 0, holdL: 0, holdR: 0, pat: 0 };
-    var now = edge ? Object.assign({ line: 0 }, DOWN) : { eyes: 'eyes', arm: 2, look: 0, L: 0, R: 0 };
+    var now = edge ? Object.assign({ line: 0 }, DOWN) : { eyes: 'eyes', arm: 2, look: 0, L: 0, R: 0, up: 0 };
     c.width = Math.round(seen[2] * k * dpr); c.height = Math.round(seen[3] * k * dpr); c.className = 'him';
     c.style.width = seen[2] * k + 'px'; c.style.height = seen[3] * k + 'px'; c.style.marginLeft = (seen[0] - MID) * k + 'px';
     if (edge) c.style.bottom = (edge - seen[1] - seen[3]) * k + 'px';      // (its edge is the foot of its box, and his hands lie over that)
     if (window.BloobyLight && place.light) {
-      var l = edge ? window.BloobyLight(k * 290, { fade: 124, under: place.light, wide: 2, mid: 16 }) : window.BloobyLight(k * 412, { fade: (STANDS - seen[1]) * k + 14, under: place.light, wide: 1.5 });
-      l.className = 'him-light'; if (edge) l.style.bottom = -place.light + 'px'; box.appendChild(l);
+      var low = edge ? place.light : theirs ? 120 - size[1] * k : 26;      // (how far its foot is under his box's: round his face and his hands, where he holds something up)
+      var l = theirs ? window.BloobyLight(k * 290, { fade: size[1] * k + 154, under: low, wide: 1.7, mid: size[1] * k + 30 }) : edge ? window.BloobyLight(k * 290, { fade: 124, under: place.light, wide: 2, mid: 16 }) : window.BloobyLight(k * 412, { fade: (STANDS - seen[1]) * k + 14, under: place.light, wide: 1.5 });
+      l.className = 'him-light'; l.style.bottom = -low + 'px'; box.appendChild(l);
     }
     box.appendChild(c);
 
@@ -74,8 +81,18 @@
       g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height);
       g.setTransform(s, 0, 0, s, -seen[0] * s, -seen[1] * s); g.imageSmoothingQuality = 'high';
       if (edge) return behind();
+      if (theirs) return holding();
       put('line'); put('body'); put('smile'); put(now.eyes, now.look); put('rest'); put('wave' + now.arm);
       put('shoeL', 0, now.L, 338, 468); put('shoeR', 0, now.R, 408, 468);
+    }
+    /* Theirs, whole, on a paper with his own ink round it, and a hand at each of its top corners. */
+    function holding() {
+      var w = size[0], h = size[1], x = MID - w / 2, r = 12 / k, line = 3 / k;
+      function sheet(by) { var a = x - by, b = PAPER - by, c = x + w + by, d = PAPER + h + by, q = r + by; g.beginPath(); g.moveTo(a + q, b); g.arcTo(c, b, c, d, q); g.arcTo(c, d, a, d, q); g.arcTo(a, d, a, b, q); g.arcTo(a, b, c, b, q); g.closePath(); }
+      g.translate(0, (1 - now.up) * seen[3]);
+      put('body'); put(now.eyes, now.look);
+      g.save(); sheet(line); g.fillStyle = '#1f1b2e'; g.fill(); sheet(0); g.clip(); g.fillStyle = '#f6f2ea'; g.fill(); g.drawImage(theirs, x, PAPER, w, h); g.restore();
+      [x, x + w].forEach(function (at) { g.save(); g.translate(at - MID, PAPER + 4 - 323); put('hand'); g.restore(); });
     }
     function top(x) { return edge - (place.line ? 7 * Math.sin((x - 232) / 276 * 2 * Math.PI) : 0); }      // (his line has the lie blooby.py drew it with)
     function hand(x, s, off) { if (s > 0.2) { g.save(); g.translate(x, top(x) + 1 - 13 * (off || 0)); g.scale(s, s); g.translate(-MID, -edge - 1); put('hand'); g.restore(); } }
@@ -126,6 +143,8 @@
       if (then && i === list.length) return then();
       var a = list[i % list.length], next = function () { go(list, i + 1, mine, then); };
       if (typeof a === 'number') return after(a, mine, next);
+      if (a === 'come') { var low = now.up; return glide(780, function (q) { set({ up: low + (1 - low) * out(q) }); }, mine, next); }
+      if (a === 'beam') { set({ eyes: 'glad' }); return after(230, mine, function () { set({ eyes: 'eyes' }); next(); }); }
       if (a === 'blink') { set({ eyes: 'shut' }); return after(110, mine, function () { set({ eyes: 'eyes' }); next(); }); }
       if (a === 'wave') { (function one(n) { if (n === WAVE.length) return next(); set({ arm: WAVE[n] }); after(120, mine, function () { one(n + 1); }); })(0); return; }
       if (a === 'tapL' || a === 'tapR') return tap(a.charAt(3), mine, next);
@@ -173,6 +192,10 @@
         if (now.up > 0.02) return rise(place.stands || FACE, 300, mine, function () { set({ mouth: place.mouth || 'smile', look: 0, low: 0, pat: 0 }); go(place.does, 0, mine); });      // (part of him was in sight all along)
         return come(place.first, mine);
       }
+      if (theirs) {
+        if (still) { box.classList.add('is-lit'); return set({ up: 1, eyes: 'glad' }); }
+        return go(now.up === 1 ? place.does : place.first, 0, mine, function () { go(place.does, 0, mine); });
+      }
       set({ look: 0, L: 0, R: 0, eyes: place.is.eyes, arm: place.is.arm }); if (still) return; go(place.does, 0, mine); if (place.feet) go(place.feet, 0, mine);
     };
     set(place.is || {});
@@ -188,7 +211,8 @@
       if (!e[e.length - 1].isIntersecting) return;
       near.disconnect();
       // (Not come, he is no gap in the page either.)
-      picture(box.getAttribute('data-him-from')).then(function (img) { him = new Him(box, place, img); told(); }, function () { box.hidden = true; });
+      var holds = box.getAttribute('data-him-holds');
+      Promise.all([picture(box.getAttribute('data-him-from')), holds && load(holds)]).then(function (got) { him = new Him(box, place, got[0], got[1]); told(); }, function () { box.hidden = true; });
     }, { rootMargin: '700px 0px' });
     near.observe(box);
     new IntersectionObserver(function (e) {

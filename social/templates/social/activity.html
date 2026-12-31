@@ -78,11 +78,11 @@
 {% extends 'social/base.html' %}
 {% from 'social/_post.html' import face, post_words, player with context %}
 {% import 'social/_icons.html' as ic %}
-{% from 'social/_him.html' import him, him_files with context %}
+{% from 'social/_him.html' import him, him_files, him_holding with context %}
 
 {% block title %}{{ brand.page_title('Activity') }}{% endblock %}
 {% block scripts %}<script src="{{ social_asset('posts.js') }}" defer></script>
-<script src="{{ social_asset('activity.js') }}" defer></script>{% if not fresh and not earlier %}
+<script src="{{ social_asset('activity.js') }}" defer></script>{% if first or (not fresh and not earlier) %}
 {{ him_files() }}{% endif %}{% endblock %}
 
 {% block top %}
@@ -158,6 +158,13 @@
       </section>
     </div>
   </div>
+  {#- THE FIRST TIME SOMEBODY DRAWS BACK ON YOU (activity.py _the_first; the owner's Yes, Dec 30): Blooby holds theirs up. Its own row is this card, this once. #}
+  {% if first %}
+  <a class="act-first" href="{{ first.href }}">
+    <span class="af-say"><b>{{ first.names[0] }} {{ says['drawback'] }}</b> <span>Your first one</span>{% if first.words %} <span class="af-words">“{{ first.words }}”</span>{% endif %}</span>
+    {{ him_holding(url_for(skribl_bp ~ '.skribl_poster', public_id=first.post.skribl_id, w='l'), first.held.w, first.held.h) }}
+  </a>
+  {% endif %}
   {% if fresh %}
   <h2 class="act-sec" id="actNew">New</h2>
   <ul class="act-list" aria-labelledby="actNew">{% for r in fresh %}{{ row(r) }}{% endfor %}</ul>
@@ -166,7 +173,7 @@
   <h2 class="act-sec" id="actEarlier">Earlier</h2>
   <ul class="act-list" aria-labelledby="actEarlier">{% for r in earlier %}{{ row(r) }}{% endfor %}</ul>
   {% endif %}
-  {% if not fresh and not earlier %}
+  {% if not fresh and not earlier and not first %}
   <section class="act-empty" aria-labelledby="actEmptyTitle">
     <h2 class="act-empty-title" id="actEmptyTitle">Nothing new yet</h2>
     <p class="act-empty-words">When someone follows you, likes or reposts your post, says something on it, draws back on it, replies to you or mentions you, you’ll see it here.</p>

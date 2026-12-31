@@ -186,6 +186,9 @@ CHAIN_DEPTH = 30
 #: draw-back rows carry their card; an older one opens its page, as before.
 PLAY_IN_PLACE = 24
 
+#: THE FIRST DRAW-BACK, HELD UP (_the_first): how tall the picture in his hands may be, in px, and how wide; a drawing of any shape is whole in that.
+HELD = (196, 218)
+
 
 # ---- what may be a row ---------------------------------------------------------
 
@@ -431,6 +434,31 @@ def _drawbacks(me, hidden, since=None, limit=READ):
     if hid:
         q = q.where(Post.person_id.notin_(hid))
     return site().session().execute(q).all()
+
+
+def _the_first(me, fresh):
+    """THE FIRST TIME SOMEBODY DRAWS BACK ON YOU (the owner's Yes, Dec 30, to
+    "The first draw-back"), Blooby holds theirs up for you: the row it is, of
+    the new ones, or None. The very first there ever was on anything of `me`'s,
+    by somebody else: where that one is one you can no longer see (hidden,
+    muted, taken down) or have hidden from your post, nobody else's is the
+    first. Once, and never twice, because opening Activity is what makes it
+    seen. Only one that has its sharp picture (every one since Dec 13): that
+    is what he holds, the drawing whole, theirs over yours. Kept on the row:
+    `held`, how big it is in his hands."""
+    backs = {r["post"].id: r for r in fresh if r["kind"] == "drawback" and r.get("card")}
+    if not backs:
+        return None
+    row = backs.get(site().session().execute(
+        sa.select(Post.id).where(Post.drawn_on_owner_id == me.id, Post.person_id != me.id, Post.is_drawback.is_(True))
+        .order_by(Post.created_at, Post.id).limit(1)).scalar())
+    sk = row["card"]["sk"] if row and row["post"].drawn_on_hidden_at is None else {}
+    w, h = int(sk.get("canvas_w") or 0), int(sk.get("canvas_h") or 0)
+    if not sk.get("sharp") or sk.get("poster") or not (0 < w <= 8192 and 0 < h <= 8192):
+        return None
+    k = min(HELD[0] / w, HELD[1] / h)
+    row["held"] = {"w": round(w * k), "h": round(h * k)}
+    return row
 
 
 def _chains(me, hidden, limit=READ):
@@ -992,6 +1020,7 @@ def register(bp, skribl_blueprint="skribl"):
             for r, c in zip(backs, cards([_entry(r["post"], r["people"][0]) for r in backs], me, words=False, aligned=True)):
                 if c and c.get("sk"):
                     r["card"] = c
+        first = _the_first(me, fresh)
         sess = site().session()
         sess.execute(sa.update(Person).where(Person.id == me.id).values(activity_seen_at=now))
         sess.flush()
@@ -999,6 +1028,6 @@ def register(bp, skribl_blueprint="skribl"):
         # like (a comment's too), a follow, a repost or a quote never lit it.
         g.social_activity_dot = ("going" if any(r["kind"] not in QUIET_KINDS
                                                  or r.get("mentioned") for r in fresh) else None)
-        return _page("activity.html", here="activity", fresh=fresh, earlier=earlier, says=SAYS)
+        return _page("activity.html", here="activity", fresh=[r for r in fresh if r is not first], earlier=earlier, first=first, says=SAYS)
 
     return bp

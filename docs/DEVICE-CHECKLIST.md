@@ -1068,6 +1068,12 @@ the row under the drawing.
 - [ ] A new Studio: a purple line is drawn under Draw and Flip, and he looks over that.
 - [ ] The same in the dark: a round soft light comes up behind him, and goes as he goes.
 
+## The first time somebody draws back on you (Dec 30)
+
+- [ ] On an account nobody has drawn back on: somebody draws back on a drawing of yours → Activity has a card at its top; Blooby comes up holding theirs, and his eyes smile twice, then for longer.
+- [ ] Touch it anywhere → their draw-back's own page. Back to Activity → it's a row like the others, and he isn't there.
+- [ ] The same in the dark: you can see all of his outline and both his hands, and "Your first one" is easy to read.
+
 ## The wind (Dec 30)
 
 - [ ] A drawing with words, on the Post sheet: Appear → slide the row along → The wind. Its small picture blows once as you press it.
