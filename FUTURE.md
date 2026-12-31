@@ -3235,8 +3235,8 @@ Later, when it's calm
     FIRST BUILT Dec 31 (`lib/takeback.js`): a line taken back runs back the
     way it came, and a finger kept on Undo goes on. THE SECOND the same day
     (`lib/flower.js`): the rainbow opens into a flower of inks. The papers'
-    own rainbow, over an empty canvas, opens it on `cal/the-papers-flower`:
-    shown, and waiting for the owner's word.
+    own rainbow, over an empty canvas, opens it too, the same day: so every
+    rainbow there is does one thing.
 36. I10 Animated profile pictures. NEXT. Three ways thought of, none drawn
     (Dec 31): it blinks, it is a Flip of yours, its lines breathe; the newest
     Handoff says which Cal leans to.
