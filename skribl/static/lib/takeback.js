@@ -114,10 +114,11 @@
   /* ---- The piece of the picture they are in ---- */
   /* In the canvas's own dots, and no more than the canvas has. EACH OF ITS SIDES IS ON ONE OF THE SCREEN'S DOTS that is one of the canvas's too, or as near as makes no
      difference (there is mostly one within a few; with none in a hundred, the canvas's own side is): a browser lays a canvas on whole dots of the screen, and a side between
-     two of them would have everything in this piece a hair off the same thing under it, a hop as it comes and another as it goes. */
-  function side(v, step, top, up) {
-    var n = Math.min(top, up ? Math.ceil(v / step) : Math.max(0, Math.floor(v / step))), best = up ? top : 0, off = 1, i, o;
-    for (i = n; off > 0.03 && i >= 0 && i <= top && Math.abs(i - n) < 110; i += up ? 1 : -1) { o = Math.abs(i * step - Math.round(i * step)); if (o < off) { off = o; best = i; } }
+     two of them would have everything in this piece a hair off the same thing under it, a hop as it comes and another as it goes. THE iPHONE'S ENGINE LAYS IT ON WHOLE px,
+     two or three dots each (asked of it, Dec 31): `by`, so many dots at a time. Where a px is a dot and a bit there is no such engine, and it is a dot. */
+  function side(v, step, top, by, up) {
+    var n = Math.min(top, (up ? Math.ceil(v / step / by) : Math.max(0, Math.floor(v / step / by))) * by), best = up ? top : 0, off = 1, i, o;
+    for (i = n; off > 0.03 && i >= 0 && i <= top && Math.abs(i - n) < 110 * by; i += up ? by : -by) { o = Math.abs(i * step - Math.round(i * step)); if (o < off) { off = o; best = i; } }
     return off > 0.06 ? up ? top : 0 : best;
   }
   function place(r, k) {
@@ -131,7 +132,8 @@
       l.q.forEach(function (p) { x0 = Math.min(x0, p.x - w); y0 = Math.min(y0, p.y - w); x1 = Math.max(x1, p.x + w); y1 = Math.max(y1, p.y + w); });
     });
     if (!(nw > 0 && nh > 0) || x1 * k <= 0 || y1 * k <= 0 || x0 * k >= cv.width || y0 * k >= cv.height) return null;      // (off the paper)
-    a = side(x0 * k, sx, nw); b = side(y0 * k, sy, nh); c = side(x1 * k, sx, nw, true); d = side(y1 * k, sy, nh, true);
+    var by = dots % 1 ? 1 : dots;
+    a = side(x0 * k, sx, nw, by); b = side(y0 * k, sy, nh, by); c = side(x1 * k, sx, nw, by, true); d = side(y1 * k, sy, nh, by, true);
     function css(v) { return v / dots / zoom + 'px'; }
     return { x: Math.round(a * sx), y: Math.round(b * sy), w: Math.round(c * sx) - Math.round(a * sx), h: Math.round(d * sy) - Math.round(b * sy), k: k, z: 1 / sx / dots / zoom,
       css: 'left:' + css(L + a - (up.left - ox) * dots) + ';top:' + css(T + b - (up.top - oy) * dots) + ';width:' + css(c - a) + ';height:' + css(d - b) + ';z-index:' + cs.zIndex };
@@ -160,9 +162,23 @@
     return c;
   }
 
+  /* THE PAD'S FIRST UNDO OF A TAKE IS PAINTED A MOMENT LATE: the picture the take began on has to be unpacked first (app.js restoreHistoryState). It is unpacked as the
+     take's first line is laid, so it is there for it (as editor_post.js baseDecoded does for the sheet); and pressed sooner than that, this waits for the canvas, or the
+     whole line would stand there under what is going, and jump. */
+  function unpacked(src) { return !src || !!(_baseImgCache && _baseImgCache.src === src && _baseImgCache.img.complete); }
+  var asked = null;
+  function unpack() {
+    var src = preRecordSnapshot, img;
+    if (unpacked(src) || asked === src) return;
+    asked = src; img = new Image();
+    img.onload = function () { if (src === preRecordSnapshot && !unpacked(src)) _baseImgCache = { src: src, img: img }; };
+    img.src = src;
+  }
+  if (!FLIP) doc.addEventListener('pointerup', function () { setTimeout(unpack, 60); }, true);
+
   /* ---- Going, and coming ---- */
-  function run(dir, r, b, was) {
-    var v = sheet(b), g = v.getContext('2d'), long = r.all * b.k * b.z, ms = clamp(170 + long * 0.17, 180, dir < 0 ? 320 : 360) * (held ? 0.8 : 1), t0 = 0, whole = false;
+  function run(dir, r, b, was, base) {
+    var v = sheet(b), g = v.getContext('2d'), long = r.all * b.k * b.z, ms = clamp(170 + long * 0.17, 180, dir < 0 ? 320 : 360) * (held ? 0.8 : 1), t0 = 0, whole = false, late = 0;
     var wet = r.lines.some(function (l) { return l.q[0].pen === 'water'; }), far = wet ? r.lines[0].wide * SOFT / r.all : 0;      // (far: how much of the whole a wash takes to thin away)
     v.className = 'take-back'; v.setAttribute('aria-hidden', 'true');
     v.style.cssText = 'position:absolute;pointer-events:none;margin:0;max-width:none;' + b.css;
@@ -171,6 +187,7 @@
     return {
       dir: dir,
       at: function (now) {      // false: it is where it was going
+        if (base && !unpacked(base) && late++ < 20) return true;
         t0 = t0 || now - 12;
         var e = clamp((now - t0) / ms, 0, 1), d = 1 - Math.pow(1 - e, 2.1);
         if (e >= 1) return false;
@@ -212,14 +229,14 @@
       if (!held) tug(dir);
       if (still.matches || playing || drawing || doc.hidden) return null;
       if (runs.length && (gone() || runs[0].dir !== dir)) settle();
-      var what = FLIP ? onFlip(dir) : onPad(dir), k = FLIP ? RS : cv.width / getCanvasLogicalSize().width, r = what && read(what, k), b = r && place(r, k), was, n = whose()[1];
+      var what = FLIP ? onFlip(dir) : onPad(dir), k = FLIP ? RS : cv.width / getCanvasLogicalSize().width, r = what && read(what, k), b = r && place(r, k), was, n = whose()[1], base = !FLIP && strokes.length < PAD_KEEP_MIN_POINTS && (dir < 0 ? undoStack : redoStack).slice(-1)[0].base;      // (a busy drawing's canvas is kept, and laid at once: editor_draw.js)
       if (b) was = picture(b, dir > 0 || r.lines.some(function (l) { return l.q[0].erase || l.q[0].pen === 'water' || !FLIP && anyStrokeAlpha(l.q[0].color) < 1; }));
       if (!was) return null;
       return function () {
         try {
           if (whose()[1] - n !== dir * what.p.length) return settle();      // (it took back something else)
           mine = whose();
-          runs.push(run(dir, r, b, was));
+          runs.push(run(dir, r, b, was, base));
           runs[runs.length - 1].at(W.performance.now());
           if (!raf) raf = W.requestAnimationFrame(tick);
         } catch (e) { settle(); }

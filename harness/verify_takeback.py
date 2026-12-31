@@ -28,8 +28,8 @@ import pathlib
 import sys
 
 import waits
-from namesite import BASE, DESK, PHONE, Rows, See, at_scale, juno, photo, sync_playwright
-from PIL import Image, ImageChops
+from namesite import BASE, DESK, PHONE, Rows, See, at_scale, juno, sync_playwright
+from PIL import Image, ImageChops, ImageDraw
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "tools"))
 from clockfilm import CLOCK  # noqa: E402
@@ -50,6 +50,19 @@ TURN = "(q) => { const m = new DOMMatrix(getComputedStyle(document.querySelector
 WAVE = [(.1 + .8 * i / 40, .55 - .16 * math.sin(i / 40 * 6.2832)) for i in range(41)]
 ACROSS = [(.12, .3), (.88, .74)]
 SHORT = [(.4, .5), (.47, .53)]
+TIP = 130      # (the dots of a line's own round end, which are neither, at two dots to a pixel: 9 to 46 of them)
+
+
+def busy():
+    """A photo with something at every dot of it, so a piece of it laid wrong, or sharp where it is soft, is seen: a JPEG."""
+    im = Image.new("RGB", (816, 612), "#8a5a2b")
+    d = ImageDraw.Draw(im)
+    for y in range(0, 612, 12):
+        for x in range(0, 816, 12):
+            d.rectangle([x, y, x + 5, y + 11], fill=["#f2e7c9", "#25323f", "#c84c32", "#4f8f7a"][(x // 12 * 7 + y // 12 * 3) % 4])
+    out = io.BytesIO()
+    im.save(out, "JPEG", quality=92)
+    return out.getvalue()
 
 
 def gap(a, b):
@@ -152,10 +165,10 @@ with sync_playwright() as pw:
             at.append(round(n / max(1, len(on)), 2))
         return at, broken, len(seen)
 
-    def ordered(at, up):
+    def ordered(at, up, frames=8):
         """All the way, and never the other way."""
         q = at if up else at[::-1]
-        return len(at) >= 8 and all(a <= z + .001 for a, z in zip(q, q[1:])) and q[0] <= .3 and q[-1] >= .7      # (its first frame is a fifth of the way: it sets out at once)
+        return len(at) >= frames and all(a <= z + .001 for a, z in zip(q, q[1:])) and q[0] <= .3 and q[-1] >= .7      # (its first frame is a fifth of the way: it sets out at once)
 
     @R.part(1)
     def runs_back():
@@ -170,11 +183,11 @@ with sync_playwright() as pw:
                     at, broken, n = walk(g, pts, up)
                     way = "comes from its beginning to its end, as it was drawn" if up else "goes from its end to its beginning"
                     check(f"{ed[0]}, {th}, {scale} dots to a pixel: a line {what} {way}, all of it and never the other way, in about a quarter of a second", ordered(at, up) and broken == 0 and n >= 15 and 180 <= g["ms"] <= 390 and g["left"] == 0, json.dumps([at, broken, n, g["ms"], g["left"]]))
-                    tip = 300 if MINE else 1200
+                    tip = TIP if MINE else 1200
                     check(f"{ed[0]}, {th}, {scale} dots to a pixel, {what}: every dot of every frame is as it was or as it will be, but for the line's own tip", 0 <= odd(g) <= tip, f"{odd(g)} dots of {g['was'].size}")
                 n = pts and len(pts)
                 check(f"{ed[0]}, {th}: the drawing itself has changed the moment it is pressed, both ways, and no more after", u["once"] == u["end"] and r["once"] == r["end"] and u["once"][0] == [ink[0] - n, ink[1] - 1] and r["once"][0] == ink, json.dumps([ink, n, u["once"], u["end"], r["once"], r["end"]]))
-                check(f"{ed[0]}, {th}: put back, it is what it was, to the dot", over(gap(u["was"], r["is"]), 12) == 0, str(over(gap(u["was"], r["is"]), 12)))
+                check(f"{ed[0]}, {th}: put back, it is what it was, to the dot", over(gap(u["was"], r["is"]), 12) <= (0 if MINE else 60), str(over(gap(u["was"], r["is"]), 12)))      # (another engine lays a line drawn by hand and the same line laid whole a few dots apart)
                 s.pg.evaluate("() => CLOCK.step(1000)")
                 s.close()
                 br.close()
@@ -185,18 +198,15 @@ with sync_playwright() as pw:
 
     @R.part(2)
     def on_anything():
-        pic = photo()["data"]
-
         def under(s, what):
             if what == "a grained paper":
                 s.pg.evaluate("() => { if (typeof setCanvasGrain === 'function') setCanvasGrain('rough'); else { bgGrain = 'rough'; render(); } }")
             elif "photo" in what:
-                import base64
                 q = s.pg.evaluate("() => [...document.querySelectorAll('input[type=file]')].filter((e) => /image/.test(e.accept))[0].id")
-                s.pg.set_input_files("#" + q, {"name": "t.jpg", "mimeType": "image/jpeg", "buffer": base64.b64decode(pic.split(",")[1])})
+                s.pg.set_input_files("#" + q, {"name": "t.jpg", "mimeType": "image/jpeg", "buffer": busy()})
                 s.pg.wait_for_function("() => { const e = document.getElementById('photoBgImg'); return e ? e.style.display !== 'none' && e.naturalWidth > 0 : !!(bgImageObj && bgImageObj.complete && bgImageObj.naturalWidth); }", polling=50)
                 if "soft" in what:
-                    s.pg.evaluate("() => { const e = document.querySelector('#photoBlur, #photoBlurSlider, #blurSlider'); e.value = 6; e.dispatchEvent(new Event('input', { bubbles: true })); }")
+                    s.pg.evaluate("() => { const e = document.getElementById('photoBlur'); e.value = 24; e.dispatchEvent(new Event('input', { bubbles: true })); }")
                 s.pg.evaluate("() => { if (typeof openDrawer === 'function') openDrawer(null); else closePop(); }")
             s.pg.wait_for_timeout(400)
 
@@ -207,7 +217,7 @@ with sync_playwright() as pw:
                     continue      # (an iPhone can't soften a photo in a canvas: below)
                 s = opened(ed, br, **own)
                 under(s, what)
-                line(s, ACROSS, "#ff6f91")
+                line(s, WAVE if what == "an eraser" else ACROSS, "#ff6f91")
                 if what == "a marker":
                     s.pg.evaluate("() => SkriblBrush.setBrush('marker')")
                 elif what == "a wash":
@@ -218,17 +228,20 @@ with sync_playwright() as pw:
                 still(s)
                 if what == "a wash":
                     s.pg.wait_for_timeout(2600)
+                pts = s.pg.evaluate(ALONG, [s.cv, s.dots])
                 u = goes(s, s.un, 2)
                 if what == "a wash":
                     s.pg.wait_for_timeout(500)
                 r = goes(s, s.re, 2)
                 s.close()
-                if what == "a wash":      # (it thins away over its own width: nothing of it has a hard end, so most of what is neither is a long way from both)
-                    ends = [max(over(ImageChops.darker(gap(f, g["was"]), gap(f, g["is"])), 90) for f in g["frames"]) for g in (u, r)]
-                    check(f"{ed[0]}, {what}: it goes and comes, thinning away, with nothing left behind", len(u["frames"]) >= 5 and len(r["frames"]) >= 5 and max(ends) <= 60 and u["left"] == r["left"] == 0, json.dumps([len(u["frames"]), len(r["frames"]), ends]))
+                (p, x, k), (q, y, _) = walk(u, pts, False), walk(r, pts, True)
+                way = ordered(p, False, 6) and ordered(q, True, 6) and x == y == 0 and k >= 15
+                if what == "a wash":
+                    soft = [sorted(over(ImageChops.darker(gap(f, g["was"]), gap(f, g["is"])), 9) for f in g["frames"])[len(g["frames"]) // 2] for g in (u, r)]
+                    check(f"{ed[0]}, {what}: it goes and comes, thinning away over its own width, with no hard end to it, and nothing is left behind", p == sorted(p, reverse=True) and q == sorted(q) and p[0] >= .5 and q[0] <= .3 and p[-1] == 0 and q[-1] == 1 and min(soft) >= 1500 and u["left"] == r["left"] == 0, json.dumps([p, q, soft]))
                     continue
                 n = [odd(u), odd(r)]
-                check(f"{ed[0]}, {what}: taken back and put back, every dot is as it was or as it will be", len(u["frames"]) >= 5 and len(r["frames"]) >= 5 and 0 <= max(n) <= (320 if MINE else 1500), json.dumps([len(u["frames"]), len(r["frames"]), n]))
+                check(f"{ed[0]}, {what}: taken back it goes from its end to its beginning, put back it comes, and every dot is as it was or as it will be", way and 0 <= max(n) <= (TIP if MINE else 1500), json.dumps([p, q, [x, y, k], n]))
         # Where a canvas can't soften a photo (an iPhone's), a line over a soft one comes back at once, as it did: a sharp line of the photo would be seen in it. Going, it runs back.
         s = opened(PAD, br, more="delete CanvasRenderingContext2D.prototype.filter;", **own)
         under(s, "a soft photo")
@@ -236,7 +249,7 @@ with sync_playwright() as pw:
         u, r = goes(s, s.un, 2), goes(s, s.re, 2)
         s.close()
         br.close()
-        check("the Pad, a soft photo where a canvas can't soften one: a line runs back, and comes back at once", len(u["frames"]) >= 5 and odd(u) <= (320 if MINE else 1500) and len(r["frames"]) == 0 and r["once"] == r["end"], json.dumps([len(u["frames"]), odd(u), len(r["frames"])]))
+        check("the Pad, a soft photo where a canvas can't soften one: a line runs back, and comes back at once", len(u["frames"]) >= 5 and odd(u) <= (TIP if MINE else 1500) and len(r["frames"]) == 0 and r["once"] == r["end"], json.dumps([len(u["frames"]), odd(u), len(r["frames"])]))
 
     @R.part(3)
     def together():
@@ -344,6 +357,31 @@ with sync_playwright() as pw:
             some = s.pg.evaluate(OVER)
             step(s, 700)
             check(f"{ed[0]}: put back while it was still going, it is all there", some >= 1 and s.pg.evaluate(OVER) == 0 and over(gap(whole, shot(s)), 12) == 0, str([some, over(gap(whole, shot(s)), 12)]))
+            # The Pad's first Undo of a take, pressed before the picture the take began on is unpacked: a slow phone's.
+            if ed is PAD:
+                s.close()
+                s = opened(ed, more="const I = window.RealImage = window.Image; window.Image = function () { const i = new I(), at = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src'); let f = null; Object.defineProperty(i, 'onload', { get: () => f, set: (g) => { f = g; } }); Object.defineProperty(i, 'src', { get: () => at.get.call(i), set: (v) => { i.addEventListener('load', () => { window.LATE = (window.LATE || 0) + 1; (window.WAITING = window.WAITING || []).push(() => f && f.call(i)); }); at.set.call(i, v); } }); return i; };")
+                still(line(s, WAVE))
+                s.pg.wait_for_function("() => (window.LATE || 0) > 0", polling=20)
+                pts = s.pg.evaluate(ALONG, [s.cv, s.dots])
+                s.pg.evaluate("() => CLOCK.hold()")
+                a, ims = shot(s), []
+                press(s, s.un)
+                for i in range(30):
+                    if i == 4:      # (unpacked, and the canvas painted, before a frame: as every paint has its frame's turn first)
+                        s.pg.evaluate("() => { WAITING.forEach((f) => f()); WAITING = []; window.Image = RealImage; }")
+                    step(s, 1000 / 60)
+                    ims.append(shot(s))
+                for _ in range(8):
+                    step(s, 50)
+                at, broken, k = walk({"was": a, "is": shot(s), "frames": ims}, pts, False)
+                s.close()
+                check("the Pad: its first Undo, the canvas not yet painted: the line is whole till it is, and then it runs back, with no jump", k >= 15 and broken == 0 and at[:4] == [1.0] * 4 and at[-1] == 0 and max(x - y for x, y in zip(at, at[1:])) <= .3 and len([v for v in at if 0 < v < 1]) >= 8, json.dumps([k, broken, at]))
+                s = opened(ed)
+                for p in lines:
+                    line(s, p)
+                still(s)
+                s.pg.evaluate("() => CLOCK.hold()")
             # A line begun while one is going back.
             r = paper(s)
             press(s, s.un)
@@ -415,15 +453,12 @@ with sync_playwright() as pw:
                 down, up = (lambda q: (s.pg.mouse.move(*middle(s, q)), s.pg.mouse.down())), (lambda: s.pg.mouse.up())
             s.pg.evaluate(HEARD, s.un)
             down(s.un)
-            s.pg.wait_for_timeout(260)
-            soon = s.pg.evaluate(n)
             s.pg.wait_for_function("() => PRESSES.length >= 7", polling=20)
             turned = s.pg.evaluate(TURN, s.un)
             up()
             a = s.pg.evaluate(n)
             s.pg.wait_for_timeout(700)
-            z, t, rest = s.pg.evaluate(n), s.pg.evaluate("() => PRESSES.slice(1).map((v, i) => Math.round(v - PRESSES[i]))"), s.pg.evaluate(TURN, s.un)
-            check(f"{ed[0]}: a finger kept on Undo waits a little, then goes on, a line after a line, and quicker as it goes", soon == 16 and 16 - a >= 7 and sum(t[:2]) > sum(t[4:6]) and max(t) <= 420, json.dumps([soon, a, t]))
+            z, rest = s.pg.evaluate(n), s.pg.evaluate(TURN, s.un)
             check(f"{ed[0]}: lifted, it stops, and the lift is not one more; the arrow, turned all the while, is as it was", 16 - z <= 8 and a - z <= 1 and turned <= -20 and rest == 0, json.dumps([a, z, turned, rest]))
             (s.pg.locator(s.un).tap if s.touch else s.pg.locator(s.un).click)()
             s.pg.wait_for_timeout(200)
@@ -457,6 +492,25 @@ with sync_playwright() as pw:
                 s.pg.wait_for_timeout(300)
                 check(f"{ed[0]}: slid off it, the finger has let it go", 4 <= a == z == s.pg.evaluate(n) < 16, json.dumps([a, z, s.pg.evaluate(n)]))
             s.close()
+            # When it goes on, by the page's own clock, ours to hold: whatever this machine is doing.
+            s = opened(ed)
+            for p in rows:
+                line(s, p, size=5)
+            still(s)
+            s.pg.evaluate("() => CLOCK.hold()")
+            s.pg.evaluate(HEARD, s.un)
+            t0 = s.pg.evaluate("() => performance.now()")
+            s.pg.mouse.move(*middle(s, s.un))
+            s.pg.mouse.down()
+            for _ in range(200):
+                step(s, 10)
+                if len(s.pg.evaluate("() => PRESSES")) >= 8:
+                    break
+            t = s.pg.evaluate("(t0) => PRESSES.map((v, i) => Math.round(v - (i ? PRESSES[i - 1] : t0)))", t0)
+            s.pg.mouse.up()
+            left = s.pg.evaluate(n)
+            s.close()
+            check(f"{ed[0]}: a finger kept on Undo waits a little, then goes on, a line after a line, and quicker as it goes", len(t) == 8 and 380 <= t[0] <= 480 and max(t[1:]) <= 220 and all(x >= y for x, y in zip(t[1:], t[2:])) and t[1] - t[-1] >= 40 and t[-1] >= 80 and left == 8, json.dumps([t, left]))
             s = opened(ed, clock=False, **DESK)
             for p in rows:
                 line(s, p, size=5)

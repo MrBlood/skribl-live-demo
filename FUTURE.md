@@ -3231,7 +3231,9 @@ Later, when it's calm
     harness/lab/about on `cal/lab-iphone-engine`. What he never has, and that a
     new pose begins from one he has been drawn in: WORKING-AGREEMENTS.
 35. N6 Little touches from the first brief: undo you can feel, a colour
-    picker that blooms, export progress drawn as a sketch filling in.
+    picker that blooms, export progress drawn as a sketch filling in. THE
+    FIRST BUILT Dec 31 (`lib/takeback.js`): a line taken back runs back the
+    way it came, and a finger kept on Undo goes on.
 36. I10 Animated profile pictures.
 37. W4 Several loops in one Flip (6k).
 38. W3 Two layers, rough and clean (section 4, its second idea; 6d).

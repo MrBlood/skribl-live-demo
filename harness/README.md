@@ -364,6 +364,13 @@ stays a sleep.
   over the bar, one picked and the page turned to it; Post once there is something to post. Both
   editors, its own practice site; `START_ONLY=<n>` runs one part, `START_ENGINE=webkit` asks another
   engine. (Until Dec 30 the papers stood on the canvas, and verify_theme held them.)
+- `verify_takeback.py` — an undo you can feel: a line taken back runs back along itself and one put
+  back is drawn again, every dot of every frame as it was or as it will be, on plain paper, a grained
+  one, a photo and a soft one, with a marker, an eraser and a wash; a mirror's halves together and a
+  Fill the last of it first; nobody waiting for it; a finger kept on it going on, and letting go; no
+  motion wanted; the file lost. Both editors, its own practice site, in a browser that is itself at
+  its scale (one told to imitate it is half a dot out); `TAKEBACK_ONLY=<n>` runs one part,
+  `TAKEBACK_ENGINE=webkit` asks another engine.
 - `verify_leap.py` — Blooby leaps as a drawing goes up: for its maker alone,
   once, and never for words by themselves; held at his highest, on a phone and a
   desk, by day and in the dark, a wide drawing or a tall one, an ordinary one or
