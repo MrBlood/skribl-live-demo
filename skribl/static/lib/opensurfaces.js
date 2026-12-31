@@ -43,6 +43,11 @@
     /* ...and out of a button's card (lib/learncard.js), where "Saved" sat on
        the card's title. */
     ['skribl-carded', '.lc-card:not([hidden])'],
+    /* What rises from the bar over the drawing (the papers, the shapes, the
+       tray, the stamps) is in the bar's own layer, under the two notes that
+       stand over the bar (the first-time note, Add to Home Screen): those step
+       aside while it is up, and are there again after (styles.css). */
+    ['skribl-rising', '.paper-tray:not([hidden]):not(.is-away), .shape-pop:not([hidden]), .tool-tray:not([hidden]), .stamp-pop:not([hidden])'],
     /* While a menu, sheet or drawer is open the page does not pull to refresh
        (styles.css, pagemenu.css; lib/sheetswipe.js takes the drags). */
     ['skribl-sheet', '.menu-overlay:not([hidden]), #moreMenu:not([hidden]), #savedDraftsSheet:not([hidden]),'
@@ -52,7 +57,8 @@
   ];
   /* Any element that could be one of those surfaces, open or shut. */
   var ANY = '.tab-panel, #drawPanel, .menu-overlay, #moreMenu, #helpDrawer, #savedDraftsSheet,'
-    + ' .flip-export, .tune-shell, .lc-card, #photoPanel, #musicPanel, .pm-overlay, .sheet, #txSheet';
+    + ' .flip-export, .tune-shell, .lc-card, #photoPanel, #musicPanel, .pm-overlay, .sheet, #txSheet,'
+    + ' .paper-tray, .shape-pop, .tool-tray, .stamp-pop';
 
   /* AND THE MOMENT SOMETHING OPENS, said once, as 'skribl:opened' on the
      document: the page went from nothing open to a drawer, a sheet or a menu.

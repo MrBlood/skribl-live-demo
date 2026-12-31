@@ -58,14 +58,22 @@
     };
     {#- THE PAPER IN THE BAR (_skribl_paper_pick.html): there from the first frame, where Undo and Redo will be, unless a
         drawing is on its way in; the one it opens on in front, by day and in the dark (lib/paperpick.js says both from
-        then on). #}
-    var fan = document.getElementById('paperBtn'), un = document.getElementById('{{ 'undo' if kind == 'flip' else 'undoBtn' }}'), re = document.getElementById('{{ 'redo' if kind == 'flip' else 'redoBtn' }}');
-    if (fan && un && re && !(note && note.ink) && !root.classList.contains('skribl-coming')) {
+        then on). Called last of all, once the bar is as it will be: its size, and what a computer's tabs took out of it.
+        A PRESS BEFORE THAT FILE HAS COME is kept for it. AND WHERE IT DOES NOT COME (a weak signal, the first open after an
+        update) Undo and Redo have their place back: nobody is left with a fan that does nothing, and no Undo. #}
+    var fan = document.getElementById('paperBtn');
+    if (fan) {
+      fan.addEventListener('click', function () { if (!window.SkriblPaperPick) fan.early = true; });
+      document.addEventListener('DOMContentLoaded', function () { if (!window.SkriblPaperPick) { root.classList.remove('on-paper'); fan.hidden = true; } });
+    }
+    var fanned = function () {
+      var un = document.getElementById('{{ 'undo' if kind == 'flip' else 'undoBtn' }}'), re = document.getElementById('{{ 'redo' if kind == 'flip' else 'redoBtn' }}');
+      if (!fan || !un || !re || (note && note.ink) || root.classList.contains('skribl-coming')) return;
       fan.style.left = (un.offsetLeft + re.offsetLeft + re.offsetWidth) / 2 + 'px';
       root.classList.add('on-paper');
       var fronts = ['#0d0f14', '#f6f2ea', '#ffffff'], front = fronts.splice(water || root.getAttribute('data-theme') === 'light' ? 1 : 0, 1);
       ['on', 'left', 'right'].forEach(function (k, i) { fan.style.setProperty('--fan-' + k, front.concat(fronts)[i]); });
-    }
+    };
 {% if kind == 'flip' %}
     var stage = document.querySelector('.flip-stage'), pad = document.getElementById('pad'), strip = document.getElementById('strip');
     if (!stage || !pad) return;
@@ -163,6 +171,7 @@
     if (window.console) console.warn('[skribl] the early fit did not run:', e);
   } finally {
     root.classList.add('skribl-fit');
+    if (fanned) fanned();
   }
 })();
 </script>

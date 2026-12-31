@@ -225,7 +225,7 @@
   /* ---- the snail, once, in a site's post box ---- */
   // One mark each: the Pad keeps the one it has always had, Flip has its own.
   var once = document.getElementById('hintOnce'), KEY = 'skribl.once.v1' + (hint.id === 'flipEmptyHint' ? '.flip' : ''),
-      player = null, began = false, shape = null;
+      player = null, began = false, spent = false, shape = null;
   // Placed once the editor has laid itself out: its deferred scripts end
   // before DOMContentLoaded ('load' where that has passed), and on a slow
   // first open the Pad's canvas moved 11 px when they ran. Two frames on,
@@ -272,7 +272,7 @@
     Promise.all([script(once.getAttribute('data-player-js'), 'SkriblInline'),
                  fetch(once.getAttribute('data-src')).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }),
                  settled])
-      .then(function (got) { if (shown) play(got[1]); })
+      .then(function (got) { if (shown && svg.getAttribute('data-state') === 'done') play(got[1]); })      // (too late, with the words on their way out: another visit)
       .catch(function () {});
   }
   /* Above the words, in the room between them and the canvas's top: as wide
@@ -325,7 +325,7 @@
   function gone() {
     if (!player) return;
     var p = player;
-    player = null;
+    player = null; spent = true;
     window.removeEventListener('resize', replace);
     once.classList.remove('is-on');
     setTimeout(function () { if (p.state().state === 'playing') p.pause(); once.hidden = true; }, 300);
@@ -356,7 +356,7 @@
   function snailed() {
     return new Promise(function (ok) {
       var t0 = performance.now(), was = false, w;
-      if (!began) { ok(); return; }
+      if (!began || spent) { ok(); return; }
       w = setInterval(function () {
         var on = !!player && player.state().state === 'playing';
         was = was || on;
@@ -386,6 +386,7 @@
     Promise.all([settled.then(function () { return wait(250); }), inView().then(function () { return wait(READ); }), settled.then(bring)]).then(snailed).then(bring).then(function (here) {
       if (!mine()) return;
       gone();
+      if (!title.clientWidth) { bare(); return; }      // (no words on this page to go: a draw-back, the little book's Draw along)
       if (!here || reduce()) { hint.classList.add('is-going'); setTimeout(function () { if (mine()) bare(); }, 320); return; }
       var k = title.clientWidth / mark.box[0], M = 26, T = 66, w = title.clientWidth + 2 * M, h = Math.round(mark.box[1] * k) + T + 24, D = Math.min(3, window.devicePixelRatio || 1), t0 = 0, m;
       cloud = document.createElement('canvas');

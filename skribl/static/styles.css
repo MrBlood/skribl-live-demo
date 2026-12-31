@@ -1620,10 +1620,14 @@ body.playback-paused .tap-paused { display: grid; }
 .paper-fan.open { background: var(--seg-on-fill); color: var(--seg-on-ink); }
 /* (On a computer it says its name, as the tools beside it do.) */
 @media (min-width: 641px) { .paper-fan { width: 98px; } }
-html:not(.on-paper) .paper-fan, html.on-paper :is(#undoBtn, #redoBtn, #undo, #redo) { opacity: 0; visibility: hidden; }
+.paper-fan[hidden] { display: none; }
+html:not(.on-paper) .paper-fan, html.on-paper :is(#undoBtn, #undo), html.on-paper:not(.redo-kept) :is(#redoBtn, #redo) { opacity: 0; visibility: hidden; }
+/* (A line undone to nothing: the fan in Undo's place, and Redo beside it.) */
+html.redo-kept .paper-fan { width: 44px; }
+html.redo-kept .paper-fan .tool-btn-label { display: none; }
 /* (One gives way to the other once the editor is up; as the page opens, whoever's place it is is there.) */
 html:not(.paper-up) :is(.paper-fan, #undoBtn, #redoBtn, #undo, #redo) { transition: none; }
-html.paper-up:not(.on-paper) .paper-fan, html.paper-up.on-paper :is(#undoBtn, #redoBtn, #undo, #redo) { transition: opacity 0.25s ease, visibility 0s 0.25s; }
+html.paper-up:not(.on-paper) .paper-fan, html.paper-up.on-paper :is(#undoBtn, #undo), html.paper-up.on-paper:not(.redo-kept) :is(#redoBtn, #redo) { transition: opacity 0.25s ease, visibility 0s 0.25s; }
 .paper-tray {
   position: absolute; bottom: calc(100% + 8px); z-index: 46;
   padding: 10px 10px 12px; border-radius: 16px;
@@ -10562,6 +10566,10 @@ body.replaying .media-card { pointer-events: none; }
   bottom: calc(100vh - var(--tb-top, 100vh) + 8px);
   bottom: calc(100dvh - var(--tb-top, 100dvh) + 8px);
 }
+
+/* A note over the bar steps aside for what has just been opened under it
+   (lib/opensurfaces.js skribl-rising). */
+html.skribl-rising :is(.lc-note, .hs-banner) { opacity: 0; visibility: hidden; }
 
 /* ADD TO HOME SCREEN (owner, mocks H1 + H2): the one-time card over the
    Pad's canvas and the steps sheet it and the ⋯ row open. Markup and the why:
