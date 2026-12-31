@@ -313,7 +313,7 @@
     /* THE PAPERS' TRAY is a third of a drawer: it grows to it, and back, its foot and its little V where they are (lib/paperpick.js sets it over the bar again as the window's own size changing has it do). */
     function grow(how) {
       if (!tray) return how();
-      function now() { var r = panel.getBoundingClientRect(); return { width: r.width + 'px', height: r.height + 'px', left: getComputedStyle(panel).left, '--from': getComputedStyle(panel).getPropertyValue('--from') }; }
+      function now() { var r = panel.getBoundingClientRect(); return { width: r.width + 'px', minHeight: r.height + 'px', left: getComputedStyle(panel).left, '--from': getComputedStyle(panel).getPropertyValue('--from') }; }
       function set() { W.dispatchEvent(new Event('resize')); }
       var was = now();
       how(); set();
