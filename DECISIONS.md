@@ -82137,7 +82137,7 @@ TWO OLD ROWS THAT GUESSED AT A TIME, mended with it, each shown first by making 
 AND A SMALL TRUE FAULT OF THE LEAP'S, found by asking the iPhone's engine for its glide by itself: he was taken away by the page's own timer, which runs on while a slow machine sets out on the drawing, so by day he could be gone in the middle of his fall. He goes by his own clock now, once he is down (`verify_leap` 5 holds it, and says how high he got and whether the machine looked away).
 AGAINST THE PILLARS: kind (somebody is there where a place is empty), playful (he ducks), simple (nothing to learn, and the button is where it was), never busy (one thing moves, and only where there is nothing else). DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? A little: an empty Studio is less of a blank stare.
 
-## After v331 -- The first time somebody draws back on you, Blooby holds it up (Dec 30, 1 PM on; the owner's Yes to it as last drawn, 10:28 AM: "first drawback is good"; built and filmed, and asked)
+## After v331 -- The first time somebody draws back on you, Blooby holds it up (Dec 30, 1 PM on; the owner's Yes to it as last drawn, 10:28 AM: "first drawback is good"; and THE OWNER, shown the film of it built: "Yes", 5:32 PM)
 
 WHAT IT IS, as they said yes to it on "His light, and his shoes": a card over the list in Activity, "Theo drew back on your drawing", "Your first one"; he comes up from its foot with theirs, holds it still, and blinks with happy eyes, twice and then a long one. No shake. The whole card opens it.
 WHAT THE MOCK HAD NOT DECIDED, and what was:
