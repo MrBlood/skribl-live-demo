@@ -3,7 +3,7 @@
  * it is gone with the last of them. Touched again they go all at once, as they are, and the drawing is there.
  *
  * QUIET, TO BE MET EVERY DAY ("Will it get silly looking after you see it a lot?"): it is as big as a pen is beside its own writing, it goes nowhere that has
- * nothing to be written on it, and only whoever asked for the words sees it. What there is to watch is the writing, which is never the same twice.
+ * nothing to be written on it, and it writes for whoever asked and nobody else. What there is to watch is the writing, which is never the same twice.
  *
  * lib/inklift.js runs it (its clock, turning round on the way, its landing); nothing here knows of a name, a page or a post.
  */
@@ -23,7 +23,7 @@
      the words' own units (`unit` of them to a px of the screen). */
   function hand(L, wrote, top, foot, unit) {
     var all = [], T = 0, last = null, letters = 0, R = 0;
-    L.lines.forEach(function (r, n) {
+    L.lines.forEach(function (r) {
       if (r.y < top - 0.2 * L.cap || r.y - 1.2 * L.cap > foot || r.from > wrote) return;
       letters += (r.at[1] - r.at[0]) * (r.to > r.from ? part(wrote, r.from, r.to) : 1);
       var S = L.strokes.filter(function (s) { return s.y === r.y && s.pts[0].t <= wrote; }).map(function (s) { var p = s.pts, k = p.length; while (k > 1 && p[k - 1].t > wrote) k--; return { s: s, pts: k === p.length ? p : p.slice(0, k), row: r, x: p[0].x }; });

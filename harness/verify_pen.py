@@ -134,7 +134,7 @@ with sync_playwright() as pw:
                 tips.append(round(max(0, new[0] / z - tip[0], tip[0] - new[2] / z) + max(0, new[1] / z - tip[1], tip[1] - new[3] / z), 1))
             on(s, 330)
         check("...it is painted there, a small one: as big as a pen is beside its own writing", n >= 12 and all(8 < w < 26 and 8 < h < 26 for w, h in sizes), json.dumps([n, sizes]))
-        check("...its tip is where the ink ends", len(tips) >= 8 and sorted(tips)[len(tips) // 2] < 5 and max(tips) < 24, json.dumps(tips))
+        check("...its tip is where the ink ends", len(tips) >= 8 and sorted(tips)[len(tips) // 2] < 5 and sorted(tips)[len(tips) * 3 // 4] < 12, json.dumps(tips))      # (as it goes from one line to the next the ink is on the one and it is on its way to the other)
         check("...and what is written stays written, from the first of them to the last", all(q >= p - .6 for p, q in zip(inks, inks[1:])) and inks[0] < .2 * inks[-1], json.dumps(inks))
         s.pg.evaluate("() => letGo()")
         s.lands("bloob")
@@ -157,16 +157,19 @@ with sync_playwright() as pw:
         s.close()
         fine.close()
         took, out = {}, {}
-        for name, text in (("two words", "Hold it."), ("a letter", "Dear you,\nI meant to write sooner and then it was spring,\nand then it was the spring after that one.\nThe house is the same. The door still sticks.\nWe moved the piano, and nobody plays it now\nbut the cat, who does it very late at night\nand very well. Come when you can, or don't\nand write to me instead. I read them twice.")):
+        for name, text in (("two words", "Hold it."), ("dots", "It is. I did.\nThis is it. Is it?\nI will. I will..."), ("a letter", "Dear you,\nI meant to write sooner and then it was spring,\nand then it was the spring after that one.\nThe house is the same. The door still sticks.\nWe moved the piano, and nobody plays it now\nbut the cat, who does it very late at night\nand very well. Come when you can, or don't\nand write to me instead. I read them twice.")):
             # (The Skribl hand's dots are one point each, with no time of their own.)
             pid, _s = post("Long or short.", {**(pen.write(text, {"style": "script", "size": .045}, TALL) if name == "a letter" else pen.write(text, {"style": "skribl", "size": .08})), "comes": "pen"}, size=TALL if name == "a letter" else WIDE)
             s = see().page(pid).end()
             held(s, 0)
-            f = s.run(FLY, 40 if name == "a letter" else 16)
-            took[name], out[name] = f["ms"], [k for k, q in enumerate(f["all"][:-18 if name == "two words" else -8]) if k and (not q or q[0] != q[0] or q[2] <= 0)]
+            step = 40 if name == "a letter" else 16
+            f = s.run(FLY, step)
+            took[name], up = f["ms"], f["all"][1:-300 // step]
+            # (A canvas asked to move by what is no number does not move: a nib that did not know where a dot was stood in the paper's corner for a frame.)
+            out[name] = [k for k, (p, q) in enumerate(zip(up, up[1:])) if not (p and q and q[2] > 0 and math.dist(p[:2], q[:2]) < 1.9 * step)]
             s.pg.evaluate("() => letGo()")
             s.close()
-        check("...nor does it go out at a dot, which is one touch of the pen", not out["two words"] and not out["a letter"], json.dumps(out))
+        check("...nor is it lost at a dot, which is one touch of the pen and has no time of its own", not any(out.values()), json.dumps(out))
         check("...two words take a second and a half, and a long letter no more than a quarter of a minute", 1280 < took["two words"] < 1700 and 14000 < took["a letter"] < 15200, json.dumps(took))      # (all there is of it to see would be over twenty seconds)
 
     @part(2)
@@ -356,7 +359,7 @@ with sync_playwright() as pw:
         s.close()
         check("on the page a link opens too, there and back", z[0] > 120 and z[1] and z[2] < .3, json.dumps(z))
         got = {}
-        LETTERS = "Привет, 世界. \U0001f642\nHello."
+        LETTERS = "Привет, 世界. \U0001f642\nHello."      # (words read from the right are not asked: no writing of theirs is kept, and they come in plain letters, whatever the way)
         MORE = "\n".join(f"Line {n} of a long letter home." for n in range(1, 19))
         for name, text, look in (("letters no hand has", LETTERS, {"style": "script", "size": .07}), ("more than the paper holds", MORE, {"style": "script", "size": .08})):
             pid, _s = post(name, {**pen.write(text, look), "comes": "pen"})
