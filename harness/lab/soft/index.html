@@ -1,0 +1,28 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Can a canvas soften a picture here?</title>
+<style>body{margin:0;padding:16px;font:600 17px/1.35 -apple-system,system-ui,sans-serif;background:#fff;color:#111}canvas,img{display:block;width:100%;height:120px;margin:4px 0 14px;border-radius:12px}pre{font:500 13px/1.4 ui-monospace,monospace;white-space:pre-wrap;margin:0 0 14px}</style></head><body>
+<pre id="said"></pre>
+<div>1. As it is</div><canvas id="a"></canvas>
+<div>2. ctx.filter = 'blur(12px)'</div><canvas id="b"></canvas>
+<div>3. CSS filter: blur(6px)</div><canvas id="c" style="filter:blur(6px)"></canvas>
+<div>4. By hand (made small, three box passes, made large)</div><canvas id="d"></canvas>
+<script>
+const W = 740, H = 240, a = document.getElementById('a'), g = (a.width = W, a.height = H, a.getContext('2d'));
+for (let y = 0; y < H; y += 24) for (let x = 0; x < W; x += 24) { g.fillStyle = ['#f2e7c9', '#25323f', '#c84c32', '#4f8f7a'][((x / 24 * 7 + y / 24 * 3) | 0) % 4]; g.fillRect(x, y, 24, 24); }
+g.fillStyle = '#7c5cff'; g.beginPath(); g.arc(370, 120, 80, 0, 7); g.fill();
+const o = (id) => { const c = document.getElementById(id); c.width = W; c.height = H; return c.getContext('2d'); };
+const b = o('b'), has = 'filter' in b; b.filter = 'blur(12px)'; b.drawImage(a, 0, 0);
+o('c').drawImage(a, 0, 0);
+// By hand.
+function soft(L, px, into) {
+  const f = Math.max(1, px / 2.5), w = Math.ceil(L.width / f), h = Math.ceil(L.height / f), t = document.createElement('canvas'); t.width = w; t.height = h; const q = t.getContext('2d', { willReadFrequently: true }); q.imageSmoothingQuality = 'high'; q.drawImage(L, 0, 0, w, h);
+  const d = q.getImageData(0, 0, w, h), s = px / f, n = Math.max(1, Math.round((Math.sqrt(4 * s * s + 1) - 1) / 2)); let p = new Float32Array(d.data), z = new Float32Array(p.length);
+  const pass = (from, to, len, many, step, next) => { for (let j = 0; j < many; j++) for (let k = 0; k < 4; k++) { const at = j * next + k; let sum = 0; for (let i = -n; i <= n; i++) sum += from[at + Math.max(0, Math.min(len - 1, i)) * step]; for (let i = 0; i < len; i++) { to[at + i * step] = sum / (2 * n + 1); sum += from[at + Math.min(len - 1, i + n + 1) * step] - from[at + Math.max(0, i - n) * step]; } } };
+  for (let r = 0; r < 3; r++) { pass(p, z, w, h, 4, w * 4); pass(z, p, h, w, w * 4, 4); }
+  for (let i = 0; i < p.length; i++) d.data[i] = p[i] + .5; q.putImageData(d, 0, 0); into.imageSmoothingQuality = 'high'; into.drawImage(t, 0, 0, w, h, 0, 0, L.width, L.height);
+}
+const t0 = performance.now(); soft(a, 12, o('d')); const ms = performance.now() - t0;
+const at = (id) => [...document.getElementById(id).getContext('2d').getImageData(200, 100, 1, 1).data].slice(0, 3).join(',');
+const off = document.createElement('canvas').getContext('2d'); off.filter = 'blur(12px)';
+document.getElementById('said').textContent = `'filter' in a canvas's context: ${has}\nin its prototype: ${'filter' in CanvasRenderingContext2D.prototype}\nset, it reads back: ${off.filter}\nis the filtered one the same as the plain one: ${at('a') === at('b')}\nby hand: ${ms.toFixed(1)} ms\n${navigator.userAgent}\ndpr ${devicePixelRatio}`;
+document.title = document.getElementById('said').textContent.split('\n')[0];
+</script></body></html>

@@ -114,6 +114,14 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
       - run: harness/lab/iphone/look.sh
+  # Any page of the lab's on Apple's own iPhone: `ask` is its folder and what is put after its address for each picture.
+  iphone-page:
+    if: contains(github.event.head_commit.message, '[iphone-page]')
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - run: harness/lab/iphone/page.sh ../soft ""
   iphone-pad:
     if: contains(github.event.head_commit.message, '[iphone-pad]')
     runs-on: macos-26
