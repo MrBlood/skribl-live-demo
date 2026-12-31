@@ -325,6 +325,38 @@ class Signature(SocialBase):
     )
 
 
+
+class Blink(SocialBase):
+    """WHAT SOMEBODY DREW ONCE MORE, RIGHT OVER THEIR FACE, their eyes closed
+    (moving profile pictures, Dec 31): on their page the face is that for a
+    moment, now and then and under a finger (blink.py, which says what `lines`
+    holds, and is its one reader and its one writer).
+
+    OVER ONE FACE: `face_id` is the one it was drawn on, and once they have
+    another it is nobody's. One an admin took off (Your Reports) is kept, as
+    anything taken down is, and shown to nobody.
+
+    DELETING IS REAL AND SAID IN CODE (accounts.delete_person); the ON DELETE
+    CASCADE is the net under it."""
+    __tablename__ = "social_blinks"
+
+    id = sa.Column(BigId, primary_key=True)
+    #: Whose it is.
+    person_id = sa.Column(BigId, sa.ForeignKey("social_people.id", ondelete="CASCADE"), nullable=False)
+    #: The face it was drawn over (Person.face_id as it was then).
+    face_id = sa.Column(sa.String(32), nullable=False)
+    #: The lines, and which of the face's own are not there while they are.
+    lines = sa.Column(sa.Text(), nullable=False)
+    made_at = sa.Column(sa.DateTime(timezone=True), nullable=False, default=utcnow)
+    #: TAKEN OFF by an admin: when. None until then.
+    taken_down_at = sa.Column(sa.DateTime(timezone=True), nullable=True)
+
+    __table_args__ = (
+        #: Somebody's, the newest last.
+        sa.Index("ix_social_blinks_person", "person_id", "id"),
+    )
+
+
 class Passkey(SocialBase):
     """One passkey of one person. The credential id and public key are the
     authenticator's; sign_count is checked to rise on every sign-in where the

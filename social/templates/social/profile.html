@@ -77,6 +77,7 @@
 {#- THE STUDIO'S BUTTON (below): the Pad's nib, sized here, as each place sizes it (_skribl_nib.html). #}
 <style>.prof-acts .nib-ic { width: 28px; height: auto; flex: none; }</style>{% endif %}{% endblock %}
 {% block scripts %}<script src="{{ social_asset('profile.js') }}" defer></script>
+{% if mine and who.face_id %}<script src="{{ social_asset('blink.js') }}" defer></script>{% endif %}
 <script src="{{ social_asset('follows.js') }}" defer></script>
 <script src="{{ social_asset('safety.js') }}" defer></script>
 {% if me and not blocked_them %}<script src="{{ social_asset('mutes.js') }}" defer></script>{% endif %}
@@ -98,11 +99,12 @@
      data-share-title="{{ who.display_name }} (@{{ who.handle }}) on {{ brand.app_name }}">
   {% if mine and who.taken_down_at %}<p class="prof-down" role="note">Your profile was taken down: it broke the rules. Only you can see it, and what you made.</p>{% endif %}
   {% if note == 'saved' %}<p class="note" role="status">Saved. This is your profile as everyone sees it.</p>
+  {% elif note == 'blink' %}<p class="note" role="status">That’s you, blinking. Everyone who visits sees it, and a finger on your face shuts its eyes.</p>
   {% elif note == 'face' %}<p class="note" role="status">That’s your face now. It draws itself like this for everyone who visits.</p>{% endif %}
   <section class="prof" aria-labelledby="profName">
-    <div class="prof-face face-ring">
+    <div class="prof-face face-ring" data-skribl-face-hold>
       {% if who.face_id %}
-      {{ skribl_face(who.face_id, play='once', secs=who|face_secs, canvas_w=who.face_w, canvas_h=who.face_h,
+      {{ skribl_face(who.face_id, play='once', secs=who|face_secs, canvas_w=who.face_w, canvas_h=who.face_h, blink=who|face_blink,
                      alt=who.display_name ~ '’s face, drawn by ' ~ who.display_name, bp=skribl_bp) }}
       {#- YOUR FACE'S PEN (the owner's idea, Dec 12, and "All yes" to its
           mock: the pen, and a tap anywhere on the face): Change my face is

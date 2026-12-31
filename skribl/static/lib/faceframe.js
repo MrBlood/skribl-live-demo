@@ -230,6 +230,50 @@
     return made;
   }
 
+  /* WHAT A LINE DRAWN OVER A FACE TAKES THE PLACE OF (a face that blinks:
+     lib/faceblink.js): their eyes, drawn closed right over the open ones, and
+     what was under them goes. `lines` are the new ones, each { p: [{ x, y, w }] };
+     the answer is which of the drawing's own lines are not there while they are:
+     every one a new line touches that is no bigger than the eye it could be, and
+     whatever lies in those, or most of it (a pupil at the edge of its eye). A line
+     that touches nothing takes nothing's place. */
+  function split(st) {
+    var out = [];
+    (st || []).forEach(function (p, i) { if (p.start || !i) out.push([]); out[out.length - 1].push(p); });
+    return out;
+  }
+  function boxOf(l, w) {
+    var b = [Infinity, Infinity, -Infinity, -Infinity];
+    l.forEach(function (p) {
+      var r = (p[w] || 0) / 2;
+      b[0] = Math.min(b[0], p.x - r); b[1] = Math.min(b[1], p.y - r);
+      b[2] = Math.max(b[2], p.x + r); b[3] = Math.max(b[3], p.y + r);
+    });
+    return b;
+  }
+  function under(payload, lines) {
+    var f = frameOf(payload), old = split(f && f.strokes), at = old.map(function (l) { return boxOf(l, 'size'); }), gone = {};
+    (lines || []).forEach(function (n) {
+      var N = boxOf(n.p, 'w'), w = Math.max(N[2] - N[0], N[3] - N[1]), U = null;
+      if (w < 17) return;
+      old.forEach(function (l, i) {
+        var B = at[i], near = Infinity, a, b;
+        if (l[0].erase || B[2] - B[0] > 1.9 * w || B[3] - B[1] > 1.9 * w || B[2] < N[0] || B[0] > N[2] || B[3] < N[1] - 0.6 * w || B[1] > N[3] + 0.3 * w) return;
+        for (a = 0; a < l.length; a++) for (b = 0; b < n.p.length; b += 2) {
+          near = Math.min(near, Math.hypot(l[a].x - n.p[b].x, l[a].y - n.p[b].y) - ((l[a].size || 0) + n.p[b].w) / 2);
+        }
+        if (near > 0.05 * w) return;
+        gone[i] = 1;
+        U = U ? [Math.min(U[0], B[0]), Math.min(U[1], B[1]), Math.max(U[2], B[2]), Math.max(U[3], B[3])] : B;
+      });
+      if (U) at.forEach(function (B, i) {
+        var in_ = Math.max(0, Math.min(B[2], U[2]) - Math.max(B[0], U[0])) * Math.max(0, Math.min(B[3], U[3]) - Math.max(B[1], U[1]));
+        if (!old[i][0].erase && in_ > 0.6 * (B[2] - B[0]) * (B[3] - B[1])) gone[i] = 1;
+      });
+    });
+    return Object.keys(gone).map(Number).sort(function (a, b) { return a - b; });
+  }
+
   /* THE CARD, AS AN EDITOR MAKES ONE: the drawing painted whole by the in-post
      player's engine (its own replay of these very points, so the card is the
      face it will draw), then lib/postedcard.js's composition. The box is the
@@ -266,5 +310,5 @@
     return card(payload, box, 'pair');
   }
 
-  global.SkriblFaceFrame = { start: start, fit: fit, range: range, clamp: clamp, check: check, inspect: inspect, place: place, card: card, cards: cards };
+  global.SkriblFaceFrame = { start: start, fit: fit, range: range, clamp: clamp, check: check, inspect: inspect, place: place, card: card, cards: cards, under: under };
 })(typeof window !== 'undefined' ? window : this);

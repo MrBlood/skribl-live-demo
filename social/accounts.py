@@ -465,7 +465,8 @@ def delete_person(sess, person_id):
     ways (follows); their mutes, both ways (mutes); the ways they were found
     (finding people); every letter they sent or received, with its drawing
     (letters); the devices nudged for them (push); their sign-ins
-    (signins: N7); their name as they signed it (signature); and last, once nothing
+    (signins: N7); their name as they signed it (signature); what they drew over
+    their face for it to blink (blink); and last, once nothing
     of the site's holds a drawing of theirs, everything Skribl keeps for
     them: their drawings in no post (at every visibility), their drafts in
     the Studio and the papers they kept (Skribl's delete_author: B, the
@@ -532,6 +533,9 @@ def delete_person(sess, person_id):
     # said here too, never left to the cascade).
     from .signature import drop as drop_signature
     drop_signature(person_id, down=True, sess=sess)
+    # What they drew over their face for it to blink (blink: said here too).
+    from .blink import drop as drop_blink
+    drop_blink(person_id, down=True, sess=sess)
     # Answers to them, by people who stay, stay too, answering nobody now
     # (notifications: Activity's "replied to your comment" reads whom).
     from .models import Comment

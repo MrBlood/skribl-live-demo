@@ -79,6 +79,11 @@ div.skribl-face { display: block; }
 }
 .skribl-face-draw .skribl-inline-nib { display: none; }
 
+/* A FACE THAT BLINKS is touched (lib/faceblink.js): a finger kept on it opens no
+   menu of the phone's, chooses no words and still scrolls the page. */
+.skribl-face.is-alive { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: pan-y pinch-zoom; }
+.skribl-face.is-alive .skribl-face-still { pointer-events: none; }
+
 /* A FACE THAT DRAWS ITSELF STARTS FROM THE EMPTY CIRCLE: its still picture
    waits unseen while the drawing comes (lib/face.js holds it: is-held), and
    is the face whenever the drawing does not come (is-still). With no script

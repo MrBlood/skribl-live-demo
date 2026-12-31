@@ -43,6 +43,7 @@ copy the law may ask to be kept.
 import sqlalchemy as sa
 from flask import abort, g, redirect, request, url_for
 
+from . import blink
 from .accounts import _page, _rests, profile_url
 from .models import PERSON_PREFIX, Comment, Person, Post, Report, utcnow
 from .safety import REASONS
@@ -53,7 +54,7 @@ WORDS = {k: w for kind in REASONS.values() for k, w in kind}
 WORDS.setdefault("other", "Something else")
 
 #: The notes the page says once, on the way back (?note=).
-NOTES = ("down", "kept", "gone", "unsigned", "done")
+NOTES = ("down", "kept", "gone", "unsigned", "unblinked", "done")
 
 
 def _admin():
@@ -194,6 +195,8 @@ def queue():
     signs = signed_marks([c["who"].id for c in out if c["who"] is not None])
     for c in out:
         c["signed"] = signs.get(c["who"].id) if c["who"] is not None else None
+        # WHAT THEIR FACE DOES WHEN IT BLINKS (blink.py), on a card about the person: seen on their page a moment at a time, and here whole.
+        c["blinks"] = blink.shown(c["who"]) if c["kind"] == "person" else None
     from .models import as_utc
     out.sort(key=lambda c: (not c["child"], -(as_utc(c["latest"]).timestamp() if c["latest"] else 0)))
     return out
@@ -325,6 +328,18 @@ def register(bp, skribl_blueprint="skribl"):
         if who is not None:
             put_down(who)
         return redirect(url_for("social.reports", note="unsigned" if who is not None else "gone"), 303)
+
+    @bp.post("/reports/unblink")
+    @_rests()
+    def reports_unblink():
+        """Take off what they drew over their face for it to blink: kept, shown to nobody, and nothing else of theirs touched."""
+        _admin()
+        if not origin_ok() or not token_ok():
+            return _page("stale.html", 403, here="stale", hide_nav=True)
+        who = site().session().execute(sa.select(Person.id).where(Person.public_id == (request.form.get("who") or ""))).scalar_one_or_none()
+        if who is not None:
+            blink.put_down(who)
+        return redirect(url_for("social.reports", note="unblinked" if who is not None else "gone"), 303)
 
     @bp.post("/reports/keep")
     @_rests()
