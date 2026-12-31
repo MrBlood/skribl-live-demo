@@ -1107,6 +1107,9 @@ the row under the drawing.
 - [ ] More → your phone's own colors open. Pick one → the flower's middle is that color.
 - [ ] Draw while it is open → it steps back as you draw and is there after. Done → the drawer is as it was, and Recent has the one color.
 - [ ] Background → its rainbow → the paper changes as you slide. The Bloob side → the ink drop → the rainbow: the words do.
+- [ ] A new drawing: the fan of papers in the bar → Color → the little tray grows into the flower, and the whole paper turns as you slide. Done → the tray is gone and the paper stays. Draw a line on it.
+- [ ] The same, and Done with nothing picked → the papers are there as they were.
+- [ ] The same with the phone on its side → a smaller flower, and the paper seen beside it.
 - [ ] On the Windows machine: the same with a mouse; a petal swells a little under it.
 
 ## A photo's Blur on an iPhone (Dec 31)

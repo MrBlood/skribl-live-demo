@@ -20,11 +20,11 @@ On the Pad and Flip, each part on both but where it says:
   12. LOST ON A WEAK SIGNAL, its file or its look, the rainbow is the device's own colours as it was; and neither is asked for before the editor can be drawn on.
   13. THE WORDS' OWN INK, on the words' side, and their outline in Text: their rainbows open it as the pen's does, and the words are what is picked; Undo there takes it back, in
       the flower too; and a drawer too low for it, as that one is on a desk, grows while it is up.
-  14. THE PAPERS' OWN RAINBOW, in the tray over an empty canvas: the tray grows to it, its foot over the bar and its little V at the fan, all of it on the screen at six sizes; it
+  14. THE PAPERS' OWN RAINBOW, in the tray over an empty canvas: the tray grows to it, its foot over the bar and its little V at the fan, all of it on the screen at six sizes, and a third of the paper and more beside it; it
       opens on the paper there is, and the paper turns under the hand; Done puts the tray away as a paper picked there does; Escape, or Done with nothing picked, gives the papers
       back as they were; a line begun with it up is a line, and puts it away; and it grows, never hops.
 
-FLOWER_ONLY=2,3 runs those parts; FLOWER_ENGINE=webkit asks the iPhone's engine.
+FLOWER_ONLY=2,3 runs those parts; FLOWER_ED=pad or flip one editor (side by side, half the wait); FLOWER_ENGINE=webkit asks the iPhone's engine.
 """
 import io
 import json
@@ -51,7 +51,7 @@ ENGINE = os.environ.get("FLOWER_ENGINE", "chromium")
 MINE = ENGINE == "chromium"
 results, ERRS = [], []
 check = make_check(results, with_detail=True)
-EDITORS = (("the Pad", "/skribl-pad"), ("Flip", "/flip"))
+EDITORS = tuple(e for e in (("the Pad", "/skribl-pad"), ("Flip", "/flip")) if os.environ.get("FLOWER_ED", "") in e[1])
 PHONE = dict(viewport={"width": 402, "height": 812}, is_mobile=True, has_touch=True, device_scale_factor=2)
 DESK = dict(viewport={"width": 1440, "height": 900}, device_scale_factor=2)
 PEN, PAPER = ".color-custom-wrap .fl-door", ".bg-custom-wrap .fl-door"
@@ -569,6 +569,8 @@ with sync_playwright() as pw:
                 w = e.open(".paper-any .fl-door")
                 pg.wait_for_timeout(150)
                 there = pg.evaluate(LAID)
+                # How much of the paper it leaves to be seen, as it turns.
+                bare = pg.evaluate("() => { const t = document.getElementById('paperTray').getBoundingClientRect(), c = document.querySelector('#canvas, #pad').getBoundingClientRect(); return 1 - Math.max(0, Math.min(t.right, c.right) - Math.max(t.left, c.left)) * Math.max(0, Math.min(t.bottom, c.bottom) - Math.max(t.top, c.top)) / (c.width * c.height); }")
                 hand = e.hand()
                 hand("s", *spot(w, 0, .37))
                 e.told()
@@ -584,11 +586,11 @@ with sync_playwright() as pw:
                 e.press("#paperBtn")
                 rests(pg)
                 again = pg.evaluate(LAID)
-                ok = (there["seen"] and there["up"] and abs(there["v"]) <= 1 and there["over"] == papers["over"] and there["tray"][0] >= 6 and there["tray"][1] >= 0 and there["tray"][2] <= there["view"][0] - 6 and there["wide"] == 0
+                ok = (there["seen"] and there["up"] and abs(there["v"]) <= 1 and there["over"] == papers["over"] and there["tray"][0] >= 6 and there["tray"][1] >= 0 and there["tray"][2] <= there["view"][0] - 6 and there["wide"] == 0 and bare >= .3
                       and turned != papers["bg"] and kept not in (turned, papers["bg"]) and away["bg"] == kept and away["flowers"] == 0 and away["tall"] == "" and not away["on"] and not away["inert"]
                       and [round((x - y) / 2) for x, y in zip(again["tray"], papers["tray"])] == [0] * 4 and again["lit"] == [] and abs(again["v"]) <= 1)
                 e.end()
-                check(f"{name}, {what}: the papers' tray grows to it over the bar, its V at the fan, all of it on the screen; the paper turns as it is slid over; Done puts it away, and the papers are as they were", ok, "" if ok else json.dumps([papers, there, turned, kept, away, again]))
+                check(f"{name}, {what}: the papers' tray grows to it over the bar, its V at the fan, all of it on the screen; the paper turns as it is slid over; a third of it and more is seen beside it; Done puts it away, and the papers are as they were", ok, f"{bare:.0%} of the paper seen beside it" if ok else json.dumps([round(bare, 2), papers, there, turned, kept, away, again]))
             # Escape, and Done with nothing picked: the papers again, as they were. Then a line begun with it up.
             e = Ed(path, drawer=False, **DESK)
             pg = e.pg
