@@ -3428,6 +3428,7 @@ function abortStrokeForPinch(){
   if(curCount>0 && s.length>=curCount) s.splice(s.length-curCount, curCount);
   drawing=false; curCount=0; smoothPt=null; lastRaw=null; strokeFrame=null; strokePointerId=null; _liveHead=null; render();
   document.body.classList.remove('stroking');   // aborted stroke: the chrome returns too
+  updateFlipEmptyHint();   // ...and an empty page is an empty page, its papers in the bar (as the Pad's)
 }
 // The pinch (begin, move, end, the two-finger touchstart on the pad) lives in
 // lib/canvaszoom.js since v315, one gesture for both editors; Flip passes its
@@ -13217,6 +13218,7 @@ function clearAllPages(opts){
   buildStrip(); render(); updateToolState();
   scheduleSave();   // persist the cleared state instead of deleting the draft
   const cu=document.getElementById('clearUndo'); if(cu) cu.disabled=false;
+  document.dispatchEvent(new CustomEvent('skribl:new'));   // (its paper says "Draw page 1" again: lib/handwords.js)
 }
 // An armed label is spoken as well as shown: the live region both editors
 // carry for exactly this (SK-AUD-018).
@@ -13775,6 +13777,12 @@ pad.addEventListener('pointerdown', () => {
   // here?". Key-scoped, so a hint ABOUT the canvas survives the press.
   if (window.SkriblHints) window.SkriblHints.hide('flip-intro');
 }, { passive: true });
+// ...and asked again as the finger lifts: Select, Smudge and the others with
+// nothing to work on drew nothing, and the page is as empty as it was. (After
+// the press's own listeners, which lay what it did draw.)
+['pointerup', 'pointercancel'].forEach(k => window.addEventListener(k, () => setTimeout(() => {
+  if (!document.body.classList.contains('stroking')) updateFlipEmptyHint();
+}, 0), { passive: true }));
 // A fresh document (nothing restored) starts on the preset that displays
 // LARGEST in this device's stage — portrait phones get 9:16 instead of a 4:3
 // letterbox floating in dead space; same rule as Pad's resizeCanvas(). Silent:

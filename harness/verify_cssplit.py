@@ -264,6 +264,8 @@ try:
                     status=200, content_type="text/css", body=styles))
             pg.goto(BASE + path, wait_until="load")
             pg.wait_for_timeout(1800)
+            # An empty paper's words are read and then go to mist (lib/handwords.js leave): both passes look once they have.
+            pg.wait_for_function("() => { const h = document.querySelector('.canvas-empty-hand'); return !h || /^(gone|away)$/.test(h.getAttribute('data-state')); }", timeout=20000)
             # Park the pointer. Pages share one browser context, and the
             # mouse position persists across new_page(); if the previous pass's
             # last scene left it over where a control lands in THIS scene, that

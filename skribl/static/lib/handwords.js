@@ -9,9 +9,14 @@
  * the page from this file's recording (skribl_hand_words, skribl/__init__.py),
  * so they are there on the first frame, and this takes that drawing over.
  * They write themselves once, as a welcome: under the first-open hello, when
- * it has gone. Everywhere else (an open, Undo back to nothing, a new Skribl)
- * they are simply there. The first stroke no longer un-writes them: they fade
- * with the line under them, in the hint's own fade (styles.css).
+ * it has gone. Everywhere else (an open, a new Skribl) they are simply there.
+ * The first stroke no longer un-writes them: they fade in the hint's own fade
+ * (styles.css).
+ *
+ * AND THEN THEY GO TO MIST, and the paper has nothing on it (the owner, Dec
+ * 30, of the empty canvas "covered and cluttered with stuff": "I like 3. , but
+ * draw anything fades vaporizes to 1", and "Mist is awesome"): leave(), below,
+ * and lib/inkmist.js.
  *
  * A RECORDING, NOT A FONT. harness/tools/make_handwords.py writes the words
  * with the real Text tool in Skribl's style (the owner's letters) on the real
@@ -146,7 +151,7 @@
   function set(state, t) { path.setAttribute('d', t === Infinity ? whole : t > 0 ? written(t) : ''); svg.setAttribute('data-state', state); }
   function stop() { if (raf) cancelAnimationFrame(raf); raf = 0; }
   // Whole, at once: the drawing the page already has, left as it is.
-  function done() { stop(); if (path.getAttribute('d') !== whole) set('done', Infinity); else svg.setAttribute('data-state', 'done'); after(); }
+  function done() { stop(); if (path.getAttribute('d') !== whole) set('done', Infinity); else svg.setAttribute('data-state', 'done'); after(); leave(); }
 
   /* WRITTEN ONCE, as a welcome: under the first-open hello, once it has gone.
    * Reduce Motion: whole, at once, then as everywhere else. */
@@ -158,7 +163,7 @@
     raf = requestAnimationFrame(function step(now) {
       var t = now - t0;
       if (t < mark.ms) { set('writing', t); raf = requestAnimationFrame(step); return; }
-      raf = 0; set('done', Infinity); after();
+      raf = 0; set('done', Infinity); after(); leave();
     });
   }
 
@@ -169,6 +174,8 @@
   function away() {
     stop();
     gone();
+    turn++;
+    setTimeout(unmist, 320);      // (what is left of them goes in the same fade)
     svg.setAttribute('data-state', 'away');
   }
 
@@ -192,13 +199,24 @@
     waiting.observe(h.parentNode, { childList: true });
   }
 
-  var shown = !hint.classList.contains('hidden');
+  // (A paper picked takes them as a line does: lib/paperpick.js.)
+  function up() { return !hint.classList.contains('hidden') && !hint.classList.contains('is-picked'); }
+  /* ANOTHER DRAWING BEGUN has them as an open does: the editors say so as New clears the last one (skribl:new). Nothing else brings
+   * them back: undone to nothing, a pinch whose first finger began a line, a tool with nothing to work on, the paper is as it was. */
+  var shown = up(), fresh = false;
+  document.addEventListener('skribl:new', function () {
+    fresh = true;
+    hint.classList.remove('is-picked');
+    setTimeout(function () { fresh = false; if (shown && svg.getAttribute('data-state') === 'gone') again(); }, 0);
+  });
+  function again() { hint.classList.remove('is-gone'); start(); }
   new MutationObserver(function () {
-    var now = !hint.classList.contains('hidden');
+    var now = up();
     if (now === shown) return;
     shown = now;
-    if (now) start();
-    else {
+    if (now) {
+      if (starts && !fresh) bare(); else again();
+    } else {
       if (waiting) { waiting.disconnect(); waiting = null; }
       away();
     }
@@ -207,7 +225,7 @@
   /* ---- the snail, once, in a site's post box ---- */
   // One mark each: the Pad keeps the one it has always had, Flip has its own.
   var once = document.getElementById('hintOnce'), KEY = 'skribl.once.v1' + (hint.id === 'flipEmptyHint' ? '.flip' : ''),
-      player = null, began = false, shape = null;
+      player = null, began = false, spent = false, shape = null;
   // Placed once the editor has laid itself out: its deferred scripts end
   // before DOMContentLoaded ('load' where that has passed), and on a slow
   // first open the Pad's canvas moved 11 px when they ran. Two frames on,
@@ -254,7 +272,7 @@
     Promise.all([script(once.getAttribute('data-player-js'), 'SkriblInline'),
                  fetch(once.getAttribute('data-src')).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }),
                  settled])
-      .then(function (got) { if (shown) play(got[1]); })
+      .then(function (got) { if (shown && svg.getAttribute('data-state') === 'done') play(got[1]); })      // (too late, with the words on their way out: another visit)
       .catch(function () {});
   }
   /* Above the words, in the room between them and the canvas's top: as wide
@@ -307,10 +325,69 @@
   function gone() {
     if (!player) return;
     var p = player;
-    player = null;
+    player = null; spent = true;
     window.removeEventListener('resize', replace);
     once.classList.remove('is-on');
     setTimeout(function () { if (p.state().state === 'playing') p.pause(); once.hidden = true; }, 300);
+  }
+
+  /* ---- and then there is nothing on the paper ---- */
+  /* They are there to be read for READ ms, with the editor up and the page in
+   * view, and the snail, its once, has had its say; then they come apart and
+   * rise and are gone (lib/inkmist.js), by way of the colour of the pen that is
+   * waiting. A line begun, or another paper picked, takes them at once, at any
+   * point of it. With no motion wanted, or a signal too weak to bring the mist,
+   * they fade. A face, a wrapping paper, a tune and a letter are made for
+   * something, and keep theirs (no `is-start`: skribl_editor.html). */
+  var READ = 1150, starts = hint.classList.contains('is-start'), turn = 0, mist = null, cloud = null;
+  function wait(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
+  function inView() {
+    return new Promise(function (ok) {
+      (function look() { if (document.visibilityState === 'visible') ok(); else document.addEventListener('visibilitychange', look, { once: true }); })();
+    });
+  }
+  function bring() {
+    return mist || (mist = new Promise(function (ok) {
+      script(hint.getAttribute('data-mist'), 'SkriblInkMist').then(function () { ok(true); }, function () { ok(false); });
+      setTimeout(ok, 4000);
+    }));
+  }
+  // The snail (or the ball) on its way, or drawing itself: until it is still, and a moment to look at it.
+  function snailed() {
+    return new Promise(function (ok) {
+      var t0 = performance.now(), was = false, w;
+      if (!began || spent) { ok(); return; }
+      w = setInterval(function () {
+        var on = !!player && player.state().state === 'playing';
+        was = was || on;
+        if (on || !was && performance.now() - t0 < 4000) return;
+        clearInterval(w);
+        setTimeout(ok, was && !ends() ? 900 : 0);
+      }, 150);
+    });
+  }
+  function unmist() { if (cloud) { cloud.end(); path.setAttribute('d', whole); } cloud = null; }
+  function bare() { stop(); turn++; unmist(); hint.classList.add('is-gone'); hint.classList.remove('is-going'); svg.setAttribute('data-state', 'gone'); }
+  function leave() {
+    if (!starts) return;
+    var me = ++turn;
+    function mine() { return me === turn && shown; }
+    // (The mist is asked for once the editor is up: nothing a first open waits for waits behind it.)
+    Promise.all([settled.then(function () { return wait(250); }), inView().then(function () { return wait(READ); }), settled.then(bring)]).then(snailed).then(bring).then(function (here) {
+      if (!mine()) return;
+      gone();
+      if (!title.clientWidth) { bare(); return; }      // (no words on this page to go: a draw-back, the little book's Draw along)
+      if (!here || reduce()) { hint.classList.add('is-going'); setTimeout(function () { if (mine()) bare(); }, 320); return; }
+      var t0 = 0;
+      cloud = window.SkriblInkMist.over(title, path, mark);
+      svg.setAttribute('data-state', 'mist');
+      raf = requestAnimationFrame(function step(t) {
+        t0 = t0 || t;
+        if (t - t0 >= cloud.long) { bare(); return; }
+        cloud.at(t - t0);
+        raf = requestAnimationFrame(step);
+      });
+    });
   }
 
   // Last, once everything above is defined: the words are whole at once (or,

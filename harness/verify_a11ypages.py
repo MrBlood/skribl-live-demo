@@ -243,8 +243,8 @@ with sync_playwright() as _hp:
             _pg.wait_for_timeout(300)
             _found = _pg.evaluate(_HINT)
             _ratios = {c: round(ratio(_blend(col, _ground), _ground), 2) for c, col in _found}
-            check(f"{_route} on {_ground}: the hint's title and its line both clear 4.5:1 on the canvas",
-                  len(_ratios) == 2 and min(_ratios.values()) >= 4.5, str(_ratios))
+            check(f"{_route} on {_ground}: the hint's words clear 4.5:1 on the canvas, for as long as they are there",
+                  len(_ratios) == 1 and min(_ratios.values()) >= 4.5, str(_ratios))
             _px = _pg.evaluate(_GRIDPX, _grid)
             _light = _ground != _CANVAS
             _ok = bool(_px) and _px[3] > 0 and ((max(_px[:3]) < 80) if _light else (min(_px[:3]) > 200))

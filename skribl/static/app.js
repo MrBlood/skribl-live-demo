@@ -481,11 +481,11 @@ function syncStateAfterHistoryChange(restoredHasContent) {
   // `recorded` still tracks state; only the DOM reveal is gated.
   const showTakeControls = recorded && !recording;
   playWrap.hidden = !showTakeControls;
-  // Post keeps its header slot from first paint — disabled until there is a
-  // take, hidden only DURING one (the recording header is a different mode,
-  // and on a phone the rec pill + Stop need the room). A primary action that
-  // pops in and out makes the header feel unstable; a dimmed one says "this
-  // is where posting will happen" from the start.
+  // Post keeps its header slot from first paint, its room there and the button
+  // not to be seen until there is a take (disabled: styles.css, the owner, Dec
+  // 30: "I keep seeing the lilac post button"); hidden, room and all, only
+  // DURING one (the recording header is a different mode, and on a phone the
+  // rec pill + Stop need the room).
   postBtn.hidden = recording;
   postBtn.disabled = !showTakeControls;
   if (recorded) {
@@ -1898,7 +1898,7 @@ function endRecordingTake(quiet) {
   document.body.classList.remove('recording');
   recIndicator.hidden = true;
   playWrap.hidden = !recorded;
-  postBtn.hidden = false;          // back in its slot either way; dimmed if the take was empty
+  postBtn.hidden = false;          // back in its slot either way; only its room if the take was empty
   postBtn.disabled = !recorded;
   if (!recorded) document.querySelector('.header').classList.remove('compact');
 
@@ -1974,7 +1974,7 @@ function clearCanvas() {
   redoBtn.disabled = true;
   durationBadge.hidden = true;
   playWrap.hidden = true;
-  postBtn.hidden = false;          // stays in its slot, disabled until the next take
+  postBtn.hidden = false;          // its slot is kept, the button not to be seen until the next take
   postBtn.disabled = true;
   document.querySelector('.header').classList.remove('compact');
   updateClearVisibility();

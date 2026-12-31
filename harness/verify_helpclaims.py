@@ -172,6 +172,10 @@ CLAIMS = {
                 "verify_recolor.py::Color gives every selected line the pen's colour, and nothing else",
                 "verify_recolorplay.py::a recoloured drawing fetches it once, and plays the old colour, the run, then the new colour"],
     "Background": ["probe:background"],
+    "The fan of papers": ["verify_start.py::the fan stands between where Undo and Redo will be, on every screen",
+                          "verify_start.py::pressed, the four come up over the bar on every screen",
+                          "verify_start.py::the page turns to it: from exactly what was there",
+                          "verify_start.py::the first line gives Undo and Redo their place"],
     "Which tool am I using?": ["probe:which_tool"],
     "Tips": ["verify_tips.py::with tips off, nothing is shown", "verify_tips.py::turning tips off on Flip stores it"],
     "Theme": ["verify_theme.py::choosing light stamps the attribute",
@@ -1070,6 +1074,7 @@ CONTROL_ALIASES = {
     "Pick a color from the canvas": "pick any color already on the canvas",
     "Recolor lines": "tap recolor beside the eyedropper", "Custom drawing color": "the rainbow one to mix your own",
     "Custom canvas background": "the rainbow one for your own",
+    "Any color for the paper": "white, or any color",      # the fan of papers, before there is a line (lib/paperpick.js)
     "Stroke opacity": "lowers how solid each new stroke is",
     # the four tiles (lib/drawtiles.js): each tile is named by its value, so by its group
     "Brush, size, feel and eraser": "the four tiles under the colors",
