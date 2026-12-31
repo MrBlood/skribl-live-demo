@@ -1622,6 +1622,8 @@ with _sp204() as _p:
             if (isGhost(j) || isToast(j)) continue;
             if (els[i].contains(els[j]) || els[j].contains(els[i])) continue;
             if (tucked.has(els[i]) || tucked.has(els[j])) continue;
+            // A rainbow and the button that lies over it are one control (lib/flower.js), as it was with its colour input over it, which is not counted here.
+            if ([els[i], els[j]].some(e => e.classList.contains('fl-door')) && els[i].parentElement === els[j].parentElement) continue;
             const a = rects[i].r, b = rects[j].r;
             const ox = Math.min(a.right, b.right) - Math.max(a.left, b.left);
             const oy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
