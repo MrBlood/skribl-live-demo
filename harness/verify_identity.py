@@ -1104,7 +1104,7 @@ with sync_playwright() as p:
     for route, name in (("/skribl-pad", "Pad"), ("/flip", "Flip")):
         c = b.new_context(viewport={"width": 402, "height": 874}, color_scheme="dark")
         pg = c.new_page()
-        looks = _slow_open(pg, route, "others", 3000, until=lambda l: l and l["hand"] == "done" and l["boot"])
+        looks = _slow_open(pg, route, "others", 3000, until=lambda l: l and l["hand"] in ("done", "mist", "gone") and l["boot"])
         first = next((l for l in looks if l), None)
         seen = max((l["typed"] for l in looks if l), default=0)
         wrote = [l["t"] for l in looks if l and l["hand"] == "writing"]
@@ -1120,7 +1120,7 @@ with sync_playwright() as p:
     # its script ran later than 1.2 s after release (main red after #796,
     # sqlite 6/6: no class yet at 3.2 s, the words still standing), and a
     # look that ends before the decision cannot tell "not yet" from "never".
-    looks = _slow_open(pg, "/skribl-pad", "hand", 2000, until=lambda l: l and l["t"] > 3.2 and l["hand"] == "done")
+    looks = _slow_open(pg, "/skribl-pad", "hand", 2000, until=lambda l: l and l["t"] > 3.2 and l["hand"] in ("done", "mist", "gone"))
     first = next((l for l in looks if l), None)
     took = next((l["t"] for l in looks if l and l["hand"] == "done"), None)
     until = next((i for i, l in enumerate(looks) if l and l["hand"] == "mist"), len(looks))      # (then they go: verify_start)
