@@ -62,6 +62,7 @@
     if (fan && un && re && !(note && note.ink) && !root.classList.contains('skribl-coming')) {
       fan.style.left = (un.offsetLeft + re.offsetLeft + re.offsetWidth) / 2 + 'px';
       root.classList.add('on-paper');
+      if (water) [['on', '#f6f2ea'], ['left', '#0d0f14'], ['right', '#ffffff']].forEach(function (q) { fan.style.setProperty('--fan-' + q[0], q[1]); });
     }
 {% if kind == 'flip' %}
     var stage = document.querySelector('.flip-stage'), pad = document.getElementById('pad'), strip = document.getElementById('strip');

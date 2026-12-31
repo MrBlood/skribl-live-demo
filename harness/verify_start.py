@@ -42,9 +42,9 @@ EDITORS = (("the Pad", "/skribl-pad"), ("Flip", "/flip"))
 DARK, PAPER, WHITE = "#0d0f14", "#f6f2ea", "#ffffff"
 SMALL, SIDE, TABLET = ({**PHONE, "viewport": {"width": w, "height": h}} for w, h in ((320, 568), (812, 375), (820, 1180)))
 MET = "try { localStorage.setItem('skribl_hints_seen_v1', JSON.stringify({ 'flip-intro': 1 })); } catch (e) {}"
-# Every frame from the first there is: whether a word of the paper's is painted, whose place Undo's is, and whether the page has been laid out (nothing of these is shown before).
+# Every frame from the first there is: whether a word of the paper's is painted, whose place Undo's is, whether the page has been laid out (nothing of these is shown before), and the sheet in front of the fan beside the paper itself.
 FRAMES = """(() => { const S = window.SEEN = [], on = (e) => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility === 'visible' && +getComputedStyle(e).opacity > .02;
-  (function look() { const h = document.querySelector('#canvasEmptyHint, #flipEmptyHint'), u = document.querySelector('#undoBtn, #undo'); if (h && u) S.push([+getComputedStyle(h).opacity > .02 && [...h.children].some(on), on(document.getElementById('paperBtn')), on(u), document.documentElement.classList.contains('skribl-fit')]); requestAnimationFrame(look); })(); })();"""
+  (function look() { const h = document.querySelector('#canvasEmptyHint, #flipEmptyHint'), u = document.querySelector('#undoBtn, #undo'); if (h && u) S.push([+getComputedStyle(h).opacity > .02 && [...h.children].some(on), on(document.getElementById('paperBtn')), on(u), document.documentElement.classList.contains('skribl-fit'), getComputedStyle(document.querySelector('.pf-on') || h).fill, getComputedStyle(document.querySelector('.canvas-wrap') || document.getElementById('pad')).backgroundColor]); requestAnimationFrame(look); })(); })();"""
 LOOK = """() => { const q = (s) => document.querySelector(s), box = (e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map((v) => Math.round(v * 100) / 100); }, hint = q('#canvasEmptyHint, #flipEmptyHint'),
   there = (e) => { if (!e || !e.getClientRects().length || getComputedStyle(e).visibility !== 'visible' || e.tagName !== 'INPUT' && +getComputedStyle(e).opacity < .1) return false; const r = e.getBoundingClientRect(), at = document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2); return !!at && (e === at || e.contains(at) || e.disabled && at.contains(e)); };      // (one that is off takes no pointer, and is there all the same)
   const u = q('#undoBtn, #undo'), z = q('#redoBtn, #redo'), f = q('#paperBtn'), t = q('#paperTray'), p = q('#postBtn'), up = !!t && !t.hidden;
@@ -258,6 +258,12 @@ with sync_playwright() as pw:
             k = ("fan", "undo", "redo")
             check(f"{name}: it is there from the first frame, and Undo is not, at none of them", len([x for x in f if x[3]]) > 3 and all(x[1] for x in f if x[3]) and not any(x[2] for x in f), json.dumps([len(f), [x for x in f if x[3]][:2], sum(x[2] for x in f)]))
             check(f"{name}: the first line gives Undo and Redo their place; undone to nothing they stay, and the line comes back", [[x[i] for i in k] for x in (first, drawn, back, again)] == [[True, False, False], [False, True, True], [False, True, True], [False, True, True]] and s.pg.evaluate(GROUND)["ink"] > 0, json.dumps([[x[i] for i in k] for x in (first, drawn, back, again)]))
+            fronts = {}
+            for th, more in (("light", ""), ("dark", ""), ("dark", "try { localStorage.setItem('skribl_brush', 'watercolor'); } catch (e) {}")):
+                d = opened(path, init=MET + more, color_scheme=th)
+                fronts[th + (", watercolor" if more else "")] = [sorted({x[4] for x in d.pg.evaluate("() => SEEN") if x[3]}), d.pg.evaluate("() => SEEN[SEEN.length - 1][5]")]
+                d.close()
+            check(f"{name}: the sheet in front of it is the paper it opens on, at every frame, by day, in the dark, and with watercolor's paper", all(v[0] == [v[1]] for v in fronts.values()) and len({v[1] for v in fronts.values()}) == 2, json.dumps(fronts))
             # Opened again with its ink on it: at no frame the fan.
             s.pg.wait_for_timeout(900)
             s.pg.goto("about:blank")

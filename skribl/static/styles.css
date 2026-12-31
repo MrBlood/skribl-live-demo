@@ -1608,14 +1608,18 @@ body.playback-paused .tap-paused { display: grid; }
   position: absolute; top: 50%; left: 50%; z-index: 2;
   display: flex; align-items: center; justify-content: center; gap: 8px;
   width: 60px; height: 44px; margin-top: -22px; padding: 0;
-  transform: translateX(-50%);
+  translate: -50% 0;
   border: 0; border-radius: var(--dock-pill-r, 12px); background: none;
   color: var(--text-tool-lit); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
 }
 .paper-fan svg { flex: none; width: 36px; height: 34px; overflow: visible; }
-.paper-fan .pf-on { fill: var(--fan-on, #f6f2ea); }
-.paper-fan .pf-left { fill: var(--fan-left, #0d0f14); }
-.paper-fan .pf-right { fill: var(--fan-right, #ffffff); }
+/* (The one a new drawing starts on in front, by day and in the dark, until
+   lib/paperpick.js says which it is.) */
+.paper-fan { --fan-on: #0d0f14; --fan-left: #f6f2ea; --fan-right: #ffffff; }
+[data-theme="light"] .paper-fan { --fan-on: #f6f2ea; --fan-left: #0d0f14; }
+.paper-fan .pf-on { fill: var(--fan-on); }
+.paper-fan .pf-left { fill: var(--fan-left); }
+.paper-fan .pf-right { fill: var(--fan-right); }
 .paper-fan.open { background: var(--seg-on-fill); color: var(--seg-on-ink); }
 /* (On a computer it says its name, as the tools beside it do.) */
 @media (min-width: 641px) { .paper-fan { width: 98px; } }
@@ -8617,6 +8621,7 @@ body.playing .flip-grid { display: none; }
 .tool-open:active,
 .icon-btn:active,
 .undo-btn:active,
+.paper-fan:active,
 .t-btn:active,
 .onion-tint:active,
 .tool-btn:active,
@@ -8627,7 +8632,7 @@ body.playing .flip-grid { display: none; }
   filter: brightness(0.9);
 }
 @media (prefers-reduced-motion: reduce) {
-  .tool-open:active, .icon-btn:active, .undo-btn:active, .t-btn:active,
+  .tool-open:active, .icon-btn:active, .undo-btn:active, .paper-fan:active, .t-btn:active,
   .onion-tint:active, .tool-btn:active, .pb:active, .loop-btn:active,
   .btn:active:not(:disabled) { transform: none; }
 }
@@ -10662,12 +10667,12 @@ body.replaying .media-card { pointer-events: none; }
    A hidden one takes no taps while it fades. Browsers without allow-discrete
    show and hide it at once, as before. `translate`, not `transform`: the
    shape picker's transform centres it on desktop. */
-.shape-pop, .tool-tray, .stamp-pop {
+.shape-pop, .tool-tray, .stamp-pop, .paper-tray {
   transition: opacity 0.18s ease, translate 0.18s var(--ease, ease),
               display 0.18s allow-discrete;
 }
-.shape-pop[hidden], .tool-tray[hidden], .stamp-pop[hidden] { opacity: 0; translate: 0 6px; pointer-events: none; }
-.shape-pop:not([hidden]), .tool-tray:not([hidden]), .stamp-pop:not([hidden]) {
+.shape-pop[hidden], .tool-tray[hidden], .stamp-pop[hidden], .paper-tray[hidden] { opacity: 0; translate: 0 6px; pointer-events: none; }
+.shape-pop:not([hidden]), .tool-tray:not([hidden]), .stamp-pop:not([hidden]), .paper-tray:not([hidden]) {
   @starting-style { opacity: 0; translate: 0 6px; }
 }
 
