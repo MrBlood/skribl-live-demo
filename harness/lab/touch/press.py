@@ -30,7 +30,7 @@ with sync_playwright() as pw:
         P = f"() => {F}.contentWindow.H ? {F}.contentWindow.H.p() : -1"
         shot(); t0 = time.time(); most = 0
         while time.time() - t0 < 7: most = max(most, pg.evaluate(P)); pg.wait_for_timeout(60); (most > 200 and pg.evaluate(P) == 0) and pg.wait_for_timeout(10); 
-        T = pg.evaluate(f"() => {F}.contentWindow.H.long"); row((0.2 * T if A.way == 'goes' else 90) < most < 0.6 * T and pg.evaluate(P) == 0, 'it does a little of it once by itself, and goes back', f'{most:.0f} of {T}')
+        T = pg.evaluate(f"() => {F}.contentWindow.H.long"); row(90 < most < 0.42 * T and pg.evaluate(P) == 0, 'it does a little of it once by itself, and goes back', f'{most:.0f} of {T}')
         x, y, w, h = pg.evaluate(BOX); rest = shot() or shots[-1]; down(x + w * .55, y + h * .6); 
         for ms in (420, 700, 900, 1700): pg.wait_for_timeout(ms); shot()
         full = pg.evaluate(P); lift(); pg.wait_for_timeout(260); shot(); pg.wait_for_timeout(1700); shot(); back = pg.evaluate(P); row(full >= (T if A.way == 'goes' else 119) and back == 0, 'kept on it, it does it all; lifted, it runs back', json.dumps([full, back]))

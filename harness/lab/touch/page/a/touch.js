@@ -1,7 +1,8 @@
 /* A DRAWING THAT DOES SOMETHING WHILE IT IS TOUCHED, tried on a post as it stands. D: { w, h, ground, base, touch (each a list of lines, a line [colour, x, y, size, ...]),
-   goes: [[which of its own lines run back as this one comes], ...], T: how long all of it takes }. how: 'goes', the pen goes on; 'turns', it is the other drawing at once. */
+   goes: [[which of its own lines run back as this one comes], ...], T: how long all of it takes }. By itself, once, it does the first line of it and no more: that
+   there is something is said, and not what. how: 'goes', the pen goes on; 'turns', it is the other drawing at once. */
 window.TouchOn = function (box, D, o) {
-  var c = document.createElement('canvas'), x = c.getContext('2d'), under = document.createElement('canvas'), done = document.createElement('canvas'), on = false, p = 0, last = 0, raf = 0, k = 1, hide = {}, W, peek = 0, had = 0;
+  var c = document.createElement('canvas'), x = c.getContext('2d'), under = document.createElement('canvas'), done = document.createElement('canvas'), on = false, p = 0, last = 0, raf = 0, k = 1, hide = {}, W, peek = 0, stay = 0, had = 0;
   c.className = 'touches'; c.setAttribute('aria-hidden', 'true'); c.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;z-index:' + (o.z || 20) + ';pointer-events:none;opacity:0;border-radius:inherit'; box.appendChild(c);
   (D.goes || []).forEach(function (g) { g.forEach(function (i) { hide[i] = 1; }); });
   function lines(all) { return all.map(function (l) { var n = (l.length - 1) / 3, q = { col: l[0], n: n, x: [], y: [], s: [], far: [0] }, i; for (i = 0; i < n; i++) { q.x.push(l[1 + i * 3]); q.y.push(l[2 + i * 3]); q.s.push(l[3 + i * 3]); if (i) q.far.push(q.far[i - 1] + Math.hypot(q.x[i] - q.x[i - 1], q.y[i] - q.y[i - 1])); } q.long = q.far[n - 1] || 1; return q; }); }
@@ -34,10 +35,10 @@ window.TouchOn = function (box, D, o) {
   }
   function go(now) {
     var d = last ? Math.min(48, now - last) : 16, end = o.how() === 'turns' ? 120 : T; last = now;
-    if (peek && p >= peek) { on = false; peek = 0; }
-    p = on ? Math.min(end, p + d) : Math.max(0, Math.min(end, p) - d * (o.how() === 'turns' ? 1 : 2.6)); paint();
+    if (peek && p >= peek) { stay -= d; if (stay <= 0) { on = false; peek = 0; } }
+    p = on ? Math.min(peek || end, p + d) : Math.max(0, Math.min(end, p) - d * (o.how() === 'turns' ? 1 : 2.6)); paint();
     if (o.at) o.at(p / end, on);
-    if (on ? p < end : p > 0) raf = requestAnimationFrame(go); else { raf = 0; last = 0; if (!on) c.style.opacity = 0; }
+    if (on ? p < end || peek : p > 0) raf = requestAnimationFrame(go); else { raf = 0; last = 0; if (!on) c.style.opacity = 0; }
   }
   function set(v) { on = v; if (!raf) { last = 0; raf = requestAnimationFrame(go); } }
   // By a finger, or a mouse, kept on it; a tap is still the player's.
@@ -52,5 +53,5 @@ window.TouchOn = function (box, D, o) {
   ['pointerup', 'pointercancel'].forEach(function (n) { window.addEventListener(n, function (e) { if (down && e.pointerId === down.id) let_(); }, true); });
   var swallow = false; box.addEventListener('click', function (e) { if (swallow) { swallow = false; e.stopPropagation(); e.preventDefault(); } }, true);
   box.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-  return { peek: function () { if (on || p) return; if (o.how() === 'turns') setTimeout(function () { if (!held) set(false); }, 700); else peek = Math.min(0.42 * T, 1100); set(true); }, hold: function () { peek = 0; set(true); }, let: function () { set(false); }, p: function () { return p; }, long: T };
+  return { peek: function () { if (on || p) return; if (o.how() === 'turns') setTimeout(function () { if (!held) set(false); }, 700); else { peek = Math.min(700, touch[0].b); stay = 420; } set(true); }, hold: function () { peek = 0; set(true); }, let: function () { set(false); }, p: function () { return p; }, long: T };
 };
