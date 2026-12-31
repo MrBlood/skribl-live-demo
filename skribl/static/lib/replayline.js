@@ -395,7 +395,7 @@
      * so a break is truly open: on a page, a band or a drawing alike. The
      * breaks, in the canvas's pixels, or null for a drawing of one sitting. */
     function chapters(x, W, H, dpr) {
-      var g = o.sittings && o.sittings(), e = [0], k;
+      var g = o.breaks ? o.breaks() : o.sittings && o.sittings(), e = [0], k;      // (`breaks`: another's reason for one: lib/pen.js)
       bar.style.background = '';
       if (!g || !g.length) return null;
       var st = getComputedStyle(bar), c = rgbOf(st.backgroundColor), gw = 3 * dpr,
@@ -416,7 +416,7 @@
     // r is the bar's box; lift how far over it the bubble's foot wants to be.
     function say(f, fine, r, lift, fast) {
       var T = o.total() || 0, m = o.map && o.map(), vw = document.documentElement.clientWidth,
-          w = sitting(o.sittings && o.sittings(), f);
+          w = sitting(o.sittings && o.sittings(f), f);
       tip.textContent = ((o.tip && o.tip(f)) || clock(m ? m(f * T) : f * T)) + (w ? ' · ' + w : '')
         + (fine < 1 ? '  · fine ' + label(fine) : '') + (fast ? '  · ' + label(fast) : '');
       var w = tip.offsetWidth / 2;
