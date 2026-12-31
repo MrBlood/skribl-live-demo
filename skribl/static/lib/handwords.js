@@ -366,17 +366,7 @@
       }, 150);
     });
   }
-  function rgb(c) { return (String(c).match(/[\d.]+/g) || [0, 0, 0]).map(Number); }
-  function over(a, b, k) { return [0, 1, 2].map(function (i) { return Math.round(b[i] + (a[i] - b[i]) * k); }); }
-  // The words' ink as it is painted, and the pen's: a little deeper on a light paper and lighter on a dark one, so that a mist of it is seen.
-  // The purple a new drawing starts with goes by the two shades it went by on the page the owner picked it from, to the number (verify_start).
-  function inks() {
-    var c = rgb(getComputedStyle(title).color), g = rgb(getComputedStyle(document.querySelector('.canvas-wrap') || document.getElementById('pad')).backgroundColor), dark = g[0] * 0.3 + g[1] * 0.59 + g[2] * 0.11 < 110;
-    var p = typeof color === 'string' && /^#[\da-f]{6}$/i.test(color) ? [1, 3, 5].map(function (i) { return parseInt(color.slice(i, i + 2), 16); }) : [124, 92, 255];
-    if (Math.abs(p[0] - g[0]) + Math.abs(p[1] - g[1]) + Math.abs(p[2] - g[2]) < 150) p = [124, 92, 255];
-    return { ink: over(c, g, c.length > 3 ? c[3] : 1), pen: p.join() === '124,92,255' ? (dark ? [150, 126, 255] : [109, 76, 240]) : over(dark ? [255, 255, 255] : [0, 0, 0], p, dark ? 0.2 : 0.08) };
-  }
-  function unmist() { if (cloud) { cloud.remove(); path.setAttribute('d', whole); } cloud = null; }
+  function unmist() { if (cloud) { cloud.end(); path.setAttribute('d', whole); } cloud = null; }
   function bare() { stop(); turn++; unmist(); hint.classList.add('is-gone'); hint.classList.remove('is-going'); svg.setAttribute('data-state', 'gone'); }
   function leave() {
     if (!starts) return;
@@ -388,22 +378,13 @@
       gone();
       if (!title.clientWidth) { bare(); return; }      // (no words on this page to go: a draw-back, the little book's Draw along)
       if (!here || reduce()) { hint.classList.add('is-going'); setTimeout(function () { if (mine()) bare(); }, 320); return; }
-      var k = title.clientWidth / mark.box[0], M = 26, T = 66, w = title.clientWidth + 2 * M, h = Math.round(mark.box[1] * k) + T + 24, D = Math.min(3, window.devicePixelRatio || 1), t0 = 0, m;
-      cloud = document.createElement('canvas');
-      cloud.className = 'canvas-empty-mist'; cloud.width = Math.round(w * D); cloud.height = Math.round(h * D);
-      cloud.style.left = -M + 'px'; cloud.style.top = -T + 'px'; cloud.style.width = w + 'px'; cloud.style.height = h + 'px';
-      m = inks(); m.wide = mark.size * k; m.box = [w, h];
-      // (What has not gone yet is the words themselves, where they were: the grains alone are the mist's.)
-      function at(v, o) { return Math.round((v - o) / k * 100) / 100; }
-      m.rest = function (runs) { path.setAttribute('d', runs.map(function (r) { return 'M' + (r.dot ? [r[0], r[0]] : r).map(function (p) { return at(p[0], M) + ' ' + at(p[1], T); }).join('L'); }).join('')); };
-      m = window.SkriblInkMist.of(cloud, mark.strokes.map(function (s) { var p = []; for (var i = 0; i < s.length; i += 3) p.push([M + s[i] * k, T + s[i + 1] * k]); return p; }), m);
-      m.at(0);
-      title.appendChild(cloud);
+      var t0 = 0;
+      cloud = window.SkriblInkMist.over(title, path, mark);
       svg.setAttribute('data-state', 'mist');
       raf = requestAnimationFrame(function step(t) {
         t0 = t0 || t;
-        if (t - t0 >= m.long) { bare(); return; }
-        m.at(t - t0);
+        if (t - t0 >= cloud.long) { bare(); return; }
+        cloud.at(t - t0);
         raf = requestAnimationFrame(step);
       });
     });

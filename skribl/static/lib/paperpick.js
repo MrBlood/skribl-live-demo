@@ -113,9 +113,9 @@
 
   /* AND THE PAGE TURNS TO IT (the page the owner pressed, Dec 30): the paper it
    * was on, a sheet of it, is taken off by its corner, and what was picked is
-   * there already under it (lib/paperturn.js, brought as the papers come up).
-   * Where it can't, or needn't, the paper just changes: the same one picked, no
-   * motion wanted, a grain or the grid on it, a paper not all in the window. */
+   * there already under it (lib/paperturn.js, brought as the papers come up,
+   * and not with the page: nobody waits for it to draw). Where it can't, or
+   * needn't, the paper just changes. */
   var sheet = doc.querySelector('.canvas-wrap') || doc.getElementById('pad'), brought = false, still = matchMedia('(prefers-reduced-motion: reduce)');
   function bring() {
     if (brought || still.matches) return;
@@ -124,28 +124,14 @@
     js.src = tray.getAttribute('data-turn');
     doc.head.appendChild(js);
   }
-  function ground() { return (getComputedStyle(sheet).backgroundColor.match(/[\d.]+/g) || []).map(Number); }
-  function plain() {
-    var r = sheet.getBoundingClientRect(), grid = doc.getElementById('gridBtn');
-    return !still.matches && r.top >= 0 && r.bottom <= innerHeight && !(grid && (grid.classList.contains('active') || grid.getAttribute('aria-checked') === 'true'))
-      && ![].some.call(doc.querySelectorAll('.grain-layer'), function (e) { return e.getClientRects().length > 0; });
-  }
-  function onto(change) {
-    var was = ground(), T = window.SkriblPaperTurn, svg = hint.querySelector('.canvas-empty-hand'), can = T && was.length >= 3 && plain(), words = null, r, s;
-    if (can && svg && svg.getAttribute('data-state') === 'done') {      // (the words, where they are still on it, go with the sheet)
-      r = sheet.getBoundingClientRect(); s = svg.getBoundingClientRect();
-      if (s.width) words = { d: svg.firstElementChild.getAttribute('d'), x: s.left - r.left, y: s.top - r.top, k: s.width / svg.viewBox.baseVal.width, wide: +svg.firstElementChild.getAttribute('stroke-width'), ink: getComputedStyle(svg).color };
-    }
-    change();      // (first, whatever becomes of the sheet)
-    if (can && ground().join() !== was.join()) T.off(sheet, was.slice(0, 3), words);
-  }
   tray.addEventListener('click', function (e) {
     var b = e.target && e.target.closest && e.target.closest('[data-paper]');
     if (!b) return;
     var sw = Array.prototype.find.call(group.querySelectorAll('.bg-swatch[data-bg]'), function (s) {
       return String(s.getAttribute('data-bg')).toLowerCase() === hexOf(b);
     });
-    onto(function () { if (sw) sw.click(); });
+    function pick() { if (sw) sw.click(); }
+    if (window.SkriblPaperTurn && !still.matches) window.SkriblPaperTurn.onto(sheet, hint, pick); else pick();
     lit();
     chosen(!e.detail);
   });
