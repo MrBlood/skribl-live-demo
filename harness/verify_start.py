@@ -18,6 +18,7 @@ _skribl_paper_pick.html, _skribl_fit_early.html; styles.css, THE PAPER, IN THE B
      tool with nothing to work on, leaves the paper as it was.
   3. THE PAPERS, UP OVER THE BAR: in the window, no further than the paper's own sides, each a finger's, the one it is on ringed, and what they are to say read on
      their card. They go by the fan, by Escape, by a press anywhere else; and a line begun with them up is whole. By the keys they are opened, picked from and left.
+     And the little V of every card that rises from the bar is at the middle of the button it came from: the papers, the shapes and Flip's stamps.
   4. A PAPER PICKED, THE PAGE TURNS TO IT: from exactly what was there, by its corner, up and away, what was picked under it already; a line begun on the way finds
      it there. No motion wanted, a grain or the grid on it, or the one it was on: it just is. IT IS THE DRAWER'S OWN PICK: painted, held, lit and saved. The ring and the sheet in front of the fan are the drawer's: a paper the row has not got
      rings none, a colour of one's own rings the rainbow, the page's other light is followed until somebody has picked.
@@ -430,6 +431,22 @@ with sync_playwright() as pw:
             else:
                 said[k] = "Everyone sees it on this paper" if "Everyone sees it on this paper" in t else "?"
         check("what they say is the owner's: by yourself that it stays with your drawing, over a post and for a visitor that everyone sees it on this", said == {"your own Pad": "This paper stays with your drawing", "over a post": "Everyone sees it on this paper", "a visitor's": "Everyone sees it on this paper"}, json.dumps(said))
+
+        # The little V of every card that rises from the bar points at the button it came from (the shape picker's was 100px from Shape on a phone).
+        POINTS = """(q) => { const p = document.querySelector(q[0]), t = [q[1], '#toolMoreBtn'].map((k) => document.querySelector(k)).find((e) => e && e.getClientRects().length), v = getComputedStyle(p, '::after'), r = p.getBoundingClientRect(), b = t.getBoundingClientRect();
+          return p.hidden ? null : Math.round((r.left + p.clientLeft + parseFloat(v.left) + parseFloat(v.width) / 2 - b.left - b.width / 2) * 10) / 10; }"""
+        off = {}
+        for name, path in EDITORS:
+            for screen, kw in (("a phone", PHONE), ("a small one", SMALL), ("a tablet", TABLET), ("a desk", DESK)):
+                s = opened(path, **kw)
+                press(s, "#paperBtn")
+                off[f"{name}, {screen}: the papers"] = s.pg.evaluate(POINTS, ["#paperTray", "#paperBtn"])
+                for tool, card, btn in (("shape", "#shapePop", "#shapeToolBtn"),) + ((("stamp", "#stampPop", "#stampToolBtn"),) if path == "/flip" else ()):
+                    s.pg.evaluate("(t) => { if (typeof shelfSetTool === 'function') shelfSetTool(t); else document.getElementById('shapeToolBtn').click(); }", tool)
+                    rest(s, 250)
+                    off[f"{name}, {screen}: the {tool}s"] = s.pg.evaluate(POINTS, [card, btn])
+                s.close()
+        check("the little V of each card that rises from the bar is at the middle of the button it came from: the papers, the shapes and Flip's stamps, on a phone, a small one, a tablet and a desk", len(off) == 20 and all(v is not None and abs(v) <= 1 for v in off.values()), json.dumps({k: v for k, v in off.items() if v is None or abs(v) > 1} or {"at the most": max(abs(v) for v in off.values())}))
 
     @R.part(4)
     def picked():

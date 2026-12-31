@@ -71,7 +71,7 @@
     var fixed = getComputedStyle(tray).position === 'fixed';      // (over a bar that scrolls sideways, on the smallest phones: lib/toolscroll.js)
     tray.style.left = x - (fixed ? 0 : bar.left + undo.offsetParent.clientLeft - undo.offsetParent.scrollLeft) + 'px';
     tray.style.bottom = fixed ? innerHeight - bar.top + 8 + 'px' : '';
-    tray.style.setProperty('--from', f.left + f.width / 2 - x + 'px');
+    tray.style.setProperty('--from', f.left + f.width / 2 - x - tray.clientLeft + 'px');      // (its little V, at the fan's middle)
   }
 
   /* ---- The papers, up over the bar ---- */
