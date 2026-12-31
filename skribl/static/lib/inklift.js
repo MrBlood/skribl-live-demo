@@ -304,7 +304,7 @@
       // (One long frame is a hiccup, and is no jump: it is let go by. A machine that is slow all along is not, or a second would be five on it.)
       var d = last ? t - last : 16, most = Math.max(48, before * 1.5);
       last = t; before = d; d = Math.min(d, most);
-      clock = clamp(clock + (want ? d : -d / way.back) / way.ms);
+      clock = clamp(clock + (want ? d : -d / way.back) / (now.ms || way.ms));
       if (clock === want) return land();
       put(way.ease(clock));
       raf = global.requestAnimationFrame(go);
@@ -332,7 +332,7 @@
           t0 = t0 || t;
           var x = (t - t0) / 1500;
           if (x >= 1) { stirs = false; return land(); }
-          put(way.stir * Math.pow(Math.sin(Math.PI * smooth(x)), 2));
+          put((now.stir || way.stir) * Math.pow(Math.sin(Math.PI * smooth(x)), 2));
           raf = global.requestAnimationFrame(up);
         });
       },
