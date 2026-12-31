@@ -168,6 +168,8 @@ Every class `social/static/social.css` styles, searched as a whole word in
 the site's and Skribl's templates, scripts and Python. Each one it prints is
 a lead, not a verdict: read its rule and the comment above it, find what
 used to draw it (`git log -S<class>`), then remove both or say why it stays.
+A NAME PUT TOGETHER IN A TEMPLATE IS PRINTED TOO, and is not dead: `is-line`
+is `is-{{ place }}` with Blooby's own line for the place (`_him.html`).
 
     python3 - <<'PY'
     import re, glob

@@ -45,6 +45,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from skribl.jsstrip import strip_bytes, strip_comments, strip_css_bytes   # noqa: E402
 from assertions import make_check
+import waits
 import os
 
 BASE = os.environ.get("SKRIBL_BASE", "http://127.0.0.1:5001")
@@ -882,6 +883,8 @@ with sync_playwright() as sp:
         // With a name for the element, so a red can say which one it was.
         const name = el.tagName + (el.id ? '#' + el.id : '') + ((el.getAttribute('class') || '').trim() ? '.' + el.getAttribute('class').trim().split(/\\s+/).join('.') : '');
         return [name, el.tagName + '|' + kv.sort().join('|')]; })"""
+    GONE = """() => { const w = document.querySelector('.canvas-empty-hint.is-start .canvas-empty-hand');
+        return !w || w.getAttribute('data-state') === 'gone'; }"""
     CALM = "*,*::before,*::after{transition:none!important;animation:none!important;caret-color:auto!important}"
     # ONE CLOCK FOR BOTH LOADS. The gallery prints each post's age ("now",
     # "1m"), and the fixture above is seconds old: when the minute turned
@@ -904,6 +907,11 @@ with sync_playwright() as sp:
         p.goto(BASE + path, wait_until="load")
         p.add_style_tag(content=CALM)
         p.wait_for_timeout(1200)
+        # "DRAW ANYTHING" STANDS UNTIL IT HAS BEEN READ, AND THEN GOES (lib/handwords.js): 1.17 to 1.24 s after the load
+        # here, the very edge of the pause above, so one page of a pair had the words and its twin did not, twice running
+        # (main red after #1637, one lane of the two). They are waited for by name. Nothing else of the page moves until
+        # How it works' pages come, 2.5 s after the load.
+        waits.until(p, GONE, "an empty paper's words to go")
         out = p.evaluate(SIG)
         ctx.close()
         return out
