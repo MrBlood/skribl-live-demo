@@ -211,11 +211,12 @@
     // (It leaves the line the way it ran along it, and comes to the first letter from over it; and comes home to the line's beginning, on its way along it.)
     var reach = Math.min(0.32 * w0, 0.5 * hyp(start, first)), out1 = { x: start.x - 0.5 * reach, y: start.y + 0.02 * h0 }, in1 = { x: first.x + 0.55 * reach, y: Math.max(0.03 * h0, first.y - 0.6 * reach) };
     var far2 = Math.min(0.3 * w0, 0.5 * hyp(last, start)), out2 = { x: last.x + 0.35 * far2, y: Math.max(0.03 * h0, last.y - 0.35 * far2) }, in2 = { x: start.x - 0.6 * far2, y: start.y - 0.12 * far2 };
-    return { all: [was, trace, done, out].concat(it ? it.e : []), empty: false, ms: all, stir: 0.62 * at[3], from: at[2] + 0.55 * (at[3] - at[2]),
+    return { all: [was, trace, done, out].concat(it ? it.e : []), empty: false, ms: all, stir: mix(at[2], at[3], 0.17), from: at[2] + 0.55 * (at[3] - at[2]),
       put: function (s) {
         var q, t, m, p, i, n, g = part(s, at[1], at[3]);
-        was.style.opacity = (1 - smooth(part(g, 0.04, 0.8))).toFixed(3);
-        trace.style.opacity = (trace.alpha * smooth(part(g, 0, 0.7))).toFixed(4);
+        // (It steps back as the pen crosses it, and not before: taken up and laid down again, which is all of its first stir, it leaves the drawing as it is.)
+        was.style.opacity = (1 - smooth(part(g, 0.34, 0.96))).toFixed(3);
+        trace.style.opacity = (trace.alpha * smooth(part(g, 0.3, 0.9))).toFixed(4);
         c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, w, h);
         if (s < at[3]) {      // taken up, back along its line, and across
           whole(0);
@@ -283,7 +284,8 @@
     ink = ink.map(function (v) { return Math.sqrt(v / most); });
     q.shape = function () { var a = was.shape && was.shape() || [], out = [], k, x; for (k = 0; k < N; k++) { x = (k + 0.5) / N; out.push(x < A1 ? a.length ? a[Math.min(a.length - 1, Math.floor(x / A1 * a.length))] : 0.4 : ink[Math.min(63, Math.floor((x - A1) / (1 - A1) * 64))]); } return out; };
     q.total = function () { return was.total() / A1; };
-    q.sittings = function () { var g = was.sittings && was.sittings() || []; return A1 < 0.995 ? g.map(function (v) { return v * A1; }).concat(A1) : g.length ? g : null; };
+    q.sittings = function (f) { var g = was.sittings && was.sittings(); return g && !(f > A1) ? g.map(function (v) { return v * A1; }) : null; };      // (which sitting it is, is said of the drawing)
+    q.breaks = function () { return (q.sittings() || []).concat(A1 < 0.995 ? A1 : []); };
     q.tip = function (f) { return f > A1 ? 'Words' : was.tip ? was.tip(f / A1) : ''; };
     q.frac = function () { return s > 0 ? A1 + (1 - A1) * s : was.frac() * A1; };
     q.start = function () { held = s > 0 && s < 1 ? 2 : 0; if (s > 0) o.two.by(s); else was.start(); };

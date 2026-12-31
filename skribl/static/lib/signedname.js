@@ -150,9 +150,7 @@
       s = me.state();
       shade();
       if (s.elapsedMs < s.totalMs) return void write(360);
-      if (way && way.goes && way.goes()) el.classList.add('goes-on');      // (what a host would raise over a finished drawing waits: it is not finished)
-      write(900);
-      if (el.classList.contains('goes-on')) onward(); else stir();
+      ended();
     }
     // Each of its lines as long as its share of it, one after another, as it was written. (Stopped and started and stopped again, it is written anew.)
     var pens = [];
@@ -169,6 +167,21 @@
         a.onfinish = function () { e.style.strokeDasharray = ''; };
         pens.push(a); t += d;
       });
+    }
+    // At its end it is signed: by the way its words come, where that has a hand of its own, so they are waited for a moment if they are still on their way.
+    function ended() {
+      var late = way ? null : o.bring(), done = false;
+      function sign() {
+        if (done || el.classList.contains('is-playing')) return;
+        done = true;
+        if (way && way.goes && way.goes()) el.classList.add('goes-on');      // (what a host would raise over a finished drawing waits: it is not finished)
+        name.classList.remove('is-away');
+        write(900);
+        if (el.classList.contains('goes-on')) onward(); else stir();
+      }
+      if (!late) return sign();
+      name.classList.add('is-away');      // (it is written once it is known by what)
+      late.then(sign, sign); global.setTimeout(sign, 700);
     }
     // ONE PERFORMANCE: the pen that signed it goes on to its words, once the finished drawing has been looked at.
     var beat = 0;
