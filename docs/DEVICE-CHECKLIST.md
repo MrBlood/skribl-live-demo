@@ -1051,13 +1051,14 @@ the row under the drawing.
 
 ## Blooby leaps as a drawing goes up (Dec 30)
 
-- [ ] Post a drawing: Blooby leaps out from behind the top of it, his arms up, and it draws itself as he drops back. Reload: he isn't there.
+- [ ] Somebody's very first drawing, first flip, first draw-back, or the first thing they post after a month away (since Dec 31; every other post goes up without him): Blooby leaps out from behind the top of it, his arms up, and it draws itself as he drops back. Reload: he isn't there.
+- [ ] Any other post of yours: it goes up and draws itself at once, no Blooby.
 - [ ] The same in the dark: a soft light comes up first, behind where he'll be, and you can see all of him in it, his shoes too.
 - [ ] In the Home Screen app: he isn't cut off at the top of the screen.
 
 ## Blooby at the end of Home (Dec 30)
 
-- [ ] Home, on Following, down to the end of the people you follow: he's standing on his purple line, and he waves.
+- [ ] Home, on Following, down to the end of the people you follow: he's standing on his purple line, and he waves. Come back to it later the same day: a small tick instead (since Dec 31 he's there once a week at most).
 - [ ] The same in the dark: a round soft light behind him, and you can see all of his outline, the top of his head and his shoes too.
 - [ ] Scroll past him and back: nothing jumps.
 
@@ -1079,7 +1080,7 @@ the row under the drawing.
 - [ ] Studio → a piece in progress → Release → Post as art: its page comes up with a lilac cloth over the drawing; Blooby looks over it, and pulls it off; a moment later it draws itself. Reload: no cloth.
 - [ ] Again with another, and touch the cloth before he pulls → it's off at once.
 - [ ] The same in the dark: a soft light behind him, and none of the drawing seen before he pulls.
-- [ ] Draw something and post it from the Pad, not from the Studio → he leaps, as before.
+- [ ] Draw something and post it from the Pad, not from the Studio → no cloth.
 
 ## A paper with nothing on it (Dec 30)
 

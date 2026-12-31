@@ -26,8 +26,9 @@
   var WAVE = [1, 0, 1, 2], ABOUT = [420, { look: -8 }, 560, { look: 8 }, 520, 'blink', 240, { look: 0 }, 700, 'blink'];
 
   var PLACES = {
-    /* THE END OF HOME ("You're caught up with the people you follow"): he stands on his own line, as on his card, waves, has a look about, and taps his feet. */
-    home: { k: 0.38, seen: [200, 108, 424, 410], light: 34, is: { eyes: 'eyes', arm: 2 },
+    /* THE END OF HOME ("You're caught up with the people you follow"), NOW AND THEN (turn(), below): he stands on his own line, as on his card, waves, has a look
+       about, and taps his feet. */
+    home: { k: 0.38, now: 'blooby.met', seen: [200, 108, 424, 410], light: 34, is: { eyes: 'eyes', arm: 2 },
       does: [700, { eyes: 'glad' }, 'wave', 'wave', 400, { eyes: 'eyes' }, 1200, 'blink', 900, { look: -7 }, 1100, { look: 6 }, 900, { look: 0 }, 400, { eyes: 'glad' }, 1700, { eyes: 'eyes' }, 2600],
       feet: [900, 'tapL', 130, 'tapR', 130, 'tapL', 130, 'tapR', 2400] },
     /* AN EMPTY PLACE (nothing in Activity, no letters yet), AND HE IS WAITING TOO (the owner, Dec 30: "ho hum nothing here rather than Blooby saying hey what's up. Not
@@ -214,15 +215,26 @@
         if (still) { box.classList.add('is-lit'); return set({ up: 1, eyes: 'glad' }); }
         return go(now.up === 1 ? place.does : place.first, 0, mine, function () { go(place.does, 0, mine); });
       }
+      if (place.now) after(1500, mine, function () { try { window.localStorage.setItem(place.now, String(Date.now())); } catch (e) { /* (turn() asked the same: he isn't here) */ } });
       set({ look: 0, L: 0, R: 0, eyes: place.is.eyes, arm: place.is.arm }); if (still) return; go(place.does, 0, mine); if (place.feet) go(place.feet, 0, mine);
     };
     set(place.is || {});
   }
 
+  /* HE IS RARE (the owner, Dec 30: "things that we do a lot we don't want Blooby showing up repeatedly.  He should be sparse, but well placed at unique moments").
+   * The end of Home is come to every day, so he is there a week or more after he was last met there, on this device, and between the line is as it was before
+   * him. Where nothing can be kept he never is. And it doesn't change under anybody's eyes: with that line on the screen as it comes, it stays as it is. */
+  var WEEK = 6048e5;
+  function turn(box, place) {
+    var last;
+    try { last = +window.localStorage.getItem(place.now) || 0; window.localStorage.setItem(place.now, String(last)); } catch (e) { return; }
+    if (Date.now() - last >= WEEK && box.parentNode.getBoundingClientRect().top > window.innerHeight) box.parentNode.classList.add('is-his');
+  }
   function meet(box) {
     if (box._him) return;
     var place = PLACES[box.getAttribute('data-him')], him = null, seen = false, gone = true;
     box._him = true;
+    if (place && place.now) turn(box, place);
     if (!place || !window.IntersectionObserver) { box.hidden = true; return; }
     function told() { if (him) { if (seen && !doc.hidden) him.live(); else him.rest(gone || doc.hidden); } }
     var near = new IntersectionObserver(function (e) {

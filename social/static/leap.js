@@ -23,12 +23,6 @@
   function done() { if (over) return; over = true; next.splice(0).forEach(function (f) { f(); }); }
   window.BloobyLeap = { then: function (f) { if (over) f(); else next.push(f); } };
 
-  /* The address loses the note that asked for him: a reload, a Back to it and the address passed on are the page as any other. */
-  try {
-    var u = new URL(window.location.href);
-    if (u.searchParams.has('note')) { u.searchParams.delete('note'); window.history.replaceState(window.history.state, '', u.pathname + u.search + u.hash); }
-  } catch (e) { /* (the page says it to its maker alone, and only while it is new) */ }
-
   var page = doc.querySelector('.post-page'), paper = page && page.querySelector('.post-art .skribl-inline');
   if (!spot || !paper || !spot.animate) return done();
   var still = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches), first = spot.hasAttribute('data-first');
