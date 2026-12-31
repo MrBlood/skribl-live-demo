@@ -2130,14 +2130,15 @@ With nothing set, and for None, the page has the two tabs.
 another way (`skribl/bloobs.py` COMES; so far `"evening"`, `lib/evening.js`: the sky
 goes dark over the drawing and each word is written from its own star; `"tide"`,
 `lib/tide.js`: the water comes in over the drawing, and goes out from the words;
-`"still"`, `lib/still.js`: rings go out from the name, and leave the words; and
-`"wind"`, `lib/wind.js`: the wind takes the drawing, and lays it down as the words). It is the
+`"still"`, `lib/still.js`: rings go out from the name, and leave the words;
+`"wind"`, `lib/wind.js`: the wind takes the drawing, and lays it down as the words; and
+`"pen"`, `lib/pen.js`: a pen comes down on the paper and writes them). It is the
 words' `comes`, told to whoever may read them, and its file is fetched for a
 drawing that has one and a paper that has a name. In the editors it is picked on the
 Post sheet, whose picture has the name of whoever is posting in the tabs' place:
 your `fn(None)`, asked as the editor's page is made, is that name
 (`lib/postname.js`). (`harness/verify_ways.py`, `harness/verify_tide.py`,
-`harness/verify_still.py`, `harness/verify_wind.py`.)
+`harness/verify_still.py`, `harness/verify_wind.py`, `harness/verify_pen.py`.)
 
 A name that changes while its page is up (somebody signs it there): dispatch
 `skribl:name` to its button (`[data-skribl-name]`), `detail` the same `name`, and it

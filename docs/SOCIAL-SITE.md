@@ -8859,9 +8859,15 @@ photo comes off in strands of its own colours. Touched again the wind has turned
 full screen it blows across the whole glass. With it there are five pictures in the
 row, more than a computer's sheet holds: a mouse has an arrow at whichever end there
 is more of them (the Wrap row's own), and its wheel.
+THE PEN (`lib/pen.js`): the drawing steps back, a small nib comes down where the
+words begin and writes them, a letter after another, about as fast as they are read,
+and is gone with the last. Touched again all of them go at once, and the drawing is
+there. It is the quiet one, and meant to be: it is no bigger than a pen beside its
+own writing, and goes nowhere that has nothing to be written on it. As a drawing is
+signed the pen is seen for a moment where it would begin.
 
 Checks: `verify_signed.py`, `verify_ways.py` for the ways and the Post sheet,
-`verify_tide.py` for the tide, `verify_still.py` for still water, `verify_wind.py` for the wind and the row's arrows, `verify_nameplace.py` for where it stands, and `verify_signing.py` for the signing
+`verify_tide.py` for the tide, `verify_still.py` for still water, `verify_wind.py` for the wind and the row's arrows, `verify_pen.py` for the pen, `verify_nameplace.py` for where it stands, and `verify_signing.py` for the signing
 and the first one met. Skribl's side of it: docs/INTEGRATION.md, "Their maker's
 name, in place of the tabs".
 

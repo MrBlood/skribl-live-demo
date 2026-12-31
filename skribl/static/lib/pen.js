@@ -84,7 +84,7 @@
 
   function dress(o, stage, w, h) {
     var L = o.words, V = o.top || 0, z = w / o.size[0], foot = V + o.size[1], wide = o.box ? o.box.clientWidth : o.wide, unit = o.size[0] / wide, k = w / wide, dark = I.night(I.rgba(o.ground));
-    var H = hand(L, o.wrote, V, foot, unit), ms = WRITES + H.ms + UP, big = 0.84 * Math.max(1, Math.min(1.45, wide / 400)), top = 0, had = 0;
+    var H = hand(L, o.wrote, V, foot, unit), ms = WRITES + H.ms + UP, big = 0.84 * Math.max(1, Math.min(1.45, wide / 400)), top = 0, had = 0, last = 0, a = 1;
     var trace = I.over(global.SkriblInkLift.breath(o.picture, o.size, o.ground, w), stage), was, out, c, done = I.canvas(w, h), d = done.getContext('2d');
     trace.style.opacity = 0;
     was = I.canvas(w, h, stage); I.lay(was.getContext('2d'), o.picture, w, h);
@@ -102,9 +102,11 @@
     }
     return { all: [was, trace, done, out], empty: false, ms: ms, back: HOME / ms, stir: STIR / ms,
       put: function (s) {
-        // (`top`, how far it has been. Going back nothing is unwritten: all of it goes as it is, and is there again where a touch turns it.)
-        top = Math.max(top, s);
-        var a = top ? s / top : 1, t = top * ms, clear = smooth(part(t, CLEARS, WRITES)), at = Math.min(t - WRITES, H.ms), p, up, seen;
+        // (`top`, how far it has been, and `a`, how much of that is seen. Going back nothing is unwritten: all of it goes as it is; and where a touch turns it
+        // it is there again as soon as it went, and the pen goes on from where it was.)
+        a = s < last ? a * s / last : Math.min(1, a + (s - last) * ms / HOME);
+        last = s; top = Math.max(top, s);
+        var t = top * ms, clear = smooth(part(t, CLEARS, WRITES)), at = Math.min(t - WRITES, H.ms), p, up, seen;
         clear = Math.min(clear, smooth(part(a, 0, 0.8))); gone = clear;
         was.style.opacity = (1 - clear).toFixed(3);
         trace.style.opacity = (trace.alpha * clear).toFixed(4);
@@ -112,7 +114,7 @@
         c.clearRect(0, 0, w, h);
         if (!H.length) return;
         p = held(H, Math.max(0, at), unit);
-        for (; had < H.length && (H[had].b <= at || s >= 1); had++) write(d, H[had]);
+        for (; had < H.length && H[had].b <= at; had++) write(d, H[had]);
         c.drawImage(done, 0, 0);
         if (at > 0 && had < H.length && p.n === had && p.i !== undefined) write(c, H[had], p);
         up = Math.max(p.up, 1.8 * (1 - smooth(part(t, 0, WRITES))), 1.8 * smooth(part(t, ms - UP, ms)));
