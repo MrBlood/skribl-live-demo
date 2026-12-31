@@ -1,0 +1,5 @@
+{"suite": "verify_socialdrawback.py", "only_var": "SOCIALDRAWBACK_PART",
+ "breaks": [
+  {"name": "control-16", "parts": "16"},
+  {"name": "their-paper-by-the-door", "file": "skribl/static/lib/drawback.js", "old": "{ sel: '.bg-swatch[data-bg], .bg-custom-wrap, #grainSeg [data-grain]',", "new": "{ sel: '.bg-swatch[data-bg], #customBgBtn, #customBgInput, #grainSeg [data-grain]',", "parts": "16"}
+ ]}

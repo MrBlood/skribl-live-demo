@@ -1,0 +1,5 @@
+{"suite": "verify_flower.py", "only_var": "FLOWER_ONLY",
+ "breaks": [
+  {"name": "control-14b", "parts": "14"},
+  {"name": "flower-left-in-the-tray-b", "file": "skribl/static/lib/flower.js", "old": "else if (tray && panel.matches('[hidden], .is-away')) setTimeout(end, 220); ", "new": "", "parts": "14"}
+ ]}
