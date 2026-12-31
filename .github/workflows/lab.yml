@@ -385,7 +385,7 @@ jobs:
     if: contains(github.event.head_commit.message, '[webkit-places]')
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    strategy: { fail-fast: false, matrix: { ask: ["LEAP 5", "LEAP 1,4"] } }
+    strategy: { fail-fast: false, matrix: { ask: ["HIM 6,7", "HIM 11,12", "CLOTH 1,3", "CLOTH 4", "CLOTH 5,6", "BLANK 1,2", "BLANK 3", "BLANK 5,6", "BLANK 7,8"] } }
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0

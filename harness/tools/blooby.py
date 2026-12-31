@@ -10,6 +10,7 @@
     python3 harness/tools/blooby.py jump skribl/static/brand
     python3 harness/tools/blooby.py splash-jump social/static/brand
     python3 harness/tools/blooby.py parts social/static
+    python3 harness/tools/blooby.py cloth social/static/brand [SHAPE]
 
 Blooby is built from his own Flip drawing (flipworks.wave: the marker fill, the
 two-sided outline, the feet, the ground), so every pose keeps the hand he was
@@ -691,17 +692,17 @@ def draw_him(base="http://127.0.0.1:5001", dpr=ICON_DPR, name="wave"):
     return him.crop(_ink_box(him))
 
 
-def _pad_draws(b, base, dpr, strokes):
-    """`strokes` drawn in the real Pad's 4:3 canvas on a transparent ground,
-    on a fresh page of browser `b`: the whole canvas, as RGBA."""
+def _pad_draws(b, base, dpr, strokes, shape="4:3"):
+    """`strokes` drawn in the real Pad's 4:3 canvas (or another `shape` of it) on a transparent
+    ground, on a fresh page of browser `b`: the whole canvas, as RGBA."""
     import browsing
     from PIL import Image
     pg = b.new_page(viewport={"width": 1100, "height": 900}, device_scale_factor=dpr)
     browsing.goto(pg, base, "/skribl-pad")
     pg.wait_for_timeout(800)
     pg.evaluate("() => { window.SkriblHints && window.SkriblHints.hide(); }")
-    pg.evaluate("""() => { const t = window.SkriblCanvasSizes, id = t.SIZES.find(s => s.label === '4:3').id;
-        document.querySelector(`#canvasSeg button[data-size='${id}']`).click(); }""")
+    pg.evaluate("""(label) => { const t = window.SkriblCanvasSizes, id = t.SIZES.find(s => s.label === label).id;
+        document.querySelector(`#canvasSeg button[data-size='${id}']`).click(); }""", shape)
     pg.wait_for_timeout(300)
     pg.evaluate("() => { setTool('pen'); if (window.SkriblPressure) SkriblPressure.setEnabled(true); }")
     artdraw.draw(pg, strokes, tempo=1.2, pause_tempo=6.0)
@@ -1184,10 +1185,75 @@ def draw_parts(out, base="http://127.0.0.1:5001"):
     return out / "brand" / "him.webp", where
 
 
+# THE CLOTH HE PULLS OFF a piece released from the Studio (the owner's Yes, Dec 30, to "Out of the Studio"; social/static/cloth.js): lilac, laid on in rows inside
+# its own ink line, with its folds and a hem that hangs in waves. One for each shape of paper, so that no line of it is ever stretched.
+CLOTHS = {"classic": ("4:3", 816, 612), "wide": ("16:9", 944, 531), "square": ("1:1", 707, 707), "tall": ("9:16", 531, 944)}
+LILAC, FOLD = "#cdbfff", "#b8a5fb"
+
+
+def cloth(w, h):
+    """The strokes of it, on a canvas `w` by `h`."""
+    waves = 2 * round(w / 148) + 1
+    hem = [(w - 38 - (w - 76) * k / 48, h - 52 + 13 * math.sin(k / 48 * math.pi * waves) + 7 * math.sin(k / 48 * math.pi * 3.1)) for k in range(49)]
+    edge = [(38, 26), (w * .275, 22), (w * .5, 25), (w * .725, 21), (w - 38, 26), (w - 35, h * .33), (w - 39, h * .62)] + hem + [(36, h * .62), (39, h * .33)]
+    out, y = [], 29
+    while y < h - 34:      # (its colour, a row at a time, stopping a little short of its line as his marker does)
+        xs = sorted(x0 + (y - y0) * (x1 - x0) / (y1 - y0) for (x0, y0), (x1, y1) in zip(edge, edge[1:] + edge[:1]) if (y0 <= y) != (y1 <= y))
+        out += [S([(a + 8, y), ((a + b) / 2, y + 1), (b - 8, y)], "fill", LILAC, size=20, pace=3.2, peak=1.0, flat=True) for a, b in zip(xs[::2], xs[1::2]) if b - a > 14]
+        y += 12
+    n = max(3, round((w - 76) / 92))
+    for i in range(n):
+        x, d = 38 + (w - 76) * (i + .5) / n, (40, 150, 20, 90, 10, 130, 30, 80, 60, 110)[i % 10] * h / 612
+        out.append(S([(x, 60 + d), (x + 5, 60 + d + (h - 152 - d) * .33), (x - 6, 60 + d + (h - 152 - d) * .7), (x + 3, h - 92 - d * .3)], "detail", FOLD, size=8, taper=(.1, .4)))
+    return out + [S(edge + [edge[0]], "contour", INK, size=8, pace=1.6, weight=[(0, .8), (.5, 1), (1, .8)])]
+
+
+def _inside_its_line(im):
+    """`im` with nothing outside its own ink line, however far his marker went over it: on a dark page those scraps are dirt. White where the marker stopped
+    short of the line, as on him."""
+    from PIL import Image, ImageChops, ImageDraw, ImageFilter
+    r, g, b, a = im.split()
+    ink = ImageChops.multiply(*(ch.point(lambda v, c=c: 255 if abs(v - c) < 60 else 0) for ch, c in ((r, 0x1f), (g, 0x1b))))
+    ink = ImageChops.multiply(ImageChops.multiply(ink, b.point(lambda v: 255 if v < 110 else 0)), a.point(lambda v: 255 if v > 120 else 0))
+    room = Image.new("L", (im.width + 8, im.height + 8), 0)
+    room.paste(ink.filter(ImageFilter.MaxFilter(5)), (4, 4))      # (its line, closed where the pen began and ended)
+    ImageDraw.floodfill(room, (0, 0), 128)
+    out = room.crop((4, 4, 4 + im.width, 4 + im.height)).point(lambda v: 255 if v == 128 else 0).filter(ImageFilter.MaxFilter(5))
+    whole = ImageChops.invert(out)
+    got = Image.new("RGBA", im.size, (255, 255, 255, 255))
+    got.alpha_composite(im)
+    ring = ImageChops.subtract(whole, whole.filter(ImageFilter.MinFilter(7)))
+    got.paste((0x1f, 0x1b, 0x2e, 255), (0, 0), ring)
+    got.putalpha(whole)
+    return got
+
+
+def draw_cloths(out, only=None, base="http://127.0.0.1:5001"):
+    """OUT/cloth-<shape>.webp, each cropped to its own ink. Needs the local server."""
+    from PIL import Image
+    from playwright.sync_api import sync_playwright
+    wrote = []
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        for name, (label, w, h) in CLOTHS.items():
+            if only and name != only:
+                continue
+            im = _pad_draws(b, base, 4, cloth(w, h), label)
+            px, im = im.width / w, _inside_its_line(im)
+            x0, y0, x1, y1 = _ink_box(im)
+            c = im.crop((x0, y0, x1, y1))
+            c = c.resize((round(c.width / px * PART_DOTS), round(c.height / px * PART_DOTS)), Image.LANCZOS)
+            path = pathlib.Path(out) / f"cloth-{name}.webp"
+            c.save(path, "WEBP", quality=86, method=6)
+            wrote.append(f"{path} {c.size} {path.stat().st_size} B")
+        b.close()
+    return wrote
+
+
 if __name__ == "__main__":
     if len(sys.argv) not in (3, 4) or sys.argv[1] not in ("card", "icon", "site-icon", "home-icon", "badge", "jump",
-                                                           "splash-jump", "parts", "kind") \
-            or (len(sys.argv) == 4 and sys.argv[1] not in ("icon", "site-icon", "home-icon", "badge", "kind")) \
+                                                           "splash-jump", "parts", "cloth", "kind") \
+            or (len(sys.argv) == 4 and sys.argv[1] not in ("icon", "site-icon", "home-icon", "badge", "cloth", "kind")) \
             or (sys.argv[1] == "kind" and len(sys.argv) != 4):
         raise SystemExit(__doc__.split("\n\n")[1])
     if sys.argv[1] == "home-icon":
@@ -1198,6 +1264,9 @@ if __name__ == "__main__":
         raise SystemExit(0)
     if sys.argv[1] == "splash-jump":
         print("wrote", draw_splash_jump(sys.argv[2]))
+        raise SystemExit(0)
+    if sys.argv[1] == "cloth":
+        print("wrote", *draw_cloths(sys.argv[2], (sys.argv[3:] or [None])[0]), sep="\n  ")
         raise SystemExit(0)
     if sys.argv[1] == "parts":
         print("wrote", *draw_parts(sys.argv[2]))

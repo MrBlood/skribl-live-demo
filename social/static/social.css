@@ -205,6 +205,10 @@
   --art-ink: #6e4b00;
   --art-line: #e9b93a;
   --him-lit: 0;                    /* the soft light behind Blooby (backlight.js): a dark page's */
+  /* THE FIRST DRAW-BACK ON YOU, its card (act-first): the site's lilac, deeper toward the foot, where he comes from; its second words 8.1:1 on it at the least. */
+  --first-top: #e6ddff;
+  --first-foot: #d3c6ff;
+  --first-ink: #43366f;
 }
 
 /* THE THEME: SKRIBL'S ONE CHOICE (Settings, after v330; the owner's "Yes to
@@ -286,6 +290,9 @@
   --art-ink: #ffd774;
   --art-line: #8a6a1c;
   --him-lit: 1;
+  --first-top: #2a2350;
+  --first-foot: #1f1a3d;
+  --first-ink: #cfc6ee;
 }
 /* ...and the same ramp where nothing is stamped and the device is dark. */
 @media (prefers-color-scheme: dark) {
@@ -356,6 +363,9 @@
     --art-ink: #ffd774;
     --art-line: #8a6a1c;
     --him-lit: 1;
+    --first-top: #2a2350;
+    --first-foot: #1f1a3d;
+    --first-ink: #cfc6ee;
   }
 }
 /* "MORE CONTRAST", ANSWERED (the colour audit of Nov 21, choice 5; the
@@ -3414,6 +3424,23 @@ a.post-face { text-decoration: none; }
 .leap-him img { display: block; width: 700%; max-width: none; height: 100%; }
 .leap-light { position: absolute; left: 50%; bottom: 0; translate: -50% 0; }
 
+/* OUT OF THE STUDIO (cloth.js; the owner's Yes, Dec 30): a cloth over the piece as its page comes up, and Blooby looking over it, who pulls it off. While it is
+   covered the paper is bare, whether the cloth has come yet or not; and it uncovers itself where nobody comes to. The cloth is in a window of its own, a little
+   wider than the paper: over its top edge it is behind the drawing. He stands on the top edge of the paper, or, inside, on the cloth's. */
+.post-page.is-covered > .post-art .skribl-inline > * { visibility: hidden; }
+.post-page.is-covered:not(.is-leapt) > .post-art .skribl-inline > * { animation: cloth-late 0s 3s forwards; }
+@keyframes cloth-late { to { visibility: visible; } }
+.cloth { position: absolute; left: 0; top: 0; }
+.cloth-window { position: absolute; z-index: 8; inset: -7px -6px; overflow: hidden; cursor: pointer; }
+.cloth-mover { position: absolute; inset: 0; transform-origin: 0 0; }
+.cloth-sheet { display: block; width: 100%; height: 100%; }
+.cloth-over { position: absolute; bottom: calc(100% - 18px); overflow: hidden; pointer-events: none; }
+.cloth-him { position: absolute; bottom: 17px; width: 0; height: 0; pointer-events: none; }
+.cloth-him.is-inside { left: 70%; bottom: 100%; }
+.cloth-him .him { z-index: 10; }
+.cloth-him .him-light { z-index: 8; opacity: 0; transition: opacity 0.36s ease; }
+.cloth-him.is-lit .him-light { opacity: var(--him-lit); }
+
 /* COMMENTS (phase 2; the comments mock, and the owner's "all yes on both",
    Nov 12), in the mock's own sizes. The box on top is Home's composer, the
    card a little smaller; a comment is its face, name and when, its words,
@@ -4165,6 +4192,17 @@ a.post-face { text-decoration: none; }
 .act-empty > .ae-him.is-line { height: 60px; margin: 0 0 22px; }
 .st-new .ae-him { height: 112px; margin: 26px auto 0; }
 .st-new .st-empty { margin-top: 16px; }
+/* THE FIRST TIME SOMEBODY DRAWS BACK ON YOU (activity.py _the_first; him.js, holding): a card of its own over the list, this once. Blooby comes up from its foot
+   with theirs, whole, and the whole card opens it. */
+.act-first { position: relative; isolation: isolate; display: block; overflow: hidden; margin: 4px 0 18px; padding: 18px 18px 0; border-radius: 18px;
+  background: linear-gradient(var(--first-top), var(--first-foot)); color: var(--ink); text-align: center; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+.act-first:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.af-say { display: block; }
+.af-say b { display: block; font: 700 20px/1.25 var(--font); letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.af-say > span { display: block; margin-top: 3px; color: var(--first-ink); font-size: 15px; line-height: 1.35; }
+.af-say > .af-words { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; color: var(--ink); overflow-wrap: anywhere; }
+.ae-him.is-holding { width: 100%; margin: 18px 0 0; }
+.act-first:has(> .ae-him[hidden]) { padding-bottom: 18px; }
 .act-empty-title { margin: 0 0 8px; font: 700 24px/1.2 var(--font); letter-spacing: -0.01em; }
 .act-empty-words { margin: 0 0 20px; color: var(--ink-2); font-size: 16px; line-height: 1.5; }
 @media (min-width: 900px) {
@@ -4355,7 +4393,7 @@ button.fo-n {
 .fo-him { position: relative; display: block; width: 162px; height: 156px; }
 .fo-him[hidden] { display: none; }
 .him { position: absolute; left: 50%; bottom: 0; }
-.him-light { position: absolute; left: 50%; bottom: -26px; translate: -50% 0; opacity: var(--him-lit); }
+.him-light { position: absolute; left: 50%; translate: -50% 0; opacity: var(--him-lit); }
 .feed > .fo-fresh { margin: 8px 0 0; }
 .fo-none {
   display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 22px 18px 20px;

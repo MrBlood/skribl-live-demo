@@ -118,6 +118,13 @@ with sync_playwright() as pw:
         while len(out) < steps:
             out += [{**x, "t": x["t"] + len(out) * ms} for x in s.pg.evaluate(LOOK, [ms, min(10, steps - len(out))])]
             s.pg.wait_for_timeout(12)
+            # (About to play, it is asked for, and it comes in its own time and not the page's: waited for by name, the page's clock standing.)
+            bare = next((x["t"] for x in out if not x["cloth"]), None)
+            if bare is not None and not out[-1]["played"] and out[-1]["t"] - bare >= 1000:
+                for _ in range(250):
+                    if s.pg.evaluate("() => { const p = document.querySelector('.post-page [data-skribl-inline]'); return !p || !p._skriblInline || p._skriblInline.state().loaded; }"):
+                        break
+                    s.pg.wait_for_timeout(40)
         return out
 
     @R.part(1)
