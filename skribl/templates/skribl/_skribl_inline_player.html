@@ -220,7 +220,7 @@
 {%- endmacro %}
 
 {% macro skribl_name(signed, words, more='') -%}
-<button type="button" class="skribl-name" data-skribl-name="{{ words }}" data-say="{{ signed.say }}" data-wide="{{ signed.wide }}" data-high="{{ signed.high }}"{% if signed.at %} data-place="{{ signed.at[0] }} {{ signed.at[1] }}"{% endif %}{{ more|safe }} data-ways="{{ skribl_asset('lib/evening.js') }} {{ skribl_asset('lib/tide.js') }} {{ skribl_asset('lib/still.js') }} {{ skribl_asset('lib/wind.js') }}" aria-label="Read what {{ signed.say }} wrote" hidden>{{ name_paths(signed) }}{{ caller() }}</button>
+<button type="button" class="skribl-name" data-skribl-name="{{ words }}" data-say="{{ signed.say }}" data-wide="{{ signed.wide }}" data-high="{{ signed.high }}"{% if signed.at %} data-place="{{ signed.at[0] }} {{ signed.at[1] }}"{% endif %}{{ more|safe }} data-ways="{{ skribl_asset('lib/evening.js') }} {{ skribl_asset('lib/tide.js') }} {{ skribl_asset('lib/still.js') }}" aria-label="Read what {{ signed.say }} wrote" hidden>{{ name_paths(signed) }}{{ caller() }}</button>
 {%- endmacro %}
 
 {% macro skribl_inline(public_id, alt='', bp='skribl', canvas_w=None, canvas_h=None, progress=true, title=None, line=true, line_info=None, line_waits=false, marks=None, full=false, full_meta=None, api=None, poster=None, label=None, told=None, wrap=None, sharp=false, comes_off=None, ground=None, bloob=none, bloob_at=none, signed=none) -%}

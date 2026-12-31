@@ -139,12 +139,9 @@
           {# The words, already written in your hand, as on the Pad (see
              skribl_editor.html); in a post box, once, the bouncing ball. #}
           {% set hand = skribl_hand_words('Draw page 1') if skribl_hand_words is defined else None %}
-          <div id="flipEmptyHint" class="canvas-empty-hint{{ ' is-hand' if hand }}">
+          <div id="flipEmptyHint" class="canvas-empty-hint{{ ' is-hand' if hand }} is-start" data-mist="{{ skribl_asset('lib/inkmist.js') }}">
             {% if hand %}<span style="width: {{ hand.width }}px">{{ hand.svg }}</span>{% else %}<span>Draw page 1</span>{% endif %}
-            <span class="canvas-empty-sub">Add pages below — they flip into an animation</span>
-            {#- THE PAPER, SAID (the owner's B, Dec 11): the Pad's row, the same
-                file (_skribl_paper_pick.html, lib/paperpick.js). #}
-            {% include 'skribl/_skribl_paper_pick.html' %}
+            {#- And then nothing: the Pad's rule (skribl_editor.html, A NEW DRAWING HAS NO MORE ON IT THAN THIS). #}
           </div>
           {% if compose %}{% with once_src='brand/hint-ball.json', once_rate=0.8, once_end='go', once_share=0.5, once_max=240 %}{% include 'skribl/_skribl_hint_once.html' %}{% endwith %}{% endif %}
         </div>
@@ -369,8 +366,10 @@
       {# The colour ring that sat here is gone, as on the Pad: the pen swoosh shows
          the colour -- and the size, brush and opacity the ring never could --
          and tapping the pen again opens the same drawer. #}
-      <button class="t-btn" id="undo" title="Undo last stroke" aria-label="Undo last stroke"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-1"/></svg></button>
-      <button class="t-btn" id="redo" title="Redo last stroke" aria-label="Redo last stroke"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h1"/></svg></button>
+      <button class="t-btn" id="undo" disabled title="Undo last stroke" aria-label="Undo last stroke"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-1"/></svg></button>
+      <button class="t-btn" id="redo" disabled title="Redo last stroke" aria-label="Redo last stroke"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h1"/></svg></button>
+      {# The paper it is on, in Undo and Redo's place until there is anything to undo: the Pad's, the same file. #}
+      {% include 'skribl/_skribl_paper_pick.html' %}
       {# ONE MEDIA BUTTON, as on the Pad: Image and Music were two buttons here.
          lib/mediatabs.js opens whichever was used last; the Photo | Music tabs
          head the open drawer's card; the dot mirrors the two tab dots. #}

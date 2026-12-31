@@ -122,6 +122,9 @@
     { sel: '#toolMoreBtn', name: 'More tools', tag: 'More tools', more: 'Fill',
       line: 'Fill, blur, smudge, select, stamp and more, for this page.',
       do: [['Tap', 'Every tool, in a tray']] },
+    { sel: '#paperBtn', name: 'Paper', tag: 'Paper', more: 'Background',
+      line: 'The paper you draw on. It stays with your ' + (FLIP ? 'flip' : 'drawing') + '.',
+      do: [['Tap', 'Dark, Paper, White, or any colour'], ['Then', 'Draw, and Undo is here']] },
     { sel: '#undoBtn, #undo', name: 'Undo', tag: 'Undo', line: 'Takes back your last stroke. Redo puts it back.' },
     { sel: '#redoBtn, #redo', name: 'Redo', tag: 'Redo', more: 'Undo', line: 'Puts back what Undo took away.' },
     { sel: '#mediaOpenBtn', name: 'Photo and music', tag: 'Photo and music', clip: 'photo', more: 'Music',
@@ -355,7 +358,7 @@
   }());
 
   function shown(el) {
-    if (!el || !el.getClientRects().length || el.closest('[hidden], [inert]')) return false;
+    if (!el || !el.getClientRects().length || el.closest('[hidden], [inert]') || getComputedStyle(el).visibility === 'hidden') return false;      // (Post, with nothing to post yet; Undo, with the paper in its place)
     var r = el.getBoundingClientRect();
     if (r.bottom <= 0 || r.top >= innerHeight || r.right <= 0 || r.left >= innerWidth) return false;
     var at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);

@@ -33,6 +33,8 @@
   @media (min-width: 900px) and (min-height: 520px) {
     html:not(.skribl-fit) body:not(.letters-mode) :is(#toolBar, .flip-tools) { visibility: hidden; animation: skribl-fit-late 0s linear 4s forwards; }
   }
+  {# And Undo and Redo, or the paper's fan in their place (_skribl_paper_pick.html): whose it is, is the early fit's to say as well. #}
+  html:not(.skribl-fit) body:not(.letters-mode) :is(#undoBtn, #redoBtn, #undo, #redo) { visibility: hidden; animation: skribl-fit-late 0s linear 4s forwards; }
   @keyframes skribl-fit-late { to { visibility: visible; } }
   {# Over a host's page, a drawing on its way in: the empty canvas's words wait for it (_skribl_fit_early.html). #}
   {% if compose %}html.skribl-coming :is(#canvasEmptyHint, #flipEmptyHint) { opacity: 0 !important; transition: none !important; }{% endif %}

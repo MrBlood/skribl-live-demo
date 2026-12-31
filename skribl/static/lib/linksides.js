@@ -47,6 +47,9 @@
     play: function () { if (!plays()) press(); },
     open: function () {}
   };
+  // (The page's photo is a picture of its own: the name on it is told as it comes, as a post's player tells one.)
+  var photo = doc.getElementById('photoBgImg');
+  if (photo) photo.addEventListener('load', function () { if (me.onphoto) me.onphoto(); });
 
   /* ---- The files a post's own words are played with, once they are wanted ---- */
   var had = null;

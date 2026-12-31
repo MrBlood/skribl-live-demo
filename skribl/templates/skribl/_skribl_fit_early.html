@@ -56,6 +56,13 @@
       void getComputedStyle(hint).opacity;
       hint.style.transition = '';
     };
+    {#- THE PAPER IN THE BAR (_skribl_paper_pick.html): there from the first frame, where Undo and Redo will be, unless a
+        drawing is on its way in (lib/paperpick.js says it from then on). #}
+    var fan = document.getElementById('paperBtn'), un = document.getElementById('{{ 'undo' if kind == 'flip' else 'undoBtn' }}'), re = document.getElementById('{{ 'redo' if kind == 'flip' else 'redoBtn' }}');
+    if (fan && un && re && !(note && note.ink) && !root.classList.contains('skribl-coming')) {
+      fan.style.left = (un.offsetLeft + re.offsetLeft + re.offsetWidth) / 2 + 'px';
+      root.classList.add('on-paper');
+    }
 {% if kind == 'flip' %}
     var stage = document.querySelector('.flip-stage'), pad = document.getElementById('pad'), strip = document.getElementById('strip');
     if (!stage || !pad) return;

@@ -46,9 +46,6 @@
   PLACES.cloth = { k: 0.5, seen: [128, 78, 496, 276], over: 322, holds: true, light: true, shy: false, does: [1e6],
     first: [250, 'light', 200, 'peek', 240, 'lean', 180, { ms: 220, low: 9 }, 440, { ms: 220, low: 0 }, 240, 'blink', 220, 'pull'] };
   PLACES.curtain = Object.assign({}, PLACES.cloth, { k: 0.8, light: false, stays: true });
-  /* A BLANK PAPER, IN THE PAD AND IN FLIP (blank.js): his eyes over the foot of it, and no more of him, looking up at it; gone the moment anybody begins. */
-  PLACES.blank = { k: 0.5, seen: [236, 160, 274, 162], over: 322, light: true, glow: [216, 1.55, 32], shy: false, stands: 1, leaves: 'gone',
-    first: [100, 'light', 250, 'peek', 300, { ms: 220, look: -7, low: -7 }, 1300, { ms: 220, look: 0, low: 0 }, 'blink'], does: ABOUT.concat([900, { ms: 220, look: -7, low: -7 }, 1500, { ms: 220, look: 0, low: 0 }, 600]) };
   /* ...and where there is no button (a new Studio, no letters and nobody yet to write one to) it is his own line he looks over, drawn first, and taps with the one hand (one
      at each end of a line is a small car on two wheels). */
   PLACES.line = Object.assign({}, PLACES.button, { line: true, seen: [128, 78, 496, 288], holds: 'one', light: 16, first: [300, 'line', 250] });
@@ -72,7 +69,7 @@
     if (edge) c.style.bottom = (edge - seen[1] - seen[3]) * k + 'px';      // (its edge is the foot of its box, and his hands lie over that)
     if (window.BloobyLight && place.light) {
       var low = edge ? (place.light === true ? 0 : place.light) : theirs ? 120 - size[1] * k : 26;      // (how far its foot is under his box's: round his face and his hands, where he holds something up)
-      var glow = place.glow || [295, 2, 38], l = theirs ? window.BloobyLight(k * 290, { fade: size[1] * k + 154, under: low, wide: 1.7, mid: size[1] * k + 30 }) : edge ? window.BloobyLight(k * 290, { fade: glow[0] * k, under: low, wide: glow[1], mid: glow[2] * k }) : window.BloobyLight(k * 412, { fade: (STANDS - seen[1]) * k + 14, under: place.light, wide: 1.5 });
+      var l = theirs ? window.BloobyLight(k * 290, { fade: size[1] * k + 154, under: low, wide: 1.7, mid: size[1] * k + 30 }) : edge ? window.BloobyLight(k * 290, { fade: 295 * k, under: low, wide: 2, mid: 38 * k }) : window.BloobyLight(k * 412, { fade: (STANDS - seen[1]) * k + 14, under: place.light, wide: 1.5 });
       l.className = 'him-light'; l.style.bottom = -low + 'px'; box.appendChild(l);
     }
     box.appendChild(c);
@@ -147,8 +144,7 @@
       set({ eyes: 'eyes', pat: 0 });
       glide(all, function (q) { var h = 1 - part(q * all, ms, 110); set({ up: was * (1 - Math.pow(part(q * all, 0, ms), 3)), holdL: l * h, holdR: r * h }); }, mine, function () { set(DOWN); box.classList.remove('is-lit'); then(); });
     }
-    /* What he does is told to whoever has the rest of it: 'peek' and 'pull' as they begin, 'here' once he is made, 'none' where he isn't coming, and 'gone' (cloth.js,
-       blank.js). */
+    /* What he does is told to whoever has the rest of it: 'peek' and 'pull' as they begin, 'here' once he is made and 'none' where he isn't coming (cloth.js). */
     function pull(mine, then) {      // (a little up, and away behind it, his hands letting go as it passes)
       var was = now.up, held = now.holdL;
       tell(box, 'pull');
@@ -175,7 +171,6 @@
       if (a === 'lean') return rise(place.stands || FACE, 560, mine, next);
       if (a === 'pat') return glide(170, function (q) { set({ pat: Math.sin(Math.PI * q) }); }, mine, next);      // (his hand up off it, and down)
       if (a === 'duck') return duck(180, mine, next);
-      if (a === 'gone') return duck(110, mine, function () { tell(box, 'gone'); });
       if (a.ms) {      // (how he is, glided to: as many of them at once as are said)
         var from = {}, n; for (n in a) if (n !== 'ms') from[n] = now[n];
         return glide(a.ms, function (q) { var o = {}, e = q * q * (3 - 2 * q); for (n in from) o[n] = from[n] + (a[n] - from[n]) * e; set(o); }, mine, next);
@@ -199,7 +194,7 @@
       doc.documentElement.addEventListener('mouseleave', function () { by = false; });
     }
 
-    box.addEventListener('him-hurry', function () { if (alive && !still) { var mine = ++run; go([place.leaves || 'pull'], 0, mine, function () { go(place.does, 0, mine); }); } });
+    box.addEventListener('him-hurry', function () { if (alive && !still) { var mine = ++run; go(['pull'], 0, mine, function () { go(place.does, 0, mine); }); } });
     /* He comes (`before`: what is only the first time's), and then does what he does there. */
     function come(before, mine) { go(before.concat(place.comes || []), 0, mine, function () { go(place.does, 0, mine); }); }
 

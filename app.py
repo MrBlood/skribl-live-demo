@@ -785,7 +785,6 @@ def _site_brand(app):
     if not homes:
         return
     import hashlib
-    from urllib.parse import quote
 
     from flask import request, url_for
     folder = app.blueprints["social"].static_folder
@@ -886,13 +885,6 @@ def _site_brand(app):
         icon = busted("blooby-home-180.png")
         if icon:
             out["app"] = {"manifest": url_for("social.manifest"), "name": app_name, "icon": icon}
-        # BLOOBY LOOKS UP OVER THE FOOT OF A BLANK PAPER (the owner's Yes, Dec
-        # 30; social/static/blank.js), where nobody has moved for a moment and
-        # there is nothing on it: a new drawing's or a new flip's, the only
-        # papers Skribl brings this for (skribl/brand.py, `blank`).
-        his = [busted(n) for n in ("backlight.js", "him.js", "blank.js", "brand/him.webp")]
-        if all(his):
-            out["blank"] = [*his[:2], f"{his[2]}&him={quote(his[3], safe='')}"]
         # A CREDIT AT THE END (I28: the owner's "Yes to all", Dec 18, to its
         # mock's B): a GIF or a video from the Pad or Flip here ends with
         # Blooby's icon and "drawn on Blooby · @ana" under the drawing, so a
