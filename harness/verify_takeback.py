@@ -173,7 +173,7 @@ with sync_playwright() as pw:
     @R.part(1)
     def runs_back():
         for ed in (PAD, FLIP):
-            for scale, th in ((2, "light"), (1.25, "dark")):
+            for scale, th in ((2, "light"), (1.25 if MINE else 3, "dark")):      # (a px of a dot and a quarter is a desk's; an iPhone's is three)
                 br, own = at_scale(pw, scale, R.engine)
                 s = opened(ed, br, color_scheme=th, **own)
                 still(line(line(s, ACROSS, "#ff6f91"), WAVE))
