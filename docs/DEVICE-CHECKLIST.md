@@ -1086,7 +1086,7 @@ the row under the drawing.
 - [ ] Open the Pad → "Draw anything" in the middle; a second or so later it goes to mist, turning violet, and the paper has nothing on it. The same in Flip with "Draw page 1", and in the dark.
 - [ ] Open it again and draw right over the words, at once → your line is whole, from where you put your finger down, and the words are gone.
 - [ ] Press the little fan of papers → Dark, Paper, White and Color come up over the bar. Pick one → the page turns to it. Pick again and start drawing while it turns → your line is there.
-- [ ] As you draw → Undo and Redo are where the fan was. Undo back to nothing → an empty paper, no words, and Redo brings it back.
+- [ ] As you draw → Undo and Redo are where the fan was. Undo back to nothing → an empty paper, no words; the papers are in Undo's place and Redo beside them, and Redo brings your line back.
 - [ ] A new paper has no Post button; draw and press Done → Post is there, violet.
 - [ ] Phone settings → Reduce Motion on: the words are there, then they aren't, and the paper changes without turning.
 
