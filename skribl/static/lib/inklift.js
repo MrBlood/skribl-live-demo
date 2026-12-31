@@ -23,7 +23,8 @@
  *       o.beyond, o.span, o.glass   where it has the whole screen: what is round the box; from where to where of it that is, in the box's own heights;
  *                   and where the screen's corner is from the box's, and how big it is, in px
  *       o.way       another way for them to come (lib/evening.js), none and it is the ink's own: { ms, back (how much of that going back takes), ease(x), stir (how
- *                   far that goes), dress(o, stage, w, h) -> { put(s), all: its canvases, empty, rest(), end(): whatever else it has to give back } }
+ *                   far that goes), dress(o, stage, w, h) -> { put(s), all: its canvases, empty, rest(), end(): whatever else it has to give back; and ms, back
+ *                   and stir of its own, where how long it takes is as long as there is something to do } }
  *   to(1) is the words, to(0) the drawing, and done(side) as it lands; asked again on the way, it turns round where it is
  *   stir() lifts a little of it and lays it down again; asked for the words meanwhile, it goes on from there
  *   picture(s) -> a canvas of that moment of it, and nothing flies
@@ -54,9 +55,10 @@
   function canvas(w, h, into) {
     var e = doc.createElement('canvas');
     e.width = Math.max(1, Math.round(w)); e.height = Math.max(1, Math.round(h));
-    if (into) { e.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;transform:none'; into.appendChild(e); }
-    return e;
+    return into ? over(e, into) : e;
   }
+  // One that lies over all of `into`.
+  function over(e, into) { e.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;transform:none'; into.appendChild(e); return e; }
   function lay(c, p, w, h) { if (p) try { c.drawImage(p.of, p.x, p.y, p.w, p.h, 0, 0, w, h); } catch (e) { /* (not here yet: bare paper) */ } }
 
   /* THE PICTURE, STEPPED BACK. On light paper nothing in it stays darker than violet, on dark paper nothing lighter than a pale one, and then it is let
@@ -249,9 +251,8 @@
 
   /* ---- The ink's own way ---- */
   var INK = { ms: 1750, back: 1, stir: 0.085, ease: function (x) { return mix(x, smooth(x), 0.6); }, dress: function (o, stage, px, py) {
-      var W = o.size[0], list, trace = breath(o.picture, o.size, o.ground, px), was, fly;
-      trace.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;transform:none;opacity:0';
-      stage.appendChild(trace);
+      var W = o.size[0], list, trace = over(breath(o.picture, o.size, o.ground, px), stage), was, fly;
+      trace.style.opacity = 0;
       was = canvas(px, py, stage); lay(was.getContext('2d'), o.picture, px, py);
       fly = canvas(px, py, stage);
       var f = flock(o);
@@ -269,7 +270,7 @@
   function make(o) {
     var W = o.size[0], H = o.size[1], box = o.box, wide = o.wide || box.clientWidth, high = wide * H / W, dpr = Math.min(3, global.devicePixelRatio || 1), way = o.way || INK;
     dpr = Math.min(dpr, Math.sqrt(2.6e6 / (wide * high)));
-    var px = Math.round(wide * dpr), py = Math.round(high * dpr), s = 0, want = 0, clock = 0, raf = 0, last = 0, before = 0, done = null, stage = null, now = null;
+    var px = Math.round(wide * dpr), py = Math.round(high * dpr), s = 0, want = 0, clock = 0, raf = 0, last = 0, before = 0, done = null, stage = null, now = null, pace;
 
     function dress(aside) {
       stage = doc.createElement('div');
@@ -277,7 +278,7 @@
       stage.style.cssText = 'position:absolute;inset:0;z-index:12;background:' + o.ground;      // (its paper cuts its corners for it: cut twice, a computer's Chrome left them black)
       stage.setAttribute('aria-hidden', 'true');
       if (!aside) box.appendChild(stage);
-      now = way.dress(o, stage, px, py);
+      now = way.dress(o, stage, px, py); pace = now.ms ? now : way;
     }
     function put(v) {
       s = v;
@@ -305,7 +306,7 @@
       // (One long frame is a hiccup, and is no jump: it is let go by. A machine that is slow all along is not, or a second would be five on it.)
       var d = last ? t - last : 16, most = Math.max(48, before * 1.5);
       last = t; before = d; d = Math.min(d, most);
-      clock = clamp(clock + (want ? d : -d / way.back) / way.ms);
+      clock = clamp(clock + (want ? d : -d / pace.back) / pace.ms);
       if (clock === want) return land();
       put(way.ease(clock));
       raf = global.requestAnimationFrame(go);
@@ -333,7 +334,7 @@
           t0 = t0 || t;
           var x = (t - t0) / 1500;
           if (x >= 1) { stirs = false; return land(); }
-          put(way.stir * Math.pow(Math.sin(Math.PI * smooth(x)), 2));
+          put(pace.stir * Math.pow(Math.sin(Math.PI * smooth(x)), 2));
           raf = global.requestAnimationFrame(up);
         });
       },
@@ -359,5 +360,5 @@
   }
 
   // (What a way of another file's takes from here: skribl/static/lib/evening.js.)
-  global.SkriblInkLift = { make: make, breath: breath, own: { mix: mix, clamp: clamp, part: part, smooth: smooth, rgba: rgba, night: night, canvas: canvas, lay: lay, covers: covers, flock: flock, cut: cut, shade: shade, STEPS: STEPS } };
+  global.SkriblInkLift = { make: make, breath: breath, own: { mix: mix, clamp: clamp, part: part, smooth: smooth, rgba: rgba, night: night, canvas: canvas, lay: lay, over: over, covers: covers, flock: flock, cut: cut, shade: shade, STEPS: STEPS } };
 })(window);

@@ -91,7 +91,7 @@ _STYLES = ("yours", "skribl", "blooby", "print", "script")
 _SIDES = ("left", "center", "right")
 #: How they come, where a post stands under its maker's name (lib/signedname.js): out of the drawing's own ink where none is said, or one of these, each a
 #: file of its own (skribl/static/lib/<name>.js; the owner's yes to six of them, Dec 28). Their maker's pick, and everybody is told of it.
-COMES = ("evening", "tide", "still", "wind")
+COMES = ("evening", "tide", "still", "wind", "pen")
 _HEX = re.compile(r"#[0-9a-fA-F]{6}")
 #: What a text holds that is no letter of any: a control character of a paste
 #: (its lines and its tabs apart), which one database will not keep and no
