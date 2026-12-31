@@ -240,6 +240,7 @@ undoBtn.addEventListener('click', () => {
   if (undoStack.length === 0) return;
   if (playing) stopPlayback();
   if (pickingColor) stopPicking();   // the drawing under the lens is about to change
+  const felt = window.SkriblTakeBack && SkriblTakeBack(-1);   // what goes is seen to go (lib/takeback.js, felt() below)
   redoStack.push(makeHistoryState());
   redoBtn.disabled = false;
   const prev = undoStack.pop();
@@ -266,12 +267,14 @@ undoBtn.addEventListener('click', () => {
   // What comes back is on the ground it was on, should Watercolor's Paper or the
   // theme have moved the blank canvas in between (lib/canvasground.js turned()).
   if (window.SkriblCanvasGround) window.SkriblCanvasGround.turned(redoStack[redoStack.length - 1], prev);
+  if (felt) felt();
 });
 
 redoBtn.addEventListener('click', () => {
   if (redoStack.length === 0) return;
   if (playing) stopPlayback();   // as undo, above
   if (pickingColor) stopPicking();   // the drawing under the lens is about to change
+  const felt = window.SkriblTakeBack && SkriblTakeBack(1);   // as undo, above
   undoStack.push(makeHistoryState());
   undoBtn.disabled = false;
   const next = redoStack.pop();
@@ -284,6 +287,7 @@ redoBtn.addEventListener('click', () => {
   syncStateAfterHistoryChange(next.hasContent === undefined ? strokes.length > 0 : next.hasContent);
   if (redoStack.length === 0) redoBtn.disabled = true;
   if (window.SkriblCanvasGround) window.SkriblCanvasGround.turned(undoStack[undoStack.length - 1], next);   // as undo, above
+  if (felt) felt();
 });
 
 const helpItem = document.getElementById('helpItem');     // "How it works" — moved into the ⋯ menu

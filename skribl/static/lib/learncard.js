@@ -25,7 +25,10 @@
  * buttons you hold already like moving pages on flip?"). A Flip page (hold,
  * then drag to move it), the slider - and + (hold repeats) and the x1 badge
  * are TAG-ONLY: holding them does what it always did, and their card opens
- * from their name tag. The Pages card says how to move a page.
+ * from their name tag. The Pages card says how to move a page. UNDO AND REDO
+ * GO ON WHILE THEY ARE HELD (Dec 31, lib/takeback.js), and are tag-only for as
+ * long as there is something for a hold to do: grey, or where that file never
+ * came, a hold opens their card as it did.
  *
  * THE FIRST-TIME NOTE says so once, ever, on a page of its own, and not on
  * the visit Skribl says hi (lib/hello.js, which takes its element away at
@@ -125,8 +128,9 @@
     { sel: '#paperBtn', name: 'Paper', tag: 'Paper', more: 'Background',
       line: 'The paper you draw on. It stays with your ' + (FLIP ? 'flip' : 'drawing') + '.',
       do: [['Tap', 'Dark, Paper, White, or any colour'], ['Then', 'Draw, and Undo is here']] },
-    { sel: '#undoBtn, #undo', name: 'Undo', tag: 'Undo', line: 'Takes back your last stroke. Redo puts it back.' },
-    { sel: '#redoBtn, #redo', name: 'Redo', tag: 'Redo', more: 'Undo', line: 'Puts back what Undo took away.' },
+    // A HOLD ON EITHER GOES ON UNDOING (the owner's "Yes", Dec 31; lib/takeback.js), while there is anything to: "goes". Grey, it opens its card.
+    { sel: '#undoBtn, #undo', name: 'Undo', tag: 'Undo', goes: 1, line: 'Takes back your last stroke. Redo puts it back.', do: [['Tap', 'One line'], ['Hold', 'It keeps going']] },
+    { sel: '#redoBtn, #redo', name: 'Redo', tag: 'Redo', goes: 1, more: 'Undo', line: 'Puts back what Undo took away.', do: [['Tap', 'One line'], ['Hold', 'It keeps going']] },
     { sel: '#mediaOpenBtn', name: 'Photo and music', tag: 'Photo and music', clip: 'photo', more: 'Music',
       line: 'A photo under your drawing, or a song that loops while it plays.',
       do: [['Tap', 'Opens Photo and Music']] },
@@ -702,7 +706,7 @@
     // A GREY BUTTON'S CARD OPENS TOO (call 3's mock: Snap and the beat click
     // are grey until there is a beat, and a grey button is where someone asks
     // why; a desk's rest already opened it, a phone's hold did not).
-    if (!hit || hit.spec.tagOnly || !cardsOn()) return;
+    if (!hit || hit.spec.tagOnly || !cardsOn() || hit.spec.goes && window.SkriblTakeBack && !hit.el.disabled) return;
     var x = e.clientX, y = e.clientY, id = e.pointerId;
     if (hold) dropHold();
     hold = { id: id, x: x, y: y, a: setTimeout(askWatch, 150), t: setTimeout(function () {

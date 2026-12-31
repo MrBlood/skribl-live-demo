@@ -6636,11 +6636,13 @@ if(window.SkriblCanvasGround) window.SkriblCanvasGround.follow({
   set: (hex)=>setBg(hex,false)
 });
 // Undo and Redo, the buttons and the keys: what comes back is on the ground it
-// was on (lib/canvasground.js turned(), as the Pad's say).
+// was on (lib/canvasground.js turned(), as the Pad's say), and a line that goes
+// is seen to go, one that comes to come (lib/takeback.js, as the Pad's are).
 function groundTurned(from, to, act){
-  const come = from[from.length-1];
+  const come = from[from.length-1], felt = window.SkriblTakeBack && SkriblTakeBack(act === undoStroke ? -1 : 1);
   act();
   if(window.SkriblCanvasGround) window.SkriblCanvasGround.turned(to[to.length-1], come);
+  if(felt) felt();
 }
 
 /* ---- smoothing: stabilizer strength baked into the captured points (Pad parity) ---- */
