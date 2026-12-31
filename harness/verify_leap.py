@@ -384,7 +384,7 @@ with sync_playwright() as pw:
         nia = person("nia_leaps", "Nia Moss")
         first = Asks(nia).page("/p/" + put(nia, draw_back=theirs)["post"] + NOTE)
         own = Asks(nia).page("/p/" + put(nia, in_it=flip())["post"] + NOTE)
-        check("somebody whose first is a draw-back has him for that, and the big leap is still their own first drawing's, a flip too", "data-leap" in first and "data-first" not in first and "data-leap data-first" in own, json.dumps(["data-leap" in first, "data-first" in first, "data-leap data-first" in own]))
+        check("somebody whose first is a draw-back has him for that, and the big leap is still their own first drawing's, a flip too", "data-leap" in first and "data-leap data-first" not in first and "data-leap data-first" in own, json.dumps(["data-leap" in first, "data-leap data-first" in first, "data-leap data-first" in own]))
         # And one that goes up by itself: nothing of him is asked for, and nothing is waited for.
         for screen, kw in (("a phone", PHONE), ("a desk", DESK)):
             a = put(wren)

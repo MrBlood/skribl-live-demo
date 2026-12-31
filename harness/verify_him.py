@@ -100,7 +100,7 @@ with sync_playwright() as pw:
         asked = []
         s.pg.on("request", lambda r: asked.append(r.url) if "/him.webp" in r.url else None)
         s.pg.goto(BASE + END)
-        order = s.pg.evaluate("() => [...document.querySelector('[data-feed]').children].map((e) => e.classList.contains('post-card') ? 'post' : e.className.split(' ').pop())")
+        order = s.pg.evaluate("() => [...document.querySelector('[data-feed]').children].map((e) => e.classList.contains('post-card') ? 'post' : e.className.split(' ').filter((c) => c !== 'is-his').pop())")
         n = s.pg.evaluate("() => document.querySelectorAll('[data-him]').length")
         words = s.pg.evaluate("() => { const c = document.querySelector('.fo-caught'); const h = c.querySelector('.fo-him'); return [h.getAttribute('data-him'), c.textContent.replace(/\\s+/g, ' ').trim(), h.getAttribute('aria-hidden')]; }")
         check("after the last of the people you follow, over the words, once", order[:6] == ["post"] * 4 + ["fo-caught", "fo-fresh"] and n == 1 and words == ["home", "You’re caught up with the people you follow.", "true"], json.dumps([order, n, words]))
@@ -134,19 +134,22 @@ with sync_playwright() as pw:
         LINE = """() => { const c = document.querySelector('.fo-caught'), t = c.querySelector('svg.ic'), h = c.querySelector('.fo-him'), p = c.querySelector('p'), on = (e) => e.getClientRects().length > 0, a = t.getBoundingClientRect(), b = p.getBoundingClientRect();
           return { his: on(h), tick: on(t), beside: on(t) && b.left - a.right, level: on(t) && Math.abs(a.top + a.bottom - b.top - b.bottom) / 2, high: Math.round(c.getBoundingClientRect().height) }; }"""
         s, seen, files = See(b, owner, **PHONE), {}, []
+
+        def come():      # (from somewhere else, at its top: read again in place, a page is where it was)
+            s.pg.goto("about:blank")
+            s.pg.goto(BASE + END)
+            s.pg.wait_for_timeout(300)
         s.pg.on("request", lambda r: files.append(r.url) if "/him.webp" in r.url else None)
-        s.pg.goto(BASE + END)
+        come()
         to_end(s)
         there(s)
         s.pg.wait_for_timeout(500)
-        s.pg.reload()
-        s.pg.wait_for_timeout(300)
+        come()
         seen["glimpsed, and come back to"] = s.pg.evaluate(LINE)["his"]
         to_end(s)
         there(s)
         s.pg.wait_for_function("() => +localStorage.getItem('blooby.met') > 0", polling=50)
-        s.pg.reload()
-        s.pg.wait_for_timeout(300)
+        come()
         n = len(files)
         to_end(s)
         s.pg.wait_for_timeout(700)
@@ -155,8 +158,7 @@ with sync_playwright() as pw:
         asked_for = len(files) - n
         for days in (6, 8):
             s.pg.evaluate("(d) => localStorage.setItem('blooby.met', String(Date.now() - d * 864e5))", days)
-            s.pg.goto(BASE + END)
-            s.pg.wait_for_timeout(300)
+            come()
             seen[f"{days} days on"] = s.pg.evaluate(LINE)["his"]
         s.close()
         check("he is there now and then: met once, the small tick is in his place until a week has gone by; a glimpse of him is not a meeting", seen == {"glimpsed, and come back to": True, "met there": False, "6 days on": False, "8 days on": True} and asked_for == 0, json.dumps([seen, asked_for]))
