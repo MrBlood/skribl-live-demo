@@ -879,7 +879,12 @@ with sync_playwright() as sp:
     # The other editor's page, fetched ahead (lib/editorswitch.js), is a
     # <link> added to the head when the page is idle: in one load and not yet
     # in the other, it shifts every element after it. It carries no style.
-    SIG = """() => [...document.querySelectorAll('*')].filter(el => !el.matches('link[data-editor-ahead]')).map(el => {
+    # NOR HAS ANYTHING ELSE THAT IS NEVER DRAWN, and their order is the
+    # network's: a file that comes once the page is idle adds itself to the
+    # head, and may add a sheet of its own (lib/flower.js), before or after the
+    # next one does (red once, one lane of the two, after #1644: a SCRIPT and a
+    # LINK the other way about, in both pairs). What is compared is what is drawn.
+    SIG = """() => [...document.querySelectorAll('*')].filter(el => !el.matches('link, script, style, meta, title, base, template')).map(el => {
         const cs = getComputedStyle(el), kv = [];
         for (let i = 0; i < cs.length; i++) kv.push(cs[i] + ':' + cs.getPropertyValue(cs[i]));
         // SORTED: Chromium enumerates custom properties in a different order on

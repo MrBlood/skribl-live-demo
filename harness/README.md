@@ -368,7 +368,7 @@ stays a sleep.
   the screen at six sizes; every petal of a ring as large as the next, as painted; each one pressed gives
   the colour it shows; a slide, the stroke from light to dark, and any colour a screen has; the device's
   own colours one press away in it; folded, nothing left; the keys, no motion wanted, its file or its look
-  lost. Both editors, and the words' ink; `FLOWER_ONLY=<n>` runs one part, `FLOWER_ENGINE=webkit` asks
+  lost. Both editors, the words' ink, and the papers' own, whose tray grows to it and goes back; `FLOWER_ONLY=<n>` runs one part, `FLOWER_ENGINE=webkit` asks
   another engine.
 - `verify_takeback.py` — an undo you can feel: a line taken back runs back along itself and one put
   back is drawn again, every dot of every frame as it was or as it will be, on plain paper, a grained
