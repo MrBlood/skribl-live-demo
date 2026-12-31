@@ -347,7 +347,8 @@
   function timingWords() { return 'The timing is ' + hers() + ' while drawing back.'; }
   function shapeWords() { return 'The shape is ' + hers() + ' while drawing back.'; }
   var ASIDE = [
-    { sel: '.bg-swatch[data-bg], #customBgBtn, #customBgInput, #grainSeg [data-grain]', words: function () { return 'The background is ' + hers() + '.'; } },
+    { sel: '.bg-swatch[data-bg], .bg-custom-wrap, #grainSeg [data-grain]',      /* (its rainbow whole: a door lies over it, lib/flower.js) */
+      words: function () { return 'The background is ' + hers() + '.'; } },
     { sel: '#mediaOpenBtn, #sideTabs [data-drawer="photo"], #sideTabs [data-drawer="music"]', words: function () { return 'The background and music are ' + hers() + '.'; } }
   ];
   /* A FLIP'S PAGES AND TIMING: every way in (its buttons, keys, the \u22ef, a hold

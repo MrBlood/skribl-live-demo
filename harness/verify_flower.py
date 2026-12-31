@@ -12,12 +12,14 @@ On the Pad and Flip, each part on both but where it says:
    5. FROM LIGHT TO DARK, to white and to black, its knob there at both ends; and the flower never goes out, nor quite to white. A black pen's opens in its own light.
    6. EVERY COLOUR a screen has can be stood on: any one handed to it, and read off where it stands, is itself, to the eye.
    7. BOTH: More is a colour input of the device's own, under the finger there; what is picked in it is the ink, the flower's heart, and the rainbow's.
-   8. IT FOLDS by Done, by its heart, by Escape, and with its drawer, and the next opening is a clean one. A line drawn while it is up leaves it up.
+   8. IT FOLDS by Done, by its heart, by Escape wherever the keys are, and with its drawer, and the next opening is a clean one. A line drawn while it is up leaves it up; a
+      sheet over it has an Escape of its own; and an ink changed by something else while it is up is the ink it is on.
    9. THE KEYS, and somebody who can't see it: opened by them it has them; three sliders, each said in words; Escape gives them back to the rainbow.
   10. THE PAPER'S OWN RAINBOW opens it too, on the paper's colour, and the paper is what is picked.
   11. NO MOTION WANTED: it is there, and it is gone.
   12. LOST ON A WEAK SIGNAL, its file or its look, the rainbow is the device's own colours as it was; and neither is asked for before the editor can be drawn on.
-  13. THE WORDS' OWN INK, on the words' side, and their outline in Text: their rainbows open it as the pen's does, and the words are what is picked.
+  13. THE WORDS' OWN INK, on the words' side, and their outline in Text: their rainbows open it as the pen's does, and the words are what is picked; Undo there takes it back, in
+      the flower too; and a drawer too low for it, as that one is on a desk, grows while it is up.
 
 FLOWER_ONLY=2,3 runs those parts; FLOWER_ENGINE=webkit asks the iPhone's engine.
 """
@@ -136,6 +138,10 @@ with sync_playwright() as pw:
         def ink(self):
             return self.pg.evaluate("() => color")
 
+        def told(self):
+            """A colour is handed on once a frame: two have been painted since."""
+            self.pg.evaluate("() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(ok, 0))))")
+
         def picture(self, w):
             """What is on the screen where the flower is, its heart in the middle: two dots to a px."""
             x, y, R = w["x"], w["y"], w["R"] + 6
@@ -221,7 +227,7 @@ with sync_playwright() as pw:
                         shows = im.getpixel((round((x - w["x"] + w["R"] + 6) * 2), round((y - w["y"] + w["R"] + 6) * 2)))
                         hand("s", x, y)
                         hand("e")
-                        e.pg.wait_for_timeout(50)
+                        e.told()
                         worst, n = max(worst, far(shows, rgb(e.ink()))), n + 1
                 check(f"{name}, {how}: each petal pressed gives the colour it is painted in", n == 14 and worst <= 3, f"{n} pressed, {worst} of 255 off at the most")
             e.end()
@@ -243,14 +249,16 @@ with sync_playwright() as pw:
             for k in range(1, 40):
                 hand("m", *spot(w, z + k * .1, .8 - .4 * math.sin(k / 39 * math.pi)))
                 e.pg.wait_for_timeout(16)
-            drop = e.picture(w)
+            fx, fy = spot(w, z + 3.9, .8)
+            above = lambda im: im.getpixel((round((fx - w["x"] + w["R"] + 6) * 2), round((fy - 46 - w["y"] + w["R"] + 6) * 2)))      # noqa: E731 -- where the drop's middle is
+            held = above(e.picture(w))
             hand("e")
             e.pg.wait_for_timeout(200)
             last, heard = e.ink(), e.pg.evaluate("() => HEARD")
             hues = [e.pg.evaluate("(h) => SkriblFlower.read(h).h", c) for c in met]
             check(f"{name}: slid from one petal to the next, the ink goes through what is between, a step at a time", len(set(met)) >= 9 and all(p <= q + .002 for p, q in zip(hues, hues[1:])) and a - .02 <= hues[0] and hues[-1] <= z + .02, json.dumps([len(set(met)), [round(h, 3) for h in hues[::4]]]))
-            over = e.picture(w)
-            check(f"{name}: under a finger a drop of it stands above, and goes as it lifts", not (e.touch and MINE) or sum(1 for p, q in zip(drop.resize((60, 60)).getdata(), over.resize((60, 60)).getdata()) if far(p, q) > 20) >= 6)
+            after = above(e.picture(w))
+            check(f"{name}: over a finger a drop of it stands, and goes as it lifts", not (e.touch and MINE) or far(held, rgb(last)) <= 3 < 20 < far(after, rgb(last)), json.dumps([held, last, after]))
             check(f"{name}: nothing is said to be chosen while it slides, however far", [h[0] for h in heard].count("change") == 0 and 20 <= len(heard) <= 80 and e.pg.evaluate("() => document.getElementById('recentRow').hidden"), str(len(heard)))
             check(f"{name}: the pen in the bar has it", e.pg.evaluate("() => document.getElementById('penSwoosh').toDataURL()") != pen)
             e.press(".fl-done")
@@ -363,9 +371,37 @@ with sync_playwright() as pw:
             e.pg.mouse.up()
             e.pg.wait_for_timeout(500)
             stays = e.pg.evaluate("() => [document.querySelectorAll('.fl').length, getComputedStyle(document.querySelector('.fl')).opacity, (typeof undoStroke === 'function' ? frame() : { strokeGroups }).strokeGroups.length]")
+            # An ink changed by something else: as the lens does it, by the editor's own way.
+            other = e.pg.evaluate("() => { const b = document.querySelector('#colorGroup .color-dot[data-color=\"#16a34a\"], .color-group .color-dot[data-color]:nth-child(6)'); b.click(); return color; }")
+            e.pg.wait_for_timeout(1300)
+            follows = e.pg.evaluate("() => [document.querySelector('.fl-more input').value, document.querySelectorAll('.fl-way')[0].getAttribute('aria-valuetext')]")
             e.end()
             check(f"{name}: Done, its heart and its drawer's closing each fold it, and leave nothing", got["Done"] == got["its heart"] == got["its drawer"] == clean and got["the drawer after"] is True, json.dumps(got))
             check(f"{name}: a line drawn while it is up leaves it up, for the next colour", stays == [1, "1", 1], json.dumps(stays))
+            check(f"{name}: and an ink changed by something else while it is up is the ink it is on", follows[0] == other != "#7c5cff", json.dumps([other, follows]))
+
+            # On a desk, opened with the mouse: the keys are nowhere, and Escape still folds it, and only it; but not from under a sheet.
+            e = Ed(path, **DESK)
+            pg = e.pg
+            e.open()
+            nowhere = pg.evaluate("() => document.activeElement === document.body")
+            pg.evaluate("() => document.querySelector('#menuBtn, #moreBtn').click()")
+            pg.wait_for_function("() => { const m = document.querySelector('#menuSheet, #moreMenu'); return m.getClientRects().length && m.contains(document.activeElement); }", polling=30, timeout=8000)
+            pg.wait_for_timeout(400)
+            pg.keyboard.press("Escape")
+            pg.wait_for_function("() => !document.querySelector('#menuSheet, #moreMenu').getClientRects().length", polling=30, timeout=8000)
+            pg.wait_for_timeout(500)
+            under = pg.evaluate("() => SkriblFlower.up()")
+            pg.evaluate("() => { const a = document.activeElement; if (a) a.blur(); }")
+            pg.keyboard.press("Escape")
+            e.gone()
+            pg.wait_for_timeout(250)
+            after = pg.evaluate(left) + [pg.evaluate("() => document.getElementById('drawPanel').hidden")]
+            e.end()
+            check(f"{name}, a desk: opened with the mouse, Escape is the sheet's over it first, then folds it, and its drawer stays", nowhere and under and after == clean + [False], json.dumps([nowhere, under, after]))
+
+    # (Safari's Tab goes only to what is written in, unless it has been told otherwise; Option and Tab is its way to everything.)
+    TAB = "Tab" if MINE else "Alt+Tab"
 
     @part(9)
     def keys():
@@ -377,24 +413,31 @@ with sync_playwright() as pw:
             e.up()
             now = "() => { const a = document.activeElement; return [a.className, a.getAttribute('aria-label'), a.getAttribute('aria-valuetext'), color]; }"
             seen = [pg.evaluate(now)]
-            for key, n in (("ArrowRight", 60), ("Tab", 1), ("ArrowLeft", 60), ("Tab", 1), ("ArrowRight", 25)):
+            for key, n in (("ArrowRight", 60), (TAB, 1), ("ArrowLeft", 60), (TAB, 1), ("ArrowRight", 25)):
                 for _ in range(n):
                     pg.keyboard.press(key)
                 pg.wait_for_timeout(120)
                 seen.append(pg.evaluate(now))
             ring = pg.evaluate("() => getComputedStyle(document.activeElement).outlineStyle + ' ' + getComputedStyle(document.activeElement).opacity")
-            pg.keyboard.press("Tab")
+            pg.keyboard.press(TAB)
             more = pg.evaluate("() => document.activeElement === document.querySelector('.fl-more input')")
-            pg.keyboard.press("Tab")
+            pg.keyboard.press(TAB)
             done = pg.evaluate("() => document.activeElement.className")
             pg.keyboard.press("Escape")
             e.gone()
             pg.wait_for_timeout(200)
             after = pg.evaluate("() => [document.activeElement.className, document.getElementById('drawPanel').hidden]")
+            pg.keyboard.press("Enter")
+            e.up()
+            pg.locator(".fl-done").focus()
+            pg.keyboard.press("Enter")
+            e.gone()
+            pg.wait_for_timeout(200)
+            again = pg.evaluate("() => document.activeElement.className")
             e.end()
             check(f"{name}: opened by the keys it has them; each of the three ways is a slider, said in words, and changes the ink", [s[1] for s in seen] == ["Color, all the way round"] * 2 + ["How strong"] * 2 + ["Light to dark"] * 2 and seen[0][2] == "purple" and "red" in seen[1][2] or "magenta" in seen[1][2] or "pink" in seen[1][2], json.dumps(seen))
             check(f"{name}: all of it changes the ink as it goes, and the one the keys are on is ringed", len({s[3] for s in seen}) >= 4 and seen[3][2].startswith("pale") and seen[5][2].startswith("dark") and ring == "solid 1", json.dumps([[s[2:] for s in seen], ring]))
-            check(f"{name}: More and Done are next, and Escape folds it and gives the keys back to the rainbow, its drawer still open", more and done == "fl-done" and after == ["fl-door", False], json.dumps([more, done, after]))
+            check(f"{name}: More and Done are next, and Escape or Done folds it and gives the keys back to the rainbow, its drawer still open", more and done == "fl-done" and after == ["fl-door", False] and again == "fl-door", json.dumps([more, done, after, again]))
 
     @part(10)
     def the_papers():
@@ -419,17 +462,16 @@ with sync_playwright() as pw:
     def no_motion():
         for name, path in EDITORS:
             e = Ed(path, **{**PHONE, "reduced_motion": "reduce"})
-            e.press(PEN)
-            e.pg.wait_for_timeout(220)
-            shot = "() => document.querySelector('.fl > canvas').toDataURL()"
-            a = e.pg.evaluate(shot)
-            e.pg.wait_for_timeout(300)
-            same = e.pg.evaluate(shot) == a
+            # Where its paint reaches, at every frame from the press: whole from the first, however long this machine takes over one.
+            reach = e.pg.evaluate("""(q) => new Promise((ok) => { const s = document.createElement('canvas'), g = s.getContext('2d', { willReadFrequently: true }), out = [], t0 = performance.now(); s.width = 94; s.height = 56; document.querySelector(q).click();
+              requestAnimationFrame(function go() { const c = document.querySelector('.fl > canvas'); g.clearRect(0, 0, 94, 56); if (c && c.width) g.drawImage(c, 0, 0, 94, 56);
+                const d = g.getImageData(0, 0, 94, 56).data; let a = 99, b = 99, x = -1, y = -1; for (let i = 0; i < 94 * 56; i++) if (d[4 * i + 3] > 12) { const u = i % 94, v = (i / 94) | 0; a = Math.min(a, u); b = Math.min(b, v); x = Math.max(x, u); y = Math.max(y, v); }
+                if (x >= 0) out.push([a, b, x, y]); performance.now() - t0 < 1200 ? requestAnimationFrame(go) : ok(out); }); })""", PEN)
+            spread = max(max(r[k] for r in reach) - min(r[k] for r in reach) for k in range(4)) if reach else 99
             e.press(".fl-done")
-            e.pg.wait_for_timeout(420)
-            n = e.pg.evaluate("() => document.querySelectorAll('.fl').length")
+            e.gone()
             e.end()
-            check(f"{name}, no motion wanted: it is there, whole, and it is gone", same and n == 0, json.dumps([same, n]))
+            check(f"{name}, no motion wanted: it is there, whole, from the first of it, and it is gone", len(reach) >= 3 and spread <= 3, json.dumps([len(reach), spread, reach[:1], reach[-1:]]))
 
     @part(12)
     def lost():
@@ -447,13 +489,14 @@ with sync_playwright() as pw:
 
     @part(13)
     def the_words():
-        for name, path in EDITORS:
-            e = Ed(path)
+        for name, path, kw in [(n, p, k) for n, p in EDITORS for k in (PHONE, DESK)]:
+            e, name = Ed(path, **kw), name + (", a phone" if kw is PHONE else ", a desk")
             pg = e.pg
             pg.evaluate("() => [...document.querySelectorAll('.sides button, .sides a, [role=tab], .side-pill button')].concat([...document.querySelectorAll('button')]).filter((b) => b.textContent.trim() === 'Bloob')[0].click()")
-            pg.wait_for_function("() => { const e = document.getElementById('blInkBtn'); return e && e.getClientRects().length; }", polling=50, timeout=15000)
+            INK = "#sideTabs .sd-tab[data-drawer=blink]" if kw is DESK else "#blInkBtn"      # (on a desk its tab is down the side)
+            pg.locator(INK).wait_for(state="visible", timeout=15000)
             pg.wait_for_timeout(700)
-            e.press("#blInkBtn")
+            e.press(INK)
             pg.wait_for_function("() => { const e = document.querySelector('#blInk .fl-door'); return e && e.getClientRects().length; }", polling=50, timeout=8000)
             pg.wait_for_timeout(500)
             was = pg.evaluate("() => document.getElementById('blInkPick').value")
@@ -464,11 +507,41 @@ with sync_playwright() as pw:
             pg.wait_for_timeout(300)
             got = pg.evaluate("() => [document.getElementById('blInkPick').value, SkriblFlower.colour(0, .97, 0)]")
             inside = w["y"] - w["R"] >= w["panel"][1] and w["y"] + w["R"] <= min(w["panel"][3], w["view"][1])
-            e.press(".fl-done")
+            low = pg.evaluate("() => document.getElementById('blInk').style.minHeight")
+            pg.wait_for_timeout(700)
+            pg.evaluate("() => document.getElementById('blUndoBtn').click()")
+            pg.wait_for_function("(was) => document.getElementById('blInkPick').value === was", arg=was, polling=30, timeout=5000)
+            pg.wait_for_timeout(1200)
+            back = pg.evaluate("() => document.querySelector('.fl-more input').value")
+            if kw is DESK:      # (Escape puts a drawer away on this side: the flower goes first, and its drawer is there still)
+                pg.keyboard.press("Escape")
+            else:
+                e.press(".fl-done")
             e.gone()
-            left = pg.evaluate("() => [document.getElementById('blInk').style.minHeight, [...document.getElementById('blInk').children].some((e) => e.inert)]")
+            pg.wait_for_timeout(300)
+            left = pg.evaluate("() => [document.getElementById('blInk').style.minHeight, [...document.getElementById('blInk').children].some((e) => e.inert), document.getElementById('blInk').hidden]")
             e.end()
-            check(f"{name}, the words' side: their ink's rainbow opens it in their drawer, on their ink, and what is picked is their ink", on == was and got[0] == got[1] != was and inside and left == ["", False], json.dumps([was, on, got, inside, left]))
+            check(f"{name}, the words' side: their ink's rainbow opens it in their drawer, all of it, on their ink; what is picked is their ink; and folded, the drawer is there still", on == was and got[0] == got[1] != was and inside and left == ["", False, False] and (kw is PHONE or low), json.dumps([was, on, got, inside, low, left]))
+            check(f"{name}, the words' side: Undo while it is up gives their ink back, and the flower is on it", back == was, json.dumps([was, back]))
+        # Text's own drawer: the outline of Blooby's letters.
+        e = Ed("/skribl-pad", **DESK)
+        pg = e.pg
+        pg.evaluate("() => document.querySelector('#sideTabs [data-drawer=\"text\"]').click()")
+        pg.wait_for_function("() => { const e = document.querySelector('#txSheet [data-style=blooby]'); return e && e.getClientRects().length; }", polling=50, timeout=15000)
+        pg.evaluate("() => { document.querySelector('#txSheet [data-style=blooby]').click(); }")
+        pg.wait_for_timeout(500)
+        pg.evaluate("() => { [...document.querySelectorAll('#txSheet .dp-tile')].filter((t) => /Outline/.test(t.textContent))[0].click(); }")
+        pg.wait_for_function("() => { const e = document.querySelector('#txSheet .tx-outline .fl-door'); return e && e.getClientRects().length; }", polling=50, timeout=8000)
+        pg.wait_for_timeout(500)
+        w, hand = e.open("#txSheet .tx-outline .fl-door"), e.hand()
+        hand("s", *spot(w, 0, .8))
+        hand("e")
+        pg.wait_for_timeout(300)
+        got = pg.evaluate("() => [document.getElementById('txInk').value, SkriblFlower.colour(0, .97, 0), color]")
+        e.press(".fl-done")
+        e.gone()
+        e.end()
+        check("the Pad, Text's drawer: the outline of Blooby's letters has it too, and the pen keeps its ink", got[0] == got[1] != got[2], json.dumps(got))
 
     b.close()
 

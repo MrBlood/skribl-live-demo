@@ -288,7 +288,7 @@
       if (t.closest && t.closest('[role="dialog"], .menu-overlay')) { if (turns && !typing) mine(); return; }
       // (A slider just moved still has the keyboard, and what is wanted back is what it did.)
       if (turns && (!typing || here || t.type === 'range')) { mine(); if (/y/i.test(k) || e.shiftKey) words.redo(); else words.undo(); return sync(); }
-      if (k === 'Escape') { if (words.isPlaying()) { mine(); words.stop(); } else if (ed.drawers.current() && boxes[ed.drawers.current()]) { mine(); ed.drawers.open(null); } else if (here) field.blur(); return; }
+      if (k === 'Escape') { if (window.SkriblFlower && window.SkriblFlower.up()) return; if (words.isPlaying()) { mine(); words.stop(); } else if (ed.drawers.current() && boxes[ed.drawers.current()]) { mine(); ed.drawers.open(null); } else if (here) field.blur(); return; }
       if (typing || cmd || e.altKey) return;
       if (k === ' ') { if (ed.free && ed.free(t)) return; mine(); if (!e.repeat && field.value.trim()) ed.play.button.click(); return; }
       if (k && k.length === 1 && k !== '?') e.stopImmediatePropagation();
