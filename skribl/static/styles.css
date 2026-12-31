@@ -1618,6 +1618,8 @@ body.playback-paused .tap-paused { display: grid; }
 .paper-fan .pf-left { fill: var(--fan-left); }
 .paper-fan .pf-right { fill: var(--fan-right); }
 .paper-fan.open { background: var(--seg-on-fill); color: var(--seg-on-ink); }
+/* (It gives under a finger as the bar's other buttons do. Said here, not in their list: the link player carries that, and has no fan.) */
+.paper-fan:active { transform: scale(0.94); filter: brightness(0.9); @media (prefers-reduced-motion: reduce) { transform: none; } }
 /* (On a computer it says its name, as the tools beside it do.) */
 @media (min-width: 641px) { .paper-fan { width: 98px; } }
 .paper-fan[hidden] { display: none; }
@@ -8622,7 +8624,6 @@ body.playing .flip-grid { display: none; }
 .tool-open:active,
 .icon-btn:active,
 .undo-btn:active,
-.paper-fan:active,
 .t-btn:active,
 .onion-tint:active,
 .tool-btn:active,
@@ -8633,7 +8634,7 @@ body.playing .flip-grid { display: none; }
   filter: brightness(0.9);
 }
 @media (prefers-reduced-motion: reduce) {
-  .tool-open:active, .icon-btn:active, .undo-btn:active, .paper-fan:active, .t-btn:active,
+  .tool-open:active, .icon-btn:active, .undo-btn:active, .t-btn:active,
   .onion-tint:active, .tool-btn:active, .pb:active, .loop-btn:active,
   .btn:active:not(:disabled) { transform: none; }
 }

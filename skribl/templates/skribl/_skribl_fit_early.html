@@ -63,8 +63,8 @@
         update) Undo and Redo have their place back: nobody is left with a fan that does nothing, and no Undo. #}
     var fan = document.getElementById('paperBtn');
     if (fan) {
-      fan.addEventListener('click', function () { if (!window.SkriblPaperPick) fan.early = true; });
-      document.addEventListener('DOMContentLoaded', function () { if (!window.SkriblPaperPick) { root.classList.remove('on-paper'); fan.hidden = true; } });
+      fan.addEventListener('click', function () { if (!fan.hasAttribute('data-up')) fan.early = true; });
+      document.addEventListener('DOMContentLoaded', function () { if (!fan.hasAttribute('data-up')) { root.classList.remove('on-paper'); fan.hidden = true; } });
     }
     var fanned = function () {
       var un = document.getElementById('{{ 'undo' if kind == 'flip' else 'undoBtn' }}'), re = document.getElementById('{{ 'redo' if kind == 'flip' else 'redoBtn' }}');

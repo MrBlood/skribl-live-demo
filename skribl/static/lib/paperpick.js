@@ -193,6 +193,6 @@
   window.addEventListener('resize', place);
   lit(); sync();
   requestAnimationFrame(function () { requestAnimationFrame(function () { root.classList.add('paper-up'); }); });
-  window.SkriblPaperPick = { open: open };
+  btn.setAttribute('data-up', '');      // (this file has come: _skribl_fit_early.html asks)
   if (btn.early && root.classList.contains('on-paper')) open(true);      // (pressed before this file had come)
 })();
