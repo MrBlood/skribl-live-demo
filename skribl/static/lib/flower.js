@@ -165,7 +165,7 @@
       box.style.top = panel.scrollTop + top + 'px'; box.style.height = h + 'px';
       cv.width = Math.round(w * z); cv.height = Math.round(h * z); cv.style.width = w + 'px'; cv.style.height = h + 'px';
       geo = { w: w, h: h, x: Math.max(8, (w - 2 * R - 146) / 2 + 24) + R, y: h / 2, R: R, z: cv.width / w, A: A, a: -Math.asin((R - 6) / A), b: Math.asin((R - 11) / A) };      // (its knob is whole at both ends)
-      from = [dr.left + dr.width / 2 - pr.left, dr.top + dr.height / 2 - pr.top - top, dr.width / 2];
+      if (!tray) from = [dr.left + dr.width / 2 - pr.left, dr.top + dr.height / 2 - pr.top - top, dr.width / 2];
       [ways[0], ways[1]].forEach(function (e, i) { e.style.cssText = 'left:' + (geo.x - R) + 'px;top:' + (geo.y - R + i * R) + 'px;width:' + 2 * R + 'px;height:' + R + 'px'; });
       ways[2].style.cssText = 'left:' + (geo.x + R + 14) + 'px;top:' + (geo.y - R) + 'px;width:34px;height:' + 2 * R + 'px';
       dress();
@@ -327,6 +327,7 @@
     }
     var me = up = { end: end, fold: fold, panel: panel };
     if (getComputedStyle(panel).position === 'static') panel.style.position = 'relative';
+    if (tray) { var pr0 = panel.getBoundingClientRect(), dr0 = wrap.querySelector('.paper-dot').getBoundingClientRect(); from = [dr0.left + dr0.width / 2 - pr0.left, dr0.top + dr0.height / 2 - pr0.top - 6, dr0.width / 2]; }      // (where the rainbow is before its tray grows)
     panel.appendChild(box); rest.forEach(function (e) { e.inert = true; }); door.setAttribute('aria-expanded', 'true');
     grow(function () { panel.classList.add('fl-on'); fit(); }); wear(); tell();
     setTimeout(function () { box.classList.add('is-up'); }, still.matches ? 0 : 240);
