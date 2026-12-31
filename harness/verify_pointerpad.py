@@ -455,7 +455,7 @@ with sync_playwright() as sp:
             cdp.send("Input.dispatchTouchEvent",
                      {"type": kind, "touchPoints": [{"x": x, "y": y, "id": i} for i, (x, y) in pts]})
 
-        QSTATE = """() => ({ zoom: ZoomView.get().zoom, words: [...document.querySelector('.canvas-empty-hint').children].some((e) => e.getClientRects().length > 0),
+        QSTATE = """() => ({ zoom: ZoomView.get().zoom, words: document.querySelector('.canvas-empty-hand').getClientRects().length > 0,
             strokes: (typeof serializeFlip === 'function' ? serializeFlip({}).frames[0] : serializeSkribl().frames[0]).strokes.length })"""
 
         def qspread(both, late=False):

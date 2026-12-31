@@ -201,15 +201,21 @@
 
   // (A paper picked takes them as a line does: lib/paperpick.js.)
   function up() { return !hint.classList.contains('hidden') && !hint.classList.contains('is-picked'); }
-  var shown = up();
+  /* ANOTHER DRAWING BEGUN has them as an open does: the editors say so as New clears the last one (skribl:new). Nothing else brings
+   * them back: undone to nothing, a pinch whose first finger began a line, a tool with nothing to work on, the paper is as it was. */
+  var shown = up(), fresh = false;
+  document.addEventListener('skribl:new', function () {
+    fresh = true;
+    hint.classList.remove('is-picked');
+    setTimeout(function () { fresh = false; if (shown && svg.getAttribute('data-state') === 'gone') again(); }, 0);
+  });
+  function again() { hint.classList.remove('is-gone'); start(); }
   new MutationObserver(function () {
     var now = up();
     if (now === shown) return;
     shown = now;
     if (now) {
-      // Undone to nothing, the paper is as it was; another drawing begun has them as an open does.
-      var redo = document.querySelector('#redoBtn, #redo');
-      if (starts && redo && !redo.disabled) bare(); else { hint.classList.remove('is-gone'); start(); }
+      if (starts && !fresh) bare(); else again();
     } else {
       if (waiting) { waiting.disconnect(); waiting = null; }
       away();
@@ -361,13 +367,14 @@
     });
   }
   function rgb(c) { return (String(c).match(/[\d.]+/g) || [0, 0, 0]).map(Number); }
-  function over(a, b, k) { return [0, 1, 2].map(function (i) { return b[i] + (a[i] - b[i]) * k; }); }
-  // The words' ink as it is painted, and the pen's: a little lighter on a dark paper, so that a mist of it is seen.
+  function over(a, b, k) { return [0, 1, 2].map(function (i) { return Math.round(b[i] + (a[i] - b[i]) * k); }); }
+  // The words' ink as it is painted, and the pen's: a little deeper on a light paper and lighter on a dark one, so that a mist of it is seen.
+  // The purple a new drawing starts with goes by the two shades it went by on the page the owner picked it from, to the number (verify_start).
   function inks() {
     var c = rgb(getComputedStyle(title).color), g = rgb(getComputedStyle(document.querySelector('.canvas-wrap') || document.getElementById('pad')).backgroundColor), dark = g[0] * 0.3 + g[1] * 0.59 + g[2] * 0.11 < 110;
     var p = typeof color === 'string' && /^#[\da-f]{6}$/i.test(color) ? [1, 3, 5].map(function (i) { return parseInt(color.slice(i, i + 2), 16); }) : [124, 92, 255];
     if (Math.abs(p[0] - g[0]) + Math.abs(p[1] - g[1]) + Math.abs(p[2] - g[2]) < 150) p = [124, 92, 255];
-    return { ink: over(c, g, c.length > 3 ? c[3] : 1), pen: over(dark ? [255, 255, 255] : [0, 0, 0], p, dark ? 0.2 : 0.08) };
+    return { ink: over(c, g, c.length > 3 ? c[3] : 1), pen: p.join() === '124,92,255' ? (dark ? [150, 126, 255] : [109, 76, 240]) : over(dark ? [255, 255, 255] : [0, 0, 0], p, dark ? 0.2 : 0.08) };
   }
   function unmist() { if (cloud) cloud.remove(); cloud = null; svg.style.visibility = ''; }
   function bare() { stop(); turn++; unmist(); hint.classList.add('is-gone'); hint.classList.remove('is-going'); svg.setAttribute('data-state', 'gone'); }
@@ -375,7 +382,8 @@
     if (!starts) return;
     var me = ++turn;
     function mine() { return me === turn && shown; }
-    Promise.all([settled.then(function () { return wait(250); }), inView().then(function () { return wait(READ); }), bring()]).then(snailed).then(bring).then(function (here) {
+    // (The mist is asked for once the editor is up: nothing a first open waits for waits behind it.)
+    Promise.all([settled.then(function () { return wait(250); }), inView().then(function () { return wait(READ); }), settled.then(bring)]).then(snailed).then(bring).then(function (here) {
       if (!mine()) return;
       gone();
       if (!here || reduce()) { hint.classList.add('is-going'); setTimeout(function () { if (mine()) bare(); }, 320); return; }

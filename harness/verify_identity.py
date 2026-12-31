@@ -859,10 +859,10 @@ with sync_playwright() as p:
             pg.wait_for_timeout(700)
             back = pg.evaluate("(n) => window.__handRows.slice(n)", n1)
             again = pg.evaluate(_HAND)
-            check("Pad: when the canvas is empty again (Undo), the words come back whole, not written again",
-                  bool(again) and late is not None and again["state"] == "done" and again["d"] == late["d"]
-                  and not any(r["state"] == "writing" for r in back) and _inked(pg, again["box"]) > 0.03,
-                  f"{again and (again['state'], again['d'])}; {sum(1 for r in back if r['state'] == 'writing')} frames writing")
+            check("Pad: when the canvas is empty again (Undo) it is empty: the words are not back, and not written again",
+                  bool(again) and late is not None and again["state"] == "gone"
+                  and not any(r["state"] in ("writing", "done") for r in back) and _inked(pg, late["box"]) < 0.005,
+                  f"{again and (again['state'], again['d'])}; {sum(1 for r in back if r['state'] == 'writing')} frames writing; painted {_inked(pg, late['box']):.1%}")
         c.close()
     c = b.new_context(viewport={"width": 402, "height": 874}, color_scheme="dark", reduced_motion="reduce")
     pg = c.new_page()
@@ -1123,8 +1123,9 @@ with sync_playwright() as p:
     looks = _slow_open(pg, "/skribl-pad", "hand", 2000, until=lambda l: l and l["t"] > 3.2 and l["hand"] == "done")
     first = next((l for l in looks if l), None)
     took = next((l["t"] for l in looks if l and l["hand"] == "done"), None)
+    until = next((i for i, l in enumerate(looks) if l and l["hand"] == "mist"), len(looks))      # (then they go: verify_start)
     check("...and the hand's own file held back 2 s: the words are there, whole, all along, and it takes them over as they are",
-          bool(first) and first["d"] > 4000 and all(l["d"] == first["d"] and l["typed"] == 0 and l["hand"] in ("page", "done") for l in looks if l)
+          bool(first) and first["d"] > 4000 and all(l["d"] == first["d"] and l["typed"] == 0 and l["hand"] in ("page", "done") for l in looks[:until] if l)
           and took is not None and took >= 2.0,
           f"first look {first and (first['t'], first['hand'], first['d'])}; states {sorted(set(l['hand'] for l in looks if l))}; "
           f"paths {sorted(set(l['d'] for l in looks if l))}; taken over at {took} s")

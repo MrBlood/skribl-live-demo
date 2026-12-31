@@ -99,7 +99,7 @@
   /* A PAPER PICKED CLEARS THE CANVAS (the owner, Dec 12: "once you select
    * paper the canvas should clear"): the papers go, and the words a first
    * drawing has, in the first stroke's own fade (styles.css). They come back
-   * only with a canvas made empty again after it had a line. */
+   * only with another drawing begun (lib/handwords.js). */
   function chosen(keys) { hint.classList.add('is-picked'); open(false, keys); }
 
   /* AND THE PAGE TURNS TO IT (the page the owner pressed, Dec 30): the paper it
@@ -163,7 +163,7 @@
     any.hidden = true;
   }
 
-  // (The words are back only with a canvas made empty again after it had a line: `is-picked` is over.)
+  // (A canvas made empty again after it had a line is no longer just picked: `is-picked` is over.)
   var wasHidden = hint.classList.contains('hidden');
   function words() {
     var h = hint.classList.contains('hidden');
