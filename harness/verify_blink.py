@@ -1,4 +1,4 @@
-"""A FACE THAT BLINKS (moving profile pictures: one of three ways shown to the owner on Dec 31; docs/SOCIAL-SITE.md section 175), on the site as people
+"""A FACE THAT BLINKS (moving profile pictures: one of three ways shown to the owner on Dec 31; docs/SOCIAL-SITE.md section 174), on the site as people
 use it: the demo's own server, people signed in with passkeys, a finger on the glass.
 
   1. THE ROW, in Your face, and its step: there once there is a face, and only when its own file has come; the face, large, a pen in its own inks as wide as its
@@ -737,7 +737,14 @@ with sync_playwright() as p:
             go(pg, "/@juno", wait=900)
             fresh = pg.evaluate("() => document.querySelectorAll('[data-skribl-blink]').length")
             close_ctx(ctx, pg)
-            check("a new face starts with its eyes open", db(KEPT, ("juno",)) == [] and fresh == 0, f"{db(KEPT, ('juno',))} {fresh}")
+            none = db(KEPT, ("juno",))
+            let_blink(juno)
+            db("update social_blinks set face_id = 'some-other-face'")
+            ctx, pg = browser_as(b, ben)
+            go(pg, "/@juno", wait=900)
+            others = pg.evaluate("() => document.querySelectorAll('[data-skribl-blink]').length")
+            close_ctx(ctx, pg)
+            check("a new face starts with its eyes open, and eyes drawn over another face are never on this one", none == [] and fresh == 0 and others == 0, f"{none} {fresh} {others}")
             set_face(juno)
             let_blink(juno)
         except Exception as exc:  # noqa: BLE001
@@ -752,9 +759,14 @@ with sync_playwright() as p:
                    "too many lines": said([(INK, 9, SHUT[0][2])] * 61, []), "too many points": said([(INK, 9, [(100 + i % 400, 300) for i in range(3100)])], []), "a line that is not one": dict(good, gone=[-1]), "gone, a word": dict(good, gone="all"), "a colour that is not one": dict(good, gone=[[2, "fur"]]), "a pair that is not one": dict(good, gone=[[2]])}
             let_blink(juno)
             was = db(KEPT, ("juno",))
-            st = {k: juno.api("POST", "/you/face-blink", {"face": face, "blink": v})[0] for k, v in bad.items()}
+            import importlib.util
+            spec = importlib.util.spec_from_file_location("blink_alone", ROOT / "social" / "blink.py")
+            alone = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(alone)
+            st = {k: juno.api("POST", "/you/face-blink", {"face": face, "blink": v})[0] for k, v in bad.items() if k in ("nothing", "a script", "too many points", "gone, a word", "a pair that is not one")}
             st["no word of it"] = juno.api("POST", "/you/face-blink", {"face": face})[0]
-            check("what is not one is refused, and what there was stays", set(st.values()) == {400} and db(KEPT, ("juno",)) == was, json.dumps(st))
+            let = [k for k, v in bad.items() if alone.check(v, 707, 707) is not None]
+            check("what is not one is refused, and what there was stays", set(st.values()) == {400} and not let and alone.check(good, 707, 707) and not alone.check(good, None, None) and db(KEPT, ("juno",)) == was, json.dumps([st, let]))
             who = {"for another face": juno.api("POST", "/you/face-blink", {"face": face_of("ben"), "blink": good})[0], "with no face": nia.api("POST", "/you/face-blink", {"face": None, "blink": good})[0], "with no token": juno.api("POST", "/you/face-blink", {"face": face, "blink": good}, token=False)[0]}
             ctx, pg = browser_as(b, None)
             go(pg, "/signin")
