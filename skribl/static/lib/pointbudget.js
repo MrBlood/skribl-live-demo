@@ -109,10 +109,6 @@
      how many pages the action is about to add -- one for Duplicate, Blank, an
      in-between or a smear. Counted rather than assumed: a caller that adds two
      must say two. */
-  function pagesLeft(frames) {
-    return Math.max(0, MAX_FRAMES - ((frames && frames.length) || 0));
-  }
-
   function pagesWouldFit(frames, extra) {
     return ((frames && frames.length) || 0) + Math.max(0, extra || 0) <= MAX_FRAMES;
   }
@@ -180,7 +176,6 @@
     docShare: docShare,
     note: note,
     noteWords: noteWords,
-    pagesLeft: pagesLeft,
     pagesWouldFit: pagesWouldFit,
     overPages: overPages,
     totalPoints: totalPoints,

@@ -1098,3 +1098,14 @@ the row under the drawing.
 - [ ] The same with a photo behind it: the photo comes off in strands of its own colours.
 - [ ] In full screen: it blows across the whole glass, and there is no line where the paper's edge was.
 - [ ] On the Windows machine: the row has a round arrow at whichever end there is more of it, and the wheel moves it along.
+
+## An undo you can feel (Dec 31)
+
+- [ ] Draw a few lines and press Undo → the last one runs back along itself to where your finger first touched, and the arrow turns a little. Redo → it's drawn again.
+- [ ] Press Undo five times, quickly → five lines go, and nothing waits.
+- [ ] Keep your finger on Undo → line after line goes, a little quicker as it goes on; lift, and it stops. The same on Redo.
+- [ ] Undo, and start a new line at once → your line is whole, from where you put your finger down.
+- [ ] Over a photo, on a grained paper, and with Watercolor: only the line goes. Nothing near it moves, even by a hair.
+- [ ] The same in Flip, and with the Mirror on: one press takes both halves.
+- [ ] Keep a finger on Redo while it is grey → its little card opens.
+- [ ] Phone settings → Reduce Motion on: the line is there, then it isn't; holding still goes on.

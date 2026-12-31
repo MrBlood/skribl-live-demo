@@ -191,7 +191,9 @@ CLAIMS = {
                           "verify_ux.py::...and the saved draft it was, so the next Save updates it",
                           "verify_ux.py::NEW SKRIBL: pages, photo and music all go, as on the Pad",
                           "verify_theme.py::New Skribl in the light theme starts on Paper",
-                          "verify_theme.py::its Undo brings back the dark canvas the drawing was on"],
+                          "verify_theme.py::its Undo brings back the dark canvas the drawing was on",
+                          "verify_takeback.py::a finger kept on Undo waits a little, then goes on, a line after a line",
+                          "verify_takeback.py::a finger kept on Redo puts back all there is, and stops"],
     # Zoom & pan
     "Magnifier": ["probe:magnifier"],
     "Zoom in / out": ["probe:magnifier"],
