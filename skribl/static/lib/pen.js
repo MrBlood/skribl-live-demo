@@ -22,7 +22,7 @@
   /* THE HAND'S OWN TIME: every line of the writing there is to see, with when it is begun and done, and between two of them the way through the air. In ms, in
      the words' own units (`unit` of them to a px of the screen). */
   function hand(L, wrote, top, foot, unit) {
-    var all = [], T = 0, last = null, letters = 0;
+    var all = [], T = 0, last = null, letters = 0, R = 0;
     L.lines.forEach(function (r, n) {
       if (r.y < top - 0.2 * L.cap || r.y - 1.2 * L.cap > foot || r.from > wrote) return;
       letters += (r.at[1] - r.at[0]) * (r.to > r.from ? part(wrote, r.from, r.to) : 1);
@@ -35,13 +35,13 @@
       S.forEach(function (m) {
         var p = m.pts, a = p[0], b = p[p.length - 1], d = last ? far(last, a) / unit : 0;
         // (From the end of one line to the beginning of the next it takes its time, whatever the pace: `back`, in ms of the clock on the wall.)
-        if (last) { m.from = last; m.gap = last.row === r ? Math.max(Math.min(m.s && last.s ? Math.max(0, a.t - last.t) : 0, 190), 16 + 1.15 * Math.pow(d, 0.86)) : 0; m.back = last.row === r ? 0 : 190 + 0.4 * d; }
+        if (last) { m.from = last; m.gap = last.row === r ? Math.max(Math.min(m.s && last.s ? Math.max(0, a.t - last.t) : 0, 190), 16 + 1.15 * Math.pow(d, 0.86)) : 0; R += m.back = last.row === r ? 0 : 190 + 0.4 * d; }
         m.long = Math.max(b.t - a.t, 12); T += m.long + (m.gap || 0);
         last = { x: b.x, y: b.y, t: b.t, s: m.s, row: r };
         all.push(m);
       });
     });
-    var k = Math.max(LEAST, Math.min(MOST, LETTER * letters)) / (T || 1), t = 0;
+    var k = Math.max(LEAST, Math.min(MOST - R, LETTER * letters)) / (T || 1), t = 0;
     all.forEach(function (m) { m.off = t; if (m.from) t += m.back || m.gap * k; m.a = t; m.b = t += m.long * k; });
     all.ms = t;
     return all;

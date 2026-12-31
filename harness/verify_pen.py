@@ -45,8 +45,9 @@ WATCHED = dict(before=lambda s: s.ctx.add_init_script(NIBS))
 WHERE = """() => { const c = W.box.getBoundingClientRect(), p = W.view.firstElementChild.getBoundingClientRect(), L = W.laid, k = p.width / L.page[0], x = p.left - c.left, y = p.top - c.top, S = L.strokes, a = S[0].pts[0], z = S[S.length - 1].pts; let l = 1e9, t = 1e9, r = 0, b = 0;
   S.forEach((q) => q.pts.forEach((o) => { l = Math.min(l, o.x); t = Math.min(t, o.y); r = Math.max(r, o.x); b = Math.max(b, o.y); })); const e = z[z.length - 1];
   return { box: [l * k + x, t * k + y, r * k + x, b * k + y], from: [a.x * k + x, a.y * k + y], to: [e.x * k + x, e.y * k + y], cap: L.cap * k }; }"""
-# From here to the end of its flight a frame at a time, and what each had: how long it was, in ms, and the nib at every one of them.
-FLY = "(step) => { let n = 0, out = []; while (E.querySelector('.skribl-lift') && T._two.side() !== 'bloob' && n < 2500) { NIBS.length = 0; frame(step); n++; out.push(NIBS.length ? NIBS[NIBS.length - 1] : null); } return { ms: n * step, all: out }; }"
+# From here to the end of its flight a frame at a time, and what each had: how long it was, in ms, and the nib at every one of them. (`till`, a share of it: no
+# further than there. What it does as it lands is a real animation's time, so whoever looks at that gets there with the frames still held: namesite.py landing.)
+FLY = "(step, till = 2) => { let n = 0, out = []; while (E.querySelector('.skribl-lift') && T._two.side() !== 'bloob' && n < 2500 && !(n && S[S.length - 1][1] >= till)) { NIBS.length = 0; frame(step); n++; out.push(NIBS.length ? NIBS[NIBS.length - 1] : null); } return { ms: n * step, all: out }; }"
 
 
 def violet(im, dark=False):
@@ -133,7 +134,7 @@ with sync_playwright() as pw:
                 tips.append(round(max(0, new[0] / z - tip[0], tip[0] - new[2] / z) + max(0, new[1] / z - tip[1], tip[1] - new[3] / z), 1))
             on(s, 330)
         check("...it is painted there, a small one: as big as a pen is beside its own writing", n >= 12 and all(8 < w < 26 and 8 < h < 26 for w, h in sizes), json.dumps([n, sizes]))
-        check("...its tip is where the ink ends", len(tips) >= 8 and sorted(tips)[int(len(tips) * .8)] < 13, json.dumps(tips))
+        check("...its tip is where the ink ends", len(tips) >= 8 and sorted(tips)[len(tips) // 2] < 5 and max(tips) < 24, json.dumps(tips))
         check("...and what is written stays written, from the first of them to the last", all(q >= p - .6 for p, q in zip(inks, inks[1:])) and inks[0] < .2 * inks[-1], json.dumps(inks))
         s.pg.evaluate("() => letGo()")
         s.lands("bloob")
@@ -158,7 +159,7 @@ with sync_playwright() as pw:
         took, out = {}, {}
         for name, text in (("two words", "Hold it."), ("a letter", "Dear you,\nI meant to write sooner and then it was spring,\nand then it was the spring after that one.\nThe house is the same. The door still sticks.\nWe moved the piano, and nobody plays it now\nbut the cat, who does it very late at night\nand very well. Come when you can, or don't\nand write to me instead. I read them twice.")):
             # (The Skribl hand's dots are one point each, with no time of their own.)
-            pid, _s = post("Long or short.", {**pen.write(text, {"style": "script", "size": .05} if name == "a letter" else {"style": "skribl", "size": .08}), "comes": "pen"})
+            pid, _s = post("Long or short.", {**(pen.write(text, {"style": "script", "size": .045}, TALL) if name == "a letter" else pen.write(text, {"style": "skribl", "size": .08})), "comes": "pen"}, size=TALL if name == "a letter" else WIDE)
             s = see().page(pid).end()
             held(s, 0)
             f = s.run(FLY, 40 if name == "a letter" else 16)
@@ -166,7 +167,7 @@ with sync_playwright() as pw:
             s.pg.evaluate("() => letGo()")
             s.close()
         check("...nor does it go out at a dot, which is one touch of the pen", not out["two words"] and not out["a letter"], json.dumps(out))
-        check("...two words take a second and a half, and a long letter no more than a quarter of a minute", 1280 < took["two words"] < 1700 and 12000 < took["a letter"] < 15200, json.dumps(took))
+        check("...two words take a second and a half, and a long letter no more than a quarter of a minute", 1280 < took["two words"] < 1700 and 14000 < took["a letter"] < 15200, json.dumps(took))      # (all there is of it to see would be over twenty seconds)
 
     @part(2)
     def _():
@@ -186,7 +187,10 @@ with sync_playwright() as pw:
                 ink, hair = s.run(INKS)
                 least = min(least, contrast(rgb(ink), rgb(hair)))
                 wears.setdefault(name, []).append(ink)
-                there.append(violet(s.shot(), name == "dark paper") is not None)
+                # (Where the nib is and nowhere else: a name on dark paper is as pale as it.)
+                im, tip = s.shot(), s.pg.evaluate("() => NIBS[NIBS.length - 1] || [0, 0]")
+                z = im.width / s.run("() => E.clientWidth")
+                there.append(violet(im.crop([round(max(0, v) * z) for v in (tip[0] - 4, tip[1] - 26, tip[0] + 26, tip[1] + 4)]), name == "dark paper") is not None)
             s.pg.evaluate("() => letGo()")
             s.lands("bloob")
             reads[name], seen[name], clear[name] = round(least, 1), there, s.run("() => E.querySelectorAll('.skribl-lift').length")
@@ -206,13 +210,13 @@ with sync_playwright() as pw:
         there, at = s.shot(), s.run(WHERE)
         z = was.width / s.run("() => E.clientWidth")
         l_, t, r, b_ = at["box"]
-        line1 = [round(v * z) for v in (l_ - 4, t - 4, r + 4, t + 1.5 * at["cap"])]
+        all_ = [round(v * z) for v in (l_ - 6, t - 8, r + 10, b_ + 8)]
         s.press("skribl")
         held(s, 3000)
-        so_far = dark(s.shot(), line1)
+        so_far = dark(s.shot(), all_)
         s.press()
         half = on(s, 48).shot()
-        soft = dark(half, line1)
+        soft = dark(half, all_)
         n = s.run("() => { let n = 0; while (E.querySelector('.skribl-lift') && T._two.side() !== 'bloob' && n < 200 && !document.querySelector('.never')) { frame(16); n++; if (S.length && S[S.length - 1][1] === 0) break; } return n * 16; }")
         s.pg.evaluate("() => letGo()")
         s.lands("skribl")
@@ -362,7 +366,7 @@ with sync_playwright() as pw:
             there = s.shot()
             s.press("skribl")
             held(s, 0)
-            f = s.run(FLY, 32)
+            f = s.run(FLY, 32, .97)
             dips = landing(s, there, 60)
             s.pg.wait_for_timeout(300)
             nibs = [q for q in f["all"] if q and q[2] > .98]
@@ -381,7 +385,7 @@ with sync_playwright() as pw:
         s.press("skribl")
         s.pg.wait_for_timeout(200)
         held(s, 0)
-        f = s.run(FLY, 32)
+        f = s.run(FLY, 32, .97)
         dips = landing(s, half, 60)
         s.pg.wait_for_timeout(300)
         z = [f["ms"], max(dips), unlike(half, s.shot())]
