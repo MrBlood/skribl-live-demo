@@ -38,13 +38,18 @@
    *
    * The softened photo is kept, a few per image, and laid again from what was
    * kept: a replay or Flip paints it every frame, and softening it every frame
-   * would cost what keeping it saves. */
+   * would cost what keeping it saves.
+   *
+   * ON AN iPHONE A CANVAS HAS NO FILTER (Safari keeps it switched off, 18 to 26:
+   * asked of Apple's own iPhone 17, Dec 31), and from Dec 10 until then the
+   * photo was laid there as sharp as it came, whatever Blur said. Where there
+   * is none it is softened by hand (byHand, below). */
   var kept = typeof WeakMap === 'function' ? new WeakMap() : null, spare = null;
   function paint(ctx, img, r, blur, u, w, h) {
     var t = ctx.getTransform ? ctx.getTransform() : null;
     var s = (t && Math.sqrt(t.a * t.a + t.b * t.b)) || 1;
     var px = (Number(blur) > 0 ? Number(blur) : 0) * (u > 0 ? u : 1) * s;
-    if (!(px > 0) || !('filter' in ctx) || typeof document === 'undefined') {
+    if (!(px > 0) || typeof document === 'undefined') {
       ctx.drawImage(img, r.x, r.y, r.w, r.h);
       return;
     }
@@ -91,9 +96,48 @@
     if (r1 > x1 && b1 > y1) g.drawImage(img, iw - 1, ih - 1, 1, 1, x1, y1, r1 - x1, b1 - y1);
     cv.width = bw; cv.height = bh;
     var o = cv.getContext('2d');
-    o.filter = 'blur(' + px + 'px)';
-    o.drawImage(L, -m, -m);
+    if ('filter' in o) {
+      o.filter = 'blur(' + px + 'px)';
+      o.drawImage(L, -m, -m);
+    } else byHand(o, L, m, px);
     L.width = L.height = 1;                          // the scratch's pixels back
+  }
+
+  /* BY HAND: the photo made small, so its softness is a few pixels; three box
+   * passes each way there, which is a gaussian to within a few parts in 255
+   * (the box's ends count for a part, so any softness can be had, not the odd
+   * numbers alone); and laid back large. Making it small and large again
+   * softens it a little too, a quarter of a small pixel squared, and that is
+   * taken off. Its colours are weighed by how solid they are, or a photo that
+   * ends inside the drawing would darken at its edge. */
+  function byHand(o, L, m, px) {
+    var f = Math.max(1, Math.min(px / 2, Math.max(L.width, L.height) / 480));
+    var w = Math.ceil(L.width / f), h = Math.ceil(L.height / f), t = document.createElement('canvas');
+    t.width = w; t.height = h;
+    var g = t.getContext('2d', { willReadFrequently: true }), d, a, b, i, c;
+    g.imageSmoothingQuality = o.imageSmoothingQuality = 'high';
+    g.drawImage(L, 0, 0, w, h);
+    d = g.getImageData(0, 0, w, h);
+    a = new Float32Array(d.data); b = new Float32Array(a.length);
+    var q = (px * px / f / f - (f > 1 ? 0.25 : 0)) / 3;                 // what each pass has to do of it
+    var k = Math.floor((Math.sqrt(12 * q + 1) - 1) / 2);                // whole pixels either side,
+    var e = (2 * k + 1) * (k * (k + 1) - 3 * q) / (6 * (q - (k + 1) * (k + 1)));      // and the part of the next
+    function pass(from, to, len, many, step, next) {
+      for (var j = 0; j < many; j++) for (c = 0; c < 4; c++) {
+        var at = j * next + c, end = (len - 1) * step, s = 0, x, p;
+        for (x = -k; x <= k; x++) s += from[at + Math.max(0, Math.min(end, x * step))];
+        for (x = p = 0; x < len; x++, p += step) {
+          var hi = from[at + Math.min(end, p + (k + 1) * step)];
+          to[at + p] = (s + e * (from[at + Math.max(0, p - (k + 1) * step)] + hi)) / (2 * (k + e) + 1);
+          s += hi - from[at + Math.max(0, p - k * step)];
+        }
+      }
+    }
+    for (i = 0; i < a.length; i++) if (i % 4 < 3) a[i] *= a[i | 3] / 255;
+    for (i = 0; i < 3; i++) { pass(a, b, w, h, 4, w * 4); pass(b, a, h, w, w * 4, 4); }
+    for (i = 0; i < a.length; i++) d.data[i] = i % 4 < 3 && a[i | 3] ? a[i] * 255 / a[i | 3] : a[i];
+    g.putImageData(d, 0, 0);
+    o.drawImage(t, -m, -m, L.width, L.height);
   }
 
   /* THE PAD'S OWN PHOTO, AND THE LINK PAGE'S, is an <img> behind the canvas,
