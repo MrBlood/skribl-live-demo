@@ -381,8 +381,9 @@ with sync_playwright() as p:
             f.line(on_stage(pg, arc(262, 445, 480, 42)))
             pg.wait_for_timeout(700)
             mouth = pg.evaluate(STAGE, [262, 466, 445, 540])
-            # HAIR OVER AN EYE, skin under it, and the eye drawn on the skin: its lid is no hair.
-            set_face(ben, [("#ffe3d3", 200, [(200, 420), (500, 420)]), ("#ffe3d3", 90, [(150, 345), (560, 345)]), (PURPLE, 70, [(120, 262), (590, 262)]), (INK, 9, ring(240, 330, 34)), (INK, 9, ring(467, 330, 34))])
+            # HAIR ROUND MORE THAN HALF OF A PAINTED EYE, over it and down its sides, and cheek under it: its lid is no hair.
+            bow = lambda r, a0, a1: [(240 + r * math.cos(math.radians(a0 + (a1 - a0) * i / 24)), 330 + r * math.sin(math.radians(a0 + (a1 - a0) * i / 24))) for i in range(25)]  # noqa: E731
+            set_face(ben, [("#ffe3d3", 60, bow(62, -10, 190)), (PURPLE, 70, bow(76, 168, 372)), ("#ffffff", 30, ring(240, 330, 16, 16, 1.1)), (INK, 9, ring(240, 330, 34)), (INK, 9, ring(467, 330, 34))])
             c2, p2 = browser_as(b, ben)
             go(p2, "/@ben", wait=3800)
             step(p2)
@@ -390,7 +391,7 @@ with sync_playwright() as p:
             p2.wait_for_timeout(900)
             lid = p2.evaluate("() => { const c = document.querySelector('[data-blink-face]'), k = c.width / 707, d = c.getContext('2d').getImageData(Math.round(240 * k), Math.round(322 * k), 1, 1).data; return [d[0], d[1], d[2]]; }")
             close_ctx(c2, p2)
-            check("under a fringe a lid is the colour of the skin, not of the hair", lid == [255, 227, 211], str(lid))
+            check("under a fringe a painted eye's lid is the colour of the skin, not of the hair", lid == [255, 227, 211], str(lid))
             # A PAINTED FACE: fur round an eye and none under it, and a pupil half over its edge (the pug's).
             fur = "#fbe1c0"
             set_face(ben, [(fur, 60, ring(240, 330, 62, 40, 1.1)), (fur, 60, ring(467, 330, 62, 40, 1.1)), ("#ffffff", 30, ring(240, 330, 16, 16, 1.1)), (INK, 9, ring(240, 330, 34)), (INK, 18, ring(270, 306, 5, 10, 1.5)),
@@ -438,11 +439,20 @@ with sync_playwright() as p:
             f, sent = Finger(pg), []
             pg.on("request", lambda r: sent.append((r.method, urllib.parse.urlsplit(r.url).path)) if r.method == "POST" else None)
             f.line(on_stage(pg, SHUT[0][2]))
+            pg.wait_for_timeout(500)
+            one = pg.evaluate(STAGE, LEFT)
+            go(pg, "/@juno", wait=3800)      # (the page gone, as a phone lets one go, before it was kept)
+            step(pg)
+            f = Finger(pg)
+            lost = [pg.evaluate(STAGE, LEFT), pg.evaluate("() => document.querySelector('[data-blink-use]').disabled"), len(db(KEPT, ("juno",))), [x for x in sent if "blink" in x[1]]]
             f.line(on_stage(pg, SHUT[1][2]))
             pg.wait_for_timeout(300)
             with pg.expect_navigation(timeout=15000):
                 tap(pg, "[data-blink-use]")
             pg.wait_for_function(RESTS, timeout=20000)
+            after_ = pg.evaluate("() => localStorage.getItem('blooby.blink.v1')")
+            check("a line drawn and not kept is there again when the page has gone and come back, on this device alone; kept, nothing of it is left there",
+                  lost[1:] == [False, 0, []] and [lost[0][k] for k in ("hash", "purple", "bare")] == [one[k] for k in ("hash", "purple", "bare")] and one["purple"] == 0 and abs(lost[0]["ink"] - one["ink"]) < 0.004 and after_ is None, json.dumps([one, lost, after_]))
             note, at = pg.evaluate("() => (document.querySelector('.note') || {}).textContent || ''"), urllib.parse.urlsplit(pg.url)
             rows = db(KEPT, ("juno",))
             kept = json.loads(rows[0][1]) if rows else {}
@@ -546,8 +556,11 @@ with sync_playwright() as p:
             r = pg.locator(".prof-face").bounding_box()
             pg.evaluate("() => { const f = document.querySelector('.prof-face [data-skribl-face]')._skriblBlink; window.__seen = []; (function look() { const s = f.state(); window.__seen.push([s.mode, s.down]); window.__look = requestAnimationFrame(look); })(); }")
             pg.mouse.move(r["x"] + 60, r["y"] + 120)
-            pg.wait_for_function("() => window.__seen.some((s) => s[1] > .9) && window.__seen[window.__seen.length - 1][0] === 'rest'", timeout=9000)
-            pg.wait_for_timeout(700)
+            try:      # (its own next is five seconds off)
+                pg.wait_for_function("() => window.__seen.some((s) => s[1] > .9) && window.__seen[window.__seen.length - 1][0] === 'rest'", timeout=3000)
+                pg.wait_for_timeout(700)
+            except Exception:  # noqa: BLE001 -- nothing came: the row says so
+                pass
             hello = [q[0] for q in pg.evaluate("() => { cancelAnimationFrame(window.__look); return window.__seen; }")]
             check("a mouse that comes to it is blinked at, once, and it rests again", hello[-1] == "rest" and len([1 for a, z in zip(["rest"] + hello, hello) if a == "rest" and z != "rest"]) == 1, json.dumps([hello[:3], hello[-3:], len(hello)]))
             pg.mouse.down()
@@ -597,6 +610,7 @@ with sync_playwright() as p:
             ben.api("POST", "/you/watching", {"which": "self", "to": "open"})
             check("where no motion is wanted, and for somebody whose drawings start with a tap, it rests as it did, and its file is not asked for", all(v == ([False, False], False) for v in out.values()), json.dumps(out))
             juno.api("POST", "/posts", {"words": "Hello from Juno."})
+            set_face(ben)      # (a new one: its eyes are open)
             ctx, pg = browser_as(b, nia)
             urls = asked(pg)
             go(pg, "/?tab=everyone", wait=1500)
@@ -681,6 +695,14 @@ with sync_playwright() as p:
             pg.wait_for_timeout(900)
             lines = pg.evaluate("() => [document.querySelector('[data-blink-use]').disabled, getComputedStyle(document.querySelector('[data-blink-stop]')).display]")
             check("stopped, it stops at once and everywhere on the page, and says so; the lines are there still, to be used again", left == [] and told["say"] == "Its eyes stay open now." and told["row"].startswith("Let it blink") and told["alive"] == 0 and lines == [False, "none"], json.dumps([len(left), told, lines]))
+            back = []
+            for seed in (None, "n.over = 'kept since'", "n.over = ''; n.face = 'another'"):
+                if seed:
+                    pg.evaluate("() => { const n = JSON.parse(localStorage.getItem('blooby.blink.v1')); " + seed + "; localStorage.setItem('blooby.blink.v1', JSON.stringify(n)); }")
+                go(pg, "/@juno", wait=2600)
+                step(pg)
+                back.append(pg.evaluate("() => document.querySelector('[data-blink-use]').disabled"))
+            check("...and when the page has gone and come back; but not over eyes kept since, nor over another face", back == [False, True, True], str(back))
             close_ctx(ctx, pg)
             set_face(juno)
             let_blink(juno)

@@ -6,7 +6,7 @@
  * a broad one a painted eye is painted over, and with the paper's own colour anything is. Undo gives back a line and what went for it.
  *
  * KEPT BESIDE THE FACE (blink.py), which is not touched and not posted again; then your page, where it draws itself and blinks as it does for everyone. Put away
- * by a slip, the lines are there when the step comes up again; and what was stopped is there to be used again until the page goes.
+ * by a slip, or gone with the page, the lines are there when the step comes up again; and so is what was stopped, to be used again.
  *
  * The sheet and its glide are profile.js's (wrap._faceSheet); what paints and what is sent, Skribl's (lib/faceblink.js). It says nothing of its own ([data-word]).
  */
@@ -20,6 +20,12 @@
   var still = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
   var api = (wrap.getAttribute('data-skribl') || '').replace(/\/+$/, ''), face = wrap.getAttribute('data-face') || '';
   var drawing = null, W = 707, H = 707, k = 1, box = null, lines = [], cur = null, gone = [], ink = '', wide = 12, undo = null, sending = false, kept = door.getAttribute('data-kept') || '';
+
+  /* NOT LOST WITH THE PAGE, which a phone lets go as it likes: lines not kept yet are noted on this device, for this face alone and over what is kept of it now
+     (eyes kept since, from another device, are not drawn over by them), till they are kept or taken back. What was stopped is noted the same. */
+  var NOTED = 'blooby.blink.v1';
+  function note(on) { try { if (on && lines.length) window.localStorage.setItem(NOTED, JSON.stringify({ face: face, over: kept, blink: B.said(lines, gone) })); else window.localStorage.removeItem(NOTED); } catch (e) { /* this page alone, then */ } }
+  function noted() { try { var n = JSON.parse(window.localStorage.getItem(NOTED)); return n && n.face === face && n.over === kept ? B.read(n.blink) : null; } catch (e) { return null; } }
 
   /* ---- The face, as its own page has it already ---- */
   function get() {
@@ -39,7 +45,7 @@
   });
 
   function begin(p) {
-    var f = (p.frames || [])[0] || p, by = {}, kept_ = B.read(kept);
+    var f = (p.frames || [])[0] || p, by = {}, kept_ = noted() || B.read(kept);
     drawing = p; W = +p.canvasSize.cssWidth; H = +p.canvasSize.cssHeight;
     // ITS OWN INKS, the ones most of it is drawn in; the pen begins in the darkest, as wide as that one's lines are.
     (f.strokes || []).forEach(function (q) { var c = plain(q.color); if (c && !q.erase) (by[c] = by[c] || []).push(+q.size || 1); });
@@ -133,7 +139,7 @@
   function change() {
     var g = drawing ? F.under(drawing, lines) : [];
     if (g.join() !== gone.map(num).join()) { gone = g; look(); } else draw();
-    ready();
+    note(true); ready();
   }
   function ready() {
     var none = !lines.length;
@@ -183,13 +189,13 @@
   use.addEventListener('click', function () {
     if (!lines.length || sending) return;
     busy(true, use); S.say('blink', '');
-    seen.then(function () { return send(B.said(lines, gone)); }).then(function (j) { window.location.assign(j.go); }, function (why) { busy(false, use); S.say('blink', S.word(why)); });
+    seen.then(function () { return send(B.said(lines, gone)); }).then(function (j) { note(false); window.location.assign(j.go); }, function (why) { busy(false, use); S.say('blink', S.word(why)); });
   });
   stop.addEventListener('click', function () {
     if (sending) return;
     busy(true, stop);
     send(null).then(function () {
-      busy(false, stop); kept = '';
+      busy(false, stop); kept = ''; note(true);
       ['data-blink-name', 'data-blink-sub'].forEach(function (a) { var e = door.querySelector('[' + a + ']'); e.textContent = e.getAttribute('data-open'); });
       door.removeAttribute('data-kept');
       [].forEach.call(doc.querySelectorAll('[data-skribl-face]'), function (f) { if (f._skriblBlink) f._skriblBlink.stop(); f.removeAttribute('data-skribl-blink'); });
