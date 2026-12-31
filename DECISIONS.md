@@ -82360,3 +82360,27 @@ TOOLS KEPT on `cal/lab-iphone-engine`: `webkit-flower` and `webkit-blur` (a suit
 
 STALENESS, CHECKED: START-HERE's rows and module index, its opening block and "Known-open"; FUTURE 6ay 35 and 36; MISSION (243 quotes, as WORKING-AGREEMENTS says too); INTEGRATION; the device checklist; docs/COLOR-TOKENS.md (`--check`: made from the stylesheets as they stand); the dead-class scan (nothing: `is-line`, the one it prints, is put together in a template); the shelf page, its undo and picker marked live, its answers as they were on the 29th; NEXT-SESSION.md. No check-in is left behind, no server, no copy of the tree, no database.
 BRANCHES. Merged, and the owner's to delete: `cal/undo-you-can-feel`, `cal/blur-on-an-iphone`, `cal/the-flower`, and this one. KEPT: `cal/the-papers-flower` (the papers' own rainbow, waiting for a word), `cal/blooby-blank` (whole, and never going in), `cal/lab-iphone-engine`, `cal/speed-rigs`, `cal/lab-names`, `cal/less-to-do-at-the-start`.
+
+## After v331 -- One red row on main after #1643: a line read before the page had read its answer (Dec 31, 10:15 AM; a check's own)
+
+`verify_socialsettings` 16, in one lane (postgresql 6/10 of 52998829705): Watching's row in Settings, pressed three times, said "when you tap" where the last press had made it "as they open". The page writes that line once it has read its answer, and the check looked 150 ms after the answer had come: a pause of its own choosing, on a machine that took longer. MADE TO HAPPEN HERE with the suite untouched, every answer's reading held up 400 ms: the same row, and the one after it. Now the press waits for the row to say what the answer said, and then reads the row: green held up and not, and still red where the row is never told. WENT IN as #1646, 10:44 AM.
+
+
+## After v331 -- Moving profile pictures, mocked (Dec 31, 10:10 AM on; the last of the small delights; NOT ANSWERED YET)
+
+THE ASK: "moving profile pictures", the last of 31 on the shelf (Yes, Dec 29), in the first plan as I10, "Flip learns to make a face". The three ways the handoff had thought of, made: each on Juno's real page of a practice Blooby, filmed sixty pictures a second by a clock of its own, beside now, at a phone's size and a computer's, by day and in the dark; and a page to press, "A face that moves" (https://claude.ai/artifact/9gXreCYec3Qt9VXiH3cBMF, the owner's alone). Everything on it was drawn through the real Pad and the real Flip.
+- NOW: it draws itself once as the page opens, then keeps still.
+- BLINKS, Cal's pick. It draws itself, looks at you, and now and then it blinks. THE MAKING IS TWO LINES: your eyes, drawn once more, closed, right over the open ones; and what is under your line goes by itself.
+- MOVES: a Flip of yours. Page one draws itself, then the pages turn, twice, and once more now and then, or under a finger. Twelve pages of Juno glancing aside and laughing were drawn for it.
+- BREATHES: the lines never quite settle, as in an old cartoon. Nothing to make, and it is everybody's at once.
+WHY BLINKS: the least work for the most life; it is their own hand, where breathing lines are a computer's; it is quiet, and over in a third of a second; and it does not ask somebody to learn to animate, as Moves does. Moves could come after it for whoever wants more: Flip has no way to make a face yet.
+WHAT THE MAKING SHOWED, better than what was promised:
+- A FINGER ON A FACE SHUTS ITS EYES, and they open when it is lifted, as a cat's do that is stroked.
+- IT IS NOT ONLY EYES: whatever is drawn over it, it does. A snail pulls in its horns.
+- THE LID COMES DOWN: two drawings, and the line of the lashes rides on the lid's edge to where it was drawn, so half shut looks half shut.
+HOW WHAT GOES IS FOUND (`harness/lab/faces/page/alive.js` on `cal/lab-iphone-engine`, a trial): a line drawn over a face takes the place of each line it touches that is no bigger than an eye would be, and of whatever lies inside those. On Juno that is her eight eye lines and nothing else. Where a face is painted, not drawn in lines (the pug), it is painted over, or rubbed out, and drawn: the Pad's own tools.
+WHERE IT WOULD BE MADE: one row in Your face, under Draws in: "Let it blink. Draw your eyes once more, closed." (pictured on the real sheet; it stands 84px higher, 154 from the top of their phone's 812).
+SMALL FACES STAY STILL EVERYWHERE, and every face does where no motion is wanted. FLIP: nothing, unless Moves is picked.
+AGAINST THE PILLARS: powerful, whatever they draw it does; playful, it answers a finger; simple, two lines; kind, nobody has to, and nothing on the page is asked of them. DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? Their own face, in their own hand, looks back at whoever comes.
+PRESSED before it was shown: here in Chromium, and in WebKit on a Mac and on Linux, every step of it, the words told a quarter larger as their phone does.
+FOUND BY PRESSING IT: the profile moved up and down as the words over it changed length, which nothing should; every line shares one space now, at any size of letters.
