@@ -217,14 +217,15 @@ with sync_playwright() as pw:
                     continue      # (an iPhone can't soften a photo in a canvas: below)
                 s = opened(ed, br, **own)
                 under(s, what)
-                line(s, WAVE if what == "an eraser" else ACROSS, "#ff6f91")
+                # (An eraser is drawn along what it takes, and a marker along what is seen through it: all of the line is a thing that could be wrong.)
+                line(s, WAVE if what in ("an eraser", "a marker") else ACROSS, "#141414" if what == "a marker" else "#ff6f91")
                 if what == "a marker":
                     s.pg.evaluate("() => SkriblBrush.setBrush('marker')")
                 elif what == "a wash":
                     s.pg.evaluate("() => SkriblBrush.setBrush('watercolor')")
                 elif what == "an eraser":
                     s.pg.evaluate("() => setTool('eraser')")
-                line(s, WAVE, "#7c5cff", 20 if what == "a wash" else 9)
+                line(s, WAVE, "#ffe800" if what == "a marker" else "#7c5cff", 20 if what == "a wash" else 9)
                 still(s)
                 if what == "a wash":
                     s.pg.wait_for_timeout(2600)
@@ -469,6 +470,10 @@ with sync_playwright() as pw:
             up()
             s.pg.wait_for_timeout(500)
             check(f"{ed[0]}: a finger kept on Redo puts back all there is, and stops", s.pg.evaluate(n) == 16 and s.pg.evaluate(TURN, s.re) == 0, json.dumps([s.pg.evaluate(n), s.pg.evaluate(TURN, s.re)]))
+            # (A button gone grey under the finger hears no click as it is lifted: so there was none to leave out, and the next one is somebody's.)
+            (s.pg.locator(s.un).tap if s.touch else s.pg.locator(s.un).click)()
+            s.pg.wait_for_timeout(200)
+            check(f"{ed[0]}: nor is the press after one that ended by itself", s.pg.evaluate(n) == 15, str(s.pg.evaluate(n)))
             down(s.un)
             s.pg.wait_for_function(f"() => ({n})() === 0", polling=20)
             s.pg.wait_for_timeout(500)
@@ -521,7 +526,18 @@ with sync_playwright() as pw:
             s.pg.mouse.up()
             a = s.pg.evaluate(n)
             s.pg.wait_for_timeout(500)
-            check(f"{ed[0]}, on a computer: a mouse kept on it goes on too, and lets go", 16 - a >= 4 and a - s.pg.evaluate(n) <= 1, json.dumps([a, s.pg.evaluate(n)]))
+            got = [a, s.pg.evaluate(n)]
+            # (A finger that slides is the browser's own to end: it takes it for a scroll. A mouse is ours.)
+            x, y = middle(s, s.re)
+            s.pg.mouse.move(x, y)
+            s.pg.mouse.down()
+            s.pg.wait_for_function(f"(was) => ({n})() >= was + 3", arg=got[1], polling=20)
+            s.pg.mouse.move(x + 6, y - 64, steps=6)
+            got.append(s.pg.evaluate(n))
+            s.pg.wait_for_timeout(500)
+            got += [s.pg.evaluate(n), s.pg.evaluate(TURN, s.re)]
+            s.pg.mouse.up()
+            check(f"{ed[0]}, on a computer: a mouse kept on it goes on too, and lets go; and slid off it, it has let go before it is lifted", 16 - a >= 4 and a - got[1] <= 1 and got[2] == got[3] < 16 and got[4] == 0, json.dumps(got))
             s.close()
             # Its card.
             if not MINE:
