@@ -15,9 +15,11 @@
  * and so does the sheet in front of the fan.
  *
  * WHOSE PLACE IT IS is on <html>, `on-paper`: the canvas is empty (the
- * editors' own word for it, their hint's `hidden`), nothing to undo and
- * nothing to redo. lib/chromefit.js's early script says it before the first
- * frame (_skribl_fit_early.html); from then on it is said here. */
+ * editors' own word for it, their hint's `hidden`) and there is nothing to
+ * undo. A line undone to nothing can still be brought back: then the fan has
+ * Undo's place alone, and Redo stands beside it (`redo-kept`). The early
+ * script says it before the first frame (_skribl_fit_early.html), and takes it
+ * back where this file does not come; from then on it is said here. */
 (function () {
   'use strict';
   var doc = document, root = doc.documentElement;
@@ -50,18 +52,19 @@
 
   /* ---- Whose place it is ---- */
   function empty() {
-    return !hint.classList.contains('hidden') && undo.disabled && redo.disabled && hint.getClientRects().length > 0      // (a draw-back's canvas has no hint: her paper is hers)
+    return !hint.classList.contains('hidden') && undo.disabled && hint.getClientRects().length > 0      // (a draw-back's canvas has no hint: her paper is hers)
       && !(photo && photo.classList.contains('loaded'));      // (a photo covers its paper: the drawer's own zone says one is on)
   }
   function sync() {
     var on = empty();
-    if (root.classList.contains('on-paper') !== on) root.classList.toggle('on-paper', on);
+    root.classList.toggle('on-paper', on);
+    root.classList.toggle('redo-kept', on && !redo.disabled);
     if (!on) open(false);
     place();
   }
-  /* Between Undo and Redo, wherever the bar has them. */
+  /* Between Undo and Redo, wherever the bar has them; or over Undo, with Redo beside it. */
   function place() {
-    var a = undo.offsetLeft, z = redo.offsetLeft + redo.offsetWidth;
+    var last = root.classList.contains('redo-kept') ? undo : redo, a = undo.offsetLeft, z = last.offsetLeft + last.offsetWidth;
     if (z > a) btn.style.left = (a + z) / 2 + 'px';
     if (tray.hidden) return;
     /* Over it, and never past the drawing's own sides. */
@@ -95,6 +98,7 @@
   // A press anywhere else puts them away, and does what it does: a line begun with them up is a line.
   doc.addEventListener('pointerdown', function (e) { if (!tray.hidden && !tray.contains(e.target) && !btn.contains(e.target)) open(false); }, true);
   doc.addEventListener('keydown', function (e) {
+    if (tray.classList.contains('is-away') && tray.contains(doc.activeElement)) { open(false); btn.focus(); if (e.key === 'Escape') e.stopPropagation(); return; }      // (put away unseen, below: the keys are the fan's again)
     if (e.key !== 'Escape' || !up()) return;
     e.stopPropagation(); e.preventDefault();
     open(false, true);
@@ -153,15 +157,17 @@
    * (#customBgInput), so the editor paints, rings and saves it as a pick in
    * the drawer does, and lib/canvasground.js hears it as the person's. The
    * papers go once the colour is set (its change). In most browsers that is as
-   * the picker closes; in Safari it is every touch in it, and a picker goes
-   * when what it belongs to does: so they are only out of sight, and hidden at
-   * the next press anywhere. */
+   * the picker closes; in Apple's it is every touch in it, and a picker goes
+   * when what it belongs to does: so there they are only out of sight, and
+   * hidden at the next press anywhere, or key. */
   if (anyIn && custom) {
     ['input', 'change'].forEach(function (k) {
       anyIn.addEventListener(k, function () {
         custom.value = anyIn.value;
         custom.dispatchEvent(new Event(k, { bubbles: true }));
-        if (k === 'change' && up()) { hint.classList.add('is-picked'); tray.classList.add('is-away'); said(false); }
+        if (k !== 'change' || !up()) return;
+        if (!/Apple/.test(navigator.vendor)) { chosen(doc.activeElement === anyIn); return; }
+        hint.classList.add('is-picked'); tray.classList.add('is-away'); said(false);
       });
     });
     anyIn.value = custom.value;
@@ -181,8 +187,12 @@
   if (photo) new MutationObserver(sync).observe(photo, { attributes: true, attributeFilter: ['class'] });
   new MutationObserver(sync).observe(doc.body, { attributes: true, attributeFilter: ['class'] });
   new MutationObserver(lit).observe(group, { subtree: true, attributes: true, attributeFilter: ['class', 'style'] });
-  if (window.ResizeObserver) new ResizeObserver(place).observe(undo.offsetParent || undo);
+  var bar = undo.offsetParent;
+  if (window.ResizeObserver) new ResizeObserver(place).observe(bar || undo);
+  if (bar) new MutationObserver(place).observe(bar, { attributes: true, attributeFilter: ['class'] });      // (a small phone's bar is laid again as it is found to scroll: lib/toolscroll.js)
   window.addEventListener('resize', place);
   lit(); sync();
   requestAnimationFrame(function () { requestAnimationFrame(function () { root.classList.add('paper-up'); }); });
+  btn.setAttribute('data-up', '');      // (this file has come: _skribl_fit_early.html asks)
+  if (btn.early && root.classList.contains('on-paper')) open(true);      // (pressed before this file had come)
 })();

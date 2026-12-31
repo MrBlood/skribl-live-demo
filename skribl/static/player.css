@@ -2280,7 +2280,6 @@ body.player-mode .app { position: relative; padding-bottom: calc(64px + env(safe
 .tool-open:active,
 .icon-btn:active,
 .undo-btn:active,
-.paper-fan:active,
 .t-btn:active,
 .onion-tint:active,
 .tool-btn:active,
@@ -2291,7 +2290,7 @@ body.player-mode .app { position: relative; padding-bottom: calc(64px + env(safe
   filter: brightness(0.9);
 }
 @media (prefers-reduced-motion: reduce) {
-  .tool-open:active, .icon-btn:active, .undo-btn:active, .paper-fan:active, .t-btn:active,
+  .tool-open:active, .icon-btn:active, .undo-btn:active, .t-btn:active,
   .onion-tint:active, .tool-btn:active, .pb:active, .loop-btn:active,
   .btn:active:not(:disabled) { transform: none; }
 }

@@ -45,9 +45,9 @@ EDITORS = (("the Pad", "/skribl-pad"), ("Flip", "/flip"))
 DARK, PAPER, WHITE = "#0d0f14", "#f6f2ea", "#ffffff"
 SMALL, SIDE, TABLET = ({**PHONE, "viewport": {"width": w, "height": h}} for w, h in ((320, 568), (812, 375), (820, 1180)))
 MET = "try { localStorage.setItem('skribl_hints_seen_v1', JSON.stringify({ 'flip-intro': 1 })); } catch (e) {}"
-# Every frame from the first there is: whether a word of the paper's is painted, whose place Undo's is, whether the page has been laid out (nothing of these is shown before), and the sheet in front of the fan beside the paper itself.
+# Every frame from the first there is: whether a word of the paper's is painted, whose place Undo's is, whether the page has been laid out (nothing of these is shown before), the sheet in front of the fan beside the paper itself, and how far the fan is from the middle of their place.
 FRAMES = """(() => { const S = window.SEEN = [], on = (e) => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility === 'visible' && +getComputedStyle(e).opacity > .02;
-  (function look() { const h = document.querySelector('#canvasEmptyHint, #flipEmptyHint'), u = document.querySelector('#undoBtn, #undo'); if (h && u) S.push([+getComputedStyle(h).opacity > .02 && [...h.children].some(on), on(document.getElementById('paperBtn')), on(u), document.documentElement.classList.contains('skribl-fit'), getComputedStyle(document.querySelector('.pf-on') || h).fill, getComputedStyle(document.querySelector('.canvas-wrap') || document.getElementById('pad')).backgroundColor]); requestAnimationFrame(look); })(); })();"""
+  (function look() { const h = document.querySelector('#canvasEmptyHint, #flipEmptyHint'), u = document.querySelector('#undoBtn, #undo'); if (h && u) S.push([+getComputedStyle(h).opacity > .02 && [...h.children].some(on), on(document.getElementById('paperBtn')), on(u), document.documentElement.classList.contains('skribl-fit'), getComputedStyle(document.querySelector('.pf-on') || h).fill, getComputedStyle(document.querySelector('.canvas-wrap') || document.getElementById('pad')).backgroundColor, ((f, a, z) => (f.left + f.right - a.left - z.right) / 2)((document.getElementById('paperBtn') || h).getBoundingClientRect(), u.getBoundingClientRect(), document.querySelector('#redoBtn, #redo').getBoundingClientRect())]); requestAnimationFrame(look); })(); })();"""
 # The mist as it was on the page the owner pressed and picked it from (Dec 30, "The empty Pad"; "Is the mist the exact same as in artifact?"): that page's own code, its two other ways left out.
 PRESSED = r"""function vapour(canvas, strokes, kind, ink, o) {
   const g = canvas.getContext('2d'), D = canvas.width / o.box[0], R = o.wide / 2; let seed = 7;
@@ -171,8 +171,8 @@ with sync_playwright() as pw:
         rest(s, 200)
         return at(0)
 
-    def pinch(s):
-        """Two fingers, one down after the other as a hand's are, opening on the middle of the paper."""
+    def pinch(s, then=lambda: None):
+        """Two fingers, one down after the other as a hand's are, opening on the middle of the paper; `then`, with them still down."""
         r, cdp = look(s)["paper"], s.ctx.new_cdp_session(s.pg)
         x, y = (r[0] + r[2]) / 2, (r[1] + r[3]) / 2
 
@@ -184,6 +184,8 @@ with sync_playwright() as pw:
         touch("touchStart", -40, 40)
         for i in range(1, 8):
             touch("touchMove", -40 - i * 8, 40 + i * 8)
+        s.pg.wait_for_timeout(400)
+        then()
         touch("touchEnd")
 
     def paper(s, inset=26):
@@ -264,10 +266,12 @@ with sync_playwright() as pw:
                 ink = s.pg.evaluate(GROUND)["ink"]
                 s.pg.evaluate("() => document.querySelector('#undoBtn, #undo').click()")
                 s.pg.mouse.move(3, 3)      # (Flip's own cross follows a mouse over the paper)
-                for _ in range(50):
+                since = []
+                for j in range(50):      # (at no time of it: they would go again by themselves)
                     step(s, 100)
-                b_ = look(s)
-                got[when] = [left, ink, b_["words"], len(shot(s, 26).getcolors(1 << 24))]
+                    if j % 4 == 3:
+                        since += [w_[0] for w_ in look(s)["words"]]
+                got[when] = [left, ink, since, len(shot(s, 26).getcolors(1 << 24))]
                 s.close()
             check(f"{name}: a line begun over them, whole or half gone, is whole itself, and what is left of them is gone by its next breath; undone to nothing the paper is empty, and they are not back", all(v[0] == [0, False] and v[1] >= 12 and v[2] == [] and v[3] == 1 for v in got.values()), json.dumps(got))
             got = {}
@@ -302,6 +306,27 @@ with sync_playwright() as pw:
             check(f"{name}: with no motion wanted, or the mist not to be had, they are there and then they are not, and there is no mist", all(v == [1, [], 0, 1] for v in got.values()), json.dumps(got))
         got = {q: [k in app.test_client().get("/skribl-pad?" + q, base_url=BASE).get_data(as_text=True) for k in (words, "canvas-empty-sub", ' is-start"', 'id="paperBtn"')] for q, words in (("compose=1&face=1", "Draw your face"), ("compose=1&paper=1", "Draw your paper"))}
         check("a face and a wrapping paper say what they are for, as they did, and go on saying it", all(v == [True, True, False, False] for v in got.values()), json.dumps(got))
+
+        # In a post box, the first time, a snail draws itself above them (verify_identity): a new drawing begun after it has them for as long as any other.
+        s = See(b, juno, before=lambda s: s.ctx.add_init_script(MET + "window.__skriblOnceForce = true;"), **PHONE)
+        s.pg.goto(BASE + "/skribl-pad?compose=1")
+        s.pg.wait_for_function(waits.EDITOR_UP, polling=50)
+        s.pg.wait_for_function("() => { const o = document.getElementById('hintOnce'); return !!o && o.classList.contains('is-on'); }", timeout=20000, polling=50)
+        s.pg.wait_for_function("() => document.querySelector('.canvas-empty-hand').getAttribute('data-state') === 'gone'", timeout=30000, polling=50)
+        line(s)
+        press(s, "#recordBtn")
+        took = s.pg.evaluate("""() => new Promise((ok) => { const w = document.querySelector('.canvas-empty-hand'); let at = 0; new MutationObserver(() => { const q = w.getAttribute('data-state'); if (q === 'done' && !at) at = performance.now(); if (q === 'mist' && at) ok(Math.round(performance.now() - at)); }).observe(w, { attributes: true, attributeFilter: ['data-state'] });
+          document.getElementById('clearMenuItem').click(); setTimeout(() => ok(-1), 9000); })""")
+        s.close()
+        check("in a post box, where the snail has been, another drawing begun has them for no longer than any other", 900 <= took <= 2900, f"{took} ms")
+        # Where the page shows no words at all (a draw-back, the little book's Draw along) there is nothing to go: no mist is made, and nothing is said on the console.
+        for name, path in EDITORS:
+            s = See(b, juno, before=lambda s: s.ctx.add_init_script(MET + "window.MISTS = 0; document.addEventListener('DOMContentLoaded', () => { const e = document.createElement('style'); e.textContent = '.canvas-empty-hint { display: none !important; }'; document.head.appendChild(e); new MutationObserver((l) => l.forEach((m) => m.addedNodes.forEach((n) => { if (n.className === 'canvas-empty-mist') MISTS++; }))).observe(document, { childList: true, subtree: true }); });"), **PHONE)
+            s.pg.goto(BASE + path)
+            s.pg.wait_for_function("() => document.querySelector('.canvas-empty-hand').getAttribute('data-state') === 'gone'", polling=50)
+            m = [s.pg.evaluate("() => MISTS"), s.pg.evaluate("() => /NaN/.test(document.querySelector('.canvas-empty-hand path').getAttribute('d'))")]
+            s.close()
+            check(f"{name}: with no words shown on the page, no mist is made of them", m == [0, False], json.dumps(m))
 
         # The mist itself is the one they pressed, on the Pad, by day and in the dark.
         same = {}
@@ -338,9 +363,9 @@ with sync_playwright() as pw:
             still_ = {}
             for how in (("a pinch",) if R.engine == "chromium" else ()) + (("select", "smudge", "blur") if path == "/flip" else ()):      # (two fingers are put down by Chromium's own tools)
                 t = bare(opened(path))
-                n = t.pg.evaluate("() => SEEN.length")
+                n, held_ = t.pg.evaluate("() => SEEN.length"), []
                 if how == "a pinch":
-                    pinch(t)
+                    pinch(t, lambda: held_.append(look(t)["fan"]))
                 else:
                     r = look(t)["paper"]
                     t.pg.evaluate("(q) => setTool(q)", how)
@@ -350,19 +375,58 @@ with sync_playwright() as pw:
                     t.pg.mouse.up()
                 t.pg.wait_for_timeout(500)
                 a = look(t)
-                still_[how] = [a["fan"], a["undo"], t.pg.evaluate("(n) => SEEN.slice(n).filter((x) => x[0]).length", n), t.pg.evaluate("() => ZoomView.get().zoom > 1.5")]
+                still_[how] = [a["fan"], a["undo"], t.pg.evaluate("(n) => SEEN.slice(n).filter((x) => x[0]).length", n), t.pg.evaluate("() => ZoomView.get().zoom > 1.5"), held_]
                 t.close()
-            check(f"{name}: a pinch on it, or a tool with nothing to work on, leaves it as it was: the fan there as the fingers lift, and at no frame the words again", all(v == [True, False, 0, how == "a pinch"] for how, v in still_.items()), json.dumps(still_))
+            check(f"{name}: a pinch on it, or a tool with nothing to work on, leaves it as it was: the fan there while they are down and as they lift, and at no frame the words again", all(v == ([True, False, 0, True, [True]] if how == "a pinch" else [True, False, 0, False, []]) for how, v in still_.items()), json.dumps(still_))
             first = look(s)
             line(s)
             drawn = look(s)
             press(s, "#undoBtn, #undo")
-            back = look(s)
+            back = look(rest(s, 350))      # (one fades out as the other fades in)
             press(s, "#redoBtn, #redo")
-            again = look(s)
+            again = look(rest(s, 350))
             k = ("fan", "undo", "redo")
             check(f"{name}: it is there from the first frame, and Undo is not, at none of them", len([x for x in f if x[3]]) > 3 and all(x[1] for x in f if x[3]) and not any(x[2] for x in f), json.dumps([len(f), [x for x in f if x[3]][:2], sum(x[2] for x in f)]))
-            check(f"{name}: the first line gives Undo and Redo their place; undone to nothing they stay, and the line comes back", [[x[i] for i in k] for x in (first, drawn, back, again)] == [[True, False, False], [False, True, True], [False, True, True], [False, True, True]] and s.pg.evaluate(GROUND)["ink"] > 0, json.dumps([[x[i] for i in k] for x in (first, drawn, back, again)]))
+            check(f"{name}: the first line gives Undo and Redo their place; undone to nothing the papers are in Undo's, with Redo beside them, and the line comes back", [[x[i] for i in k] for x in (first, drawn, back, again)] == [[True, False, False], [False, True, True], [True, False, True], [False, True, True]] and max(abs(p_ - q_) for p_, q_ in zip(back["fanAt"], back["undoAt"])) <= 1 and s.pg.evaluate(GROUND)["ink"] > 0, json.dumps([[x[i] for i in k] for x in (first, drawn, back, again)] + [back["fanAt"], back["undoAt"]]))
+            press(s, "#undoBtn, #undo")
+            press(s, "#paperBtn")
+            press(s, f"#paperTray [data-paper='{WHITE}']")
+            rest(s, 900)
+            press(s, "#redoBtn, #redo")
+            g = s.pg.evaluate(GROUND)
+            check(f"{name}: ...and another paper picked then, it comes back on that", g["held"] == WHITE and g["ink"] >= 12, json.dumps(g))
+            hops = {}
+            for screen, kw in (("a phone", PHONE), ("a small one", SMALL), ("a tablet", TABLET), ("a desk", DESK)):
+                d = opened(path, **kw)
+                at = [x[6] for x in d.pg.evaluate("() => SEEN") if x[3] and x[1]]
+                hops[screen] = round(sorted(abs(v) for v in at)[-2], 2) if len(at) > 3 else None      # (but for the one frame in which the smallest phones' bar is laid again, as it is found to scroll)
+                d.close()
+            check(f"{name}: it is in the middle of their place from the first frame, on every screen", all(v is not None and v <= .75 for v in hops.values()), json.dumps(hops))
+            # A weak signal, the first open after an update: its own file does not come, or comes late.
+            w = See(b, juno, before=lambda s: s.ctx.add_init_script(MET + FRAMES), **PHONE)
+            w.pg.route("**/paperpick.js*", lambda r: r.abort())
+            w.pg.goto(BASE + path)
+            w.pg.wait_for_function(waits.EDITOR_UP, polling=50)
+            none = look(rest(w, 300))
+            line(w)
+            put = look(w)
+            press(w, "#undoBtn, #undo")
+            gone_ = w.pg.evaluate(GROUND)["ink"]
+            w.close()
+            hold, let = [], [False]
+            w = See(b, juno, before=lambda s: s.ctx.add_init_script(MET + FRAMES), **PHONE)
+            w.pg.route("**/paperpick.js*", lambda r: r.continue_() if let[0] else hold.append(r))
+            w.pg.goto(BASE + path, wait_until="commit")
+            w.pg.wait_for_function("() => window.SEEN && SEEN.length && SEEN[SEEN.length - 1][1] && SEEN[SEEN.length - 1][3]", polling=50)
+            w.pg.wait_for_timeout(300)
+            w.pg.evaluate("() => document.getElementById('paperBtn').click()")
+            let[0] = True      # (from here on it is answered, however often it is asked for)
+            for r in hold:
+                r.continue_()
+            w.pg.wait_for_function(waits.EDITOR_UP, polling=50)
+            late = look(rest(w, 500))
+            w.close()
+            check(f"{name}: where its own file never comes, Undo and Redo have their place, and Undo undoes; a press before it had come is kept for it", [none[i] for i in k] == [False, True, True] and [put[i] for i in k] == [False, True, True] and gone_ == 0 and late["up"], json.dumps([[none[i] for i in k], [put[i] for i in k], gone_, late["up"]]))
             fronts = {}
             for th, more in (("light", ""), ("dark", ""), ("dark", "try { localStorage.setItem('skribl_brush', 'watercolor'); } catch (e) {}")):
                 d = opened(path, init=MET + more, color_scheme=th)
@@ -413,12 +477,17 @@ with sync_playwright() as pw:
             press(s, "#paperBtn")
             one = look(s)["up"]
             press(s, "#paperBtn")
+            press(s, "#eraserToolBtn")
+            other = [look(s)["up"], s.pg.evaluate("() => (typeof flipTool !== 'undefined' ? flipTool : tool)")]
+            press(s, "#penToolBtn")
+            press(s, "#paperBtn")
             begun = line(s)
             s.pg.mouse.move(3, 3)
             rest(s, 200)
             a, g = look(s), s.pg.evaluate(GROUND)
             im = Image.open(io.BytesIO(s.pg.screenshot(clip={"x": begun[0] - 3, "y": begun[1] - 3, "width": 7, "height": 7}))).convert("RGB")
             whole = sum(1 for q in im.getdata() if q[2] - q[1] > 60)      # (the pen's violet, where it was put down)
+            check(f"{name}: a press on another tool puts them away, and is that tool's", other == [False, "eraser"], json.dumps(other))
             check(f"{name}: the fan again puts them away; and a line begun with them up is a line, from its first dot, and they are gone", not one and not a["up"] and g["ink"] >= 12 and g["held"] == PAPER and whole >= 12, json.dumps([one, a["up"], g, whole]))
             s.close()
             s = opened(path, **DESK)
@@ -446,6 +515,24 @@ with sync_playwright() as pw:
                 said[k] = "Everyone sees it on this paper" if "Everyone sees it on this paper" in t else "?"
         check("what they say is the owner's: by yourself that it stays with your drawing, over a post and for a visitor that everyone sees it on this", said == {"your own Pad": "This paper stays with your drawing", "over a post": "Everyone sees it on this paper", "a visitor's": "Everyone sees it on this paper"}, json.dumps(said))
 
+        # The two notes that stand over the bar step aside for them, and are there again after (a newcomer's; and Add to Home Screen, on an iPhone).
+        aside = {}
+        for name, path in EDITORS:
+            s = See(b, juno, before=lambda s: s.ctx.add_init_script(MET + FRAMES + "window.__skriblLearnForce = true;"), **PHONE)
+            s.pg.goto(BASE + path)
+            s.pg.wait_for_function(waits.EDITOR_UP, polling=50)
+            s.pg.wait_for_function("() => !!document.querySelector('.lc-note')", polling=50)
+            s.pg.evaluate("() => { const h = document.getElementById('homeScreenBanner'); if (h) { h.style.bottom = '90px'; h.hidden = false; } }")
+            NOTES = "() => [...document.querySelectorAll('.lc-note, .hs-banner')].map((e) => getComputedStyle(e).visibility)"
+            rest(s, 200)
+            before = s.pg.evaluate(NOTES)
+            press(s, "#paperBtn")
+            u = look(s)
+            while_ = s.pg.evaluate(NOTES)
+            press(s, "#paperBtn")
+            aside[name] = [set(before) == {"visible"} and len(before) >= 1, set(while_) == {"hidden"}, bool(u["tray"]) and all(o[3] for o in u["tray"]["four"]), s.pg.evaluate(NOTES) == before]
+            s.close()
+        check("a note that stands over the bar steps aside while the papers are up, every one of them there to be pressed, and is there again after", all(all(v) for v in aside.values()), json.dumps(aside))
         # The little V of every card that rises from the bar points at the button it came from (the shape picker's was 100px from Shape on a phone).
         POINTS = """(q) => { const p = document.querySelector(q[0]), t = [q[1], '#toolMoreBtn'].map((k) => document.querySelector(k)).find((e) => e && e.getClientRects().length), v = getComputedStyle(p, '::after'), r = p.getBoundingClientRect(), b = t.getBoundingClientRect();
           return p.hidden ? null : Math.round((r.left + p.clientLeft + parseFloat(v.left) + parseFloat(v.width) / 2 - b.left - b.width / 2) * 10) / 10; }"""
@@ -528,7 +615,24 @@ with sync_playwright() as pw:
                 s.close()
             check(f"{name}: with no motion wanted, with the grid on it, picked again where it was, or in a browser that has no such sheet to draw, the paper just is what was picked", sheets == {"no motion wanted": [False, WHITE, 0], "the grid on it": [False, WHITE, 0], "the one it was on": [False, PAPER, 0], "no rounded sheet to draw with": [False, WHITE, 0]}, json.dumps(sheets))
             # The rainbow, as Safari has it: the colour is "set" at every touch in a picker that is still up, and a picker goes when what it belongs to does.
-            s, own = bare(opened(path)), []
+            APPLE = "Object.defineProperty(Navigator.prototype, 'vendor', { get: () => 'Apple Computer, Inc.' });"
+            SET = "(c) => { const i = document.querySelector('#paperTray input'); i.value = c; ['input', 'change'].forEach((k) => i.dispatchEvent(new Event(k, { bubbles: true }))); }"
+            FOCUS = "() => document.activeElement.id || document.activeElement.tagName"
+            keys = {}
+            for engine, more in (("theirs", APPLE.replace("Apple Computer, Inc.", "Google Inc.")), ("Apple's", APPLE)):
+                s = opened(path, init=MET + more, **DESK)
+                s.pg.locator("#paperBtn").focus()
+                s.pg.keyboard.press("Enter")
+                rest(s)
+                s.pg.locator("#paperTray input").focus()
+                s.pg.evaluate(SET, "#ffd9e8")
+                rest(s, 300)
+                a = [look(s)["up"], s.pg.evaluate(FOCUS)]
+                s.pg.keyboard.press("Escape")
+                keys[engine] = a + [s.pg.evaluate(FOCUS), s.pg.evaluate("() => document.getElementById('paperTray').hidden")]
+                s.close()
+            check(f"{name}: a colour of one's own set by the keys, the fan has the focus again: at once, or in Apple's browsers, whose picker may still be up, at the next key", keys["theirs"] == [False, "paperBtn", "paperBtn", True] and keys["Apple's"][0] is False and keys["Apple's"][2:] == ["paperBtn", True], json.dumps(keys))
+            s, own = bare(opened(path, init=MET + APPLE)), []
             laid = "() => document.querySelector('#paperTray input').getClientRects().length > 0"
             press(s, "#paperBtn")
             for c in ("#ffd9e8", "#d9ffe8"):
@@ -595,6 +699,24 @@ with sync_playwright() as pw:
             fill = s.pg.evaluate("() => getComputedStyle(document.getElementById('postBtn')).backgroundColor")
             check(f"{name}: with nothing to post there is no Post; with something there is, violet, and what is beside it has not moved", not none["post"] and there["post"] and hexed(fill) == "#6d4cf0" and max(abs(p - q) for p, q in zip(none["more"], there["more"])) <= .5, json.dumps([none["post"], there["post"], fill, none["more"], there["more"]]))
             s.close()
+            # How it works' Show me, with nothing drawn yet: what to do first, and no waiting for a button that isn't there.
+            s, says = bare(opened(path)), {}
+            waits.help_in(s.pg)
+            for aid, sel in (("post", "#postBtn"), ("undo", "#undoBtn, #undo")):
+                s.pg.evaluate("() => openHelpDrawer()")
+                s.pg.wait_for_timeout(500)
+                s.pg.evaluate("(id) => { const r = document.createElement('button'); r.setAttribute('data-answer', id); document.getElementById('helpWatch').appendChild(r); r.click(); r.remove(); }", aid)
+                s.pg.wait_for_timeout(500)
+                s.pg.locator("#askAnswer .ask-show").tap()
+                t0 = s.pg.evaluate("() => performance.now()")
+                s.pg.wait_for_function("() => !!document.querySelector('.lc-card.lc-step')", polling=20)
+                says[aid] = [s.pg.evaluate("() => document.querySelector('.lc-step .lc-line').textContent"), s.pg.evaluate("(t) => Math.round(performance.now() - t)", t0) < 1100]
+                s.pg.locator(".lc-step .lc-more").tap()
+                s.pg.wait_for_timeout(600)
+                s.pg.evaluate("() => closeHelpDrawer()")
+                s.pg.wait_for_timeout(400)
+            s.close()
+            check(f"{name}: How it works shows you Post and Undo on an empty paper by what comes first", says == {"post": ["Draw something first. Then tap Post, at the top.", True], "undo": ["Draw something first. Then tap Undo, in the bar, to take back the last stroke.", True]}, json.dumps(says))
             s = opened(path + "?compose=1")
             a = look(s)
             check(f"{name}, over a post: its button is there from the start", a["post"], json.dumps([a["post"], a["postAt"]]))
