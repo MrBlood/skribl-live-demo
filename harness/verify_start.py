@@ -171,8 +171,8 @@ with sync_playwright() as pw:
         rest(s, 200)
         return at(0)
 
-    def pinch(s):
-        """Two fingers, one down after the other as a hand's are, opening on the middle of the paper."""
+    def pinch(s, then=lambda: None):
+        """Two fingers, one down after the other as a hand's are, opening on the middle of the paper; `then`, with them still down."""
         r, cdp = look(s)["paper"], s.ctx.new_cdp_session(s.pg)
         x, y = (r[0] + r[2]) / 2, (r[1] + r[3]) / 2
 
@@ -184,6 +184,8 @@ with sync_playwright() as pw:
         touch("touchStart", -40, 40)
         for i in range(1, 8):
             touch("touchMove", -40 - i * 8, 40 + i * 8)
+        s.pg.wait_for_timeout(400)
+        then()
         touch("touchEnd")
 
     def paper(s, inset=26):
@@ -340,9 +342,9 @@ with sync_playwright() as pw:
             still_ = {}
             for how in (("a pinch",) if R.engine == "chromium" else ()) + (("select", "smudge", "blur") if path == "/flip" else ()):      # (two fingers are put down by Chromium's own tools)
                 t = bare(opened(path))
-                n = t.pg.evaluate("() => SEEN.length")
+                n, held_ = t.pg.evaluate("() => SEEN.length"), []
                 if how == "a pinch":
-                    pinch(t)
+                    pinch(t, lambda: held_.append(look(t)["fan"]))
                 else:
                     r = look(t)["paper"]
                     t.pg.evaluate("(q) => setTool(q)", how)
@@ -352,9 +354,9 @@ with sync_playwright() as pw:
                     t.pg.mouse.up()
                 t.pg.wait_for_timeout(500)
                 a = look(t)
-                still_[how] = [a["fan"], a["undo"], t.pg.evaluate("(n) => SEEN.slice(n).filter((x) => x[0]).length", n), t.pg.evaluate("() => ZoomView.get().zoom > 1.5")]
+                still_[how] = [a["fan"], a["undo"], t.pg.evaluate("(n) => SEEN.slice(n).filter((x) => x[0]).length", n), t.pg.evaluate("() => ZoomView.get().zoom > 1.5"), held_]
                 t.close()
-            check(f"{name}: a pinch on it, or a tool with nothing to work on, leaves it as it was: the fan there as the fingers lift, and at no frame the words again", all(v == [True, False, 0, how == "a pinch"] for how, v in still_.items()), json.dumps(still_))
+            check(f"{name}: a pinch on it, or a tool with nothing to work on, leaves it as it was: the fan there while they are down and as they lift, and at no frame the words again", all(v == ([True, False, 0, True, [True]] if how == "a pinch" else [True, False, 0, False, []]) for how, v in still_.items()), json.dumps(still_))
             first = look(s)
             line(s)
             drawn = look(s)
