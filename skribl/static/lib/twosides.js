@@ -43,7 +43,7 @@
     var T = global.SkriblPaperTabs, named = tabs.hasAttribute('data-skribl-name'), bloob = named ? tabs : tabs.querySelector('[data-side="bloob"]'), stays = o && o.stays || [];
     if (!T || !line || tabs._two || named && !global.SkriblSignedName) return;
     if (!named) tabs.classList.toggle('is-in', !!(o && o.inside));
-    var up = 0, want = 0, going = false, B = null, coming = null, seen = false, ran = [false, false], fill, ink, edge, fit = null;
+    var up = 0, want = 0, going, B = null, coming = null, seen, ran = [], fill, ink, edge, fit = null;
     var at = /^(\d+)-(\d+)$/.exec(tabs.getAttribute('data-at'));      // (opened on its words, those of them lit: the header)
     tabs._two = { side: function () { return up ? 'bloob' : 'skribl'; }, words: function () { return B; } };
     var N = named && global.SkriblSignedName.on({ el: el, me: me, name: tabs, side: function () { return up; }, busy: function () { return going; }, words: function () { return B; }, bring: function () {
@@ -237,6 +237,7 @@
         var from = k ? me : B.player, to = k ? B.player : me;
         ran[1 - k] = !!from && from.state().state === 'playing';
         if (from) from.pause();
+        me.off = 1;      // (from here until it is back: nothing plays under the words, whoever asks)
         // (Written for the first time where the drawing is watched: the paper comes clean, and they begin once it is there. Out of the drawing's own ink
         // they are there already, and a tap on them writes them out.)
         write = !!to && !still.matches && (k && N ? false : k && !B.been ? seen : ran[k]);
@@ -254,7 +255,7 @@
     }
     function landed(k) {
       var back = up === k;      // (turned round on the way: it is where it was, and goes on as it did)
-      going = false; up = k;
+      going = false; up = me.off = k;
       if (N) N.say(k); else T.set(tabs, k);
       if (back) { lineTo(k); write = ran[k] && !still.matches; } else reach(k);
       if (!k) {

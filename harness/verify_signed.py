@@ -30,7 +30,7 @@ import sys
 
 sys.path[:0] = [str(pathlib.Path(__file__).resolve().parent)]
 
-from namesite import (app, Asks, BASE, contrast, cookie, db, DESK, drawing, HOUSE, Image, INK, juno, line, near, new_person_id, NIGHT, OWN, owner, PAPER, Pen, Person, PHONE, photo, POEM, post, RED, rgb, Rows, security, See, signature, SQUARE, STAND, still, sync_playwright, TALL, unlike, url, utcnow, VIOLET, waits, WIDE)  # noqa: E402
+from namesite import (app, Asks, BASE, contrast, cookie, db, DESK, drawing, held, HOUSE, Image, INK, juno, line, near, new_person_id, NIGHT, OWN, owner, PAPER, Pen, Person, PHONE, photo, POEM, post, RED, rgb, Rows, security, See, signature, SQUARE, STAND, still, sync_playwright, TALL, unlike, url, utcnow, VIOLET, waits, WIDE)  # noqa: E402
 import nameless  # noqa: E402
 
 rows = Rows("SIGNED", __file__)
@@ -395,6 +395,31 @@ with sync_playwright() as pw:
         on = s.run("() => [L.state().state, Math.round(L.state().elapsedMs), T.classList.contains('is-away')]")
         check("a drawing that was playing waits where it was while its words are up, and goes on from there", paused[0] == "paused" and on[0] == "playing" and paused[1] <= on[1] < paused[1] + 500 and on[2] is True, json.dumps([paused, on]))
         s.close()
+        # THE PAPER ITSELF, TOUCHED WHILE THEY ARE ON THEIR WAY: by a finger, by a key, by a full screen's Play, in BloobToob, and on the way back.
+        got = {}
+        for name in ("a finger", "on the way back", "a key", "full screen's Play", "BloobToob"):
+            s = See(b, **PHONE)
+            s = (s.toob if name == "BloobToob" else s.page)(A).end()
+            if name == "full screen's Play":
+                s.pg.locator(".post-page [aria-label*='ull screen']").first.click()
+                s.until("E.classList.contains('is-immersive')")
+            if name == "on the way back":
+                s.press("bloob")
+            held(s, 480)
+            was = s.run("() => [L.state().state, L.state().elapsedMs]")
+            if name == "a key":
+                s.run("() => E.focus()")
+                s.pg.keyboard.press("Enter")
+            elif name == "full screen's Play":
+                s.run("() => [...document.querySelectorAll('.skribl-post-stage .player-btn.primary')].find((e) => e.getClientRects().length).click()")
+            else:
+                s.pg.touchscreen.tap(*s.run("() => { const r = E.getBoundingClientRect(); return [r.left + r.width * .3, r.top + r.height * .3]; }"))
+            s.pg.wait_for_timeout(120)
+            got[name] = [s.run("() => [L.state().state, L.state().elapsedMs]") == was, was[0], s.run("() => [E.classList.contains('is-playing'), T.classList.contains('is-away'), !!E.querySelector('.skribl-lift')]")]
+            s.pg.evaluate("() => letGo()")
+            s.lands("skribl" if name == "on the way back" else "bloob")
+            s.close()
+        check("the paper itself, touched while they are on their way, starts nothing under them, by a finger, a key or a full screen's Play, there or back, and the name stays where it is", all(v == [True, "paused", [False, False, True]] for v in got.values()), json.dumps(got))
 
     @part(7)
     def _():
@@ -657,7 +682,7 @@ with sync_playwright() as pw:
     @part(11)
     def _():
         # ITS PAPER'S CORNERS, wherever it is watched: cut round, and what is there is the page's, as its ink flies too.
-        cut = {}
+        cut, hair = {}, {}
         for where, go in (("a post", lambda s: s.page(A).end(calm=False)), ("Home", lambda s: s.home(A).end(calm=False)), ("BloobToob", lambda s: s.toob(A).end(calm=False)), ("a link", lambda s: s.link(a_sid))):
             for screen, kw in (("phone", PHONE), ("desk", DESK)):
                 s = go(See(b, **kw))
@@ -669,18 +694,39 @@ with sync_playwright() as pw:
                 def ends():
                     im = s.shot()
                     return [im.getpixel(p) for p in ((2, 2), (im.width - 3, 2), (2, im.height - 3), (im.width - 3, im.height - 3))]
+
+                def black():
+                    # How many dots of the four corners are black: there is nothing there that is.
+                    im = s.shot()
+                    k = round(im.width * .035)
+                    return sum(max(im.getpixel((x + i, y + j))) < 40 for x in (0, im.width - k) for y in (0, im.height - k) for i in range(k) for j in range(k))
+
+                def line_():
+                    # A link's paper has a hair of a line round it: how dark it is down through the upper edge, and in from the upper left corner, which is round.
+                    im, k = s.shot().convert("L"), kw.get("device_scale_factor", 1)
+                    return [min(im.getpixel((im.width // 2, y)) for y in range(5 * k)), min(im.getpixel((x, x)) for x in range(3 * k, 12 * k))]
                 was = ends()
+                hair[f"{where}, {screen}"] = [line_()]
                 s.pg.evaluate("() => { HOLD = true; }")
                 s.press()
                 s.until("!!E.querySelector('.skribl-lift')")
                 s.pg.evaluate("() => { for (let i = 0; i < 40; i++) frame(16); }")
                 s.pg.wait_for_timeout(120)
+                hair[f"{where}, {screen}"].append(line_())
                 far = max(abs(x - y) for p, q in zip(was, ends()) for x, y in zip(p, q))
-                s.pg.evaluate("() => letGo()")
+                # (...and the moment it has landed and begins to go: a fade is a layer of its own, and one that began whole was black where a corner is cut out of it.)
+                s.run("() => { for (let i = 0; i < 300 && T._two.side() !== 'bloob'; i++) frame(16); const st = E.querySelector('.skribl-lift'); if (st) st.getAnimations().forEach((a) => { a.pause(); a.currentTime = 0; }); }")
+                s.pg.wait_for_timeout(100)
+                held_, lands = s.run("() => !!E.querySelector('.skribl-lift')"), black()
+                s.run("() => { const st = E.querySelector('.skribl-lift'); if (st) st.getAnimations().forEach((a) => a.play()); letGo(); }")
                 s.lands("bloob")
-                cut[f"{where}, {screen}"] = [far, max(abs(x - y) for p, q in zip(was, ends()) for x, y in zip(p, q))]
+                hair[f"{where}, {screen}"].append(line_())
+                cut[f"{where}, {screen}"] = [far, max(abs(x - y) for p, q in zip(was, ends()) for x, y in zip(p, q)), lands if held_ else 999]
                 s.close()
-        check("the paper's round corners are the page's all the while, wherever it is: as its ink flies, and with its words up", all(max(v) <= 12 for v in cut.values()), json.dumps(cut))
+        check("the paper's round corners are the page's all the while, wherever it is: as its ink flies, and with its words up", all(max(v[:2]) <= 12 for v in cut.values()), json.dumps(cut))
+        check("...and are not black for a moment as it lands", all(v[2] == 0 for v in cut.values()), json.dumps({k: v[2] for k, v in cut.items()}))
+        hair = {k: v for k, v in hair.items() if k.startswith("a link")}
+        check("...and the hair of a line round a link's paper is there all the while, round its corners too", len(hair) == 2 and all(max(v[0]) < 215 and max(abs(x - y) for q in v[1:] for x, y in zip(v[0], q)) <= 4 for v in hair.values()), json.dumps(hair))
         # (A drawing with a long rest in it, so its line says a second thing under the first, "long pauses skipped", and its words' own does not.)
         R_, r_sid = post("With a rest in it.", poem, rest=9000)
         s = See(b, **PHONE).link(r_sid)

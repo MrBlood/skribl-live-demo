@@ -2250,9 +2250,13 @@
       raf = global.requestAnimationFrame(frame);
     }
 
+    /* `me.off`: ITS WORDS ARE UP, or on their way there or back (lib/twosides.js):
+     * a tap on the paper, a key, a full screen's Play or a drag starts nothing
+     * under them. (Dec 31: it drew itself there, with its sound, and its maker's
+     * name was gone until it was done.) */
     function play() {
       if (failed === 'retry') unfail();
-      if (failed) return;
+      if (failed || me.off) return;
       if (!payload) {
         want();                           // its tune's bytes beside its drawing's
         load().then(function (p) { if (p) play(); });
@@ -2607,7 +2611,7 @@
          * and the click either ends with is not a tap. The box keeps up and
          * down for the page's scroll and a pinch for its zoom, and a long press
          * opens no menu (inlineplayer.css: touch-action, touch-callout). */
-        scrubUI.drag(el, function () { return !wrote && (!me.up || me.up() === me); });   // (words are pushed up and down, and chosen to be copied)
+        scrubUI.drag(el, function () { return !wrote && !me.off; });   // (words are pushed up and down, and chosen to be copied)
         if (global.ResizeObserver) new global.ResizeObserver(function () { paintLine(); }).observe(bar);
       }
       if (sayEl) {
