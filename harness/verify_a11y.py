@@ -1664,6 +1664,8 @@ with sync_playwright() as p:
             _pg = browser.new_page(viewport={"width": 390, "height": 844})
             _pg.goto(BASE + _path + "?theme=" + _theme, wait_until="load")
             _pg.wait_for_timeout(700)
+            _pg.evaluate("() => document.documentElement.classList.remove('on-paper')")      # (a new paper has its fan in their place: verify_start)
+            _pg.wait_for_timeout(350)
             _off[_theme] = (_pg.evaluate("() => document.documentElement.getAttribute('data-theme')"), _pg.evaluate(OFFS))
             _pg.close()
         check(f"{_name}: with nothing to undo, Undo and Redo are both off, at full strength, and read {OFF_FLOOR} to 1 or more "
@@ -1943,6 +1945,8 @@ with sync_playwright() as p:
         _pg = _ctx.new_page()
         browsing.goto(_pg, BASE, "/flip")
         _pg.wait_for_timeout(1200)
+        _pg.evaluate("() => document.documentElement.classList.remove('on-paper')")      # (Undo and Redo, where a new paper has its fan)
+        _pg.wait_for_timeout(350)
         _by_pointer[_label] = {s: _ax_name(_ctx, _pg, s) for s in _ICON_ONLY}
         _ctx.close()
 

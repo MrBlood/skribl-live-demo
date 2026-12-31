@@ -3216,32 +3216,28 @@ with sync_playwright() as p:
         except Exception as exc:  # noqa: BLE001
             stopped(23, exc)
 
-    if part(24, "where there is a Studio, a new drawing's two lines say what is true there (the owner's yes, Dec 24)"):
+    if part(24, "where there is a Studio, what a new drawing's papers say is true there (the owner's yes, Dec 24)"):
         try:
             # THE OWNER, Dec 24, of the page "Blooby: three small looks": "Three small looks is yes to all". Its first
             # two: the Studio says "Just you in here", Draw, and the first thing the Pad said was "Everyone sees it on
             # this paper" (the owner's line of Dec 11, about the paper; read straight after the Studio's promise it
             # sounded like everyone sees the drawing). So where the person has a Studio the paper's line says the rule
-            # and nothing of being seen, and the line above says where Done puts the drawing. Everywhere else, the
-            # owner's lines as they were. _skribl_paper_pick.html, skribl_editor.html.
-            OURS = ("This paper stays with your drawing", " records as you go \u2014 Done keeps it in your Studio")
-            THEIRS = ("Everyone sees it on this paper", " records as you go \u2014 post it and it replays")
-            READ24 = """() => { const say = document.querySelector('.paper-say'), sub = document.querySelector('.canvas-empty-sub');
-              const cv = document.getElementById('canvas') || document.getElementById('pad');
-              if (!say || !sub || !cv) return null;
-              const rects = n => { const r = document.createRange(); r.selectNodeContents(n); return [...r.getClientRects()]; };
-              const rs = rects(say), cs = getComputedStyle(say), c = cv.getBoundingClientRect();
-              // Painted where it stands: asked of the point at its middle. The empty canvas's words let a pen through
-              // (nothing on them takes a press), so the line is asked with that switched off for the asking.
-              const was = say.style.pointerEvents; say.style.pointerEvents = 'auto';
+            # and nothing of being seen. Everywhere else, the owner's line as it was. (It was under the papers on the
+            # canvas then, and the line above said where Done puts a drawing; since Dec 30 the papers are up over the
+            # bar when their fan is pressed, and there is no other line: verify_start.) _skribl_paper_pick.html.
+            OURS, THEIRS = "This paper stays with your drawing", "Everyone sees it on this paper"
+            READ24 = """() => { const say = document.querySelector('.paper-say'), tray = document.getElementById('paperTray');
+              if (!say || !tray) return null;
+              if (tray.hidden) document.getElementById('paperBtn').click();
+              const r = document.createRange(); r.selectNodeContents(say);
+              const rs = [...r.getClientRects()], cs = getComputedStyle(say), c = tray.getBoundingClientRect();
               const at = rs.length ? document.elementFromPoint(rs[0].left + rs[0].width / 2, rs[0].top + rs[0].height / 2) : null;
-              say.style.pointerEvents = was;
-              return { say: say.textContent.trim(), sub: sub.textContent.trim(), lines: new Set(rs.map(r => Math.round(r.top))).size,
+              return { say: say.textContent.trim(), other: !!document.querySelector('.canvas-empty-sub'), lines: new Set(rs.map(r => Math.round(r.top))).size,
                        width: Math.round(Math.max(0, ...rs.map(r => r.width))), room: Math.round(c.width),
                        look: [cs.fontSize, cs.fontWeight, cs.color].join(' '), painted: !!at && (at === say || say.contains(at)) }; }"""
 
             def new24(pg, path, boot="pad"):
-                """A new drawing's empty canvas at `path`, its words read."""
+                """A new drawing at `path`, its papers up and what they say read."""
                 pg.goto(BASE + path)
                 pg.wait_for_function(f"() => !!(window.__skriblBoot && window.__skriblBoot.{boot})", timeout=30000)
                 pg.evaluate("() => { if (window.SkriblHints) SkriblHints.hide(); }")
@@ -3267,25 +3263,21 @@ with sync_playwright() as p:
             seen["signed out"] = new24(pg, "/skribl-pad")
             close_ctx(ctx, pg)
             st, sm = seen["from the Studio"] or {}, seen["a small phone"] or {}
-            brand24 = (st.get("sub") or "")[: -len(OURS[1])] if (st.get("sub") or "").endswith(OURS[1]) else None
-            check("where the person has a Studio (the Studio, Draw), a new drawing's two lines say what is true there: under"
-                  " the papers \"This paper stays with your drawing\", painted, one line with room to spare on a phone and"
-                  " on a small one (360 wide); above them \"... records as you go \u2014 Done keeps it in your Studio\"",
-                  st.get("say") == OURS[0] and bool(brand24) and st.get("painted") and st.get("lines") == 1
-                  and 0 < st.get("width", 0) < st.get("room", 0) - 24
-                  and sm.get("say") == OURS[0] and sm.get("sub") == st.get("sub") and sm.get("lines") == 1 and sm.get("painted")
-                  and 0 < sm.get("width", 0) < sm.get("room", 0) - 24 and sm.get("room", 999) < st.get("room", 0),
+            check("where the person has a Studio (the Studio, Draw), a new drawing's papers say what is true there: \"This"
+                  " paper stays with your drawing\", painted, one line with room to spare on a phone and on a small one (360"
+                  " wide), and nothing else is said of it",
+                  all(v.get("say") == OURS and v.get("painted") and v.get("lines") == 1 and not v.get("other")
+                      and 0 < v.get("width", 0) < v.get("room", 0) - 12 for v in (st, sm)),
                   json.dumps({k: seen[k] for k in ("from the Studio", "a small phone")}))
             out, post = seen["signed out"] or {}, seen["a post's Pad"] or {}
-            check("...and everywhere else the owner's lines as they were, in the same size, weight and ink: signed out, and in"
-                  " a post's Pad (Make's Draw), \"Everyone sees it on this paper\" and \"... post it and it replays\"",
-                  bool(brand24) and all(v.get("say") == THEIRS[0] and v.get("sub") == brand24 + THEIRS[1] for v in (out, post))
+            check("...and everywhere else the owner's line as it was, in the same size, weight and ink: signed out, and in"
+                  " a post's Pad (Make's Draw), \"Everyone sees it on this paper\"",
+                  all(v.get("say") == THEIRS and v.get("lines") == 1 for v in (out, post))
                   and out.get("look") == st.get("look") and bool(st.get("look")),
                   json.dumps({k: seen[k] for k in ("signed out", "a post's Pad")}))
             fl = seen["Flip"] or {}
-            check("Flip, with a Studio: the paper's line the same, one line; the line above its own (Flip has no Done)",
-                  fl.get("say") == OURS[0] and fl.get("lines") == 1 and "Done" not in (fl.get("sub") or "Done")
-                  and "Studio" not in (fl.get("sub") or "Studio"), json.dumps(fl))
+            check("Flip, with a Studio: the same line, one line of it",
+                  fl.get("say") == OURS and fl.get("lines") == 1 and not fl.get("other"), json.dumps(fl))
         except Exception as exc:  # noqa: BLE001
             stopped(24, exc)
 

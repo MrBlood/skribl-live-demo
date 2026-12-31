@@ -65,6 +65,8 @@ def reading(b, route, **kw):
     s.pg.evaluate("() => openHelpDrawer()")
     s.pg.wait_for_timeout(500)
     got = s.pg.evaluate(SAYS, ANSWERS)
+    s.pg.evaluate("() => { document.getElementById('postBtn').disabled = false; }")      # (as once there is something to post: until then it isn't there, verify_start)
+    s.pg.wait_for_timeout(60)
     got["button"] = s.pg.evaluate(WORDS, "#postBtn .btn-label")
     s.close()
     return got

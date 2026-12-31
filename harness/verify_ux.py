@@ -3485,12 +3485,13 @@ with sync_playwright() as _ip:
         # settle() gave up at its deadline, so the idle second counted the
         # hand's last frames (12 in main's run after #791). Since the calm open
         # the words are in the page already written and the module only takes
-        # them over ('done'); under the first-open hello they are still
-        # written. Wait for that, then count: left alone after its first look,
-        # the page still has to go quiet. No hand (the module missing, or
-        # words it has no recording of) is nothing to wait for.
+        # them over ('done'); and since Dec 30 they are read and go to mist,
+        # drawn a frame at a time for two seconds ('gone'). Wait for that, then
+        # count: left alone after its first look, the page still has to go
+        # quiet. No hand (the module missing, or words it has no recording of)
+        # is nothing to wait for.
         _wrote = waits.until(_ipg, """() => { const s = document.querySelector('#canvasEmptyHint .canvas-empty-hand');
-            return !s || s.getAttribute('data-state') === 'done'; }""", "your hand's words written", ms=10000)
+            return !s || s.getAttribute('data-state') === 'gone'; }""", "your hand's words gone", ms=15000)
         waits.settle(_ipg, 1500)
         _ipg.evaluate("() => window.SkriblHints && window.SkriblHints.hide()")
         _blank = _frames_per_second(_ipg)
@@ -3523,7 +3524,7 @@ with sync_playwright() as _ip:
             _still = True
         _ipg.wait_for_timeout(300)
         _done = _frames_per_second(_ipg)
-        check(f"Pad {_vw}: your hand finished writing the words by itself (the fixture)", _wrote)
+        check(f"Pad {_vw}: your hand's words went by themselves (the fixture)", _wrote)
         check(f"Pad {_vw}: a blank page left alone asks for no frames", _blank <= 5,
               f"{_blank} requestAnimationFrame calls in one idle second")
         check(f"Pad {_vw}: ...nor once a take is saved", _take <= 5,
