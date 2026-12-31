@@ -376,7 +376,7 @@
     if (Math.abs(p[0] - g[0]) + Math.abs(p[1] - g[1]) + Math.abs(p[2] - g[2]) < 150) p = [124, 92, 255];
     return { ink: over(c, g, c.length > 3 ? c[3] : 1), pen: p.join() === '124,92,255' ? (dark ? [150, 126, 255] : [109, 76, 240]) : over(dark ? [255, 255, 255] : [0, 0, 0], p, dark ? 0.2 : 0.08) };
   }
-  function unmist() { if (cloud) cloud.remove(); cloud = null; svg.style.visibility = ''; }
+  function unmist() { if (cloud) { cloud.remove(); path.setAttribute('d', whole); } cloud = null; }
   function bare() { stop(); turn++; unmist(); hint.classList.add('is-gone'); hint.classList.remove('is-going'); svg.setAttribute('data-state', 'gone'); }
   function leave() {
     if (!starts) return;
@@ -392,10 +392,12 @@
       cloud.className = 'canvas-empty-mist'; cloud.width = Math.round(w * D); cloud.height = Math.round(h * D);
       cloud.style.left = -M + 'px'; cloud.style.top = -T + 'px'; cloud.style.width = w + 'px'; cloud.style.height = h + 'px';
       m = inks(); m.wide = mark.size * k; m.box = [w, h];
+      // (What has not gone yet is the words themselves, where they were: the grains alone are the mist's.)
+      function at(v, o) { return Math.round((v - o) / k * 100) / 100; }
+      m.rest = function (runs) { path.setAttribute('d', runs.map(function (r) { return 'M' + (r.dot ? [r[0], r[0]] : r).map(function (p) { return at(p[0], M) + ' ' + at(p[1], T); }).join('L'); }).join('')); };
       m = window.SkriblInkMist.of(cloud, mark.strokes.map(function (s) { var p = []; for (var i = 0; i < s.length; i += 3) p.push([M + s[i] * k, T + s[i + 1] * k]); return p; }), m);
       m.at(0);
       title.appendChild(cloud);
-      svg.style.visibility = 'hidden';
       svg.setAttribute('data-state', 'mist');
       raf = requestAnimationFrame(function step(t) {
         t0 = t0 || t;
