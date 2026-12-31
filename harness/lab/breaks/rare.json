@@ -1,0 +1,10 @@
+{"suite": "verify_leap.py", "only_var": "LEAP_ONLY", "breaks": [
+ {"name": "control", "parts": "1,6"},
+ {"name": "leaps-every-time", "file": "social/posts.py", "old": "            return {\"first\": first, \"cloth\": None}\n        return None\n", "new": "            return {\"first\": first, \"cloth\": None}\n        return {\"first\": False, \"cloth\": None}\n", "parts": "6"},
+ {"name": "no-first-flip", "file": "social/posts.py", "old": "sk.get(\"kind\") == \"flip\" and not flipped_before(before)", "new": "False", "parts": "6"},
+ {"name": "every-flip", "file": "social/posts.py", "old": "and not flipped_before(before)", "new": "", "parts": "6"},
+ {"name": "no-first-draw-back", "file": "social/posts.py", "old": "or (back and not any_before(Post.drawn_on_id.isnot(None)))", "new": "", "parts": "6"},
+ {"name": "a-week-is-long", "file": "social/posts.py", "old": "AWAY_LONG = timedelta(days=30)", "new": "AWAY_LONG = timedelta(days=7)", "parts": "6"},
+ {"name": "never-back-after-a-while", "file": "social/posts.py", "old": "AWAY_LONG = timedelta(days=30)", "new": "AWAY_LONG = timedelta(days=3000)", "parts": "6"},
+ {"name": "a-draw-back-is-the-very-first", "file": "social/posts.py", "old": "first = not back and not any_before(Post.drawn_on_id.is_(None))", "new": "first = not any_before()", "parts": "6"},
+ {"name": "the-note-stays-in-the-address", "file": "social/static/posts.js", "old": "    if (here.searchParams.has('note'))", "new": "    if (false)", "parts": "1,6"}]}

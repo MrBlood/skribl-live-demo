@@ -1,0 +1,164 @@
+{
+ "suite": "verify_him.py",
+ "only_var": "HIM_ONLY",
+ "breaks": [
+  {
+   "name": "control",
+   "parts": "11,12"
+  },
+  {
+   "name": "the-newest-not-the-first",
+   "file": "social/activity.py",
+   "old": ".order_by(Post.created_at, Post.id).limit(1)).scalar())",
+   "new": ".order_by(Post.created_at.desc(), Post.id.desc()).limit(1)).scalar())",
+   "parts": "11"
+  },
+  {
+   "name": "every-time",
+   "file": "social/activity.py",
+   "old": "first = _the_first(me, fresh)",
+   "new": "first = _the_first(me, fresh + earlier)",
+   "parts": "11"
+  },
+  {
+   "name": "its-row-too",
+   "file": "social/activity.py",
+   "old": "fresh=[r for r in fresh if r is not first]",
+   "new": "fresh=fresh",
+   "parts": "11"
+  },
+  {
+   "name": "one-she-hid",
+   "file": "social/activity.py",
+   "old": " and row[\"post\"].drawn_on_hidden_at is None else {}",
+   "new": " else {}",
+   "parts": "11"
+  },
+  {
+   "name": "taken-down-forgotten",
+   "file": "social/activity.py",
+   "old": "Post.is_drawback.is_(True))\n        .order_by",
+   "new": "Post.is_drawback.is_(True), Post.taken_down_at.is_(None))\n        .order_by",
+   "parts": "11"
+  },
+  {
+   "name": "her-own-counted",
+   "file": "social/activity.py",
+   "old": "Post.drawn_on_owner_id == me.id, Post.person_id != me.id, Post.is_drawback.is_(True))\n        .order_by",
+   "new": "Post.drawn_on_owner_id == me.id, Post.is_drawback.is_(True))\n        .order_by",
+   "parts": "11"
+  },
+  {
+   "name": "no-files",
+   "file": "social/templates/social/activity.html",
+   "old": "{% if first or (not fresh and not earlier) %}",
+   "new": "{% if not fresh and not earlier and not first %}",
+   "parts": "11"
+  },
+  {
+   "name": "empty-under-it",
+   "file": "social/templates/social/activity.html",
+   "old": "{% if not fresh and not earlier and not first %}",
+   "new": "{% if not fresh and not earlier %}",
+   "parts": "11"
+  },
+  {
+   "name": "words-lost",
+   "file": "social/templates/social/activity.html",
+   "old": "{% if first.words %} <span",
+   "new": "{% if false %} <span",
+   "parts": "11"
+  },
+  {
+   "name": "cut",
+   "file": "social/static/him.js",
+   "old": "g.drawImage(theirs, x, PAPER, w, h);",
+   "new": "g.drawImage(theirs, theirs.naturalWidth * .3, 0, theirs.naturalWidth * .7, theirs.naturalHeight, x, PAPER, w, h);",
+   "parts": "12"
+  },
+  {
+   "name": "one-shape-for-all",
+   "file": "social/activity.py",
+   "old": "k = min(HELD[0] / w, HELD[1] / h)\n    row[\"held\"] = {\"w\": round(w * k), \"h\": round(h * k)}",
+   "new": "row[\"held\"] = {\"w\": 196, \"h\": 147}",
+   "parts": "12"
+  },
+  {
+   "name": "no-hands",
+   "file": "social/static/him.js",
+   "old": "[x, x + w].forEach(function (at) {",
+   "new": "[].forEach(function (at) {",
+   "parts": "12"
+  },
+  {
+   "name": "a-shake",
+   "file": "social/static/him.js",
+   "old": "if (a === 'beam') { set({ eyes: 'glad' });",
+   "new": "if (a === 'beam') { set({ eyes: 'glad', up: 0.985 });",
+   "parts": "12"
+  },
+  {
+   "name": "one-blink",
+   "file": "social/static/him.js",
+   "old": "650, 'beam', 170, 'beam', 1500,",
+   "new": "650, 'beam', 1500,",
+   "parts": "12"
+  },
+  {
+   "name": "a-hop",
+   "file": "social/static/him.js",
+   "old": "return glide(780, function (q) { set({ up: low",
+   "new": "return glide(60, function (q) { set({ up: low",
+   "parts": "12"
+  },
+  {
+   "name": "light-cut-short",
+   "file": "social/static/him.js",
+   "old": "fade: size[1] * k + 154,",
+   "new": "fade: size[1] * k + 116,",
+   "parts": "12"
+  },
+  {
+   "name": "light-over-the-words",
+   "file": "social/static/social.css",
+   "old": ".ae-him .him-light { z-index: -1; opacity: 0;",
+   "new": ".ae-him .him-light { z-index: 4; margin-bottom: 60px; opacity: 0;",
+   "parts": "12"
+  },
+  {
+   "name": "light-by-day",
+   "file": "social/static/social.css",
+   "old": ".ae-him.is-lit .him-light { opacity: var(--him-lit); }",
+   "new": ".ae-him.is-lit .him-light { opacity: 1; }",
+   "parts": "12"
+  },
+  {
+   "name": "not-a-link",
+   "file": "social/templates/social/activity.html",
+   "old": "<a class=\"act-first\" href=\"{{ first.href }}\">",
+   "new": "<a class=\"act-first\" href=\"/activity\">",
+   "parts": "12"
+  },
+  {
+   "name": "moves-when-asked-not-to",
+   "file": "social/static/him.js",
+   "old": "if (still) { box.classList.add('is-lit'); return set({ up: 1, eyes: 'glad' }); }",
+   "new": "",
+   "parts": "12"
+  },
+  {
+   "name": "flush-to-the-foot",
+   "file": "social/static/social.css",
+   "old": ".act-first:has(> .ae-him[hidden]) { padding-bottom: 18px; }",
+   "new": "",
+   "parts": "12"
+  },
+  {
+   "name": "waits-for-ever",
+   "file": "social/static/him.js",
+   "old": "told(); }, function () { box.hidden = true; });",
+   "new": "told(); }, function () { });",
+   "parts": "12"
+  }
+ ]
+}

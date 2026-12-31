@@ -1,0 +1,164 @@
+{
+ "suite": "verify_cloth.py",
+ "only_var": "CLOTH_ONLY",
+ "breaks": [
+  {
+   "name": "control",
+   "parts": ""
+  },
+  {
+   "name": "posted-has-it-too",
+   "file": "social/posts.py",
+   "old": "if drop_draft(me.public_id, released):\n                up = JUST_RELEASED",
+   "new": "up = JUST_RELEASED\n            drop_draft(me.public_id, released)",
+   "parts": "1"
+  },
+  {
+   "name": "never-says-so",
+   "file": "social/posts.py",
+   "old": "                up = JUST_RELEASED\n",
+   "new": "                pass\n",
+   "parts": "1"
+  },
+  {
+   "name": "for-everybody",
+   "file": "social/posts.py",
+   "old": "if (not card[\"mine\"] or not row.skribl_id or note not in",
+   "new": "if (not row.skribl_id or note not in",
+   "parts": "1"
+  },
+  {
+   "name": "for-ever",
+   "file": "social/posts.py",
+   "old": "JUST_POSTED_FOR = timedelta(minutes=10)",
+   "new": "JUST_POSTED_FOR = timedelta(days=10)",
+   "parts": "1"
+  },
+  {
+   "name": "the-very-first-too",
+   "file": "social/posts.py",
+   "old": "if note == JUST_RELEASED and not first and shape else None",
+   "new": "if note == JUST_RELEASED and shape else None",
+   "parts": "1"
+  },
+  {
+   "name": "the-note-stays",
+   "file": "social/static/cloth.js",
+   "old": "u.searchParams.delete('note'); window.history.replaceState(window.history.state, '', u.pathname + u.search + u.hash);",
+   "new": "",
+   "parts": "1"
+  },
+  {
+   "name": "seen-before-it",
+   "file": "social/templates/social/post.html",
+   "old": "{% if leap and leap.cloth %} is-covered{% endif %}",
+   "new": "",
+   "parts": "2"
+  },
+  {
+   "name": "uncovers-early",
+   "file": "social/static/cloth.js",
+   "old": "if (e.detail === 'peek' && inside && !off)",
+   "new": "if (e.detail === 'peek') page.classList.remove('is-covered'); if (e.detail === 'peek' && inside && !off)",
+   "parts": "2"
+  },
+  {
+   "name": "one-cloth-for-all",
+   "file": "social/posts.py",
+   "old": "cloth = min(CLOTHS, key=lambda c: abs(math.log(shape / CLOTHS[c])))",
+   "new": "cloth = \"none\"",
+   "parts": "2"
+  },
+  {
+   "name": "in-the-wrong-place",
+   "file": "social/static/social.css",
+   "old": ".cloth-him { position: absolute; left: calc(100% - 74px); bottom: calc(100% - 1px);",
+   "new": ".cloth-him { position: absolute; left: calc(100% - 74px); bottom: calc(100% - 30px);",
+   "parts": "3"
+  },
+  {
+   "name": "no-light",
+   "file": "social/static/social.css",
+   "old": ".cloth-him.is-lit .him-light { opacity: var(--him-lit); }",
+   "new": "",
+   "parts": "3"
+  },
+  {
+   "name": "light-by-day",
+   "file": "social/static/social.css",
+   "old": ".cloth-him.is-lit .him-light { opacity: var(--him-lit); }",
+   "new": ".cloth-him.is-lit .him-light { opacity: 1; }",
+   "parts": "3"
+  },
+  {
+   "name": "does-not-come-down",
+   "file": "social/static/cloth.js",
+   "old": "SINK = 150;",
+   "new": "SINK = 60;",
+   "parts": "3"
+  },
+  {
+   "name": "a-hop",
+   "file": "social/static/cloth.js",
+   "old": "{ duration: 710, easing: 'linear', fill: 'both' }",
+   "new": "{ duration: 710, easing: 'steps(4, end)', fill: 'both' }",
+   "parts": "4"
+  },
+  {
+   "name": "slow",
+   "file": "social/static/him.js",
+   "old": "{ low: 0 }, 240, 'blink', 220, 'pull'] };",
+   "new": "{ low: 0 }, 2240, 'blink', 220, 'pull'] };",
+   "parts": "4"
+  },
+  {
+   "name": "plays-at-once",
+   "file": "social/static/cloth.js",
+   "old": "SEEN = 1000,",
+   "new": "SEEN = 0,",
+   "parts": "4"
+  },
+  {
+   "name": "no-hands",
+   "file": "social/static/him.js",
+   "old": "over: 322, holds: true, light: true, shy: false,",
+   "new": "over: 322, holds: false, light: true, shy: false,",
+   "parts": "4"
+  },
+  {
+   "name": "a-touch-is-nothing",
+   "file": "social/static/cloth.js",
+   "old": "spot.addEventListener('click', hurry);",
+   "new": "",
+   "parts": "5"
+  },
+  {
+   "name": "a-key-is-nothing",
+   "file": "social/static/cloth.js",
+   "old": "  doc.addEventListener('keydown', hurry);\n",
+   "new": "",
+   "parts": "5"
+  },
+  {
+   "name": "waits-for-ever",
+   "file": "social/static/cloth.js",
+   "old": "late = setTimeout(function () { bare(); done(); }, LATE);",
+   "new": "late = 0;",
+   "parts": "5"
+  },
+  {
+   "name": "never-uncovers-itself",
+   "file": "social/static/social.css",
+   "old": "@keyframes cloth-late { to { visibility: visible; } }",
+   "new": "",
+   "parts": "5"
+  },
+  {
+   "name": "moves-when-asked-not-to",
+   "file": "social/static/cloth.js",
+   "old": "var still = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);",
+   "new": "var still = false;",
+   "parts": "5"
+  }
+ ]
+}

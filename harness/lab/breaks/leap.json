@@ -1,0 +1,38 @@
+{
+ "suite": "verify_leap.py",
+ "only_var": "LEAP_ONLY",
+ "breaks": [
+  {
+   "name": "control",
+   "parts": "3"
+  },
+  {
+   "name": "light-over-the-name",
+   "file": "social/static/social.css",
+   "old": ".post-page.is-leapt > .leap.is-behind { z-index: 8; }",
+   "new": ".post-page.is-leapt > .leap.is-behind { z-index: 9; }",
+   "parts": "3"
+  },
+  {
+   "name": "no-light-behind",
+   "file": "social/static/leap.js",
+   "old": "behind.appendChild(lit);",
+   "new": "",
+   "parts": "3"
+  },
+  {
+   "name": "light-under-the-page",
+   "file": "social/static/social.css",
+   "old": ".post-page.is-leapt > .leap.is-behind { z-index: 8; }",
+   "new": ".post-page.is-leapt > .leap.is-behind { z-index: -1; } .post-page.is-leapt { isolation: isolate; }",
+   "parts": "2"
+  },
+  {
+   "name": "him-under-the-name",
+   "file": "social/static/social.css",
+   "old": ".post-page.is-leapt > .leap { z-index: 10; }",
+   "new": ".post-page.is-leapt > .leap { z-index: 7; }",
+   "parts": "2,3"
+  }
+ ]
+}

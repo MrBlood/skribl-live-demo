@@ -1,0 +1,94 @@
+{
+ "suite": "verify_him.py",
+ "only_var": "HIM_ONLY",
+ "breaks": [
+  {
+   "name": "control",
+   "parts": "7"
+  },
+  {
+   "name": "no-taps",
+   "parts": "7",
+   "file": "social/static/him.js",
+   "old": "does: ['pat', 130, 'pat', 130, 'pat', 650,",
+   "new": "does: [1430,"
+  },
+  {
+   "name": "taps-with-both",
+   "parts": "7",
+   "file": "social/static/him.js",
+   "old": "hand(HANDS[0], now.holdL); hand(",
+   "new": "hand(HANDS[0], now.holdL, now.pat); hand("
+  },
+  {
+   "name": "never-blinks",
+   "parts": "7",
+   "file": "social/static/him.js",
+   "old": "260, { eyes: 'shut' }, 200, { eyes: 'eyes' }, 500,",
+   "new": "960,"
+  },
+  {
+   "name": "blinks-twice",
+   "parts": "7",
+   "file": "social/static/him.js",
+   "old": "260, { eyes: 'shut' }, 200, { eyes: 'eyes' }, 500,",
+   "new": "260, 'blink', 150, 'blink', 500,"
+  },
+  {
+   "name": "smiles",
+   "parts": "7",
+   "file": "social/static/him.js",
+   "old": "400, { mouth: 'hm' }, 'lean', 700],",
+   "new": "400, 'lean', 700],"
+  },
+  {
+   "name": "never-looks-up",
+   "parts": "7",
+   "file": "social/static/him.js",
+   "old": "{ ms: 380, look: -5, low: -8 }, 1200,",
+   "new": "1580,"
+  },
+  {
+   "name": "never-looks-aside",
+   "parts": "7",
+   "file": "social/static/him.js",
+   "old": "{ ms: 320, look: 8, low: -2 }, 1000,",
+   "new": "1320,"
+  },
+  {
+   "name": "no-sigh",
+   "parts": "7",
+   "file": "social/static/him.js",
+   "old": "{ ms: 650, up: 1.25 }, 260, { ms: 900, up: 1.33 }, 450]",
+   "new": "2260]"
+  },
+  {
+   "name": "goes-away",
+   "parts": "7",
+   "file": "social/static/him.js",
+   "old": "{ ms: 900, up: 1.33 }, 450]",
+   "new": "{ ms: 900, up: 1.33 }, 450, 'duck', 1600, 'peek', 'lean']"
+  },
+  {
+   "name": "his-hand-cut-on-the-line",
+   "parts": "7",
+   "file": "social/static/him.js",
+   "old": "line: true, seen: [128, 78, 496, 288],",
+   "new": "line: true,"
+  },
+  {
+   "name": "two-hands-on-a-line",
+   "parts": "7",
+   "file": "social/static/him.js",
+   "old": "holds: 'one',",
+   "new": "holds: true,"
+  },
+  {
+   "name": "a-hop",
+   "parts": "7",
+   "file": "social/static/him.js",
+   "old": "return rise(place.stands || FACE, 560, mine, next);",
+   "new": "return rise(place.stands || FACE, 20, mine, next);"
+  }
+ ]
+}

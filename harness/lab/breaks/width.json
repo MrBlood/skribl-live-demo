@@ -1,0 +1,1 @@
+{"suite": "verify_leap.py", "only_var": "LEAP_ONLY", "breaks": [{"name": "control", "parts": "2"}, {"name": "as-it-was-live", "file": "social/static/leap.js", "old": "spot.style.width = Math.min(W, most) + 'px';", "new": "spot.style.width = W + 'px';", "parts": "2"}]}

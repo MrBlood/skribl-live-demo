@@ -1,0 +1,8 @@
+{"suite": "verify_him.py", "only_var": "HIM_ONLY", "breaks": [
+ {"name": "control", "parts": "2"},
+ {"name": "there-every-time", "file": "social/static/him.js", "old": "Date.now() - last >= WEEK && ", "new": "", "parts": "2"},
+ {"name": "a-glimpse-is-a-meeting", "file": "social/static/him.js", "old": "if (place.now) after(1500,", "new": "if (place.now) after(0,", "parts": "2"},
+ {"name": "never-met", "file": "social/static/him.js", "old": "window.localStorage.setItem(place.now, String(Date.now()));", "new": "", "parts": "2"},
+ {"name": "swapped-under-your-eyes", "file": "social/static/him.js", "old": " && box.parentNode.getBoundingClientRect().top > window.innerHeight", "new": "", "parts": "2"},
+ {"name": "both-of-them", "file": "social/static/social.css", "old": ".fo-caught.is-his .ic, .fo-caught:not(.is-his) .fo-him { display: none; }", "new": ".fo-caught.is-his .ic { display: none; }", "parts": "2"},
+ {"name": "there-though-nothing-is-kept", "file": "social/static/him.js", "old": "catch (e) { return; }\n    if (Date.now()", "new": "catch (e) { last = 0; }\n    if (Date.now()", "parts": "2"}]}

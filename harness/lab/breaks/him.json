@@ -1,0 +1,178 @@
+{
+ "suite": "verify_him.py",
+ "only_var": "HIM_ONLY",
+ "breaks": [
+  {
+   "name": "control",
+   "parts": "6,7,8,9,10"
+  },
+  {
+   "name": "hands-while-peeking",
+   "file": "social/static/him.js",
+   "old": "if (to > 1 && place.holds)",
+   "new": "if (place.holds)",
+   "parts": "7"
+  },
+  {
+   "name": "hands-on-a-line",
+   "file": "social/static/him.js",
+   "old": "{ line: true, holds: false, light: 16",
+   "new": "{ line: true, light: 16",
+   "parts": "7"
+  },
+  {
+   "name": "not-behind",
+   "file": "social/static/him.js",
+   "old": "g.lineTo(end, seen[1]); g.clip();",
+   "new": "g.lineTo(end, seen[1]);",
+   "parts": "7"
+  },
+  {
+   "name": "never-waves",
+   "file": "social/static/him.js",
+   "old": "'lean', 120, 'hello']",
+   "new": "'lean', 120]",
+   "parts": "7"
+  },
+  {
+   "name": "never-goes",
+   "file": "social/static/him.js",
+   "old": "ABOUT, ABOUT, ABOUT, ['duck', 1600])",
+   "new": "ABOUT, ABOUT, ABOUT, ABOUT, ABOUT, [])",
+   "parts": "7"
+  },
+  {
+   "name": "cut-off",
+   "file": "social/static/him.js",
+   "old": "seen: [128, 78, 496, 276], over: 322",
+   "new": "seen: [128, 104, 496, 250], over: 322",
+   "parts": "7"
+  },
+  {
+   "name": "line-not-drawn",
+   "file": "social/static/him.js",
+   "old": "first: [300, 'line', 250] }",
+   "new": "first: [300, { line: 1 }, 250] }",
+   "parts": "7"
+  },
+  {
+   "name": "never-ducks",
+   "file": "social/static/him.js",
+   "old": "return Math.abs(x) < 96 && y > -110 && y < 60;",
+   "new": "return false;",
+   "parts": "8"
+  },
+  {
+   "name": "ducks-at-anything",
+   "file": "social/static/him.js",
+   "old": "return Math.abs(x) < 96 && y > -110 && y < 60;",
+   "new": "return true;",
+   "parts": "8"
+  },
+  {
+   "name": "mouse-not-waited-for",
+   "file": "social/static/him.js",
+   "old": "if (by) return wait(); hid = false;",
+   "new": "hid = false;",
+   "parts": "8"
+  },
+  {
+   "name": "hands-under-the-button",
+   "file": "social/static/social.css",
+   "old": ".ae-him .him { z-index: 2; }",
+   "new": ".ae-him .him { z-index: 0; }",
+   "parts": "8"
+  },
+  {
+   "name": "press-is-his",
+   "file": "social/static/social.css",
+   "old": "width: 210px; height: 82px; pointer-events: none; }",
+   "new": "width: 210px; height: 82px; }",
+   "parts": "8"
+  },
+  {
+   "name": "light-in-front",
+   "file": "social/static/social.css",
+   "old": ".ae-him .him-light { z-index: -1;",
+   "new": ".ae-him .him-light { z-index: 3;",
+   "parts": "9"
+  },
+  {
+   "name": "light-stays",
+   "file": "social/static/him.js",
+   "old": "set(DOWN); box.classList.remove('is-lit'); then(); });",
+   "new": "set(DOWN); then(); });",
+   "parts": "9"
+  },
+  {
+   "name": "no-light",
+   "file": "social/static/him.js",
+   "old": "if (a === 'light') { box.classList.add('is-lit'); return next(); }",
+   "new": "if (a === 'light') { return next(); }",
+   "parts": "9"
+  },
+  {
+   "name": "light-by-day",
+   "file": "social/static/social.css",
+   "old": ".ae-him.is-lit .him-light { opacity: var(--him-lit); }",
+   "new": ".ae-him.is-lit .him-light { opacity: 1; }",
+   "parts": "9"
+  },
+  {
+   "name": "light-too-small",
+   "file": "social/static/him.js",
+   "old": "window.BloobyLight(k * 290, { fade: 124",
+   "new": "window.BloobyLight(k * 170, { fade: 84",
+   "parts": "9"
+  },
+  {
+   "name": "still-ducks",
+   "file": "social/static/him.js",
+   "old": "if (edge && !still) {\n      doc.addEventListener",
+   "new": "if (edge) {\n      doc.addEventListener",
+   "parts": "10"
+  },
+  {
+   "name": "still-is-down",
+   "file": "social/static/him.js",
+   "old": "return set({ up: FACE, holdL: place.holds ? 1 : 0, holdR: place.holds ? 1 : 0, line: 1 }); }",
+   "new": "return set({ line: 1 }); }",
+   "parts": "10"
+  },
+  {
+   "name": "a-gap",
+   "file": "social/static/him.js",
+   "old": "told(); }, function () { box.hidden = true; });",
+   "new": "told(); }, function () { });",
+   "parts": "10"
+  },
+  {
+   "name": "put-away-as-he-was",
+   "file": "social/static/him.js",
+   "old": "if (gone && edge && !still) {",
+   "new": "if (false) {",
+   "parts": "10"
+  },
+  {
+   "name": "files-everywhere",
+   "file": "social/templates/social/activity.html",
+   "old": "{% if not fresh and not earlier %}\n{{ him_files() }}{% endif %}",
+   "new": "\n{{ him_files() }}",
+   "parts": "6"
+  },
+  {
+   "name": "small-one-too",
+   "file": "social/templates/social/letters.html",
+   "old": "<h2 class=\"act-empty-title\" id=\"ltEmptyTitle\">",
+   "new": "<img class=\"si-icon\" src=\"{{ social_asset('blooby-icon-180.png') }}\" alt=\"\" width=\"64\" height=\"64\"><h2 class=\"act-empty-title\" id=\"ltEmptyTitle\">",
+   "parts": "6"
+  },
+  {
+   "name": "taller",
+   "file": "social/static/social.css",
+   "old": "display: block; width: 210px; height: 82px;",
+   "new": "display: block; width: 210px; height: 110px;",
+   "parts": "6"
+  }
+ ]
+}

@@ -1,0 +1,395 @@
+{
+ "suite": "verify_start.py",
+ "only_var": "START_ONLY",
+ "breaks": [
+  {
+   "name": "control",
+   "parts": "1,2,3,4,5,6"
+  },
+  {
+   "name": "words-stay",
+   "file": "skribl/static/lib/handwords.js",
+   "old": "  function leave() {\n    if (!starts) return;",
+   "new": "  function leave() {\n    return;",
+   "parts": "1"
+  },
+  {
+   "name": "words-pop-back",
+   "file": "skribl/static/styles.css",
+   "old": ".canvas-empty-hint.is-gone > *, .canvas-empty-hint.is-hand.is-gone > span:first-child { display: none; }",
+   "new": ".canvas-empty-hint.is-gone > * { display: none; }",
+   "parts": "1"
+  },
+  {
+   "name": "mist-starts-elsewhere",
+   "file": "skribl/static/lib/handwords.js",
+   "old": "cloud.style.top = -T + 'px';",
+   "new": "cloud.style.top = -T + 3 + 'px';",
+   "parts": "1"
+  },
+  {
+   "name": "mist-does-not-rise",
+   "file": "skribl/static/lib/inkmist.js",
+   "old": "b.y - b.up * (q * 0.55 + e * 0.45)",
+   "new": "b.y",
+   "parts": "1"
+  },
+  {
+   "name": "mist-has-no-violet",
+   "file": "skribl/static/lib/inkmist.js",
+   "old": "g.fillStyle = css(Math.min(1, q * 1.5),",
+   "new": "g.fillStyle = css(0,",
+   "parts": "1"
+  },
+  {
+   "name": "read-too-short",
+   "file": "skribl/static/lib/handwords.js",
+   "old": "var READ = 1150,",
+   "new": "var READ = 100,",
+   "parts": "1"
+  },
+  {
+   "name": "back-after-undo",
+   "file": "skribl/static/lib/handwords.js",
+   "old": "if (starts && !fresh) bare(); else again();",
+   "new": "again();",
+   "parts": "1"
+  },
+  {
+   "name": "mist-though-no-motion",
+   "file": "skribl/static/lib/handwords.js",
+   "old": "if (!here || reduce()) {",
+   "new": "if (!here) {",
+   "parts": "1"
+  },
+  {
+   "name": "no-mist-no-fade",
+   "file": "skribl/static/lib/handwords.js",
+   "old": "'SkriblInkMist').then(function () { ok(true); }, function () { ok(false); });\n      setTimeout(ok, 4000);",
+   "new": "'SkriblInkMist').then(function () { ok(true); }, function () {});",
+   "parts": "1"
+  },
+  {
+   "name": "mist-left-under-a-line",
+   "file": "skribl/static/lib/handwords.js",
+   "old": "    setTimeout(unmist, 320);",
+   "new": "    ",
+   "parts": "1"
+  },
+  {
+   "name": "undo-first",
+   "file": "skribl/templates/skribl/_skribl_fit_early.html",
+   "old": "      root.classList.add('on-paper');",
+   "new": "      ",
+   "parts": "2"
+  },
+  {
+   "name": "undo-shown-before-it-is-laid-out",
+   "file": "skribl/templates/skribl/_skribl_fit_boot.html",
+   "old": "  html:not(.skribl-fit) body:not(.letters-mode) :is(#undoBtn, #redoBtn, #undo, #redo) { visibility: hidden; animation: skribl-fit-late 0s linear 4s forwards; }\n",
+   "new": "",
+   "parts": "2"
+  },
+  {
+   "name": "fan-off-the-middle",
+   "file": "skribl/static/lib/paperpick.js",
+   "old": "btn.style.left = (a + z) / 2 + 'px';",
+   "new": "btn.style.left = (a + z) / 2 + 4 + 'px';",
+   "parts": "2"
+  },
+  {
+   "name": "fan-stays",
+   "file": "skribl/static/lib/paperpick.js",
+   "old": "return !hint.classList.contains('hidden') && undo.disabled && redo.disabled && hint",
+   "new": "return hint",
+   "parts": "2"
+  },
+  {
+   "name": "fan-after-undo",
+   "file": "skribl/static/lib/paperpick.js",
+   "old": "&& undo.disabled && redo.disabled && hint",
+   "new": "&& hint",
+   "parts": "2"
+  },
+  {
+   "name": "fan-over-a-draft",
+   "file": "skribl/templates/skribl/_skribl_fit_early.html",
+   "old": "if (fan && un && re && !(note && note.ink) &&",
+   "new": "if (fan && un && re &&",
+   "parts": "2"
+  },
+  {
+   "name": "tray-past-the-paper",
+   "file": "skribl/static/lib/paperpick.js",
+   "old": "Math.min(f.left + f.width / 2 - w / 2, right - w)",
+   "new": "f.left + f.width / 2 - w / 2",
+   "parts": "3"
+  },
+  {
+   "name": "tray-stays-for-a-line",
+   "file": "skribl/static/lib/paperpick.js",
+   "old": "if (!tray.hidden && !tray.contains(e.target) && !btn.contains(e.target)) open(false); }, true);",
+   "new": "}, true);",
+   "parts": "3"
+  },
+  {
+   "name": "escape-does-nothing",
+   "file": "skribl/static/lib/paperpick.js",
+   "old": "    if (e.key !== 'Escape' || !up()) return;\n",
+   "new": "    return;\n",
+   "parts": "3"
+  },
+  {
+   "name": "small-tray-cut",
+   "file": "skribl/static/styles.css",
+   "old": ".toolbar.tb-scroll .paper-tray,\n.flip-tools.tb-scroll .paper-tray,\n",
+   "new": "",
+   "parts": "3"
+  },
+  {
+   "name": "keys-have-no-focus",
+   "file": "skribl/static/lib/paperpick.js",
+   "old": "    if (up() && !e.detail) (opts",
+   "new": "    if (false) (opts",
+   "parts": "3"
+  },
+  {
+   "name": "no-turn",
+   "file": "skribl/static/lib/paperpick.js",
+   "old": "    if (can && ground().join() !== was.join()) T.off(sheet, was.slice(0, 3), words);\n",
+   "new": "",
+   "parts": "4"
+  },
+  {
+   "name": "sheet-ten-px-off",
+   "file": "skribl/static/lib/paperturn.js",
+   "old": "f = { left: f.left - o.left, top: f.top - o.top };",
+   "new": "",
+   "parts": "4"
+  },
+  {
+   "name": "sheet-catches",
+   "file": "skribl/static/styles.css",
+   "old": "z-index: 200; pointer-events: none; }",
+   "new": "z-index: 200; }",
+   "parts": "4"
+  },
+  {
+   "name": "turn-goes-on-under-a-line",
+   "file": "skribl/static/lib/paperturn.js",
+   "old": "    doc.addEventListener('pointerdown', end, true); global",
+   "new": "    global",
+   "parts": "4"
+  },
+  {
+   "name": "turns-though-no-motion",
+   "file": "skribl/static/lib/paperpick.js",
+   "old": "    if (brought || still.matches) return;\n    brought = true;\n    var js = doc.createElement('script');\n    js.src = tray.getAttribute('data-turn');\n    doc.head.appendChild(js);\n  }\n  function ground() { return (getComputedStyle(sheet).backgroundColor.match(/[\\d.]+/g) || []).map(Number); }\n  function plain() {\n    var r = sheet.getBoundingClientRect(), grid = doc.getElementById('gridBtn');\n    return !still.matches && ",
+   "new": "    if (brought) return;\n    brought = true;\n    var js = doc.createElement('script');\n    js.src = tray.getAttribute('data-turn');\n    doc.head.appendChild(js);\n  }\n  function ground() { return (getComputedStyle(sheet).backgroundColor.match(/[\\d.]+/g) || []).map(Number); }\n  function plain() {\n    var r = sheet.getBoundingClientRect(), grid = doc.getElementById('gridBtn');\n    return ",
+   "parts": "4"
+  },
+  {
+   "name": "turns-over-a-grid",
+   "file": "skribl/static/lib/paperpick.js",
+   "old": "&& !(grid && (grid.classList.contains('active') || grid.getAttribute('aria-checked') === 'true'))",
+   "new": "",
+   "parts": "4"
+  },
+  {
+   "name": "fan-front-does-not-follow",
+   "file": "skribl/static/lib/paperpick.js",
+   "old": "btn.style.setProperty('--fan-on', now); ",
+   "new": "",
+   "parts": "4"
+  },
+  {
+   "name": "words-stay-as-one-is-picked",
+   "file": "skribl/static/lib/paperpick.js",
+   "old": "function chosen(keys) { hint.classList.add('is-picked'); open(false, keys); }",
+   "new": "function chosen(keys) { open(false, keys); }",
+   "parts": "4"
+  },
+  {
+   "name": "fan-over-a-photo",
+   "file": "skribl/static/lib/paperpick.js",
+   "old": "      && !(photo && photo.classList.contains('loaded'));",
+   "new": ";",
+   "parts": "5"
+  },
+  {
+   "name": "fan-in-a-draw-back",
+   "file": "skribl/static/lib/paperpick.js",
+   "old": "&& hint.getClientRects().length > 0",
+   "new": "",
+   "parts": "5"
+  },
+  {
+   "name": "lilac-post",
+   "file": "skribl/static/styles.css",
+   "old": ".header #postBtn:disabled { opacity: 0; visibility: hidden; transition: opacity 0.25s ease, visibility 0s 0.25s; }",
+   "new": "",
+   "parts": "6"
+  },
+  {
+   "name": "new-has-no-words",
+   "file": "skribl/static/editor_menu.js",
+   "old": "  document.dispatchEvent(new CustomEvent('skribl:new'));   // (its paper says \"Draw anything\" again: lib/handwords.js)\n",
+   "new": "",
+   "parts": "1"
+  },
+  {
+   "name": "flip-new-has-no-words",
+   "file": "skribl/static/flip.js",
+   "old": "  document.dispatchEvent(new CustomEvent('skribl:new'));   // (its paper says \"Draw page 1\" again: lib/handwords.js)\n",
+   "new": "",
+   "parts": "1"
+  },
+  {
+   "name": "another-violet",
+   "file": "skribl/static/lib/handwords.js",
+   "old": "p.join() === '124,92,255' ? (dark ? [150, 126, 255] : [109, 76, 240]) : ",
+   "new": "",
+   "parts": "1"
+  },
+  {
+   "name": "another-mist",
+   "file": "skribl/static/lib/inkmist.js",
+   "old": "b.sway + q * 4",
+   "new": "b.sway + q * 5",
+   "parts": "1"
+  },
+  {
+   "name": "pinch-takes-the-fan",
+   "file": "skribl/static/flip.js",
+   "old": "  updateFlipEmptyHint();   // ...and an empty page is an empty page, its papers in the bar (as the Pad's)\n",
+   "new": "",
+   "parts": "2"
+  },
+  {
+   "name": "select-takes-the-fan",
+   "file": "skribl/static/flip.js",
+   "old": "  if (!document.body.classList.contains('stroking')) updateFlipEmptyHint();\n",
+   "new": "",
+   "parts": "2"
+  },
+  {
+   "name": "fan-cream-in-the-dark",
+   "file": "skribl/templates/skribl/_skribl_fit_early.html",
+   "old": "water || root.getAttribute('data-theme') === 'light' ? 1 : 0",
+   "new": "1",
+   "parts": "2"
+  },
+  {
+   "name": "watercolor-forgotten",
+   "file": "skribl/templates/skribl/_skribl_fit_early.html",
+   "old": "water || root.getAttribute('data-theme') === 'light' ? 1 : 0",
+   "new": "root.getAttribute('data-theme') === 'light' ? 1 : 0",
+   "parts": "2"
+  },
+  {
+   "name": "v-at-its-old-place",
+   "file": "skribl/static/lib/toolshelf.js",
+   "old": "pop.style.setProperty('--pop-point', ",
+   "new": "void (0, ",
+   "parts": "3"
+  },
+  {
+   "name": "papers-v-off",
+   "file": "skribl/static/styles.css",
+   "old": "  --pop-point: var(--from, 50%);",
+   "new": "  --pop-point: 50%;",
+   "parts": "3"
+  },
+  {
+   "name": "picker-shut-under-them",
+   "file": "skribl/static/lib/paperpick.js",
+   "old": "hint.classList.add('is-picked'); tray.classList.add('is-away'); said(false);",
+   "new": "chosen();",
+   "parts": "4"
+  },
+  {
+   "name": "no-guard-for-an-old-iphone",
+   "file": "skribl/static/lib/paperturn.js",
+   "old": "    if (!g || !g.roundRect) return;\n",
+   "new": "",
+   "parts": "4"
+  },
+  {
+   "name": "no-undo-without-its-file",
+   "file": "skribl/templates/skribl/_skribl_fit_early.html",
+   "old": "{ root.classList.remove('on-paper'); fan.hidden = true; }",
+   "new": "{ }",
+   "parts": "2"
+  },
+  {
+   "name": "early-press-lost",
+   "file": "skribl/templates/skribl/_skribl_fit_early.html",
+   "old": "fan.early = true;",
+   "new": "fan.other = true;",
+   "parts": "2"
+  },
+  {
+   "name": "papers-gone-after-undo",
+   "file": "skribl/static/lib/paperpick.js",
+   "old": "&& undo.disabled && hint.getClientRects()",
+   "new": "&& undo.disabled && redo.disabled && hint.getClientRects()",
+   "parts": "2"
+  },
+  {
+   "name": "fan-placed-before-the-bar-is",
+   "file": "skribl/templates/skribl/_skribl_fit_early.html",
+   "old": "(un.offsetLeft + re.offsetLeft + re.offsetWidth) / 2 + 'px'",
+   "new": "(un.offsetLeft + re.offsetLeft + re.offsetWidth) / 2 + 14 + 'px'",
+   "parts": "2"
+  },
+  {
+   "name": "notes-stay-over",
+   "file": "skribl/static/styles.css",
+   "old": "html.skribl-rising :is(.lc-note, .hs-banner) { opacity: 0; visibility: hidden; }\n",
+   "new": "",
+   "parts": "3"
+  },
+  {
+   "name": "colour-by-keys-no-focus",
+   "file": "skribl/static/lib/paperpick.js",
+   "old": "chosen(doc.activeElement === anyIn); return;",
+   "new": "chosen(false); return;",
+   "parts": "4"
+  },
+  {
+   "name": "apples-keys-lost",
+   "file": "skribl/static/lib/paperpick.js",
+   "old": "{ open(false); btn.focus(); if (e.key === 'Escape') e.stopPropagation(); return; }",
+   "new": "{ return; }",
+   "parts": "4"
+  },
+  {
+   "name": "snail-makes-new-wait",
+   "file": "skribl/static/lib/handwords.js",
+   "old": "if (!began || spent) { ok(); return; }",
+   "new": "if (!began) { ok(); return; }",
+   "parts": "1"
+  },
+  {
+   "name": "mist-of-nothing",
+   "file": "skribl/static/lib/handwords.js",
+   "old": "      if (!title.clientWidth) { bare(); return; }",
+   "new": "      ",
+   "parts": "1"
+  },
+  {
+   "name": "show-me-a-post-not-there",
+   "file": "skribl/static/lib/ask.js",
+   "old": "return b && b.disabled ? [",
+   "new": "return false ? [",
+   "parts": "6"
+  },
+  {
+   "name": "show-me-an-undo-not-there",
+   "file": "skribl/static/lib/ask.js",
+   "old": "function bare() { return document.documentElement.classList.contains('on-paper'); }",
+   "new": "function bare() { return false; }",
+   "parts": "6"
+  }
+ ]
+}

@@ -1,0 +1,248 @@
+{
+ "suite": "verify_blank.py",
+ "only_var": "BLANK_ONLY",
+ "breaks": [
+  {
+   "name": "control",
+   "parts": "1,2,4"
+  },
+  {
+   "name": "at-once",
+   "parts": "1",
+   "file": "skribl/templates/skribl/_skribl_vendor.html",
+   "old": "idle(blank);{% endif %} }, 2500);",
+   "new": "idle(blank);{% endif %} }, 900);"
+  },
+  {
+   "name": "though-drawn-on",
+   "parts": "1",
+   "file": "skribl/templates/skribl/_skribl_vendor.html",
+   "old": "if (!hint || hint.classList.contains('hidden') ||",
+   "new": "if (!hint ||"
+  },
+  {
+   "name": "on-a-face-too",
+   "parts": "1",
+   "file": "skribl/templates/skribl/_skribl_vendor.html",
+   "old": "if skribl_brand and not (face or paper or tune or letters) else None",
+   "new": "if skribl_brand else None"
+  },
+  {
+   "name": "in-any-order",
+   "parts": "1",
+   "file": "skribl/templates/skribl/_skribl_vendor.html",
+   "old": "{{ blank | tojson }}.forEach(",
+   "new": "{{ (blank | reverse | list) | tojson }}.forEach("
+  },
+  {
+   "name": "all-of-his-face",
+   "parts": "2",
+   "file": "social/static/him.js",
+   "old": "shy: false, top: 1, leaves: 'gone',\n    first: [100, 'light', 250, 'peek',",
+   "new": "shy: false, top: 1.26, leaves: 'gone',\n    first: [100, 'light', 250, 'lean',"
+  },
+  {
+   "name": "his-hands-too",
+   "parts": "2",
+   "file": "social/static/him.js",
+   "old": "over: 322, light: true, glow: [216, 1.55, 32], shy: false, top: 1, leaves: 'gone',\n    first: [100, 'light', 250, 'peek', 300,",
+   "new": "over: 322, holds: true, light: true, glow: [216, 1.55, 32], shy: false, top: 1, leaves: 'gone',\n    first: [100, 'light', 250, 'peek', { holdL: 1, holdR: 1 }, 300,"
+  },
+  {
+   "name": "a-hop",
+   "parts": "2",
+   "file": "social/static/him.js",
+   "old": "return rise(1, 600, mine, next); }",
+   "new": "return rise(1, 20, mine, next); }"
+  },
+  {
+   "name": "never-looks-up",
+   "parts": "2",
+   "file": "social/static/him.js",
+   "old": "300, { look: -7, low: -7 }, 1300, { look: 0, low: 0 }, 'blink'], does: ABOUT.concat([900, { look: -7, low: -7 }, 1500,",
+   "new": "300, 1300, 'blink'], does: ABOUT.concat([900, 1500,"
+  },
+  {
+   "name": "he-moves-the-words",
+   "parts": "2",
+   "file": "social/static/blank.js",
+   "old": "paper.appendChild(box);",
+   "new": "hint.appendChild(box); box.style.position = 'static'; box.style.height = '30px';"
+  },
+  {
+   "name": "he-is-too-low",
+   "parts": "2",
+   "file": "social/static/blank.js",
+   "old": "px;bottom:0;width:0;",
+   "new": "px;bottom:-9px;width:0;"
+  },
+  {
+   "name": "a-pen-is-nothing",
+   "parts": "3",
+   "file": "social/static/blank.js",
+   "old": "doc.addEventListener('pointerdown', begin, true); doc.addEventListener('keydown'",
+   "new": "doc.addEventListener('keydown'"
+  },
+  {
+   "name": "a-key-is-nothing",
+   "parts": "3",
+   "file": "social/static/blank.js",
+   "old": "doc.addEventListener('keydown', begin, true); doc.addEventListener('pointermove', near, true);",
+   "new": "doc.addEventListener('pointermove', near, true);"
+  },
+  {
+   "name": "a-mouse-near-is-nothing",
+   "parts": "3",
+   "file": "social/static/blank.js",
+   "old": "doc.addEventListener('keydown', begin, true); doc.addEventListener('pointermove', near, true);",
+   "new": "doc.addEventListener('keydown', begin, true);"
+  },
+  {
+   "name": "a-mouse-anywhere",
+   "parts": "3",
+   "file": "social/static/blank.js",
+   "old": "doc.addEventListener('pointermove', near, true);\n  window.addEventListener('resize', begin);",
+   "new": "doc.addEventListener('pointermove', begin, true);\n  window.addEventListener('resize', begin);"
+  },
+  {
+   "name": "another-size-is-nothing",
+   "parts": "3",
+   "file": "social/static/blank.js",
+   "old": "  window.addEventListener('resize', begin);\n",
+   "new": ""
+  },
+  {
+   "name": "something-on-it-is-nothing",
+   "parts": "3",
+   "file": "social/static/blank.js",
+   "old": "  watch.observe(hint, { attributes: true, attributeFilter: ['class'] });\n",
+   "new": ""
+  },
+  {
+   "name": "slowly-gone",
+   "parts": "3",
+   "file": "social/static/him.js",
+   "old": "if (a === 'gone') return duck(110, mine,",
+   "new": "if (a === 'gone') return duck(420, mine,"
+  },
+  {
+   "name": "comes-again",
+   "parts": "3",
+   "file": "social/static/blank.js",
+   "old": "    setTimeout(off, 400);\n  }\n",
+   "new": "    setTimeout(off, 400);\n    setTimeout(function () { if (blank()) { over = false; paper.appendChild(box); window.BloobyHim.look(paper); } }, 3000);\n  }\n"
+  },
+  {
+   "name": "he-catches-a-finger",
+   "parts": "4",
+   "file": "social/static/blank.js",
+   "old": "height:0;pointer-events:none;z-index:2'",
+   "new": "height:0;pointer-events:auto;z-index:2'"
+  },
+  {
+   "name": "no-light",
+   "parts": "5",
+   "file": "social/static/blank.js",
+   "old": "    return l < 0.14;",
+   "new": "    return false;"
+  },
+  {
+   "name": "light-on-all",
+   "parts": "5",
+   "file": "social/static/blank.js",
+   "old": "    return l < 0.14;",
+   "new": "    return true;"
+  },
+  {
+   "name": "light-too-small",
+   "parts": "5",
+   "file": "social/static/him.js",
+   "old": "glow: [216, 1.55, 32]",
+   "new": "glow: [150, 1.02, 10]"
+  },
+  {
+   "name": "over-the-words",
+   "parts": "6",
+   "file": "social/static/blank.js",
+   "old": "\n      && !said.some(",
+   "new": "\n      && !said.slice(9).some("
+  },
+  {
+   "name": "a-drawer-open",
+   "parts": "6",
+   "file": "social/static/blank.js",
+   "old": " && !root.classList.contains('skribl-covered')",
+   "new": ""
+  },
+  {
+   "name": "the-first-hint",
+   "parts": "6",
+   "file": "social/static/blank.js",
+   "old": ".skribl-hint.in, ",
+   "new": ""
+  },
+  {
+   "name": "turned-over",
+   "parts": "6",
+   "file": "social/static/blank.js",
+   "old": " && !doc.body.classList.contains('on-bloob')",
+   "new": ""
+  },
+  {
+   "name": "the-hello",
+   "parts": "6",
+   "file": "social/static/blank.js",
+   "old": " && !root.hasAttribute('data-hello-comes')",
+   "new": ""
+  },
+  {
+   "name": "the-card",
+   "parts": "6",
+   "file": "social/static/blank.js",
+   "old": ", .hs-banner:not([hidden])",
+   "new": ""
+  },
+  {
+   "name": "the-small-drawing",
+   "parts": "6",
+   "file": "social/static/blank.js",
+   "old": ".canvas-empty-once.is-on, ",
+   "new": ""
+  },
+  {
+   "name": "a-drawing-waiting",
+   "parts": "6",
+   "file": "social/static/blank.js",
+   "old": ", .othertab:not([hidden])",
+   "new": ""
+  },
+  {
+   "name": "nobody-asked",
+   "parts": "6",
+   "file": "social/static/blank.js",
+   "old": " || (navigator.webdriver && window.__bloobyBlankForce !== true)",
+   "new": ""
+  },
+  {
+   "name": "he-moves-all-the-same",
+   "parts": "7",
+   "file": "social/static/him.js",
+   "old": "        if (still) { box.classList.add('is-lit'); return set({ up: place.top ||",
+   "new": "        if (0) { box.classList.add('is-lit'); return set({ up: place.top ||"
+  },
+  {
+   "name": "still-and-lingers",
+   "parts": "7",
+   "file": "social/static/blank.js",
+   "old": "if (box.querySelector('canvas') && !still) box.dispatchEvent",
+   "new": "if (box.querySelector('canvas')) box.dispatchEvent"
+  },
+  {
+   "name": "no-picture-and-a-gap",
+   "parts": "7",
+   "file": "social/static/blank.js",
+   "old": "if (e.detail === 'none' || e.detail === 'gone') return off();",
+   "new": "if (e.detail === 'gone') return off();"
+  }
+ ]
+}

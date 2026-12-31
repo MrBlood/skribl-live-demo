@@ -1,0 +1,4 @@
+{"suite": "verify_leap.py", "only_var": "LEAP_ONLY", "breaks": [
+ {"name": "control", "parts": "5"},
+ {"name": "taken-away-in-his-fall", "file": "social/static/leap.js", "old": "    if (last.finished) last.finished.then(end, end); else last.onfinish = end;\n", "new": "    setTimeout(end, all - 150);\n", "parts": "5"},
+ {"name": "never-gets-up", "file": "social/static/leap.js", "old": "var top = at.times > 1 && !n ? at.up * 0.72 : at.up,", "new": "var top = at.up * 0.6,", "parts": "5"}]}

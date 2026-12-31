@@ -1,0 +1,5 @@
+{"suite": "verify_signed.py", "only_var": "SIGNED_ONLY", "breaks": [
+ {"name": "control", "parts": "4"},
+ {"name": "a-post-does-not-say", "file": "skribl/static/inlineplayer.js", "old": "          if (me.onphoto) me.onphoto();   // whoever", "new": "          // whoever", "parts": "4"},
+ {"name": "the-link-page-does-not-say", "file": "skribl/static/lib/linksides.js", "old": "  if (photo) photo.addEventListener('load', function () { if (me.onphoto) me.onphoto(); });\n", "new": "", "parts": "4"},
+ {"name": "the-name-does-not-hear", "file": "skribl/static/lib/signedname.js", "old": "    me.onphoto = shade; ", "new": "    ", "parts": "4"}]}

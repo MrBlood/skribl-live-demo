@@ -1,0 +1,15 @@
+{
+ "suite": "verify_jsstrip.py",
+ "breaks": [
+  {
+   "name": "control"
+  },
+  {
+   "name": "stripping loses the letters' spacing",
+   "file": "skribl/jsstrip.py",
+   "old": "    packed = lean.encode(\"utf-8\")\n    return packed if len(packed) < len(data) else data",
+   "new": "    packed = lean.replace(\"letter-spacing\", \"letter-spaciny\").encode(\"utf-8\")\n    return packed if len(packed) < len(data) else data"
+  }
+ ],
+ "only_var": "STRIP_NO_PARTS"
+}
