@@ -7,6 +7,7 @@
 .tab-panel > :not(.fl):not(.drawer-detent-handle) { transition: opacity .16s ease; }
 /* The papers', over an empty canvas (_skribl_paper_pick.html): its tray grows to it. Its little V glides with it, so --from is said to be a length. */
 @property --from { syntax: "<length>"; inherits: true; initial-value: 0px; }
+.paper-any { -webkit-tap-highlight-color: transparent; }
 .paper-any > .fl-door { inset: 0; border-radius: var(--r-control); }
 .paper-tray.fl-on { width: min(366px, calc(100vw - 20px)); }
 .paper-tray > :not(.fl) { transition: opacity .16s ease; }
@@ -14,7 +15,7 @@
 /* (Its foot is where a phone's own bar begins; read off here.) */
 .fl { position: absolute; left: 0; right: 0; z-index: 6; box-sizing: border-box; padding-bottom: var(--home-bar, env(safe-area-inset-bottom, 0px)); touch-action: none;
   user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-.paper-tray > .fl { padding-bottom: 0; }
+.paper-tray > .fl { padding-bottom: 0; bottom: 0; height: auto !important; overflow: hidden; overflow: clip; border-radius: 0 0 15px 15px; }      /* (as much of it as its tray has grown to) */
 .fl > canvas { position: absolute; left: 0; top: 0; display: block; cursor: pointer; touch-action: none; }
 /* The three sliders lie over what each is, unseen and under the hand: they are for the keys and for somebody who can't see it. The one the keys are on is ringed. */
 .fl-way { position: absolute; margin: 0; opacity: 0; pointer-events: none; }

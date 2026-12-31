@@ -575,7 +575,7 @@ with sync_playwright() as pw:
                 e.told()
                 kept = pg.evaluate("() => String(bgColor).toLowerCase()")
                 e.press(".fl-done")
-                pg.wait_for_function("() => document.getElementById('paperTray').hidden && !document.querySelector('.fl')", polling=30, timeout=5000)
+                pg.wait_for_function("() => document.getElementById('paperTray').matches('[hidden], .is-away') && !document.querySelector('.fl')", polling=30, timeout=5000)      # (in Safari it is out of sight, and hidden at the next press)
                 pg.wait_for_timeout(350)
                 away = pg.evaluate(LAID)
                 e.press("#paperBtn")
@@ -623,11 +623,11 @@ with sync_playwright() as pw:
             e.press("#paperBtn")
             pg.wait_for_timeout(500)
             way = pg.evaluate("""() => new Promise((ok) => { const t = document.getElementById('paperTray'), f = document.getElementById('paperBtn').getBoundingClientRect(), out = []; let t0 = 0; document.querySelector('.paper-any .fl-door').click();
-              requestAnimationFrame(function go(now) { t0 = t0 || now; const r = t.getBoundingClientRect(), v = getComputedStyle(t, '::after'); out.push([now - t0, r.left, r.top, r.left + 1 + parseFloat(v.left) + parseFloat(v.width) / 2 - f.left - f.width / 2]); now - t0 < 600 ? requestAnimationFrame(go) : ok(out); }); })""")
+              requestAnimationFrame(function go(now) { t0 = t0 || now; const r = t.getBoundingClientRect(), v = getComputedStyle(t, '::after'); out.push([now - t0, r.left, r.top, r.left + 1 + parseFloat(v.left) + parseFloat(v.width) / 2 - f.left - f.width / 2, (() => { const b = document.querySelector('.fl'), q = b && b.getBoundingClientRect(); return !b || q.left >= r.left - 1 && q.right <= r.right + 1 && q.top >= r.top - 1 && q.bottom <= r.bottom + 1 && /clip|hidden/.test(getComputedStyle(b).overflowX); })()]); now - t0 < 600 ? requestAnimationFrame(go) : ok(out); }); })""")
             e.end()
             first, last = way[0], way[-1]
             steps = [max(abs(q[k] - p_[k]) / max(1, abs(last[k] - first[k])) / max(1, (q[0] - p_[0]) / 16.7) for k in (1, 2)) for p_, q in zip(way, way[1:])]
-            check(f"{name}: it grows to it, and never hops, its V at the fan all the way", last[1] < first[1] - 20 and last[2] < first[2] - 60 and max(steps) < .3 and max(abs(q[3]) for q in way) <= 1.5 and all(q[1] <= p_[1] + 1 for p_, q in zip(way, way[1:])),
+            check(f"{name}: it grows to it, and never hops, its V at the fan all the way, and nothing of the flower is seen past it", all(q[4] for q in way) and last[1] < first[1] - 20 and last[2] < first[2] - 60 and max(steps) < .3 and max(abs(q[3]) for q in way) <= 1.5 and all(q[1] <= p_[1] + 1 for p_, q in zip(way, way[1:])),
                   json.dumps({"from": first, "to": last, "the furthest in a frame": round(max(steps), 2), "its V off by": round(max(abs(q[3]) for q in way), 1), "frames": len(way)}))
 
     b.close()
