@@ -817,6 +817,16 @@ def _first_look(pg, fr):
 
 with sync_playwright() as p:
     b = p.chromium.launch()
+    # THE WORDS STAY TO BE LOOKED AT HERE. A second or so after they are there they go to mist (verify_start holds that), and
+    # a busy machine looks later than that: so on these pages the mist's file is kept back, and they fade four seconds on.
+    _plain = b.new_context
+
+    def _stay(**kw):
+        ctx_ = _plain(**kw)
+        ctx_.route("**/inkmist.js*", lambda r: None)
+        return ctx_
+
+    b.new_context = _stay
     for route, name, sel, words in (("/skribl-pad", "Pad", "#canvas", "Draw anything"), ("/flip", "Flip", "#pad", "Draw page 1")):
         c = b.new_context(viewport={"width": 402, "height": 874}, color_scheme="dark")
         c.add_init_script(_HAND_FRAMES)

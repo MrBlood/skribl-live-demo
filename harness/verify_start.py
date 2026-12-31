@@ -47,7 +47,7 @@ SMALL, SIDE, TABLET = ({**PHONE, "viewport": {"width": w, "height": h}} for w, h
 MET = "try { localStorage.setItem('skribl_hints_seen_v1', JSON.stringify({ 'flip-intro': 1 })); } catch (e) {}"
 # Every frame from the first there is: whether a word of the paper's is painted, whose place Undo's is, whether the page has been laid out (nothing of these is shown before), the sheet in front of the fan beside the paper itself, and how far the fan is from the middle of their place.
 FRAMES = """(() => { const S = window.SEEN = [], on = (e) => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility === 'visible' && +getComputedStyle(e).opacity > .02;
-  (function look() { const h = document.querySelector('#canvasEmptyHint, #flipEmptyHint'), u = document.querySelector('#undoBtn, #undo'); if (h && u) S.push([+getComputedStyle(h).opacity > .02 && [...h.children].some(on), on(document.getElementById('paperBtn')), on(u), document.documentElement.classList.contains('skribl-fit'), getComputedStyle(document.querySelector('.pf-on') || h).fill, getComputedStyle(document.querySelector('.canvas-wrap') || document.getElementById('pad')).backgroundColor, ((f, a, z) => (f.left + f.right - a.left - z.right) / 2)((document.getElementById('paperBtn') || h).getBoundingClientRect(), u.getBoundingClientRect(), document.querySelector('#redoBtn, #redo').getBoundingClientRect())]); requestAnimationFrame(look); })(); })();"""
+  (function look() { const h = document.querySelector('#canvasEmptyHint, #flipEmptyHint'), u = document.querySelector('#undoBtn, #undo'), z = document.querySelector('#redoBtn, #redo'); if (h && u && z) S.push([+getComputedStyle(h).opacity > .02 && [...h.children].some(on), on(document.getElementById('paperBtn')), on(u), document.documentElement.classList.contains('skribl-fit'), getComputedStyle(document.querySelector('.pf-on') || h).fill, getComputedStyle(document.querySelector('.canvas-wrap') || document.getElementById('pad')).backgroundColor, ((f, a, z) => (f.left + f.right - a.left - z.right) / 2)((document.getElementById('paperBtn') || h).getBoundingClientRect(), u.getBoundingClientRect(), z.getBoundingClientRect())]); requestAnimationFrame(look); })(); })();"""
 # The mist as it was on the page the owner pressed and picked it from (Dec 30, "The empty Pad"; "Is the mist the exact same as in artifact?"): that page's own code, its two other ways left out.
 PRESSED = r"""function vapour(canvas, strokes, kind, ink, o) {
   const g = canvas.getContext('2d'), D = canvas.width / o.box[0], R = o.wide / 2; let seed = 7;
@@ -398,6 +398,7 @@ with sync_playwright() as pw:
             hops = {}
             for screen, kw in (("a phone", PHONE), ("a small one", SMALL), ("a tablet", TABLET), ("a desk", DESK)):
                 d = opened(path, **kw)
+                d.pg.wait_for_function("() => SEEN.filter((x) => x[1] && x[3]).length > 5", polling=50)      # (a slow machine has painted few by now)
                 at = [x[6] for x in d.pg.evaluate("() => SEEN") if x[3] and x[1]]
                 hops[screen] = round(sorted(abs(v) for v in at)[-2], 2) if len(at) > 3 else None      # (but for the one frame in which the smallest phones' bar is laid again, as it is found to scroll)
                 d.close()
