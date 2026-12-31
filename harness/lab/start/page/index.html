@@ -82,8 +82,8 @@ body[data-day="light"] .n, body[data-day="dark"] .d { display: none !important; 
 .fan svg { width: 36px; height: 34px; overflow: visible; }
 .fan[aria-expanded="true"] { background: var(--on); }
 .two .is-away { opacity: 0; transform: scale(.86); pointer-events: none; }
-.tray { position: absolute; right: 18px; bottom: 72px; padding: 11px 12px 12px; border-radius: 20px; background: var(--card); box-shadow: 0 0 0 .5px var(--line), 0 2px 5px rgba(20, 12, 50, .18); opacity: 0; transform: translateY(10px) scale(.96); transform-origin: 70% 100%; transition: opacity .18s ease, transform .26s cubic-bezier(.2, .9, .3, 1.15), visibility 0s .2s; visibility: hidden; }
-.tray.is-up { opacity: 1; transform: none; visibility: visible; transition-delay: 0s; }
+.tray { position: absolute; right: 18px; bottom: 72px; padding: 11px 12px 12px; border-radius: 20px; background: var(--card); box-shadow: 0 0 0 .5px var(--line), 0 2px 5px rgba(20, 12, 50, .18); opacity: 0; transform: translateY(10px) scale(.96); transform-origin: 70% 100%; transition: opacity .18s ease, transform .26s cubic-bezier(.2, .9, .3, 1.15); pointer-events: none; }
+.tray.is-up { opacity: 1; transform: none; pointer-events: auto; }
 .tray p { margin: 8px 0 0; font-size: 13px; font-weight: 500; text-align: center; color: var(--soft); }
 .chrome { transition: opacity .2s ease; }
 .pad.is-drawing .chrome { opacity: .12; }
@@ -126,7 +126,7 @@ body[data-day="light"] .n, body[data-day="dark"] .d { display: none !important; 
       <span class="two" id="two"><button class="u" id="undo" type="button" aria-label="Undo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-1"/></svg></button><button class="u" id="redo" type="button" aria-label="Redo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h1"/></svg></button><button class="fan" id="fan" type="button" aria-label="Choose the paper" aria-expanded="false"></button></span>
       <span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3.5" width="20" height="17" rx="3.5"/><circle cx="7" cy="8.3" r="1.5" fill="currentColor" stroke="none"/><path d="M2.4 15.5h2.4l1.4-3.4 1.7 6 1.8-8.4 1.8 7.6 1.6-4.8 1.5 3.6 1.5-2.4 1.3 1.8h4.4"/></svg></span>
     </div>
-    <div class="tray" id="tray"></div>
+    <div class="tray" id="tray" inert></div>
     <div class="home" aria-hidden="true"></div>
   </section>
   <div class="foot"><span>Tell me 1, 2 or 3 in our chat.</span><button type="button" id="over">Start over</button></div>

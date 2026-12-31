@@ -91,7 +91,7 @@
     const pen = dark() ? '#b7bccb' : '#3f3d52', others = PAPERS.map((p) => p[1]).filter((c) => c !== on).slice(0, 2), one = (c, a, x) => `<g transform="translate(${x} 0) rotate(${a} 18 30)"><rect x="10.5" y="4.5" width="15" height="21" rx="3.2" fill="${c}" stroke="${pen}" stroke-width="1.7"/></g>`;
     return `<svg viewBox="0 0 36 34" aria-hidden="true">${one(others[0], -20, -2)}${one(others[1], 20, 2)}${one(on, 0, 0)}</svg>`;
   }
-  const shut = () => { $('tray').classList.remove('is-up'); $('fan').setAttribute('aria-expanded', 'false'); };
+  const open = (o) => { $('tray').classList.toggle('is-up', o); $('tray').inert = !o; $('fan').setAttribute('aria-expanded', o); }, shut = () => open(false);
   function dress() {
     const blank = state === 'blank' && !lines.length, fans = blank && !gone.length && (way === 'paper' || way === 'words');
     $('rest').inert = state === 'drawing'; $('rec').inert = state !== 'drawing';
@@ -103,7 +103,7 @@
     const w = $('words'); if (way === 'now') w.querySelectorAll('[data-paper]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.paper === on));
     w.style.color = ''; const L = lum(on) > .3; w.style.setProperty('--hand', L ? 'rgba(20,23,29,.67)' : 'rgba(246,247,249,.55)'); w.style.setProperty('--sub', L ? 'rgba(20,23,29,.62)' : 'rgba(246,247,249,.5)');
   }
-  $('fan').onclick = () => { const o = !$('tray').classList.contains('is-up'); $('tray').classList.toggle('is-up', o); $('fan').setAttribute('aria-expanded', o); };
+  $('fan').onclick = () => open(!$('tray').classList.contains('is-up'));
   function picks(e) { const b = e.target.closest('[data-paper]'); if (!b) return; paper(b.dataset.paper); shut(); if (way === 'now') $('words').classList.add('is-gone'); }
   $('tray').addEventListener('click', picks); $('words').addEventListener('click', picks);
   ['tray', 'words'].forEach((i) => $(i).addEventListener('change', (e) => { if (e.target.type === 'color') { paper(e.target.value); shut(); if (way === 'now') $('words').classList.add('is-gone'); } }));
