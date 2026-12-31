@@ -168,9 +168,11 @@ def typed(q, words):
 
 
 def written(q, ed):
+    # (Watched from before the press: three letters at the quickest are written in a quarter of a second, and a box that is busy can look away for longer.)
+    q.evaluate("""() => { let on = false; window.WROTE = false; new MutationObserver((m, o) => { const now = document.body.classList.contains('text-writing');
+      if (now) on = true; else if (on) { window.WROTE = true; o.disconnect(); } }).observe(document.body, { attributes: true, attributeFilter: ['class'] }); }""")
     q.click("#txGo")
-    q.wait_for_function("() => document.body.classList.contains('text-writing')", timeout=5000)
-    q.wait_for_function("() => !document.body.classList.contains('text-writing')", timeout=60000)
+    q.wait_for_function("() => window.WROTE", timeout=65000)
     q.wait_for_timeout(300)
     return q.evaluate(LINES, ED[ed]["got"])
 
