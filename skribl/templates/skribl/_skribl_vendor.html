@@ -53,7 +53,10 @@
 
    AND WHAT A LINE TAKEN BACK DOES ON ITS WAY (Dec 31; lib/takeback.js), once the
    page is up and idle: nobody can undo a line before there is one, and until it
-   is here Undo is what it was. #}
+   is here Undo is what it was. AND THE FLOWER the rainbow in a drawer opens into
+   (the same day; lib/flower.js, which asks for its own look, `flowercss`, and
+   changes nothing until that is here): until then, and where either never comes,
+   the rainbow is the device's own colours, as it was. #}
 <script nonce="{{ csp_nonce }}">
   {#- Content-busted URLs, resolved server-side. Presence here means the file is
       deployed and reachable — which is exactly what the export sheet needs to
@@ -70,6 +73,8 @@
     tostudio: {{ skribl_asset('lib/tostudio.js') | tojson }},
     textlook: {{ skribl_asset('lib/textlook.js') | tojson }},
     takeback: {{ skribl_asset('lib/takeback.js') | tojson }},
+    flower: {{ skribl_asset('lib/flower.js') | tojson }},
+    flowercss: {{ skribl_asset('flower.css') | tojson }},
     {%- if bloob_goes|default(false) %}
     describe: {{ skribl_asset('lib/describe.js') | tojson }},
     describecss: {{ skribl_asset('describe.css') | tojson }},
@@ -149,7 +154,7 @@
     var idle = function (f) { if (window.requestIdleCallback) window.requestIdleCallback(f, { timeout: 4000 }); else setTimeout(f, 1200); };
     var moves = ['pointerdown', 'pointermove', 'keydown'], t;
     function come() { window.skriblLoadHelp().catch(function () { /* asked for again as it is needed */ }); }
-    idle(function () { window.skriblLoadVendor('takeback').catch(function () { /* Undo is what it was */ }); });
+    ['takeback', 'flower'].forEach(function (n) { idle(function () { window.skriblLoadVendor(n).catch(function () { /* Undo, or the rainbow, is what it was */ }); }); });
     {#- Its own address asks for it (?help=1, the site's rows for a visitor: lib/ask.js opens it as it starts). #}
     if (/[?&]help=1(&|$)/.test(location.search)) { come(); return; }
     function deaf() { clearTimeout(t); moves.forEach(function (e) { document.removeEventListener(e, still, true); }); }
