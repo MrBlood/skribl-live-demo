@@ -540,17 +540,19 @@ code they describe changes; a config check before a release) and not its maratho
 Conversations are not the memory; these files are. Prefer a fresh session
 reading them over a long one carrying a compacted summary. AND OFFER IT: on Dec
 23 the owner had to ask ("We've compacted the conversation a bunch is there a
-way to start another session?"). At a natural stop in a long session, say so
-and offer the handoff, before it is asked. (Dec 24, again: the stop was a
-merge at 3:44 PM, and the owner asked at 4:35. Dec 26, a third time: the
-conversation had been shortened once, and the owner asked first, "We should
-start a new session when you can".) AND CAL OPENS IT. (Dec 30, told that it was
-time and given a line to paste: "Why aren't you just starting the new session?")
-(Dec 31, asked for beforehand: "let me know about when to tidy up and start a new
-session". The hour of it is said with the last piece: "about 6:15 AM".)
-Once the handoff is on main, open the next one, at max effort, read its level
-back, and give the owner its link; what waited on their yes is finished where
-the yes was given.
+way to start another session?"). At a natural stop in a long session, say so and
+offer the handoff, before it is asked. (Dec 24, again: the stop was a merge at
+3:44 PM, and the owner asked at 4:35. Dec 26, a third time: the conversation had
+been shortened once, and the owner asked first, "We should start a new session
+when you can". Dec 31, a fourth: shortened at 8:29, the hour was in Cal's plan
+and in no message, and at 9:15 the owner asked. So THE FIRST MESSAGE AFTER A
+CONVERSATION HAS BEEN SHORTENED SAYS THE HOUR.) AND CAL OPENS IT. (Dec 30, told
+that it was time and given a line to paste: "Why aren't you just starting the
+new session?") (Dec 31, asked for beforehand: "let me know about when to tidy up
+and start a new session". The hour of it is said with the last piece: "about
+6:15 AM".) Once the handoff is on main, open the next one, at max effort, read
+its level back, and give the owner its link; what waited on their yes is
+finished where the yes was given.
 
 ## How work ships here
 
@@ -705,6 +707,14 @@ that local run is what justifies CI's PR-side trim.
   drawn on while its later files come, one behind the other: a call from an early
   one into a later one says `window.name &&` first. (#1474: the first line lost;
   `verify_padopen` holds a file back and draws.)
+- **WHAT IS LAID OVER A CONTROL TAKES ITS REFUSALS WITH IT**: the control's id
+  and its class are looked for in every script, and what each asks of it is
+  asked of the new thing too. (The Flower, Dec 31, before anybody met it: a
+  button of its own over the rainbow walked around "The background is
+  theirs.", and a draw-back's paper opened a flower that changed nothing.
+  `verify_socialdrawback` 16.) AND A THING THAT CAN BE OPENED IS CLOSED BY
+  ESCAPE FROM EACH WAY IN: opened with a mouse, the keys are nowhere, and a
+  listener of its own hears nothing.
 - **WHAT MAKES A VIDEO RUNS EVERY SUITE THAT MAKES ONE**: `grep -l
   "exportVideo\|SkriblMp4\|MAKE_VIDEO" harness/*.py`, and read the scripts of the
   lanes that run only after a merge (`firefox_smoke.py`, `webkit_smoke.py`):
