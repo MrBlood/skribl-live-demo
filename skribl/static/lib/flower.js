@@ -91,20 +91,21 @@
 
   /* ---- The petals ---- */
   /* Twelve dabs: how far a dab's left side and then its right stand from its middle, at fifteen places from where the pen came down (AT) to where it was lifted, in four hundredths
-     of its length. */
+     of its length. EVENED (the owner, Dec 31: "Are the petals supposed to be uniform size?"): each leaned its own way, so one hid more of its neighbour than the next did. Each stands
+     straight on its middle now, and halfway to the shape of the twelve together; its edges are the hand's. */
   var AT = [0.004, 0.03, 0.08, 0.16, 0.26, 0.37, 0.48, 0.58, 0.68, 0.77, 0.85, 0.91, 0.955, 0.985, 0.997], DABS = [
-    [-9,-22,-28,-34,-45,-55,-67,-79,-88,-90,-87,-80,-66,-49,-35,9,22,27,28,28,31,35,41,46,48,45,38,25,7,-7],
-    [-8,-21,-26,-30,-36,-42,-50,-57,-64,-65,-63,-55,-42,-26,-12,8,21,25,27,30,36,43,51,58,61,62,57,45,28,14],
-    [-8,-22,-27,-30,-38,-46,-52,-56,-57,-53,-42,-30,-17,0,13,8,22,26,28,29,34,42,55,69,82,88,83,70,54,40],
-    [-9,-22,-27,-27,-28,-32,-34,-38,-43,-42,-37,-29,-16,1,15,9,22,28,34,42,52,66,78,88,93,93,87,74,56,42],
-    [-9,-22,-28,-33,-39,-46,-52,-60,-63,-63,-56,-47,-34,-18,-4,9,22,26,27,29,35,44,52,64,69,71,65,53,36,22],
-    [-9,-23,-29,-33,-37,-43,-51,-59,-65,-67,-64,-56,-43,-25,-12,9,23,28,31,37,45,54,64,72,74,70,62,49,31,17],
-    [-9,-22,-28,-32,-37,-44,-53,-62,-72,-76,-75,-69,-55,-38,-25,9,22,27,28,32,39,45,52,57,57,53,46,33,16,2],
-    [-9,-22,-28,-33,-39,-45,-54,-62,-68,-68,-62,-55,-42,-24,-10,9,22,27,28,31,39,46,55,64,68,68,61,48,31,17],
-    [-9,-22,-26,-25,-23,-22,-26,-35,-46,-54,-59,-52,-39,-22,-8,9,22,29,37,50,63,75,82,87,84,76,65,51,34,20],
-    [-9,-22,-28,-35,-44,-53,-63,-70,-75,-73,-67,-58,-44,-27,-13,9,22,26,27,29,33,38,48,59,65,66,60,47,29,15],
-    [-9,-23,-27,-29,-32,-38,-48,-62,-74,-82,-85,-78,-64,-47,-33,9,23,28,33,41,49,55,61,63,61,52,41,27,10,-4],
-    [-8,-21,-27,-30,-33,-38,-44,-51,-58,-60,-58,-52,-40,-23,-9,8,21,26,29,34,43,51,59,67,69,67,61,48,31,18]], SHAPES = null;
+    [-9,-22,-27,-31,-36,-43,-52,-61,-68,-70,-68,-60,-47,-30,-16,9,22,27,30,34,40,48,56,63,65,62,55,42,25,11],
+    [-9,-22,-27,-31,-36,-42,-50,-58,-66,-68,-66,-59,-46,-28,-14,9,22,27,30,35,42,49,58,65,67,66,59,46,28,14],
+    [-8,-22,-27,-30,-35,-42,-49,-57,-64,-66,-62,-54,-41,-24,-10,8,22,27,30,34,40,48,57,65,69,68,60,47,30,17],
+    [-9,-22,-27,-30,-34,-41,-48,-56,-63,-65,-62,-54,-41,-24,-10,9,22,27,31,36,43,52,60,68,71,69,61,48,31,17],
+    [-9,-22,-28,-31,-36,-42,-50,-58,-65,-67,-64,-56,-44,-26,-12,9,22,27,30,34,41,49,57,65,68,66,59,46,29,15],
+    [-9,-22,-27,-31,-35,-42,-50,-58,-65,-67,-64,-57,-44,-27,-14,9,22,27,30,35,42,50,59,66,68,65,58,45,28,14],
+    [-9,-22,-28,-31,-35,-42,-50,-58,-66,-69,-66,-60,-46,-29,-15,9,22,28,30,35,42,49,57,65,66,64,57,43,26,12],
+    [-9,-22,-27,-31,-36,-42,-50,-58,-66,-68,-65,-57,-44,-27,-13,9,22,27,30,34,41,49,58,65,68,65,58,45,28,14],
+    [-9,-22,-27,-30,-34,-39,-47,-55,-63,-66,-65,-57,-44,-27,-13,9,22,27,31,37,44,52,60,68,70,67,58,45,28,14],
+    [-9,-22,-27,-31,-36,-43,-51,-59,-66,-68,-65,-58,-44,-27,-14,9,22,27,30,35,41,48,56,64,67,65,58,45,28,14],
+    [-9,-22,-26,-30,-34,-41,-49,-58,-66,-69,-67,-59,-46,-30,-16,9,22,27,30,35,42,50,58,64,66,63,55,42,25,12],
+    [-9,-22,-28,-31,-35,-42,-49,-57,-65,-67,-65,-58,-45,-28,-13,9,22,27,31,35,42,50,58,66,68,66,59,46,28,14]], SHAPES = null;
   function shapes() {
     return SHAPES = SHAPES || DABS.map(function (d) {
       var n = AT.length, pts = AT.map(function (y, i) { return [d[i] / 4, -100 * y]; }).concat(AT.map(function (y, i) { return [d[n + i] / 4, -100 * y]; }).reverse()), m = pts.length, p = new Path2D(), wide = 0;
@@ -146,7 +147,7 @@
       '<input type="color" aria-label="More: this device’s own colors"></label><button type="button" class="fl-done">Done</button>';
     cv.setAttribute('aria-hidden', 'true'); box.insertBefore(cv, box.firstChild);
     var ways = box.querySelectorAll('.fl-way'), more = box.querySelector('.fl-more input'), dot = box.querySelector('.fl-more .color-custom');
-    RINGS.forEach(function (r, i) { for (var j = 0; j < r.n; j++) petals.push({ i: i, j: j, r: r, h: (j + (i % 2 ? 0.5 : 0)) / r.n * TAU, k: (j * 5 + i * 3) % DABS.length, lean: Math.sin(j * 12.9 + i * 78.2) * 0.03, long: 1 + Math.sin(j * 4.7 + i * 2.1) * 0.018, up: 0 }); });
+    RINGS.forEach(function (r, i) { for (var j = 0; j < r.n; j++) petals.push({ i: i, j: j, r: r, h: (j + (i % 2 ? 0.5 : 0)) / r.n * TAU, k: (j * 5 + i * 3) % DABS.length, lean: Math.sin(j * 12.9 + i * 78.2) * 0.012, up: 0 }); });
 
     /* Where it is: from under the drawer's grip to its foot, or as much of that as the screen shows over a phone's own bar. A drawer too low for it grows while it is up. */
     function fit() {
@@ -184,17 +185,22 @@
       var all = quick ? going ? 1 - clamp(e / 120, 0, 1) : clamp(e / 120, 0, 1) : 1, part_ = quick ? 1 : going ? 1 - clamp((e - 60) / 210, 0, 1) : clamp(e / 260, 0, 1), way = going ? ease(part_) : 1 - Math.pow(1 - part_, 3), x = mix(from[0], geo.x, way), y = mix(from[1], geo.y, way);
       if (going || e < 900) busy = true;
       g.setTransform(geo.z, 0, 0, geo.z, 0, 0); g.clearRect(0, 0, geo.w, geo.h); g.lineJoin = g.lineCap = 'round'; g.globalAlpha = all;
-      petals.forEach(function (p) {
-        var k = quick ? 1 : going ? ease(1 - clamp((e - p.i * 26) / 170, 0, 1)) : clamp((e - 70 - (2 - p.i) * 62 - (p.j * 7 % p.r.n) / p.r.n * 70) / 330, 0, 1), c, l, len, sh, much, line_;
-        p.up = near(p.up, at && at.petal === p ? 1 : over === p ? 0.6 : 0);
+      /* Each petal lies over the one before it, all the way round: so the first of a ring is over the last of it, by the half of it that is toward it (`again`), and there is no
+         first and no last. */
+      function lay(p, again) {
+        var k = quick ? 1 : going ? ease(1 - clamp((e - p.i * 26) / 170, 0, 1)) : clamp((e - 70 - (2 - p.i) * 62 - (p.j * 7 % p.r.n) / p.r.n * 70) / 330, 0, 1), sh = S[p.k], len = (p.r.z - p.r.a) * R, a, much, c, rim;
+        if (!again) p.up = near(p.up, at && at.petal === p ? 1 : over === p ? 0.6 : 0);
         if (!going && !quick && k > 0) k = 1 + 2.2 * Math.pow(k - 1, 3) + 1.2 * (k - 1) * (k - 1);      // (a little past, and back)
         if (k <= 0.02) return;
-        c = colour(p.h, p.r.s, shown); sh = S[p.k]; len = (p.r.z - p.r.a) * R * p.long; much = 1 + p.up * 0.09; l = len / 100 * k * much;
-        g.save(); g.translate(x, y); g.rotate(p.h + TURN + Math.PI / 2 + p.lean + (1 - k) * -0.7); g.translate(0, -p.r.a * R * k); g.scale(TAU * p.r.z * R / p.r.n * p.r.w / sh.wide * k * much, l);
+        a = p.h + TURN + p.lean + (1 - k) * -0.7; much = 1 + p.up * 0.09; c = colour(p.h, p.r.s, shown); rim = edge(c);
+        g.save(); g.translate(x, y);
+        if (again) { g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, R * 1.3, a - Math.PI / 3, a); g.closePath(); g.clip(); }
+        g.rotate(a + Math.PI / 2); g.translate(0, -p.r.a * R * k); g.scale(TAU * p.r.z * R / p.r.n * p.r.w / sh.wide * k * much, len / 100 * k * much);
         g.strokeStyle = ground; g.lineWidth = 260 / len; g.stroke(sh.path); g.fillStyle = c; g.fill(sh.path);
-        line_ = edge(c); if (line_) { g.strokeStyle = line_; g.lineWidth = 100 / len; g.stroke(sh.path); }
+        if (rim) { g.strokeStyle = rim; g.lineWidth = 100 / len; g.stroke(sh.path); }
         g.restore();
-      });
+      }
+      petals.forEach(function (p, i) { lay(p); if (p.j === p.r.n - 1) lay(petals[i - p.j], true); });
       // Its heart: the ink in hand.
       var r = mix(from[2], R * 0.175, way) * (1 + press * 0.06), i, a, own = edge(hex, true);
       g.beginPath();

@@ -1,6 +1,6 @@
 /* THE FLOWER OF INKS, in a drawer's place while it is open (lib/flower.js, which asks for this; the owner, Dec 31). What is drawn is drawn there; this is
    where it stands, the door over each rainbow, and the two words beside it. */
-.fl-door { position: absolute; inset: -8px; z-index: 2; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+.fl-door { position: absolute; inset: -8px; z-index: 2; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 @media (max-width: 640px) { .bg-custom-wrap > .fl-door { inset: -9px; } .color-custom-wrap > .fl-door { inset: -10px; } }
 /* What is under it goes, and is there again as it folds. (Its grip stays: it closes the drawer, as ever.) */
 .tab-panel.fl-on > :not(.fl):not(.drawer-detent-handle) { opacity: 0; pointer-events: none; }
