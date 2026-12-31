@@ -619,7 +619,7 @@ with sync_playwright() as pw:
             SET = "(c) => { const i = document.querySelector('#paperTray input'); i.value = c; ['input', 'change'].forEach((k) => i.dispatchEvent(new Event(k, { bubbles: true }))); }"
             FOCUS = "() => document.activeElement.id || document.activeElement.tagName"
             keys = {}
-            for engine, more in (("theirs", ""), ("Apple's", APPLE)):
+            for engine, more in (("theirs", APPLE.replace("Apple Computer, Inc.", "Google Inc.")), ("Apple's", APPLE)):
                 s = opened(path, init=MET + more, **DESK)
                 s.pg.locator("#paperBtn").focus()
                 s.pg.keyboard.press("Enter")
