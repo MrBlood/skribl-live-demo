@@ -136,7 +136,7 @@ is waiting on the owner).
 
 ## The owner's words, all of them
 
-242 quotes: 197 gathered and checked against their sources on Dec 1, 2026,
+243 quotes: 197 gathered and checked against their sources on Dec 1, 2026,
 one added Dec 12 (the Studio), three Dec 13 (blooby.app only), three Dec 19
 (a drawing's words, the .bloob; tidying before a new session; a key for a
 certificate of authenticity), three Dec 20 (questions about direction:
@@ -154,9 +154,10 @@ tells its outcome, section 4), four Dec 26 (max effort, always, one of them
 said Dec 20, section 5; letters that are Blooby, section 3;
 the question of that evening, section 7, 24), one Dec 27 (the words' editor
 as an art form of its own, section 1), one Dec 28 (a high class museum,
-section 3), and eight Dec 30 (what Blooby never has, two of what he can say
+section 3), eight Dec 30 (what Blooby never has, two of what he can say
 without a word, how rare he is, section 3; a paper with nothing on it to start
-with, and the words on it going to mist, section 4; two platforms or one, section 7, 25).
+with, and the words on it going to mist, section 4; two platforms or one, section 7, 25),
+and one Dec 31 (ideas of Cal's own, section 5).
 Sources are file:line as they stood that day; DECISIONS.md only grows at the
 bottom, so its numbers hold. The other files are edited above their lines, so
 a `FUTURE.md:2398` or a `WORKING-AGREEMENTS.md:93` is read at the commit of
@@ -520,6 +521,7 @@ a DECISIONS.md line; Dec 22's name a section (`FUTURE.md` 6bg) and a DECISIONS.m
 - "1 is good, 2 is good" — (undated) — `WORKING-AGREEMENTS.md:33`
 - "I love your picks. Yes to all. Once you finish up, I would like to do a color cris audit." — Nov 21, 11:16 AM — `DECISIONS.md:51034`
 - "Your picks are great." — Nov 13 — `DECISIONS.md:38378`
+- "Yes please it looks great.  I like that you got creative and suggested that improvement.  It looks polished, it's fun, powerful, kind and all things that are good.  If you have great ideas like that, continue to share and innovate" — Dec 31, 8:28 AM — `DECISIONS.md`, "A color picker that blooms, shown"
 - Of two mocked link-page canvases: "Neither of these is acceptable. We'll hold off on this until the seal is done." — (undated; after v329) — `DECISIONS.md:27037`
 - What the owner reports from the phone, which WORKING-AGREEMENTS treats as a stale page until proven otherwise: "It doesn't show on my phone" — (undated) — `WORKING-AGREEMENTS.md:68`
 

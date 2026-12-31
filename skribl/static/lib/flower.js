@@ -65,7 +65,8 @@
     while (d > INK[i][0] && i < INK.length - 1) i++;
     return mix(INK[i - 1][1], INK[i][1], ease((d - INK[i - 1][0]) / (INK[i][0] - INK[i - 1][0])));
   }
-  /* `h` its hue, `s` how strong (0 is white, 1 the strongest there is), `tone` 1 white, 0 as ink, -1 black. Up from the ink it has its own light first, and then it pales. */
+  /* `h` its hue, `s` how strong (0 is white, 1 the strongest there is, but for a few deep blues that go a hair further), `tone` 1 white, 0 as ink, -1 black. Up from the ink it has
+     its own light first, and then it pales. */
   function part(h, s) { var a = (1 - ink(h)) * s; return a / (a + (1 - pure(h)[0]) * s + 0.02); }
   function colour(h, s, tone) {
     var p = pure(h), k = 1 - (1 - ink(h)) * s, q = part(h, s), v = tone < 0 ? k * (1 + tone) : tone < q ? mix(k, 1, tone / q) : 1, w = tone > q ? (tone - q) / (1 - q) : 0;
@@ -75,7 +76,7 @@
   function read(hex) {
     var c = lab(rgbOf(hex)), C = Math.sqrt(c[1] * c[1] + c[2] * c[2]), h = round(Math.atan2(c[2], c[1])), p, s, v, k;
     if (C < 0.012) return { h: 5.1, s: 0, tone: clamp(c[0] - 1, -1, 0) };
-    p = pure(h); s = clamp(C / (c[0] * p[1] + C * (1 - p[0])), 0, 1); v = C / (p[1] * s); k = 1 - (1 - ink(h)) * s;
+    p = pure(h); s = Math.min(1.05, C / (c[0] * p[1] + C * (1 - p[0]))); v = C / (p[1] * s); k = 1 - (1 - ink(h)) * s;
     return { h: h, s: s, tone: clamp(v >= k ? k > 0.999 ? 0 : part(h, s) * (v - k) / (1 - k) : v / k - 1, -1, 1) };
   }
   /* Said, for somebody who can't see it. */
@@ -129,7 +130,7 @@
     var i = 1;
     if (d <= OUT[0][0]) return 0;
     while (d > OUT[i][0] && i < OUT.length - 1) i++;
-    return clamp(mix(OUT[i - 1][1], OUT[i][1], (d - OUT[i - 1][0]) / (OUT[i][0] - OUT[i - 1][0])), 0, 1);
+    return d > 1 ? Math.min(1.05, 0.8 + d / 5) : clamp(mix(OUT[i - 1][1], OUT[i][1], (d - OUT[i - 1][0]) / (OUT[i][0] - OUT[i - 1][0])), 0, 1);
   }
   function seen(tone) { return clamp(tone, -0.62, 0.56); }      // (as far as the petals go: they never go out, nor quite to white)
 
@@ -162,7 +163,7 @@
       var R = Math.min(most, (h - 8) / 2), z = Math.min(3, W.devicePixelRatio || 1), A = R + 32, dr = wrap.getBoundingClientRect();
       box.style.top = panel.scrollTop + top + 'px'; box.style.height = h + 'px';
       cv.width = Math.round(w * z); cv.height = Math.round(h * z); cv.style.width = w + 'px'; cv.style.height = h + 'px';
-      geo = { w: w, h: h, x: Math.max(8, (w - 2 * R - 146) / 2 + 24) + R, y: h / 2, R: R, z: cv.width / w, A: A, a: -Math.asin((R - 5) / A), b: Math.asin((R - 7) / A) };
+      geo = { w: w, h: h, x: Math.max(8, (w - 2 * R - 146) / 2 + 24) + R, y: h / 2, R: R, z: cv.width / w, A: A, a: -Math.asin((R - 6) / A), b: Math.asin((R - 11) / A) };      // (its knob is whole at both ends)
       from = [dr.left + dr.width / 2 - pr.left, dr.top + dr.height / 2 - pr.top - top, dr.width / 2];
       [ways[0], ways[1]].forEach(function (e, i) { e.style.cssText = 'left:' + (geo.x - R) + 'px;top:' + (geo.y - R + i * R) + 'px;width:' + 2 * R + 'px;height:' + R + 'px'; });
       ways[2].style.cssText = 'left:' + (geo.x + R + 14) + 'px;top:' + (geo.y - R) + 'px;width:34px;height:' + 2 * R + 'px';

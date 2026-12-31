@@ -61,6 +61,15 @@ not. Never make the owner feel slow for asking.
   catches half-pixel drift by eye. Show "now" beside each option.
 - Give two or three options and **recommend one**, with the reason. If the owner's
   question points to a better option than the ones offered, say so and add it.
+- **IDEAS OF CAL'S OWN ARE WANTED, AND SHOWN LIKE ANY OTHER.** The owner, Dec
+  31, of a color picker whose petals were dabs of the real brush, where circles
+  had been promised: "Yes please it looks great.  I like that you got creative
+  and suggested that improvement.  It looks polished, it's fun, powerful, kind
+  and all things that are good.  If you have great ideas like that, continue to
+  share and innovate". Cal's reading of it, until the owner says otherwise: when
+  the making shows something better than was promised, it is made, said in the
+  same breath as the promise, and shown; and it waits for their yes like
+  anything else.
 - Batch the owner's choices into one short list with defaults, so "all yes" is a
   complete answer. Before bedtime, ask for everything at once. Or, when the
   owner says so ("Ask me one at a time", Nov 29), one question at a time, each
@@ -508,7 +517,7 @@ code they describe changes; a config check before a release) and not its maratho
 ## Start here (read order for a new session)
 
 0. **`docs/MISSION.md`**: what we're doing here, in the owner's own words:
-   the mission, the vibe, every principle, and 242 of their quotes with their
+   the mission, the vibe, every principle, and 243 of their quotes with their
    sources. Read it first, and be ready to say it back to the owner. Then the
    newest "Handoff" entry at the bottom of `DECISIONS.md`: where things stand.
 1. **`START-HERE.md`**: the session primer and the tree's current state. Its
