@@ -280,6 +280,7 @@ with sync_playwright() as pw:
                     s.close()
         long = person("marguerite_ellery", "Marguerite Ellery")
         put(long)
+        long_ago(long)
         s = held(b, long, put(long)["post"], color_scheme="dark", **PHONE)
         lit = look(s, s.first_ms * .95)      # (his light is on, and he has not come)
         plain = without(s)

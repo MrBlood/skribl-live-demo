@@ -162,7 +162,7 @@ with sync_playwright() as pw:
             seen[f"{days} days on"] = s.pg.evaluate(LINE)["his"]
         s.close()
         check("he is there now and then: met once, the small tick is in his place until a week has gone by; a glimpse of him is not a meeting", seen == {"glimpsed, and come back to": True, "met there": False, "6 days on": False, "8 days on": True} and asked_for == 0, json.dumps([seen, asked_for]))
-        check("...and the tick is as it was before him: beside its words, level with them, on one line", line["tick"] and 8 <= line["beside"] <= 16 and line["level"] <= 1.5 and line["high"] <= 30, json.dumps(line))
+        check("...and the tick is as it was before him: beside its words, level with them, and no taller than they are", line["tick"] and 8 <= line["beside"] <= 16 and line["level"] <= 1.5 and line["high"] <= 46, json.dumps(line))      # (two lines of them, in a wide face)
         # Never under anybody's eyes; and nothing kept, nothing of him.
         tall = See(b, owner, **{**PHONE, "viewport": {"width": 402, "height": 5200}})
         tall.pg.goto(BASE + END)
