@@ -4,7 +4,7 @@
   const phone = matchMedia('(pointer: coarse)').matches;
   const SAY = {
     now: `The rainbow opens your ${phone ? 'phone' : 'browser'}’s own color sheet. <b>Press the rainbow.</b>`,
-    flower: 'Around is the color, out is stronger, and the stroke goes from light to dark. Slide for anything between. <b>Press the rainbow.</b>',
+    flower: `Around is the color, out is stronger, and the stroke goes from light to dark. <b>More</b> is your ${phone ? 'phone' : 'browser'}’s own sheet, as it is now. <b>Press the rainbow.</b>`,
     shades: 'Any color fans into its own shades, light to dark. <b>Press the color you’re on once more.</b>',
     blossom: 'The real Blossom, as it comes: eighteen colors, each from light to dark. <b>Press the last dot.</b>',
   };
@@ -31,12 +31,12 @@
     if (up) return up.shut();
     const dr = drawer.getBoundingClientRect(), rr = rain.getBoundingClientRect(), box = document.createElement('div'), cv = document.createElement('canvas'), z = Math.min(3, devicePixelRatio || 1), w = dr.width, h = dr.height - 40, R = Math.min(118, (h - 10) / 2, w * .31), top = 34;
     box.className = 'bloom'; cv.width = w * z; cv.height = h * z; cv.style.cssText = `width:${w}px;height:${h}px`; box.append(cv);
-    box.insertAdjacentHTML('beforeend', `<label class="code"><span></span><input type="color" aria-label="The exact color, in your ${phone ? 'phone' : 'browser'}’s own sheet"></label><button type="button" class="done">Done</button>`); const code = box.querySelector('.code'), done = box.querySelector('.done');
-    const say = (c) => { code.firstChild.textContent = c.toUpperCase(); code.lastChild.value = c; }; drawer.append(box); drawer.classList.add('is-open');
+    box.insertAdjacentHTML('beforeend', `<label class="more"><i class="rain" aria-hidden="true"></i><span>More</span><input type="color" aria-label="More: your ${phone ? 'phone' : 'browser'}’s own colors"></label><button type="button" class="done">Done</button>`); const more = box.querySelector('.more input'), dot = box.querySelector('.more .rain'), done = box.querySelector('.done');
+    const say = (c) => { more.value = c; if (c !== color || own) { dot.classList.add('has'); dot.style.setProperty('--c', c); } }; drawer.append(box); drawer.classList.add('is-open');
     let to = color; const f = Flower(cv, { w, h, x: 24 + R, y: h / 2, R, dark: dark(), ground: css('--drawer'), petals: PETALS, arc: { r: R + 32, a: -Math.asin((R - 5) / (R + 32)), z: Math.asin((R - 7) / (R + 32)) }, from: [rr.left + rr.width / 2 - dr.left, rr.top + rr.height / 2 - dr.top - top], fromR: 12, hex: color, on: (c) => { to = c; say(c); pick(c, true); }, gone: () => { box.remove(); up = null; } });
     say(color); f.open(); setTimeout(() => box.classList.add('is-up'), 240);
     const shut = () => { if (!up || up.going) return; up.going = true; box.classList.remove('is-up'); f.shut(); setTimeout(() => drawer.classList.remove('is-open'), 150); };
-    cv.addEventListener('pointerdown', (e) => { try { cv.setPointerCapture(e.pointerId); } catch (x) {} if (f.down(e) === 'heart') shut(); }); cv.addEventListener('pointermove', (e) => f.move(e)); ['pointerup', 'pointercancel'].forEach((k) => cv.addEventListener(k, () => f.lift())); cv.addEventListener('pointerleave', () => f.away()); done.addEventListener('click', shut); code.lastChild.addEventListener('input', (e) => { const c = e.target.value; f.set(c); say(c); pick(c, true); });
+    cv.addEventListener('pointerdown', (e) => { try { cv.setPointerCapture(e.pointerId); } catch (x) {} if (f.down(e) === 'heart') shut(); }); cv.addEventListener('pointermove', (e) => f.move(e)); ['pointerup', 'pointercancel'].forEach((k) => cv.addEventListener(k, () => f.lift())); cv.addEventListener('pointerleave', () => f.away()); done.addEventListener('click', shut); more.addEventListener('input', () => { f.set(more.value); say(more.value); pick(more.value, true); });
     up = { shut, f, night: () => f.dark(dark(), css('--drawer')) };
   }
   /* ---- The shades of the one you are on ---- */
