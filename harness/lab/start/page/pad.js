@@ -1,22 +1,20 @@
-/* The Pad before anybody draws, four ways, to be pressed and drawn on. Nothing is kept. */
+/* The Pad before anybody draws: "Draw anything" is there as it opens, and goes to vapour, three ways to choose from (vapour.js). To be pressed and drawn on. Nothing is kept. */
 {
   const $ = (id) => document.getElementById(id), body = document.body, pad = $('pad'), wrap = $('wrap'), sheet = $('sheet'), ink = $('ink');
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   const PAPERS = [['Dark', '#0d0f14'], ['Paper', '#f6f2ea'], ['White', '#ffffff']], ROUND = 24, SIDE = 18, OVER = 270, FOOT = 58;      // (the sheet may be turned past its paper's edges by these: to the screen's own sides, over the bar, and up over all that is above it)
   const SAY = {
-    now: '<b>Now.</b> Words, four colours and more words, all sitting where the drawing goes.',
-    paper: '<b>Just the paper.</b> Press the little fan and pick one: the page turns to it. Draw, and the fan becomes Undo and Redo.',
-    corner: '<b>A corner turned up.</b> Press the corner: the next paper is under it. Draw, and it lies flat.',
-    words: '<b>Your handwriting,</b> and nothing under it. It goes as you begin. The fan is here too.',
-  };
-  let way = 'paper', on = '#f6f2ea', lines = [], gone = [], line = null, state = 'blank', since = 0, tick = 0, moving = 0, P = null, to = null, W = 0, H = 0, D = 1;      // (to: the paper it is being turned to, where that was picked)
+    mist: '<b>Mist.</b> It comes apart in tiny grains, and they lift away.',
+    steam: '<b>Steam.</b> The letters loosen and thin out as they rise.',
+    dries: '<b>Dries.</b> It dries off the paper, down to a hair, and it’s gone.',
+  }, HOLD = 1150, HAND = $('hand').content.querySelector('path').getAttribute('d').split('M').filter(Boolean).map((q) => q.split('L').map((p) => p.trim().split(/[ ,]+/).map(Number)));      // (how long the words are there to read; and the hand they are in, point after point)
+  let way = 'mist', words = null, going = 0, on = '#f6f2ea', lines = [], gone = [], line = null, state = 'blank', since = 0, tick = 0, moving = 0, P = null, to = null, W = 0, H = 0, D = 1;      // (to: the paper it is being turned to, where that was picked)
 
   /* ---- The paper, and its corner ---- */
   const dark = () => body.dataset.day === 'dark';
   const lum = (h) => { const v = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255); return .2126 * v[0] ** 2.2 + .7152 * v[1] ** 2.2 + .0722 * v[2] ** 2.2; };
   const mix = (a, b, k) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - k) + parseInt(b.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('');
   const after = (c) => { const i = PAPERS.findIndex((p) => p[1] === c), turn = ['#f6f2ea', '#0d0f14', '#ffffff']; return i < 0 ? turn[0] : turn[(turn.indexOf(c) + 1) % 3]; };
-  const rest = () => [W - 54, H - 50];
   function page(g, c) { g.beginPath(); g.roundRect(0, 0, W, H, ROUND); g.fillStyle = c; g.fill(); }
   function rim(g, c) { g.beginPath(); g.roundRect(.5, .5, W - 1, H - 1, ROUND - .5); g.strokeStyle = c; g.lineWidth = 1; g.stroke(); }
   const half = (g, m, n, side) => { const t = [-n[1], n[0]], L = 4 * (W + H), q = (a, b) => [m[0] + t[0] * a + n[0] * b, m[1] + t[1] * a + n[1] * b]; g.beginPath(); g.moveTo(...q(-L, 0)); g.lineTo(...q(L, 0)); g.lineTo(...q(L, side * L)); g.lineTo(...q(-L, side * L)); g.closePath(); g.clip(); };
@@ -43,16 +41,25 @@
   }
   const straight = (a, b) => (e) => [a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e];
   const flat = () => [W - .5, H - .5];
-  function lift() { const c = rest(); $('corner').hidden = false; go(flat(), c, 300, straight(flat(), c)); }
-  function lie() { $('corner').hidden = true; if (!P) return; const a = P; go(a, null, 170, straight(a, flat())); }
   function turn(next) {
-    const a = P || (next ? flat() : rest()), z = [-1.3 * W, -1.1 * H], c = [W * .2, H * .72];
+    const a = P || flat(), z = [-1.3 * W, -1.1 * H], c = [W * .2, H * .72];
     if (to) { on = to; P = null; }      // (picked again on the way: the one it was going to is there)
-    to = next || after(on); $('corner').hidden = true; dress();
-    go(a, null, 720, (e) => [0, 1].map((i) => (1 - e) ** 2 * a[i] + 2 * e * (1 - e) * c[i] + e * e * z[i]), () => { on = to; to = P = null; draw(); dress(); if (state === 'blank' && way === 'corner') lift(); });
+    to = next; dress();
+    go(a, null, 720, (e) => [0, 1].map((i) => (1 - e) ** 2 * a[i] + 2 * e * (1 - e) * c[i] + e * e * z[i]), () => { on = to; to = P = null; draw(); dress(); });
   }
   /* A paper picked by its name: the page is turned to it, too. */
-  function paper(c) { if (c !== on || to) turn(c); }
+  function paper(c) { off(); if (c !== on || to) turn(c); }
+
+  /* ---- The words, and how they go ---- */
+  function speak() {
+    const c = $('vap'), k = 164 / 530, w = 164, h = 28.3; cancelAnimationFrame(going); c.classList.remove('is-off'); c.width = Math.round(W * D); c.height = Math.round(H * D);
+    const L = lum(on) > .3; words = vapour(c, HAND.map((q) => q.map((p) => [(W - w) / 2 + p[0] * k, (H - h) / 2 + p[1] * k])), way, L ? [95, 95, 97] : [141, 143, 146], { wide: 9 * k, box: [W, H], pen: L ? [109, 76, 240] : [150, 126, 255], ground: [1, 3, 5].map((i) => parseInt(on.slice(i, i + 2), 16)) });
+    words.at(0); let t0 = 0; const mine = words;
+    if (still.matches) { going = 0; setTimeout(() => { if (words === mine) off(); }, HOLD + 600); return; }
+    going = requestAnimationFrame(function step(t) { t0 = t0 || t; const q = t - t0 - HOLD; if (words !== mine) return; if (q > 0) mine.at(q); if (q < mine.long) going = requestAnimationFrame(step); else { words = null; } });
+  }
+  // Somebody begins, or turns to another paper: what is left of them goes at once.
+  function off() { if (!words) return; words = null; $('vap').classList.add('is-off'); }
 
   /* ---- What is drawn ---- */
   function stroke(g, s) {
@@ -62,7 +69,7 @@
   }
   function drawn() { const g = ink.getContext('2d'); g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, W, H); lines.forEach((s) => stroke(g, s)); }
   function begin() {
-    if (state === 'blank') { state = 'drawing'; since = Date.now(); clearInterval(tick); tick = setInterval(clock, 250); clock(); if (to) { cancelAnimationFrame(moving); on = to; to = P = null; draw(); } if (way === 'corner') lie(); shut(); dress(); }
+    if (state === 'blank') { state = 'drawing'; since = Date.now(); clearInterval(tick); tick = setInterval(clock, 250); clock(); if (to) { cancelAnimationFrame(moving); on = to; to = P = null; draw(); } off(); shut(); dress(); }
     else if (state === 'done') { state = 'drawing'; dress(); }
   }
   function clock() { const s = Math.floor((Date.now() - since) / 1000); $('clock').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
@@ -78,7 +85,7 @@
   wrap.addEventListener('touchmove', (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
   $('undo').onclick = () => { if (lines.length) gone.push(lines.pop()); drawn(); if (!lines.length) empty(); dress(); };
   $('redo').onclick = () => { if (!gone.length) return; lines.push(gone.pop()); const g = gone; drawn(); begin(); gone = g; dress(); };
-  function empty() { state = 'blank'; clearInterval(tick); if (way === 'corner') lift(); }
+  function empty() { state = 'blank'; clearInterval(tick); }
   $('fin').onclick = () => { state = 'done'; clearInterval(tick); dress(); };
 
   /* ---- What stands round it ---- */
@@ -89,34 +96,28 @@
   }
   const open = (o) => { $('tray').classList.toggle('is-up', o); $('tray').inert = !o; $('fan').setAttribute('aria-expanded', o); }, shut = () => open(false);
   function dress() {
-    const blank = state === 'blank' && !lines.length, fans = blank && !gone.length && (way === 'paper' || way === 'words');
+    const blank = state === 'blank' && !lines.length, fans = blank && !gone.length;
     $('rest').inert = state === 'drawing'; $('rec').inert = state !== 'drawing';
-    const post = $('post'); post.classList.toggle('is-on', state === 'done'); post.classList.toggle('is-none', state !== 'done'); post.classList.toggle('is-out', state !== 'done' && way !== 'now');
+    const post = $('post'); post.classList.toggle('is-on', state === 'done'); post.classList.toggle('is-none', state !== 'done'); post.classList.toggle('is-out', state !== 'done');
     $('undo').disabled = !lines.length; $('redo').disabled = !gone.length;
     ['undo', 'redo'].forEach((i) => $(i).classList.toggle('is-away', fans)); $('fan').classList.toggle('is-away', !fans); $('fan').innerHTML = fan();
-    $('words').classList.toggle('is-gone', !blank);
     $('tray').innerHTML = dots() + '<p>This paper stays with your drawing</p>';
-    const w = $('words'); if (way === 'now') w.querySelectorAll('[data-paper]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.paper === on));
-    w.style.color = ''; const L = lum(on) > .3; w.style.setProperty('--hand', L ? 'rgba(20,23,29,.67)' : 'rgba(246,247,249,.55)'); w.style.setProperty('--sub', L ? 'rgba(20,23,29,.62)' : 'rgba(246,247,249,.5)');
   }
   $('fan').onclick = () => open(!$('tray').classList.contains('is-up'));
-  function picks(e) { const b = e.target.closest('[data-paper]'); if (!b) return; paper(b.dataset.paper); shut(); if (way === 'now') $('words').classList.add('is-gone'); }
-  $('tray').addEventListener('click', picks); $('words').addEventListener('click', picks);
-  ['tray', 'words'].forEach((i) => $(i).addEventListener('change', (e) => { if (e.target.type === 'color') { paper(e.target.value); shut(); if (way === 'now') $('words').classList.add('is-gone'); } }));
+  $('tray').addEventListener('click', (e) => { const b = e.target.closest('[data-paper]'); if (b) { paper(b.dataset.paper); shut(); } });
+  $('tray').addEventListener('change', (e) => { if (e.target.type === 'color') { paper(e.target.value); shut(); } });
   addEventListener('keydown', (e) => { if (e.key === 'Escape') shut(); });
   addEventListener('pointerdown', (e) => { if (!e.target.closest('#tray, #fan, #ink')) shut(); });
-  $('corner').onclick = () => turn();
 
   function start() {
     cancelAnimationFrame(moving); clearInterval(tick); to = null; lines = []; gone = []; line = null; state = 'blank'; P = null; on = dark() ? '#0d0f14' : '#f6f2ea'; shut(); pad.classList.remove('is-drawing');
-    const hand = $('hand').innerHTML; $('words').innerHTML = way === 'words' ? hand : way === 'now' ? hand + '<p class="sub">Blooby records as you go — Done keeps it in your Studio</p>' + dots() + '<p class="stay">This paper stays with your drawing</p>' : '';
-    $('corner').hidden = true; $('say').innerHTML = SAY[way]; document.querySelectorAll('[data-way]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.way === way)); $('day').textContent = dark() ? 'By day' : 'In the dark';
-    drawn(); draw(); dress(); if (way === 'corner') lift();
+    $('say').innerHTML = SAY[way]; document.querySelectorAll('[data-way]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.way === way)); $('day').textContent = dark() ? 'By day' : 'In the dark';
+    drawn(); draw(); dress(); speak();
   }
   function size() {
     const r = wrap.getBoundingClientRect(); if (r.width === W && r.height === H) return; W = r.width; H = r.height; D = Math.min(3, devicePixelRatio || 1);
     ink.width = Math.round(W * D); ink.height = Math.round(H * D); sheet.width = Math.round((W + 2 * SIDE) * D); sheet.height = Math.round((H + OVER + FOOT) * D);
-    sheet.style.cssText = `left:${-SIDE}px;top:${-OVER}px;width:${W + 2 * SIDE}px;height:${H + OVER + FOOT}px`; if (P) P = rest(); draw(); drawn();
+    sheet.style.cssText = `left:${-SIDE}px;top:${-OVER}px;width:${W + 2 * SIDE}px;height:${H + OVER + FOOT}px`; draw(); drawn(); if (words) speak();
   }
   $('ways').addEventListener('click', (e) => { const b = e.target.closest('[data-way]'); if (b) { way = b.dataset.way; start(); } });
   $('day').onclick = () => { body.dataset.day = dark() ? 'light' : 'dark'; start(); };
