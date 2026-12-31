@@ -381,8 +381,9 @@ with sync_playwright() as p:
             f.line(on_stage(pg, arc(262, 445, 480, 42)))
             pg.wait_for_timeout(700)
             mouth = pg.evaluate(STAGE, [262, 466, 445, 540])
-            # HAIR OVER AN EYE, skin under it, and the eye drawn on the skin: its lid is no hair.
-            set_face(ben, [("#ffe3d3", 200, [(200, 420), (500, 420)]), ("#ffe3d3", 90, [(150, 345), (560, 345)]), (PURPLE, 70, [(120, 262), (590, 262)]), (INK, 9, ring(240, 330, 34)), (INK, 9, ring(467, 330, 34))])
+            # HAIR ROUND MORE THAN HALF OF A PAINTED EYE, over it and down its sides, and cheek under it: its lid is no hair.
+            bow = lambda r, a0, a1: [(240 + r * math.cos(math.radians(a0 + (a1 - a0) * i / 24)), 330 + r * math.sin(math.radians(a0 + (a1 - a0) * i / 24))) for i in range(25)]  # noqa: E731
+            set_face(ben, [("#ffe3d3", 60, bow(62, -10, 190)), (PURPLE, 70, bow(76, 168, 372)), ("#ffffff", 30, ring(240, 330, 16, 16, 1.1)), (INK, 9, ring(240, 330, 34)), (INK, 9, ring(467, 330, 34))])
             c2, p2 = browser_as(b, ben)
             go(p2, "/@ben", wait=3800)
             step(p2)
@@ -390,7 +391,7 @@ with sync_playwright() as p:
             p2.wait_for_timeout(900)
             lid = p2.evaluate("() => { const c = document.querySelector('[data-blink-face]'), k = c.width / 707, d = c.getContext('2d').getImageData(Math.round(240 * k), Math.round(322 * k), 1, 1).data; return [d[0], d[1], d[2]]; }")
             close_ctx(c2, p2)
-            check("under a fringe a lid is the colour of the skin, not of the hair", lid == [255, 227, 211], str(lid))
+            check("under a fringe a painted eye's lid is the colour of the skin, not of the hair", lid == [255, 227, 211], str(lid))
             # A PAINTED FACE: fur round an eye and none under it, and a pupil half over its edge (the pug's).
             fur = "#fbe1c0"
             set_face(ben, [(fur, 60, ring(240, 330, 62, 40, 1.1)), (fur, 60, ring(467, 330, 62, 40, 1.1)), ("#ffffff", 30, ring(240, 330, 16, 16, 1.1)), (INK, 9, ring(240, 330, 34)), (INK, 18, ring(270, 306, 5, 10, 1.5)),
@@ -546,8 +547,11 @@ with sync_playwright() as p:
             r = pg.locator(".prof-face").bounding_box()
             pg.evaluate("() => { const f = document.querySelector('.prof-face [data-skribl-face]')._skriblBlink; window.__seen = []; (function look() { const s = f.state(); window.__seen.push([s.mode, s.down]); window.__look = requestAnimationFrame(look); })(); }")
             pg.mouse.move(r["x"] + 60, r["y"] + 120)
-            pg.wait_for_function("() => window.__seen.some((s) => s[1] > .9) && window.__seen[window.__seen.length - 1][0] === 'rest'", timeout=9000)
-            pg.wait_for_timeout(700)
+            try:      # (its own next is five seconds off)
+                pg.wait_for_function("() => window.__seen.some((s) => s[1] > .9) && window.__seen[window.__seen.length - 1][0] === 'rest'", timeout=3000)
+                pg.wait_for_timeout(700)
+            except Exception:  # noqa: BLE001 -- nothing came: the row says so
+                pass
             hello = [q[0] for q in pg.evaluate("() => { cancelAnimationFrame(window.__look); return window.__seen; }")]
             check("a mouse that comes to it is blinked at, once, and it rests again", hello[-1] == "rest" and len([1 for a, z in zip(["rest"] + hello, hello) if a == "rest" and z != "rest"]) == 1, json.dumps([hello[:3], hello[-3:], len(hello)]))
             pg.mouse.down()
@@ -597,6 +601,7 @@ with sync_playwright() as p:
             ben.api("POST", "/you/watching", {"which": "self", "to": "open"})
             check("where no motion is wanted, and for somebody whose drawings start with a tap, it rests as it did, and its file is not asked for", all(v == ([False, False], False) for v in out.values()), json.dumps(out))
             juno.api("POST", "/posts", {"words": "Hello from Juno."})
+            set_face(ben)      # (a new one: its eyes are open)
             ctx, pg = browser_as(b, nia)
             urls = asked(pg)
             go(pg, "/?tab=everyone", wait=1500)
