@@ -35,8 +35,14 @@
     var fit = window.SkriblChromeFit, sizes = window.SkriblCanvasSizes;
     var note = {% if compose %}(fit && fit.hold) ? fit.hold() : null;{% else %}(fit && fit.noted) ? fit.noted('{{ kind }}') : null;{% endif %}
     var num = function (v) { return parseFloat(v) || 0; };
-    var water = false;
-    {% if not (rewrap or reedit) %}try { water = !note && !/[?&]draft=/.test(location.search) && localStorage.getItem('skribl_brush') === 'watercolor'; } catch (e) { /* the theme's ground */ }{% endif %}
+    var water = false, fresh = false;
+    {#- `fresh`: a new drawing will be begun on this paper, nothing is on its way in. Said on the paper itself (data-early: the drawing's
+        own width) for the pen that is there before its files are (_skribl_early_pen.html). #}
+    {% if not (rewrap or reedit) %}try {
+      fresh = !note && !/[?&]draft=/.test(location.search);
+      water = fresh && localStorage.getItem('skribl_brush') === 'watercolor';
+      {% if not compose %}fresh = fresh && !localStorage.getItem('skribl_{{ 'flip_' if kind == 'flip' else '' }}autosave_v1');{% endif %}
+    } catch (e) { /* the theme's ground */ }{% endif %}
     {#- The ground on `el`, and the light canvas's edges and ink on `lit` at once, for the same reason as the words' below. #}
     var paper = function (el, lit) {
       if (!water || !lit) return;
@@ -138,6 +144,7 @@
     {% if two_sides|default(false) %}if (fit && fit.whole) fit.whole(document.querySelector('.flip-wrap'));{% endif %}
     {#- The tabs down a computer's side, where there is room for them beside it (lib/chromefit.js tabs). #}
     if (fit && fit.tabs) fit.tabs(document.querySelector('.flip-wrap'), stage);
+    if (fresh) pad.setAttribute('data-early', CW);
 {% else %}
     var area = document.querySelector('.canvas-area'), wrap = document.querySelector('.canvas-wrap'), canvas = document.getElementById('canvas');
     if (!area || !wrap || !canvas) return;
@@ -166,6 +173,7 @@
     canvas.style.width = w + 'px'; canvas.style.height = hh + 'px'; canvas.style.minHeight = '0';
     {% if two_sides|default(false) %}if (fit && fit.whole) fit.whole(wrap);      {# (as Flip's, above) #}{% endif %}
     if (fit && fit.tabs) fit.tabs(wrap, area);
+    if (fresh) canvas.setAttribute('data-early', W);
 {% endif %}
   } catch (e) {
     if (window.console) console.warn('[skribl] the early fit did not run:', e);

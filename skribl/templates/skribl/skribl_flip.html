@@ -456,7 +456,7 @@
     <input type="file" id="imageInput" aria-label="Choose an image file" accept="image/jpeg,image/png,image/gif,image/webp" class="vis-hidden" tabindex="-1">
     <input type="file" id="draftInput" aria-label="Open a saved .skribl file" accept=".skribl,application/json,text/plain,application/octet-stream,text/*" class="vis-hidden" tabindex="-1">
     {# The canvas laid out before anything paints (the calm open, part 2). #}
-    {% with kind='flip' %}{% include 'skribl/_skribl_fit_early.html' %}{% endwith %}
+    {% with kind='flip' %}{% include 'skribl/_skribl_fit_early.html' %}{% if not (rewrap or reedit) %}{% include 'skribl/_skribl_early_pen.html' %}{% endif %}{% endwith %}
     {% include 'skribl/_skribl_hello.html' %}
     {# YOUR HAND loads on its own (async), here after the words and the hello it
        waits under: it needs nothing the deferred scripts make, and behind them a
@@ -637,8 +637,8 @@
   <script src="{{ skribl_asset('lib/recoverykey.js') }}" defer></script>
   <script src="{{ skribl_asset('lib/pinchgesture.js') }}" defer></script>
   <script src="{{ skribl_asset('lib/lostlift.js') }}" defer></script>
-  {# lib/inputlog.js: what the screen said, only with ?inputlog in the address. #}
-  <script src="{{ skribl_asset('lib/inputlog.js') }}" defer></script>
+  {# lib/inputlog.js: what the screen said, for a bug only a phone shows. Asked for only with ?inputlog in the address: nobody else waits for it. #}
+  {% if 'inputlog' in request.args %}<script src="{{ skribl_asset('lib/inputlog.js') }}" defer></script>{% endif %}
   {# lib/canvaszoom.js: the magnifier, one implementation for both editors (v315). #}
   <script src="{{ skribl_asset('lib/canvaszoom.js') }}" defer></script>
   {# lib/dragtrack.js: the music trim drags' mouse/touch/touchcancel plumbing, once (v315). #}

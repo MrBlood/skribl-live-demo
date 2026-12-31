@@ -13917,6 +13917,10 @@ if (window.SkriblTooltip) window.SkriblTooltip.init();
 
 
 
+// THE PEN IS HERE: what was drawn while the page was still bringing it is given to the page now, press by press and at its own
+// times (_skribl_early_pen.html, the Pad's and this one's).
+if (window.SkriblEarly) window.SkriblEarly();
+
 /* ---------- boot marker: the last statement in this file --------------------
    Its only job is to prove that this file reached its end. flip.js and app.js
    are classic scripts of several thousand lines, and a throw ANYWHERE at top

@@ -1782,3 +1782,8 @@ if (playScrub && window.SkriblReplayLine) {
 
 // Published for app.js's record-stop path — the only caller outside this file.
 window.SkriblCapture = { commitActiveStroke: commitActiveStroke };
+
+// THE PEN IS HERE. What was drawn while the page was still bringing it (the few lines in the page itself that drew it then,
+// _skribl_early_pen.html) is given to the paper now, press by press and at its own times, and a line still under the finger
+// goes on. Last of all: everything above has to be listening.
+if (window.SkriblEarly) window.SkriblEarly();
