@@ -1601,9 +1601,9 @@ body.playback-paused .tap-paused { display: grid; }
    _skribl_paper_pick.html, lib/paperpick.js). Until there is anything to undo,
    a fan of papers stands where Undo and Redo will be, the one the drawing is
    on in front; html.on-paper says whose place it is, from the first frame. The
-   four come up over the bar on the menu's own card, each a finger's 44px and
-   more, its dot the draw drawer's swatch, its size and its ring (.bg-swatch,
-   below). */
+   four come up over the bar as the shape picker does, on the same paper, each a
+   finger's 44px and more, its dot the draw drawer's swatch, its size and its
+   ring (.bg-swatch, below). */
 .paper-fan {
   position: absolute; top: 50%; left: 50%; z-index: 2;
   display: flex; align-items: center; justify-content: center; gap: 8px;
@@ -1613,10 +1613,7 @@ body.playback-paused .tap-paused { display: grid; }
   color: var(--text-tool-lit); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
 }
 .paper-fan svg { flex: none; width: 36px; height: 34px; overflow: visible; }
-/* (The one a new drawing starts on in front, by day and in the dark, until
-   lib/paperpick.js says which it is.) */
-.paper-fan { --fan-on: #0d0f14; --fan-left: #f6f2ea; --fan-right: #ffffff; }
-[data-theme="light"] .paper-fan { --fan-on: #f6f2ea; --fan-left: #0d0f14; }
+/* (Which paper is which is said before the first frame, by _skribl_fit_early.html, and from then on by lib/paperpick.js.) */
 .paper-fan .pf-on { fill: var(--fan-on); }
 .paper-fan .pf-left { fill: var(--fan-left); }
 .paper-fan .pf-right { fill: var(--fan-right); }
@@ -1629,9 +1626,9 @@ html:not(.paper-up) :is(.paper-fan, #undoBtn, #redoBtn, #undo, #redo) { transiti
 html.paper-up:not(.on-paper) .paper-fan, html.paper-up.on-paper :is(#undoBtn, #redoBtn, #undo, #redo) { transition: opacity 0.25s ease, visibility 0s 0.25s; }
 .paper-tray {
   position: absolute; bottom: calc(100% + 8px); z-index: 46;
-  padding: 10px 10px 12px; border-radius: 20px;
-  background: var(--menu-card); box-shadow: var(--card-ring), 0 2px 5px rgba(20, 12, 50, 0.16);
-  color: var(--text-strong);
+  padding: 10px 10px 12px; border-radius: 16px;
+  border: 1px solid transparent; background: var(--menu-paper); color: var(--text-strong);
+  --pop-point: var(--from, 50%);      /* (its little V points at the fan: WHAT OPENS OVER THE DRAWING FLOATS, at the foot of this file) */
 }
 .paper-tray[hidden] { display: none; }
 .paper-row { display: flex; justify-content: center; gap: 4px; }
@@ -10906,12 +10903,12 @@ body.compose-aside-media #mediaOpenBtn, body.compose-aside-editor :is(#flipBtn, 
 /* WHAT OPENS OVER THE DRAWING FLOATS (the owner, Nov 21, of the tray after the
    crisp build: "The little V at the bottom disappears with no shadow or
    border... without the shadow it looks less crisp"; yes to steps 1 and 2 of
-   "The Little V"). The tray of tools, the shape picker and Flip's stamps shelf
-   rise over the canvas, where a drawer lies on the page under the tools: so
-   these three wear the float's shadow, the one a toast has, short and close
+   "The Little V"). The tray of tools, the shape picker, Flip's stamps shelf and
+   a new drawing's papers rise over the canvas, where a drawer lies on the page
+   under the tools: so they wear the float's shadow, the one a toast has, short and close
    (--chip-lift), with the paper's edge. Crisp had given them a card's one
    line, and against a page as bright as their paper nothing held their foot. */
-:is(.shape-pop, .tool-tray, .stamp-pop) { box-shadow: var(--paper-ring), var(--chip-lift); }
+:is(.shape-pop, .tool-tray, .stamp-pop, .paper-tray) { box-shadow: var(--paper-ring), var(--chip-lift); }
 /* THE POINTER UNDER A POP IS PART OF ITS OUTLINE. It was a triangle of the
    paper with no line of its own, seen only against the soft fall behind it,
    and gone with the fall. It is a square turned to a point now, the pop's
@@ -10923,10 +10920,10 @@ body.compose-aside-media #mediaOpenBtn, body.compose-aside-editor :is(#flipBtn, 
    shade runs on under it (--pop-point-shade: said on the three pops, not
    among the theme's tokens, which the link player carries whole and has no
    pop to spend it on; verify_player_isolation's budget caught it there). */
-:root[data-theme="light"] :is(.tool-tray, .shape-pop, .stamp-pop) {
+:root[data-theme="light"] :is(.tool-tray, .shape-pop, .stamp-pop, .paper-tray) {
   --pop-point-shade: calc(1px / var(--hair, 1)) calc(1px / var(--hair, 1)) 0 rgba(60, 40, 140, 0.14);
 }
-:is(.tool-tray, .shape-pop, .stamp-pop)::after {
+:is(.tool-tray, .shape-pop, .stamp-pop, .paper-tray)::after {
   content: ''; position: absolute; top: calc(100% + 1px - 5px / var(--hair, 1)); left: calc(var(--pop-point, 50%) - 5px / var(--hair, 1));
   width: calc(10px / var(--hair, 1)); height: calc(10px / var(--hair, 1));
   transform: rotate(45deg) scale(var(--hair, 1)); background: var(--menu-paper);
