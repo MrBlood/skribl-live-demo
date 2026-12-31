@@ -1,0 +1,2 @@
+
+(function(){try{var m=/[?&]theme=(light|dark)(?:&|$)/.exec(location.search);var t=m?m[1]:null;if(!t){try{t=localStorage.getItem('skribl_theme_v1');}catch(e){t=null;}}if(t!=='light'&&t!=='dark'){t=(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark';}document.documentElement.setAttribute('data-theme',t);var c=document.querySelectorAll('meta[name=theme-color]');for(var i=0;i<c.length;i++){if(c[i].dataset[t]){c[i].content=c[i].dataset[t];}}}catch(e){}})();

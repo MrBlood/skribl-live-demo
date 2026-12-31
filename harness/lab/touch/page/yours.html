@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Yours</title><meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root { --bg: #f7f5fa; --ink: #14171d; --soft: #434b59; --card: #fff; --line: #d9d0f4; --go: #6d4cf0; --lilac: #e4dcff; --deep: #4c31c4; }
+:root[data-theme="dark"] { color-scheme: dark; --bg: #0f1218; --ink: #eef1f6; --soft: #bcc4d1; --card: #1c1932; --line: #3a3460; --lilac: #332a5c; --deep: #c1b2ff; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-text-size-adjust: 100% !important; text-size-adjust: 100% !important; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--ink); font: 16px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { padding: 18px 16px 0; }
+h2 { margin: 0 2px 12px; min-height: 27px; font-size: 20px; line-height: 27px; font-weight: 750; letter-spacing: -.01em; }
+.paper { position: relative; width: 370px; height: 330px; border-radius: 20px; background: #f6f2ea; box-shadow: 0 0 0 1px var(--line); overflow: hidden; touch-action: none; cursor: crosshair; }
+.paper > canvas { display: block; width: 100%; height: 100%; }
+.row { display: flex; align-items: center; gap: 6px; height: 56px; margin: 8px -4px 0; }
+.row button { font: inherit; border: 0; background: none; color: var(--deep); cursor: pointer; }
+.dot { width: 44px; height: 44px; padding: 0; display: grid; place-items: center; border-radius: 50%; } .dot i { display: block; width: 26px; height: 26px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 1px var(--line); } .dot[aria-pressed="true"] i { box-shadow: 0 0 0 3px var(--bg), 0 0 0 5.500px var(--go); }
+.word { white-space: nowrap; min-height: 44px; padding: 0 12px; border-radius: 22px; font-weight: 650; font-size: 15px; } .word[aria-pressed="true"] { background: var(--lilac); } .word:disabled { opacity: .38; cursor: default; }
+.gap { flex: 1; }
+.big { display: block; width: 100%; min-height: 52px; margin-top: 8px; border: 0; border-radius: 16px; background: var(--go); color: #fff; font-family: inherit; font-size: 17px; font-weight: 700; line-height: 1.2; cursor: pointer; } .big:disabled { opacity: .45; cursor: default; }
+.two { display: flex; gap: 10px; margin-top: 12px; } .two button { flex: 1; min-height: 48px; border: 0; border-radius: 16px; background: var(--lilac); color: var(--deep); font-family: inherit; font-size: 15px; font-weight: 650; line-height: 1.2; cursor: pointer; }
+[hidden] { display: none !important; }
+button:focus-visible { outline: 3px solid var(--deep); outline-offset: 2px; }
+</style></head>
+<body><main>
+  <h2 id="say" aria-live="polite">Draw something.</h2>
+  <div class="paper" id="paper"><canvas id="c"></canvas></div>
+  <div class="row" id="tools"><button class="dot" style="--c:#1f1b2e" data-c="#1f1b2e" aria-label="Ink"><i></i></button><button class="dot" style="--c:#7c5cff" data-c="#7c5cff" aria-label="Violet"><i></i></button><button class="dot" style="--c:#ff6f91" data-c="#ff6f91" aria-label="Pink"><i></i></button><button class="dot" style="--c:#ffb52e" data-c="#ffb52e" aria-label="Yellow"><i></i></button><span class="gap"></span><button class="word" id="away" aria-pressed="false" hidden>Erase</button><button class="word" id="undo" disabled>Undo</button></div>
+  <button class="big" id="next" disabled>Now, what does it do?</button>
+  <div class="two" id="after" hidden><button id="more">Change what it does</button><button id="over">Start over</button></div>
+</main><script src="touch.js"></script><script src="yours.js"></script></body></html>
