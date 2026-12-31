@@ -641,6 +641,10 @@ that local run is what justifies CI's PR-side trim.
   it. (Main red after #1273.) AND `verify_outcomes`, `verify_socialbookmarks`
   AND `verify_socialprofile`: a row more pushes down what is under it, and what
   "Who can draw back" says of a choice had gone under the screen's edge.
+- **A DOOR ON YOUR FACE'S SHEET, OR A WORD ON A PROFILE'S FACE BOX, RUNS
+  `verify_socialprofile`, `verify_previewcache` AND `verify_blink`**: the first
+  lists the doors word for word and by size, the second finds the face in the
+  page's own code. (Dec 31, both red here before the merge.)
 - **WHAT A DRAWING IS CALLED TO A SCREEN READER** (its player's name, a
   tile's: `skribl/telling.py`, `social/words.py`) RUNS `verify_told`,
   `verify_socialposts`, `verify_socialposts2`, `verify_socialdrawback`,

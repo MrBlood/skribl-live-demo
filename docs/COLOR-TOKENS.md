@@ -6,7 +6,7 @@ what it found, is `docs/COLOR-AUDIT.md`.
 **A snapshot, and nothing keeps it in step.** It is these stylesheets as they stood (a content stamp is
 the first eight of the file's SHA-256, the `?v=` its link carries):
 
-- `social/static/social.css`, content stamp `1eb51792`
+- `social/static/social.css`, content stamp `21c16c28`
 - `skribl/static/styles.css`, content stamp `0fa3094e`
 
 `python3 harness/tools/coloraudit.py --check docs/COLOR-TOKENS.md` says in a second, with no browser,
@@ -28,26 +28,26 @@ which properties read the token, and how often.
 | Token | Light HEX/sRGB | Light OKLCH | Dark HEX/sRGB | Dark OKLCH | Usage |
 |---|---|---|---|---|---|
 | `--page` | `#f7f5fa` | `oklch(97.3% 0.007 304)` | `#0f1218` | `oklch(18.2% 0.013 264)` | fill ×6; ring or shadow ×4; icon ×4; feeds `--sheet-line` |
-| `--ink` | `#14171d` | `oklch(20.4% 0.013 264)` | `#eef1f6` | `oklch(95.7% 0.007 261)` | text ×83; feeds `--text-primary` |
+| `--ink` | `#14171d` | `oklch(20.4% 0.013 264)` | `#eef1f6` | `oklch(95.7% 0.007 261)` | text ×83; ring or shadow ×1; feeds `--text-primary` |
 | `--ink-2` | `#4b5563` | `oklch(44.6% 0.026 257)` | `#b7bfcc` | `oklch(80.2% 0.020 260)` | text ×117; feeds `--text-dim`, `--text-secondary` |
 | `--accent-ink` | `#4c31c4` | `oklch(44.8% 0.213 282)` | `#c1b2ff` | `oklch(80.4% 0.108 293)` | text ×42; focus ×5; fill ×1; edge ×1 |
 | `--brand` | `#7c5cff` | `oklch(59.9% 0.230 286)` | `#8f74ff` | `oklch(65.2% 0.198 289)` | text ×7; icon ×6; edge ×4; ring or shadow ×2; feeds `--accent`, `--tile-hover` |
 | `--blooby-ink` | `#1f1b2e` | `oklch(23.6% 0.036 293)` | `#1f1b2e` | `oklch(23.6% 0.036 293)` | icon ×5 |
 | `--blooby-blush` | `#ff6f91` | `oklch(72.5% 0.177 8)` | `#ff6f91` | `oklch(72.5% 0.177 8)` | icon ×4; feeds `--heart`, `--heart-line`, `--new-dot` |
-| `--blooby-paper` | `#f6f2ea` | `oklch(96.2% 0.011 85)` | `#f6f2ea` | `oklch(96.2% 0.011 85)` | fill ×3; icon ×2; feeds `--sign-paper` |
+| `--blooby-paper` | `#f6f2ea` | `oklch(96.2% 0.011 85)` | `#f6f2ea` | `oklch(96.2% 0.011 85)` | fill ×4; icon ×2; feeds `--sign-paper` |
 | `--fill` | `#6d4cf0` | `oklch(55.2% 0.232 285)` | `#6d4cf0` | `oklch(55.2% 0.232 285)` | fill ×12; native control ×3; ring or shadow ×1; feeds `--accent-fill` |
 | `--on-fill` | `#ffffff` | `oklch(100.0% 0.000 none)` | `#ffffff` | `oklch(100.0% 0.000 none)` | text ×12 |
 | `--focus` | `#6d4cf0` | `oklch(55.2% 0.232 285)` | `#c1b2ff` | `oklch(80.4% 0.108 293)` | focus ×18; feeds `--ui-hi` |
 | `--btn2-bg` | `#e7e0ff` | `oklch(92.2% 0.042 296)` | `#332a58` | `oklch(32.0% 0.080 290)` | fill ×13; icon ×1; feeds `--surface-control-hover`, `--tint` |
-| `--btn2-line` | `rgb(124 92 255 / 0.34)` | `oklch(59.9% 0.230 286 / 0.34)` | `rgb(167 146 255 / 0.4)` | `oklch(72.4% 0.155 291 / 0.4)` | ring or shadow ×8; edge ×1; feeds `--hairline-strong`, `--line`, `--tile-hover` |
-| `--btn2-ink` | `#14171d` | `oklch(20.4% 0.013 264)` | `#eef1f6` | `oklch(95.7% 0.007 261)` | text ×4; feeds `--text-primary` |
+| `--btn2-line` | `rgb(124 92 255 / 0.34)` | `oklch(59.9% 0.230 286 / 0.34)` | `rgb(167 146 255 / 0.4)` | `oklch(72.4% 0.155 291 / 0.4)` | ring or shadow ×9; edge ×1; feeds `--hairline-strong`, `--line`, `--tile-hover` |
+| `--btn2-ink` | `#14171d` | `oklch(20.4% 0.013 264)` | `#eef1f6` | `oklch(95.7% 0.007 261)` | text ×5; feeds `--text-primary` |
 | `--lit` | `#d5cafb` | `oklch(86.4% 0.068 295)` | `#3d3179` | `oklch(36.8% 0.118 287)` | fill ×1 |
 | `--nav-bg` | `rgb(251 252 253 / 0.94)` | `oklch(99.1% 0.002 248 / 0.94)` | `rgb(11 13 18 / 0.92)` | `oklch(15.9% 0.011 268 / 0.92)` | fill ×4 |
 | `--nav-line` | `rgb(20 23 29 / 0.08)` | `oklch(20.4% 0.013 264 / 0.08)` | `rgb(255 255 255 / 0.09)` | `oklch(100.0% 0.000 none / 0.09)` | ring or shadow ×6 |
 | `--nav-ink` | `#4b5563` | `oklch(44.6% 0.026 257)` | `#b7bfcc` | `oklch(80.2% 0.020 260)` | text ×2; ring or shadow ×1; edge ×1 |
 | `--nav-on` | `#14171d` | `oklch(20.4% 0.013 264)` | `#ffffff` | `oklch(100.0% 0.000 none)` | text ×2; ring or shadow ×1; edge ×1 |
 | `--nav-hover` | `rgb(124 92 255 / 0.08)` | `oklch(59.9% 0.230 286 / 0.08)` | `rgb(124 92 255 / 0.08)` | `oklch(59.9% 0.230 286 / 0.08)` | fill ×1 |
-| `--sheet-paper` | `#f3f0ff` | `oklch(96.2% 0.020 295)` | `#17142a` | `oklch(20.7% 0.043 288)` | fill ×2 |
+| `--sheet-paper` | `#f3f0ff` | `oklch(96.2% 0.020 295)` | `#17142a` | `oklch(20.7% 0.043 288)` | fill ×2; ring or shadow ×1 |
 | `--row-bg` | `#ffffff` | `oklch(100.0% 0.000 none)` | `#231e3b` | `oklch(25.6% 0.054 290)` | fill ×7 |
 | `--grip` | `rgb(20 23 29 / 0.2)` | `oklch(20.4% 0.013 264 / 0.2)` | `rgb(255 255 255 / 0.22)` | `oklch(100.0% 0.000 none / 0.22)` | fill ×1 |
 | `--scrim` | `rgb(23 20 42 / 0.36)` | `oklch(20.7% 0.043 288 / 0.36)` | `rgb(0 0 0 / 0.5)` | `oklch(0.0% 0.000 none / 0.5)` | fill ×2 |
@@ -56,8 +56,8 @@ which properties read the token, and how often.
 | `--pic-mark-ring` | `rgb(255 255 255 / 0.5)` | `oklch(100.0% 0.000 none / 0.5)` | `rgb(255 255 255 / 0.5)` | `oklch(100.0% 0.000 none / 0.5)` | ring or shadow ×1 |
 | `--pic-mark-ink` | `#ffffff` | `oklch(100.0% 0.000 none)` | `#ffffff` | `oklch(100.0% 0.000 none)` | icon ×1 |
 | `--draw-edge` | `#dbd5ed` | `oklch(88.6% 0.032 296)` | `#3f375e` | `oklch(36.4% 0.066 292)` | ring or shadow ×3 |
-| `--card` | `#ffffff` | `oklch(100.0% 0.000 none)` | `#231e3b` | `oklch(25.6% 0.054 290)` | fill ×20; ring or shadow ×3; feeds `--card-edge`, `--card-edge-hc`, `--menu-card` |
-| `--card-line` | `rgb(124 92 255 / 0.34)` | `oklch(59.9% 0.230 286 / 0.34)` | `rgb(167 146 255 / 0.26)` | `oklch(72.4% 0.155 291 / 0.26)` | ring or shadow ×15; feeds `--card-ring`, `--menu-card-edge`, `--menu-card-line` |
+| `--card` | `#ffffff` | `oklch(100.0% 0.000 none)` | `#231e3b` | `oklch(25.6% 0.054 290)` | fill ×20; ring or shadow ×4; feeds `--card-edge`, `--card-edge-hc`, `--menu-card` |
+| `--card-line` | `rgb(124 92 255 / 0.34)` | `oklch(59.9% 0.230 286 / 0.34)` | `rgb(167 146 255 / 0.26)` | `oklch(72.4% 0.155 291 / 0.26)` | ring or shadow ×16; feeds `--card-ring`, `--menu-card-edge`, `--menu-card-line` |
 | `--card-edge` | `#d2c8ff` | `oklch(85.9% 0.077 294)` | `#453c6e` | `oklch(39.0% 0.083 290)` | ring or shadow ×22; edge ×3; feeds `--line` |
 | `--quote-page` | `#e8e3fb` | `oklch(92.7% 0.033 295)` | `#201b3c` | `oklch(24.7% 0.061 288)` | fill ×2 |
 | `--sheet-line` | `#ad99fd` | `oklch(74.1% 0.142 292)` | `#7155e8` | `oklch(56.1% 0.212 286)` | fill ×5 |
@@ -401,7 +401,7 @@ Exact copies: 17 of the site's 75 colour tokens.
 
 | Stylesheet | Tokens | Colours written into rules | color-mix() | Gradients | Shadow lines | of them soft (blur over 2.5px) | Forced-colours blocks | More-contrast blocks |
 |---|---|---|---|---|---|---|---|---|
-| `social/static/social.css` | 147 | 13 | 16 | 14 | 106 | 0 | 7 | 1 |
+| `social/static/social.css` | 147 | 13 | 16 | 14 | 109 | 0 | 7 | 1 |
 | `skribl/static/styles.css` | 167 | 216 | 42 | 21 | 178 | 31 | 3 | 1 |
 | `skribl/static/flip.css` | 8 | 31 | 1 | 0 | 31 | 3 | 0 | 0 |
 | `skribl/static/inlineplayer.css` | 1 | 56 | 7 | 2 | 5 | 2 | 0 | 0 |
