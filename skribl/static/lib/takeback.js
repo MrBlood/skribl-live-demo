@@ -14,7 +14,7 @@
  *   if (felt) felt();                                            just after it has
  *
  * A FINGER KEPT ON EITHER GOES ON, a line after a line and a little quicker as it goes, till it is lifted, slides off, or there is nothing left. The lift is not one
- * more. (Those two buttons' cards, lib/learncard.js, open from a hold only while there is nothing for the hold to do; from a mouse's rest and from ? as ever.)
+ * more. (Those two buttons' cards, lib/learncard.js, open from a hold only while they are grey; from a mouse's rest and from ? as ever.)
  *
  * It comes once the page is up and idle (_skribl_vendor.html), since nobody can take back a line before there is one: a first open doesn't wait for it, and where a weak
  * signal never brings it Undo and Redo are what they were. With no motion wanted nothing moves, and a hold still goes on. */
@@ -251,6 +251,18 @@
       }, HOLD);
     });
   });
+  /* GREY, there is nothing for a hold to do, and it has its card (lib/learncard.js): a grey button is where somebody asks why. It takes no pointer itself, so it is found
+     by where the finger came down. (A check meets the cards only where it asks for them.) */
+  doc.addEventListener('pointerdown', function (e) {
+    var C = W.SkriblLearnCard;
+    if (e.pointerType === 'mouse' || !e.isPrimary || !C || navigator.webdriver && W.__skriblLearnForce !== true) return;
+    pair.forEach(function (b) {
+      var r = b.getBoundingClientRect();
+      if (!b.disabled || e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom || W.getComputedStyle(b).visibility !== 'visible') return;
+      lift();
+      down = { dir: 0, id: e.pointerId, x: e.clientX, y: e.clientY, ran: 0, t: setTimeout(function () { if (C.on()) C.open(b); }, HOLD + 80) };
+    });
+  }, true);
   // (Heard wherever it is lifted: a button gone grey under the finger hears nothing.)
   ['pointerup', 'pointercancel'].forEach(function (k) { doc.addEventListener(k, function (e) { if (down && e.pointerId === down.id) lift(); }, true); });
   doc.addEventListener('pointermove', function (e) { if (down && e.pointerId === down.id && Math.hypot(e.clientX - down.x, e.clientY - down.y) > OFF) rest(); }, true);

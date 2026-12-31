@@ -5114,11 +5114,6 @@ if (window.SkriblTooltip) window.SkriblTooltip.init();
 
 // The paint-target seg and the drawer's seg pills are wired by lib/painttarget.js
 // (editors only; the player has no drawer).
-function currentPaintTarget() {
-  const on = document.querySelector('#paintTargetSeg button.active');
-  return on ? on.dataset.target : 'stroke';
-}
-
 
 // Media drawer rows route to the existing photo/music drawers. A router, so
 // nothing about their internals changes.

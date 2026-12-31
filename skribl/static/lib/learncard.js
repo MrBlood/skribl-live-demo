@@ -27,8 +27,9 @@
  * are TAG-ONLY: holding them does what it always did, and their card opens
  * from their name tag. The Pages card says how to move a page. UNDO AND REDO
  * GO ON WHILE THEY ARE HELD (Dec 31, lib/takeback.js), and are tag-only for as
- * long as there is something for a hold to do: grey, or where that file never
- * came, a hold opens their card as it did.
+ * long as there is something for a hold to do. Grey, a hold opens their card
+ * (from that file: a grey button there takes no pointer, and it never had);
+ * and where the file never came, a hold on either opens it as it did.
  *
  * THE FIRST-TIME NOTE says so once, ever, on a page of its own, and not on
  * the visit Skribl says hi (lib/hello.js, which takes its element away at
@@ -86,6 +87,7 @@
   // In the tray a tap only picks the tool, so a row about the bar's own button
   // ("Tap again") is left out there: trayDo is the rows the tray's copy shows.
   // The Pad has no tray; its three tools all fit the bar.
+  var GOES = [['Tap', 'One line'], ['Hold', 'It keeps going']];      // (Undo and Redo)
   var CARDS = [
     { sel: '#penToolBtn, .tool-tray-btn[data-tool="pen"]', name: 'Pen', tag: 'Pen', demo: 'pen',
       line: 'Press harder for a thicker line.',
@@ -128,9 +130,9 @@
     { sel: '#paperBtn', name: 'Paper', tag: 'Paper', more: 'Background',
       line: 'The paper you draw on. It stays with your ' + (FLIP ? 'flip' : 'drawing') + '.',
       do: [['Tap', 'Dark, Paper, White, or any colour'], ['Then', 'Draw, and Undo is here']] },
-    // A HOLD ON EITHER GOES ON UNDOING (the owner's "Yes", Dec 31; lib/takeback.js), while there is anything to: "goes". Grey, it opens its card.
-    { sel: '#undoBtn, #undo', name: 'Undo', tag: 'Undo', goes: 1, line: 'Takes back your last stroke. Redo puts it back.', do: [['Tap', 'One line'], ['Hold', 'It keeps going']] },
-    { sel: '#redoBtn, #redo', name: 'Redo', tag: 'Redo', goes: 1, more: 'Undo', line: 'Puts back what Undo took away.', do: [['Tap', 'One line'], ['Hold', 'It keeps going']] },
+    // A HOLD ON EITHER GOES ON (the owner's "Yes", Dec 31; lib/takeback.js) while there is anything to: "goes".
+    { sel: '#undoBtn, #undo', name: 'Undo', tag: 'Undo', goes: 1, line: 'Takes back your last stroke. Redo puts it back.', do: GOES },
+    { sel: '#redoBtn, #redo', name: 'Redo', tag: 'Redo', goes: 1, more: 'Undo', line: 'Puts back what Undo took away.', do: GOES },
     { sel: '#mediaOpenBtn', name: 'Photo and music', tag: 'Photo and music', clip: 'photo', more: 'Music',
       line: 'A photo under your drawing, or a song that loops while it plays.',
       do: [['Tap', 'Opens Photo and Music']] },
@@ -698,19 +700,11 @@
     }).observe(document.documentElement, { childList: true, subtree: true });
   }
   var hold = null, swallowUntil = 0;
-  // (Undo and Redo, grey, take no pointer, and it lands on the bar they are in: they are found by where it came down.)
-  function greyAt(e) {
-    var b = Array.prototype.filter.call(document.querySelectorAll('.undo-btn:disabled, #undo:disabled, #redo:disabled'), function (n) {
-      var r = n.getBoundingClientRect();
-      return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom && shown(n);
-    })[0];
-    return b ? specFor(b) : null;
-  }
   document.addEventListener('pointerdown', function (e) {
     if (!live) return;
     if (cardEl && !cardEl.contains(e.target) && !(current && current.el.contains(e.target))) close(false);
     if (e.pointerType === 'mouse') { cancelRest(); return; }
-    var hit = specFor(e.target) || greyAt(e);
+    var hit = specFor(e.target);
     // A GREY BUTTON'S CARD OPENS TOO (call 3's mock: Snap and the beat click
     // are grey until there is a beat, and a grey button is where someone asks
     // why; a desk's rest already opened it, a phone's hold did not).

@@ -92,7 +92,7 @@
 
   /* Geometry shared with the .eyedropper-lens CSS (116px): keep in step. */
   var LENS = 116, R = LENS / 2;
-  var CELLS = 11, CELL = 10;       // 11 screen px across, each drawn 10x
+  var CELL = 10;       // a screen px, drawn 10x (11 of them across)
   // Cells READ per side: 23, so the grid still fills the window when the
   // reticle is drawn off-centre over the true point (see render()).
   var READ = 23;
@@ -783,13 +783,6 @@
      * canvas while armed and the lens is not wired. Returns true if it
      * consumed the event, so the caller can `return` rather than also
      * starting a stroke. */
-    function handleTap(ev) {
-      if (!armed) return false;
-      try { onSample(ev); } catch (e) {}
-      disarm();
-      return true;
-    }
-
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && armed) { e.preventDefault(); disarm(); }
     });
@@ -806,7 +799,6 @@
     return {
       toggle: toggle,
       disarm: disarm,
-      handleTap: handleTap,
       beginPick: beginPick,
       isArmed: function () { return armed; },
       // The drawing changed under an armed lens: read it again.
