@@ -17,11 +17,11 @@
     if (now) now.end();
     var f = el.getBoundingClientRect(), D = Math.min(2, global.devicePixelRatio || 1), W = f.width, H = f.height, R = parseFloat(global.getComputedStyle(el).borderTopLeftRadius) || 0;
     var c = doc.createElement('canvas'), g, raf = 0, me, light = lum(colour) > 0.3, TAN = [141, 127, 99], PALE = [185, 176, 221];
-    var back = light ? [0.17, TAN] : [0.2, PALE], edge = light ? 'rgb(156,146,124)' : 'rgb(143,136,171)', rim = light ? 'rgba(0,0,0,.2)' : 'rgba(255,255,255,.2)';
+    var back = light ? [0.17, TAN] : [0.2, PALE], edge = light ? 'rgb(156,146,124)' : 'rgb(143,136,171)', rim = light ? 'rgba(0,0,0,.22)' : 'rgba(255,255,255,.18)', hair = 1 / D;      // (the paper's own edge: styles.css .canvas-wrap, flip.css #pad)
     c.className = 'paper-turn'; c.setAttribute('aria-hidden', 'true');
     c.width = Math.round(global.innerWidth * D); c.height = Math.round(global.innerHeight * D);
     g = c.getContext('2d');
-    function sheet() { g.beginPath(); g.roundRect(0, 0, W, H, R); }
+    function sheet(by) { by = by || 0; g.beginPath(); g.roundRect(by, by, W - 2 * by, H - 2 * by, R - by); }
     // One side of the line it is folded along: `m` on it, `n` the way its corner came from.
     function half(m, n) {
       var L = 4 * (W + H), t = [-n[1], n[0]];
@@ -30,7 +30,8 @@
       g.closePath(); g.clip();
     }
     function flat() {
-      sheet(); g.fillStyle = css(colour, colour, 0); g.fill(); g.strokeStyle = rim; g.lineWidth = 1; g.stroke();
+      sheet(); g.fillStyle = css(colour, colour, 0); g.fill();
+      sheet(hair / 2); g.strokeStyle = rim; g.lineWidth = hair; g.stroke();
       if (!words) return;
       g.save(); g.translate(words.x, words.y); g.scale(words.k, words.k); g.strokeStyle = words.ink; g.lineWidth = words.wide; g.lineCap = g.lineJoin = 'round'; g.stroke(new global.Path2D(words.d)); g.restore();
     }

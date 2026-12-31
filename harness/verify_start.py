@@ -2,17 +2,22 @@
 """A PAPER WITH NOTHING ON IT TO START WITH.
 
 The owner, Dec 30, of the Pad before anybody draws ("Draw anything", a line under it, four paper colours, a line under those): "There's got to be a better way to
-start out than with the canvas covered and cluttered with stuff". So nothing stands on it. Its papers are a little fan in the bar, where Undo and Redo will be once
-there is anything to undo; and Post is there once there is something to post ("I keep seeing the lilac post button"). DECISIONS.md, "A paper with nothing on it".
-_skribl_paper_pick.html, lib/paperpick.js, _skribl_hand_boot.html, _skribl_fit_early.html; styles.css, THE PAPER, IN THE BAR. Both editors.
+start out than with the canvas covered and cluttered with stuff". Of three ways drawn on a page to press: "I like 3. , but draw anything fades vaporizes to 1"; and
+of three kinds of vapour, "Mist is awesome". So the words are there as it opens, and go to mist, and nothing stands on the paper. Its papers are a little fan in the
+bar, where Undo and Redo will be once there is anything to undo; one picked, the page turns to it; and Post is there once there is something to post ("I keep seeing
+the lilac post button"). DECISIONS.md, "A paper with nothing on it". lib/handwords.js leave, lib/inkmist.js, lib/paperpick.js, lib/paperturn.js,
+_skribl_paper_pick.html, _skribl_fit_early.html; styles.css, THE PAPER, IN THE BAR. Both editors.
 
-  1. NOTHING ON THE PAPER, read off the screen a dot at a time, and at no frame on its way up. Somebody's very first drawing has "Draw anything" (their first Flip
-     "Draw page 1") in the middle of it, and no other word; once they have drawn, never again. A face, a wrapping paper, a tune and a letter say what they are for.
+  1. "DRAW ANYTHING" (a Flip: "Draw page 1") is in the middle of the paper from the first frame, and no other word. Read, a second or so, it comes apart where it
+     stood, from its first letter to its last, rises, and is gone, by way of the pen's colour; and the paper is one colour from side to side, read off the screen a dot
+     at a time. The same at every opening. A line begun at any point of it is whole, and takes what is left of the words; undone to nothing they are not back; another
+     drawing begun has them. With no motion wanted, or the mist not to be had, they fade. A face, a wrapping paper, a tune and a letter keep theirs.
   2. THE FAN HAS UNDO AND REDO'S PLACE, from the first frame: between the two, whatever the screen, and nothing beside it moved for it. The first line gives the place
      back; undone to nothing they stay, there being something to redo; a new drawing has the fan again, and one that comes with ink on it never does.
   3. THE PAPERS, UP OVER THE BAR: in the window, no further than the paper's own sides, each a finger's, the one it is on ringed, and what they are to say read on
      their card. They go by the fan, by Escape, by a press anywhere else; and a line begun with them up is whole. By the keys they are opened, picked from and left.
-  4. A PAPER PICKED IS THE DRAWER'S OWN PICK: painted, held, lit and saved. The ring and the sheet in front of the fan are the drawer's: a paper the row has not got
+  4. A PAPER PICKED, THE PAGE TURNS TO IT: from exactly what was there, by its corner, up and away, what was picked under it already; a line begun on the way finds
+     it there. No motion wanted, a grain or the grid on it, or the one it was on: it just is. IT IS THE DRAWER'S OWN PICK: painted, held, lit and saved. The ring and the sheet in front of the fan are the drawer's: a paper the row has not got
      rings none, a colour of one's own rings the rainbow, the page's other light is followed until somebody has picked.
   5. WHERE THE PAPER IS NOT THE QUESTION there is no fan: a face, a wrapping paper, a tune, a letter, a draw-back; and none while a photo covers it.
   6. POST IS THERE ONCE THERE IS SOMETHING TO POST, and nothing beside it moves as it comes. Over a post its button is there from the start.
@@ -25,8 +30,11 @@ import pathlib
 import sys
 
 import waits
-from namesite import BASE, DESK, PHONE, Rows, See, app, contrast, juno, rgb, sync_playwright
+from namesite import BASE, DESK, PHONE, Rows, See, app, contrast, juno, rgb, sync_playwright, unlike
 from PIL import Image
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "tools"))
+from clockfilm import CLOCK  # noqa: E402
 
 R = Rows("START", __file__)
 check = R.check
@@ -34,10 +42,9 @@ EDITORS = (("the Pad", "/skribl-pad"), ("Flip", "/flip"))
 DARK, PAPER, WHITE = "#0d0f14", "#f6f2ea", "#ffffff"
 SMALL, SIDE, TABLET = ({**PHONE, "viewport": {"width": w, "height": h}} for w, h in ((320, 568), (812, 375), (820, 1180)))
 MET = "try { localStorage.setItem('skribl_hints_seen_v1', JSON.stringify({ 'flip-intro': 1 })); } catch (e) {}"
-DREW = MET + "try { ['pad', 'flip'].forEach((k) => localStorage.setItem('skribl.drew.' + k, '1')); } catch (e) {}"
-# Every frame from the first there is: whether a word of the paper's is painted, and whose place Undo's is.
+# Every frame from the first there is: whether a word of the paper's is painted, whose place Undo's is, and whether the page has been laid out (nothing of these is shown before).
 FRAMES = """(() => { const S = window.SEEN = [], on = (e) => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility === 'visible' && +getComputedStyle(e).opacity > .02;
-  (function look() { const h = document.querySelector('#canvasEmptyHint, #flipEmptyHint'), u = document.querySelector('#undoBtn, #undo'); if (h && u) S.push([+getComputedStyle(h).opacity > .02 && [...h.children].some(on), on(document.getElementById('paperBtn')), on(u)]); requestAnimationFrame(look); })(); })();"""
+  (function look() { const h = document.querySelector('#canvasEmptyHint, #flipEmptyHint'), u = document.querySelector('#undoBtn, #undo'); if (h && u) S.push([+getComputedStyle(h).opacity > .02 && [...h.children].some(on), on(document.getElementById('paperBtn')), on(u), document.documentElement.classList.contains('skribl-fit')]); requestAnimationFrame(look); })(); })();"""
 LOOK = """() => { const q = (s) => document.querySelector(s), box = (e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map((v) => Math.round(v * 100) / 100); }, hint = q('#canvasEmptyHint, #flipEmptyHint'),
   there = (e) => { if (!e || !e.getClientRects().length || getComputedStyle(e).visibility !== 'visible') return false; const r = e.getBoundingClientRect(), at = document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2); return !!at && (e === at || e.contains(at)); };
   const u = q('#undoBtn, #undo'), z = q('#redoBtn, #redo'), f = q('#paperBtn'), t = q('#paperTray'), p = q('#postBtn'), up = !!t && !t.hidden;
@@ -57,12 +64,56 @@ def hexed(c):
 with sync_playwright() as pw:
     b = getattr(pw, R.engine).launch()
 
-    def opened(path, init=DREW, who=juno, **kw):
+    def opened(path, init=MET, who=juno, **kw):
         s = See(b, who, before=lambda s: s.ctx.add_init_script(init + FRAMES), **(kw or PHONE))
         s.pg.goto(BASE + path)
         s.pg.wait_for_function(waits.EDITOR_UP, polling=50)
         s.pg.wait_for_function("() => document.getElementById('paperBtn') ? document.documentElement.classList.contains('on-paper') === !document.querySelector('.canvas-empty-hint').classList.contains('hidden') : true", polling=50)
         return rest(s)
+
+    def bare(s):
+        """...and its words have gone."""
+        s.pg.wait_for_function("() => document.querySelector('.canvas-empty-hand').getAttribute('data-state') === 'gone'", polling=50)
+        return rest(s)
+
+    def held(path, more="", **kw):
+        """A page whose clock is ours from its first moment; stepped until the editor is up, a few ms at a time."""
+        s = See(b, juno, before=lambda s: s.ctx.add_init_script(CLOCK + "CLOCK.hold();" + MET + more), **(kw or PHONE))
+        s.pg.goto(BASE + path, wait_until="commit")
+        for _ in range(1200):
+            try:
+                if s.pg.evaluate("() => !!window.CLOCK && document.readyState === 'complete' && (" + waits.EDITOR_UP + ")()"):
+                    break
+                s.pg.evaluate("() => window.CLOCK && CLOCK.step(1)")
+            except Exception:  # noqa: BLE001 -- a page on its way
+                pass
+            s.pg.wait_for_timeout(8)
+        return s
+
+    def step(s, ms):
+        s.pg.evaluate("(ms) => CLOCK.step(ms)", ms)
+        s.pg.wait_for_timeout(12)
+
+    def state(s):
+        return s.pg.evaluate("() => document.querySelector('.canvas-empty-hand').getAttribute('data-state')")
+
+    def shot(s, inset=0):
+        r = look(s)["paper"]
+        return Image.open(io.BytesIO(s.pg.screenshot(clip={"x": r[0] + inset, "y": r[1] + inset, "width": r[2] - r[0] - 2 * inset, "height": r[3] - r[1] - 2 * inset}))).convert("RGB")
+
+    def cloud(im):
+        """What is on it: how much, how high its middle is, and its colour."""
+        w, h = im.size
+        ground, d, n, y, c = im.getpixel((8, 8)), im.load(), 0, 0, [0, 0, 0]
+        for j in range(0, h, 2):
+            for i in range(0, w, 2):
+                q = d[i, j]
+                e = sum(abs(q[k] - ground[k]) for k in range(3))
+                if e > 24:
+                    n += e
+                    y += e * j
+                    c = [c[k] + e * q[k] for k in range(3)]
+        return [n, y / n if n else 0, [round(v / n) for v in c] if n else None]
 
     def rest(s, ms=0):
         """At rest: nothing on its way in or out."""
@@ -96,32 +147,88 @@ with sync_playwright() as pw:
         return sorted(im.getcolors(1 << 24), reverse=True)
 
     @R.part(1)
-    def nothing_on_it():
+    def to_mist():
         for name, path in EDITORS:
-            flat, seen = {}, {}
-            for screen, kw in (("a phone", PHONE), ("a computer", DESK)):
-                for th in ("light", "dark"):
-                    s = opened(path, **kw, color_scheme=th)
-                    c = paper(s)
-                    flat[f"{screen}, {th}"] = [len(c), "#%02x%02x%02x" % c[0][1]]
-                    f = s.pg.evaluate("() => SEEN")
-                    seen[f"{screen}, {th}"] = [len(f), sum(x[0] for x in f)]
-                    s.close()
-            check(f"{name}: the paper is one colour from side to side, on a phone and a computer, by day and in the dark: not a word, not a mark on it", all(v == [1, PAPER if "light" in k else DARK] for k, v in flat.items()), json.dumps(flat))
-            check(f"{name}: ...and there was none at any frame on its way up", all(v[0] > 3 and v[1] == 0 for v in seen.values()), json.dumps(seen))
-            s = opened(path, init=MET)
-            a = look(s)
-            w = a["words"]
-            mid = w and [abs(w[0][1][i] + w[0][1][i + 2] - a["paper"][i] - a["paper"][i + 2]) / 2 for i in (0, 1)]
-            line(s)
-            s.pg.goto("about:blank")
-            s.pg.goto(BASE + path + ("&" if "?" in path else "?") + "new=1")
+            for th in ("light", "dark"):
+                s = held(path, color_scheme=th, **PHONE)
+                a = look(s)
+                w = a["words"]
+                mid = w and [abs(w[0][1][i] + w[0][1][i + 2] - a["paper"][i] - a["paper"][i + 2]) / 2 for i in (0, 1)]
+                whole, t, read = shot(s, 26), 0, None
+                while state(s) == "done" and t < 4000:
+                    step(s, 40)
+                    t += 40
+                    if state(s) == "done":
+                        read = unlike(whole, shot(s, 26))
+                begins = state(s)
+                seen = [cloud(shot(s, 26))]
+                same = unlike(whole, shot(s, 26))
+                while state(s) == "mist" and len(seen) < 60:
+                    step(s, 100)
+                    seen.append(cloud(shot(s, 26)))
+                step(s, 700)
+                end = sorted(shot(s, 26).getcolors(1 << 24), reverse=True)
+                n = [x[0] for x in seen]
+                violet = [x[2] for x in seen if x[2] and x[0] > n[0] * .15][-1]
+                g = PAPER if th == "light" else DARK
+                check(f"{name}, {th}: its two or three words are in the middle of the paper, alone, and there to be read for a second or two", len(w) == 1 and w[0][0] in ("Draw anything", "Draw page 1") and max(mid) <= 1.5 and read is not None and read < .1 and 900 <= t <= 2400, json.dumps([w, mid, t, read]))
+                check(f"{name}, {th}: they come apart from just where they stood, thin out and rise, by way of the pen's violet, and are gone inside two seconds and a half", begins == "mist" and same <= 1.2 and n[-1] == 0 and 12 <= len(n) <= 26 and all(q <= p * 1.12 + 1 for p, q in zip(n[2:], n[3:])) and seen[len(n) // 2][1] < seen[0][1] - 4 and violet[2] > max(violet[:2]) + 18, json.dumps([begins, same, n, round(seen[0][1]), round(seen[len(n) // 2][1]), violet]))
+                check(f"{name}, {th}: ...and then the paper is one colour from side to side: not a word, not a mark on it", [len(end), "#%02x%02x%02x" % end[0][1]] == [1, g] and not look(s)["words"], json.dumps([len(end), "#%02x%02x%02x" % end[0][1]]))
+                s.close()
+            s = opened(path)
+            f, once = [x for x in s.pg.evaluate("() => SEEN") if x[3]], bare(s) and look(s)["words"]
+            s.pg.reload()
             s.pg.wait_for_function(waits.EDITOR_UP, polling=50)
-            again = rest(s, 400).pg.evaluate("() => document.documentElement.classList.contains('has-drawn')")
-            check(f"{name}: somebody's very first has its two or three words in the owner's hand, in the middle of the paper, and no other; and once they have drawn, never again", len(w) == 1 and w[0][0] in ("Draw anything", "Draw page 1") and max(mid) <= 1.5 and again, json.dumps([w, mid, again]))
+            again = look(s)["words"]
+            bare(s)
+            check(f"{name}: they are there from the first frame, and so at every opening", len(f) > 3 and f[0][0] and not once and len(again) == 1 and not look(s)["words"], json.dumps([len(f), f[0], once, again]))
             s.close()
-        got = {q: [k in app.test_client().get("/skribl-pad?" + q, base_url=BASE).get_data(as_text=True) for k in (words, "canvas-empty-sub", 'id="paperBtn"')] for q, words in (("compose=1&face=1", "Draw your face"), ("compose=1&paper=1", "Draw your paper"))}
-        check("a face and a wrapping paper say what they are for, as they did", all(v == [True, True, False] for v in got.values()), json.dumps(got))
+            got = {}
+            for when in ("whole", "half gone"):
+                s = held(path, **DESK)
+                while state(s) != "mist":
+                    if when == "whole":
+                        break
+                    step(s, 40)
+                if when != "whole":
+                    for _ in range(8):
+                        step(s, 100)
+                r = look(s)["paper"]
+                at = [(r[0] + (r[2] - r[0]) * (.32 + i * .025), (r[1] + r[3]) / 2 + (i % 3) * 4) for i in range(15)]
+                s.pg.mouse.move(*at[0])
+                s.pg.mouse.down()
+                for p in at[1:]:
+                    s.pg.mouse.move(*p)
+                    step(s, 8)
+                for _ in range(12):
+                    step(s, 34)
+                left = s.pg.evaluate("() => { const h = document.querySelector('.canvas-empty-hint'); return [+getComputedStyle(h).opacity, !!document.querySelector('.canvas-empty-mist')]; }")
+                s.pg.mouse.up()
+                for _ in range(14):
+                    step(s, 60)
+                ink = s.pg.evaluate(GROUND)["ink"]
+                s.pg.evaluate("() => document.querySelector('#undoBtn, #undo').click()")
+                s.pg.mouse.move(3, 3)      # (Flip's own cross follows a mouse over the paper)
+                for _ in range(50):
+                    step(s, 100)
+                b_ = look(s)
+                got[when] = [left, ink, b_["words"], len(shot(s, 26).getcolors(1 << 24))]
+                s.close()
+            check(f"{name}: a line begun over them, whole or half gone, is whole itself, and what is left of them is gone by its next breath; undone to nothing the paper is empty, and they are not back", all(v[0] == [0, False] and v[1] >= 12 and v[2] == [] and v[3] == 1 for v in got.values()), json.dumps(got))
+            got = {}
+            for why in ("no motion wanted", "the mist not to be had"):
+                s = See(b, juno, before=lambda s: s.ctx.add_init_script(MET + "window.MISTS = 0; new MutationObserver(() => { if (document.querySelector('.canvas-empty-mist')) MISTS++; }).observe(document, { childList: true, subtree: true });"), **{**PHONE, **({"reduced_motion": "reduce"} if why.startswith("no") else {})})
+                if why.startswith("the"):
+                    s.pg.route("**/inkmist.js*", lambda r: r.abort())
+                s.pg.goto(BASE + path)
+                s.pg.wait_for_function(waits.EDITOR_UP, polling=50)
+                w = look(s)["words"]
+                bare(s)
+                got[why] = [len(w), look(s)["words"], s.pg.evaluate("() => MISTS"), len(shot(s, 26).getcolors(1 << 24))]
+                s.close()
+            check(f"{name}: with no motion wanted, or the mist not to be had, they are there and then they are not, and there is no mist", all(v == [1, [], 0, 1] for v in got.values()), json.dumps(got))
+        got = {q: [k in app.test_client().get("/skribl-pad?" + q, base_url=BASE).get_data(as_text=True) for k in (words, "canvas-empty-sub", ' is-start"', 'id="paperBtn"')] for q, words in (("compose=1&face=1", "Draw your face"), ("compose=1&paper=1", "Draw your paper"))}
+        check("a face and a wrapping paper say what they are for, as they did, and go on saying it", all(v == [True, True, False, False] for v in got.values()), json.dumps(got))
 
     @R.part(2)
     def undos_place():
@@ -149,7 +256,7 @@ with sync_playwright() as pw:
             press(s, "#redoBtn, #redo")
             again = look(s)
             k = ("fan", "undo", "redo")
-            check(f"{name}: it is there from the first frame, and Undo is not, at none of them", len(f) > 3 and all(x[1] and not x[2] for x in f), json.dumps([len(f), f[:3]]))
+            check(f"{name}: it is there from the first frame, and Undo is not, at none of them", len([x for x in f if x[3]]) > 3 and all(x[1] for x in f if x[3]) and not any(x[2] for x in f), json.dumps([len(f), [x for x in f if x[3]][:2], sum(x[2] for x in f)]))
             check(f"{name}: the first line gives Undo and Redo their place; undone to nothing they stay, and the line comes back", [[x[i] for i in k] for x in (first, drawn, back, again)] == [[True, False, False], [False, True, True], [False, True, True], [False, True, True]] and s.pg.evaluate(GROUND)["ink"] > 0, json.dumps([[x[i] for i in k] for x in (first, drawn, back, again)]))
             # Opened again with its ink on it: at no frame the fan.
             s.pg.wait_for_timeout(900)
@@ -238,6 +345,59 @@ with sync_playwright() as pw:
                 got[paper_] = ["#%02x%02x%02x" % c[0][1] == want and len(c) == 1, [g["held"], g["lit"], g["saved"], g["ink"]] == [want, [want], want, 0], a["up"], hexed(a["front"]) == want, a["fan"]]
                 s.close()
             check(f"{name}: one picked is what the paper is, painted, held, lit in the drawer and saved, with nothing drawn; they go, and a first drawing's words with them; it is in front of the fan", all(v == [True, True, False, True, True] for v in got.values()), json.dumps(got))
+            # The page, turned.
+            s = held(path, **DESK)
+            for _ in range(80):
+                step(s, 50)
+            s.pg.evaluate("() => document.getElementById('paperBtn').click()")
+            for _ in range(200):
+                if s.pg.evaluate("() => !!window.SkriblPaperTurn"):
+                    break
+                s.pg.wait_for_timeout(20)
+            for _ in range(8):
+                step(s, 50)
+            s.pg.evaluate("() => { document.getElementById('paperTray').style.opacity = 0; }")      # (they go as one is picked: not what is looked at)
+            was = shot(s)
+            s.pg.evaluate("() => document.querySelector('#paperTray [data-paper=\"#0d0f14\"]').click()")
+            first, held_ = unlike(was, shot(s)), s.pg.evaluate(GROUND)["held"]
+            under = s.pg.evaluate("() => { const r = document.querySelector('.canvas-empty-hint').parentNode.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return [!!document.querySelector('.paper-turn'), !!e && e.className]; }")
+            dark = []
+            while s.pg.evaluate("() => !!document.querySelector('.paper-turn')") and len(dark) < 60:
+                step(s, 40)
+                im = shot(s, 26).resize((60, 60))
+                dark.append(sum(1 for q in im.getdata() if sum(q) < 90) / 3600)
+            end = shot(s, 26).getcolors(1 << 24)
+            check(f"{name}: the page turns to it: from exactly what was there, a little more of what was picked at every frame, and in under a second there is nothing else; it has been the paper all along, and the sheet catches nothing", first < .1 and held_ == DARK and under[0] and "paper-turn" not in str(under[1]) and 12 <= len(dark) <= 24 and dark[0] < .02 and dark[-1] > .99 and all(q >= p - .001 for p, q in zip(dark, dark[1:])) and max(q - p for p, q in zip(dark, dark[1:])) < .3 and len(end) == 1, json.dumps([first, held_, under, len(dark), [round(v, 2) for v in dark]]))
+            s.pg.evaluate("() => document.querySelector('#paperTray [data-paper=\"#ffffff\"]').click()")
+            for _ in range(8):
+                step(s, 40)
+            r = look(s)["paper"]
+            up_ = s.pg.evaluate("() => !!document.querySelector('.paper-turn')")
+            s.pg.mouse.move(r[0] + 60, r[1] + 90)
+            s.pg.mouse.down()
+            gone = not s.pg.evaluate("() => !!document.querySelector('.paper-turn')")
+            for i in range(14):
+                s.pg.mouse.move(r[0] + 60 + i * 9, r[1] + 90 + (i % 3) * 4)
+                step(s, 8)
+            s.pg.mouse.up()
+            for _ in range(10):
+                step(s, 60)
+            g = s.pg.evaluate(GROUND)
+            check(f"{name}: a line begun while it turns: the sheet is gone, and the line whole on the paper that was picked", up_ and gone and g["ink"] >= 12 and g["held"] == WHITE, json.dumps([up_, gone, g]))
+            s.close()
+            sheets = {}
+            for why, kw, do in (("no motion wanted", {"reduced_motion": "reduce"}, None), ("the grid on it", {}, "() => document.getElementById('gridBtn').click()"), ("the one it was on", {}, None)):
+                s = bare(opened(path, init=MET + "window.TURNS = 0; new MutationObserver((l) => l.forEach((m) => m.addedNodes.forEach((e) => { if (e.className === 'paper-turn') TURNS++; }))).observe(document, { childList: true, subtree: true });", **kw, **DESK))
+                if do:
+                    s.pg.evaluate(do)
+                    rest(s, 200)
+                press(s, "#paperBtn")
+                s.pg.wait_for_timeout(500)
+                press(s, f'#paperTray [data-paper="{PAPER if why.startswith("the one") else WHITE}"]')
+                rest(s, 300)
+                sheets[why] = [s.pg.evaluate("() => !!document.querySelector('.paper-turn')"), s.pg.evaluate(GROUND)["held"], s.pg.evaluate("() => TURNS") if not why.startswith("the one") else 0]
+                s.close()
+            check(f"{name}: with no motion wanted, with the grid on it, or picked again where it was, the paper just is what was picked", sheets == {"no motion wanted": [False, WHITE, 0], "the grid on it": [False, WHITE, 0], "the one it was on": [False, PAPER, 0]}, json.dumps(sheets))
             s = opened(path, color_scheme="dark")
             told = {}
 

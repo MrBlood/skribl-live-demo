@@ -16,7 +16,7 @@
   function of(canvas, strokes, o) {
     var g = canvas.getContext('2d'), D = canvas.width / o.box[0], seed = 7, line = [], grains = [], x0 = 1 / 0, x1 = -1 / 0;
     function chance() { seed = seed * 16807 % 2147483647; return seed / 2147483647; }
-    function css(k, a) { return 'rgba(' + o.ink.map(function (v, i) { return Math.round(v + (o.pen[i] - v) * k); }).join(',') + ',' + a.toFixed(3) + ')'; }
+    function css(k, a) { return 'rgba(' + o.ink.map(function (v, i) { return Math.round(v + (o.pen[i] - v) * k); }).join(',') + ',' + a + ')'; }
     strokes.forEach(function (s) { s.forEach(function (p) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); }); });
     // The writing in short pieces, each with when it lets go: along it, and a little of its own.
     strokes.forEach(function (s) {
@@ -41,7 +41,8 @@
           var on = false;
           q.forEach(function (p) {
             if (t >= p.t) { on = false; return; }
-            if (on) g.lineTo(p[0], p[1]); else { g.moveTo(p[0], p[1]); g.lineTo(p[0] + 0.01, p[1]); }
+            if (on) g.lineTo(p[0], p[1]); else g.moveTo(p[0], p[1]);
+            if (q.length === 1) g.lineTo(p[0] + 0.01, p[1]);      // (a dot)
             on = true;
           });
         });
