@@ -51,9 +51,9 @@ list from the newest handoff:
 
     BEFORE ANYTHING: `git fetch origin main` (this box opens with an older
     one). Read main's newest run, every job (`harness/tools/ghrun.py main`):
-    the pen, the fifth way for a drawing's words to come, went in last. Look at blooby.app from outside (`harness/tools/outside.py
-    origin/main`): strangers should see only the "Coming soon." splash, and
-    its files should be main's.
+    the pen, the fifth way for a drawing's words to come, went in last. Look at
+    blooby.app from outside (`harness/tools/outside.py origin/main`): strangers
+    should see only the "Coming soon." splash, and its files should be main's.
 
     THEN: what I say of the pen, of Blinks, of the papers' Flower, of the undo and
     of Blur, on my phone or my computer: mend that first. Do not ask for it, just

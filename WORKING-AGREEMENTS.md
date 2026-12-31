@@ -556,7 +556,9 @@ offer the handoff, before it is asked. (Dec 24, again: the stop was a merge at
 been shortened once, and the owner asked first, "We should start a new session
 when you can". Dec 31, a fourth: shortened at 8:29, the hour was in Cal's plan
 and in no message, and at 9:15 the owner asked. So THE FIRST MESSAGE AFTER A
-CONVERSATION HAS BEEN SHORTENED SAYS THE HOUR.) AND CAL OPENS IT. (Dec 30, told
+CONVERSATION HAS BEEN SHORTENED SAYS THE HOUR, and so does every one after it
+until the new session is open. (That evening, a fifth: the first one went
+without it.)) AND CAL OPENS IT. (Dec 30, told
 that it was time and given a line to paste: "Why aren't you just starting the
 new session?") (Dec 31, asked for beforehand: "let me know about when to tidy up
 and start a new session". The hour of it is said with the last piece: "about
