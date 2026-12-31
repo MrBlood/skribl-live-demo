@@ -703,6 +703,8 @@ with sync_playwright() as sp:
                              arg=id_b, timeout=8000)
     except PWTimeout:
         pass
+    # (Asked before it is scrolled, and not after: on a busy machine it had paused, as it should, by the time it was asked whether it had been playing.)
+    _was = pg.evaluate("(id) => window.SkriblInline.find(id).state().state", id_b)
     pg.evaluate("""() => {
         const spacer = document.createElement('div');
         spacer.style.height = '250vh';
@@ -712,7 +714,6 @@ with sync_playwright() as sp:
     # PAUSED, NOT SETTLED (the owner, after v324: "It goes away even if it's
     # playing and I scroll it out of view"): it waits where it was, and
     # carries on when it is back in view.
-    _was = pg.evaluate("(id) => window.SkriblInline.find(id).state().state", id_b)
     try:
         pg.wait_for_function("(id) => window.SkriblInline.find(id).state().state !== 'playing'",
                              arg=id_b, timeout=5000)
