@@ -1,0 +1,4 @@
+{"suite": "verify_flower.py", "only_var": "FLOWER_ONLY",
+ "breaks": [
+  {"name": "tray-over-the-paper-on-its-side", "file": "skribl/static/flower.css", "old": "width: min(366px, 100vw - 20px, 40vh + 146px);", "new": "width: min(366px, 100vw - 20px);", "parts": "14"}
+ ]}

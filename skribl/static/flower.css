@@ -9,7 +9,7 @@
 @property --from { syntax: "<length>"; inherits: true; initial-value: 0px; }
 .paper-any { -webkit-tap-highlight-color: transparent; }
 .paper-any > .fl-door { inset: 0; border-radius: var(--r-control); }
-.paper-tray.fl-on { width: min(366px, calc(100vw - 20px)); }
+.paper-tray.fl-on { width: min(366px, 100vw - 20px, 40vh + 146px); }      /* (its flower is what is left beside More: on a phone on its side a smaller one, so the paper is seen to turn) */
 .paper-tray > :not(.fl) { transition: opacity .16s ease; }
 .paper-tray.fl-on > :not(.fl) { opacity: 0; pointer-events: none; }
 /* (Its foot is where a phone's own bar begins; read off here.) */
