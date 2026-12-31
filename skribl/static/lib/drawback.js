@@ -106,9 +106,9 @@
     ctx.save();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.globalAlpha = typeof ph.opacity === 'number' ? Math.max(0, Math.min(1, ph.opacity)) : 1;
-    var blur = Number(ph.blur) || 0;
-    if (blur > 0 && 'filter' in ctx) ctx.filter = 'blur(' + (blur * w / run.size.w) + 'px)';
-    ctx.drawImage(img, r.x, r.y, r.w, r.h);
+    // As soft as it is everywhere else, by the one hand for it (lib/photoblur.js, which both editors load).
+    if (ph.blur > 0 && window.SkriblPhotoBlur) window.SkriblPhotoBlur.paint(ctx, img, r, ph.blur, w / run.size.w, w, h);
+    else ctx.drawImage(img, r.x, r.y, r.w, r.h);
     ctx.restore();
   }
   function paintPhoto() {

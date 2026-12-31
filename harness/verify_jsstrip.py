@@ -603,10 +603,13 @@ with sync_playwright() as sp:
     # `draws`), +577 B: on a card it draws through the in-post player's own
     # pieces (SkriblInline.engine) where app.js's are not on the page, one
     # engine either way and never a third, and finds the paper at the
-    # address the card gives it (its `src`) (4,777 measured).
+    # address the card gives it (its `src`) (4,777 measured). RAISED Dec 31,
+    # +464 B: a softened photo under a paper that draws itself is softened by
+    # lib/photoblur.js, which it fetches for that alone (its own way was the
+    # canvas's filter, and an iPhone's canvas has none) (5,241 measured).
     _pd = len(strip_bytes((STATIC / "lib" / "paperdraws.js").read_bytes(), "lib/paperdraws.js"))
     check("the module a paper that draws itself fetches stays under its own ratchet",
-          _pd <= 4_777, f"{_pd:,} B parsed")
+          _pd <= 5_241, f"{_pd:,} B parsed")
     # THE MODULE ONLY A WRAP WITH A TUNE FETCHES (lib/gifttune.js, by app.js
     # on the link page and by inlineplayer.js on a card, where the paper says
     # `"tune": true`: Wrap step 4, the gift's music), pinned the same way: the

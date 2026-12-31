@@ -378,6 +378,42 @@ with sync_playwright() as p:
             k3 = rim(im3, max(2, int(round(im3.width / own_post * 2))))
             check(f"the link page, on {dev[0]}: no rim", k3 <= 14, f"{k3} off its own colour at the edges")
             c3.close()
+
+    # ---- 7. where somebody else's softened photo is laid: under a draw-back, and by a paper that draws itself ------
+    # One hand softens a photo everywhere (lib/photoblur.js). These two had each its own, by the canvas's filter: an iPhone has none, and theirs faded to a rim.
+    print("\nPHOTOBLUR — somebody else's softened photo: under a draw-back, and by a paper that draws itself")
+    HERS = {"canvasSize": {"cssWidth": OWN_W, "cssHeight": OWN_H}, "background": {"color": "#f6f2ea"}, "frames": [{
+        "strokes": [{"x": 20, "y": 600, "color": "#141414", "size": 2, "t": 0, "start": True}, {"x": 24, "y": 602, "color": "#141414", "size": 2, "t": 40}],
+        "photo": {"data": DATA_URL, "fit": "cover", "opacity": 1, "blur": 40, "offset": {"x": 0.5, "y": 0.5}, "zoom": 1}}]}
+
+    def told(name, dev, pic):
+        v = soft(pic) if pic is not None else None
+        d = v / (pic.width / OWN_W) if v is not None else None
+        k = rim(pic, max(2, int(round(pic.width / OWN_W * 2)))) if pic is not None else 99
+        check(f"{name}, on {dev[0]}: as soft as 40 drawing pixels, and no rim", near(d, REF[40]) and k <= 14, f"read {d and round(d, 2)}, reference {round(REF[40], 2)}; {k} off its own colour at the edges")
+    for dev in (PHONE, BARE):
+        ctx = context(dev)
+        q = ctx.new_page()
+        browsing.goto(q, BASE, "/skribl-pad?compose=1")       # (the composer's Pad has it; Flip lays her photo as its own, above)
+        q.wait_for_function("() => !!window.SkriblDrawBack && !!window.SkriblPhotoBlur", timeout=20000)
+        q.evaluate("(h) => { SkriblDrawBack.take({ payload: h, first: 'Ana' }); }", HERS)
+        q.wait_for_timeout(1500)
+        u = q.evaluate("(w) => { const c = document.createElement('canvas'); c.width = w; c.height = Math.round(w * 612 / 816); const g = c.getContext('2d'); g.fillStyle = '#f6f2ea'; g.fillRect(0, 0, c.width, c.height); return SkriblDrawBack.paintUnder(g, w) ? c.toDataURL('image/png') : null; }", OWN_W * 2)
+        told("under a draw-back, as it is posted", dev, data_img(u) if u else None)
+        ctx.close()
+        ctx = context(dev)
+        q = ctx.new_page()
+        q.route("**/a-paper.json", lambda r: r.fulfill(json=HERS))
+        browsing.goto(q, BASE, "/feed")
+        q.wait_for_function("() => window.SkriblInline && SkriblInline.engine", timeout=20000)
+        u = q.evaluate("""async (src) => {
+            await new Promise((ok) => { const s = document.createElement('script'); s.src = src; s.onload = s.onerror = ok; document.head.appendChild(s); });
+            const cv = document.createElement('canvas'); cv.style.cssText = 'position:fixed;left:0;top:0;width:400px;height:300px;background:#f6f2ea'; document.body.appendChild(cv);
+            SkriblPaperDraws.draw(cv, { src: '/a-paper' });
+            for (let i = 0; i < 120; i++) { await new Promise((r) => setTimeout(r, 50)); if (cv.width > 320 && cv.getContext('2d').getImageData(cv.width >> 2, cv.height >> 2, 1, 1).data[0] > 200) break; }
+            await new Promise((r) => setTimeout(r, 300)); return cv.toDataURL('image/png'); }""", q.evaluate("() => document.querySelector('script[data-photoblur]').src.replace(/inlineplayer\\.js.*/, 'lib/paperdraws.js')"))
+        told("a paper that draws itself", dev, data_img(u) if u else None)
+        ctx.close()
     b.close()
 
 summarise_and_exit()

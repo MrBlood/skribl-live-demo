@@ -1500,10 +1500,10 @@ is why that file is one of the assets `skribl_inline_assets()` loads.
 blur were the last gap: the editor and `/s/<id>` hang the photo in a real
 `<img>` and let CSS do both, while a feed box has one canvas and did neither,
 so a photo composed at 40% painted opaque in your feed and one composed soft
-painted sharp. They are `globalAlpha` and `ctx.filter` now, and the blur radius
-needs no conversion — canvas filters work in user space and the context is
-already scaled by the device pixel ratio, so `blur(12px)` covers the same
-distance as the editor's `filter: blur(12px)` on a 1x screen and a 2x one.
+painted sharp. The one is `globalAlpha`; the other is `lib/photoblur.js`, which
+the player fetches for a softened photo alone: so many of the drawing's own
+pixels on any screen, with no rim at its edges, and by hand where a canvas has
+no filter of its own, as in Safari on an iPhone.
 
 There is no known fidelity gap now. `verify_inline.py` pins each closure with a
 row that goes red without it — the compositor with a translucent fixture
