@@ -669,6 +669,12 @@ with sync_playwright() as pw:
                 def ends():
                     im = s.shot()
                     return [im.getpixel(p) for p in ((2, 2), (im.width - 3, 2), (2, im.height - 3), (im.width - 3, im.height - 3))]
+
+                def black():
+                    # How many dots of the four corners are black: there is nothing there that is.
+                    im = s.shot()
+                    k = round(im.width * .035)
+                    return sum(max(im.getpixel((x + i, y + j))) < 40 for x in (0, im.width - k) for y in (0, im.height - k) for i in range(k) for j in range(k))
                 was = ends()
                 s.pg.evaluate("() => { HOLD = true; }")
                 s.press()
@@ -676,11 +682,16 @@ with sync_playwright() as pw:
                 s.pg.evaluate("() => { for (let i = 0; i < 40; i++) frame(16); }")
                 s.pg.wait_for_timeout(120)
                 far = max(abs(x - y) for p, q in zip(was, ends()) for x, y in zip(p, q))
-                s.pg.evaluate("() => letGo()")
+                # (...and the moment it has landed and begins to go: a fade is a layer of its own, and one that began whole was black where a corner is cut out of it.)
+                s.run("() => { for (let i = 0; i < 300 && T._two.side() !== 'bloob'; i++) frame(16); const st = E.querySelector('.skribl-lift'); if (st) st.getAnimations().forEach((a) => { a.pause(); a.currentTime = 0; }); }")
+                s.pg.wait_for_timeout(100)
+                held_, lands = s.run("() => !!E.querySelector('.skribl-lift')"), black()
+                s.run("() => { const st = E.querySelector('.skribl-lift'); if (st) st.getAnimations().forEach((a) => a.play()); letGo(); }")
                 s.lands("bloob")
-                cut[f"{where}, {screen}"] = [far, max(abs(x - y) for p, q in zip(was, ends()) for x, y in zip(p, q))]
+                cut[f"{where}, {screen}"] = [far, max(abs(x - y) for p, q in zip(was, ends()) for x, y in zip(p, q)), lands if held_ else 999]
                 s.close()
-        check("the paper's round corners are the page's all the while, wherever it is: as its ink flies, and with its words up", all(max(v) <= 12 for v in cut.values()), json.dumps(cut))
+        check("the paper's round corners are the page's all the while, wherever it is: as its ink flies, and with its words up", all(max(v[:2]) <= 12 for v in cut.values()), json.dumps(cut))
+        check("...and are not black for a moment as it lands", all(v[2] == 0 for v in cut.values()), json.dumps({k: v[2] for k, v in cut.items()}))
         # (A drawing with a long rest in it, so its line says a second thing under the first, "long pauses skipped", and its words' own does not.)
         R_, r_sid = post("With a rest in it.", poem, rest=9000)
         s = See(b, **PHONE).link(r_sid)
