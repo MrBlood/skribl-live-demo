@@ -629,6 +629,43 @@ with sync_playwright() as pw:
             e.end()
             check(f"{name}: Escape, Done with nothing picked, or the fan pressed twice, gives the papers back as they were; and a line begun with it up is a line, on the paper it was left on, and puts it away",
                   all(all(q) for q in back) and line == [1, True, 0, got] and got != papers["bg"], json.dumps([back, line, got]))
+            # By the keys, in Apple's browsers as in the others (there the tray is put out of sight, and not away: lib/paperpick.js): the paper is what was picked, and the
+            # keys are the fan's again. And More: a device's own picker says "set" at every touch, and goes when what it belongs to does.
+            keys, own = {}, []
+            for who in ("Google Inc.", "Apple Computer, Inc."):
+                e = Ed(path, drawer=False, js="Object.defineProperty(Navigator.prototype, 'vendor', { get: () => '%s' });" % who, **DESK)
+                pg = e.pg
+                pg.locator("#paperBtn").focus()
+                pg.keyboard.press("Enter")
+                rests(pg)
+                pg.locator(".paper-any .fl-door").focus()
+                pg.keyboard.press("Enter")
+                e.up()
+                for _ in range(40):      # (how strong, from the paper's own hue)
+                    pg.locator(".fl-way").nth(1).press("ArrowRight")
+                e.told()
+                got = pg.evaluate("() => String(bgColor).toLowerCase()")
+                pg.locator(".fl-done").focus()
+                pg.keyboard.press("Enter")
+                pg.wait_for_function("() => document.getElementById('paperTray').matches('[hidden], .is-away')", polling=20, timeout=5000)
+                on = "() => document.activeElement.id || document.activeElement.className || document.activeElement.tagName"
+                now = pg.evaluate(on)
+                e.gone()
+                pg.wait_for_timeout(400)
+                then = pg.evaluate(on)
+                pg.keyboard.press("Enter")
+                rests(pg)
+                keys[who] = [got != "#f6f2ea", pg.evaluate("() => String(bgColor).toLowerCase()") == got, now, then, pg.evaluate("() => !document.getElementById('paperTray').matches('[hidden], .is-away')")]
+                if who.startswith("Apple"):
+                    e.open(".paper-any .fl-door")
+                    for c in ("#ffd9e8", "#d9ffe8"):
+                        pg.evaluate("(c) => { const i = document.querySelector('.fl-more input'); i.value = c; ['input', 'change'].forEach((k) => i.dispatchEvent(new Event(k, { bubbles: true }))); }", c)
+                        e.told()
+                        pg.wait_for_timeout(300)
+                        own.append(pg.evaluate("(c) => String(bgColor).toLowerCase() === c && !!document.querySelector('.fl-more input').getClientRects().length && !document.getElementById('paperTray').matches('[hidden], .is-away')", c))
+                e.end()
+            check(f"{name}: by the keys the paper is what was picked, and they are the fan's again, at once, in Apple's browsers too; and More, set at every touch, is on the paper each time, and stays what its picker belongs to",
+                  all(v == [True, True, "paperBtn", "paperBtn", True] for v in keys.values()) and own == [True, True], json.dumps([keys, own]))
             # It grows: read by the frame's own clock, its edges go one way, and none goes further in a frame than an even growing does twice over.
             e = Ed(path, drawer=False)
             pg = e.pg

@@ -308,8 +308,11 @@
     function fold(focus) {
       if (going) return;
       give(); if (picked) { hand('change'); picked = false; }
+      // (A paper picked puts its tray away. Then the keys, if they were here, are the fan's again, and at once: what they were on has gone.)
+      var out = tray && panel.matches('[hidden], .is-away');
+      if (out && focus) doc.querySelector('[aria-controls="' + panel.id + '"]').focus();
       going = 1; at = over = null; box.classList.remove('is-up'); door.setAttribute('aria-expanded', 'false'); ask();
-      setTimeout(function () { back(); if (focus) door.focus(); }, still.matches ? 60 : tray && panel.hidden ? 220 : 150);
+      setTimeout(function () { back(); if (focus && !out) door.focus(); }, still.matches ? 60 : out ? 220 : 150);
     }
     function back() {
       if (!panel.classList.contains('fl-on')) return;      // (once: said again as it ends, its tray would set out a second time)
