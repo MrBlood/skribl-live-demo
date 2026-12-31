@@ -886,14 +886,14 @@ with sync_playwright() as sp:
     browsing.goto(_sf, BASE, "/flip")
     check("the standalone Flip has no × and still says Post",
           _sf.locator("#composeCloseBtn").count() == 0
-          and _sf.evaluate("() => document.querySelector('#postBtn .btn-label').innerText.trim()") == "Post to Skribl")
+          and _sf.evaluate("() => document.querySelector('#postBtn .btn-label').textContent.replace(/\\s+/g, ' ').trim()") == "Post to Skribl")      # (not to be seen until there is something to post: verify_start)
     _sf.close()
 
     _sp = b.new_page(viewport={"width": 1280, "height": 900})
     browsing.goto(_sp, BASE, "/skribl-pad")
     check("the standalone Pad has no × and still says Post",
           _sp.locator("#composeCloseBtn").count() == 0
-          and _sp.evaluate("() => document.querySelector('#postBtn .btn-label').innerText.trim()") == "Post to Skribl")
+          and _sp.evaluate("() => document.querySelector('#postBtn .btn-label').textContent.replace(/\\s+/g, ' ').trim()") == "Post to Skribl")      # (not to be seen until there is something to post: verify_start)
     _sp.close()
 
     # AN EDITOR PUT AWAY IN FULL SCREEN TAKES ITS FULL SCREEN WITH IT (the owner, Dec 10: "see

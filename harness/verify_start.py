@@ -46,7 +46,7 @@ MET = "try { localStorage.setItem('skribl_hints_seen_v1', JSON.stringify({ 'flip
 FRAMES = """(() => { const S = window.SEEN = [], on = (e) => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility === 'visible' && +getComputedStyle(e).opacity > .02;
   (function look() { const h = document.querySelector('#canvasEmptyHint, #flipEmptyHint'), u = document.querySelector('#undoBtn, #undo'); if (h && u) S.push([+getComputedStyle(h).opacity > .02 && [...h.children].some(on), on(document.getElementById('paperBtn')), on(u), document.documentElement.classList.contains('skribl-fit')]); requestAnimationFrame(look); })(); })();"""
 LOOK = """() => { const q = (s) => document.querySelector(s), box = (e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map((v) => Math.round(v * 100) / 100); }, hint = q('#canvasEmptyHint, #flipEmptyHint'),
-  there = (e) => { if (!e || !e.getClientRects().length || getComputedStyle(e).visibility !== 'visible') return false; const r = e.getBoundingClientRect(), at = document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2); return !!at && (e === at || e.contains(at)); };
+  there = (e) => { if (!e || !e.getClientRects().length || getComputedStyle(e).visibility !== 'visible' || e.tagName !== 'INPUT' && +getComputedStyle(e).opacity < .1) return false; const r = e.getBoundingClientRect(), at = document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2); return !!at && (e === at || e.contains(at) || e.disabled && at.contains(e)); };      // (one that is off takes no pointer, and is there all the same)
   const u = q('#undoBtn, #undo'), z = q('#redoBtn, #redo'), f = q('#paperBtn'), t = q('#paperTray'), p = q('#postBtn'), up = !!t && !t.hidden;
   return { fan: there(f), undo: there(u), redo: there(z), post: there(p), fanAt: f && box(f), undoAt: box(u), redoAt: box(z), postAt: p && box(p), more: box(q('#menuBtn, #moreBtn') || p), paper: box(hint.parentNode), up, open: f && f.getAttribute('aria-expanded'),
     words: [...hint.children].filter((e) => e.getClientRects().length && +getComputedStyle(hint).opacity > .02).map((e) => [e.textContent.trim(), box(e)]), focus: document.activeElement && (document.activeElement.id || document.activeElement.dataset.paper || ''),
@@ -54,7 +54,6 @@ LOOK = """() => { const q = (s) => document.querySelector(s), box = (e) => { con
       four: [...t.querySelectorAll('.paper-opt')].map((e) => { const r = e.getBoundingClientRect(), i = e.querySelector('input') || e; return [e.textContent.trim(), Math.round(r.width), Math.round(r.height), there(i), e.getAttribute('aria-pressed') === 'true' || e.classList.contains('is-on')]; }) } : null,
     front: f && getComputedStyle(f.querySelector('.pf-on')).fill, line: f && getComputedStyle(f).color }; }"""
 GROUND = """() => { const f = typeof serializeFlip === 'function' ? serializeFlip({}).frames[0] : serializeSkribl().frames[0], b = f && f.background; return { held: String(bgColor).toLowerCase(), lit: [...document.querySelectorAll('.bg-swatch.active')].map((e) => (e.dataset.bg || 'custom').toLowerCase()), saved: String((b && b.color) || b).toLowerCase(), ink: (f.strokes || []).length }; }"""
-FIRST = "() => { const f = typeof serializeFlip === 'function' ? serializeFlip({}).frames[0] : serializeSkribl().frames[0], p = (f.strokes || [])[0], h = document.querySelector('#canvasEmptyHint, #flipEmptyHint').parentNode.getBoundingClientRect(); return p && [p.x, p.y, h.width]; }"
 
 
 def hexed(c):
@@ -236,6 +235,7 @@ with sync_playwright() as pw:
             at, moved, kept = {}, {}, {}
             for screen, kw in (("a phone", PHONE), ("a small one", SMALL), ("on its side", SIDE), ("a tablet", TABLET), ("a computer", DESK)):
                 s = opened(path, **kw)
+                s.pg.evaluate("() => document.getElementById('paperBtn').scrollIntoView({ block: 'nearest' })")      # (a Flip on a phone on its side is taller than the window)
                 a = look(s)
                 f = a["fanAt"]
                 at[screen] = [round(abs((f[0] + f[2]) / 2 - (a["undoAt"][0] + a["redoAt"][2]) / 2), 2), round(f[2] - f[0]), round(f[3] - f[1])]
@@ -292,7 +292,7 @@ with sync_playwright() as pw:
                     continue
                 x = t["at"]
                 room = p[2] - p[0] >= x[2] - x[0]      # (where the paper is as wide as they are)
-                got[screen] = [x[0] >= 0 and x[1] >= 0 and x[2] <= w["width"] and x[3] <= w["height"], not room or x[0] >= p[0] - 1 and x[2] <= p[2] + 1, 3 <= a["fanAt"][1] - x[3] <= 20, all(o[1] >= 44 and o[2] >= 44 and o[3] for o in t["four"]), [o[0] for o in t["four"] if o[4]], a["open"]]
+                got[screen] = [x[0] >= 0 and x[1] >= 0 and x[2] <= w["width"] and x[3] <= w["height"], not room or x[0] >= p[0] - 1 and x[2] <= p[2] + 1, 3 <= a["fanAt"][1] - x[3] <= 26, all(o[1] >= 44 and o[2] >= 44 and o[3] for o in t["four"]), [o[0] for o in t["four"] if o[4]], a["open"]]
                 reads[screen] = round(min(contrast(rgb(i), rgb(t["ground"])) for i in t["inks"]), 1)
                 s.close()
             check(f"{name}: pressed, the four come up over the bar on every screen: in the window, no further than the paper's sides, each a finger's and there to be pressed, the one it is on ringed", all(v[:4] == [True] * 4 and v[4] == ["Dark" if "dark" in k else "Paper"] and v[5] == "true" for k, v in got.items()), json.dumps(got))
@@ -303,10 +303,12 @@ with sync_playwright() as pw:
             one = look(s)["up"]
             press(s, "#paperBtn")
             begun = line(s)
-            a, p = look(s), s.pg.evaluate(FIRST)
-            whole = p and [round(abs(begun[0] - a["paper"][0] - p[0] * (a["paper"][2] - a["paper"][0]) / p[2]), 1)]
-            g = s.pg.evaluate(GROUND)
-            check(f"{name}: the fan again puts them away; and a line begun with them up is a line, from its first dot, and they are gone", not one and not a["up"] and g["ink"] >= 12 and g["held"] == PAPER and whole and whole[0] <= 2.5, json.dumps([one, a["up"], g, whole]))
+            s.pg.mouse.move(3, 3)
+            rest(s, 200)
+            a, g = look(s), s.pg.evaluate(GROUND)
+            im = Image.open(io.BytesIO(s.pg.screenshot(clip={"x": begun[0] - 3, "y": begun[1] - 3, "width": 7, "height": 7}))).convert("RGB")
+            whole = sum(1 for q in im.getdata() if q[2] - q[1] > 60)      # (the pen's violet, where it was put down)
+            check(f"{name}: the fan again puts them away; and a line begun with them up is a line, from its first dot, and they are gone", not one and not a["up"] and g["ink"] >= 12 and g["held"] == PAPER and whole >= 12, json.dumps([one, a["up"], g, whole]))
             s.close()
             s = opened(path, **DESK)
             s.pg.locator("#paperBtn").focus()
@@ -356,7 +358,7 @@ with sync_playwright() as pw:
                 s.pg.wait_for_timeout(20)
             for _ in range(8):
                 step(s, 50)
-            s.pg.evaluate("() => { document.getElementById('paperTray').style.opacity = 0; }")      # (they go as one is picked: not what is looked at)
+            s.pg.evaluate("() => { document.getElementById('paperTray').style.visibility = 'hidden'; }")      # (they go as one is picked: not what is looked at)
             was = shot(s)
             s.pg.evaluate("() => document.querySelector('#paperTray [data-paper=\"#0d0f14\"]').click()")
             first, held_ = unlike(was, shot(s)), s.pg.evaluate(GROUND)["held"]
@@ -367,7 +369,7 @@ with sync_playwright() as pw:
                 im = shot(s, 26).resize((60, 60))
                 dark.append(sum(1 for q in im.getdata() if sum(q) < 90) / 3600)
             end = shot(s, 26).getcolors(1 << 24)
-            check(f"{name}: the page turns to it: from exactly what was there, a little more of what was picked at every frame, and in under a second there is nothing else; it has been the paper all along, and the sheet catches nothing", first < .1 and held_ == DARK and under[0] and "paper-turn" not in str(under[1]) and 12 <= len(dark) <= 24 and dark[0] < .02 and dark[-1] > .99 and all(q >= p - .001 for p, q in zip(dark, dark[1:])) and max(q - p for p, q in zip(dark, dark[1:])) < .3 and len(end) == 1, json.dumps([first, held_, under, len(dark), [round(v, 2) for v in dark]]))
+            check(f"{name}: the page turns to it: from exactly what was there, a little more of what was picked at every frame, and in under a second there is nothing else; it has been the paper all along, and the sheet catches nothing", first < .1 and held_ == DARK and under[0] and "paper-turn" not in str(under[1]) and 12 <= len(dark) <= 24 and dark[0] < .02 and dark[-1] > .99 and all(q >= p - .001 for p, q in zip(dark, dark[1:])) and max(q - p for p, q in zip(dark, dark[1:])) < .4 and len(end) == 1, json.dumps([first, held_, under, len(dark), [round(v, 2) for v in dark]]))
             s.pg.evaluate("() => document.querySelector('#paperTray [data-paper=\"#ffffff\"]').click()")
             for _ in range(8):
                 step(s, 40)

@@ -52,8 +52,11 @@
     }
     function end() { global.cancelAnimationFrame(raf); c.remove(); doc.removeEventListener('pointerdown', end, true); global.removeEventListener('resize', end); if (now === me) now = null; }
     me = now = { end: end };
-    draw(null);
     doc.body.appendChild(c);
+    // (Where it is laid is measured, never taken for the window's own corner: on a computer the page stands in from it, and so does what is fixed in it.)
+    var o = c.getBoundingClientRect();
+    f = { left: f.left - o.left, top: f.top - o.top };
+    draw(null);
     // Somebody begins, on the way: it is over.
     doc.addEventListener('pointerdown', end, true); global.addEventListener('resize', end);
     // (`same`: it was the one it is on already; the sheet is taken away and nobody saw it.)

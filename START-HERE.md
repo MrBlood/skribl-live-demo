@@ -1043,6 +1043,7 @@ rather than a shared rule.
 | `homescreen.js` | Pad+Flip | Getting Skribl onto the Home Screen: the ⋯ row, the one-time banner, and the steps sheet both open. |
 | `immersive.js` | Pad+Flip+player+library+gallery+in-post+host gallery | Full size on the devices that have a Fullscreen API, and on the one that does not. |
 | `inklift.js` | Pad+Flip+player+in-post | THE INK, LIFTED: a drawing's own lines come off its paper and settle as its words, and go back (FUTURE.md 6az; the signature, the owner's pick of twenty-one ways, Dec 28). |
+| `inkmist.js` | Pad+Flip | HANDWRITING GOES TO MIST (the owner, Dec 30, of three ways a new paper could start, "Draw anything" alone on one and nothing on another: "I like 3. |
 | `inkpool.js` | Pad+Flip | Ink's pool: where the pen rests, the ink spreads, wider and darker, as a fountain pen's does (the owner's "All yes", Dec 14: the Ink mock's A). |
 | `inputlog.js` | Pad+Flip | The input log: what the screen said, for a bug only a phone shows. |
 | `inputsamples.js` | Pad+Flip | The points the browser already captured and the handler was throwing away. |
@@ -1079,8 +1080,9 @@ rather than a shared rule.
 | `painttarget.js` | Pad+Flip | The draw drawer's paint-target seg (Pen or Background): wired once for both editors (SK312-003, v315). |
 | `palette.js` | Pad+Flip | The pen palette — one list, both editors. |
 | `paperdraws.js` | player+in-post | A PAPER THAT DRAWS ITSELF (Wrap, step 3, Before Play; DECISIONS.md, "Wrap, mocked", answer 6), on the link page and on a card (the in-post player). |
-| `paperpick.js` | Pad+Flip | The papers on a new drawing's empty canvas, said: a tap is the draw drawer's own pick, and a stroke that starts on one is a stroke (THE PAPER, SAID: the owner's B, Dec 11; DECISIONS.md, "The paper, said"). |
+| `paperpick.js` | Pad+Flip | The paper a new drawing is on, in the bar where Undo and Redo will be (THE PAPER, IN THE BAR: the owner, Dec 30; DECISIONS.md, "A paper with nothing on it"). |
 | `papertabs.js` | Pad+Flip+player+in-post | THE TWO TABS OF A PAPER: a drawing on one side, its words, its Bloob, on the other (FUTURE.md 6az; the owner's yes to them drawn, Dec 27). |
+| `paperturn.js` | Pad+Flip | A PAPER PICKED, AND THE PAGE TURNS TO IT (Dec 30, on the page the owner pressed: "The empty Pad"; DECISIONS.md, "A paper with nothing on it"). |
 | `pendingcards.js` | Pad+Flip | The file rows of the Photo and Music drawers -- the drop area until a file is added, then the file itself and its bin -- with the "re-add your file" cards and the tab dots that hint media is waiting: one implementation for both editors. |
 | `penswoosh.js` | Pad+Flip | The pen SWOOSH — the pen button drawn as the stroke it will make. |
 | `photoblur.js` | Pad+Flip+player+library+in-post | A background photo's blur, in the drawing's own pixels and with no rim at its edges, wherever it shows. |
