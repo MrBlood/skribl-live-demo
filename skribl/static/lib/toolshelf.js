@@ -170,6 +170,21 @@
       placeSlider();
     }
 
+    /* THE LITTLE V POINTS AT THE BUTTON ITS CARD CAME FROM (styles.css, THE POINTER UNDER A POP). The shape picker's and the stamps shelf's stood at a
+       fixed 64 and 71px, and on a desk in the picker's middle, which was so of the row as it was then: on a phone the picker's pointed between the pen and
+       the eraser. Measured as each opens, as the tray's is; a tool that is in the tray, with no button in the row, has the chevron. */
+    [['shapePop', 'shapeToolBtn'], ['stampPop', 'stampToolBtn']].forEach(function (q) {
+      var pop = document.getElementById(q[0]), own = document.getElementById(q[1]);
+      if (!pop || !own || !window.MutationObserver) return;
+      function point() {
+        if (pop.hidden) return;
+        var to = own.getClientRects().length ? own : moreBtn, r = to && to.getBoundingClientRect(), p = pop.getBoundingClientRect();
+        if (r && r.width && p.width) pop.style.setProperty('--pop-point', Math.max(22, Math.min(p.width - 22, r.left + r.width / 2 - p.left - pop.clientLeft)) + 'px');
+      }
+      new MutationObserver(point).observe(pop, { attributes: true, attributeFilter: ['hidden'] });
+      window.addEventListener('resize', point);
+    });
+
     /* Rebuilt on open rather than cached: a tool can be registered at any time,
        and a stale tray missing one is worse than the cost of a few appendChild
        calls on a control the user has just deliberately opened. */

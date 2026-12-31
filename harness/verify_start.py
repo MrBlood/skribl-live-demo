@@ -18,6 +18,7 @@ _skribl_paper_pick.html, _skribl_fit_early.html; styles.css, THE PAPER, IN THE B
      tool with nothing to work on, leaves the paper as it was.
   3. THE PAPERS, UP OVER THE BAR: in the window, no further than the paper's own sides, each a finger's, the one it is on ringed, and what they are to say read on
      their card. They go by the fan, by Escape, by a press anywhere else; and a line begun with them up is whole. By the keys they are opened, picked from and left.
+     And the little V of every card that rises from the bar is at the middle of the button it came from: the papers, the shapes and Flip's stamps.
   4. A PAPER PICKED, THE PAGE TURNS TO IT: from exactly what was there, by its corner, up and away, what was picked under it already; a line begun on the way finds
      it there. No motion wanted, a grain or the grid on it, or the one it was on: it just is. IT IS THE DRAWER'S OWN PICK: painted, held, lit and saved. The ring and the sheet in front of the fan are the drawer's: a paper the row has not got
      rings none, a colour of one's own rings the rainbow, the page's other light is followed until somebody has picked.
@@ -71,6 +72,11 @@ TELL = """;(() => { const f = SkriblInkMist.of; SkriblInkMist.of = (c, s, o) => 
 BESIDE = """([ink, pen]) => { const o = HANDED, mk = () => { const c = document.createElement('canvas'); c.width = o.box[0] * o.D; c.height = o.box[1] * o.D; return c; }, A = mk(), B = mk(), out = [];
   const a = vapour(A, o.s, 'mist', ink, { wide: 9 * 164 / 530, box: o.box, pen }), z = SkriblInkMist.of(B, o.s, o), px = (c) => c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
   [0, 200, 400, 600, 800, 1000, 1200, 1500, 1800].forEach((t) => { a.at(t); z.at(t); const p = px(A), q = px(B); let on = 0, n = 0; for (let i = 0; i < p.length; i += 4) { if (p[i + 3]) on++; if ([0, 1, 2, 3].some((k) => p[i + k] !== q[i + k])) n++; } out.push([on, n]); }); return [out, a.long, z.long]; }"""
+# That page's mist over an empty paper, where the words stood, as it is that long after it begins: what the screen should be then.
+STOOD = """([at, ms, ink, pen]) => { let c = document.getElementById('stood'); if (!c) { const v = document.querySelector('.canvas-empty-hand'), p = v.querySelector('path'), W = at[2] - at[0], k = W / v.viewBox.baseVal.width, M = 40, T = 90, box = [Math.ceil(W + 2 * M), Math.ceil(at[3] - at[1] + T + M)], D = devicePixelRatio;
+  c = document.createElement('canvas'); c.id = 'stood'; c.width = Math.round(box[0] * D); c.height = Math.round(box[1] * D); c.style.cssText = `position:fixed;pointer-events:none;z-index:99;left:${at[0] - M}px;top:${at[1] - T}px;width:${box[0]}px;height:${box[1]}px`; document.body.appendChild(c);
+  c.v = vapour(c, p.getAttribute('d').split('M').filter(Boolean).map((q) => q.split('L').map((o) => { const [x, y] = o.trim().split(/[ ,]+/).map(Number); return [M + x * k, T + y * k]; })), 'mist', ink, { wide: +p.getAttribute('stroke-width') * k, box, pen }); } c.v.at(ms); }"""
+INKS = {"light": ([95, 95, 97], [109, 76, 240]), "dark": ([141, 143, 146], [150, 126, 255])}
 LOOK = """() => { const q = (s) => document.querySelector(s), box = (e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map((v) => Math.round(v * 100) / 100); }, hint = q('#canvasEmptyHint, #flipEmptyHint'),
   there = (e) => { if (!e || !e.getClientRects().length || getComputedStyle(e).visibility !== 'visible' || e.tagName !== 'INPUT' && +getComputedStyle(e).opacity < .1) return false; const r = e.getBoundingClientRect(), at = document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2); return !!at && (e === at || e.contains(at) || e.disabled && at.contains(e)); };      // (one that is off takes no pointer, and is there all the same)
   const u = q('#undoBtn, #undo'), z = q('#redoBtn, #redo'), f = q('#paperBtn'), t = q('#paperTray'), p = q('#postBtn'), up = !!t && !t.hidden && !t.classList.contains('is-away');
@@ -201,18 +207,27 @@ with sync_playwright() as pw:
                     if state(s) == "done":
                         read = unlike(whole, shot(s, 26))
                 begins = state(s)
-                seen = [cloud(shot(s, 26))]
-                same = unlike(whole, shot(s, 26))
-                while state(s) == "mist" and len(seen) < 60:
+                ims = [shot(s, 26)]
+                same = unlike(whole, ims[0])
+                while state(s) == "mist" and len(ims) < 60:
                     step(s, 100)
-                    seen.append(cloud(shot(s, 26)))
+                    ims.append(shot(s, 26))
+                seen = [cloud(im) for im in ims]
                 step(s, 700)
                 end = sorted(shot(s, 26).getcolors(1 << 24), reverse=True)
                 n = [x[0] for x in seen]
                 violet = [x[2] for x in seen if x[2] and x[0] > n[0] * .15][-1]
                 g = PAPER if th == "light" else DARK
                 check(f"{name}, {th}: its two or three words are in the middle of the paper, alone, and there to be read for a second or two", len(w) == 1 and w[0][0] in ("Draw anything", "Draw page 1") and max(mid) <= 1.5 and read is not None and read < .1 and 900 <= t <= 2400, json.dumps([w, mid, t, read]))
-                check(f"{name}, {th}: they come apart from just where they stood, thin out and rise, by way of the pen's violet, and are gone inside two seconds and a half", begins == "mist" and same <= 1.2 and n[-1] == 0 and 12 <= len(n) <= 26 and all(q <= p * 1.12 + 1 for p, q in zip(n[2:], n[3:])) and seen[len(n) // 2][1] < seen[0][1] - 4 and violet[2] > max(violet[:2]) + 18, json.dumps([begins, same, n, round(seen[0][1]), round(seen[len(n) // 2][1]), violet]))
+                check(f"{name}, {th}: they come apart from just where they stood, thin out and rise, by way of the pen's violet, and are gone inside two seconds and a half", begins == "mist" and same <= .12 and n[-1] == 0 and 12 <= len(n) <= 26 and all(q <= p * 1.12 + 1 for p, q in zip(n[2:], n[3:])) and seen[len(n) // 2][1] < seen[0][1] - 4 and violet[2] > max(violet[:2]) + 18, json.dumps([begins, same, n, round(seen[0][1]), round(seen[len(n) // 2][1]), violet]))
+                if R.engine == "chromium":      # (another engine lays a line drawn as one thing and as another half a px apart)
+                    s.pg.evaluate("(c) => { (0, eval)(c); }", PRESSED + "\nwindow.vapour = vapour;")
+                    apart = {}
+                    for j in range(1, len(ims) - 1, 3):      # (its first frame is its beginning)
+                        s.pg.evaluate(STOOD, [w[0][1], (j - 1) * 100, *INKS[th]])
+                        apart[(j - 1) * 100] = unlike(ims[j], shot(s, 26), 24)
+                    s.pg.evaluate("() => document.getElementById('stood').remove()")
+                    check(f"{name}, {th}: and at every moment of it the screen is what the page the owner pressed would show there", len(apart) >= 6 and max(apart.values()) <= .02, json.dumps(apart))
                 check(f"{name}, {th}: ...and then the paper is one colour from side to side: not a word, not a mark on it", [len(end), "#%02x%02x%02x" % end[0][1]] == [1, g] and not look(s)["words"], json.dumps([len(end), "#%02x%02x%02x" % end[0][1]]))
                 s.close()
             s = opened(path)
@@ -290,9 +305,9 @@ with sync_playwright() as pw:
 
         # The mist itself is the one they pressed, on the Pad, by day and in the dark.
         same = {}
-        for th, ink, pen in (("light", [95, 95, 97], [109, 76, 240]), ("dark", [141, 143, 146], [150, 126, 255])):
+        for th, (ink, pen) in INKS.items():
             s = See(b, juno, before=lambda s: s.ctx.add_init_script(MET), **PHONE, color_scheme=th)
-            s.pg.route("**/inkmist.js*", lambda r: r.fulfill(body=open("skribl/static/lib/inkmist.js", encoding="utf-8").read() + TELL, content_type="text/javascript"))
+            s.pg.route("**/inkmist.js*", lambda r: r.fulfill(body=(pathlib.Path(__file__).resolve().parents[1] / "skribl/static/lib/inkmist.js").read_text(encoding="utf-8") + TELL, content_type="text/javascript"))
             s.pg.goto(BASE + "/skribl-pad")
             s.pg.wait_for_function("() => !!window.HANDED", polling=50)
             s.pg.evaluate("(c) => { (0, eval)(c); }", PRESSED + "\nwindow.vapour = vapour;")
@@ -430,6 +445,22 @@ with sync_playwright() as pw:
             else:
                 said[k] = "Everyone sees it on this paper" if "Everyone sees it on this paper" in t else "?"
         check("what they say is the owner's: by yourself that it stays with your drawing, over a post and for a visitor that everyone sees it on this", said == {"your own Pad": "This paper stays with your drawing", "over a post": "Everyone sees it on this paper", "a visitor's": "Everyone sees it on this paper"}, json.dumps(said))
+
+        # The little V of every card that rises from the bar points at the button it came from (the shape picker's was 100px from Shape on a phone).
+        POINTS = """(q) => { const p = document.querySelector(q[0]), t = [q[1], '#toolMoreBtn'].map((k) => document.querySelector(k)).find((e) => e && e.getClientRects().length), v = getComputedStyle(p, '::after'), r = p.getBoundingClientRect(), b = t.getBoundingClientRect();
+          return p.hidden ? null : Math.round((r.left + p.clientLeft + parseFloat(v.left) + parseFloat(v.width) / 2 - b.left - b.width / 2) * 10) / 10; }"""
+        off = {}
+        for name, path in EDITORS:
+            for screen, kw in (("a phone", PHONE), ("a small one", SMALL), ("a tablet", TABLET), ("a desk", DESK)):
+                s = opened(path, **kw)
+                press(s, "#paperBtn")
+                off[f"{name}, {screen}: the papers"] = s.pg.evaluate(POINTS, ["#paperTray", "#paperBtn"])
+                for tool, card, btn in (("shape", "#shapePop", "#shapeToolBtn"),) + ((("stamp", "#stampPop", "#stampToolBtn"),) if path == "/flip" else ()):
+                    s.pg.evaluate("(t) => { if (typeof shelfSetTool === 'function') shelfSetTool(t); else document.getElementById('shapeToolBtn').click(); }", tool)
+                    rest(s, 250)
+                    off[f"{name}, {screen}: the {tool}s"] = s.pg.evaluate(POINTS, [card, btn])
+                s.close()
+        check("the little V of each card that rises from the bar is at the middle of the button it came from: the papers, the shapes and Flip's stamps, on a phone, a small one, a tablet and a desk", len(off) == 20 and all(v is not None and abs(v) <= 1 for v in off.values()), json.dumps({k: v for k, v in off.items() if v is None or abs(v) > 1} or {"at the most": max(abs(v) for v in off.values())}))
 
     @R.part(4)
     def picked():

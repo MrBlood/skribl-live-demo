@@ -8,6 +8,8 @@
  *   SkriblInkMist.of(canvas, strokes, o) -> { long, at(ms) }
  *       strokes   [[[x, y], ...], ...], in px from the canvas's own corner
  *       o.wide    the line's width; o.box [w, h] the canvas's size in px; o.ink and o.pen [r, g, b], as they are painted
+ *       o.rest    if it is given, what has not let go yet is handed to it, run after run of points ({ dot }: a stroke of one), and only the grains are drawn
+ *                 here: so the writing that is still there is the writing itself, and doesn't move by so much as half a px as it begins to go
  *       at(ms)    draws it as it is `ms` after it begins to go: at(0) is the writing whole, at(long) nothing */
 (function (global) {
   'use strict';
@@ -36,17 +38,21 @@
       at: function (t) {
         g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, o.box[0], o.box[1]);
         // What has not let go yet is its own line still.
-        g.lineCap = g.lineJoin = 'round'; g.lineWidth = o.wide; g.strokeStyle = css(0, 1); g.beginPath();
+        var runs = [];
         line.forEach(function (q) {
-          var on = false;
+          var run = null;
           q.forEach(function (p) {
-            if (t >= p.t) { on = false; return; }
-            if (on) g.lineTo(p[0], p[1]); else g.moveTo(p[0], p[1]);
-            if (q.length === 1) g.lineTo(p[0] + 0.01, p[1]);      // (a dot)
-            on = true;
+            if (t >= p.t) { run = null; return; }
+            if (!run) { runs.push(run = []); run.dot = q.length === 1; }
+            run.push(p);
           });
         });
-        g.stroke();
+        if (o.rest) o.rest(runs);
+        else {
+          g.lineCap = g.lineJoin = 'round'; g.lineWidth = o.wide; g.strokeStyle = css(0, 1); g.beginPath();
+          runs.forEach(function (r) { r.forEach(function (p, i) { g[i ? 'lineTo' : 'moveTo'](p[0], p[1]); }); if (r.dot) g.lineTo(r[0][0] + 0.01, r[0][1]); });
+          g.stroke();
+        }
         grains.forEach(function (b) {
           var q = (t - b.t) / b.life, e;
           if (q <= 0 || q >= 1) return;

@@ -57,12 +57,14 @@
       hint.style.transition = '';
     };
     {#- THE PAPER IN THE BAR (_skribl_paper_pick.html): there from the first frame, where Undo and Redo will be, unless a
-        drawing is on its way in (lib/paperpick.js says it from then on). #}
+        drawing is on its way in; the one it opens on in front, by day and in the dark (lib/paperpick.js says both from
+        then on). #}
     var fan = document.getElementById('paperBtn'), un = document.getElementById('{{ 'undo' if kind == 'flip' else 'undoBtn' }}'), re = document.getElementById('{{ 'redo' if kind == 'flip' else 'redoBtn' }}');
     if (fan && un && re && !(note && note.ink) && !root.classList.contains('skribl-coming')) {
       fan.style.left = (un.offsetLeft + re.offsetLeft + re.offsetWidth) / 2 + 'px';
       root.classList.add('on-paper');
-      if (water) [['on', '#f6f2ea'], ['left', '#0d0f14'], ['right', '#ffffff']].forEach(function (q) { fan.style.setProperty('--fan-' + q[0], q[1]); });
+      var fronts = ['#0d0f14', '#f6f2ea', '#ffffff'], front = fronts.splice(water || root.getAttribute('data-theme') === 'light' ? 1 : 0, 1);
+      ['on', 'left', 'right'].forEach(function (k, i) { fan.style.setProperty('--fan-' + k, front.concat(fronts)[i]); });
     }
 {% if kind == 'flip' %}
     var stage = document.querySelector('.flip-stage'), pad = document.getElementById('pad'), strip = document.getElementById('strip');
