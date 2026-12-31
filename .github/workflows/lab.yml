@@ -122,6 +122,14 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
       - run: harness/lab/iphone/page.sh ../soft ""
+  # What the rainbow in the pen's drawer opens on an iPhone now: Apple's own colour sheet.
+  iphone-colour:
+    if: contains(github.event.head_commit.message, '[iphone-colour]')
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - run: harness/lab/iphone/colour.sh
   iphone-pad:
     if: contains(github.event.head_commit.message, '[iphone-pad]')
     runs-on: macos-26
