@@ -75,22 +75,27 @@
   }
 
   /* ---- The papers, up over the bar ---- */
+  function up() { return !tray.hidden && !tray.classList.contains('is-away'); }
   function open(on, back) {
-    if (tray.hidden === !on) return;
+    var was = up();
+    tray.classList.remove('is-away');
     tray.hidden = !on;
+    if (was !== on) said(on, back);
+  }
+  function said(on, back) {
     if (on) bring();
     btn.classList.toggle('open', on);
     btn.setAttribute('aria-expanded', String(on));
     if (on) place(); else if (back) btn.focus();
   }
   btn.addEventListener('click', function (e) {
-    open(tray.hidden);
-    if (!tray.hidden && !e.detail) (opts.filter(function (b) { return b.getAttribute('aria-pressed') === 'true'; })[0] || opts[0]).focus();      // (by the keys: to the one it is on)
+    open(!up());
+    if (up() && !e.detail) (opts.filter(function (b) { return b.getAttribute('aria-pressed') === 'true'; })[0] || opts[0]).focus();      // (by the keys: to the one it is on)
   });
   // A press anywhere else puts them away, and does what it does: a line begun with them up is a line.
   doc.addEventListener('pointerdown', function (e) { if (!tray.hidden && !tray.contains(e.target) && !btn.contains(e.target)) open(false); }, true);
   doc.addEventListener('keydown', function (e) {
-    if (e.key !== 'Escape' || tray.hidden) return;
+    if (e.key !== 'Escape' || !up()) return;
     e.stopPropagation(); e.preventDefault();
     open(false, true);
   }, true);
@@ -99,7 +104,7 @@
   /* A PAPER PICKED CLEARS THE CANVAS (the owner, Dec 12: "once you select
    * paper the canvas should clear"): the papers go, and the words a first
    * drawing has, in the first stroke's own fade (styles.css). They come back
-   * only with a canvas made empty again after it had a line. */
+   * only with another drawing begun (lib/handwords.js). */
   function chosen(keys) { hint.classList.add('is-picked'); open(false, keys); }
 
   /* AND THE PAGE TURNS TO IT (the page the owner pressed, Dec 30): the paper it
@@ -122,15 +127,13 @@
       && ![].some.call(doc.querySelectorAll('.grain-layer'), function (e) { return e.getClientRects().length > 0; });
   }
   function onto(change) {
-    var was = ground(), T = window.SkriblPaperTurn, svg = hint.querySelector('.canvas-empty-hand'), go = null, r, s, now;
-    if (T && was.length >= 3 && plain()) {
-      r = sheet.getBoundingClientRect();
-      s = svg && svg.getAttribute('data-state') === 'done' && svg.getBoundingClientRect();
-      go = T.off(sheet, was.slice(0, 3), s && s.width ? { d: svg.firstElementChild.getAttribute('d'), x: s.left - r.left, y: s.top - r.top, k: s.width / svg.viewBox.baseVal.width, wide: +svg.firstElementChild.getAttribute('stroke-width'), ink: getComputedStyle(svg).color } : null);
+    var was = ground(), T = window.SkriblPaperTurn, svg = hint.querySelector('.canvas-empty-hand'), can = T && was.length >= 3 && plain(), words = null, r, s;
+    if (can && svg && svg.getAttribute('data-state') === 'done') {      // (the words, where they are still on it, go with the sheet)
+      r = sheet.getBoundingClientRect(); s = svg.getBoundingClientRect();
+      if (s.width) words = { d: svg.firstElementChild.getAttribute('d'), x: s.left - r.left, y: s.top - r.top, k: s.width / svg.viewBox.baseVal.width, wide: +svg.firstElementChild.getAttribute('stroke-width'), ink: getComputedStyle(svg).color };
     }
-    change();
-    now = ground();
-    if (go) go(was.join() === now.join());
+    change();      // (first, whatever becomes of the sheet)
+    if (can && ground().join() !== was.join()) T.off(sheet, was.slice(0, 3), words);
   }
   tray.addEventListener('click', function (e) {
     var b = e.target && e.target.closest && e.target.closest('[data-paper]');
@@ -149,13 +152,16 @@
    * the drawer's custom colour, handed to the drawer's own picker
    * (#customBgInput), so the editor paints, rings and saves it as a pick in
    * the drawer does, and lib/canvasground.js hears it as the person's. The
-   * papers go once the colour is set (its change: the picker closed). */
+   * papers go once the colour is set (its change). In most browsers that is as
+   * the picker closes; in Safari it is every touch in it, and a picker goes
+   * when what it belongs to does: so they are only out of sight, and hidden at
+   * the next press anywhere. */
   if (anyIn && custom) {
     ['input', 'change'].forEach(function (k) {
       anyIn.addEventListener(k, function () {
         custom.value = anyIn.value;
         custom.dispatchEvent(new Event(k, { bubbles: true }));
-        if (k === 'change') chosen();
+        if (k === 'change' && up()) { hint.classList.add('is-picked'); tray.classList.add('is-away'); said(false); }
       });
     });
     anyIn.value = custom.value;
@@ -163,7 +169,7 @@
     any.hidden = true;
   }
 
-  // (The words are back only with a canvas made empty again after it had a line: `is-picked` is over.)
+  // (A canvas made empty again after it had a line is no longer just picked: `is-picked` is over.)
   var wasHidden = hint.classList.contains('hidden');
   function words() {
     var h = hint.classList.contains('hidden');

@@ -1,11 +1,11 @@
 /* A PAPER PICKED, AND THE PAGE TURNS TO IT (Dec 30, on the page the owner pressed: "The empty Pad"; DECISIONS.md, "A paper with nothing on it").
  * The one it was on is taken by its corner and turned over, up and away, and the one that was picked is under it. Only ever an empty paper: nothing is drawn on it.
  *
- * lib/paperpick.js brings it as the papers come up, and asks it as one is picked. The paper itself has changed by then, at once and as it always did (the draw
- * drawer's own swatch): this is a sheet laid over it, taken off. So nothing waits for it, a line begun on the way finds the paper there, and where it cannot turn
- * (no motion wanted, a paper with a grain or the grid on it, one out of sight) the paper simply changes.
+ * lib/paperpick.js brings it as the papers come up, and asks it once one is picked. The paper itself has changed by then, at once and as it always did (the draw
+ * drawer's own swatch): this is a sheet laid over it in the same breath, taken off. So nothing waits for it, a line begun on the way finds the paper there, and where it cannot turn
+ * (no motion wanted, a paper with a grain or the grid on it, one out of sight, a browser that has no rounded sheet to draw) the paper simply changes.
  *
- *   SkriblPaperTurn.off(el, colour, words) -> go()     lays a sheet of `colour` on `el`, whole; go() turns it. `words` { d, x, y, k, wide, ink }: a path still on it */
+ *   SkriblPaperTurn.off(el, colour, words)     a sheet of `colour` on `el`, turned over and away. `words` { d, x, y, k, wide, ink }: a path still on it */
 (function (global) {
   'use strict';
   var doc = global.document, MS = 720, now = null;
@@ -21,6 +21,7 @@
     c.className = 'paper-turn'; c.setAttribute('aria-hidden', 'true');
     c.width = Math.round(global.innerWidth * D); c.height = Math.round(global.innerHeight * D);
     g = c.getContext('2d');
+    if (!g || !g.roundRect) return;
     function sheet(by) { by = by || 0; g.beginPath(); g.roundRect(by, by, W - 2 * by, H - 2 * by, R - by); }
     // One side of the line it is folded along: `m` on it, `n` the way its corner came from.
     function half(m, n) {
@@ -59,18 +60,14 @@
     draw(null);
     // Somebody begins, on the way: it is over.
     doc.addEventListener('pointerdown', end, true); global.addEventListener('resize', end);
-    // (`same`: it was the one it is on already; the sheet is taken away and nobody saw it.)
-    return function go(same) {
-      if (same) { end(); return; }
-      var a = [W - 0.5, H - 0.5], b = [W * 0.2, H * 0.72], z = [-1.3 * W, -1.1 * H], t0 = 0;
-      raf = global.requestAnimationFrame(function step(t) {
-        t0 = t0 || t;
-        var q = Math.min(1, (t - t0) / MS), e = q < 0.5 ? 4 * q * q * q : 1 - Math.pow(2 - 2 * q, 3) / 2;
-        if (q >= 1) { end(); return; }
-        draw([0, 1].map(function (i) { return (1 - e) * (1 - e) * a[i] + 2 * e * (1 - e) * b[i] + e * e * z[i]; }));
-        raf = global.requestAnimationFrame(step);
-      });
-    };
+    var a = [W - 0.5, H - 0.5], b = [W * 0.2, H * 0.72], z = [-1.3 * W, -1.1 * H], t0 = 0;
+    raf = global.requestAnimationFrame(function step(t) {
+      t0 = t0 || t;
+      var q = Math.min(1, (t - t0) / MS), e = q < 0.5 ? 4 * q * q * q : 1 - Math.pow(2 - 2 * q, 3) / 2;
+      if (q >= 1) { end(); return; }
+      draw([0, 1].map(function (i) { return (1 - e) * (1 - e) * a[i] + 2 * e * (1 - e) * b[i] + e * e * z[i]; }));
+      raf = global.requestAnimationFrame(step);
+    });
   }
 
   global.SkriblPaperTurn = { off: off };
