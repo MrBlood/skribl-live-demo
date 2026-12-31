@@ -1091,3 +1091,10 @@ the row under the drawing.
 - [ ] A new paper has no Post button; draw and press Done → Post is there, violet.
 - [ ] Phone settings → Reduce Motion on: the words are there, then they aren't, and the paper changes without turning.
 
+## The wind (Dec 30)
+
+- [ ] A drawing with words, on the Post sheet: Appear → slide the row along → The wind. Its small picture blows once as you press it.
+- [ ] Post it, wait for your name, and touch it: the drawing leans with the wind, lets go, streams across, and settles as the words. Touch it again: it all goes back the other way.
+- [ ] The same with a photo behind it: the photo comes off in strands of its own colours.
+- [ ] In full screen: it blows across the whole glass, and there is no line where the paper's edge was.
+- [ ] On the Windows machine: the row has a round arrow at whichever end there is more of it, and the wheel moves it along.

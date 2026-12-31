@@ -189,6 +189,29 @@
     });
     return out;
   }
+  /* WHAT FLIES, AND WHERE TO: `list`, the threads of the drawing's lines; and `ink`, which of those lines they are. `more(any)`, a way's: other lines to fly beside
+     them, `lent` for it, where there are lines of the drawing's own (`any`) or where there are none. With no line at all it is the name's. */
+  function flock(o, more) {
+    var mine = chosen(showing(o.lines || [], o.picture, o.size)), D = measured(mine), L = o.words, V = o.top || 0, w, list;
+    if (more) D = measured(mine.concat(more(D.length > 0)));
+    if (!D.length && o.source) D = measured(o.source(o.size).map(function (l) { return { color: l.color, pts: l.pts, lent: true }; }));
+    // The words there are to see: those on the part of their paper that is up.
+    w = measured(L.strokes.filter(function (q) { return q.y > V - 0.2 * L.cap && q.y - 1.2 * L.cap < V + o.size[1] && q.pts[0].t <= o.wrote; }).map(function (q) {
+      return { color: q.color, t0: q.pts[0].t, t1: q.pts[q.pts.length - 1].t, pts: q.pts.filter(function (p) { return p.t <= o.wrote; }).map(function (p) { return { x: p.x, y: p.y - V, size: p.size }; }) };
+    }));
+    w.high = L.cap;
+    list = threads(D, w, o.pace || 4);
+    return { list: list, ink: D.filter(function (d) { return d.flies && !d.of.lent; }) };
+  }
+  /* (Where a line flies, the picture has only its paper left: or it would leave and be there still. A dot is no line, and nothing of it flies: an eye, tapped
+      once with the pen, stays in the picture and goes with it, where it had gone out as the first line set off.) `k`: how many dots of it to a unit; `by`:
+      how much more than the line itself. */
+  function cut(c, ink, k, by) {
+    c.save();
+    c.setTransform(k, 0, 0, k, 0, 0); c.globalCompositeOperation = 'destination-out'; c.lineCap = c.lineJoin = 'round';
+    ink.forEach(function (d) { for (var q = d.of.pts, i = 1; i < q.length; i++) { c.lineWidth = (q[i].size + q[i - 1].size) / 2 + (by || 0.9); c.beginPath(); c.moveTo(q[i - 1].x, q[i - 1].y); c.lineTo(q[i].x, q[i].y); c.stroke(); } });
+    c.restore();
+  }
   // A colour on its way to another, one of STEPS, so a run of a thread is one line and not a hundred.
   var shades = {};
   function shade(a, b, i) {
@@ -226,26 +249,14 @@
 
   /* ---- The ink's own way ---- */
   var INK = { ms: 1750, back: 1, stir: 0.085, ease: function (x) { return mix(x, smooth(x), 0.6); }, dress: function (o, stage, px, py) {
-      var W = o.size[0], H = o.size[1], list, trace = breath(o.picture, o.size, o.ground, px), was, fly;
+      var W = o.size[0], list, trace = breath(o.picture, o.size, o.ground, px), was, fly;
       trace.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;transform:none;opacity:0';
       stage.appendChild(trace);
       was = canvas(px, py, stage); lay(was.getContext('2d'), o.picture, px, py);
       fly = canvas(px, py, stage);
-      var D = measured(chosen(showing(o.lines || [], o.picture, o.size))), mine = D.length > 0, V = o.top || 0, seen = V + H;
-      if (!mine && o.source) D = measured(o.source(o.size));
-      // The words there are to see: those on the part of their paper that is up.
-      var L = o.words, w = measured(L.strokes.filter(function (q) { return q.y > V - 0.2 * L.cap && q.y - 1.2 * L.cap < seen && q.pts[0].t <= o.wrote; }).map(function (q) {
-        return { color: q.color, t0: q.pts[0].t, t1: q.pts[q.pts.length - 1].t, pts: q.pts.filter(function (p) { return p.t <= o.wrote; }).map(function (p) { return { x: p.x, y: p.y - V, size: p.size }; }) };
-      }));
-      w.high = L.cap;
-      list = threads(D, w, o.pace || 4);
-      // (Where a line flies, the picture has only its paper left: or it would leave and be there still. A dot is no line, and nothing of it flies: an eye, tapped
-      //  once with the pen, stays in the picture and steps back with it, where it had gone out as the first line set off.)
-      if (mine) {
-        var c = was.getContext('2d');
-        c.setTransform(px / W, 0, 0, px / W, 0, 0); c.globalCompositeOperation = 'destination-out'; c.lineCap = c.lineJoin = 'round';
-        D.forEach(function (d) { if (d.flies) for (var q = d.of, i = 1; i < q.pts.length; i++) { c.lineWidth = (q.pts[i].size + q.pts[i - 1].size) / 2 + 0.9; c.beginPath(); c.moveTo(q.pts[i - 1].x, q.pts[i - 1].y); c.lineTo(q.pts[i].x, q.pts[i].y); c.stroke(); } });
-      }
+      var f = flock(o);
+      list = f.list;
+      cut(was.getContext('2d'), f.ink, px / W);
       return { all: [was, trace, fly], empty: !list.length, put: function (s) {
         var c = fly.getContext('2d');
         c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, px, py); c.setTransform(px / W, 0, 0, px / W, 0, 0);
@@ -347,5 +358,5 @@
   }
 
   // (What a way of another file's takes from here: skribl/static/lib/evening.js.)
-  global.SkriblInkLift = { make: make, breath: breath, own: { mix: mix, clamp: clamp, part: part, smooth: smooth, rgba: rgba, night: night, canvas: canvas, lay: lay, covers: covers } };
+  global.SkriblInkLift = { make: make, breath: breath, own: { mix: mix, clamp: clamp, part: part, smooth: smooth, rgba: rgba, night: night, canvas: canvas, lay: lay, covers: covers, flock: flock, cut: cut, shade: shade, STEPS: STEPS } };
 })(window);

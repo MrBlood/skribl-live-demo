@@ -207,7 +207,37 @@
       if (Math.abs(to - along.scrollLeft) < 1) return;
       if (glide && !global.matchMedia('(prefers-reduced-motion: reduce)').matches) along.scrollTo({ left: to, behavior: 'smooth' }); else along.scrollLeft = to;
     }
-    if (along && global.ResizeObserver) new global.ResizeObserver(function () { var w = along.clientWidth; if (w && !shown) reach(); shown = w; }).observe(along);
+    if (along && global.ResizeObserver) new global.ResizeObserver(function () { var w = along.clientWidth; if (w && !shown) reach(); shown = w; ends(); }).observe(along);
+    /* FOR A MOUSE, WHICH HAS NO FINGER TO SLIDE THE ROW WITH: an arrow at whichever end there is more of it, over the middle of the pictures, and its wheel. (Not for
+       the keys: they go from picture to picture, and the row goes with them, below.) Glided to: as many pictures on as are whole in it, less one, so one is always seen twice. */
+    var goes = along ? [-1, 1].map(function (d) {
+      var b = doc.createElement('button');
+      b.type = 'button'; b.className = 'post-wrap-nudge post-comes-go'; b.hidden = true; b.tabIndex = -1; b.setAttribute('aria-hidden', 'true'); b.setAttribute('data-go', d);
+      b.innerHTML = '<svg aria-hidden="true" viewBox="0 0 16 16"><path d="' + (d < 0 ? 'M10 3 5 8l5 5' : 'M6 3l5 5-5 5') + '"/></svg>';
+      b.addEventListener('click', function () { var w = tiles[0].offsetWidth + GAP; along.scrollBy({ left: d * Math.max(1, Math.floor(along.clientWidth / w) - 1) * w, behavior: still.matches ? 'auto' : 'smooth' }); });
+      along.parentNode.insertBefore(b, d < 0 ? along : along.nextSibling);
+      return b;
+    }) : [], still = global.matchMedia('(prefers-reduced-motion: reduce)');
+    function ends() {
+      if (!along) return;
+      var x = along.scrollLeft, far = along.scrollWidth - along.clientWidth, pic = tiles[0].firstElementChild;
+      goes.forEach(function (b, i) { b.hidden = !(far > 1) || (i ? x > far - 2 : x < 2); b.style.top = pic.offsetTop + pic.offsetHeight / 2 + 'px'; });
+    }
+    if (along) {
+      along.addEventListener('scroll', ends, { passive: true });
+      along.addEventListener('focusin', function (e) {      // (a frame on: the iPhone's engine looks for itself at what has the focus, and that stops a glide begun before it)
+        var b = e.target;
+        global.requestAnimationFrame(function () {
+          var l = b.offsetLeft - along.offsetLeft, x = along.scrollLeft;
+          if (b.matches(':focus-visible') && (l < x || l + b.offsetWidth > x + along.clientWidth)) along.scrollTo({ left: l < x ? l - GAP : l + b.offsetWidth + GAP - along.clientWidth, behavior: still.matches ? 'auto' : 'smooth' });
+        });
+      });
+      along.addEventListener('wheel', function (e) {      // (what goes sideways by itself is left to; and at its end the wheel is the sheet's again)
+        var by = e.deltaY * (e.deltaMode ? 16 : 1), far = along.scrollWidth - along.clientWidth;
+        if (Math.abs(e.deltaX) > Math.abs(e.deltaY) || e.ctrlKey || (by < 0 ? along.scrollLeft < 1 : along.scrollLeft > far - 1)) return;
+        e.preventDefault(); along.scrollLeft += by;
+      }, { passive: false });
+    }
     function pictures() {
       var K = o.keep(), d = K.kept(), of = JSON.stringify([d.text, d.look, img.src.length, img.src.slice(-60)]);
       if (is === of) return;

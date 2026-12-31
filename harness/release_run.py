@@ -350,6 +350,7 @@ BATCHES = [
     ["verify_ways.py"],                    # measures -- the site in a browser: a flight's own clock, painted ink a frame at a time, on browsers at three scales
     ["verify_tide.py"],                    # measures -- the same: how far up a paper the water stands at each moment of a flight
     ["verify_still.py"],                   # measures -- the same: how far out the rings are at each moment of a flight
+    ["verify_wind.py"],                    # measures -- the same: which way the threads go, and how far, between two moments of a flight
     ["verify_told.py"],                    # in process, a database of its own, and in a browser
     ["verify_bloobyhelp.py"],              # in process, a database of its own, and in a browser
     ["verify_leap.py"],                    # measures — his leap, frame by frame
