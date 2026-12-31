@@ -153,6 +153,7 @@
 
     /* Where it is: from under the drawer's grip to its foot, or as much of that as the screen shows over a phone's own bar. A drawer too low for it grows while it is up. */
     function fit() {
+      if (going) return;      // (folding, it wants no more room)
       var pr = panel.getBoundingClientRect(), grip = panel.querySelector('.drawer-detent-handle'), gr = grip && grip.getClientRects().length ? grip.getBoundingClientRect() : null, view = W.visualViewport ? W.visualViewport.height : W.innerHeight;
       var bar = parseFloat(getComputedStyle(box).paddingBottom) || 0, top = gr ? gr.bottom - pr.top - 2 : 6, w = pr.width, most = Math.min(118, (w - 146) / 2), h = Math.min(pr.height, view - bar - pr.top) - top - 6;
       if (h < 2 * most * 0.8 + 8 && !panel.style.minHeight) {
@@ -310,7 +311,10 @@
       going = 1; at = over = null; box.classList.remove('is-up'); door.setAttribute('aria-expanded', 'false'); ask();
       setTimeout(function () { back(); if (focus) door.focus(); }, still.matches ? 60 : tray && panel.hidden ? 220 : 150);
     }
-    function back() { grow(function () { panel.classList.remove('fl-on'); panel.style.minHeight = ''; }); rest.forEach(function (e) { e.inert = false; }); }
+    function back() {
+      if (!panel.classList.contains('fl-on')) return;      // (once: said again as it ends, its tray would set out a second time)
+      grow(function () { panel.classList.remove('fl-on'); panel.style.minHeight = ''; }); rest.forEach(function (e) { e.inert = false; });
+    }
     /* THE PAPERS' TRAY is a third of a drawer: it grows to it, and back, its foot and its little V where they are (lib/paperpick.js sets it over the bar again as the window's own size changing has it do). */
     function grow(how) {
       if (!tray) return how();
@@ -323,7 +327,7 @@
     function end() {
       if (up !== me) return;
       if (picked) { give(); hand('change'); }
-      up = null; back(); door.setAttribute('aria-expanded', 'false'); watch.disconnect(); heed.disconnect(); clearTimeout(soon); W.removeEventListener('resize', fit); W.removeEventListener('keydown', escape_, true);
+      up = null; W.removeEventListener('resize', fit); W.removeEventListener('keydown', escape_, true); back(); door.setAttribute('aria-expanded', 'false'); watch.disconnect(); heed.disconnect(); clearTimeout(soon);
       W.cancelAnimationFrame(raf); raf = 1; box.remove(); cv.width = cv.height = 0;
     }
     var me = up = { end: end, fold: fold, panel: panel };

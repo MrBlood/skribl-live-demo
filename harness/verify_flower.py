@@ -637,9 +637,25 @@ with sync_playwright() as pw:
             e.end()
             first, last, way = way[0], way[-1], way[1:]      # (from where it stood before the press: the first frame seen may come late)
             between = [sum(1 for q in way if min(first[k], last[k]) + 4 < q[k] < max(first[k], last[k]) - 4) for k in (1, 2)]
+            need = 2 if way[-1][0] / len(way) < 34 else 1      # (a glide of a quarter of a second: a machine with ten frames in one of them shows two or three)
             steps = [max(abs(q[k] - p_[k]) / max(1, abs(last[k] - first[k])) / max(1, (q[0] - p_[0]) / 16.7) for k in (1, 2)) for p_, q in zip(way, way[1:])]
-            check(f"{name}: it grows to it, and never hops, its V at the fan all the way, and nothing of the flower is seen past it", all(q[4] for q in way) and last[1] < first[1] - 20 and last[2] < first[2] - 60 and max(steps) < .3 and min(between) >= 2 and max(abs(q[3]) for q in way) <= 1.5 and all(q[1] <= p_[1] + 1 for p_, q in zip(way, way[1:])),
-                  json.dumps({"from": first, "to": last, "the furthest in a frame": round(max(steps), 2), "seen on its way": between, "its V off by": round(max(abs(q[3]) for q in way), 1), "frames": len(way)}))
+            check(f"{name}: it grows to it, and never hops, its V at the fan all the way, and nothing of the flower is seen past it", all(q[4] for q in way) and last[1] < first[1] - 20 and last[2] < first[2] - 60 and max(steps) < .3 and min(between) >= need and max(abs(q[3]) for q in way) <= 1.5 and all(q[1] <= p_[1] + 1 for p_, q in zip(way, way[1:])),
+                  json.dumps({"from": first, "to": last, "the furthest in a frame": round(max(steps), 2), "needed": need, "seen on its way": between, "its V off by": round(max(abs(q[3]) for q in way), 1), "frames": len(way)}))
+
+            # And back: once, and to where it was.
+            e = Ed(path, drawer=False)
+            pg = e.pg
+            e.press("#paperBtn")
+            rests(pg)
+            e.open(".paper-any .fl-door")
+            way = pg.evaluate("""() => new Promise((ok) => { const t = document.getElementById('paperTray'), out = []; let t0 = 0; document.querySelector('.fl-done').click();
+              requestAnimationFrame(function go(now) { t0 = t0 || now; const r = t.getBoundingClientRect(); out.push([now - t0, r.left, r.top, r.height]); now - t0 < 900 ? requestAnimationFrame(go) : ok(out); }); })""")
+            e.end()
+            moved = [i for i in range(1, len(way)) if max(abs(way[i][k] - way[i - 1][k]) for k in (1, 2, 3)) > .5]
+            took = way[moved[-1]][0] - way[moved[0] - 1][0] if moved else 0
+            frame = way[-1][0] / len(way)
+            check(f"{name}: and back it goes in one glide, to where it was", bool(moved) and took <= 265 + 2 * frame and [round((x - y) / 2) for x, y in zip(way[-1][1:], [first[1], first[2], way[-1][3]])] == [0] * 3
+                  and all(q[3] <= p_[3] + 1 for p_, q in zip(way, way[1:])), json.dumps({"from": way[0], "to": way[-1], "the papers were at": first[1:3], "it took, ms": round(took), "a frame": round(frame)}))
 
     b.close()
 
