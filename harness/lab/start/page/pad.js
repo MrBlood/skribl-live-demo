@@ -2,14 +2,14 @@
 {
   const $ = (id) => document.getElementById(id), body = document.body, pad = $('pad'), wrap = $('wrap'), sheet = $('sheet'), ink = $('ink');
   const still = matchMedia('(prefers-reduced-motion: reduce)');
-  const PAPERS = [['Dark', '#0d0f14'], ['Paper', '#f6f2ea'], ['White', '#ffffff']], ROUND = 24, SIDE = 18, OVER = 58;      // (the sheet may be turned past its paper's edges by these: to the screen's own sides, and over the bar and the head)
+  const PAPERS = [['Dark', '#0d0f14'], ['Paper', '#f6f2ea'], ['White', '#ffffff']], ROUND = 24, SIDE = 18, OVER = 270, FOOT = 58;      // (the sheet may be turned past its paper's edges by these: to the screen's own sides, over the bar, and up over all that is above it)
   const SAY = {
     now: '<b>Now.</b> Words, four colours and more words, all sitting where the drawing goes.',
-    paper: '<b>Just the paper.</b> Press the little fan for its colours. Draw, and the fan becomes Undo and Redo.',
+    paper: '<b>Just the paper.</b> Press the little fan and pick one: the page turns to it. Draw, and the fan becomes Undo and Redo.',
     corner: '<b>A corner turned up.</b> Press the corner: the next paper is under it. Draw, and it lies flat.',
     words: '<b>Your handwriting,</b> and nothing under it. It goes as you begin. The fan is here too.',
   };
-  let way = 'paper', on = '#f6f2ea', lines = [], gone = [], line = null, state = 'blank', since = 0, tick = 0, moving = 0, P = null, W = 0, H = 0, D = 1;
+  let way = 'paper', on = '#f6f2ea', lines = [], gone = [], line = null, state = 'blank', since = 0, tick = 0, moving = 0, P = null, to = null, W = 0, H = 0, D = 1;      // (to: the paper it is being turned to, where that was picked)
 
   /* ---- The paper, and its corner ---- */
   const dark = () => body.dataset.day === 'dark';
@@ -22,8 +22,8 @@
   const half = (g, m, n, side) => { const t = [-n[1], n[0]], L = 4 * (W + H), q = (a, b) => [m[0] + t[0] * a + n[0] * b, m[1] + t[1] * a + n[1] * b]; g.beginPath(); g.moveTo(...q(-L, 0)); g.lineTo(...q(L, 0)); g.lineTo(...q(L, side * L)); g.lineTo(...q(-L, side * L)); g.closePath(); g.clip(); };
   /* The sheet with its corner taken from where it lies to P: what still lies flat, what has come away with its own back to us, and the next paper where it was. */
   function draw() {
-    const g = sheet.getContext('2d'), line = dark() ? 'rgba(255,255,255,.2)' : 'rgba(0,0,0,.2)', under = after(on);
-    g.setTransform(D, 0, 0, D, SIDE * D, OVER * D); g.clearRect(-SIDE, -OVER, W + 2 * SIDE, H + 2 * OVER);
+    const g = sheet.getContext('2d'), line = dark() ? 'rgba(255,255,255,.2)' : 'rgba(0,0,0,.2)', under = to || after(on);
+    g.setTransform(D, 0, 0, D, SIDE * D, OVER * D); g.clearRect(-SIDE, -OVER, W + 2 * SIDE, H + OVER + FOOT);
     g.save(); g.shadowColor = dark() ? 'rgba(0,0,0,.5)' : 'rgba(20,24,40,.16)'; g.shadowBlur = 2 * D; g.shadowOffsetY = D; page(g, P ? under : on); g.restore();
     if (!P) return rim(g, line);
     rim(g, line);
@@ -45,18 +45,14 @@
   const flat = () => [W - .5, H - .5];
   function lift() { const c = rest(); $('corner').hidden = false; go(flat(), c, 300, straight(flat(), c)); }
   function lie() { $('corner').hidden = true; if (!P) return; const a = P; go(a, null, 170, straight(a, flat())); }
-  function turn() {
-    const a = P || rest(), z = [-1.3 * W, -1.1 * H], c = [W * .2, H * .72];
-    $('corner').hidden = true;
-    go(a, null, 720, (e) => [0, 1].map((i) => (1 - e) ** 2 * a[i] + 2 * e * (1 - e) * c[i] + e * e * z[i]), () => { on = after(on); P = null; draw(); dress(); if (state === 'blank') lift(); });
+  function turn(next) {
+    const a = P || (next ? flat() : rest()), z = [-1.3 * W, -1.1 * H], c = [W * .2, H * .72];
+    if (to) { on = to; P = null; }      // (picked again on the way: the one it was going to is there)
+    to = next || after(on); $('corner').hidden = true; dress();
+    go(a, null, 720, (e) => [0, 1].map((i) => (1 - e) ** 2 * a[i] + 2 * e * (1 - e) * c[i] + e * e * z[i]), () => { on = to; to = P = null; draw(); dress(); if (state === 'blank' && way === 'corner') lift(); });
   }
-  /* A paper picked by its name: one gives way to the other where it lies. */
-  function paper(c) {
-    if (c === on) return;
-    const was = on; let t0 = 0; cancelAnimationFrame(moving);
-    if (still.matches) { on = c; draw(); dress(); return; }
-    moving = requestAnimationFrame(function step(t) { t0 = t0 || t; const q = Math.min(1, (t - t0) / 260); on = q < 1 ? mix(was, c, q) : c; draw(); if (q < 1) moving = requestAnimationFrame(step); else dress(); });
-  }
+  /* A paper picked by its name: the page is turned to it, too. */
+  function paper(c) { if (c !== on || to) turn(c); }
 
   /* ---- What is drawn ---- */
   function stroke(g, s) {
@@ -66,7 +62,7 @@
   }
   function drawn() { const g = ink.getContext('2d'); g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, W, H); lines.forEach((s) => stroke(g, s)); }
   function begin() {
-    if (state === 'blank') { state = 'drawing'; since = Date.now(); clearInterval(tick); tick = setInterval(clock, 250); clock(); if (way === 'corner') lie(); shut(); dress(); }
+    if (state === 'blank') { state = 'drawing'; since = Date.now(); clearInterval(tick); tick = setInterval(clock, 250); clock(); if (to) { cancelAnimationFrame(moving); on = to; to = P = null; draw(); } if (way === 'corner') lie(); shut(); dress(); }
     else if (state === 'done') { state = 'drawing'; dress(); }
   }
   function clock() { const s = Math.floor((Date.now() - since) / 1000); $('clock').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
@@ -86,10 +82,10 @@
   $('fin').onclick = () => { state = 'done'; clearInterval(tick); dress(); };
 
   /* ---- What stands round it ---- */
-  const dots = () => '<div class="papers" role="group" aria-label="Paper">' + PAPERS.map(([n, c]) => `<button type="button" data-paper="${c}" aria-pressed="${c === on}"><i style="background-color:${c}"></i>${n}</button>`).join('') + `<label class="${PAPERS.some((p) => p[1] === on) ? '' : 'is-on'}"><i class="any"></i>Color<input type="color" value="#2d1b4e" aria-label="Any colour for the paper"></label></div>`;
+  const dots = () => '<div class="papers" role="group" aria-label="Paper">' + PAPERS.map(([n, c]) => `<button type="button" data-paper="${c}" aria-pressed="${c === (to || on)}"><i style="background-color:${c}"></i>${n}</button>`).join('') + `<label class="${PAPERS.some((p) => p[1] === (to || on)) ? '' : 'is-on'}"><i class="any"></i>Color<input type="color" value="#2d1b4e" aria-label="Any colour for the paper"></label></div>`;
   function fan() {
-    const pen = dark() ? '#b7bccb' : '#3f3d52', others = PAPERS.map((p) => p[1]).filter((c) => c !== on).slice(0, 2), one = (c, a, x) => `<g transform="translate(${x} 0) rotate(${a} 18 30)"><rect x="10.5" y="4.5" width="15" height="21" rx="3.2" fill="${c}" stroke="${pen}" stroke-width="1.7"/></g>`;
-    return `<svg viewBox="0 0 36 34" aria-hidden="true">${one(others[0], -20, -2)}${one(others[1], 20, 2)}${one(on, 0, 0)}</svg>`;
+    const pen = dark() ? '#b7bccb' : '#3f3d52', others = PAPERS.map((p) => p[1]).filter((c) => c !== (to || on)).slice(0, 2), one = (c, a, x) => `<g transform="translate(${x} 0) rotate(${a} 18 30)"><rect x="10.5" y="4.5" width="15" height="21" rx="3.2" fill="${c}" stroke="${pen}" stroke-width="1.7"/></g>`;
+    return `<svg viewBox="0 0 36 34" aria-hidden="true">${one(others[0], -20, -2)}${one(others[1], 20, 2)}${one(to || on, 0, 0)}</svg>`;
   }
   const open = (o) => { $('tray').classList.toggle('is-up', o); $('tray').inert = !o; $('fan').setAttribute('aria-expanded', o); }, shut = () => open(false);
   function dress() {
@@ -109,18 +105,18 @@
   ['tray', 'words'].forEach((i) => $(i).addEventListener('change', (e) => { if (e.target.type === 'color') { paper(e.target.value); shut(); if (way === 'now') $('words').classList.add('is-gone'); } }));
   addEventListener('keydown', (e) => { if (e.key === 'Escape') shut(); });
   addEventListener('pointerdown', (e) => { if (!e.target.closest('#tray, #fan, #ink')) shut(); });
-  $('corner').onclick = turn;
+  $('corner').onclick = () => turn();
 
   function start() {
-    cancelAnimationFrame(moving); clearInterval(tick); lines = []; gone = []; line = null; state = 'blank'; P = null; on = dark() ? '#0d0f14' : '#f6f2ea'; shut(); pad.classList.remove('is-drawing');
+    cancelAnimationFrame(moving); clearInterval(tick); to = null; lines = []; gone = []; line = null; state = 'blank'; P = null; on = dark() ? '#0d0f14' : '#f6f2ea'; shut(); pad.classList.remove('is-drawing');
     const hand = $('hand').innerHTML; $('words').innerHTML = way === 'words' ? hand : way === 'now' ? hand + '<p class="sub">Blooby records as you go — Done keeps it in your Studio</p>' + dots() + '<p class="stay">This paper stays with your drawing</p>' : '';
     $('corner').hidden = true; $('say').innerHTML = SAY[way]; document.querySelectorAll('[data-way]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.way === way)); $('day').textContent = dark() ? 'By day' : 'In the dark';
     drawn(); draw(); dress(); if (way === 'corner') lift();
   }
   function size() {
     const r = wrap.getBoundingClientRect(); if (r.width === W && r.height === H) return; W = r.width; H = r.height; D = Math.min(3, devicePixelRatio || 1);
-    ink.width = Math.round(W * D); ink.height = Math.round(H * D); sheet.width = Math.round((W + 2 * SIDE) * D); sheet.height = Math.round((H + 2 * OVER) * D);
-    sheet.style.cssText = `left:${-SIDE}px;top:${-OVER}px;width:${W + 2 * SIDE}px;height:${H + 2 * OVER}px`; if (P) P = rest(); draw(); drawn();
+    ink.width = Math.round(W * D); ink.height = Math.round(H * D); sheet.width = Math.round((W + 2 * SIDE) * D); sheet.height = Math.round((H + OVER + FOOT) * D);
+    sheet.style.cssText = `left:${-SIDE}px;top:${-OVER}px;width:${W + 2 * SIDE}px;height:${H + OVER + FOOT}px`; if (P) P = rest(); draw(); drawn();
   }
   $('ways').addEventListener('click', (e) => { const b = e.target.closest('[data-way]'); if (b) { way = b.dataset.way; start(); } });
   $('day').onclick = () => { body.dataset.day = dark() ? 'light' : 'dark'; start(); };

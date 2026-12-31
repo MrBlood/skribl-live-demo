@@ -17,7 +17,7 @@ with sync_playwright() as pw:
     r = pg.evaluate("() => { const r = document.getElementById('ink').getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }")
     def heart(q):
         a = math.pi * 2 * q; k = min(r[2], r[3]) * .19; return r[0] + r[2] * .5 + k * 1.05 * (16 * math.sin(a) ** 3) / 16, r[1] + r[3] * .45 - k * (13 * math.cos(a) - 5 * math.cos(2 * a) - 2 * math.cos(3 * a) - math.cos(4 * a)) / 16
-    tap('[data-way="paper"]'); pg.wait_for_timeout(300); tap('#fan'); pg.wait_for_timeout(500); snap('fan'); tray = pg.evaluate("() => { const t = document.getElementById('tray'), r = t.getBoundingClientRect(), e = document.elementFromPoint(r.left + 30, r.top + 26), c = getComputedStyle(t); return [c.opacity, c.transform, !!(e && e.closest('#tray')), [r.left, r.top, r.width, r.height].map(Math.round)]; }"); tap('#tray [data-paper="#ffffff"]'); pg.wait_for_timeout(500); snap('white')
+    tap('[data-way="paper"]'); pg.wait_for_timeout(300); tap('#fan'); pg.wait_for_timeout(500); snap('fan'); tray = pg.evaluate("() => { const t = document.getElementById('tray'), r = t.getBoundingClientRect(), e = document.elementFromPoint(r.left + 30, r.top + 26), c = getComputedStyle(t); return [c.opacity, c.transform, !!(e && e.closest('#tray')), [r.left, r.top, r.width, r.height].map(Math.round)]; }"); pg.locator('#tray [data-paper="#ffffff"]').tap(); pg.wait_for_timeout(260); snap('picked'); pg.wait_for_timeout(1200); snap('white')
     pg.mouse.move(*heart(0)); pg.mouse.down()
     for i in range(1, 50): pg.mouse.move(*heart(i / 49)); pg.wait_for_timeout(8)
     pg.mouse.up(); pg.wait_for_timeout(400); snap('drawn'); tap('#fin'); pg.wait_for_timeout(400); snap('done'); tap('#undo'); pg.wait_for_timeout(400); snap('undone')
