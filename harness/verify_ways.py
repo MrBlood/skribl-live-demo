@@ -18,6 +18,7 @@ come, a wrapped one), is verify_signed.py's.
 
 WAYS_ONLY=<n>[,<m>] runs those parts (calibration). WAYS_ENGINE=webkit asks another engine.
 """
+import contextlib
 import io
 import json
 import pathlib
@@ -203,10 +204,13 @@ with sync_playwright() as pw:
 
     @part(5)
     def _():
-        inks = {}
+        inks, DAY = {}, {"paper": "rgb(93, 60, 224)", "photo": "rgb(217, 204, 255)", "dark": "rgb(217, 204, 255)"}
         for name, kw in (("paper", {}), ("photo", dict(photo=photo((150, 120, 96)))), ("dark", dict(ground=NIGHT, lines=[line("#fff4d6", (.1, .3), (.9, .3))]))):
             pid, _s = post("Named " + name, eve, **kw)
             s = See(b, **PHONE).page(pid).end()
+            # (Waited for by name: a photo is under its drawing once it is unpacked, which on a busy machine is after the drawing is at its end.)
+            with contextlib.suppress(Exception):
+                s.until("getComputedStyle(T).color === '%s'" % DAY[name], timeout=8000)
             day = s.run("() => getComputedStyle(T).color")
             s.press("bloob")
             s.pg.wait_for_timeout(400)
@@ -215,7 +219,7 @@ with sync_playwright() as pw:
             s.pg.wait_for_timeout(400)
             inks[name] = [day, night[0], round(contrast(rgb(night[0]), night[1]), 1), s.run("() => getComputedStyle(T).color")]
             s.close()
-        check("the name is a light one by night, and reads on the lightest of what is under it; and by day it is as it was", all(v[1] == "rgb(217, 204, 255)" and v[2] >= 4.5 and v[3] == v[0] for v in inks.values()), json.dumps(inks))
+        check("the name is a light one by night, and reads on the lightest of what is under it; and by day it is as it was", all(v[1] == "rgb(217, 204, 255)" and v[2] >= 4.5 and v[3] == v[0] == DAY[k] for k, v in inks.items()), json.dumps(inks))
 
     @part(6)
     def _():

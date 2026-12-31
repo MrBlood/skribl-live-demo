@@ -1370,6 +1370,7 @@
           under.image = img;
           seekCache = null;   // its copies hold the canvas from before the photo
           if (state === 'idle') renderIdle(); else render(elapsed, true);
+          if (me.onphoto) me.onphoto();   // whoever stands on it (a maker's name chooses its ink by what is under it: lib/signedname.js)
         };
         img.src = src;
       }
