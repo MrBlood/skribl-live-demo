@@ -41,6 +41,11 @@ DOTS = """() => { const o = LIFTS[LIFTS.length - 1], c = E.querySelector('.skrib
   return o.words.strokes.filter((q) => { let l = 0; for (let i = 1; i < q.pts.length; i++) l += Math.hypot(q.pts[i].x - q.pts[i - 1].x, q.pts[i].y - q.pts[i - 1].y); return l < 3; })
     .map((q) => g.getImageData(Math.round(q.pts[0].x * k), Math.round(q.pts[0].y * k), 1, 1).data[3]); }"""
 
+# Every photo a page unpacks (a drawing's own travels in it, as a picture written out), held until the check lets it go: `window.__let()` says how many there were.
+HELD_PHOTO = """(() => { const d = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src'), all = []; let go = false;
+  Object.defineProperty(HTMLImageElement.prototype, 'src', { configurable: true, get: d.get, set(v) { const put = () => d.set.call(this, v); if (go || !/^data:image.jpeg/.test(v)) put(); else all.push(put); } });
+  window.__let = () => { go = true; all.forEach((f) => f()); return all.length; }; })()"""
+
 
 def well(z, small=False):
     """A name that stands as it should."""
@@ -230,6 +235,21 @@ with sync_playwright() as pw:
         s.close()
         check("...and on one as light as it is dark the ink it has is the ink it keeps", len(set(kept)) == 1, json.dumps(kept))
         check("...read where it stands and nowhere else, whether the still was there before it or came after", all(rgb(v[0]) == ([217, 204, 255] if k.startswith("dark") else [93, 60, 224]) for k, v in at.items()) and at["dark"] == at["dark, come back to"] and at["light"] == at["light, come back to"], json.dumps(at))
+        # Its photo last of all, the drawing already at its end on a bare paper (main's red after #1633: a busy machine, and the name was violet on a dark photo until it was touched).
+        F2, f2 = post("A photo, late.", poem, photo=photo(), lines=[line("#fff4e3", (.2, .3), (.4, .2), (.6, .34))])
+        late = {}
+        for name, go in (("a post, watched to its end", lambda s: s.page(F2).end()), ("the page a link opens", lambda s: s.link(f2))):
+            s = See(b, **PHONE)
+            s.pg.add_init_script(HELD_PHOTO)
+            go(s)
+            s.pg.wait_for_timeout(400)
+            late[name] = [s.run("() => getComputedStyle(T).color"), s.pg.evaluate("() => window.__let()")]
+            with contextlib.suppress(Exception):
+                s.until("getComputedStyle(T).color === 'rgb(217, 204, 255)'", timeout=5000)
+            late[name].append(s.run("() => getComputedStyle(T).color"))
+            s.close()
+        check("...and a photo that comes last of all is what it stands on, all the same: violet on the bare paper, and the pale one once the photo is under it, with nobody touching it",
+              all(v == ["rgb(93, 60, 224)", 1, "rgb(217, 204, 255)"] for v in late.values()), json.dumps(late))
         s = See(b, **PHONE).home(F_)
         s.press("bloob")
         s.pg.wait_for_timeout(350)

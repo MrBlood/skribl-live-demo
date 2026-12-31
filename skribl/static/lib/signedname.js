@@ -287,6 +287,7 @@
     if (me.load) name.addEventListener('pointerdown', function () { me.load(); }, { passive: true });
     var pic = el.querySelector('.skribl-inline-poster');
     if (pic) pic.addEventListener('load', shade);      // (a still that comes late is what it stands on, all the same)
+    me.onphoto = shade;      // (...and so is the drawing's own photo, which is painted under it once it is unpacked, a drawing at its end by then or not)
     name.addEventListener('transitionend', function (e) { if (e.propertyName === 'transform') shade(); });      // (...and so is what is over the controls)
 
     // The drawing's side at once, and nothing flies: it is another drawing, or somebody has come back to it.

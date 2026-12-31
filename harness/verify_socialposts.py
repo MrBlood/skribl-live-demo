@@ -7404,7 +7404,7 @@ registerProcessor('skr-rec', SkrRec);"""
             TAP33 = """(() => {
   const oc = AudioNode.prototype.connect, buses = new Map();
   const url = URL.createObjectURL(new Blob([""" + json.dumps(REC33) + """], { type: 'application/javascript' }));
-  const R = window.__rec33 = { ctxs: [], taps: [], starts: [] };
+  const R = window.__rec33 = { ctxs: [], taps: [], starts: [], away: 0 };
   // Every sound the page starts, and when: what played before the tap is read here, whether or not the page's
   // context was let run without a gesture.
   const st = AudioBufferSourceNode.prototype.start;
@@ -7435,7 +7435,12 @@ registerProcessor('skr-rec', SkrRec);"""
     Rec.prototype = Orig.prototype;
     window.AudioContext = Rec; if (window.webkitAudioContext) window.webkitAudioContext = Rec;
   }
-  addEventListener('pointerdown', () => R.taps.push(performance.now()), true);
+  addEventListener('pointerdown', () => {
+    R.taps.push(performance.now());
+    // The longest the page was away in the second after a finger came down: its turns, one behind another.
+    let was = performance.now(); const till = was + 1000;
+    (function turn() { const now = performance.now(); R.away = Math.max(R.away, Math.round(now - was)); was = now; if (now < till) setTimeout(turn, 0); })();
+  }, true);
   // Each context's record, placed by the audio thread's own frame count, read in windows of `win` ms on a grid
   // from the page's moment `t0` (the first tap), by two frequencies (Goertzel: the amplitude of each); every
   // context on the same grid, so their windows add.
@@ -7502,9 +7507,12 @@ registerProcessor('skr-rec', SkrRec);"""
                 pg.touchscreen.tap(mid[0], mid[1])
                 return pg.evaluate("() => { const T = window.__rec33.taps; return T[T.length - 1] - T[0]; }")
 
+            away33 = [0]      # how long the page was away, at most, as the last take's finger landed
+
             def bands33(pg):
                 """[(ms from the first tap, tune, music)] for every tenth of a second from it, the page's contexts added."""
                 got = pg.evaluate("() => window.__bands33(880, 330, 100, window.__rec33.taps[0] || 0)")
+                away33[0] = pg.evaluate("() => window.__rec33.away")
                 rows = {}
                 for c in got:
                     for k, a, m in zip(c["K"], c["A"], c["B"]):
@@ -7582,12 +7590,15 @@ registerProcessor('skr-rec', SkrRec);"""
                 """A RECORD WITH A HOLE IN IT IS NO RECORD: the box's audio thread missed its deadline and a stretch
                 of what played was never recorded, so a window over it would read a silence that was not there (a
                 row that wants quiet passing on nothing; one that wants sound failing on nothing). The take is taken
-                again, three times at most; every row below wants a whole record, and says how many takes it was."""
+                again, three times at most; every row below wants a whole record, and says how many takes it was.
+                NOR IS ONE WHERE THE MACHINE LOOKED AWAY AS THE FINGER LANDED: all is timed from the tap, and a page
+                held up for longer than the rows have to spare is that much late in everything (main's red after #1633:
+                the paper, the tune and the music, all 0.4 s late together). A page that is slow by itself is so in all three."""
                 for n in (1, 2, 3):
                     got = session()
-                    if not any(got["gaps"]):
+                    if not any(got["gaps"]) and away33[0] <= 250:
                         break
-                got["takes"] = n
+                got["takes"], got["held up"] = n, away33[0]
                 return got
             # 1. A TUNE AND MUSIC, THE SOUND ON: asked for once the card is in view, once, and nothing of it before the
             # tap; the hand over, as heard; then, the drawing over, Watch again plays the drawing's music only, at once.
@@ -7619,7 +7630,7 @@ registerProcessor('skr-rec', SkrRec);"""
                   and abs(fall - rise_) <= 100 and 1600 <= fall_ms <= 2000 and 1600 <= rise_ms <= 2000
                   and nil33(most33(rows, 1, fall + 2000, ended - 200), 1) <= 0.02 and nil33(least33(rows, 2, rise_ + 2000, ended - 200), 0) >= 0.95,
                   json.dumps({"tune falls from": fall, "over": fall_ms, "music rises from": rise_, "over ": rise_ms,
-                              "hand over due": hand, "gaps": gaps, "takes": got["takes"],
+                              "hand over due": hand, "gaps": gaps, "takes": got["takes"], "the page held up": got["held up"],
                               "tune held": least33(rows, 1, 400, (fall or 0) - 50),
                               "music before": most33(rows, 2, 0, (rise_ or 0) - 50)}))
             back = cross33(rows, 2, 0.9, True, after=again)
