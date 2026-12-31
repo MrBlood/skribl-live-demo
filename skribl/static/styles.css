@@ -10671,7 +10671,7 @@ body.replaying .media-card { pointer-events: none; }
   transition: opacity 0.18s ease, translate 0.18s var(--ease, ease),
               display 0.18s allow-discrete;
 }
-.shape-pop[hidden], .tool-tray[hidden], .stamp-pop[hidden], .paper-tray[hidden] { opacity: 0; translate: 0 6px; pointer-events: none; }
+.shape-pop[hidden], .tool-tray[hidden], .stamp-pop[hidden], .paper-tray[hidden], .paper-tray.is-away { opacity: 0; translate: 0 6px; pointer-events: none; }
 .shape-pop:not([hidden]), .tool-tray:not([hidden]), .stamp-pop:not([hidden]), .paper-tray:not([hidden]) {
   @starting-style { opacity: 0; translate: 0 6px; }
 }

@@ -71,7 +71,7 @@ BESIDE = """([ink, pen]) => { const o = HANDED, mk = () => { const c = document.
   [0, 200, 400, 600, 800, 1000, 1200, 1500, 1800].forEach((t) => { a.at(t); z.at(t); const p = px(A), q = px(B); let on = 0, n = 0; for (let i = 0; i < p.length; i += 4) { if (p[i + 3]) on++; if ([0, 1, 2, 3].some((k) => p[i + k] !== q[i + k])) n++; } out.push([on, n]); }); return [out, a.long, z.long]; }"""
 LOOK = """() => { const q = (s) => document.querySelector(s), box = (e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map((v) => Math.round(v * 100) / 100); }, hint = q('#canvasEmptyHint, #flipEmptyHint'),
   there = (e) => { if (!e || !e.getClientRects().length || getComputedStyle(e).visibility !== 'visible' || e.tagName !== 'INPUT' && +getComputedStyle(e).opacity < .1) return false; const r = e.getBoundingClientRect(), at = document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2); return !!at && (e === at || e.contains(at) || e.disabled && at.contains(e)); };      // (one that is off takes no pointer, and is there all the same)
-  const u = q('#undoBtn, #undo'), z = q('#redoBtn, #redo'), f = q('#paperBtn'), t = q('#paperTray'), p = q('#postBtn'), up = !!t && !t.hidden;
+  const u = q('#undoBtn, #undo'), z = q('#redoBtn, #redo'), f = q('#paperBtn'), t = q('#paperTray'), p = q('#postBtn'), up = !!t && !t.hidden && !t.classList.contains('is-away');
   return { fan: there(f), undo: there(u), redo: there(z), post: there(p), fanAt: f && box(f), undoAt: box(u), redoAt: box(z), postAt: p && box(p), more: box(q('#menuBtn, #moreBtn') || p), paper: box(hint.parentNode), up, open: f && f.getAttribute('aria-expanded'),
     words: [...hint.children].filter((e) => e.getClientRects().length && +getComputedStyle(hint).opacity > .02).map((e) => [e.textContent.trim(), box(e)]), focus: document.activeElement && (document.activeElement.id || document.activeElement.dataset.paper || ''),
     tray: up ? { at: box(t), say: t.querySelector('.paper-say').textContent.trim(), ground: getComputedStyle(t).backgroundColor, inks: [...t.querySelectorAll('.paper-name, .paper-say')].map((e) => getComputedStyle(e).color),
@@ -482,7 +482,7 @@ with sync_playwright() as pw:
             check(f"{name}: a line begun while it turns: the sheet is gone, and the line whole on the paper that was picked", up_ and gone and g["ink"] >= 12 and g["held"] == WHITE, json.dumps([up_, gone, g]))
             s.close()
             sheets = {}
-            for why, kw, do in (("no motion wanted", {"reduced_motion": "reduce"}, None), ("the grid on it", {}, "() => document.getElementById('gridBtn').click()"), ("the one it was on", {}, None)):
+            for why, kw, do in (("no motion wanted", {"reduced_motion": "reduce"}, None), ("the grid on it", {}, "() => document.getElementById('gridBtn').click()"), ("the one it was on", {}, None), ("no rounded sheet to draw with", {}, "() => { delete CanvasRenderingContext2D.prototype.roundRect; }")):      # (the last: an iPhone from before iOS 16)
                 s = bare(opened(path, init=MET + "window.TURNS = 0; new MutationObserver((l) => l.forEach((m) => m.addedNodes.forEach((e) => { if (e.className === 'paper-turn') TURNS++; }))).observe(document, { childList: true, subtree: true });", **kw, **DESK))
                 if do:
                     s.pg.evaluate(do)
@@ -491,9 +491,22 @@ with sync_playwright() as pw:
                 s.pg.wait_for_timeout(500)
                 press(s, f'#paperTray [data-paper="{PAPER if why.startswith("the one") else WHITE}"]')
                 rest(s, 300)
-                sheets[why] = [s.pg.evaluate("() => !!document.querySelector('.paper-turn')"), s.pg.evaluate(GROUND)["held"], s.pg.evaluate("() => TURNS") if not why.startswith("the one") else 0]
+                sheets[why] = [s.pg.evaluate("() => !!document.querySelector('.paper-turn')"), s.pg.evaluate(GROUND)["held"], s.pg.evaluate("() => TURNS")]
                 s.close()
-            check(f"{name}: with no motion wanted, with the grid on it, or picked again where it was, the paper just is what was picked", sheets == {"no motion wanted": [False, WHITE, 0], "the grid on it": [False, WHITE, 0], "the one it was on": [False, PAPER, 0]}, json.dumps(sheets))
+            check(f"{name}: with no motion wanted, with the grid on it, picked again where it was, or in a browser that has no such sheet to draw, the paper just is what was picked", sheets == {"no motion wanted": [False, WHITE, 0], "the grid on it": [False, WHITE, 0], "the one it was on": [False, PAPER, 0], "no rounded sheet to draw with": [False, WHITE, 0]}, json.dumps(sheets))
+            # The rainbow, as Safari has it: the colour is "set" at every touch in a picker that is still up, and a picker goes when what it belongs to does.
+            s, own = bare(opened(path)), []
+            laid = "() => document.querySelector('#paperTray input').getClientRects().length > 0"
+            press(s, "#paperBtn")
+            for c in ("#ffd9e8", "#d9ffe8"):
+                s.pg.evaluate("(c) => { const i = document.querySelector('#paperTray input'); i.value = c; ['input', 'change'].forEach((k) => i.dispatchEvent(new Event(k, { bubbles: true }))); }", c)
+                rest(s, 350)
+                own.append([look(s)["up"], s.pg.evaluate(laid), "#%02x%02x%02x" % paper(s)[0][1]])
+            again = look(press(s, "#paperBtn"))["up"]
+            s.pg.evaluate("() => { const i = document.querySelector('#paperTray input'); i.dispatchEvent(new Event('change', { bubbles: true })); }")
+            line(s)
+            check(f"{name}: a colour of one's own is on the paper at every touch in its picker, and the papers are out of sight from the first; what the picker belongs to is there until the next press, and the fan has them back", own == [[False, True, "#ffd9e8"], [False, True, "#d9ffe8"]] and again and not s.pg.evaluate(laid) and s.pg.evaluate(GROUND)["ink"] >= 12, json.dumps([own, again, s.pg.evaluate(laid), s.pg.evaluate(GROUND)]))
+            s.close()
             s = opened(path, color_scheme="dark")
             told = {}
 
