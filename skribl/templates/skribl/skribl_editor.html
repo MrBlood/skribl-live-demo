@@ -43,7 +43,7 @@
   {%- with kind='pad' %}{% include 'skribl/_skribl_words_boot.html' %}{% endwith %}
   {% include 'skribl/_skribl_app_boot.html' %}
   {% if _back %}{% include 'skribl/_skribl_back_boot.html' %}{% endif %}
-  {% with kind='pad' %}{% include 'skribl/_skribl_hand_boot.html' %}{% endwith %}
+  {% include 'skribl/_skribl_hand_boot.html' %}
   {% include 'skribl/_skribl_fit_boot.html' %}
   {# Not on the letter sheet: a page with a job of its own, opened on purpose. #}
   {% if not letters %}{% include 'skribl/_skribl_hello_boot.html' %}{% endif %}
@@ -249,17 +249,18 @@
     {% set hand = skribl_hand_words(empty_words) if skribl_hand_words is defined else None %}
     {# A FACE WITH A PHOTO TO TRACE says the guide's words instead, while
        the photo is there (editor_face.js swaps them in and back). #}
-    <div id="canvasEmptyHint" class="canvas-empty-hint{{ ' is-hand' if hand }}{{ ' is-start' if not (face or paper or tune or letters) }}"
+    <div id="canvasEmptyHint" class="canvas-empty-hint{{ ' is-hand' if hand }}{{ ' is-start' if not (face or paper or tune or letters) }}" data-mist="{{ skribl_asset('lib/inkmist.js') }}"
       {%- if face %} data-guide-words="Trace your face" data-guide-sub="Draw over your photo. Only your lines are kept."{% endif %}>
       {% if hand %}<span style="width: {{ hand.width }}px">{{ hand.svg }}</span>{% else %}<span>{{ empty_words }}</span>{% endif %}
-      {#- A NEW DRAWING HAS NOTHING ELSE ON IT (the owner, Dec 30: "There's got
-          to be a better way to start out than with the canvas covered and
-          cluttered with stuff"), and these words on somebody's very first
-          alone (lib/paperpick.js; _skribl_hand_boot.html). That it is
-          recorded is said as it is, by the clock at the head of the page, and
-          where Done keeps it as it does. Its papers are in the bar, where Undo
-          and Redo will be (_skribl_paper_pick.html). A face, a wrapping paper,
-          a tune and a letter, which are made for something, say what for. #}
+      {#- A NEW DRAWING HAS NO MORE ON IT THAN THIS, AND THEN NOTHING (the
+          owner, Dec 30: "There's got to be a better way to start out than with
+          the canvas covered and cluttered with stuff"): the words are there as
+          it opens, and go to mist (lib/handwords.js leave, lib/inkmist.js).
+          That it is recorded is said as it is, by the clock at the head of the
+          page, and where Done keeps it as it does. Its papers are in the bar,
+          where Undo and Redo will be (_skribl_paper_pick.html). A face, a
+          wrapping paper, a tune and a letter, which are made for something,
+          say what for, and go on saying it. #}
       {% if face or paper or tune or letters %}<span class="canvas-empty-sub">{{ _brand_name ~ (' records as you go — your face draws itself the same way' if face else ' records as you go — post it and it replays') }}</span>{% endif %}
     </div>
     {% if compose %}{% with once_src='brand/hint-snail.json', once_rate=2, once_end='rest', once_share=0.62, once_max=320 %}{% include 'skribl/_skribl_hint_once.html' %}{% endwith %}{% endif %}
@@ -397,11 +398,12 @@
        colour -- and the size, brush and opacity it never could -- and tapping the
        pen again opens the same drawer. Dropping it is what lets every control in
        the phone row be a full 44px. #}
-    <button type="button" id="undoBtn" class="undo-btn bar-undo" title="Undo last stroke" aria-label="Undo last stroke">
+    {# Off from the first frame: there is nothing to undo until there is. #}
+    <button type="button" id="undoBtn" disabled class="undo-btn bar-undo" title="Undo last stroke" aria-label="Undo last stroke">
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-1"/></svg>
           <span class="undo-label">Undo</span>
         </button>
-    <button type="button" id="redoBtn" class="undo-btn bar-undo" title="Redo last stroke" aria-label="Redo last stroke">
+    <button type="button" id="redoBtn" disabled class="undo-btn bar-undo" title="Redo last stroke" aria-label="Redo last stroke">
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h1"/></svg>
           <span class="undo-label">Redo</span>
         </button>

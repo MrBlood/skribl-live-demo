@@ -1619,7 +1619,10 @@ body.playback-paused .tap-paused { display: grid; }
 .paper-fan.open { background: var(--seg-on-fill); color: var(--seg-on-ink); }
 /* (On a computer it says its name, as the tools beside it do.) */
 @media (min-width: 641px) { .paper-fan { width: 98px; } }
-html:not(.on-paper) .paper-fan, html.on-paper :is(#undoBtn, #redoBtn, #undo, #redo) { opacity: 0; visibility: hidden; transition: opacity 0.25s ease, visibility 0s 0.25s; }
+html:not(.on-paper) .paper-fan, html.on-paper :is(#undoBtn, #redoBtn, #undo, #redo) { opacity: 0; visibility: hidden; }
+/* (One gives way to the other once the editor is up; as the page opens, whoever's place it is is there.) */
+html:not(.paper-up) :is(.paper-fan, #undoBtn, #redoBtn, #undo, #redo) { transition: none; }
+html.paper-up:not(.on-paper) .paper-fan, html.paper-up.on-paper :is(#undoBtn, #redoBtn, #undo, #redo) { transition: opacity 0.25s ease, visibility 0s 0.25s; }
 .paper-tray {
   position: absolute; bottom: calc(100% + 8px); z-index: 46;
   padding: 10px 10px 12px; border-radius: 20px;
@@ -1645,6 +1648,13 @@ html:not(.on-paper) .paper-fan, html.on-paper :is(#undoBtn, #redoBtn, #undo, #re
    words go in the first stroke's own fade, until the canvas is empty again
    after a line. */
 .canvas-empty-hint.is-picked { opacity: 0; }
+/* THE WORDS GO TO MIST (lib/handwords.js leave, lib/inkmist.js), or fade where
+   there is no mist to be had, and the paper has nothing on it. */
+.canvas-empty-mist { position: absolute; pointer-events: none; }
+.canvas-empty-hint.is-going > * { opacity: 0; transition: opacity 0.3s ease; }
+.canvas-empty-hint.is-gone > *, .canvas-empty-hint.is-hand.is-gone > span:first-child { display: none; }
+/* The sheet a page is turned with, over everything (lib/paperturn.js). */
+.paper-turn { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; height: 100dvh; z-index: 200; pointer-events: none; }
 /* POST IS THERE ONCE THERE IS SOMETHING TO POST (the owner, Dec 30, of a pale
    one on every empty canvas: "I keep seeing the lilac post button"). Its room
    is kept, so nothing beside it moves as it comes. */

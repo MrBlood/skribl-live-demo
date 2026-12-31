@@ -22,11 +22,11 @@
    (not a face, a wrapping paper, a tune or letters, whose paper is not the
    question).
 #}
-<button type="button" class="paper-fan" id="paperBtn" title="The paper you draw on" aria-label="Paper" aria-haspopup="true" aria-controls="paperTray" aria-expanded="false">
+<button type="button" class="paper-fan" id="paperBtn" title="The paper you draw on" aria-label="Paper" aria-haspopup="dialog" aria-controls="paperTray" aria-expanded="false">
   <svg viewBox="0 0 36 34" aria-hidden="true" stroke="currentColor" stroke-width="1.7"><rect class="pf-left" x="10.5" y="4.5" width="15" height="21" rx="3.2" transform="translate(-2 0) rotate(-20 18 30)"/><rect class="pf-right" x="10.5" y="4.5" width="15" height="21" rx="3.2" transform="translate(2 0) rotate(20 18 30)"/><rect class="pf-on" x="10.5" y="4.5" width="15" height="21" rx="3.2"/></svg>
   <span class="tool-btn-label">Paper</span>
 </button>
-<div class="paper-tray" id="paperTray" role="group" aria-label="Paper" data-paper-pick hidden>
+<div class="paper-tray" id="paperTray" role="dialog" aria-label="Paper" data-paper-pick data-turn="{{ skribl_asset('lib/paperturn.js') }}" hidden>
   <div class="paper-row">
     <button type="button" class="paper-opt" data-paper="#0d0f14" aria-pressed="false"><span class="paper-dot" style="background:#0d0f14;" aria-hidden="true"></span><span class="paper-name">Dark</span></button>
     <button type="button" class="paper-opt" data-paper="#f6f2ea" aria-pressed="false"><span class="paper-dot" style="background:#f6f2ea;" aria-hidden="true"></span><span class="paper-name">Paper</span></button>

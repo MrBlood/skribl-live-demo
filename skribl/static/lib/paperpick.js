@@ -76,6 +76,7 @@
   function open(on, back) {
     if (tray.hidden === !on) return;
     tray.hidden = !on;
+    if (on) bring();
     btn.classList.toggle('open', on);
     btn.setAttribute('aria-expanded', String(on));
     if (on) place(); else if (back) btn.focus();
@@ -98,13 +99,44 @@
    * drawing has, in the first stroke's own fade (styles.css). They come back
    * only with a canvas made empty again after it had a line. */
   function chosen(keys) { hint.classList.add('is-picked'); open(false, keys); }
+
+  /* AND THE PAGE TURNS TO IT (the page the owner pressed, Dec 30): the paper it
+   * was on, a sheet of it, is taken off by its corner, and what was picked is
+   * there already under it (lib/paperturn.js, brought as the papers come up).
+   * Where it can't, or needn't, the paper just changes: the same one picked, no
+   * motion wanted, a grain or the grid on it, a paper not all in the window. */
+  var sheet = doc.querySelector('.canvas-wrap') || doc.getElementById('pad'), brought = false, still = matchMedia('(prefers-reduced-motion: reduce)');
+  function bring() {
+    if (brought || still.matches) return;
+    brought = true;
+    var js = doc.createElement('script');
+    js.src = tray.getAttribute('data-turn');
+    doc.head.appendChild(js);
+  }
+  function ground() { return (getComputedStyle(sheet).backgroundColor.match(/[\d.]+/g) || []).map(Number); }
+  function plain() {
+    var r = sheet.getBoundingClientRect(), grid = doc.getElementById('gridBtn');
+    return !still.matches && r.top >= 0 && r.bottom <= innerHeight && !(grid && (grid.classList.contains('active') || grid.getAttribute('aria-checked') === 'true'))
+      && ![].some.call(doc.querySelectorAll('.grain-layer'), function (e) { return e.getClientRects().length > 0; });
+  }
+  function onto(change) {
+    var was = ground(), T = window.SkriblPaperTurn, svg = hint.querySelector('.canvas-empty-hand'), go = null, r, s, now;
+    if (T && was.length >= 3 && plain()) {
+      r = sheet.getBoundingClientRect();
+      s = svg && svg.getAttribute('data-state') === 'done' && svg.getBoundingClientRect();
+      go = T.off(sheet, was.slice(0, 3), s && s.width ? { d: svg.firstElementChild.getAttribute('d'), x: s.left - r.left, y: s.top - r.top, k: s.width / svg.viewBox.baseVal.width, wide: +svg.firstElementChild.getAttribute('stroke-width'), ink: getComputedStyle(svg).color } : null);
+    }
+    change();
+    now = ground();
+    if (go) go(was.join() === now.join());
+  }
   tray.addEventListener('click', function (e) {
     var b = e.target && e.target.closest && e.target.closest('[data-paper]');
     if (!b) return;
     var sw = Array.prototype.find.call(group.querySelectorAll('.bg-swatch[data-bg]'), function (s) {
       return String(s.getAttribute('data-bg')).toLowerCase() === hexOf(b);
     });
-    if (sw) sw.click();
+    onto(function () { if (sw) sw.click(); });
     lit();
     chosen(!e.detail);
   });
@@ -129,22 +161,20 @@
     any.hidden = true;
   }
 
-  /* SOMEBODY'S VERY FIRST DRAWING HAS "DRAW ANYTHING" ON IT, once, in the
-   * owner's own hand; once a line has been drawn here, never again (the note
-   * is read before the first frame: _skribl_hand_boot.html). */
+  // (The words are back only with a canvas made empty again after it had a line: `is-picked` is over.)
   var wasHidden = hint.classList.contains('hidden');
   function words() {
     var h = hint.classList.contains('hidden');
     if (wasHidden && !h) hint.classList.remove('is-picked');
     wasHidden = h;
-    if (h && !undo.disabled) { try { localStorage.setItem(hint.id === 'flipEmptyHint' ? 'skribl.drew.flip' : 'skribl.drew.pad', '1'); } catch (e) { /* they are there again the next time */ } }
   }
   new MutationObserver(function () { words(); sync(); }).observe(hint, { attributes: true, attributeFilter: ['class'] });
-  [undo, redo].forEach(function (b) { new MutationObserver(function () { words(); sync(); }).observe(b, { attributes: true, attributeFilter: ['disabled'] }); });
+  [undo, redo].forEach(function (b) { new MutationObserver(sync).observe(b, { attributes: true, attributeFilter: ['disabled'] }); });
   if (photo) new MutationObserver(sync).observe(photo, { attributes: true, attributeFilter: ['class'] });
   new MutationObserver(sync).observe(doc.body, { attributes: true, attributeFilter: ['class'] });
   new MutationObserver(lit).observe(group, { subtree: true, attributes: true, attributeFilter: ['class', 'style'] });
   if (window.ResizeObserver) new ResizeObserver(place).observe(undo.offsetParent || undo);
   window.addEventListener('resize', place);
   lit(); sync();
+  requestAnimationFrame(function () { requestAnimationFrame(function () { root.classList.add('paper-up'); }); });
 })();

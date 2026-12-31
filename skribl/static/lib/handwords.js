@@ -9,9 +9,14 @@
  * the page from this file's recording (skribl_hand_words, skribl/__init__.py),
  * so they are there on the first frame, and this takes that drawing over.
  * They write themselves once, as a welcome: under the first-open hello, when
- * it has gone. Everywhere else (an open, Undo back to nothing, a new Skribl)
- * they are simply there. The first stroke no longer un-writes them: they fade
- * with the line under them, in the hint's own fade (styles.css).
+ * it has gone. Everywhere else (an open, a new Skribl) they are simply there.
+ * The first stroke no longer un-writes them: they fade in the hint's own fade
+ * (styles.css).
+ *
+ * AND THEN THEY GO TO MIST, and the paper has nothing on it (the owner, Dec
+ * 30, of the empty canvas "covered and cluttered with stuff": "I like 3. , but
+ * draw anything fades vaporizes to 1", and "Mist is awesome"): leave(), below,
+ * and lib/inkmist.js.
  *
  * A RECORDING, NOT A FONT. harness/tools/make_handwords.py writes the words
  * with the real Text tool in Skribl's style (the owner's letters) on the real
@@ -146,7 +151,7 @@
   function set(state, t) { path.setAttribute('d', t === Infinity ? whole : t > 0 ? written(t) : ''); svg.setAttribute('data-state', state); }
   function stop() { if (raf) cancelAnimationFrame(raf); raf = 0; }
   // Whole, at once: the drawing the page already has, left as it is.
-  function done() { stop(); if (path.getAttribute('d') !== whole) set('done', Infinity); else svg.setAttribute('data-state', 'done'); after(); }
+  function done() { stop(); if (path.getAttribute('d') !== whole) set('done', Infinity); else svg.setAttribute('data-state', 'done'); after(); leave(); }
 
   /* WRITTEN ONCE, as a welcome: under the first-open hello, once it has gone.
    * Reduce Motion: whole, at once, then as everywhere else. */
@@ -158,7 +163,7 @@
     raf = requestAnimationFrame(function step(now) {
       var t = now - t0;
       if (t < mark.ms) { set('writing', t); raf = requestAnimationFrame(step); return; }
-      raf = 0; set('done', Infinity); after();
+      raf = 0; set('done', Infinity); after(); leave();
     });
   }
 
@@ -169,6 +174,8 @@
   function away() {
     stop();
     gone();
+    turn++;
+    setTimeout(unmist, 320);      // (what is left of them goes in the same fade)
     svg.setAttribute('data-state', 'away');
   }
 
@@ -192,13 +199,18 @@
     waiting.observe(h.parentNode, { childList: true });
   }
 
-  var shown = !hint.classList.contains('hidden');
+  // (A paper picked takes them as a line does: lib/paperpick.js.)
+  function up() { return !hint.classList.contains('hidden') && !hint.classList.contains('is-picked'); }
+  var shown = up();
   new MutationObserver(function () {
-    var now = !hint.classList.contains('hidden');
+    var now = up();
     if (now === shown) return;
     shown = now;
-    if (now) start();
-    else {
+    if (now) {
+      // Undone to nothing, the paper is as it was; another drawing begun has them as an open does.
+      var redo = document.querySelector('#redoBtn, #redo');
+      if (starts && redo && !redo.disabled) bare(); else { hint.classList.remove('is-gone'); start(); }
+    } else {
       if (waiting) { waiting.disconnect(); waiting = null; }
       away();
     }
@@ -311,6 +323,79 @@
     window.removeEventListener('resize', replace);
     once.classList.remove('is-on');
     setTimeout(function () { if (p.state().state === 'playing') p.pause(); once.hidden = true; }, 300);
+  }
+
+  /* ---- and then there is nothing on the paper ---- */
+  /* They are there to be read for READ ms, with the editor up and the page in
+   * view, and the snail, its once, has had its say; then they come apart and
+   * rise and are gone (lib/inkmist.js), by way of the colour of the pen that is
+   * waiting. A line begun, or another paper picked, takes them at once, at any
+   * point of it. With no motion wanted, or a signal too weak to bring the mist,
+   * they fade. A face, a wrapping paper, a tune and a letter are made for
+   * something, and keep theirs (no `is-start`: skribl_editor.html). */
+  var READ = 1150, starts = hint.classList.contains('is-start'), turn = 0, mist = null, cloud = null;
+  function wait(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
+  function inView() {
+    return new Promise(function (ok) {
+      (function look() { if (document.visibilityState === 'visible') ok(); else document.addEventListener('visibilitychange', look, { once: true }); })();
+    });
+  }
+  function bring() {
+    return mist || (mist = new Promise(function (ok) {
+      script(hint.getAttribute('data-mist'), 'SkriblInkMist').then(function () { ok(true); }, function () { ok(false); });
+      setTimeout(ok, 4000);
+    }));
+  }
+  // The snail (or the ball) on its way, or drawing itself: until it is still, and a moment to look at it.
+  function snailed() {
+    return new Promise(function (ok) {
+      var t0 = performance.now(), was = false, w;
+      if (!began) { ok(); return; }
+      w = setInterval(function () {
+        var on = !!player && player.state().state === 'playing';
+        was = was || on;
+        if (on || !was && performance.now() - t0 < 4000) return;
+        clearInterval(w);
+        setTimeout(ok, was && !ends() ? 900 : 0);
+      }, 150);
+    });
+  }
+  function rgb(c) { return (String(c).match(/[\d.]+/g) || [0, 0, 0]).map(Number); }
+  function over(a, b, k) { return [0, 1, 2].map(function (i) { return b[i] + (a[i] - b[i]) * k; }); }
+  // The words' ink as it is painted, and the pen's: a little lighter on a dark paper, so that a mist of it is seen.
+  function inks() {
+    var c = rgb(getComputedStyle(title).color), g = rgb(getComputedStyle(document.querySelector('.canvas-wrap') || document.getElementById('pad')).backgroundColor), dark = g[0] * 0.3 + g[1] * 0.59 + g[2] * 0.11 < 110;
+    var p = typeof color === 'string' && /^#[\da-f]{6}$/i.test(color) ? [1, 3, 5].map(function (i) { return parseInt(color.slice(i, i + 2), 16); }) : [124, 92, 255];
+    if (Math.abs(p[0] - g[0]) + Math.abs(p[1] - g[1]) + Math.abs(p[2] - g[2]) < 150) p = [124, 92, 255];
+    return { ink: over(c, g, c.length > 3 ? c[3] : 1), pen: over(dark ? [255, 255, 255] : [0, 0, 0], p, dark ? 0.2 : 0.08) };
+  }
+  function unmist() { if (cloud) cloud.remove(); cloud = null; svg.style.visibility = ''; }
+  function bare() { stop(); turn++; unmist(); hint.classList.add('is-gone'); hint.classList.remove('is-going'); svg.setAttribute('data-state', 'gone'); }
+  function leave() {
+    if (!starts) return;
+    var me = ++turn;
+    function mine() { return me === turn && shown; }
+    Promise.all([settled.then(function () { return wait(250); }), inView().then(function () { return wait(READ); }), bring()]).then(snailed).then(bring).then(function (here) {
+      if (!mine()) return;
+      gone();
+      if (!here || reduce()) { hint.classList.add('is-going'); setTimeout(function () { if (mine()) bare(); }, 320); return; }
+      var k = title.clientWidth / mark.box[0], M = 26, T = 66, w = title.clientWidth + 2 * M, h = Math.round(mark.box[1] * k) + T + 24, D = Math.min(3, window.devicePixelRatio || 1), t0 = 0, m;
+      cloud = document.createElement('canvas');
+      cloud.className = 'canvas-empty-mist'; cloud.width = Math.round(w * D); cloud.height = Math.round(h * D);
+      cloud.style.left = -M + 'px'; cloud.style.top = -T + 'px'; cloud.style.width = w + 'px'; cloud.style.height = h + 'px';
+      m = inks(); m.wide = mark.size * k; m.box = [w, h];
+      m = window.SkriblInkMist.of(cloud, mark.strokes.map(function (s) { var p = []; for (var i = 0; i < s.length; i += 3) p.push([M + s[i] * k, T + s[i + 1] * k]); return p; }), m);
+      m.at(0);
+      title.appendChild(cloud);
+      svg.style.visibility = 'hidden';
+      svg.setAttribute('data-state', 'mist');
+      raf = requestAnimationFrame(function step(t) {
+        t0 = t0 || t;
+        if (t - t0 >= m.long) { bare(); return; }
+        m.at(t - t0);
+        raf = requestAnimationFrame(step);
+      });
+    });
   }
 
   // Last, once everything above is defined: the words are whole at once (or,
