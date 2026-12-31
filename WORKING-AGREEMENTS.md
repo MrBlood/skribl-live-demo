@@ -365,7 +365,13 @@ does, as somebody who is there in it with you, and never greets you at it or per
 for you; the words beside him then say only what he can't; and he is still rare,
 quiet and out of the way ("It's too much" was said of him once, over every blank
 canvas). A mood of his is filmed on the real page, two or three ways, before it is
-built.
+built. AND HE IS RARE, the same evening, shown him looking over the foot of a blank
+paper: "Always keep in mind, things that we do a lot we don't want Blooby showing up
+repeatedly.  He should be sparse, but well placed at unique moments". Cal's reading of
+it, until the owner says otherwise: a first, a finish and something waited for are his;
+what somebody does every day (begin a drawing, open a page, get to the end of one) is
+not, however well he does it there. So a new place of his is asked first how often
+somebody who is on Blooby every day would meet him in it, and its film says the answer.
 
 **A mark is a real stroke, never a tracing.** The owner, of the flourish
 under "draw themselves", traced from their own picture: "It looks fake and
@@ -500,7 +506,7 @@ code they describe changes; a config check before a release) and not its maratho
 ## Start here (read order for a new session)
 
 0. **`docs/MISSION.md`**: what we're doing here, in the owner's own words:
-   the mission, the vibe, every principle, and 238 of their quotes with their
+   the mission, the vibe, every principle, and 240 of their quotes with their
    sources. Read it first, and be ready to say it back to the owner. Then the
    newest "Handoff" entry at the bottom of `DECISIONS.md`: where things stand.
 1. **`START-HERE.md`**: the session primer and the tree's current state. Its

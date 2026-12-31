@@ -639,10 +639,11 @@ with sync_playwright() as sp:
     # plays as it lands, one height for the two lines (a mend: the page moved as a paper was turned), and this page's own picture
     # of its drawing, for its lines to be lifted off. 32,141 measured. AND BY THE WAYS THE WORDS COME (evening, Dec 29), +235 B: a
     # paper asks its name what it wears while its words are up, and what stands on it follows. 32,376 measured.
+    # AND BY A MEND (Dec 30), +136 B: the link page tells the name on it when its photo has come, as a post's player does. 32,512 measured.
     _tw = re.findall(r"skribl_asset\([\"']([^\"']+\.js)[\"']\)", _two)
     _twb = sum(len(strip_bytes((STATIC / f).read_bytes(), f)) for f in _tw if f != "inlineplayer.js")
     check("the modules a drawing with words on its back loads stay under their own ratchet",
-          sorted(_tw) == ["inlineplayer.js", "lib/bloobwatch.js", "lib/linksides.js", "lib/papertabs.js", "lib/twosides.js"] and _twb <= 32_376,
+          sorted(_tw) == ["inlineplayer.js", "lib/bloobwatch.js", "lib/linksides.js", "lib/papertabs.js", "lib/twosides.js"] and _twb <= 32_512,
           f"{_twb:,} B parsed: {', '.join(_tw)}")
     # ...AND ONE WITH ITS MAKER'S NAME ON IT (the signature, Dec 28): where the name stands and its ink, and the drawing's own
     # lines become its words; and, +426 B, that it is another one from the moment somebody signs it, its page still up. Loaded for
@@ -653,11 +654,11 @@ with sync_playwright() as sp:
     # (the Post sheet, on its way up; the asking is all a post carries of it). And by the tide, +543 B: what lies over a paper at each moment is a way's to say, where its name stands
     # is measured once for each, and where the screen is from the paper. 28,557 measured. And by still water, +77 B:
     # a way may say it is the drawing that a name lies on there (its water is clear), and gives back what it had of the screen's chip. 28,634 measured. AND BY A MEND (Dec 30), +55 B: only a line
-    # that flies is cut out of the picture, so a dot the pen tapped, and a line worth next to no writing, no longer goes out at once. 28,689 measured. A way itself is a file of its own, for a drawing whose words come so, each under a ceiling of its own.
+    # that flies is cut out of the picture, so a dot the pen tapped, and a line worth next to no writing, no longer goes out at once. 28,689 measured. And by another, +20 B: a name hears that the photo under it has come, late or not. 28,709 measured. A way itself is a file of its own, for a drawing whose words come so, each under a ceiling of its own.
     _nm = re.findall(r"skribl_asset\([\"']([^\"']+\.js)[\"']\)", _named)
     _nmb = sum(len(strip_bytes((STATIC / f).read_bytes(), f)) for f in _nm)
     check("the modules a maker's name brings stay under their own ratchet",
-          sorted(_nm) == ["lib/inklift.js", "lib/signedname.js"] and _nmb <= 28_689,
+          sorted(_nm) == ["lib/inklift.js", "lib/signedname.js"] and _nmb <= 28_709,
           f"{_nmb:,} B parsed: {', '.join(_nm)}")
     _ways = {"evening": 7_497, "tide": 4_415, "still": 8_885}
     _wb = {w: len(strip_bytes((STATIC / "lib" / f"{w}.js").read_bytes(), f"lib/{w}.js")) for w in _ways}

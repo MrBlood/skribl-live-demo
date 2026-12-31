@@ -2121,7 +2121,9 @@ with sync_playwright() as sp:
     #   new words at once (skribl:told), a wrapped one still to be opened; and
     #   one of several hands goes on saying whose they are, and their time.
     #   103,143 B measured.
-    EMBED_RATCHET = 103_143
+    # RAISED BY A MEND (Dec 30), +30 B: a drawing's own photo says it has come, to whoever stands on it (a maker's name, which
+    #   chose its ink for the bare paper before that and kept it). 103,173 B measured.
+    EMBED_RATCHET = 103_173
     # THE RATCHET MEASURES DISPLAY, NOT COMPOSE, and the two are separate costs
     # paid by separate pages. Excluded here and measured on its own below:
     #   feed.js          the PREVIEW PAGE's own script (fetch the listing, clone
