@@ -136,7 +136,7 @@ is waiting on the owner).
 
 ## The owner's words, all of them
 
-243 quotes: 197 gathered and checked against their sources on Dec 1, 2026,
+245 quotes: 197 gathered and checked against their sources on Dec 1, 2026,
 one added Dec 12 (the Studio), three Dec 13 (blooby.app only), three Dec 19
 (a drawing's words, the .bloob; tidying before a new session; a key for a
 certificate of authenticity), three Dec 20 (questions about direction:
@@ -157,7 +157,8 @@ as an art form of its own, section 1), one Dec 28 (a high class museum,
 section 3), eight Dec 30 (what Blooby never has, two of what he can say
 without a word, how rare he is, section 3; a paper with nothing on it to start
 with, and the words on it going to mist, section 4; two platforms or one, section 7, 25),
-and one Dec 31 (ideas of Cal's own, section 5).
+and three Dec 31 (ideas of Cal's own, section 5; a pen that is met every day,
+section 4; what an idea is for, section 7, 26).
 Sources are file:line as they stood that day; DECISIONS.md only grows at the
 bottom, so its numbers hold. The other files are edited above their lines, so
 a `FUTURE.md:2398` or a `WORKING-AGREEMENTS.md:93` is read at the commit of
@@ -458,6 +459,7 @@ a DECISIONS.md line; Dec 22's name a section (`FUTURE.md` 6bg) and a DECISIONS.m
 - Of the empty canvas: "like a but b might be more of a skribl.. it's gonna happen everytime so it should be subtle but magic right" — (undated; after v330, early November) — `DECISIONS.md:31139`
 - After a week of the canvas's words writing themselves on every open: "I want pad and flip to be the same. What would be best? Remember it has to be subtle cuz it happens a lot. And the letters drawing themselves is already starting to get annoying. I like the font though." — (undated; after v330, early November) — `DECISIONS.md:31645`
 - Of three ways a new paper could start, the third "Draw anything" by itself and the first nothing at all: "I like 3. , but draw anything fades vaporizes to 1"; and of three kinds of vapour, "Mist is awesome" — Dec 30, about 7:38 and 7:46 PM — `DECISIONS.md`, "A paper with nothing on it, built"
+- Of a pen that writes a drawing's words, shown one that crossed the paper: "I like the nib I think.  Will it get silly looking after you see it a lot?  Should we be able to pick how it does before we publish the piece?  Like author picks?  Or is that too much?  Is it too gimmicky?"; and of a smaller one beside it, that goes nowhere but where it writes: "I like it quieter." — Dec 31, about 2:16 and 2:44 PM — `DECISIONS.md`, "The pen, the fifth of the ways the words can come"
 
 #### Tools feel like real tools
 
@@ -663,3 +665,5 @@ In order, as far as the record allows; each with what came of it.
     - What came of it: Cal's honest answers, *on the mission, no; on tonight's work, yes, a bit* (nothing had reached Blooby in three hours, and Cal had begun on the piece after the one the owner had just put next), and *we're making a place where people talk in drawings; tonight is one small part of that*. The rule it left is WORKING-AGREEMENTS', "What is started next is what the owner named next"; and "Yes, mock my idea after Home and Flip's photos": a drawing and its words on one canvas comes before the rest of the speed list.
 25. "So, a lot of what you do is on skribl, for instance filming making a post on how it works.  I like it with the blooby jumping when the post goes through, but that's not what it looks like on blooby.  There's a lot of that going on.  Can you see how much crossover there is.  It seems we have two separate platforms operating in juxtaposition.  So there is some confusing conflation?" — Dec 30, about 7:30 AM — `DECISIONS.md`, "How it works shows Blooby, not Skribl by itself"
     - What came of it: Cal's honest count, *every page a member can come to is Blooby's; the help was not*: what the Pad and Flip said of themselves, and every clip in it, was Skribl standing alone. It says and shows Blooby since that morning, and the jump they liked is Blooby's own now, on the post's own page.
+26. "What is that for?" — Dec 31, about 3:52 PM, of a drawing that does something while a finger is kept on it, an idea of Cal's own shown on a page to press — `DECISIONS.md`, "A drawing that does something while it is touched"
+    - What came of it: Cal's honest answer, *for hiding something in a drawing that somebody finds with their finger; and nothing is missing without it*; and "leave the touch on the shelf" (about 4:03 PM). The page had shown how it felt and never said what it was for: an idea of Cal's own says that first, in a line.

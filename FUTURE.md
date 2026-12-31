@@ -4571,10 +4571,14 @@ WHAT IT MUST KEEP (the owner's words, docs/MISSION.md): "exact control, not butt
 
 The owner, Dec 31, 1:00 PM: "When you are done, if you're not working on anything, we should clean and tidy and start a fresh session with the shelf, or any creative ideas you had while looking over the app"
 
-Cal's, from the day Blinks was made. None is drawn yet, and none is promised.
+Cal's, from the day Blinks was made. The first was shown on Dec 31 and is on the
+shelf; none of the others is drawn yet, and none is promised.
 Each is shown before anything is built, as anything else is.
 
-1. A DRAWING THAT DOES SOMETHING WHEN IT IS TOUCHED (Cal's pick of the five).
+1. ON THE SHELF (the owner, Dec 31, about 4:03 PM: "leave the touch on the
+   shelf"; DECISIONS.md, "A drawing that does something while it is touched"),
+   whole, and not to be offered again unless they bring it up.
+   A DRAWING THAT DOES SOMETHING WHEN IT IS TOUCHED (Cal's pick of the five).
    You finish a drawing, and then draw once more, right over it, what it does
    under a finger: the cat opens its eyes, a light comes on in the window, the
    balloon goes. Whoever is watching keeps a finger on it and it happens; they
