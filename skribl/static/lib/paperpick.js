@@ -1,6 +1,6 @@
-/* The papers on a new drawing's empty canvas, said: a tap is the draw drawer's own pick, and a stroke that starts on one is a stroke (THE PAPER, SAID: the owner's B, Dec 11; DECISIONS.md, "The paper, said").
- * The empty canvas's own words carry the three main papers and "Everyone
- * sees it on this paper" (_skribl_paper_pick.html, a new drawing's only).
+/* The paper a new drawing is on, in the bar where Undo and Redo will be (THE PAPER, IN THE BAR: the owner, Dec 30; DECISIONS.md, "A paper with nothing on it").
+ * Until there is anything to undo a little fan of papers stands there
+ * (_skribl_paper_pick.html), and pressed, the papers come up over the bar.
  * Shared by the Pad and Flip, which both build their papers from the draw
  * drawer's one template (_skribl_draw_drawer.html, #bgGroup).
  *
@@ -11,88 +11,102 @@
  * follows the theme). The ring is the drawer's: whichever swatch the drawer
  * has lit, the row lights the same paper, or none for a paper the row does
  * not carry (navy, say). So a theme switch on a blank canvas, a draft
- * restored, a pick in the drawer: the row says it, because the drawer does.
+ * restored, a pick in the drawer: the row says it, because the drawer does,
+ * and so does the sheet in front of the fan.
  *
- * It goes with the words: the first stroke hides them (each editor's own
- * empty-canvas rule), and the stylesheet takes the row out of reach as they
- * fade (styles.css, THE PAPER, SAID). */
+ * WHOSE PLACE IT IS is on <html>, `on-paper`: the canvas is empty (the
+ * editors' own word for it, their hint's `hidden`), nothing to undo and
+ * nothing to redo. lib/chromefit.js's early script says it before the first
+ * frame (_skribl_fit_early.html); from then on it is said here. */
 (function () {
   'use strict';
-  var pick = document.querySelector('[data-paper-pick]');
-  var group = document.getElementById('bgGroup');
-  if (!pick || !group) return;
-  var opts = Array.prototype.slice.call(pick.querySelectorAll('[data-paper]'));
-  var any = pick.querySelector('[data-paper-any]'), anyIn = any && any.querySelector('input[type="color"]');
+  var doc = document, root = doc.documentElement;
+  var tray = doc.querySelector('[data-paper-pick]'), btn = doc.getElementById('paperBtn'), group = doc.getElementById('bgGroup');
+  var hint = doc.querySelector('#canvasEmptyHint, #flipEmptyHint'), undo = doc.querySelector('#undoBtn, #undo'), redo = doc.querySelector('#redoBtn, #redo');
+  if (!tray || !btn || !group || !hint || !undo || !redo) return;
+  var opts = Array.prototype.slice.call(tray.querySelectorAll('[data-paper]'));
+  var any = tray.querySelector('[data-paper-any]'), anyIn = any && any.querySelector('input[type="color"]');
   var anyDot = any && any.querySelector('.paper-dot');
-  var custom = document.getElementById('customBgInput'), customBtn = document.getElementById('customBgBtn');
+  var custom = doc.getElementById('customBgInput'), customBtn = doc.getElementById('customBgBtn');
+  var photo = doc.getElementById('photoUploadBtn');
+  function hexOf(b) { return String(b.getAttribute('data-paper')).toLowerCase(); }
 
+  /* The ring in the row, and the fan: the paper it is on in front, two of the others behind. */
   function lit() {
     var on = group.querySelector('.bg-swatch.active[data-bg]');
-    var hex = on ? String(on.getAttribute('data-bg')).toLowerCase() : '';
-    opts.forEach(function (b) {
-      b.setAttribute('aria-pressed', String(String(b.getAttribute('data-paper')).toLowerCase() === hex));
-    });
+    var hex = on ? String(on.getAttribute('data-bg')).toLowerCase() : '', now = hex;
+    opts.forEach(function (b) { b.setAttribute('aria-pressed', String(hexOf(b) === hex)); });
     // The rainbow is ringed when the drawer's own is (a colour picked there or here), its middle that colour.
     if (any) {
       var mine = !!(customBtn && customBtn.classList.contains('active')), c = customBtn && customBtn.style.getPropertyValue('--custom-color');
       any.classList.toggle('is-on', mine);
       anyDot.classList.toggle('has-color', !!(mine && c));
-      if (mine && c) anyDot.style.setProperty('--custom-color', c);
+      if (mine && c) { anyDot.style.setProperty('--custom-color', c); now = c; }
     }
+    if (!now) return;
+    var rest = opts.map(hexOf).filter(function (h) { return h !== now; });
+    btn.style.setProperty('--fan-on', now); btn.style.setProperty('--fan-left', rest[0]); btn.style.setProperty('--fan-right', rest[1]);
   }
 
-  /* A TAP PICKS, A STROKE DRAWS. The papers sit in the canvas's middle, where
-   * a first stroke often starts, and a press on one must not swallow it. A
-   * press that moves before it lifts is a stroke: it is handed to the canvas
-   * where it began (the editor's own pointerdown at the press's first point,
-   * then the move that showed it was one; the editor captures the pointer
-   * there, as it does any stroke, so the rest of it arrives on the canvas
-   * itself, and the click its lift brings goes there too) and nothing is
-   * picked. Only a press that lifts where it landed is a tap. A finger on a paper scrolls and zooms nothing: the canvas's own
-   * rule (touch-action in the stylesheet; a touchmove refused here, as the
-   * canvas refuses one, for iOS). */
-  var SLOP = 6;
-  var press = null, handed = false;
-  function canvasOf() { return document.getElementById('canvas') || document.getElementById('pad'); }
-  function again(type, e, x, y) {
-    return new PointerEvent(type, {
-      bubbles: true, cancelable: true, composed: true,
-      pointerId: e.pointerId, pointerType: e.pointerType, isPrimary: e.isPrimary,
-      clientX: x, clientY: y, screenX: e.screenX + (x - e.clientX), screenY: e.screenY + (y - e.clientY),
-      pressure: e.pressure, tangentialPressure: e.tangentialPressure, tiltX: e.tiltX, tiltY: e.tiltY,
-      twist: e.twist, width: e.width, height: e.height,
-      button: type === 'pointerdown' ? 0 : -1, buttons: 1
-    });
+  /* ---- Whose place it is ---- */
+  function empty() {
+    return !hint.classList.contains('hidden') && undo.disabled && redo.disabled && hint.getClientRects().length > 0      // (a draw-back's canvas has no hint: her paper is hers)
+      && !(photo && photo.classList.contains('loaded'));      // (a photo covers its paper: the drawer's own zone says one is on)
   }
-  pick.addEventListener('pointerdown', function (e) {
-    if (!e.target.closest('[data-paper], [data-paper-any]') || (e.button != null && e.button !== 0)) return;
-    press = e;
-    handed = false;
+  function sync() {
+    var on = empty();
+    if (root.classList.contains('on-paper') !== on) root.classList.toggle('on-paper', on);
+    if (!on) open(false);
+    place();
+  }
+  /* Between Undo and Redo, wherever the bar has them. */
+  function place() {
+    var a = undo.offsetLeft, z = redo.offsetLeft + redo.offsetWidth;
+    if (z > a) btn.style.left = (a + z) / 2 + 'px';
+    if (tray.hidden) return;
+    /* Over it, and never past the drawing's own sides. */
+    var bar = undo.offsetParent.getBoundingClientRect(), paper = hint.parentNode.getBoundingClientRect(), f = btn.getBoundingClientRect(), w = tray.offsetWidth;
+    var side = 8, left = Math.max(side, Math.min(paper.left, innerWidth - side - w)), right = Math.min(innerWidth - side, Math.max(paper.right, left + w));
+    var x = Math.max(left, Math.min(f.left + f.width / 2 - w / 2, right - w));
+    tray.style.left = x - (getComputedStyle(tray).position === 'fixed' ? 0 : bar.left + undo.offsetParent.clientLeft - undo.offsetParent.scrollLeft) + 'px';
+    tray.style.setProperty('--from', f.left + f.width / 2 - x + 'px');
+  }
+
+  /* ---- The papers, up over the bar ---- */
+  function open(on, back) {
+    if (tray.hidden === !on) return;
+    tray.hidden = !on;
+    btn.classList.toggle('open', on);
+    btn.setAttribute('aria-expanded', String(on));
+    if (on) place(); else if (back) btn.focus();
+  }
+  btn.addEventListener('click', function (e) {
+    open(tray.hidden);
+    if (!tray.hidden && !e.detail) (opts.filter(function (b) { return b.getAttribute('aria-pressed') === 'true'; })[0] || opts[0]).focus();      // (by the keys: to the one it is on)
   });
-  document.addEventListener('pointermove', function (e) {
-    if (!press || handed || e.pointerId !== press.pointerId) return;
-    if (Math.hypot(e.clientX - press.clientX, e.clientY - press.clientY) < SLOP) return;
-    var c = canvasOf();
-    if (!c) return;
-    handed = true;
-    c.dispatchEvent(again('pointerdown', press, press.clientX, press.clientY));
-    c.dispatchEvent(again('pointermove', e, e.clientX, e.clientY));
+  // A press anywhere else puts them away, and does what it does: a line begun with them up is a line.
+  doc.addEventListener('pointerdown', function (e) { if (!tray.hidden && !tray.contains(e.target) && !btn.contains(e.target)) open(false); }, true);
+  doc.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape' || tray.hidden) return;
+    e.stopPropagation(); e.preventDefault();
+    open(false, true);
   }, true);
-  function lift(e) { if (press && e.pointerId === press.pointerId) press = null; }
-  document.addEventListener('pointerup', lift, true);
-  document.addEventListener('pointercancel', lift, true);
-  pick.addEventListener('touchmove', function (e) { if (e.cancelable) e.preventDefault(); }, { passive: false });
+  tray.addEventListener('focusout', function (e) { if (e.relatedTarget && !tray.contains(e.relatedTarget) && e.relatedTarget !== btn) open(false); });
 
-  pick.addEventListener('click', function (e) {
+  /* A PAPER PICKED CLEARS THE CANVAS (the owner, Dec 12: "once you select
+   * paper the canvas should clear"): the papers go, and the words a first
+   * drawing has, in the first stroke's own fade (styles.css). They come back
+   * only with a canvas made empty again after it had a line. */
+  function chosen(keys) { hint.classList.add('is-picked'); open(false, keys); }
+  tray.addEventListener('click', function (e) {
     var b = e.target && e.target.closest && e.target.closest('[data-paper]');
     if (!b) return;
-    var hex = String(b.getAttribute('data-paper')).toLowerCase();
     var sw = Array.prototype.find.call(group.querySelectorAll('.bg-swatch[data-bg]'), function (s) {
-      return String(s.getAttribute('data-bg')).toLowerCase() === hex;
+      return String(s.getAttribute('data-bg')).toLowerCase() === hexOf(b);
     });
     if (sw) sw.click();
     lit();
-    chosen();
+    chosen(!e.detail);
   });
 
   /* ANY COLOR (the owner, Dec 12: "one of the choices should be the rainbow
@@ -101,66 +115,36 @@
    * the drawer's custom colour, handed to the drawer's own picker
    * (#customBgInput), so the editor paints, rings and saves it as a pick in
    * the drawer does, and lib/canvasground.js hears it as the person's. The
-   * canvas clears once the colour is set (its change: the picker closed). */
+   * papers go once the colour is set (its change: the picker closed). */
   if (anyIn && custom) {
+    ['input', 'change'].forEach(function (k) {
+      anyIn.addEventListener(k, function () {
+        custom.value = anyIn.value;
+        custom.dispatchEvent(new Event(k, { bubbles: true }));
+        if (k === 'change') chosen();
+      });
+    });
     anyIn.value = custom.value;
-    anyIn.addEventListener('input', function () {
-      custom.value = anyIn.value;
-      custom.dispatchEvent(new Event('input', { bubbles: true }));
-    });
-    anyIn.addEventListener('change', function () {
-      custom.value = anyIn.value;
-      custom.dispatchEvent(new Event('change', { bubbles: true }));
-      chosen();
-    });
   } else if (any) {
     any.hidden = true;
   }
 
-  /* A PAPER PICKED CLEARS THE CANVAS (the owner, Dec 12: "once you select
-   * paper the canvas should clear"). The words and the papers go as the
-   * first stroke takes them, in the same fade (styles.css), and come back
-   * only with a canvas made empty again after it had a line: the editors'
-   * own rule lifting `hidden` (Undo to nothing, a new drawing). */
-  var hint = pick.closest('.canvas-empty-hint');
-  function chosen() { if (hint) hint.classList.add('is-picked'); }
-  if (hint) {
-    var wasHidden = hint.classList.contains('hidden');
-    new MutationObserver(function () {
-      var h = hint.classList.contains('hidden');
-      if (wasHidden && !h) hint.classList.remove('is-picked');
-      wasHidden = h;
-    }).observe(hint, { attributes: true, attributeFilter: ['class'] });
+  /* SOMEBODY'S VERY FIRST DRAWING HAS "DRAW ANYTHING" ON IT, once, in the
+   * owner's own hand; once a line has been drawn here, never again (the note
+   * is read before the first frame: _skribl_hand_boot.html). */
+  var wasHidden = hint.classList.contains('hidden');
+  function words() {
+    var h = hint.classList.contains('hidden');
+    if (wasHidden && !h) hint.classList.remove('is-picked');
+    wasHidden = h;
+    if (h && !undo.disabled) { try { localStorage.setItem(hint.id === 'flipEmptyHint' ? 'skribl.drew.flip' : 'skribl.drew.pad', '1'); } catch (e) { /* they are there again the next time */ } }
   }
-
-  new MutationObserver(lit).observe(group, { subtree: true, attributes: true, attributeFilter: ['class'] });
-  lit();
-
-  /* THE PAPERS ARE THE PEN'S. Another tool takes the canvas's taps (Flip's
-   * Fill and Stamp land where you tap, Text puts its words there, Recolor
-   * picks a line): while one is the tool, or Text is open, the papers fade
-   * out of the way, out of reach, and come back with the pen. The words stay.
-   * THE EYEDROPPER'S LENS TOO, while it is out (lib/eyedropper.js says so on
-   * <body>, `eyedropping`): a tap on the drawing moves it, and one on a paper
-   * picked that paper (the owner, Dec 16, on a phone; DECISIONS.md, "The lens
-   * sees the drawing"). The words go with them there (styles.css).
-   * AND NOT OVER A PHOTO: a photo on the canvas covers its paper, so
-   * "Everyone sees it on this paper" would not be true, and the papers sat
-   * on the photo's middle (main red after #1301, verify_photoblur: the edge
-   * it reads runs down that middle). While the photo drawer's drop zone says
-   * one is on (`loaded`, both editors: _skribl_image_drawer.html), they step
-   * aside the same way, and come back when it is removed. */
-  var pen = document.getElementById('penToolBtn');
-  var photo = document.getElementById('photoUploadBtn');
-  function aside() {
-    var b = document.body.classList;
-    pick.classList.toggle('is-aside', !!((pen && !pen.classList.contains('active'))
-      || (photo && photo.classList.contains('loaded'))
-      || b.contains('text-open') || b.contains('text-placing') || b.contains('text-writing') || b.contains('recoloring')
-      || b.contains('eyedropping')));
-  }
-  if (pen) new MutationObserver(aside).observe(pen, { attributes: true, attributeFilter: ['class'] });
-  if (photo) new MutationObserver(aside).observe(photo, { attributes: true, attributeFilter: ['class'] });
-  new MutationObserver(aside).observe(document.body, { attributes: true, attributeFilter: ['class'] });
-  aside();
+  new MutationObserver(function () { words(); sync(); }).observe(hint, { attributes: true, attributeFilter: ['class'] });
+  [undo, redo].forEach(function (b) { new MutationObserver(function () { words(); sync(); }).observe(b, { attributes: true, attributeFilter: ['disabled'] }); });
+  if (photo) new MutationObserver(sync).observe(photo, { attributes: true, attributeFilter: ['class'] });
+  new MutationObserver(sync).observe(doc.body, { attributes: true, attributeFilter: ['class'] });
+  new MutationObserver(lit).observe(group, { subtree: true, attributes: true, attributeFilter: ['class', 'style'] });
+  if (window.ResizeObserver) new ResizeObserver(place).observe(undo.offsetParent || undo);
+  window.addEventListener('resize', place);
+  lit(); sync();
 })();

@@ -355,7 +355,7 @@
   }());
 
   function shown(el) {
-    if (!el || !el.getClientRects().length || el.closest('[hidden], [inert]')) return false;
+    if (!el || !el.getClientRects().length || el.closest('[hidden], [inert]') || getComputedStyle(el).visibility === 'hidden') return false;      // (Post, with nothing to post yet; Undo, with the paper in its place)
     var r = el.getBoundingClientRect();
     if (r.bottom <= 0 || r.top >= innerHeight || r.right <= 0 || r.left >= innerWidth) return false;
     var at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);

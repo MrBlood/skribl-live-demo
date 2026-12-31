@@ -17,7 +17,13 @@
    budget it would break. Only the two editors include this, in <head>, as
    they do the theme's and the hello's. The editors' words are the hint's
    first span; the link page's hint starts with its pencil. #}
+{# ONCE, ON SOMEBODY'S VERY FIRST (the owner, Dec 30; DECISIONS.md, "A paper
+   with nothing on it"): a line has been drawn in this editor here before, so a
+   new drawing has nothing on it at all. Said before the first frame, or the
+   words would show and go (lib/paperpick.js keeps the note). #}
+<script nonce="{{ csp_nonce }}">try { if (localStorage.getItem('skribl.drew.{{ kind }}')) document.documentElement.classList.add('has-drawn'); } catch (e) { /* they are there again */ }</script>
 <style>
+  html.has-drawn .canvas-empty-hint.is-start > * { display: none; }
   .canvas-empty-hint > span:first-child { animation: canvas-empty-late 0.3s ease 1.2s backwards; }
   .canvas-empty-hint:is(.is-hand, .is-typed) > span:first-child { animation: none; }
   @keyframes canvas-empty-late { from { color: transparent; } }

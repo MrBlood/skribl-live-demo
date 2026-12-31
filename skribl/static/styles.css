@@ -1596,70 +1596,59 @@ body.playback-paused .tap-paused { display: grid; }
 .canvas-empty-hint.hidden {
   opacity: 0;
 }
-/* THE PAPER, SAID (the owner's B, Dec 11; _skribl_paper_pick.html,
-   lib/paperpick.js): under the empty canvas's words, the three main papers,
-   the one it is on ringed, and "Everyone sees it on this paper", in the
-   words' own ink, which follows the canvas's lightness (.light-bg below):
-   the mock read the names and the line 5.8:1 on the dark canvas and 5.7:1 on
-   Paper, as painted. The words let every touch through to the canvas; the
-   papers alone take one, each a finger's 44px and more, and only while they
-   show: as the words fade at the first stroke the papers go out of reach,
-   and out of the keyboard's order once gone. Each dot is the draw drawer's
-   swatch, its size and its ring (.bg-swatch, below). */
-.paper-pick {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  margin-top: 8px;
-  /* Four papers on the narrowest canvas (Flip with the music drawer open on
-     a 375px phone, 235px): the row keeps 10px from the canvas's edges, each
-     paper giving up a few of its 52px, never under a finger's 44. */
-  max-width: calc(100% - 20px);
+/* THE PAPER, IN THE BAR (the owner, Dec 30: "There's got to be a better way to
+   start out than with the canvas covered and cluttered with stuff";
+   _skribl_paper_pick.html, lib/paperpick.js). Until there is anything to undo,
+   a fan of papers stands where Undo and Redo will be, the one the drawing is
+   on in front; html.on-paper says whose place it is, from the first frame. The
+   four come up over the bar on the menu's own card, each a finger's 44px and
+   more, its dot the draw drawer's swatch, its size and its ring (.bg-swatch,
+   below). */
+.paper-fan {
+  position: absolute; top: 50%; left: 50%; z-index: 2;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  width: 60px; height: 44px; margin-top: -22px; padding: 0;
+  transform: translateX(-50%);
+  border: 0; border-radius: var(--dock-pill-r, 12px); background: none;
+  color: var(--text-tool-lit); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
 }
-.paper-row { display: flex; gap: 6px; max-width: 100%; }
+.paper-fan svg { flex: none; width: 36px; height: 34px; overflow: visible; }
+.paper-fan .pf-on { fill: var(--fan-on, #f6f2ea); }
+.paper-fan .pf-left { fill: var(--fan-left, #0d0f14); }
+.paper-fan .pf-right { fill: var(--fan-right, #ffffff); }
+.paper-fan.open { background: var(--seg-on-fill); color: var(--seg-on-ink); }
+/* (On a computer it says its name, as the tools beside it do.) */
+@media (min-width: 641px) { .paper-fan { width: 98px; } }
+html:not(.on-paper) .paper-fan, html.on-paper :is(#undoBtn, #redoBtn, #undo, #redo) { opacity: 0; visibility: hidden; transition: opacity 0.25s ease, visibility 0s 0.25s; }
+.paper-tray {
+  position: absolute; bottom: calc(100% + 8px); z-index: 46;
+  padding: 10px 10px 12px; border-radius: 20px;
+  background: var(--menu-card); box-shadow: var(--card-ring), 0 2px 5px rgba(20, 12, 50, 0.16);
+  color: var(--text-strong);
+}
+.paper-tray[hidden] { display: none; }
+.paper-row { display: flex; justify-content: center; gap: 4px; }
 .paper-opt {
-  pointer-events: auto;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  width: 52px;
-  min-width: 44px;
-  min-height: 52px;
-  padding: 3px 4px;
-  border: 0;
-  border-radius: var(--r-control);
-  background: none;
-  color: inherit;
-  font: inherit;
-  font-size: 13px;
-  line-height: 1.1;
-  cursor: pointer;
-  /* A finger here moves nothing but the pen: a stroke that starts on a paper
-     is the canvas's (lib/paperpick.js hands it over), as the canvas's own. */
-  touch-action: none;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+  width: 56px; min-width: 44px; min-height: 54px; padding: 3px 4px;
+  border: 0; border-radius: var(--r-control); background: none;
+  color: inherit; font: inherit; font-size: 13px; font-weight: 600; line-height: 1.1; cursor: pointer;
 }
-/* Its own line height: Flip's words sit in a box of none (flip.css). */
-.paper-say { margin: 2px 0 0; font-size: 13px; line-height: 1.3; text-align: center; }
-.canvas-empty-hint.hidden .paper-opt { pointer-events: none; visibility: hidden; transition: visibility 0s 0.3s; }
-/* ...and they are the pen's: with another tool, or Text open, they fade out
-   of the way and out of reach, and come back with the pen (lib/paperpick.js). */
-.paper-pick { transition: opacity 0.3s ease; }
-.paper-pick.is-aside { opacity: 0; }
-.paper-pick.is-aside .paper-opt { pointer-events: none; visibility: hidden; transition: visibility 0s 0.3s; }
+.paper-say { margin: 6px 0 0; font-size: 13px; font-weight: 500; line-height: 1.3; text-align: center; color: var(--text-secondary); }
 /* ANY COLOR (the owner, Dec 12): the drawer's own rainbow (.paper-rainbow
    wears .bg-custom's rules, below), its picker the option itself, invisible
    over all of it, as the drawer's is over its swatch (lib/paperpick.js). */
 .paper-any { position: relative; }
 .paper-any input[type="color"] { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0;
                                  border: 0; opacity: 0; cursor: pointer; }
-/* A PAPER PICKED CLEARS THE CANVAS (the owner, Dec 12): the words and the
-   papers go in the first stroke's own fade (.canvas-empty-hint.hidden), out
-   of reach as they go, until the canvas is empty again after a line. */
+/* A PAPER PICKED CLEARS THE CANVAS (the owner, Dec 12): a first drawing's
+   words go in the first stroke's own fade, until the canvas is empty again
+   after a line. */
 .canvas-empty-hint.is-picked { opacity: 0; }
-.canvas-empty-hint.is-picked .paper-opt { pointer-events: none; visibility: hidden; transition: visibility 0s 0.3s; }
+/* POST IS THERE ONCE THERE IS SOMETHING TO POST (the owner, Dec 30, of a pale
+   one on every empty canvas: "I keep seeing the lilac post button"). Its room
+   is kept, so nothing beside it moves as it comes. */
+.header #postBtn:disabled { opacity: 0; visibility: hidden; transition: opacity 0.25s ease, visibility 0s 0.25s; }
 /* A FACE'S PHOTO TO TRACE (the Pad's ?face=1, editor_face.js): the guide's
    two lines sit on one soft backing of the canvas's own lightness, so they
    read over whatever the photo has under them. In the canvas's see-through
@@ -10550,6 +10539,8 @@ body.replaying .media-card { pointer-events: none; }
 .toolbar.tb-scroll > *, .flip-tools.tb-scroll > * { flex: none; }
 .toolbar.tb-scroll .shape-pop,
 .toolbar.tb-scroll .tool-tray,
+.toolbar.tb-scroll .paper-tray,
+.flip-tools.tb-scroll .paper-tray,
 .flip-tools.tb-scroll .shape-pop,
 .flip-tools.tb-scroll .stamp-pop,
 .flip-tools.tb-scroll .tool-tray {
