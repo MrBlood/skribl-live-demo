@@ -11,9 +11,11 @@ _skribl_paper_pick.html, _skribl_fit_early.html; styles.css, THE PAPER, IN THE B
   1. "DRAW ANYTHING" (a Flip: "Draw page 1") is in the middle of the paper from the first frame, and no other word. Read, a second or so, it comes apart where it
      stood, from its first letter to its last, rises, and is gone, by way of the pen's colour; and the paper is one colour from side to side, read off the screen a dot
      at a time. The same at every opening. A line begun at any point of it is whole, and takes what is left of the words; undone to nothing they are not back; another
-     drawing begun has them. With no motion wanted, or the mist not to be had, they fade. A face, a wrapping paper, a tune and a letter keep theirs.
+     drawing begun has them. With no motion wanted, or the mist not to be had, they fade. A face, a wrapping paper, a tune and a letter keep theirs. AND THE MIST IS THE
+     ONE THE OWNER PRESSED: that page's own code is kept here, and drawn beside the editor's, not one dot is different.
   2. THE FAN HAS UNDO AND REDO'S PLACE, from the first frame: between the two, whatever the screen, and nothing beside it moved for it. The first line gives the place
-     back; undone to nothing they stay, there being something to redo; a new drawing has the fan again, and one that comes with ink on it never does.
+     back; undone to nothing they stay, there being something to redo; a new drawing has the fan again, and one that comes with ink on it never does. A pinch, or a
+     tool with nothing to work on, leaves the paper as it was.
   3. THE PAPERS, UP OVER THE BAR: in the window, no further than the paper's own sides, each a finger's, the one it is on ringed, and what they are to say read on
      their card. They go by the fan, by Escape, by a press anywhere else; and a line begun with them up is whole. By the keys they are opened, picked from and left.
   4. A PAPER PICKED, THE PAGE TURNS TO IT: from exactly what was there, by its corner, up and away, what was picked under it already; a line begun on the way finds
@@ -319,7 +321,7 @@ with sync_playwright() as pw:
             f = s.pg.evaluate("() => SEEN")
             # A touch that draws nothing leaves the paper as it was: the fan there as it lifts, and no words.
             still_ = {}
-            for how in ("a pinch",) + (("select", "smudge", "blur") if path == "/flip" else ()):
+            for how in (("a pinch",) if R.engine == "chromium" else ()) + (("select", "smudge", "blur") if path == "/flip" else ()):      # (two fingers are put down by Chromium's own tools)
                 t = bare(opened(path))
                 n = t.pg.evaluate("() => SEEN.length")
                 if how == "a pinch":
