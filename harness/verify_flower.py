@@ -286,17 +286,17 @@ with sync_playwright() as pw:
                 A = w["R"] + 32
                 a, z = -math.asin((w["R"] - 6) / A), math.asin((w["R"] - 11) / A)
 
-                def look(ring=22):      # (the ring round its knob: a little wider while it is held)
+                def look(ring=22, k=None):      # (the ring round its knob, a little wider while it is held; and where it is: a slider says it to the nearest hundredth only)
                     im = e.picture(w)
                     px = [im.getpixel((round((spot(w, h, out)[0] - w["x"] + w["R"] + 6) * 2), round((spot(w, h, out)[1] - w["y"] + w["R"] + 6) * 2))) for i, j, h, out, s in petals() if i == 0]
-                    k = e.pg.evaluate("() => (100 - 2 * document.querySelectorAll('.fl-way')[2].value) / 100")
+                    k = e.pg.evaluate("() => (100 - 2 * document.querySelectorAll('.fl-way')[2].value) / 100") if k is None else k
                     ang = a + (z - a) * (1 - k) / 2
                     x, y = w["x"] + math.cos(ang) * A, w["y"] + math.sin(ang) * A
                     knob = Image.open(io.BytesIO(e.pg.screenshot(clip={"x": x - 16, "y": y - 16, "width": 32, "height": 32}))).convert("RGB")
                     whole = sum(1 for i in range(24) if min(knob.getpixel((round(32 + math.cos(i / 24 * 6.283) * ring), round(32 + math.sin(i / 24 * 6.283) * ring)))) > 235)
                     return px, whole
-                first, ring0 = look()
-                check(f"{name}, {th}: a black pen's flower opens in its own light, the knob down at its dark end", min(max(p) - min(p) for p in first) >= 90 and ring0 >= 18 and e.ink() == "#141414", json.dumps([min(max(p) - min(p) for p in first), ring0, e.ink()]))
+                first, ring0 = look(k=e.pg.evaluate("() => SkriblFlower.read(color).tone"))
+                check(f"{name}, {th}: a black pen's flower opens in its own light, the knob down at its dark end", min(max(p) - min(p) for p in first) >= 90 and ring0 >= 22 and e.ink() == "#141414", json.dumps([min(max(p) - min(p) for p in first), ring0, e.ink()]))
                 hand("s", *spot(w, 0, .8))
                 hand("e")
                 hand("s", w["x"] + A, w["y"])
@@ -421,7 +421,8 @@ with sync_playwright() as pw:
             ring = pg.evaluate("() => getComputedStyle(document.activeElement).outlineStyle + ' ' + getComputedStyle(document.activeElement).opacity")
             pg.keyboard.press(TAB)
             more = pg.evaluate("() => document.activeElement === document.querySelector('.fl-more input')")
-            pg.keyboard.press(TAB)
+            if more or MINE:      # (on a computer Safari gives the keys to no colour input, this one or any other: there Done is next)
+                pg.keyboard.press(TAB)
             done = pg.evaluate("() => document.activeElement.className")
             pg.keyboard.press("Escape")
             e.gone()
@@ -437,7 +438,7 @@ with sync_playwright() as pw:
             e.end()
             check(f"{name}: opened by the keys it has them; each of the three ways is a slider, said in words, and changes the ink", [s[1] for s in seen] == ["Color, all the way round"] * 2 + ["How strong"] * 2 + ["Light to dark"] * 2 and seen[0][2] == "purple" and "red" in seen[1][2] or "magenta" in seen[1][2] or "pink" in seen[1][2], json.dumps(seen))
             check(f"{name}: all of it changes the ink as it goes, and the one the keys are on is ringed", len({s[3] for s in seen}) >= 4 and seen[3][2].startswith("pale") and seen[5][2].startswith("dark") and ring == "solid 1", json.dumps([[s[2:] for s in seen], ring]))
-            check(f"{name}: More and Done are next, and Escape or Done folds it and gives the keys back to the rainbow, its drawer still open", more and done == "fl-done" and after == ["fl-door", False] and again == "fl-door", json.dumps([more, done, after, again]))
+            check(f"{name}: More and Done are next, and Escape or Done folds it and gives the keys back to the rainbow, its drawer still open", (more or not MINE) and done == "fl-done" and after == ["fl-door", False] and again == "fl-door", json.dumps([more, done, after, again]))
 
     @part(10)
     def the_papers():
