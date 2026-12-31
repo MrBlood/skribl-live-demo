@@ -1422,6 +1422,14 @@
     if (card && card.getAttribute('data-url')) window.open(card.getAttribute('data-url'), '_blank', 'noopener');
   });
 
+  /* THE ADDRESS IS THE POST'S OWN: the note it was sent here with (posts.py
+     JUST_POSTED) said what it had to as the page was made, so a reload, a Back
+     to it and the address passed on are the page as any other. */
+  if (doc.querySelector('.post-page')) try {
+    var here = new URL(window.location.href);
+    if (here.searchParams.has('note')) { here.searchParams.delete('note'); window.history.replaceState(window.history.state, '', here.pathname + here.search + here.hash); }
+  } catch (e) { /* (it is said to its maker alone, and only while it is new) */ }
+
   /* ---- a post's own page: it plays by itself ----------------------------- */
   var page = doc.querySelector('.post-page[data-autoplay]');
   function playOwn() {

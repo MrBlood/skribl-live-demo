@@ -4383,11 +4383,15 @@ button.fo-n {
 @media (prefers-reduced-motion: reduce) {
   .hn-pill { transform: none; transition: opacity 0.24s ease; }
 }
-/* FOLLOWING NEVER RUNS OUT: the people you follow, then Blooby on his line and
-   "You're caught up…", then Fresh from everyone. Somebody who follows nobody
-   gets a kind card, then everyone's. */
-.fo-caught { display: grid; justify-items: center; gap: 14px; margin: 20px 4px 4px; color: var(--ink-2); font-size: 15px; line-height: 1.4; text-align: center; }
+/* FOLLOWING NEVER RUNS OUT: the people you follow, then a small tick and
+   "You're caught up…", then Fresh from everyone. Now and then it is Blooby on
+   his line, over the words (.is-his, him.js). Somebody who follows nobody gets
+   a kind card, then everyone's. */
+.fo-caught { display: flex; align-items: center; gap: 12px; margin: 8px 4px 0; color: var(--ink-2); font-size: 15px; line-height: 1.4; }
+.fo-caught .ic { flex: none; width: 22px; height: 22px; color: var(--brand); }
 .fo-caught p { position: relative; margin: 0; }
+.fo-caught.is-his { display: grid; justify-items: center; gap: 14px; margin: 20px 4px 4px; text-align: center; }
+.fo-caught.is-his .ic, .fo-caught:not(.is-his) .fo-him { display: none; }
 /* BLOOBY, WHERE HE STAYS A WHILE (him.js): his own canvas, its foot where he stands, and his light behind it, which shows on a dark page alone. The room for
    him is there from the start, so nothing moves when he comes. */
 .fo-him { position: relative; display: block; width: 162px; height: 156px; }

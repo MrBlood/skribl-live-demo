@@ -7,7 +7,8 @@ morning a Yes to "An empty place": "he looks over the button and has a look arou
 
   1. HE IS HIS OWN STROKES. Every piece of him is where him.js says it is in his one picture, whole, with clear paper round it; and there is nothing in a shoe.
   2. HIS PLACE. After the last of the people you follow, over the words, once; on nobody's Everyone, and nowhere for somebody who follows nobody. His picture is
-     asked for when he is near and not before, once; and nothing on the page moves as he comes.
+     asked for when he is near and not before, once; and nothing on the page moves as he comes. AND NOW AND THEN (the owner, that evening: "He should be sparse, but
+     well placed at unique moments"): met there, he is not there again for a week, and the small tick is, as it was before him.
   3. THERE. On a phone and a desk, by day and in the dark: he is whole at every moment of his wave and his tapping, nothing of him cut off, over the words and
      not on them; and in the dark there is a light behind him, on which his line is dark (3 to 1 at the least), and none by day.
   4. ALIVE IN SIGHT, AND ONLY THERE. In sight he waves, blinks and looks about; out of sight nothing of him runs. With no motion wanted he stands there, still.
@@ -101,7 +102,7 @@ with sync_playwright() as pw:
         s.pg.goto(BASE + END)
         order = s.pg.evaluate("() => [...document.querySelector('[data-feed]').children].map((e) => e.classList.contains('post-card') ? 'post' : e.className.split(' ').pop())")
         n = s.pg.evaluate("() => document.querySelectorAll('[data-him]').length")
-        words = s.pg.evaluate("() => { const c = document.querySelector('.fo-caught'); return [c.firstElementChild.getAttribute('data-him'), c.textContent.replace(/\\s+/g, ' ').trim(), c.firstElementChild.getAttribute('aria-hidden')]; }")
+        words = s.pg.evaluate("() => { const c = document.querySelector('.fo-caught'); const h = c.querySelector('.fo-him'); return [h.getAttribute('data-him'), c.textContent.replace(/\\s+/g, ' ').trim(), h.getAttribute('aria-hidden')]; }")
         check("after the last of the people you follow, over the words, once", order[:6] == ["post"] * 4 + ["fo-caught", "fo-fresh"] and n == 1 and words == ["home", "You’re caught up with the people you follow.", "true"], json.dumps([order, n, words]))
         early = list(asked)
         s.pg.evaluate("() => { window.Y = () => document.querySelector('.fo-fresh').getBoundingClientRect().top + scrollY; window.WAS = Y(); }")
@@ -120,7 +121,7 @@ with sync_playwright() as pw:
         show(s, "everyone")
         every = s.pg.evaluate("() => document.querySelectorAll('[data-him]').length")
         show(s, "following")
-        back = s.pg.evaluate("() => document.querySelectorAll('[data-him]').length")
+        back = s.pg.evaluate("() => document.querySelectorAll('.is-his [data-him]').length")
         s.close()
         lone = See(b, CAS, **PHONE)
         lone.pg.goto(BASE + END)
@@ -128,6 +129,51 @@ with sync_playwright() as pw:
         kind = lone.pg.evaluate("() => [document.querySelectorAll('.fo-none').length, document.querySelectorAll('[data-him]').length]")
         lone.close()
         check("...and nowhere on Everyone, nor for somebody who follows nobody; the pill back on Following brings him back", every == 0 and back == 1 and kind == [1, 0], json.dumps([every, back, kind]))
+
+        # NOW AND THEN: met there, the small tick is in his place until a week has gone by.
+        LINE = """() => { const c = document.querySelector('.fo-caught'), t = c.querySelector('svg.ic'), h = c.querySelector('.fo-him'), p = c.querySelector('p'), on = (e) => e.getClientRects().length > 0, a = t.getBoundingClientRect(), b = p.getBoundingClientRect();
+          return { his: on(h), tick: on(t), beside: on(t) && b.left - a.right, level: on(t) && Math.abs(a.top + a.bottom - b.top - b.bottom) / 2, high: Math.round(c.getBoundingClientRect().height) }; }"""
+        s, seen, files = See(b, owner, **PHONE), {}, []
+        s.pg.on("request", lambda r: files.append(r.url) if "/him.webp" in r.url else None)
+        s.pg.goto(BASE + END)
+        to_end(s)
+        there(s)
+        s.pg.wait_for_timeout(500)
+        s.pg.reload()
+        s.pg.wait_for_timeout(300)
+        seen["glimpsed, and come back to"] = s.pg.evaluate(LINE)["his"]
+        to_end(s)
+        there(s)
+        s.pg.wait_for_function("() => +localStorage.getItem('blooby.met') > 0", polling=50)
+        s.pg.reload()
+        s.pg.wait_for_timeout(300)
+        n = len(files)
+        to_end(s)
+        s.pg.wait_for_timeout(700)
+        line = s.pg.evaluate(LINE)
+        seen["met there"] = line["his"]
+        asked_for = len(files) - n
+        for days in (6, 8):
+            s.pg.evaluate("(d) => localStorage.setItem('blooby.met', String(Date.now() - d * 864e5))", days)
+            s.pg.goto(BASE + END)
+            s.pg.wait_for_timeout(300)
+            seen[f"{days} days on"] = s.pg.evaluate(LINE)["his"]
+        s.close()
+        check("he is there now and then: met once, the small tick is in his place until a week has gone by; a glimpse of him is not a meeting", seen == {"glimpsed, and come back to": True, "met there": False, "6 days on": False, "8 days on": True} and asked_for == 0, json.dumps([seen, asked_for]))
+        check("...and the tick is as it was before him: beside its words, level with them, on one line", line["tick"] and 8 <= line["beside"] <= 16 and line["level"] <= 1.5 and line["high"] <= 30, json.dumps(line))
+        # Never under anybody's eyes; and nothing kept, nothing of him.
+        tall = See(b, owner, **{**PHONE, "viewport": {"width": 402, "height": 5200}})
+        tall.pg.goto(BASE + END)
+        tall.pg.wait_for_timeout(500)
+        a = tall.pg.evaluate(LINE)
+        tall.close()
+        shut = See(b, owner, before=lambda s: s.ctx.add_init_script("Storage.prototype.setItem = () => { throw new Error('nothing can be kept'); };"), **PHONE)
+        shut.pg.goto(BASE + END)
+        to_end(shut)
+        shut.pg.wait_for_timeout(500)
+        c = shut.pg.evaluate(LINE)
+        shut.close()
+        check("with that line on the screen as the page comes it stays as it is; and where nothing can be kept he is never there", [a["his"], a["tick"], c["his"], c["tick"]] == [False, True, False, True], json.dumps([a, c]))
 
     @R.part(3)
     def there_whole():

@@ -16,6 +16,8 @@ one). And of him: never fingers, never legs, his shoes his own black line and no
      name long enough to reach it is as bright as it was.
   4. IN ORDER, AND NOTHING WAITS FOR HIM. The drawing is at rest until he drops back, then draws itself; one to be signed is asked for after him; and with his
      picture never coming, the drawing plays all the same, in under two seconds, and nothing of him is left.
+  6. AND ONLY AT A MOMENT (the owner, the same evening: "things that we do a lot we don't want Blooby showing up repeatedly.  He should be sparse, but well placed
+     at unique moments"): their very first drawing, their first flip, their first draw-back, and the first after a month away. Every other goes up by itself.
   5. A GLIDE, NOT A HOP: under way two frames after it begins, and no step of it further than its frame was long. With no motion wanted he only comes and goes,
      as a fade, and stands still between.
 
@@ -52,6 +54,20 @@ def put(who, words="", size=WIDE, **more):
     a = Asks(who).post("/posts", {"words": words, **({"payload": {**drawing(size=size), **more.pop("in_it", {})}} if size else {}), **more})
     assert a and a.get("ok"), a
     return a
+
+
+def long_ago(who, days=40, but=None):
+    """All they have posted till now (`but` one) was that many days ago: what they post next, or that one, is a moment again (posts.py AWAY_LONG)."""
+    with app.app_context():
+        db.session.execute(sa.update(Post).where(Post.person_id == who[0], Post.public_id != (but or "")).values(created_at=utcnow() - timedelta(days=days)))
+        db.session.commit()
+
+
+def flip(size=WIDE):
+    """Three pages of it."""
+    one = drawing(size=size)
+    page = {k: v for k, v in one["frames"][0].items()}
+    return {**one, "frames": [page, page, page], "playbackMode": "flip", "fps": 6}
 
 
 def held(b, who, pid, **kw):
@@ -133,6 +149,7 @@ with sync_playwright() as pw:
         if size not in MADE:
             for _ in range(2):      # (and it is not her first)
                 MADE[size] = put(juno, size=size)["post"]
+        long_ago(juno, but=MADE[size])      # (it is her first in a while, which is a moment: part 6)
         with app.app_context():
             db.session.execute(sa.update(Post).where(Post.public_id == MADE[size]).values(created_at=utcnow()))
             db.session.commit()
@@ -146,6 +163,7 @@ with sync_playwright() as pw:
 
     @R.part(1)
     def when():
+        long_ago(juno)
         s = See(b, juno, before=lambda s: s.ctx.add_init_script(SEEN), **PHONE)
         s.pg.goto(BASE + "/skribl-pad")
         s.pg.wait_for_function(waits.EDITOR_UP)
@@ -170,6 +188,7 @@ with sync_playwright() as pw:
         check("...and read again he isn't there, nor anything he is made of", s.pg.evaluate("() => !document.querySelector('[data-leap], script[src*=\"leap.js\"], script[src*=\"backlight.js\"]') && !window.BloobyLeap && !SEEN.some((f) => f.top !== null)"))
         s.close()
 
+        long_ago(juno)
         mine = put(juno, "A house")
         ways = {"a drawing": mine["go"], "as art": put(juno, art=True, title="A house")["go"], "with somebody's under it": put(owner, "yours", quote=mine["post"])["go"], "a draw-back": put(owner, draw_back=mine["post"])["go"],
                 "words by themselves": put(juno, "Just saying", size=None)["go"]}
@@ -180,6 +199,7 @@ with sync_playwright() as pw:
 
         def him(who, pid):
             return "data-leap" in Asks(who).page(f"/p/{pid}{NOTE}")
+        long_ago(juno, but=mine["post"])
         said = Asks(juno).post("/posts", {"words": "Only words"})["post"]
         got = {"its maker": him(juno, mine["post"]), "without the note": "data-leap" in Asks(juno).page("/p/" + mine["post"]), "a friend, with the same address": him(owner, mine["post"]),
                "nobody signed in": him(None, mine["post"]), "words by themselves": him(juno, said)}
@@ -342,7 +362,41 @@ with sync_playwright() as pw:
         check("with no motion wanted he comes and goes as a fade, and stands still between", len(tops) == 1 and there[0] < .4 and max(there) > .98 and there[-1] < .6 and len(seen) > 30, json.dumps({"places": sorted(tops)[:4], "first, most, last": [there[0], max(there), there[-1]]}))
         s.close()
 
-    R.part(6)(lambda: None)
+    @R.part(6)
+    def at_a_moment():
+        # Somebody new, and what they put up, one after another.
+        wren, theirs = person("wren_leaps", "Wren Sato"), put(juno, "A house")["post"]
+
+        def asked(a):
+            t = Asks(wren).page("/p/" + a["post"] + NOTE)
+            return "the big leap" if "data-leap data-first" in t else "he leaps" if "data-leap" in t else "by itself"
+        got = [asked(put(wren)), asked(put(wren)), asked(put(wren, art=True, title="A house"))]
+        check("their very first drawing is the big leap, and what they put up after it goes up by itself, as art too", got == ["the big leap", "by itself", "by itself"], json.dumps(got))
+        got = [asked(put(wren, in_it=flip())), asked(put(wren, in_it=flip())), asked(put(wren))]
+        check("their first flip he leaps for, and no other", got == ["he leaps", "by itself", "by itself"], json.dumps(got))
+        got = [asked(put(wren, draw_back=theirs)), asked(put(wren, draw_back=theirs))]
+        check("the first time they draw back on somebody he leaps, and no other", got == ["he leaps", "by itself"], json.dumps(got))
+        long_ago(wren, 29)
+        got = [asked(put(wren))]
+        long_ago(wren, 31)
+        got += [asked(put(wren)), asked(put(wren))]
+        check("back after a month away he leaps for what they make, once; twenty-nine days is not one", got == ["by itself", "he leaps", "by itself"], json.dumps(got))
+        nia = person("nia_leaps", "Nia Moss")
+        first = Asks(nia).page("/p/" + put(nia, draw_back=theirs)["post"] + NOTE)
+        own = Asks(nia).page("/p/" + put(nia, in_it=flip())["post"] + NOTE)
+        check("somebody whose first is a draw-back has him for that, and the big leap is still their own first drawing's, a flip too", "data-leap" in first and "data-first" not in first and "data-leap data-first" in own, json.dumps(["data-leap" in first, "data-first" in first, "data-leap data-first" in own]))
+        # And one that goes up by itself: nothing of him is asked for, and nothing is waited for.
+        for screen, kw in (("a phone", PHONE), ("a desk", DESK)):
+            a = put(wren)
+            s = See(b, wren, before=lambda s: s.ctx.add_init_script(SEEN), **kw)
+            s.pg.goto(BASE + a["go"])
+            ran(s, "() => SEEN.some((f) => f.drawn > 300)")
+            his = s.pg.evaluate("() => [SEEN.some((f) => f.top !== null), document.querySelectorAll('[data-leap], .leap, script[src*=\"leap.js\"]').length, location.search]")
+            files = [f for f in s.files if "leap" in f or "splash-jump" in f]
+            check(f"{screen}: one that goes up by itself draws itself as it comes, and nothing of him is asked for; the address is the post's own", his == [False, 0, ""] and not files, json.dumps([his, files]))
+            s.close()
+
+    R.part(7)(lambda: None)
     b.close()
 
 R.end(6)

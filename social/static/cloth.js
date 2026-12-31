@@ -17,12 +17,6 @@
   function done() { if (over) return; over = true; next.splice(0).forEach(function (f) { f(); }); }
   window.BloobyLeap = { then: function (f) { if (over) f(); else next.push(f); } };
 
-  /* The address loses the note that asked for it: a reload, a Back to it and the address passed on are the page as any other. */
-  try {
-    var u = new URL(window.location.href);
-    if (u.searchParams.has('note')) { u.searchParams.delete('note'); window.history.replaceState(window.history.state, '', u.pathname + u.search + u.hash); }
-  } catch (e) { /* (the page says it to its maker alone, and only while it is new) */ }
-
   function bare() { if (page) page.classList.remove('is-covered', 'is-leapt'); if (spot && spot.parentNode) spot.parentNode.removeChild(spot); }
   if (!spot || !paper || !spot.animate || !window.BloobyHim) { bare(); return done(); }
   var still = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);

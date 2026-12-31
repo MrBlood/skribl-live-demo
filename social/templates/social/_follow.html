@@ -267,8 +267,9 @@
   <a class="btn" href="{{ url_for('social.explore') }}">Look around</a>
 </section>
 {%- elif kind == 'caught' %}
-{#- BLOOBY STANDS AT THE END OF IT (the owner's Yes, Dec 30, to "The end of Home"; him.js), in the check's place, on his own line. #}
-<div class="fo-caught"><span class="fo-him" data-him="home" data-him-from="{{ social_asset('brand/him.webp') }}" aria-hidden="true"></span><p>You’re caught up with the people you follow.</p></div>
+{#- A small tick, as a rule; and NOW AND THEN BLOOBY STANDS AT THE END OF IT instead, on his own line (the owner's Yes, Dec 30, to "The end of Home", and that
+    evening "He should be sparse, but well placed at unique moments"; him.js says when, .is-his). #}
+<div class="fo-caught">{{ ic.caught() }}<span class="fo-him" data-him="home" data-him-from="{{ social_asset('brand/him.webp') }}" aria-hidden="true"></span><p>You’re caught up with the people you follow.</p></div>
 {%- elif kind == 'fresh' %}
 <h2 class="sec fo-fresh">Fresh from everyone</h2>
 {%- endif %}
