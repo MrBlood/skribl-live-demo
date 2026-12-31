@@ -698,11 +698,19 @@
     }).observe(document.documentElement, { childList: true, subtree: true });
   }
   var hold = null, swallowUntil = 0;
+  // (Undo and Redo, grey, take no pointer, and it lands on the bar they are in: they are found by where it came down.)
+  function greyAt(e) {
+    var b = Array.prototype.filter.call(document.querySelectorAll('.undo-btn:disabled, #undo:disabled, #redo:disabled'), function (n) {
+      var r = n.getBoundingClientRect();
+      return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom && shown(n);
+    })[0];
+    return b ? specFor(b) : null;
+  }
   document.addEventListener('pointerdown', function (e) {
     if (!live) return;
     if (cardEl && !cardEl.contains(e.target) && !(current && current.el.contains(e.target))) close(false);
     if (e.pointerType === 'mouse') { cancelRest(); return; }
-    var hit = specFor(e.target);
+    var hit = specFor(e.target) || greyAt(e);
     // A GREY BUTTON'S CARD OPENS TOO (call 3's mock: Snap and the beat click
     // are grey until there is a beat, and a grey button is where someone asks
     // why; a desk's rest already opened it, a phone's hold did not).

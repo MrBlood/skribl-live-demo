@@ -3111,6 +3111,9 @@ function endStroke(){
       }
       _tgt.strokeGroups.push(_src.length);
     }
+    // ONE LINE, ONE UNDO, as on the Pad: its copies go with it, and come with it. (They took a press each, the last copy first.)
+    const _at = frames.indexOf(_tgt);
+    if(_at >= 0 && actionLog[actionLog.length-1] === 'stroke'){ actionLog.pop(); noteAction({ type:'fill', quiet:true, idx:_at, groups:_n + 1 }); }
     render();
   }
   curCount=0; strokeFrame=null; strokePointerId=null;
@@ -12606,11 +12609,12 @@ function undoStroke(){
     const counts = tf.strokeGroups.splice(tf.strokeGroups.length - m.groups, m.groups);
     let total = 0; for(const c of counts) total += c;
     const pts = tf.strokes.splice(tf.strokes.length - total, total);
-    redoStack.push({ type:'fill', label: m.label, idx: m.idx, pts: pts, counts: counts });
-    // Same entry shape, two producers: a stamp placement is also "N groups
+    redoStack.push({ type:'fill', label: m.label, quiet: m.quiet, idx: m.idx, pts: pts, counts: counts });
+    // Same entry shape, several producers: a stamp placement is also "N groups
     // appended at the end, one action", so it reuses this branch rather than
-    // adding a second copy of it that would drift. Only the wording differs.
-    chip((m.label || 'Fill') + ' undone');
+    // adding a second copy of it that would drift. Only the wording differs;
+    // a line drawn with the mirror on is a line, and says nothing (quiet).
+    if(!m.quiet) chip((m.label || 'Fill') + ' undone');
     repaintPage(); refreshThumb(m.idx); updateToolState(); scheduleSave();
     return;
   }
@@ -12795,8 +12799,8 @@ function redoStroke(){
     const tf = frame();
     for(const p of m.pts) tf.strokes.push(p);
     for(const c of m.counts) tf.strokeGroups.push(c);
-    noteAction({ type:'fill', label: m.label, idx: m.idx, groups: m.counts.length });
-    chip((m.label || 'Fill') + ' redone');
+    noteAction({ type:'fill', label: m.label, quiet: m.quiet, idx: m.idx, groups: m.counts.length });
+    if(!m.quiet) chip((m.label || 'Fill') + ' redone');
     repaintPage(); refreshThumb(m.idx); updateToolState(); scheduleSave();
     return;
   }

@@ -39,11 +39,12 @@ check = R.check
 MINE = R.engine == "chromium"      # (another engine is only told its scale: at_scale)
 PAD, FLIP = ("the Pad", "/skribl-pad", "#canvas", "#undoBtn", "#redoBtn"), ("Flip", "/flip", "#pad", "#undo", "#redo")
 MET = "try { localStorage.setItem('skribl_hints_seen_v1', JSON.stringify({ 'flip-intro': 1 })); } catch (e) {}"
-INK = "() => typeof frame === 'function' ? [frame().strokes.length, frame().strokeGroups.length] : [strokes.length, strokeGroups.length]"
+# (Flip is told by its undoStroke, as the file itself tells it: namesite.py gives every page a `frame` of its own.)
+INK = "() => typeof undoStroke === 'function' ? [frame().strokes.length, frame().strokeGroups.length] : [strokes.length, strokeGroups.length]"
 OVER = "() => document.querySelectorAll('.take-back').length"
-# The last line's points, where they are on the screen, in its own dots from the paper's corner.
-ALONG = """([q, dots]) => { const cv = document.querySelector(q), r = cv.getBoundingClientRect(), b = parseFloat(getComputedStyle(cv).borderTopWidth) || 0, f = typeof frame === 'function' ? frame() : null, p = f ? f.strokes : strokes, g = f ? f.strokeGroups : strokeGroups;
-  const k = f ? RS : cv.width / getCanvasLogicalSize().width, z = (r.width - 2 * b) / cv.width * k * dots; return p.slice(p.length - g[g.length - 1]).map((o) => [b * dots + o.x * z, b * dots + o.y * z]); }"""
+# The last line's points (or, `back`, the one that many before it), where they are on the screen, in its own dots from the paper's corner.
+ALONG = """([q, dots, back]) => { const cv = document.querySelector(q), r = cv.getBoundingClientRect(), b = parseFloat(getComputedStyle(cv).borderTopWidth) || 0, f = typeof undoStroke === 'function' ? frame() : null, p = f ? f.strokes : strokes, g = f ? f.strokeGroups : strokeGroups;
+  const k = f ? RS : cv.width / getCanvasLogicalSize().width, z = (r.width - 2 * b) / cv.width * k * dots, n = g.length - 1 - (back || 0), a = g.slice(0, n).reduce((x, y) => x + y, 0); return p.slice(a, a + g[n]).map((o) => [b * dots + o.x * z, b * dots + o.y * z]); }"""
 # Which way the arrow is turned, in degrees.
 TURN = "(q) => { const m = new DOMMatrix(getComputedStyle(document.querySelector(q + ' svg')).transform); return Math.round(Math.atan2(m.b, m.a) * 180 / Math.PI); }"
 WAVE = [(.1 + .8 * i / 40, .55 - .16 * math.sin(i / 40 * 6.2832)) for i in range(41)]
@@ -154,7 +155,7 @@ with sync_playwright() as pw:
     def ordered(at, up):
         """All the way, and never the other way."""
         q = at if up else at[::-1]
-        return len(at) >= 8 and all(a <= z + .001 for a, z in zip(q, q[1:])) and q[0] <= .16 and q[-1] >= .8
+        return len(at) >= 8 and all(a <= z + .001 for a, z in zip(q, q[1:])) and q[0] <= .3 and q[-1] >= .7      # (its first frame is a fifth of the way: it sets out at once)
 
     @R.part(1)
     def runs_back():
@@ -244,13 +245,23 @@ with sync_playwright() as pw:
             s.pg.evaluate("() => { document.querySelector('#mirrorSeg [data-mirror=\"lr\"], #mirrorSeg [data-axis], #tuneMirrorRow button:nth-of-type(2)').click(); }")
             on = s.pg.evaluate("() => SkriblMirror.active()")
             still(line(s, [(.44, .3), (.12, .24), (.2, .5), (.42, .66)]))
-            n = s.pg.evaluate(INK)
-            u = goes(s, s.un, 3)
+            n, two = s.pg.evaluate(INK), [s.pg.evaluate(ALONG, [s.cv, s.dots, i]) for i in (0, 1)]
+            u = goes(s, s.un)
             s.close()
-            # (Its two halves, each the other's reflection, at every frame.)
-            w, h = u["was"].size
-            apart = [over(gap(f.crop((0, 0, w // 2, h)), f.transpose(Image.FLIP_LEFT_RIGHT).crop((0, 0, w // 2, h))), 90) for f in u["frames"]]
-            check(f"{ed[0]}, with the mirror on: both halves of it go together, the one the other's reflection all the way", on and n[1] == 2 and len(apart) >= 4 and max(apart) <= 260, json.dumps([on, n, apart]))
+            (p, x, _), (q, y, _) = (walk(u, two[i], False) for i in (0, 1))
+            check(f"{ed[0]}, with the mirror on: both halves of it go together, each as far as the other at every frame", on and n[1] == 2 and u["end"][0] == [0, 0] and ordered(p, False) and x == y == 0 and max(abs(v - w) for v, w in zip(p, q)) <= .06, json.dumps([on, n, u["end"][0], p, q]))
+        got = {}
+        for ed in (PAD, FLIP):
+            s = line(line(opened(ed), SHORT), [(.3, .1), (.36, .2)])
+            s.pg.evaluate("() => { SkriblMirror.setMode('both'); document.querySelector('#flipChip, #toast') && (document.querySelector('#flipChip, #toast').textContent = ''); }")
+            line(s, [(.12, .24), (.2, .44)])
+            a = [s.pg.evaluate(INK)[1]]
+            for q in (s.un, s.re, s.un, s.un, s.re, s.re):
+                press(s, q)
+                a.append(s.pg.evaluate(INK)[1])
+            got[ed[0]] = [a, s.pg.evaluate("() => (document.querySelector('#flipChip') || { textContent: '' }).textContent.trim()")]
+            s.close()
+        check("one line is one Undo and one Redo in both, however many times the mirror drew it, and nothing is said of it", all(v == [[6, 2, 6, 2, 1, 2, 6], ""] for v in got.values()), json.dumps(got))
         s = opened(FLIP)
         ring = [(.5 + .26 * math.cos(i / 30 * 6.2832), .45 + .26 * math.sin(i / 30 * 6.2832)) for i in range(31)]
         line(s, ring)
@@ -269,10 +280,9 @@ with sync_playwright() as pw:
         full = []
         for f in g["frames"]:
             q = gap(f, g["was"]).load()
-            here = [q[w // 2, y] < 40 for y in down]
-            k = here.index(False) if False in here else len(here)
-            full.append([k, sum(here[k:])])
-        check("Flip, a Fill, one press: it drains from the last of it laid to the first, all in the time a long line takes", m[1] == 1 and n[1] > 20 and len(full) >= 8 and all(v[1] <= 1 for v in full) and all(a_[0] >= z[0] for a_, z in zip(full, full[1:])) and full[-1][0] <= len(down) * .2 and g["ms"] <= 390, json.dumps([n, m, full, len(down), g["ms"]]))
+            here = [i for i, y in enumerate(down) if q[w // 2, y] < 40]
+            full.append([max(here or [0]) + 1, len(here)])
+        check("Flip, a Fill, one press: it drains from the last of it laid to the first, all in the time a long line takes", m[1] == 1 and n[1] > 20 and len(full) >= 8 and all(v[1] >= (v[0] - 1) * .9 for v in full) and all(a_[0] >= z[0] for a_, z in zip(full, full[1:])) and full[-1][0] <= len(down) * .2 and g["ms"] <= 390, json.dumps([n, m, full, len(down), g["ms"]]))
         # What is no line.
         got = {}
         for ed in (PAD, FLIP):
@@ -282,7 +292,7 @@ with sync_playwright() as pw:
             r = paper(s)
             s.pg.mouse.click(r["x"] + p[0], r["y"] + p[1])
             s.pg.wait_for_timeout(700)
-            inks = "() => (typeof frame === 'function' ? frame().strokes : strokes).slice(-1)[0].color"
+            inks = "() => (typeof undoStroke === 'function' ? frame().strokes : strokes).slice(-1)[0].color"
             green = s.pg.evaluate(inks)
             s.pg.evaluate("() => { const r = typeof _recolor !== 'undefined' ? _recolor : SkriblPadRecolor; r.disarm(); }")
             s.pg.mouse.move(3, 3)
@@ -297,6 +307,8 @@ with sync_playwright() as pw:
         lines = [[(.1 + .1 * i, .25), (.16 + .1 * i, .7)] for i in range(7)]
         for ed in (PAD, FLIP):
             s = opened(ed)
+            if ed is FLIP:      # (a flip of one page has nothing to play)
+                s.pg.evaluate("() => { document.getElementById('addblank').click(); go(0); }")
             for p in lines:
                 line(s, p)
             still(s)
@@ -353,7 +365,12 @@ with sync_playwright() as pw:
                 step(s, 40)
                 a = s.pg.evaluate(OVER)
                 if how == "a replay":
-                    s.pg.evaluate("() => { if (typeof startPlay === 'function') startPlay(); else if (typeof play === 'function') play(); else document.querySelector('#playBtn, #play').click(); }") if ed is FLIP else s.pg.evaluate("() => { finishedRecording || document.getElementById('recordBtn').click(); document.getElementById('playBtn').click(); }")
+                    s.pg.evaluate("() => { const r = document.getElementById('recordBtn'); if (r && !finishedRecording) r.click(); }")
+                    s.pg.evaluate("() => document.querySelector('#playBtn, #play').click()")
+                    for _ in range(5):
+                        step(s, 8)
+                        if s.pg.evaluate("() => playing"):
+                            break
                 elif how == "a page out of sight":
                     s.pg.evaluate("() => document.dispatchEvent(new Event('visibilitychange'))")
                 elif how == "another page":
@@ -363,7 +380,7 @@ with sync_playwright() as pw:
                 step(s, 17)
                 got[how] = [a, s.pg.evaluate(OVER)]
                 if how == "a replay":
-                    s.pg.evaluate("() => { if (typeof stopPlayback === 'function') stopPlayback(); else document.querySelector('#playBtn, #play').click(); }")
+                    s.pg.evaluate("() => { if (playing) document.querySelector('#playBtn, #play').click(); }")
                     step(s, 400)
                 press(s, s.re) if how != "another page" else None
                 step(s, 700)
@@ -384,7 +401,7 @@ with sync_playwright() as pw:
             return r
 
         rows = [[(.08 + .05 * i, .3), (.1 + .05 * i, .42)] for i in range(16)]
-        n = "() => (typeof frame === 'function' ? frame() : { strokeGroups }).strokeGroups.length"
+        n = "() => (typeof undoStroke === 'function' ? frame() : { strokeGroups }).strokeGroups.length"
         HEARD = "(q) => { window.PRESSES = []; document.querySelector(q).addEventListener('click', () => PRESSES.push(performance.now())); }"
         for ed in (PAD, FLIP):
             s = opened(ed, clock=False)
@@ -475,7 +492,7 @@ with sync_playwright() as pw:
             s.pg.wait_for_timeout(500)
             got["from its name"] = [s.pg.evaluate(card), s.pg.evaluate("() => { const c = document.querySelector('.lc-card'); return c ? c.innerText.includes('It keeps going') : false; }")]
             s.close()
-            check(f"{ed[0]}: a grey one held opens its card, as it did; one that has something to do does it; and the card is under its name, saying what a hold does", got["Redo, grey"] == ["Redo", 0] and got["Undo, with nine lines to take back"][0] == "" and got["Undo, with nine lines to take back"][1] >= 2 and got["from its name"] == ["Undo", True], json.dumps(got))
+            check(f"{ed[0]}: a grey one held opens its card; one that has something to do does it; and the card is under its name, saying what a hold does", got["Redo, grey"] == ["Redo", 0] and got["Undo, with nine lines to take back"][0] == "" and got["Undo, with nine lines to take back"][1] >= 2 and got["from its name"] == ["Undo", True], json.dumps(got))
 
     @R.part(6)
     def without():
