@@ -1,0 +1,347 @@
+{
+ "suite": "verify_blink.py",
+ "only_var": "BLINK_PART",
+ "breaks": [
+  {
+   "name": "control",
+   "parts": "1,2,3,4,5"
+  },
+  {
+   "name": "control-b",
+   "parts": "6,7,8,9,10"
+  },
+  {
+   "name": "no-lashes",
+   "file": "skribl/static/lib/faceblink.js",
+   "old": "s.lash.forEach(function (l) { pen(g, l, to < 1 ? edge : null); });",
+   "new": "",
+   "parts": "4"
+  },
+  {
+   "name": "lid-from-below",
+   "file": "skribl/static/lib/faceblink.js",
+   "old": "y = a[1] + h * to, bow",
+   "new": "y = a[3] - h * to, bow",
+   "parts": "4"
+  },
+  {
+   "name": "not-put-back",
+   "file": "skribl/static/lib/faceblink.js",
+   "old": "g.drawImage(to < 1 ? s.open : s.shut, r[0], r[1]);",
+   "new": "if (to) g.drawImage(to < 1 ? s.open : s.shut, r[0], r[1]);",
+   "parts": "4"
+  },
+  {
+   "name": "slow",
+   "file": "skribl/static/lib/faceblink.js",
+   "old": "var DOWN = 78,",
+   "new": "var DOWN = 400,",
+   "parts": "4"
+  },
+  {
+   "name": "blinks-while-drawing",
+   "file": "skribl/static/lib/faceblink.js",
+   "old": "if (!s.loaded || s.state === 'playing' || s.elapsedMs < s.totalMs) {",
+   "new": "if (!s.loaded) {",
+   "parts": "4"
+  },
+  {
+   "name": "open-eye-stays",
+   "file": "skribl/static/lib/faceblink.js",
+   "old": "if (!c) pts.push.apply(pts, l);",
+   "new": "if (!c || c === 1) pts.push.apply(pts, l);",
+   "parts": "4"
+  },
+  {
+   "name": "tints-dropped",
+   "file": "skribl/static/lib/faceblink.js",
+   "old": "else if (c !== 1 && l[0].pen !== 'water')",
+   "new": "else if (false)",
+   "parts": "2"
+  },
+  {
+   "name": "no-hold",
+   "file": "skribl/static/lib/faceblink.js",
+   "old": "held = true; twice = false;",
+   "new": "twice = false;",
+   "parts": "5"
+  },
+  {
+   "name": "scroll-keeps-it",
+   "file": "skribl/static/lib/faceblink.js",
+   "old": "['pointerup', 'pointercancel', 'blur'].forEach(function (n) { global.addEventListener(n, release, true); });",
+   "new": "['pointerup'].forEach(function (n) { global.addEventListener(n, release, true); });",
+   "parts": "5"
+  },
+  {
+   "name": "own-page-deaf",
+   "file": "social/templates/social/profile.html",
+   "old": " data-skribl-face-hold",
+   "new": "",
+   "parts": "5"
+  },
+  {
+   "name": "asked-for-always",
+   "file": "skribl/static/lib/face.js",
+   "old": "if (said) blinker()",
+   "new": "blinker()",
+   "parts": "6"
+  },
+  {
+   "name": "out-of-sight",
+   "file": "skribl/static/lib/faceblink.js",
+   "old": "seen = es[es.length - 1].isIntersecting;",
+   "new": "seen = true;",
+   "parts": "6"
+  },
+  {
+   "name": "asked-before-it-runs",
+   "file": "skribl/static/lib/face.js",
+   "old": "    player.seek(0);\n    run(face, player, player.state().totalMs);\n    if (face._skriblBlink) face._skriblBlink.wait();",
+   "new": "    if (face._skriblBlink) face._skriblBlink.wait();\n    player.seek(0);\n    run(face, player, player.state().totalMs);",
+   "parts": "7"
+  },
+  {
+   "name": "takes-too-much",
+   "file": "skribl/static/lib/faceframe.js",
+   "old": "B[2] - B[0] > 1.9 * w || B[3] - B[1] > 1.9 * w || ",
+   "new": "",
+   "parts": "2"
+  },
+  {
+   "name": "leaves-the-pupil",
+   "file": "skribl/static/lib/faceframe.js",
+   "old": "in_ > 0.6 * (B[2] - B[0]) * (B[3] - B[1])",
+   "new": "in_ > 1.01 * (B[2] - B[0]) * (B[3] - B[1])",
+   "parts": "2"
+  },
+  {
+   "name": "only-what-is-whole-inside",
+   "file": "skribl/static/lib/faceframe.js",
+   "old": "in_ > 0.6 * (B[2] - B[0]) * (B[3] - B[1])",
+   "new": "in_ > 0.995 * (B[2] - B[0]) * (B[3] - B[1])",
+   "parts": "2"
+  },
+  {
+   "name": "a-dot-takes",
+   "file": "skribl/static/lib/faceframe.js",
+   "old": "if (w < 17) return;",
+   "new": "",
+   "parts": "2"
+  },
+  {
+   "name": "holes",
+   "file": "social/static/blink.js",
+   "old": "out[i] = hole ? [i, round.most] : i;",
+   "new": "out[i] = i;",
+   "parts": "2"
+  },
+  {
+   "name": "undo-keeps-it-gone",
+   "file": "social/static/blink.js",
+   "old": "lines.pop(); change();",
+   "new": "lines.pop(); draw(); ready();",
+   "parts": "2"
+  },
+  {
+   "name": "no-paper",
+   "file": "social/static/blink.js",
+   "old": "if (all.indexOf(paper) < 0) all.push(paper);",
+   "new": "",
+   "parts": "1,2"
+  },
+  {
+   "name": "not-the-darkest",
+   "file": "social/static/blink.js",
+   "old": "return light(a) - light(b); })[0]",
+   "new": "return light(b) - light(a); })[0]",
+   "parts": "1"
+  },
+  {
+   "name": "ready-with-nothing",
+   "file": "social/static/blink.js",
+   "old": "use.disabled = none || sending;",
+   "new": "use.disabled = sending;",
+   "parts": "1"
+  },
+  {
+   "name": "a-dead-row",
+   "file": "social/templates/social/_face.html",
+   "old": "type=\"button\" hidden data-face-blink",
+   "new": "type=\"button\" data-face-blink",
+   "parts": "1"
+  },
+  {
+   "name": "past-the-window",
+   "file": "social/static/social.css",
+   "old": ".post-sheet:not(.cm-sheet) .make-sheet, .face-sheet .make-sheet {\n  max-height: calc(100dvh - 24px);",
+   "new": ".post-sheet:not(.cm-sheet) .make-sheet {\n  max-height: calc(100dvh - 24px);",
+   "parts": "1"
+  },
+  {
+   "name": "goes-on-blinking",
+   "file": "social/static/blink.js",
+   "old": "if (f._skriblBlink) f._skriblBlink.stop();",
+   "new": "",
+   "parts": "7"
+  },
+  {
+   "name": "lines-lost-when-stopped",
+   "file": "social/static/blink.js",
+   "old": "busy(false, stop); kept = '';",
+   "new": "kept = ''; lines = []; busy(false, stop);",
+   "parts": "7"
+  },
+  {
+   "name": "busy-for-ever",
+   "file": "social/static/blink.js",
+   "old": "function (why) { busy(false, use); S.say('blink', S.word(why)); }",
+   "new": "function (why) { S.say('blink', S.word(why)); }",
+   "parts": "8"
+  },
+  {
+   "name": "left-behind-when-edited",
+   "file": "social/static/profile.js",
+   "old": "if (!was || source !== 'pad' || !padApi.edits() || !F.under) return null;",
+   "new": "return null;",
+   "parts": "7"
+  },
+  {
+   "name": "not-moved-with-it",
+   "file": "social/static/profile.js",
+   "old": "p.x = (p.x - sq.x) * k; p.y = (p.y - sq.y) * k; p.w *= k;",
+   "new": "",
+   "parts": "7"
+  },
+  {
+   "name": "kept-for-a-new-face",
+   "file": "social/profiles.py",
+   "old": "        else:\n            blink.drop(row.id)\n",
+   "new": "",
+   "parts": "7"
+  },
+  {
+   "name": "on-another-face",
+   "file": "social/blink.py",
+   "old": "t.c.person_id == who.id, t.c.face_id == who.face_id, t.c.taken_down_at",
+   "new": "t.c.person_id == who.id, t.c.taken_down_at",
+   "parts": "7"
+  },
+  {
+   "name": "shown-when-taken-off",
+   "file": "social/blink.py",
+   "old": "t.c.face_id == who.face_id, t.c.taken_down_at.is_(None))",
+   "new": "t.c.face_id == who.face_id)",
+   "parts": "9"
+  },
+  {
+   "name": "any-ink",
+   "file": "social/blink.py",
+   "old": "if not _INK.match(ink) or not all(",
+   "new": "if not all(",
+   "parts": "8"
+  },
+  {
+   "name": "any-number-of-points",
+   "file": "social/blink.py",
+   "old": "if sum(len(r) // 3 for r in lines) > MOST_POINTS:",
+   "new": "if False:",
+   "parts": "8"
+  },
+  {
+   "name": "over-any-face",
+   "file": "social/profiles.py",
+   "old": "if not row.face_id or body.get(\"face\") != row.face_id:",
+   "new": "if not row.face_id:",
+   "parts": "8"
+  },
+  {
+   "name": "copied-not-made",
+   "file": "social/blink.py",
+   "old": "\"gone\": [gone[i] for i in sorted(gone)]}",
+   "new": "\"gone\": said.get(\"gone\", [])}",
+   "parts": "8"
+  },
+  {
+   "name": "left-when-they-go",
+   "file": "social/accounts.py",
+   "old": "    drop_blink(person_id, down=True, sess=sess)\n",
+   "new": "",
+   "parts": "9"
+  },
+  {
+   "name": "a-report-says-nothing",
+   "file": "social/reports.py",
+   "old": "blink.shown(c[\"who\"]) if c[\"kind\"] == \"person\" else None",
+   "new": "None",
+   "parts": "9"
+  },
+  {
+   "name": "a-lid-of-hair",
+   "file": "social/static/blink.js",
+   "old": "w = low && Math.sin(a) > -0.3 ? 2 : 1;",
+   "new": "w = low && Math.sin(a) < 0.3 ? 2 : 1;",
+   "parts": "2"
+  },
+  {
+   "name": "always-a-lid",
+   "file": "social/static/blink.js",
+   "old": "round.most !== here && round.of(here) < 0.25;",
+   "new": "true;",
+   "parts": "2,3"
+  },
+  {
+   "name": "a-mouse-unmet",
+   "file": "skribl/static/lib/faceblink.js",
+   "old": "if (e.pointerType === 'mouse' && mode === 'rest'",
+   "new": "if (false && mode === 'rest'",
+   "parts": "5"
+  },
+  {
+   "name": "goes-on-when-gone",
+   "file": "skribl/static/lib/faceblink.js",
+   "old": "if (!face.isConnected) return stop(); ",
+   "new": "",
+   "parts": "6"
+  },
+  {
+   "name": "control-c",
+   "parts": "2,5,6,8,9"
+  },
+  {
+   "name": "a-lid-of-most",
+   "file": "social/static/blink.js",
+   "old": "w = low && Math.sin(a) > -0.3 ? 2 : 1;",
+   "new": "w = 1;",
+   "parts": "2"
+  },
+  {
+   "name": "lost-with-the-page",
+   "file": "social/static/blink.js",
+   "old": "kept_ = noted() || B.read(kept);",
+   "new": "kept_ = B.read(kept);",
+   "parts": "3,7"
+  },
+  {
+   "name": "over-eyes-kept-since",
+   "file": "social/static/blink.js",
+   "old": "n.face === face && n.over === kept ?",
+   "new": "n.face === face ?",
+   "parts": "7"
+  },
+  {
+   "name": "on-any-face",
+   "file": "social/static/blink.js",
+   "old": "n.face === face && n.over === kept ?",
+   "new": "n.over === kept ?",
+   "parts": "7"
+  },
+  {
+   "name": "left-on-the-device",
+   "file": "social/static/blink.js",
+   "old": "note(false); window.location.assign(j.go);",
+   "new": "window.location.assign(j.go);",
+   "parts": "3"
+  }
+ ]
+}
