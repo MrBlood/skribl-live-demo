@@ -6,8 +6,8 @@
  * size, opacity and brush stay put underneath and never move.
  *
  * Editors only. The player has no drawer, and these leaving app.js take them
- * out of the player's download. Wires itself and exports nothing;
- * currentPaintTarget() in each editor reads the seg's DOM state.
+ * out of the player's download. Wires itself and exports nothing: which of
+ * the two is chosen is the seg's own state in the page.
  */
 (function () {
   'use strict';

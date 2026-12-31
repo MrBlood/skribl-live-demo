@@ -8,7 +8,7 @@
  *
  * THE DRAWING HAS CHANGED ALREADY. The editor does what it always did, at once; this lays over it a piece of the picture as it was, inside as much of the line as has
  * not gone yet. So nothing here is in the drawing, its replay, its draft or what is posted, and nobody waits for it: a press while one is still going starts its own,
- * and a line begun, a replay, a page turned or a key pressed ends them all where they were going. Anything wrong in here ends them too, and Undo is Undo.
+ * and a line begun, a replay, another page or a page out of sight ends them all where they were going. Anything wrong in here ends them too, and Undo is Undo.
  *
  *   var felt = window.SkriblTakeBack && SkriblTakeBack(-1);      just before an editor takes its last step back (-1), or puts one back (1)
  *   if (felt) felt();                                            just after it has
