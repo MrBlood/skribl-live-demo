@@ -1088,6 +1088,7 @@ rather than a shared rule.
 | `paperpick.js` | Pad+Flip | The paper a new drawing is on, in the bar where Undo and Redo will be (THE PAPER, IN THE BAR: the owner, Dec 30; DECISIONS.md, "A paper with nothing on it"). |
 | `papertabs.js` | Pad+Flip+player+in-post | THE TWO TABS OF A PAPER: a drawing on one side, its words, its Bloob, on the other (FUTURE.md 6az; the owner's yes to them drawn, Dec 27). |
 | `paperturn.js` | Pad+Flip | A PAPER PICKED, AND THE PAGE TURNS TO IT (Dec 30, on the page the owner pressed: "The empty Pad"; DECISIONS.md, "A paper with nothing on it"). |
+| `pen.js` | in-post | THE PEN, one of the ways a drawing's words can come once its maker's name is touched (FUTURE.md 6az; the owner's yes of Dec 28, and "I like the nib" of Dec 31). |
 | `pendingcards.js` | Pad+Flip | The file rows of the Photo and Music drawers -- the drop area until a file is added, then the file itself and its bin -- with the "re-add your file" cards and the tab dots that hint media is waiting: one implementation for both editors. |
 | `penswoosh.js` | Pad+Flip | The pen SWOOSH — the pen button drawn as the stroke it will make. |
 | `photoblur.js` | Pad+Flip+player+library+in-post | A background photo's blur, in the drawing's own pixels and with no rim at its edges, wherever it shows. |
@@ -1136,7 +1137,6 @@ rather than a shared rule.
 | `smoothing.js` | Pad+Flip | Smoothing (the stroke stabilizer) — shared by both editors. |
 | `songtext.js` | Pad+Flip | A SONG'S TEXT, MADE OFF THE PAGE: the data URL both editors keep beside a song's bytes, made in a worker so that adding a song does not hold the page while it is made (the speed fixes, Nov 5; the owner: "do the song speed for both editors"). |
 | `stamps.js` | Flip | Stamps — the clipboard, but named, persistent and multi-slot. |
-| `pen.js` | in-post | THE PEN, one of the ways a drawing's words can come once its maker's name is touched (FUTURE.md 6az; the owner's yes of Dec 28, and "I like the nib" of Dec 31). |
 | `still.js` | in-post | STILL WATER, one of the ways a drawing's words can come once its maker's name is touched (FUTURE.md 6az; the owner's yes of Dec 28). |
 | `strokelayers.js` | Pad+Flip+player | Stroke layers — the see-through-stroke compositor's on/off, shared by both. |
 | `takeback.js` | Pad+Flip | A LINE TAKEN BACK RUNS BACK THE WAY IT CAME (an undo you can feel: the owner's "Yes", Dec 31, to the first of three ways on a page they pressed; DECISIONS.md, "An undo you can feel"). |
