@@ -1025,7 +1025,7 @@ rather than a shared rule.
 | `exportcredit.js` | Pad+Flip | THE CREDIT AT THE END (I28: the owner's "Yes to all", Dec 18, to its mock's B; DECISIONS.md, "A credit at the end"). |
 | `eyedropper.js` | Pad+Flip | Eyedropper — the armed-state machine, shared by both editors. |
 | `face.js` | face | The face player: somebody's drawn face, still, or drawing itself once. |
-| `faceblink.js` | face | A face that blinks: what somebody drew once more, right over it, for a moment now and then and under a finger; asked for only where a face has one. |
+| `faceblink.js` | face+face | A FACE THAT BLINKS: what somebody drew once more, right over their face, shown for a moment now and then, and under a finger. |
 | `faceframe.js` | face | A face from a drawing you already have, placed in the circle and made a face of its own. |
 | `flipwater.js` | Flip | FLIP'S WATER (WATERCOLOR, STEP 2: the owner's "All yes", Dec 16, to the Flip mock): each page its own sheet of paper, with its own water, worked out by lib/watercolor.js from the page's own points, as the Pad's is from its drawing's (editor_draw.js), so every player paints the same water. |
 | `floodfill.js` | Flip | Flood fill, expressed in the only vocabulary this project has: strokes. |

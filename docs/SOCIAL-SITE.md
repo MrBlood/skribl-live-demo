@@ -9220,9 +9220,10 @@ posted again, and stopping it leaves nothing behind. A face you only add to (Edi
 its eyes open. It goes with its account. `POST /you/face-blink`, `{"face": the one it was drawn over, "blink": {"lines": [...], "gone": [...]} or null}`: 60 an hour.
 
 **Where it does not.** Small faces are still everywhere, as they were. Where no motion is wanted, and for somebody whose drawings start with a tap, nothing moves and its
-file is not asked for; nor is it by a page with no such face. Out of sight there is not even a timer. To a screen reader it is the face it was.
+file is not asked for; nor is it by a page with no such face. Out of sight there is not even a timer, and taken off the page it lets go of everything. To a screen reader it is the face it was.
 
-**For whoever answers a report** about a person, what their face does is on the card, whole, over the still of it, with a way to take that off alone (kept, shown to nobody).
+**For whoever answers a report** about a person, what their face does is on the card, whole, over the still of it, with a way to take that off alone (`POST /reports/unblink`: kept, shown to
+nobody, the face untouched).
 
 Your face's sheet stands 84px taller, and is held inside the window now, scrolling within itself where it is taller (a small phone; any phone on its side, where its top had
 been above the screen since it was made).
