@@ -138,25 +138,39 @@ with sync_playwright() as pw:
         s.pg.evaluate("() => letGo()")
         s.lands("bloob")
         s.press("skribl")
+        s.close()
+        fine, own = at_scale(pw, 2, rows.engine)
+        s = See(fine, **own).page(A).end()
+        s.press("bloob")
+        s.pg.wait_for_timeout(300)
+        there = s.shot()
+        s.press("skribl")
         held(s, f["ms"] - 60)
+        soon = shade(there, s.shot(), leave=(.6, .5, 1, .8))      # (the nib, going)
         dips = landing(s, there, 36)
         s.pg.wait_for_timeout(300)
         end = s.shot()
         check("it lands on the words themselves, and nothing on them goes out or lights up as it does", max(dips) < (.15 if mine else 1.2) and unlike(there, end) < .05 and violet(end) is None, json.dumps([dips, unlike(there, end)]))
+        z = [s.run("() => E.querySelectorAll('.skribl-words-trace').length"), round(soon, 2), shade(there, end)]
+        check("...with the drawing under them all the while, a breath of itself", z[0] == 1 and z[1] < (.4 if mine else 1.2) and z[2] < .1, json.dumps(z))
         s.close()
-        took = {}
-        for name, text in (("two words", "Hold on."), ("a letter", "Dear you,\nI meant to write sooner and then it was spring,\nand then it was the spring after that one.\nThe house is the same. The door still sticks.\nWe moved the piano, and nobody plays it now\nbut the cat, who does it very late at night\nand very well. Come when you can, or don't\nand write to me instead. I read them twice.")):
-            pid, _s = post("Long or short.", {**pen.write(text, {"style": "script", "size": .05}), "comes": "pen"})
+        fine.close()
+        took, out = {}, {}
+        for name, text in (("two words", "Hold it."), ("a letter", "Dear you,\nI meant to write sooner and then it was spring,\nand then it was the spring after that one.\nThe house is the same. The door still sticks.\nWe moved the piano, and nobody plays it now\nbut the cat, who does it very late at night\nand very well. Come when you can, or don't\nand write to me instead. I read them twice.")):
+            # (The Skribl hand's dots are one point each, with no time of their own.)
+            pid, _s = post("Long or short.", {**pen.write(text, {"style": "script", "size": .05} if name == "a letter" else {"style": "skribl", "size": .08}), "comes": "pen"})
             s = see().page(pid).end()
             held(s, 0)
-            took[name] = s.run(FLY, 40)["ms"]
+            f = s.run(FLY, 40 if name == "a letter" else 16)
+            took[name], out[name] = f["ms"], [k for k, q in enumerate(f["all"][:-18 if name == "two words" else -8]) if k and (not q or q[0] != q[0] or q[2] <= 0)]
             s.pg.evaluate("() => letGo()")
             s.close()
-        check("...two words take a second or so, and a long letter no more than a quarter of a minute", 1100 < took["two words"] < 1900 and 12000 < took["a letter"] < 15200, json.dumps(took))
+        check("...nor does it go out at a dot, which is one touch of the pen", not out["two words"] and not out["a letter"], json.dumps(out))
+        check("...two words take a second and a half, and a long letter no more than a quarter of a minute", 1280 < took["two words"] < 1700 and 12000 < took["a letter"] < 15200, json.dumps(took))
 
     @part(2)
     def _():
-        reads, seen, clear = {}, {}, {}
+        reads, seen, clear, wears = {}, {}, {}, {}
         for name, kw in (("paper", {}), ("a photo", dict(photo=photo())), ("dark paper", dict(ground=NIGHT, lines=[line("#fff4d6", (.1, .3), (.9, .3))])), ("a tall one", dict(size=TALL))):
             words = {**pen.write("You can let go\nof almost\nanything.", {"style": "skribl", "size": .085}, TALL), "comes": "pen"} if "size" in kw else {**pen.write(POEM, {"style": "script", "size": .058}, WIDE, NIGHT), "comes": "pen"} if "ground" in kw else poem
             pid, _s = post("The pen on " + name, words, **kw)
@@ -171,12 +185,15 @@ with sync_playwright() as pw:
                     break
                 ink, hair = s.run(INKS)
                 least = min(least, contrast(rgb(ink), rgb(hair)))
+                wears.setdefault(name, []).append(ink)
                 there.append(violet(s.shot(), name == "dark paper") is not None)
             s.pg.evaluate("() => letGo()")
             s.lands("bloob")
             reads[name], seen[name], clear[name] = round(least, 1), there, s.run("() => E.querySelectorAll('.skribl-lift').length")
             s.close()
         check("the name reads all the way, 4.5 to 1 or more against the hair of ground round it", min(reads.values()) >= 4.5, json.dumps(reads))
+        w = wears["a photo"]
+        check("...on a photo it is in the paper's own ink as soon as the photo has made way", w[0] != w[-1] and w[-1] == wears["paper"][-1] and w.index(w[-1]) < 6, json.dumps([w[0], w[-1], w.index(w[-1])]))
         check("...and the nib is seen on any of them, a dark paper's a pale one", all(sum(v) >= 6 for v in seen.values()) and not any(clear.values()), json.dumps(seen))
 
     @part(3)
@@ -216,7 +233,8 @@ with sync_playwright() as pw:
         z_ = [round(far, 3), round(less, 3), before, unlike(there, s.shot())]
         check("...touched twice, it goes on to the end from where it was", less < far and z_[3] < .05, json.dumps(z_))
         held(s, 0)
-        n = s.run("() => { let n = 0; while (S[S.length - 1][1] > 0 && n < 200) { frame(16); n++; } return n * 16; }")
+        nearly = unlike(was, on(s, 416).shot(), 90, leave=PILL)
+        n = s.run("() => { let n = 26; while (S[S.length - 1][1] > 0 && n < 200) { frame(16); n++; } return n * 16; }")
         s.pg.evaluate("() => letGo()")
         s.lands("skribl")
         s.pg.wait_for_timeout(250)
@@ -224,13 +242,16 @@ with sync_playwright() as pw:
         s.press("bloob")
         held(s, 160)
         s.press()
-        n = s.run("() => { NIBS.length = 0; let n = 0; while (S[S.length - 1][1] < 1 && n < 900) { frame(16); n++; } return [n * 16, NIBS.filter((q) => q[2] > .3).length]; }")
+        gone = unlike(there, s.shot())
+        s.pg.evaluate("() => { NIBS.length = 0; }")
+        z_ += [gone, unlike(there, on(s, 480).shot()), s.pg.evaluate("() => NIBS.filter((q) => q[2] > .02).length")]
         s.pg.evaluate("() => letGo()")
         s.lands("bloob")
         s.pg.wait_for_timeout(250)
-        z_ += [n, unlike(there, s.shot())]
+        z_.append(unlike(there, s.shot()))
         s.close()
-        check("...and from the words they go in half a second, and turned back they are there again, whole", z_[0] < 520 and z_[1] < .05 and z_[3] < .05, json.dumps(z_))
+        check("...and from the words they go in half a second, and turned back they are there again as soon, whole, and no pen writes them twice", z_[0] < 520 and z_[1] < .05 and z_[2] > 3 and z_[3] < 1 and z_[4] == 0 and z_[5] < .05, json.dumps(z_))
+        check("...and the drawing is there before they have gone, never all at once as they do", nearly < 1.2, json.dumps(nearly))
 
     @part(4)
     def _():

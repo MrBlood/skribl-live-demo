@@ -456,7 +456,7 @@ with sync_playwright() as pw:
         sid = OWN.connect().execute("select skribl_id from social_posts where public_id = ?", (pid,)).fetchone()[0]
         got = (Asks(owner).c.get(f"/s/{sid}/bloob.json", base_url=BASE).get_json() or {}).get("comes")
         check("...and posted, that is how they come", got == "wind", json.dumps(got))
-        # A MOUSE HAS NO FINGER TO SLIDE THE ROW WITH, and on a computer five of them are more than it holds.
+        # A MOUSE HAS NO FINGER TO SLIDE THE ROW WITH, and on a computer there are more of them than it holds.
         s = sheet(poem, viewport={"width": 1504, "height": 744})
         SEEN = """() => { const r = document.querySelector('.post-comes-row'), a = r.getBoundingClientRect(), up = [...document.querySelectorAll('.post-comes-go')].map((e) => { const q = e.getClientRects()[0]; if (!q) return 0; const x = q.left + q.width / 2, y = q.top + q.height / 2; return e.contains(document.elementFromPoint(x, y)) && Math.min(q.width, q.height) >= 32 ? 1 : -1; });
           return [up, [...r.children].map((e) => { const q = e.getBoundingClientRect(); return +(Math.max(0, Math.min(q.right, a.right) - Math.max(q.left, a.left)) / q.width).toFixed(2); })]; }"""
@@ -479,10 +479,10 @@ with sync_playwright() as pw:
         for _k in range(4):
             s.pg.keyboard.press("Tab")
         for _k in range(50):      # (glided to, which another engine takes longer over)
-            if s.pg.evaluate(SEEN)[1][-1] == 1:
+            if s.pg.evaluate(SEEN)[1][4] == 1:
                 break
             s.pg.wait_for_timeout(60)
-        keys = [s.pg.evaluate("() => document.activeElement.dataset.comes"), s.pg.evaluate(SEEN)[1][-1]]
+        keys = [s.pg.evaluate("() => document.activeElement.dataset.comes"), s.pg.evaluate(SEEN)[1][4]]
         saw = s.pg.evaluate("() => [document.activeElement.matches(':focus-visible'), document.querySelector('.post-comes-row').scrollLeft]") + [_k * 60]
         s.close()
         check("...a mouse has an arrow at whichever end of the row there is more, and its wheel: there and back; a finger, which slides it, has none", no_mouse == [0, 0] and rest[0] == [0, 1] and rest[1][0] == 1 and rest[1][-1] < .9 and on_[0] == [1, 0] and on_[1][-1] == 1 and off[0] == [0, 1] and off[1][0] == 1 and wheel[0] == [1, 0] and wheel[1][-1] == 1 and away[0] == [0, 1], json.dumps([no_mouse, rest, on_, off, wheel, away]))

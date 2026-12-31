@@ -1141,3 +1141,12 @@ the row under the drawing.
 - [ ] The same in Flip, and with the Mirror on: one press takes both halves.
 - [ ] Keep a finger on Redo while it is grey → its little card opens.
 - [ ] Phone settings → Reduce Motion on: the line is there, then it isn't; holding still goes on.
+
+## The pen (Dec 31)
+
+- [ ] A drawing with words, on the Post sheet: Appear → slide the row to its end → Pen. It writes them on the picture as you press it.
+- [ ] Post it, wait for your name, and touch it: the drawing steps back, and a small pen writes the words where they are. Touch it again: they go, all at once, and the drawing is there.
+- [ ] Touch the name while it is still writing: what it had written goes, and the drawing is there. Nothing writes itself backwards.
+- [ ] Watch a drawing to its end: the pen is seen for a second where the words would begin, and is gone.
+- [ ] In full screen, in BloobToob, and on the page a link opens.
+- [ ] While any words are still coming (Evening is the slowest), tap the drawing itself: nothing starts under them. On an iPhone the sound would have told you.
