@@ -139,7 +139,7 @@
   var up = null;
   function el(tag, cls) { var e = doc.createElement(tag); e.className = cls; return e; }
   function open(wrap, byKey) {
-    var input = wrap.querySelector('input[type="color"]'), panel = wrap.closest('.tab-panel'), door = wrap.querySelector('.fl-door'), box = el('div', 'fl'), cv = doc.createElement('canvas'), g = cv.getContext('2d');
+    var input = wrap.querySelector('input[type="color"]'), panel = wrap.closest('.tab-panel, .paper-tray'), tray = panel.classList.contains('paper-tray'), door = wrap.querySelector('.fl-door'), box = el('div', 'fl'), cv = doc.createElement('canvas'), g = cv.getContext('2d');
     var hex = ownColour(wrap, input), st = read(hex), geo, petals = [], from, dark, ground;
     var born = 0, going = 0, raf = 0, last = 0, press = 0, lit = 0, shown = 0, knob = st.tone, at = null, over = null, owed = false, picked = false, watch, heed, soon = 0, handed = 0;
     if (up) up.end();
@@ -157,7 +157,7 @@
       var bar = parseFloat(getComputedStyle(box).paddingBottom) || 0, top = gr ? gr.bottom - pr.top - 2 : 6, w = pr.width, most = Math.min(118, (w - 146) / 2), h = Math.min(pr.height, view - bar - pr.top) - top - 6;
       if (h < 2 * most * 0.8 + 8 && !panel.style.minHeight) {
         panel.style.minHeight = Math.ceil(top + 2 * most + 16) + 'px';
-        if (W.SkriblDrawerDetent) W.SkriblDrawerDetent.revealPanelEnd(panel, still.matches ? 'auto' : 'smooth');
+        if (!tray && W.SkriblDrawerDetent) W.SkriblDrawerDetent.revealPanelEnd(panel, still.matches ? 'auto' : 'smooth');
         return fit();
       }
       h = Math.max(h, 2 * most * 0.8 + 8);
@@ -307,9 +307,18 @@
       if (going) return;
       give(); if (picked) { hand('change'); picked = false; }
       going = 1; at = over = null; box.classList.remove('is-up'); door.setAttribute('aria-expanded', 'false'); ask();
-      setTimeout(function () { back(); if (focus) door.focus(); }, still.matches ? 60 : 150);
+      setTimeout(function () { back(); if (focus) door.focus(); }, still.matches ? 60 : tray && panel.hidden ? 220 : 150);
     }
-    function back() { panel.classList.remove('fl-on'); panel.style.minHeight = ''; rest.forEach(function (e) { e.inert = false; }); }
+    function back() { grow(function () { panel.classList.remove('fl-on'); panel.style.minHeight = ''; }); rest.forEach(function (e) { e.inert = false; }); }
+    /* THE PAPERS' TRAY is a third of a drawer: it grows to it, and back, its foot and its little V where they are (lib/paperpick.js sets it over the bar again as the window's own size changing has it do). */
+    function grow(how) {
+      if (!tray) return how();
+      function now() { var r = panel.getBoundingClientRect(); return { width: r.width + 'px', height: r.height + 'px', left: getComputedStyle(panel).left, '--from': getComputedStyle(panel).getPropertyValue('--from') }; }
+      function set() { W.dispatchEvent(new Event('resize')); }
+      var was = now();
+      how(); set();
+      if (!still.matches && !panel.hidden && panel.animate) panel.animate([was, now()], { duration: 260, easing: 'cubic-bezier(.2, .8, .2, 1)' }).onfinish = set;      // (and once more at its whole size: something may have set it by the size it had on the way)
+    }
     function end() {
       if (up !== me) return;
       if (picked) { give(); hand('change'); }
@@ -318,11 +327,11 @@
     }
     var me = up = { end: end, fold: fold, panel: panel };
     if (getComputedStyle(panel).position === 'static') panel.style.position = 'relative';
-    panel.appendChild(box); panel.classList.add('fl-on'); rest.forEach(function (e) { e.inert = true; }); door.setAttribute('aria-expanded', 'true');
-    fit(); wear(); tell();
+    panel.appendChild(box); rest.forEach(function (e) { e.inert = true; }); door.setAttribute('aria-expanded', 'true');
+    grow(function () { panel.classList.add('fl-on'); fit(); }); wear(); tell();
     setTimeout(function () { box.classList.add('is-up'); }, still.matches ? 0 : 240);
     // (Its drawer closed, by whatever closes one: it is gone, and the drawer is itself the next time. And the other light.)
-    watch = new MutationObserver(function () { if (!panel.isConnected || !panel.getClientRects().length) end(); else dress(); });
+    watch = new MutationObserver(function () { if (!panel.isConnected || !panel.getClientRects().length) end(); else if (tray && panel.matches('[hidden], .is-away')) setTimeout(end, 220); else dress(); });
     watch.observe(panel, { attributes: true, attributeFilter: ['hidden', 'class'] }); watch.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
     heed = new MutationObserver(function () { clearTimeout(soon); soon = setTimeout(follow, 120); });
     heed.observe(wrap.parentNode, { attributes: true, subtree: true, attributeFilter: ['class', 'style', 'aria-pressed'] });
@@ -331,14 +340,14 @@
   }
   /* The colour a rainbow is on: its own once it has one; before that the one in hand beside it, which is what the pen (or the paper) is. */
   function ownColour(wrap, input) {
-    var row = wrap.parentNode, on = row.querySelector('.active[data-color], .active[data-bg]'), c = on && (on.getAttribute('data-color') || on.getAttribute('data-bg'));
+    var row = wrap.parentNode, on = row.querySelector('.active[data-color], .active[data-bg], [data-paper][aria-pressed="true"]'), c = on && (on.getAttribute('data-color') || on.getAttribute('data-bg') || on.getAttribute('data-paper'));
     return /^#[0-9a-f]{6}$/i.test(c || '') ? c.toLowerCase() : input.value;
   }
 
   /* ---- Its door ---- */
   /* A button of its own over the rainbow, and the colour input put by: an iPhone opens a colour input as it is touched, and asks nobody. */
   function dressAll(where) {
-    [].forEach.call((where || doc).querySelectorAll('.tab-panel .color-custom-wrap, .tab-panel .bg-custom-wrap'), function (wrap) {
+    [].forEach.call((where || doc).querySelectorAll('.tab-panel .color-custom-wrap, .tab-panel .bg-custom-wrap, .paper-any'), function (wrap) {
       var input = wrap.querySelector('input[type="color"]'), b;
       if (!input || wrap.querySelector('.fl-door')) return;
       b = el('button', 'fl-door'); b.type = 'button'; b.setAttribute('aria-label', input.getAttribute('aria-label')); b.setAttribute('aria-expanded', 'false');
