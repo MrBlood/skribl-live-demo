@@ -24,7 +24,7 @@
     const g = cv.getContext('2d'), P = (o.petals || []).map((p) => ({ w: p.w, path: new Path2D(p.d) })), dots = o.kind === 'dots', R = o.R, now = () => performance.now();
     // rings, from the outside in: how many, where a petal begins and ends, how strong its ink is
     const RINGS = o.rings || (dots ? [{ n: 20, at: .87, r: .135, s: .96 }, { n: 14, at: .6, r: .13, s: .62 }, { n: 8, at: .335, r: .118, s: .27 }] : [{ n: 18, a: .3, z: 1, s: .97, w: 1.12 }, { n: 14, a: .2, z: .735, s: .62, w: 1.06 }, { n: 10, a: .1, z: .47, s: .27, w: 1.04 }]);
-    const petals = []; RINGS.forEach((r, i) => { for (let j = 0; j < r.n; j++) petals.push({ i, j, r, h: (j + (i % 2 ? .5 : 0)) / r.n * TAU, k: (j * 5 + i * 3) % Math.max(1, P.length), lean: Math.sin(j * 12.9 + i * 78.2) * .03, long: 1 + Math.sin(j * 4.7 + i * 2.1) * .018 }); });
+    const petals = []; RINGS.forEach((r, i) => { for (let j = 0; j < r.n; j++) petals.push({ i, j, r, h: (j + (i % 2 ? .5 : 0)) / r.n * TAU, k: (j * 5 + i * 3) % Math.max(1, P.length), lean: Math.sin(j * 12.9 + i * 78.2) * .012, long: 1 }); petals.push({ ...petals.find((p) => p.i === i), again: true }); });
     const st = Object.assign({ h: 5.1, s: 1, tone: 0 }, read(o.hex)), TURN = o.turn == null ? -Math.PI / 2 - 1.92 : o.turn;      // (yellow at the top)
     let at = null, hover = null, lit = 0, shown = 0, knob = st.tone, opened = 0, shutting = 0, raf = 0, hex = o.hex, press = 0, pressT = 0;
     const ground = () => o.ground || (o.dark ? '#18142a' : '#f3f0ff'), back = (x) => 1 + 2.2 * (x - 1) ** 3 + 1.2 * (x - 1) ** 2, out = (x) => 1 - (1 - x) ** 3;
@@ -32,7 +32,7 @@
     const strengthAt = (d) => { const q = RINGS.slice().reverse(), c = q.map((r) => dots ? r.at : (r.a + r.z) / 2 + (r.z - r.a) * .2), s = q.map((r) => r.s); d /= R; if (d <= .12) return 0; if (d <= c[0]) return mix(0, s[0], (d - .12) / (c[0] - .12)); for (let i = 1; i < c.length; i++) if (d <= c[i]) return mix(s[i - 1], s[i], (d - c[i - 1]) / (c[i] - c[i - 1])); return mix(s[s.length - 1], 1, clamp((d - c[c.length - 1]) / (1 - c[c.length - 1]), 0, 1)); };
     const ARC = o.arc || { r: R + 33, a: -.86, z: .86 };
     const say = (done) => { hex = colour(st.h, st.s, st.tone); o.on && o.on(hex, done); ask(); };
-    const seen = (v) => clamp(v, -.76, .56), toneY = () => (1 - knob) / 2;      // (the flower never goes out, nor quite to white: what a petal shows is what it gives) ... 0 at the light end
+    const seen = (v) => clamp(v, -.62, .56), toneY = () => (1 - knob) / 2;      // (the flower never goes out, nor quite to white: what a petal shows is what it gives) ... 0 at the light end
     function ask() { if (!raf) raf = requestAnimationFrame((t) => { raf = 0; draw(t); }); }
     function draw(t) {
       const dpr = cv.width / o.w, e = shutting ? (t - shutting) : (t - opened); let busy = false;
@@ -40,11 +40,11 @@
       const grow = (i, j, n) => { let x; if (shutting) { x = 1 - clamp((e - i * 26) / 170, 0, 1); x = x * x * (3 - 2 * x); } else { const wait = 70 + (2 - i) * 62 + ((j * 7) % n) / n * 70; x = clamp((e - wait) / 330, 0, 1); if (x < 1) busy = true; x = x <= 0 ? 0 : back(x); } if (shutting && x > 0) busy = true; return x; };
       const heartT = shutting ? 1 - clamp((e - 60) / 210, 0, 1) : clamp(e / 260, 0, 1), hq = shutting ? heartT * heartT * (3 - 2 * heartT) : out(heartT), hx = mix(o.from[0], o.x, hq), hy = mix(o.from[1], o.y, hq); if (heartT > 0 && heartT < 1) busy = true;
       const pk = at ? 1 : 0; const step = 1 - Math.exp(-Math.max(0, Math.min(80, t - pressT)) / 45); press += (pk - press) * step; pressT = t; if (Math.abs(pk - press) > .01) busy = true; const tone = lit === null ? seen(st.tone) : lit; shown += (tone - shown) * step; if (Math.abs(tone - shown) > .004) busy = true; else shown = tone; knob = at && at.arc ? st.tone : knob + (st.tone - knob) * step; if (Math.abs(st.tone - knob) > .004) busy = true; else knob = st.tone; petals.forEach((p) => { const to = at && at.petal === p ? 1 : hover === p ? .6 : 0; p.up = (p.up || 0) + (to - (p.up || 0)) * step; if (Math.abs(to - p.up) > .01) busy = true; else p.up = to; });
-      petals.forEach((p) => { const x = grow(p.i, p.j, p.r.n); if (x <= .02) return; const c = colour(p.h, p.r.s, shown), a = p.h + TURN, near = p.up || 0, k = x * (1 + near * (dots ? .3 : .09));
+      petals.forEach((p) => { const x = grow(p.i, p.j, p.r.n); if (x <= .02) return; if (p.again) { const q = petals.find((v) => v.i === p.i); p.up = q.up; g.save(); g.beginPath(); g.moveTo(hx, hy); g.arc(hx, hy, R * 1.3, p.h + TURN + (1 - x) * -.7 - Math.PI / 3, p.h + TURN + (1 - x) * -.7); g.closePath(); g.clip(); } const c = colour(p.h, p.r.s, shown), a = p.h + TURN, near = p.up || 0, k = x * (1 + near * (dots ? .3 : .09));
         g.save(); g.translate(hx, hy); g.rotate(a + Math.PI / 2 + p.lean + (1 - x) * -.7); g.fillStyle = c; const ed = edge(c);
         if (dots) { g.translate(0, -p.r.at * R * x); g.beginPath(); g.arc(0, 0, p.r.r * R * k, 0, TAU); g.fill(); if (ed) { g.strokeStyle = ed; g.lineWidth = 1; g.stroke(); } }
         else { const Lp = (p.r.z - p.r.a) * R * p.long, q = P[p.k], want = TAU * p.r.z * R / p.r.n * p.r.w; g.translate(0, -p.r.a * R * x); g.scale(want / q.w * k, Lp / 100 * k); g.strokeStyle = ground(); g.lineWidth = 2.6 * 100 / Lp; g.stroke(q.path); g.fill(q.path); if (ed) { g.strokeStyle = ed; g.lineWidth = 1 * 100 / Lp; g.stroke(q.path); } }
-        g.restore(); });
+        g.restore(); if (p.again) g.restore(); });      // (the first of a ring is over the last, as each is over the one before it: no first and no last)
       // its heart: the ink in hand
       const hr = mix(o.fromR || 12, R * (dots ? .19 : .175), hq) * (1 + press * .06), c = hex; g.save(); g.translate(hx, hy); g.beginPath(); for (let i = 0; i <= 40; i++) { const a = i / 40 * TAU, r = hr * (1 + .028 * Math.sin(a * 2 + 1) + .02 * Math.sin(a * 3 + 2.4)); g[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); } g.closePath(); g.lineWidth = 5; g.strokeStyle = ground(); g.stroke(); g.fillStyle = c; g.fill(); const ed = edge(c, 1); if (ed) { g.lineWidth = 1; g.strokeStyle = ed; g.stroke(); } g.restore();
       // light to dark: one stroke of the pen, pressed harder as it goes
@@ -57,7 +57,7 @@
       if (shutting && e > 290) { shutting = 0; opened = 0; g.clearRect(0, 0, o.w, o.h); o.gone && o.gone(); } else if (busy || shutting) ask();
     }
     const where = (e) => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * o.w / r.width, (e.clientY - r.top) * o.h / r.height]; };
-    const nearest = (x, y) => { let best = null, bd = 1e9; petals.forEach((p) => { const pr = (dots ? p.r.at : mix(p.r.a, p.r.z, .72)) * R, pa = p.h + TURN, q = Math.hypot(o.x + Math.cos(pa) * pr - x, o.y + Math.sin(pa) * pr - y); if (q < bd) { bd = q; best = p; } }); return best; };
+    const nearest = (x, y) => { let best = null, bd = 1e9; petals.forEach((p) => { if (p.again) return; const pr = (dots ? p.r.at : mix(p.r.a, p.r.z, .72)) * R, pa = p.h + TURN, q = Math.hypot(o.x + Math.cos(pa) * pr - x, o.y + Math.sin(pa) * pr - y); if (q < bd) { bd = q; best = p; } }); return best; };
     function take(x, y, finger, first) {
       const dx = x - o.x, dy = y - o.y, d = Math.hypot(dx, dy), a = Math.atan2(dy, dx);
       if (first) { if (d < R * .2) return 'heart'; const arc = Math.abs(d - ARC.r) < 26 && a > ARC.a - .16 && a < ARC.z + .16; if (!arc && d > R * 1.12) return 'off'; at = { arc, finger }; }
