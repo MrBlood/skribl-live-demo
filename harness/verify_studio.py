@@ -2906,7 +2906,10 @@ with sync_playwright() as p:
             # Draw, a line, Done, "Saved. Play to watch it, or Keep drawing to add more", back: the Studio empty.
             # lib/savedrafts.js keepSelf, asked by the Pad as Done says Saved (app.js endRecordingTake).
             SAVED = "Saved. Play to watch it, or Keep drawing to add more"
-            READY23 = "() => !!(window.__skriblBoot && window.__skriblBoot.pad) && !!window.SkriblSavedDrafts && typeof strokes !== 'undefined'"
+            # THE PAD CAN BE DRAWN ON ONCE ITS PEN'S OWN FILE HAS COME, and that is after the boot mark (app.js raises it; editor_draw.js is
+            # four files on): on a slow line half a second later, and a line drawn in it was no line (main red after #1646, one lane; made to
+            # happen here with the network at 700 ms). So it waits for the page whole, as 26 and 27 do; and so do 24 and 25.
+            READY23 = "() => document.readyState === 'complete' && !!(window.__skriblBoot && window.__skriblBoot.pad) && !!window.SkriblSavedDrafts && typeof strokes !== 'undefined'"
             LANDED = "() => !window.SkriblSavedDrafts.keeping()"
             TOAST = "() => [...document.querySelectorAll('.toast, #toast')].filter(e => e.getClientRects().length).map(e => e.innerText.trim())"
             ASKED = "() => { const a = document.querySelector('.sdrafts-ask'); return !!a && !a.hidden; }"
@@ -3239,7 +3242,7 @@ with sync_playwright() as p:
             def new24(pg, path, boot="pad"):
                 """A new drawing at `path`, its papers up and what they say read."""
                 pg.goto(BASE + path)
-                pg.wait_for_function(f"() => !!(window.__skriblBoot && window.__skriblBoot.{boot})", timeout=30000)
+                pg.wait_for_function(f"() => document.readyState === 'complete' && !!(window.__skriblBoot && window.__skriblBoot.{boot})", timeout=30000)
                 pg.evaluate("() => { if (window.SkriblHints) SkriblHints.hide(); }")
                 pg.wait_for_timeout(400)
                 return pg.evaluate(READ24)
@@ -3301,7 +3304,7 @@ with sync_playwright() as p:
                 """An editor opened from the Studio by its door (0 Draw, 1 Flip), ready, its drawing back on the canvas."""
                 studio(pg, wait_player=False)
                 pg.click(f".st-ways a.make-door >> nth={door}")
-                pg.wait_for_function(f"() => !!(window.__skriblBoot && window.__skriblBoot.{boot}) && !!window.SkriblSavedDrafts", timeout=30000)
+                pg.wait_for_function(f"() => document.readyState === 'complete' && !!(window.__skriblBoot && window.__skriblBoot.{boot}) && !!window.SkriblSavedDrafts", timeout=30000)
                 if points is not None:
                     pg.wait_for_function("(n) => strokes.length === n", arg=points, timeout=15000)
                 pg.evaluate("() => { if (window.SkriblHints) SkriblHints.hide(); }")
@@ -3410,7 +3413,7 @@ with sync_playwright() as p:
             again = {"posted": [st25, bool(sk25)]}
             if sk25:
                 pg.goto(BASE + f"/skribl-pad?wrap={sk25}")
-                pg.wait_for_function("() => !!(window.__skriblBoot && window.__skriblBoot.pad) && !!window.SkriblSavedDrafts && typeof strokes !== 'undefined' && strokes.length > 0", timeout=30000)
+                pg.wait_for_function("() => document.readyState === 'complete' && !!(window.__skriblBoot && window.__skriblBoot.pad) && !!window.SkriblSavedDrafts && typeof strokes !== 'undefined' && strokes.length > 0", timeout=30000)
                 again["opened to wrap again"] = pg.evaluate("() => !!window.SKRIBL_REWRAP")
                 again["kept"] = pg.evaluate("() => window.SkriblSavedDrafts.keepSelf().then(r => r === null ? 'nothing' : r)")
                 pg.wait_for_timeout(600)
