@@ -439,11 +439,20 @@ with sync_playwright() as p:
             f, sent = Finger(pg), []
             pg.on("request", lambda r: sent.append((r.method, urllib.parse.urlsplit(r.url).path)) if r.method == "POST" else None)
             f.line(on_stage(pg, SHUT[0][2]))
+            pg.wait_for_timeout(500)
+            one = pg.evaluate(STAGE, LEFT)
+            go(pg, "/@juno", wait=3800)      # (the page gone, as a phone lets one go, before it was kept)
+            step(pg)
+            f = Finger(pg)
+            lost = [pg.evaluate(STAGE, LEFT), pg.evaluate("() => document.querySelector('[data-blink-use]').disabled"), len(db(KEPT, ("juno",))), [x for x in sent if "blink" in x[1]]]
             f.line(on_stage(pg, SHUT[1][2]))
             pg.wait_for_timeout(300)
             with pg.expect_navigation(timeout=15000):
                 tap(pg, "[data-blink-use]")
             pg.wait_for_function(RESTS, timeout=20000)
+            after_ = pg.evaluate("() => localStorage.getItem('blooby.blink.v1')")
+            check("a line drawn and not kept is there again when the page has gone and come back, on this device alone; kept, nothing of it is left there",
+                  lost[1:] == [False, 0, []] and [lost[0][k] for k in ("hash", "purple", "bare")] == [one[k] for k in ("hash", "purple", "bare")] and one["purple"] == 0 and abs(lost[0]["ink"] - one["ink"]) < 0.004 and after_ is None, json.dumps([one, lost, after_]))
             note, at = pg.evaluate("() => (document.querySelector('.note') || {}).textContent || ''"), urllib.parse.urlsplit(pg.url)
             rows = db(KEPT, ("juno",))
             kept = json.loads(rows[0][1]) if rows else {}
@@ -686,6 +695,14 @@ with sync_playwright() as p:
             pg.wait_for_timeout(900)
             lines = pg.evaluate("() => [document.querySelector('[data-blink-use]').disabled, getComputedStyle(document.querySelector('[data-blink-stop]')).display]")
             check("stopped, it stops at once and everywhere on the page, and says so; the lines are there still, to be used again", left == [] and told["say"] == "Its eyes stay open now." and told["row"].startswith("Let it blink") and told["alive"] == 0 and lines == [False, "none"], json.dumps([len(left), told, lines]))
+            back = []
+            for seed in (None, "n.over = 'kept since'", "n.over = ''; n.face = 'another'"):
+                if seed:
+                    pg.evaluate("() => { const n = JSON.parse(localStorage.getItem('blooby.blink.v1')); " + seed + "; localStorage.setItem('blooby.blink.v1', JSON.stringify(n)); }")
+                go(pg, "/@juno", wait=2600)
+                step(pg)
+                back.append(pg.evaluate("() => document.querySelector('[data-blink-use]').disabled"))
+            check("...and when the page has gone and come back; but not over eyes kept since, nor over another face", back == [False, True, True], str(back))
             close_ctx(ctx, pg)
             set_face(juno)
             let_blink(juno)
