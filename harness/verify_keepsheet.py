@@ -756,6 +756,7 @@ with sync_playwright() as p:
                     page.evaluate("() => document.querySelector('#shapeSeg [data-shape=text]').click()")
                     page.wait_for_selector("#txField", state="visible")
 
+                pg.click("#paperBtn")
                 pg.click(".paper-opt[data-paper='#0d0f14']")       # the paper the words are for: Dark
                 pg.wait_for_timeout(300)
                 text_box(pg)

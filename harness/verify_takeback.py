@@ -50,7 +50,8 @@ TURN = "(q) => { const m = new DOMMatrix(getComputedStyle(document.querySelector
 WAVE = [(.1 + .8 * i / 40, .55 - .16 * math.sin(i / 40 * 6.2832)) for i in range(41)]
 ACROSS = [(.12, .3), (.88, .74)]
 SHORT = [(.4, .5), (.47, .53)]
-TIP = 130      # (the dots of a line's own round end, which are neither, at two dots to a pixel: 9 to 46 of them)
+TIP = 130      # (the dots of a line's own round end, which are neither, at two dots to a pixel: 9 to 46 of them; and to a finer eye, up to 81)
+FINE = 10 if MINE else 40
 
 
 def busy():
@@ -207,6 +208,7 @@ with sync_playwright() as pw:
                 s.pg.wait_for_function("() => { const e = document.getElementById('photoBgImg'); return e ? e.style.display !== 'none' && e.naturalWidth > 0 : !!(bgImageObj && bgImageObj.complete && bgImageObj.naturalWidth); }", polling=50)
                 if "soft" in what:      # (asked again till it stays: a photo just come in begins sharp)
                     s.pg.wait_for_function("() => { const e = document.getElementById('photoBlur'), b = typeof undoStroke === 'function' ? photoBlur : photoBlur_; if (b === 24) return (window.SOFT = (window.SOFT || 0) + 1) > 12; window.SOFT = 0; e.value = 24; e.dispatchEvent(new Event('input', { bubbles: true })); return false; }", polling=60)
+                    s.pg.evaluate("() => { const e = document.getElementById('photoOpacity'); e.value = 55; e.dispatchEvent(new Event('input', { bubbles: true })); }")      # (and a faint one: laid twice, or sharp under itself, it would be seen)
                 s.pg.evaluate("() => { if (typeof openDrawer === 'function') openDrawer(null); else closePop(); }")
             s.pg.wait_for_timeout(400)
 
@@ -217,11 +219,11 @@ with sync_playwright() as pw:
                     continue      # (an iPhone can't soften a photo in a canvas: below)
                 s = opened(ed, br, **own)
                 under(s, what)
-                # (An eraser is drawn along what it takes, and a marker along what is seen through it: all of the line is a thing that could be wrong.)
-                line(s, WAVE if what in ("an eraser", "a marker") else ACROSS, "#141414" if what == "a marker" else "#ff6f91")
+                # (An eraser is drawn along what it takes, and a marker along a marker's line, both of them seen through: all of the line is a thing that could be wrong.)
                 if what == "a marker":
                     s.pg.evaluate("() => SkriblBrush.setBrush('marker')")
-                elif what == "a wash":
+                line(s, WAVE if what in ("an eraser", "a marker") else ACROSS, "#141414" if what == "a marker" else "#ff6f91")
+                if what == "a wash":
                     s.pg.evaluate("() => SkriblBrush.setBrush('watercolor')")
                 elif what == "an eraser":
                     s.pg.evaluate("() => setTool('eraser')")
@@ -241,16 +243,16 @@ with sync_playwright() as pw:
                     soft = [sorted(over(ImageChops.darker(gap(f, g["was"]), gap(f, g["is"])), 9) for f in g["frames"])[len(g["frames"]) // 2] for g in (u, r)]
                     check(f"{ed[0]}, {what}: it goes and comes, thinning away over its own width, with no hard end to it, and nothing is left behind", p == sorted(p, reverse=True) and q == sorted(q) and p[0] >= .5 and q[0] <= .3 and p[-1] == 0 and q[-1] == 1 and min(soft) >= 1500 and u["left"] == r["left"] == 0, json.dumps([p, q, soft]))
                     continue
-                n = [odd(u), odd(r)]
+                n = [odd(u, FINE), odd(r, FINE)]      # (ink seen through ink, laid wrong, is only a shade off)
                 check(f"{ed[0]}, {what}: taken back it goes from its end to its beginning, put back it comes, and every dot is as it was or as it will be", way and 0 <= max(n) <= (TIP if MINE else 1500), json.dumps([p, q, [x, y, k], n]))
-        # Where a canvas can't soften a photo (an iPhone's), a line over a soft one comes back at once, as it did: a sharp line of the photo would be seen in it. Going, it runs back.
+        # Where a canvas can't soften a photo (Safari keeps that off), the Pad shows what it can, and what is laid over it is that: whatever is shown is what is copied.
         s = opened(PAD, br, more="delete CanvasRenderingContext2D.prototype.filter;", **own)
         under(s, "a soft photo")
         still(line(line(s, ACROSS, "#ff6f91"), WAVE))
         u, r = goes(s, s.un, 2), goes(s, s.re, 2)
         s.close()
         br.close()
-        check("the Pad, a soft photo where a canvas can't soften one: a line runs back, and comes back at once", len(u["frames"]) >= 5 and odd(u) <= (TIP if MINE else 1500) and len(r["frames"]) == 0 and r["once"] == r["end"], json.dumps([len(u["frames"]), odd(u), len(r["frames"])]))
+        check("the Pad, a soft photo where a canvas can't soften one: a line runs back, and comes, over the photo as it is shown", min(len(u["frames"]), len(r["frames"])) >= 5 and 0 <= max(odd(u, FINE), odd(r, FINE)) <= (TIP if MINE else 1500), json.dumps([len(u["frames"]), odd(u, FINE), len(r["frames"]), odd(r, FINE)]))
 
     @R.part(3)
     def together():

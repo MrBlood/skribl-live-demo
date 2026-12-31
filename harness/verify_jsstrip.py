@@ -45,6 +45,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from skribl.jsstrip import strip_bytes, strip_comments, strip_css_bytes   # noqa: E402
 from assertions import make_check
+import waits
 import os
 
 BASE = os.environ.get("SKRIBL_BASE", "http://127.0.0.1:5001")
@@ -547,10 +548,12 @@ with sync_playwright() as sp:
     # the link page and inlineplayer.js in a post, to paint the photo in the
     # drawing's own pixels with no rim: the owner's "Yes on the blur", Dec
     # 10), pinned the same way. The editors load it as a tag, where it is
-    # theirs to carry. 4,460 measured.
+    # theirs to carry. 4,460 measured. RAISED Dec 31, to 5,968: an iPhone's canvas
+    # has no filter, so a softened photo was sharp there; it is softened by
+    # hand now (byHand).
     _pb = len(strip_bytes((STATIC / "lib" / "photoblur.js").read_bytes(), "lib/photoblur.js"))
     check("the photo module a softened photo fetches stays under its own ratchet",
-          _pb <= 4_460, f"{_pb:,} B parsed")
+          _pb <= 5_968, f"{_pb:,} B parsed")
     # THE MODULE ONLY A WRAPPED DRAWING FETCHES (lib/wrapopen.js, by app.js on
     # the link page: the paper coming off, Wrap step 3), pinned the same way,
     # and the sheet it fetches with it (wrapopen.css, its rules: CSS in a
@@ -600,10 +603,13 @@ with sync_playwright() as sp:
     # `draws`), +577 B: on a card it draws through the in-post player's own
     # pieces (SkriblInline.engine) where app.js's are not on the page, one
     # engine either way and never a third, and finds the paper at the
-    # address the card gives it (its `src`) (4,777 measured).
+    # address the card gives it (its `src`) (4,777 measured). RAISED Dec 31,
+    # +464 B: a softened photo under a paper that draws itself is softened by
+    # lib/photoblur.js, which it fetches for that alone (its own way was the
+    # canvas's filter, and an iPhone's canvas has none) (5,241 measured).
     _pd = len(strip_bytes((STATIC / "lib" / "paperdraws.js").read_bytes(), "lib/paperdraws.js"))
     check("the module a paper that draws itself fetches stays under its own ratchet",
-          _pd <= 4_777, f"{_pd:,} B parsed")
+          _pd <= 5_241, f"{_pd:,} B parsed")
     # THE MODULE ONLY A WRAP WITH A TUNE FETCHES (lib/gifttune.js, by app.js
     # on the link page and by inlineplayer.js on a card, where the paper says
     # `"tune": true`: Wrap step 4, the gift's music), pinned the same way: the
@@ -639,10 +645,11 @@ with sync_playwright() as sp:
     # plays as it lands, one height for the two lines (a mend: the page moved as a paper was turned), and this page's own picture
     # of its drawing, for its lines to be lifted off. 32,141 measured. AND BY THE WAYS THE WORDS COME (evening, Dec 29), +235 B: a
     # paper asks its name what it wears while its words are up, and what stands on it follows. 32,376 measured.
+    # AND BY A MEND (Dec 30), +136 B: the link page tells the name on it when its photo has come, as a post's player does. 32,512 measured.
     _tw = re.findall(r"skribl_asset\([\"']([^\"']+\.js)[\"']\)", _two)
     _twb = sum(len(strip_bytes((STATIC / f).read_bytes(), f)) for f in _tw if f != "inlineplayer.js")
     check("the modules a drawing with words on its back loads stay under their own ratchet",
-          sorted(_tw) == ["inlineplayer.js", "lib/bloobwatch.js", "lib/linksides.js", "lib/papertabs.js", "lib/twosides.js"] and _twb <= 32_376,
+          sorted(_tw) == ["inlineplayer.js", "lib/bloobwatch.js", "lib/linksides.js", "lib/papertabs.js", "lib/twosides.js"] and _twb <= 32_512,
           f"{_twb:,} B parsed: {', '.join(_tw)}")
     # ...AND ONE WITH ITS MAKER'S NAME ON IT (the signature, Dec 28): where the name stands and its ink, and the drawing's own
     # lines become its words; and, +426 B, that it is another one from the moment somebody signs it, its page still up. Loaded for
@@ -653,12 +660,12 @@ with sync_playwright() as sp:
     # (the Post sheet, on its way up; the asking is all a post carries of it). And by the tide, +543 B: what lies over a paper at each moment is a way's to say, where its name stands
     # is measured once for each, and where the screen is from the paper. 28,557 measured. And by still water, +77 B:
     # a way may say it is the drawing that a name lies on there (its water is clear), and gives back what it had of the screen's chip. 28,634 measured. AND BY A MEND (Dec 30), +55 B: only a line
-    # that flies is cut out of the picture, so a dot the pen tapped, and a line worth next to no writing, no longer goes out at once. 28,689 measured. AND BY THE WIND (Dec 30), +326 B: the threads, and the taking of a line that
-    # flies out of the picture, are handed to a way of its own that asks for them (`flock`, `cut`), and the ink's own way asks the same. 29,015 measured. A way itself is a file of its own, for a drawing whose words come so, each under a ceiling of its own.
+    # that flies is cut out of the picture, so a dot the pen tapped, and a line worth next to no writing, no longer goes out at once. 28,689 measured. And by another, +20 B: a name hears that the photo under it has come, late or not. 28,709 measured. AND BY THE WIND (Dec 30), +326 B: the threads, and the taking of a line that
+    # flies out of the picture, are handed to a way of its own that asks for them (`flock`, `cut`), and the ink's own way asks the same. 29,035 measured. A way itself is a file of its own, for a drawing whose words come so, each under a ceiling of its own.
     _nm = re.findall(r"skribl_asset\([\"']([^\"']+\.js)[\"']\)", _named)
     _nmb = sum(len(strip_bytes((STATIC / f).read_bytes(), f)) for f in _nm)
     check("the modules a maker's name brings stay under their own ratchet",
-          sorted(_nm) == ["lib/inklift.js", "lib/signedname.js"] and _nmb <= 29_015,
+          sorted(_nm) == ["lib/inklift.js", "lib/signedname.js"] and _nmb <= 29_035,
           f"{_nmb:,} B parsed: {', '.join(_nm)}")
     _ways = {"evening": 7_497, "tide": 4_415, "still": 8_885, "wind": 12_598}
     _wb = {w: len(strip_bytes((STATIC / "lib" / f"{w}.js").read_bytes(), f"lib/{w}.js")) for w in _ways}
@@ -881,6 +888,8 @@ with sync_playwright() as sp:
         // With a name for the element, so a red can say which one it was.
         const name = el.tagName + (el.id ? '#' + el.id : '') + ((el.getAttribute('class') || '').trim() ? '.' + el.getAttribute('class').trim().split(/\\s+/).join('.') : '');
         return [name, el.tagName + '|' + kv.sort().join('|')]; })"""
+    GONE = """() => { const w = document.querySelector('.canvas-empty-hint.is-start .canvas-empty-hand');
+        return !w || w.getAttribute('data-state') === 'gone'; }"""
     CALM = "*,*::before,*::after{transition:none!important;animation:none!important;caret-color:auto!important}"
     # ONE CLOCK FOR BOTH LOADS. The gallery prints each post's age ("now",
     # "1m"), and the fixture above is seconds old: when the minute turned
@@ -903,6 +912,11 @@ with sync_playwright() as sp:
         p.goto(BASE + path, wait_until="load")
         p.add_style_tag(content=CALM)
         p.wait_for_timeout(1200)
+        # "DRAW ANYTHING" STANDS UNTIL IT HAS BEEN READ, AND THEN GOES (lib/handwords.js): 1.17 to 1.24 s after the load
+        # here, the very edge of the pause above, so one page of a pair had the words and its twin did not, twice running
+        # (main red after #1637, one lane of the two). They are waited for by name. Nothing else of the page moves until
+        # How it works' pages come, 2.5 s after the load.
+        waits.until(p, GONE, "an empty paper's words to go")
         out = p.evaluate(SIG)
         ctx.close()
         return out

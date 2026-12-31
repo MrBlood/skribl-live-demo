@@ -508,6 +508,18 @@ Signed in, in the Home Screen app.
       face above draws again at each. Pick one, close it, open your page again →
       it draws at that pace, and on the Windows computer too.
 
+## A face that blinks (Dec 31)
+
+- [ ] Your page → tap your face → Let it blink → draw a closed eye right over each open one → each open eye goes as you lift your finger.
+      Undo gives it back.
+- [ ] Let it blink → your page comes back: your face draws itself, and a moment later it blinks.
+- [ ] Put a finger on somebody's face that blinks, and keep it there → its eyes stay shut, no menu of the phone's opens and no words are chosen. Lift → they open.
+- [ ] Start a scroll with your finger on the face → the page scrolls, and the face opens its eyes.
+- [ ] Your face → It blinks → Stop it blinking → it says so, and your face keeps its eyes open.
+- [ ] Your face → Edit this face, add a line, Use this face → it still blinks, over the same eyes.
+- [ ] Home, a post, Activity: the small faces are still.
+- [ ] On the Windows computer: bring the mouse to a face that blinks → it blinks at you once; press and hold → its eyes stay shut.
+
 ## Watercolor brings its paper (Dec 22)
 
 Your phone in dark mode. The tell for the new build: with Watercolor picked, the
@@ -1051,19 +1063,20 @@ the row under the drawing.
 
 ## Blooby leaps as a drawing goes up (Dec 30)
 
-- [ ] Post a drawing: Blooby leaps out from behind the top of it, his arms up, and it draws itself as he drops back. Reload: he isn't there.
+- [ ] Somebody's very first drawing, first flip, first draw-back, or the first thing they post after a month away (since Dec 31; every other post goes up without him): Blooby leaps out from behind the top of it, his arms up, and it draws itself as he drops back. Reload: he isn't there.
+- [ ] Any other post of yours: it goes up and draws itself at once, no Blooby.
 - [ ] The same in the dark: a soft light comes up first, behind where he'll be, and you can see all of him in it, his shoes too.
 - [ ] In the Home Screen app: he isn't cut off at the top of the screen.
 
 ## Blooby at the end of Home (Dec 30)
 
-- [ ] Home, on Following, down to the end of the people you follow: he's standing on his purple line, and he waves.
+- [ ] Home, on Following, down to the end of the people you follow: he's standing on his purple line, and he waves. Come back to it later the same day: a small tick instead (since Dec 31 he's there once a week at most).
 - [ ] The same in the dark: a round soft light behind him, and you can see all of his outline, the top of his head and his shoes too.
 - [ ] Scroll past him and back: nothing jumps.
 
 ## Blooby in an empty place (Dec 30)
 
-- [ ] Somebody new (or you, on a second account): Activity with nothing in it → he looks over "Make a drawing", comes up with his hands on it, and waves.
+- [ ] Somebody new (or you, on a second account): Activity with nothing in it → he looks over "Make a drawing", comes up with his hands on it, and taps it, three times; looks aside, blinks once, looks up, sighs, and taps again.
 - [ ] Put a finger down near him → he ducks; a moment later he looks over it again. Touch the button through his hand → the button's own page.
 - [ ] A new Studio: a purple line is drawn under Draw and Flip, and he looks over that.
 - [ ] The same in the dark: a round soft light comes up behind him, and goes as he goes.
@@ -1079,12 +1092,49 @@ the row under the drawing.
 - [ ] Studio → a piece in progress → Release → Post as art: its page comes up with a lilac cloth over the drawing; Blooby looks over it, and pulls it off; a moment later it draws itself. Reload: no cloth.
 - [ ] Again with another, and touch the cloth before he pulls → it's off at once.
 - [ ] The same in the dark: a soft light behind him, and none of the drawing seen before he pulls.
-- [ ] Draw something and post it from the Pad, not from the Studio → he leaps, as before.
+- [ ] Draw something and post it from the Pad, not from the Studio → no cloth.
 
-## Blooby over a blank paper (Dec 30)
+## A paper with nothing on it (Dec 30)
 
-- [ ] Make → Draw, and hands off for three seconds → his eyes come up over the foot of the paper, look up at it, and about.
-- [ ] Put a finger down anywhere → he's gone, and your line is all there is. Undo it, and wait: he doesn't come back.
-- [ ] Open it and draw straight away → you never see him.
-- [ ] Choose Dark, and wait → a small soft light behind him, and you can see all of his outline. Turn the phone on its side with a new paper → he stays away from the words.
+- [ ] Open the Pad → "Draw anything" in the middle; a second or so later it goes to mist, turning violet, and the paper has nothing on it. The same in Flip with "Draw page 1", and in the dark.
+- [ ] Open it again and draw right over the words, at once → your line is whole, from where you put your finger down, and the words are gone.
+- [ ] Press the little fan of papers → Dark, Paper, White and Color come up over the bar. Pick one → the page turns to it. Pick again and start drawing while it turns → your line is there.
+- [ ] As you draw → Undo and Redo are where the fan was. Undo back to nothing → an empty paper, no words; the papers are in Undo's place and Redo beside them, and Redo brings your line back.
+- [ ] A new paper has no Post button; draw and press Done → Post is there, violet.
+- [ ] Phone settings → Reduce Motion on: the words are there, then they aren't, and the paper changes without turning.
+
+## The wind (Dec 30)
+
+- [ ] A drawing with words, on the Post sheet: Appear → slide the row along → The wind. Its small picture blows once as you press it.
+- [ ] Post it, wait for your name, and touch it: the drawing leans with the wind, lets go, streams across, and settles as the words. Touch it again: it all goes back the other way.
+- [ ] The same with a photo behind it: the photo comes off in strands of its own colours.
+- [ ] In full screen: it blows across the whole glass, and there is no line where the paper's edge was.
+- [ ] On the Windows machine: the row has a round arrow at whichever end there is more of it, and the wheel moves it along.
+
+## The Flower (Dec 31)
+
+- [ ] Pen → press the rainbow → it opens into a flower where the drawer's things were, More and Done beside it, nothing cut off at the foot.
+- [ ] Touch a petal → the pen in the bar turns that color, with a drop of it over your finger. Slide → it goes through everything between.
+- [ ] Slide the stroke beside it down, then up → the whole flower goes darker, then lighter, and your ink goes to black and to white.
+- [ ] More → your phone's own colors open. Pick one → the flower's middle is that color.
+- [ ] Draw while it is open → it steps back as you draw and is there after. Done → the drawer is as it was, and Recent has the one color.
+- [ ] Background → its rainbow → the paper changes as you slide. The Bloob side → the ink drop → the rainbow: the words do.
+- [ ] On the Windows machine: the same with a mouse; a petal swells a little under it.
+
+## A photo's Blur on an iPhone (Dec 31)
+
+- [ ] Picture and music → a photo, and slide Blur up → the photo softens as you slide, on the paper, with no dark edge round it. (Until now it did nothing on an iPhone.)
 - [ ] The same in Flip.
+- [ ] Post it: soft on its card, soft as it plays, and as soft as you left it.
+- [ ] Draw back on somebody's drawing that has a soft photo → theirs is soft under your pen.
+
+## An undo you can feel (Dec 31)
+
+- [ ] Draw a few lines and press Undo → the last one runs back along itself to where your finger first touched, and the arrow turns a little. Redo → it's drawn again.
+- [ ] Press Undo five times, quickly → five lines go, and nothing waits.
+- [ ] Keep your finger on Undo → line after line goes, a little quicker as it goes on; lift, and it stops. The same on Redo.
+- [ ] Undo, and start a new line at once → your line is whole, from where you put your finger down.
+- [ ] Over a photo, on a grained paper, and with Watercolor: only the line goes. Nothing near it moves, even by a hair.
+- [ ] The same in Flip, and with the Mirror on: one press takes both halves.
+- [ ] Keep a finger on Redo while it is grey → its little card opens.
+- [ ] Phone settings → Reduce Motion on: the line is there, then it isn't; holding still goes on.

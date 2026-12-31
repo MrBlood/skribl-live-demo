@@ -1115,13 +1115,14 @@ for _route, _mode, _sw in _EDITORS:
               "new version": "Example tells you when a new version is ready" in _h,
               "menu": ('aria-label="Back to Example Pad: ' in _h or 'aria-label="Example Flip: ' in _h)
                       and 'aria-label="Back to Skribl Pad' not in _h and 'aria-label="Skribl Flip:' not in _h,
-              "empty canvas": _mode != "Pad" or "Example records as you go" in _h}
+              # (A new drawing's canvas says two words and then nothing, Dec 30; a face's still says who records it.)
+              "a face's canvas": _mode != "Pad" or "Example records as you go" in _page(_brand, "/skribl-pad?compose=1&face=1")[1]}
     # ...AND SINCE ITEM 15 (the owner's yes, Dec 13: the host's name on screen, Skribl in the code), the tool's
     # own words too: its menu's version line and its library say the host's name (the page's words, below).
     _named.update({"version line": f'class="menu-version">Example {_mode} ' in _h,
                    "library": "Your Example Library" in _h and "Your Skribl Library" not in _h})
     check(f"{_mode}: the words that name the app you are in say 'Example' (the tab, Post, the post sheet, How it "
-          "works, the menu's editors and its version line, the empty canvas, the library)",
+          "works, the menu's editors and its version line, a face's canvas, the library)",
           all(_named.values()),
           f"not naming it: {[k for k, v in _named.items() if not v] or 'none'}")
     check(f"{_mode}: its hello: the head reads the host's key, not Skribl's; the hello's drawing is the "

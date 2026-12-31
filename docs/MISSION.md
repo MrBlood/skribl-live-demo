@@ -93,6 +93,9 @@ Plain words, Cal's, each standing on quotes in the section after this one.
 - Blooby is hand-drawn and a little sloppy, never perfected, never a
   sticker. The hand shows in the interface too, but the interface itself is
   never sloppy.
+- Where a page has a mood, Blooby says it by what he does, there with you,
+  before any words do. And he is rare: at unique moments, never at what
+  people do a lot.
 - Premium means quiet; when unsure, less.
 
 **How screens behave**
@@ -133,7 +136,7 @@ is waiting on the owner).
 
 ## The owner's words, all of them
 
-236 quotes: 197 gathered and checked against their sources on Dec 1, 2026,
+243 quotes: 197 gathered and checked against their sources on Dec 1, 2026,
 one added Dec 12 (the Studio), three Dec 13 (blooby.app only), three Dec 19
 (a drawing's words, the .bloob; tidying before a new session; a key for a
 certificate of authenticity), three Dec 20 (questions about direction:
@@ -151,8 +154,10 @@ tells its outcome, section 4), four Dec 26 (max effort, always, one of them
 said Dec 20, section 5; letters that are Blooby, section 3;
 the question of that evening, section 7, 24), one Dec 27 (the words' editor
 as an art form of its own, section 1), one Dec 28 (a high class museum,
-section 3), and two Dec 30 (what Blooby never has, section 3; two platforms
-or one, section 7, 25).
+section 3), eight Dec 30 (what Blooby never has, two of what he can say
+without a word, how rare he is, section 3; a paper with nothing on it to start
+with, and the words on it going to mist, section 4; two platforms or one, section 7, 25),
+and one Dec 31 (ideas of Cal's own, section 5).
 Sources are file:line as they stood that day; DECISIONS.md only grows at the
 bottom, so its numbers hold. The other files are edited above their lines, so
 a `FUTURE.md:2398` or a `WORKING-AGREEMENTS.md:93` is read at the commit of
@@ -368,6 +373,9 @@ a DECISIONS.md line; Dec 22's name a section (`FUTURE.md` 6bg) and a DECISIONS.m
 #### Blooby: the face of the brand, hand-drawn
 
 - Of new drawings of him, one after another, that had each made something up: "Make sure blooby never has fingers", then "Blooby cannot have legs, it looks weird", then of his shoes, filled in: "I don't remember them being solid", then "that blooby looks weird with his arms". They were right each time: his first pictures have none of it. — Dec 30, 8:59 to 10:22 AM — `DECISIONS.md`, "Where Blooby turns up" and "Blooby leaps as a drawing goes up"
+- Of him on a page with nothing in it yet, where he had been built waving: "Is there a way to communicate ho hum nothing here rather than Blooby saying hey what's up.  Not sad but a little expectant?" — Dec 30, about 3:45 PM — `DECISIONS.md`, "Blooby in an empty place, waiting too"
+- And once he waited there, tapping the button: "The middle is good and I want to use that authentic interaction with Blooby.  If he can communicate the vibe, he should" — Dec 30, about 4:25 PM — the same
+- Of how often, shown him on a blank paper: "Always keep in mind, things that we do a lot we don't want Blooby showing up repeatedly.  He should be sparse, but well placed at unique moments" — Dec 30, about 6:30 PM — `DECISIONS.md`, "A paper with nothing on it"
 - Of letters for Text, shown six ready-made fonts: "I don't love any of those fonts.  I want it to BE blooby.  It will be blooby.  So try harder and think blooby." — Dec 26, late morning — `DECISIONS.md:79600`
 - "You talked a lot about not losing the sloppiness of him, then you made him perfect and changed the vibe completely." — (undated) — `WORKING-AGREEMENTS.md:215`
   - In the record, of a tidied vector Blooby: "you made him perfect and changed the vibe" — (undated; after #316) — `DECISIONS.md:13604`
@@ -421,6 +429,7 @@ a DECISIONS.md line; Dec 22's name a section (`FUTURE.md` 6bg) and a DECISIONS.m
 - "Do we need everything to be in a pill? It starts looking weird when everything is in one everywhere... look for all of them across entire app. Not pill sliders but like the screenshot." — Nov 14 — `DECISIONS.md:40228`
 - "If there's nothing there we don't need the filter sliders do we?" — (undated; after v321) — `DECISIONS.md:15542`
 - "What about a crowded … menu? Is there a way to consolidate that menu? ... Could drafts and backups be one choice each?" — (undated; after v323) — `FUTURE.md:986`
+- Of the Pad before anybody draws ("Draw anything", a line under it, four paper colours, a line under those): "There's got to be a better way to start out than with the canvas covered and cluttered with stuff" — Dec 30, about 6:27 PM — `DECISIONS.md`, "A paper with nothing on it"
 
 #### Never stranded
 
@@ -448,6 +457,7 @@ a DECISIONS.md line; Dec 22's name a section (`FUTURE.md` 6bg) and a DECISIONS.m
 
 - Of the empty canvas: "like a but b might be more of a skribl.. it's gonna happen everytime so it should be subtle but magic right" — (undated; after v330, early November) — `DECISIONS.md:31139`
 - After a week of the canvas's words writing themselves on every open: "I want pad and flip to be the same. What would be best? Remember it has to be subtle cuz it happens a lot. And the letters drawing themselves is already starting to get annoying. I like the font though." — (undated; after v330, early November) — `DECISIONS.md:31645`
+- Of three ways a new paper could start, the third "Draw anything" by itself and the first nothing at all: "I like 3. , but draw anything fades vaporizes to 1"; and of three kinds of vapour, "Mist is awesome" — Dec 30, about 7:38 and 7:46 PM — `DECISIONS.md`, "A paper with nothing on it, built"
 
 #### Tools feel like real tools
 
@@ -511,6 +521,7 @@ a DECISIONS.md line; Dec 22's name a section (`FUTURE.md` 6bg) and a DECISIONS.m
 - "1 is good, 2 is good" — (undated) — `WORKING-AGREEMENTS.md:33`
 - "I love your picks. Yes to all. Once you finish up, I would like to do a color cris audit." — Nov 21, 11:16 AM — `DECISIONS.md:51034`
 - "Your picks are great." — Nov 13 — `DECISIONS.md:38378`
+- "Yes please it looks great.  I like that you got creative and suggested that improvement.  It looks polished, it's fun, powerful, kind and all things that are good.  If you have great ideas like that, continue to share and innovate" — Dec 31, 8:28 AM — `DECISIONS.md`, "A color picker that blooms, shown"
 - Of two mocked link-page canvases: "Neither of these is acceptable. We'll hold off on this until the seal is done." — (undated; after v329) — `DECISIONS.md:27037`
 - What the owner reports from the phone, which WORKING-AGREEMENTS treats as a stale page until proven otherwise: "It doesn't show on my phone" — (undated) — `WORKING-AGREEMENTS.md:68`
 

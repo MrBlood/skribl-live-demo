@@ -218,9 +218,16 @@ with sync_playwright() as _p:
     check("and dims the page behind it", _scrim_open(),
           "Pad has dimmed behind its menu since v131; Flip had no scrim at all")
 
+    def _menu_gone():
+        """Its leaving takes a fifth of a second: waited for by name, never by a pause it only just fits in."""
+        try:
+            _pg.wait_for_function("() => document.getElementById('moreMenu').hidden", polling=30, timeout=4000)
+        except Exception:  # noqa: BLE001 -- still there: the row says so
+            pass
+        return not _menu_open()
+
     _pg.keyboard.press("Escape")
-    _pg.wait_for_timeout(250)
-    check("Escape closes the menu", not _menu_open(),
+    check("Escape closes the menu", _menu_gone(),
           "every other overlay here closes on Escape; this one trapped you")
     check("and takes the scrim with it", not _scrim_open(),
           "a scrim left behind blocks every click on the page")
@@ -228,8 +235,7 @@ with sync_playwright() as _p:
     _pg.click("#moreBtn")
     _pg.wait_for_timeout(250)
     _pg.evaluate("() => document.getElementById('moreScrim').click()")
-    _pg.wait_for_timeout(250)
-    check("tapping the dimmed area closes the menu", not _menu_open(),
+    check("tapping the dimmed area closes the menu", _menu_gone(),
           "dimming the page implies the dim is dismissable")
     check("and the scrim hides with it", not _scrim_open())
 
@@ -1622,6 +1628,8 @@ with _sp204() as _p:
             if (isGhost(j) || isToast(j)) continue;
             if (els[i].contains(els[j]) || els[j].contains(els[i])) continue;
             if (tucked.has(els[i]) || tucked.has(els[j])) continue;
+            // A rainbow and the button that lies over it are one control (lib/flower.js), as it was with its colour input over it, which is not counted here.
+            if ([els[i], els[j]].some(e => e.classList.contains('fl-door')) && els[i].parentElement === els[j].parentElement) continue;
             const a = rects[i].r, b = rects[j].r;
             const ox = Math.min(a.right, b.right) - Math.max(a.left, b.left);
             const oy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
@@ -3485,12 +3493,13 @@ with sync_playwright() as _ip:
         # settle() gave up at its deadline, so the idle second counted the
         # hand's last frames (12 in main's run after #791). Since the calm open
         # the words are in the page already written and the module only takes
-        # them over ('done'); under the first-open hello they are still
-        # written. Wait for that, then count: left alone after its first look,
-        # the page still has to go quiet. No hand (the module missing, or
-        # words it has no recording of) is nothing to wait for.
+        # them over ('done'); and since Dec 30 they are read and go to mist,
+        # drawn a frame at a time for two seconds ('gone'). Wait for that, then
+        # count: left alone after its first look, the page still has to go
+        # quiet. No hand (the module missing, or words it has no recording of)
+        # is nothing to wait for.
         _wrote = waits.until(_ipg, """() => { const s = document.querySelector('#canvasEmptyHint .canvas-empty-hand');
-            return !s || s.getAttribute('data-state') === 'done'; }""", "your hand's words written", ms=10000)
+            return !s || s.getAttribute('data-state') === 'gone'; }""", "your hand's words gone", ms=15000)
         waits.settle(_ipg, 1500)
         _ipg.evaluate("() => window.SkriblHints && window.SkriblHints.hide()")
         _blank = _frames_per_second(_ipg)
@@ -3523,7 +3532,7 @@ with sync_playwright() as _ip:
             _still = True
         _ipg.wait_for_timeout(300)
         _done = _frames_per_second(_ipg)
-        check(f"Pad {_vw}: your hand finished writing the words by itself (the fixture)", _wrote)
+        check(f"Pad {_vw}: your hand's words went by themselves (the fixture)", _wrote)
         check(f"Pad {_vw}: a blank page left alone asks for no frames", _blank <= 5,
               f"{_blank} requestAnimationFrame calls in one idle second")
         check(f"Pad {_vw}: ...nor once a take is saved", _take <= 5,

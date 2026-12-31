@@ -1487,8 +1487,8 @@ and the posts only fade.
 posts (posts only, as all of Home since the map's step 3; until then their
 drawings shown outside a post too, through Skribl's listing's `authors`:
 docs/INTEGRATION.md), newest first, nothing ranked. After the last of them,
-Blooby, on his own line, and "You're caught up with the people you follow."
-(section 170), then Fresh from everyone: everybody else's, so nothing shows twice. Load more
+a small tick and "You're caught up with the people you follow." (now and then
+it is Blooby, on his own line: section 170), then Fresh from everyone: everybody else's, so nothing shows twice. Load more
 carries on through both (a cursor of Following's own says which part it is
 in). Somebody who follows nobody and is on Following gets a kind card, "You're
 not following anyone yet", how, and Look around (Explore), then everyone's.
@@ -9055,9 +9055,17 @@ and as he drops back the drawing begins to draw itself.
 **Who is shown him.** A post's answer sends its maker to `/p/<id>?note=posted` (`posts.py`
 JUST_POSTED: a new drawing, one as art, one with somebody's post under it, a draw-back, an older
 drawing made a post, and the same one pressed twice; never words by themselves). `leaps()` lets him
-leap there only for its maker, and for ten minutes; the address loses the note at once (`leap.js`),
+leap there only for its maker, and for ten minutes; the address loses the note at once (`posts.js`),
 so a reload, a Back and the address passed on are the page as any other. Nobody else's page has him,
 or his files.
+
+**And only at a moment** (Dec 31; the owner: "things that we do a lot we don't want Blooby showing up
+repeatedly.  He should be sparse, but well placed at unique moments", then "Yes, make him rare that
+way"). From the 30th to the 31st he leapt at every drawing. Now `leaps()` asks what this one is to its
+maker: their very first drawing of their own (the big leap); their first flip (Skribl's word for a
+kind, asked of their newest sixty, once, as a flip goes up); the first time they draw back on
+somebody; and the first thing they put up after a month or more away (`AWAY_LONG`). Every other one
+goes up by itself: the page has no file of his, and the drawing begins to draw itself as it comes.
 
 **Where he leaps from** is measured, never worked out, since it turns on words that wrap and on the
 drawing's shape. On a phone, the top of the drawing, at its right, where the head's words are not.
@@ -9089,8 +9097,16 @@ Checks: `verify_leap.py`.
 The owner's Yes to "The end of Home" on "Where Blooby turns up", and what they asked for on the
 way there: no legs, his own arms, his shoes as they were first drawn, a light behind him in the
 dark. After the last of the people you follow he stands on his purple pen line, as on his card,
-over "You're caught up with the people you follow.", where a small tick was. He waves, blinks, has
-a look about and taps his feet.
+over "You're caught up with the people you follow.", where a small tick is the rest of the time. He
+waves, blinks, has a look about and taps his feet.
+
+**Now and then** (Dec 31, "Yes, make him rare that way"). That line is come to every day, so he is
+there a week or more after he was last met there, and the small tick is in his place between
+(`him.js` turn(); `.is-his`). MET is in sight for a second and a half: a glimpse on the way past is
+not. It is kept on the device (`blooby.met` in its localStorage), since the site has two cookies and
+says so on its rules page, and nothing on the site watches one person; where nothing can be kept he
+is never there. AND NEVER UNDER ANYBODY'S EYES: where that line is on the screen as the page comes it
+stays as it is, and he comes another day.
 
 **He is his own strokes.** `brand/him.webp` is all of him in pieces, each drawn by the real Pad:
 his body, the arm at his side, the other in three moments of a wave, his eyes three ways, his
@@ -9115,15 +9131,18 @@ Checks: `verify_him.py`.
 
 ## 171. Blooby in an empty place (Dec 30)
 
-The owner's Yes to "An empty place" on "Where Blooby turns up". Where there is nothing yet, he looks over the button there, has a look round, comes right up with
-his two round hands on it, and waves. He stays a while, looking about, then goes, and comes again. Near him with a finger, or a mouse, and he ducks.
+The owner's Yes to "An empty place" on "Where Blooby turns up"; and, shown him waving there: "Is there a way to communicate ho hum nothing here rather than Blooby
+saying hey what's up. Not sad but a little expectant?" So where there is nothing yet, he is waiting for it too. He looks over the button there for what there might be,
+comes right up with his two round hands on it and his mouth level, and taps it with one of them, three times; looks aside, and back; blinks once; looks up to where the
+first one would be; sighs; and a while later taps again. (Of three ways filmed: "Tapping the button. That's good", and "Maybe blink once". The others were his cheek on
+his hand, and just his eyes.) Near him with a finger, or a mouse, and he ducks.
 
 **Where.** Nothing in Activity ("Make a drawing"), no letters yet ("Write a letter"), and a new Studio. He is there instead of the small still picture of him those
 pages had, in the same 82px, so nothing on them is further down than it was; a new Studio had none, and he has his own room there, under Draw and Flip and over the
 quiet line. Once there is something there he isn't, and neither are his files (`_him.html`: `him('button')`, `him('line')`, `him_files()`).
 
 **Where there is no button it is his own line he looks over**, drawn first, as a pen draws it: a new Studio, and Letters for somebody who has nobody yet to write to.
-No hand of his is on it: a line is nothing to hold on to, and a hand at each end of one is a small car.
+He taps it with the one hand: one at each end of a line is a small car.
 
 **He is behind it.** What is under the edge isn't seen, his hands lie over the button's own edge, and a press on them is the button's. In the dark his light comes up
 behind the button as he does, round, and goes as he goes; the words stand in front of it.
@@ -9177,26 +9196,35 @@ it is stretched; `python3 harness/tools/blooby.py cloth social/static/brand` dra
 
 Checks: `verify_cloth.py`.
 
-## 174. Blooby looks up over the foot of a blank paper (Dec 30)
+## 174. A face that blinks (Dec 31)
 
-The owner's Yes to "A blank canvas" on "Where Blooby turns up": "He looks up over the bottom of the paper, waiting to see what you'll draw. The moment your pen comes
-down, he's gone." In the Pad and in Flip on Blooby, by themselves and in Make.
+The owner's "Yes" to "Shall I build Blinks for everybody's profile picture on Blooby, with 'Let it blink' in Your face?", the first of three ways pressed on a page
+("A face that moves": it blinks, it is a Flip, its lines breathe). On somebody's own page their face draws itself, as it always has, looks at you, and now and then
+it blinks. A finger kept on it shuts its eyes, and lifted, opens them; a mouse that comes to it is blinked at.
 
-**Quieter than he was there.** After v323 the owner took him off this very spot ("It's too much"), where he stood over "Draw anything" from the first moment. Now it is
-only his eyes, and only once nobody has moved for two and a half seconds over a paper with nothing on it (a second more in a browser that has no idle moment to ask for).
-Whoever opens the Pad and draws never meets him, nor waits for him: nothing of his is asked for until then.
+**Two lines.** Your face (the pen on it), and under how fast it draws, Let it blink: the face, large, and a pen in the inks it was drawn in. You draw your eyes once
+more, closed, right over the open ones, and what is under a line goes as the line is drawn. It need not be eyes: whatever is drawn over a face, the face does (a
+wink, a snail's horns pulled in). Undo gives back a line and what went for it; Pen makes it broad, and the paper is one of the inks, last, so anything can be
+painted out. It says It blinks after that, and the same step draws them again or stops it. On a page where its file did not come the row is not there.
 
-**Gone as you begin.** A finger, a pen or a mouse put down anywhere, on a button too, a key, a mouse come near him, or something on the paper some other way: he is under its
-edge in a tenth of a second, and doesn't come again for that drawing. He catches no touch, and he is no part of the drawing: a line begun right on him is whole.
+**What goes** is Skribl's to find (`lib/faceframe.js` `under()`): each line the new one touches that is no bigger than an eye would be, and what lies in those, or
+most of it. AN EYE THAT WAS PAINTED, WITH NOTHING PAINTED UNDER IT, takes the colour of the face round it, as a lid does, and leaves no hole of paper: asked of the
+picture, a ring of places round the eye (`social/static/blink.js` `lids`).
 
-**One thing at a time, and never over the words.** He doesn't come while a drawer is open, the paper is turned over to its words, another drawing is waiting, or a first visit's "New here?",
-small drawing or Home Screen card is up (that card lies just where he would stand), nor at all on the one visit the first-open hello comes to, nor where the paper is too low for him to stand clear of its words (a phone on its side). A browser that is automated meets him only when it asks
-(`window.__bloobyBlankForce`), as with Skribl's hello.
+**A lid between two drawings** (`lib/faceblink.js`). Down in 78 ms, shut for 70, up in 135; slower under a finger. It comes down over the open eye behind an edge that
+is bowed as a lid is, and the line of the lashes rides on that edge to where it was drawn. It is drawn on the player's own canvas, only where the two differ, and put
+back dot for dot, so a face that is not blinking is the very picture it always was.
 
-**His light** stands behind him where his own dark line would be lost, which the paper's own colour says, not the page's: a dark paper has it, a red or a violet one
-doesn't. It is smaller than in his other places, so that a blank paper is still mostly paper.
+**Kept beside the face, never in it.** `social_blinks` (`blink.py`): the lines, and which of the face's own are not there while they are, over ONE face. The face is not
+posted again, and stopping it leaves nothing behind. A face you only add to (Edit this face) takes its closed eyes along, moved and sized with it; a new one starts with
+its eyes open. It goes with its account. `POST /you/face-blink`, `{"face": the one it was drawn over, "blink": {"lines": [...], "gone": [...]} or null}`: 60 an hour.
 
-**Skribl knows of nobody.** The Pad and Flip have a place for whatever a host has about a blank paper (`blank`, docs/INTEGRATION.md), and when to bring it; Blooby's is
-three files (`backlight.js`, `him.js`, `social/static/blank.js`) and his picture.
+**Where it does not.** Small faces are still everywhere, as they were. Where no motion is wanted, and for somebody whose drawings start with a tap, nothing moves and its
+file is not asked for; nor is it by a page with no such face. Out of sight there is not even a timer. To a screen reader it is the face it was.
 
-Checks: `verify_blank.py`; `verify_hostseams.py` (the place for it).
+**For whoever answers a report** about a person, what their face does is on the card, whole, over the still of it, with a way to take that off alone (kept, shown to nobody).
+
+Your face's sheet stands 84px taller, and is held inside the window now, scrolling within itself where it is taller (a small phone; any phone on its side, where its top had
+been above the screen since it was made).
+
+Checks: `verify_blink.py`.

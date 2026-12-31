@@ -205,7 +205,8 @@ with sync_playwright() as p:
           f"6 -> {REF[6] and round(REF[6], 2)} drawing px ({REF[6] and round(100 * REF[6] / OWN_W, 2)}% of the width), "
           f"40 -> {REF[40] and round(REF[40], 2)} ({REF[40] and round(100 * REF[40] / OWN_W, 2)}%)")
 
-    # ---- by hand, dot for dot: a busy photo that ends inside the drawing, its edges soft on nothing at all --------
+    # ---- by hand, dot for dot: a busy photo that ends inside the drawing, its edges soft on nothing at all, and a
+    # quarter of it see-through (a PNG's may be: a colour counts for as much as it is solid) -------------------------
     # Laid beside a true gaussian of it, worked out the long way. (The browser's own filter is off one by up to 11 parts of 255, so it is no ruler for this.)
     hp = b.new_page()
     hp.add_init_script(NO_FILTER)
@@ -214,7 +215,7 @@ with sync_playwright() as p:
     far = hp.evaluate("""async () => {
         const W = 320, H = 240, cv = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c.getContext('2d', { willReadFrequently: true }); };
         const s = document.createElement('canvas'); s.width = s.height = 208; const g = s.getContext('2d');
-        for (let y = 0; y < 13; y++) for (let x = 0; x < 13; x++) { g.fillStyle = ['#f2e7c9', '#25323f', '#c84c32', '#4f8f7a'][(x * 7 + y * 3) % 4]; g.fillRect(x * 16, y * 16, 16, 16); }
+        for (let y = 0; y < 13; y++) for (let x = 0; x < 13; x++) { const k = (x * 7 + y * 3) % 4; g.globalAlpha = k === 2 ? .4 : 1; g.fillStyle = ['#f2e7c9', '#25323f', '#c84c32', '#4f8f7a'][k]; g.fillRect(x * 16, y * 16, 16, 16); }
         const p = cv(); p.drawImage(s, 56, 16); const d = p.getImageData(0, 0, W, H).data, flat = new Float64Array(d.length), out = {};
         for (let i = 0; i < d.length; i++) flat[i] = i % 4 < 3 ? d[i] * d[i | 3] / 255 : d[i];
         for (const n of [2, 6, 24]) {

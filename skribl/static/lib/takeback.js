@@ -143,17 +143,17 @@
      show. Anything else (a line coming, what an eraser took, ink that is seen through) needs what is UNDER the ink too, as it is seen: the paper, its grain, a photo and
      the water, each on the canvas's own box. What lies over the ink (somebody's lines drawn back on, the grain's shadow, the grid) lies over this as well. */
   function picture(b, under) {
-    var c = sheet(b), g = c.getContext('2d'), size, e, r;
+    var c = sheet(b), g = c.getContext('2d'), size, e, s, r;
     if (!FLIP && under) {
       g.fillStyle = bgColor; g.fillRect(0, 0, b.w, b.h);
       for (e = cv.parentNode.firstElementChild; e && e !== cv; e = e.nextElementSibling) {
-        if (!e.getClientRects().length) continue;
-        g.save(); g.globalAlpha = parseFloat(W.getComputedStyle(e).opacity);
+        s = W.getComputedStyle(e);
+        if (!e.getClientRects().length || s.visibility !== 'visible') continue;      // (a softened photo is not shown itself: the canvas next to it shows it, lib/photoblur.js)
+        g.save(); g.globalAlpha = parseFloat(s.opacity);
         if (e.tagName === 'CANVAS' && e.width && e.height) g.drawImage(e, b.x * e.width / cv.width, b.y * e.height / cv.height, b.w * e.width / cv.width, b.h * e.height / cv.height, 0, 0, b.w, b.h);
         else if (e.tagName === 'IMG' && e.naturalWidth) {
-          if (photoBlur_ > 0 && !('filter' in g)) return null;      // (an iPhone can't soften it in here, and a sharp line of a soft photo would be seen: it changes as it always did)
           size = getCanvasLogicalSize(); g.setTransform(b.k, 0, 0, b.k, -b.x, -b.y); r = W.SkriblPhotoFit.rect(e.naturalWidth, e.naturalHeight, size.width, size.height, { fit: photoFit, offX: photoOffsetX, offY: photoOffsetY, zoom: photoZoom });
-          W.SkriblPhotoBlur.paint(g, e, r, photoBlur_, 1, size.width, size.height);
+          g.drawImage(e, r.x, r.y, r.w, r.h);
         }
         g.restore();
       }

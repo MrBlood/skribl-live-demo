@@ -4308,6 +4308,11 @@ with app.app_context():
             fr.evaluate("() => document.querySelector('.bg-swatch[data-bg=\"#0d0f14\"]').click()")
             pg.wait_for_timeout(200)
             aside16["paper"] = [fr.evaluate("() => String(bgColor).toLowerCase()"), fr.evaluate(TOAST)]
+            # (And its rainbow, which a button of its own lies over once lib/flower.js is here: it opens nothing, and says whose the paper is.)
+            fr.wait_for_function("() => !!document.querySelector('.bg-custom-wrap .fl-door')", timeout=20000)
+            fr.evaluate("() => { (document.getElementById('flipChip') || document.getElementById('toast')).textContent = ''; document.querySelector('.bg-custom-wrap .fl-door').click(); }")
+            pg.wait_for_timeout(200)
+            aside16["rainbow"] = [fr.evaluate("() => !!document.querySelector('.fl')"), fr.evaluate(TOAST)]
             media16 = browsing.way_in(fr, "music")
             fr.evaluate("(sel) => document.querySelector(sel).click()", media16)
             pg.wait_for_timeout(200)
@@ -4322,6 +4327,7 @@ with app.app_context():
                   and aside16["eraser"] == ["pen", "The eraser is off while drawing back. Undo takes back your last line."]
                   and aside16["paste"] == N16 and aside16["dim"] == ["0.4", "0.4", "0.4"]
                   and aside16["paper"] == ["#f6f2ea", "The background is Ana’s."]
+                  and aside16["rainbow"] == [False, "The background is Ana’s."]
                   and aside16["media"][0] != "true" and aside16["media"][1] == "The background and music are Ana’s.",
                   json.dumps(aside16))
 

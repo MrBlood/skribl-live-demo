@@ -1,8 +1,8 @@
 # Next session: where the handoff is
 
 The handoff is the newest "Handoff" entry at the bottom of `DECISIONS.md`
-(as of Dec 30's midday: "Handoff, Dec 30, midday"; "Handoff, Dec 29,
-evening" has everything on the shelf in one list), and how to work is
+(as of Dec 31, late morning: "Handoff, Dec 31, late morning"; "Handoff,
+Dec 29, evening" has everything on the shelf in one list), and how to work is
 `WORKING-AGREEMENTS.md`.
 Read `docs/MISSION.md` first, then that entry, then `START-HERE.md`, as
 WORKING-AGREEMENTS' read order says.
@@ -24,7 +24,8 @@ CAL OPENS IT, once the handoff is on main, and gives the owner its link (the
 owner, Dec 30: "Why aren't you just starting the new session?"). The app allows
 eight in a row opened one by the other, and `get_session` says how many there
 have been (`lineage`: the one of Dec 29's evening, which the owner opened
-themselves, was 0; Dec 30's before dawn was 1, its morning's 2, and the next is 3). At the eighth it is theirs to open again, and they are
+themselves, was 0; Dec 30's before dawn was 1, its morning's 2, its midday's 3, Dec
+31's before dawn 4, and the next is 5). At the eighth it is theirs to open again, and they are
 given this to paste, on this repository, with the effort at max:
 
     Hi Cal, new session. Max effort. Read docs/NEXT-SESSION.md on main and do
@@ -44,32 +45,41 @@ list from the newest handoff:
     said max). If it isn't max, that is your first line to me.
 
     READ FIRST: docs/MISSION.md to the end of "Saying it back"; then in
-    DECISIONS.md "Handoff, Dec 30, midday", whole. WORKING-AGREEMENTS.md
+    DECISIONS.md "Handoff, Dec 31, late morning", whole. WORKING-AGREEMENTS.md
     loads itself. START-HERE.md is long: read the rows your change touches.
     That is all; the rest is looked up.
 
     BEFORE ANYTHING: `git fetch origin main` (this box opens with an older
-    one). Read main's newest runs, every job: Blooby's leap and the end of
-    Home went in last. Look at blooby.app from outside: strangers should see
-    only the "Coming soon." splash, and its files should be main's.
+    one). Read main's newest run, every job (`harness/tools/ghrun.py main`):
+    the undo you can feel, a photo's Blur on an iPhone, and the Flower went in
+    last. Look at blooby.app from outside (`harness/tools/outside.py
+    origin/main`): strangers should see only the "Coming soon." splash, and
+    its files should be main's.
 
-    THEN: what I say of how it works, of Blooby leaping when I post, of him at
-    the end of Home, on my phone or my computer: mend that first. Do not ask
-    for it, just listen.
+    THEN: what I say of the undo, of the Flower and of Blur, on my phone or my
+    computer: mend that first. Do not ask for it, just listen.
 
-    THEN: film the Post clip in How it works once more, with him leaping in
-    it. That is what I liked in the first place.
+    THE PAPERS' OWN RAINBOW WAITS FOR MY WORD: it is built, filmed and checked
+    on a branch of its own (the handoff's 2). Ask me once more, plainly, if I
+    have not said. On a yes it goes in before anything new is opened.
 
-    THEN: his four other places I said yes to: an empty place, the first
-    draw-back, out of the Studio, a blank canvas. One at a time. LOOK AT HIS
-    FIRST PICTURES before you draw him: no fingers, no legs, his own two arms,
-    his shoes open. Film each as I would see it, light and dark, show me, and
-    put it in once I have said yes.
+    THEN: the last of 31: moving profile pictures. Two or three ways on a real
+    page, filmed as I would see it, light and dark, beside how it is now, with
+    your pick and why; and if it can be pressed, a page to press. The handoff
+    has three ways thought of and none drawn. Put it in once I have said yes.
 
-    THEN: THE WIND, which is part way on its own branch. The handoff says what
-    is left of it.
+    THEN, my own order: the pen; words as their own art (13), talked through
+    with me before anything is drawn; a faster first open (30); the lamp; and
+    what needs other people last (29, 32, 22). Leave the pill alone.
 
-    AFTER THAT, my own order, as the handoff has it. Leave the pill alone.
+    IF THE MAKING SHOWS YOU SOMETHING BETTER THAN WHAT YOU PROMISED, make it,
+    say so, and show me. I like that.
+
+    THE FIRST OPEN HAS NO ROOM LEFT. Something new at the start moves
+    something else out of it first. The line is never raised to earn a pass.
+
+    SMALL QUESTIONS WAIT FOR ME in the handoff ("Asked of nobody yet"), each
+    with its default. One at a time, in a quiet moment, never two together.
 
     WHAT YOU START NEXT IS WHAT I NAMED NEXT, and a piece that is written
     and green goes in before the next one is opened.
@@ -78,9 +88,13 @@ list from the newest handoff:
     "still running" notes. A cold read is worth its helper where addresses or
     the way back change; otherwise start none unless I say so.
 
-    A merge may be refused by the session's own auto mode until I allow that
-    one command. Finish everything else first and make it your turn's last
-    call: the app asks me then. Do not look for a way round.
+    ASK ME SO THAT MY YES SAYS WHAT GOES IN AND WHERE ("Shall I put the wind
+    on Blooby?"). A merge may still be refused by the session's own auto mode
+    until I allow that one command. Finish everything else first and make it
+    your turn's last call: the app asks me then. Do not look for a way round.
+
+    TELL ME WHEN IT IS TIME FOR A NEW SESSION before I have to ask, with the
+    hour.
 
     Nothing anybody makes is ever lost to it. Fixes merge on green;
     anything I would see differently, show me first.

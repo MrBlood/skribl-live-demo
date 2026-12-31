@@ -1500,10 +1500,10 @@ is why that file is one of the assets `skribl_inline_assets()` loads.
 blur were the last gap: the editor and `/s/<id>` hang the photo in a real
 `<img>` and let CSS do both, while a feed box has one canvas and did neither,
 so a photo composed at 40% painted opaque in your feed and one composed soft
-painted sharp. They are `globalAlpha` and `ctx.filter` now, and the blur radius
-needs no conversion — canvas filters work in user space and the context is
-already scaled by the device pixel ratio, so `blur(12px)` covers the same
-distance as the editor's `filter: blur(12px)` on a 1x screen and a 2x one.
+painted sharp. The one is `globalAlpha`; the other is `lib/photoblur.js`, which
+the player fetches for a softened photo alone: so many of the drawing's own
+pixels on any screen, with no rim at its edges, and by hand where a canvas has
+no filter of its own, as in Safari on an iPhone.
 
 There is no known fidelity gap now. `verify_inline.py` pins each closure with a
 row that goes red without it — the compositor with a translucent fixture
@@ -2421,6 +2421,26 @@ once at about 4x (read from the paint) and finished at once under Reduce
 Motion, still in the bar and on a Gallery card with no fetch, framed by
 lib/sharecard.js's own sums, replaced, and deleted with an account.
 
+### A face that blinks
+
+What somebody draws once more, right over their face (their eyes, closed), for a moment now and then and under a finger, once the face has drawn itself:
+
+```jinja
+{{ skribl_face(person.face_id, play='once', canvas_w=person.face_w, canvas_h=person.face_h, blink=person.blink) }}
+```
+
+- **`blink`** is its text (JSON), kept by your site beside the face's id, never in the drawing: `{"lines": [["#1f1b2e", x, y, w, dx, dy, dw, ...], ...], "gone": [21, 22]}`.
+  Each line is its ink and its points, tenths of the drawing's own pixels, each as far as it is from the one before, the pen's width with it; `gone` are the
+  drawing's own lines, counted from nothing, that are not there meanwhile, or `[21, "#fbe1c0"]`, there and of that colour. Check it on your server: it is somebody's to send.
+- **It costs a page without one nothing.** `lib/face.js` asks for `lib/faceblink.js` (named on its own tag by `skribl_face_assets()`) the first time a face has a blink. Not
+  come, the face rests.
+- **A finger** kept on the face shuts its eyes. Where something of yours lies over the face and would take the touch (a button), put `data-skribl-face-hold` on what holds both.
+- **Never** under Reduce Motion, nor where your viewer's drawings start with a tap; and a still face takes no notice of it.
+- **To make one**, on the page where a face is made (`skribl_face_maker_assets()` brings the file): `SkriblFaceFrame.under(payload, lines)`, `lines` as
+  `[{ p: [{ x, y, w }] }]`, says which of the drawing's own lines a new one takes the place of; `SkriblFaceBlink.painted(box, payload, gone, lines, k, then)` hands back
+  the drawing with those gone and these over it, painted by its own player's engine; `SkriblFaceBlink.said(lines, gone)` is what to keep, and `.read(text)` gives the
+  lines back. The Skribl site's own is `social/static/blink.js`.
+
 ### A photo to trace
 
 For someone who says "I can't draw myself" (after v330, the owner's "all
@@ -2882,7 +2902,7 @@ all, and the page is Skribl's own, byte for byte. Otherwise, a mapping of:
   signature". The words that name the app the person is in say it too: the
   tab's title, Post's "to Example", the post sheet's line and button, How it
   works' title and its Home Screen and new-version lines, the menu's names for
-  the two editors, and the Pad's empty canvas ("Example records as you go").
+  the two editors, and what a face's and a wrapping paper's canvas says ("Example records as you go").
   And since Dec 13 (the Skribl site's "Blooby on screen, Skribl in the code"),
   every other word that names the app too: the menu's version line ("Example
   Pad · v331"), the first colour ("Example purple"), the music's pick and its

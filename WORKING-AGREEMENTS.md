@@ -61,6 +61,15 @@ not. Never make the owner feel slow for asking.
   catches half-pixel drift by eye. Show "now" beside each option.
 - Give two or three options and **recommend one**, with the reason. If the owner's
   question points to a better option than the ones offered, say so and add it.
+- **IDEAS OF CAL'S OWN ARE WANTED, AND SHOWN LIKE ANY OTHER.** The owner, Dec
+  31, of a color picker whose petals were dabs of the real brush, where circles
+  had been promised: "Yes please it looks great.  I like that you got creative
+  and suggested that improvement.  It looks polished, it's fun, powerful, kind
+  and all things that are good.  If you have great ideas like that, continue to
+  share and innovate". Cal's reading of it, until the owner says otherwise: when
+  the making shows something better than was promised, it is made, said in the
+  same breath as the promise, and shown; and it waits for their yes like
+  anything else.
 - Batch the owner's choices into one short list with defaults, so "all yes" is a
   complete answer. Before bedtime, ask for everything at once. Or, when the
   owner says so ("Ask me one at a time", Nov 29), one question at a time, each
@@ -354,6 +363,27 @@ never had): one arm at his side and one up, as on his icon, or both up. And wher
 two wheels: so it is his eyes and no hands, or he comes right up, his smile with
 him, and then a hand on the edge is a hand.
 
+**If he can communicate the vibe, he should.** The owner, Dec 30, of Blooby on a
+page with nothing in it yet, where Cal had built him waving hello: "Is there a way
+to communicate ho hum nothing here rather than Blooby saying hey what's up.  Not sad
+but a little expectant?"; and once he waited there, tapping the button: "The middle
+is good and I want to use that authentic interaction with Blooby.  If he can
+communicate the vibe, he should". Cal's reading of it, until the owner says
+otherwise: where a page has a mood (waiting, glad, sorry, done) he says it by what he
+does, as somebody who is there in it with you, and never greets you at it or performs
+for you; the words beside him then say only what he can't; and he is still rare,
+quiet and out of the way ("It's too much" was said of him once, over every blank
+canvas). A mood of his is filmed on the real page, two or three ways, before it is
+built. AND HE IS RARE, the same evening, shown him looking over the foot of a blank
+paper: "Always keep in mind, things that we do a lot we don't want Blooby showing up
+repeatedly.  He should be sparse, but well placed at unique moments". Cal's reading of
+it, until the owner says otherwise: a first, a finish and something waited for are his;
+what somebody does every day (begin a drawing, open a page, get to the end of one) is
+not, however well he does it there. So a new place of his is asked first how often
+somebody who is on Blooby every day would meet him in it, and its film says the answer.
+(Dec 31, "Yes, make him rare that way": he leaps at a first, or the first in a month, and
+is at the end of Home once a week at most.)
+
 **A mark is a real stroke, never a tracing.** The owner, of the flourish
 under "draw themselves", traced from their own picture: "It looks fake and
 cheesy... The flourish is just too perfect" (Dec 11), and "It looks
@@ -487,7 +517,7 @@ code they describe changes; a config check before a release) and not its maratho
 ## Start here (read order for a new session)
 
 0. **`docs/MISSION.md`**: what we're doing here, in the owner's own words:
-   the mission, the vibe, every principle, and 236 of their quotes with their
+   the mission, the vibe, every principle, and 243 of their quotes with their
    sources. Read it first, and be ready to say it back to the owner. Then the
    newest "Handoff" entry at the bottom of `DECISIONS.md`: where things stand.
 1. **`START-HERE.md`**: the session primer and the tree's current state. Its
@@ -510,15 +540,19 @@ code they describe changes; a config check before a release) and not its maratho
 Conversations are not the memory; these files are. Prefer a fresh session
 reading them over a long one carrying a compacted summary. AND OFFER IT: on Dec
 23 the owner had to ask ("We've compacted the conversation a bunch is there a
-way to start another session?"). At a natural stop in a long session, say so
-and offer the handoff, before it is asked. (Dec 24, again: the stop was a
-merge at 3:44 PM, and the owner asked at 4:35. Dec 26, a third time: the
-conversation had been shortened once, and the owner asked first, "We should
-start a new session when you can".) AND CAL OPENS IT. (Dec 30, told that it was
-time and given a line to paste: "Why aren't you just starting the new session?")
-Once the handoff is on main, open the next one, at max effort, read its level
-back, and give the owner its link; what waited on their yes is finished where
-the yes was given.
+way to start another session?"). At a natural stop in a long session, say so and
+offer the handoff, before it is asked. (Dec 24, again: the stop was a merge at
+3:44 PM, and the owner asked at 4:35. Dec 26, a third time: the conversation had
+been shortened once, and the owner asked first, "We should start a new session
+when you can". Dec 31, a fourth: shortened at 8:29, the hour was in Cal's plan
+and in no message, and at 9:15 the owner asked. So THE FIRST MESSAGE AFTER A
+CONVERSATION HAS BEEN SHORTENED SAYS THE HOUR.) AND CAL OPENS IT. (Dec 30, told
+that it was time and given a line to paste: "Why aren't you just starting the
+new session?") (Dec 31, asked for beforehand: "let me know about when to tidy up
+and start a new session". The hour of it is said with the last piece: "about
+6:15 AM".) Once the handoff is on main, open the next one, at max effort, read
+its level back, and give the owner its link; what waited on their yes is
+finished where the yes was given.
 
 ## How work ships here
 
@@ -673,6 +707,14 @@ that local run is what justifies CI's PR-side trim.
   drawn on while its later files come, one behind the other: a call from an early
   one into a later one says `window.name &&` first. (#1474: the first line lost;
   `verify_padopen` holds a file back and draws.)
+- **WHAT IS LAID OVER A CONTROL TAKES ITS REFUSALS WITH IT**: the control's id
+  and its class are looked for in every script, and what each asks of it is
+  asked of the new thing too. (The Flower, Dec 31, before anybody met it: a
+  button of its own over the rainbow walked around "The background is
+  theirs.", and a draw-back's paper opened a flower that changed nothing.
+  `verify_socialdrawback` 16.) AND A THING THAT CAN BE OPENED IS CLOSED BY
+  ESCAPE FROM EACH WAY IN: opened with a mouse, the keys are nowhere, and a
+  listener of its own hears nothing.
 - **WHAT MAKES A VIDEO RUNS EVERY SUITE THAT MAKES ONE**: `grep -l
   "exportVideo\|SkriblMp4\|MAKE_VIDEO" harness/*.py`, and read the scripts of the
   lanes that run only after a merge (`firefox_smoke.py`, `webkit_smoke.py`):
@@ -714,7 +756,10 @@ that local run is what justifies CI's PR-side trim.
   nothing said, where that one file did not come. `verify_flipbytes` 10 and 11.)
   AND WHAT TAKES A BUTTON'S PLACE ASKS WHETHER ITS OWN FILES CAME, and gives the
   place back where they did not. (The side tabs, Dec 28, read cold: four tabs
-  that did nothing, and Photo and music nowhere. `verify_sidetabs` 12.)
+  that did nothing, and Photo and music nowhere. `verify_sidetabs` 12. Dec 30,
+  the fan of papers in Undo's place: this rule was here, two days old, nobody
+  asked it, and there was no Undo. THE RULES THAT NAME WHAT A CHANGE TOUCHES
+  ARE READ AGAIN BEFORE ITS LONG RUN, each asked of it. `verify_start` 2.)
 - **A CHANGE TO TEXT'S DRAWER RUNS `verify_text` AND `verify_bloobyletters`**, whichever style it is for: the first
   names the styles, the kept settings and every button's size, the second his letters, both outlines and the file that
   comes after the page. (Dec 26: each caught what the other did not.)
@@ -791,6 +836,9 @@ that local run is what justifies CI's PR-side trim.
   together). Its first day it found four faults nothing here could show. It is
   slow (a key a second) and has no finger, no dictation and no owner's eye.
   AND A LAB JOB'S "SUCCESS" IS ITS LAST COMMAND'S: its count is read in its log.
+  AND A "NOT TESTED HERE: AN iPHONE" IN THE RECORD THAT IT CAN ANSWER IS ASKED OF
+  IT WHEN IT IS MET. (Dec 31: a photo's Blur had done nothing on an iPhone for
+  three weeks, under those very words.)
 - **WHAT ONE PAGE KEEPS FOR ANOTHER IS ASKED OF THE iPHONE'S ENGINE, IN THE
   APP, WITH ITS WORKERS THERE, before a word of it is said to the owner.**
   WebKit keeps three sets of copies (for a page with a service worker behind
@@ -835,7 +883,15 @@ blank page as full, imports that parsed but did not import.)
   one told to imitate it (`device_scale_factor`), which rounds as no screen
   does: on Dec 28 an imitated 125% showed a drawer soft that is crisp on a
   real one. AND A SIZE IN THIRDS OF A PX IS ONE A BROWSER ROUNDS, up and to the
-  left: what has to be even is whole dots (css `round()` by `--edge`).
+  left: what has to be even is whole dots (css `round()` by `--edge`). AND AN SVG
+  AND A CANVAS LAID OVER IT ARE HALF A PX APART IN THE iPHONE'S ENGINE wherever
+  they stand at a half: one is drawn at its true half, the other on a whole one
+  (Dec 30, a line of writing that moved as it began to go). What must not move is
+  one element from beginning to end.
+- **TWO THINGS ARE CALLED THE SAME ONCE EACH HAS BEEN OPENED AS IT IS MET**, and
+  the one screen laid on the other at several moments; never with one's own
+  numbers handed to both. (Dec 30, "Is the mist the exact same as in artifact?":
+  Cal had said so, and its violet was up to 7 parts in 255 off.)
 - **Mutate per COMPONENT, not once per change.** One revert can go red for one
   part while another part's assertion pins nothing. **When two surfaces share a
   fix, they may need DIFFERENT assertions**: pin the one that can fail the

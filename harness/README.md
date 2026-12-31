@@ -347,7 +347,7 @@ stays a sleep.
   the dark; alive in sight and only there, and still where less motion is asked
   for; brought by Load more; no gap where he never comes. And in an empty place,
   behind the button or his own line: all he does there, read at every step of a
-  clock of its own; his hands on the button, and a press on them the button's;
+  clock of its own, his taps, his one blink, where he looks and his sigh; his hands on the button, and a press on them the button's;
   he ducks from a finger and waits for a mouse to go; his light comes and goes
   as he does. And holding up the first draw-back on you: once, the very first and
   no other; whole in his hands whatever its shape; up in one glide, then still but
@@ -359,22 +359,32 @@ stays a sleep.
   cloth and the bare paper on the other; off as one glide, then the piece whole for
   a second, then it draws itself; off at once for a touch or a key; and there all
   the same where a picture or the script never comes. CLOTH_ONLY=<n>[,<m>].
-- `verify_blank.py` — Blooby looks up over the foot of a blank paper, in the Pad and
-  Flip: nothing of his asked for while a hand moves, nor for two and a half seconds
-  after; his eyes and no more of him, no hand, nothing of him under the edge; the
-  paper, its words and the page where they were; gone in a tenth of a second or so for
-  a finger, right on him or on a button, a key, a mouse come near, another size, the
-  dot whole and nothing else on the paper, and not again; no touch caught; a light
-  behind him on a dark paper and on no other; on nine sizes of screen clear of the
-  words, or not there; not beside a drawer, a waiting drawing or a first visit's hint;
-  still where less motion is asked for. BLANK_ONLY=<n>[,<m>].
+- `verify_start.py` — a paper with nothing on it to start with: "Draw anything" there from the first
+  frame, read, and gone to mist where it stood; the fan of papers in Undo and Redo's place, the four up
+  over the bar, one picked and the page turned to it; Post once there is something to post. Both
+  editors, its own practice site; `START_ONLY=<n>` runs one part, `START_ENGINE=webkit` asks another
+  engine. (Until Dec 30 the papers stood on the canvas, and verify_theme held them.)
+- `verify_flower.py` — the rainbow in a drawer opens into a flower of inks: all of it in the drawer and on
+  the screen at six sizes; every petal of a ring as large as the next, as painted; each one pressed gives
+  the colour it shows; a slide, the stroke from light to dark, and any colour a screen has; the device's
+  own colours one press away in it; folded, nothing left; the keys, no motion wanted, its file or its look
+  lost. Both editors, and the words' ink; `FLOWER_ONLY=<n>` runs one part, `FLOWER_ENGINE=webkit` asks
+  another engine.
+- `verify_takeback.py` — an undo you can feel: a line taken back runs back along itself and one put
+  back is drawn again, every dot of every frame as it was or as it will be, on plain paper, a grained
+  one, a photo and a soft one, with a marker, an eraser and a wash; a mirror's halves together and a
+  Fill the last of it first; nobody waiting for it; a finger kept on it going on, and letting go; no
+  motion wanted; the file lost. Both editors, its own practice site, in a browser that is itself at
+  its scale (one told to imitate it is half a dot out); `TAKEBACK_ONLY=<n>` runs one part,
+  `TAKEBACK_ENGINE=webkit` asks another engine.
 - `verify_leap.py` — Blooby leaps as a drawing goes up: for its maker alone,
   once, and never for words by themselves; held at his highest, on a phone and a
   desk, by day and in the dark, a wide drawing or a tall one, an ordinary one or
   the very first, he is whole and not a dot of the drawing is different for him
   or for his light, and a long name as bright as it was; nothing in his shoes, and their line dark on the light; the
   drawing begins as he drops back, and plays all the same where his picture never
-  comes; a glide, and with no motion wanted a fade. LEAP_ONLY=<n>[,<m>].
+  comes; a glide, and with no motion wanted a fade; and only at a moment, a
+  first or the first in a month, every other going up by itself. LEAP_ONLY=<n>[,<m>].
 - `verify_bloobyhelp.py` — How it works on Blooby is Blooby's: all it says in
   the Pad and in Flip, alone and inside what somebody is writing, has no word
   of Skribl's by itself; every place that teaches posting says where it goes
@@ -2197,6 +2207,14 @@ stays a sleep.
   fetched; a visitor seeing it, for a face drawn in a second and one drawn in a
   minute; Reduce Motion; what is refused, and one that did not reach the account.
   `PACE_PART=<n>[,<m>]` runs those sections.
+- `verify_blink.py` — a face that blinks (docs/SOCIAL-SITE.md section 174), on a
+  server of its own, with a finger: the row and its step, on small phones, one on
+  its side and a computer; what goes under a closed eye and what does not, a
+  painted eye taking the colour round it, Undo dot for dot; kept beside the face;
+  the lid, every frame of it by a clock that is held; a finger on it; where it
+  does not blink; a face added to, a new one, another pace, stopped; what is
+  refused; a report; an account that goes; its file lost.
+  `BLINK_PART=<n>[,<m>]` runs those sections.
 - `verify_keepsheet.py` — what is put on the Post sheet is kept with the drawing
   (docs/SOCIAL-SITE.md section 147), on a server of its own, with a real pen on
   the Pad's and Flip's own pages and over the site's: the wrap (a ready-made

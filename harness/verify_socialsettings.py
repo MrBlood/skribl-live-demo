@@ -2186,10 +2186,15 @@ with sync_playwright() as p:
             says = lambda place: pg.evaluate("(k) => document.querySelector(`[data-set-line=\"${k}\"]`).textContent.trim()", place)  # noqa: E731
 
             def tap(place, sel):
-                """Press `sel`, wait for its answer, and say what the row says."""
-                with pg.expect_response(lambda r: "/you/" in r.url and r.request.method == "POST", timeout=15000):
+                """Press `sel`, wait for its answer and for the row to say it, and say what the row says. (The page reads its answer after
+                it has come: 150 ms was allowed for that, and one of main's machines took longer, Dec 31.)"""
+                with pg.expect_response(lambda r: "/you/" in r.url and r.request.method == "POST", timeout=15000) as got:
                     pg.click(sel)
-                pg.wait_for_timeout(150)
+                try:
+                    pg.wait_for_function("([k, t]) => document.querySelector(`[data-set-line=\"${k}\"]`).textContent.trim() === t",
+                                         arg=[place, got.value.json()["line"]], timeout=5000)
+                except Exception:  # noqa: BLE001 (never told: the row below says so)
+                    pass
                 return says(place)
             go(pg, "/you/watching")
             w = [says("watching")] + [tap("watching", f"[data-wt-switch={k}] [data-choice={c}]") for k, c in (("start", "fit"), ("sound", "on"), ("self", "tap"))]

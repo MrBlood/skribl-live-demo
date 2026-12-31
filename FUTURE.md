@@ -1961,6 +1961,10 @@ B, the one stroke under the words, came down until this is built.
   fades (owner: "Maybe on last bounce it splatters into small parts that
   disappear?", then "Yes, build it, all yes"); with Reduce Motion it does not
   come. The mark stays the hello. The smaller line stays as it was.
+- **SINCE DEC 30** ("There's got to be a better way to start out than with the canvas covered and cluttered with stuff"; "I like 3. , but
+  draw anything fades vaporizes to 1"; DECISIONS, "A paper with nothing on it, built"): the words are there as it opens and go to mist, the
+  smaller line is gone, the papers are a fan in the bar and Post waits for something to post. If the mist wears thin, as the writing did in a
+  week: once a day.
 - **IF WE NEED SOMETHING ELSE:** a little doodle under the words that changes
   each visit (the owner likes the spiral), but "we'd need tons of Skribls to
   keep them fresh": it waits for a big set of recorded doodles.
@@ -3208,7 +3212,7 @@ Later, when it's calm
     (`him.js`). LEFT, one at a time, each filmed (`harness/tools/clockfilm.py`)
     and shown before it goes in:
       a. AN EMPTY PLACE (no letters yet, nothing in Activity, a new Studio): he
-         looks over the button, comes up and waves; near him with a finger, and
+         looks over the button, comes up and waits, tapping it; near him with a finger, and
          he ducks. BUILT Dec 30 (docs/SOCIAL-SITE.md, section 171), and over his
          own line where there is no button.
       b. THE FIRST DRAW-BACK on you: he comes up holding theirs, still, and
@@ -3218,15 +3222,27 @@ Later, when it's calm
          the leap's place that once. BUILT Dec 30 (docs/SOCIAL-SITE.md,
          section 173).
       d. A BLANK CANVAS: his eyes over the foot of the paper, looking up at it,
-         gone the moment a pen comes down. BUILT Dec 30 (docs/SOCIAL-SITE.md,
-         section 174), through a place Skribl has for a host's own
-         (docs/INTEGRATION.md, `blank`).
+         gone the moment a pen comes down. BUILT Dec 30 AND NOT GOING IN: "He
+         should be sparse, but well placed at unique moments". It is whole on
+         `cal/blooby-blank`; the paper has nothing on it instead.
+    MADE RARE Dec 31 ("Yes, make him rare that way"): the leap at a first, or
+    the first in a month; the end of Home once a week at most.
     How he peeks, ducks, lifts and pulls is on the pages themselves, and in
     harness/lab/about on `cal/lab-iphone-engine`. What he never has, and that a
     new pose begins from one he has been drawn in: WORKING-AGREEMENTS.
 35. N6 Little touches from the first brief: undo you can feel, a colour
-    picker that blooms, export progress drawn as a sketch filling in.
-36. I10 Animated profile pictures.
+    picker that blooms, export progress drawn as a sketch filling in. THE
+    FIRST BUILT Dec 31 (`lib/takeback.js`): a line taken back runs back the
+    way it came, and a finger kept on Undo goes on. THE SECOND the same day
+    (`lib/flower.js`): the rainbow opens into a flower of inks. The papers'
+    own rainbow, over an empty canvas, opens it on `cal/the-papers-flower`:
+    shown, and waiting for the owner's word.
+36. I10 Animated profile pictures. Three ways made and shown Dec 31: it
+    blinks, it is a Flip of yours, its lines breathe. BLINKS IS BUILT ("Yes",
+    Dec 31): your eyes drawn once more, closed, over the open ones
+    (SOCIAL-SITE section 174). Not built, and not asked for since: a Flip of
+    yours as your face (Flip has no face mode; twelve pages were drawn for it),
+    and lines that breathe.
 37. W4 Several loops in one Flip (6k).
 38. W3 Two layers, rough and clean (section 4, its second idea; 6d).
 39. S3 Smudge that carries ink (6f).

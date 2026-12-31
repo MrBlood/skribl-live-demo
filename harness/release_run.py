@@ -355,7 +355,9 @@ BATCHES = [
     ["verify_bloobyhelp.py"],              # in process, a database of its own, and in a browser
     ["verify_leap.py"],                    # measures — his leap, frame by frame
     ["verify_cloth.py"],                   # measures — the cloth he pulls off, dot by dot and frame by frame
-    ["verify_blank.py"],                   # measures — his eyes over a blank paper, step by step of a held clock
+    ["verify_start.py"],                   # measures — a new paper's words going to mist and its page turning, frame by frame
+    ["verify_flower.py"],                  # measures — its petals, as painted, and what each gives
+    ["verify_takeback.py"],                # measures — a line going back and coming, every dot of every frame, and a finger's hold
     ["verify_him.py"],                     # measures — him at the end of Home, every time he is painted
     ["verify_latestore.py"],               # measures -- a store that refuses what a flip kept there, and each save after it
     ["verify_postwords.py"],               # measures -- two tabs of one browser, as verify_twotabs

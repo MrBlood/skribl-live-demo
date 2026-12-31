@@ -573,6 +573,11 @@ def init_social(app, *, session=None, url_prefix="", skribl_blueprint="skribl"):
     bp.add_app_template_filter(_face_secs, "face_secs")
     bp.add_app_template_global(FACE_SECS, "FACE_SECS")
 
+    # WHAT THEIR FACE DOES WHEN IT BLINKS (blink.py): asked only by the pages where
+    # it draws itself, a filter on the person as its pace is.
+    from .blink import said_of as _said_of
+    bp.add_app_template_filter(_said_of, "face_blink")
+
     # A PERSON'S LINK as the page says it (accounts.link_shown: no https://
     # in front), a filter for the same reason.
     from .accounts import link_shown as _link_shown

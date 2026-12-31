@@ -16,7 +16,7 @@ What each row pins, and what it replaced:
   * a second pointer mid-stroke neither restarts nor joins it (the ownership
     rule Flip already had);
   * two fingers on the canvas pinch-zoom and draw nothing;
-  * ...and two that start on the empty canvas's papers too (Pad and Flip),
+  * ...and two that start in the middle of an empty canvas, on its words or where they were,
     where a thumb resting off the drawing is still not a second finger;
   * an Apple-Pencil-like pen varies the width, and a finger does not -- the
     end-to-end plumbing verify_pressure could only mark UNVERIFIED while Pad
@@ -424,16 +424,12 @@ with sync_playwright() as sp:
     check("no page errors from the phone pinch", not perrs, "; ".join(perrs[:2]))
     pctx.close()
 
-    # A PINCH THAT STARTS ON A PAPER IS A PINCH (Dec 12). The empty canvas's
-    # papers sit in its middle, where a pinch starts, and a contact belongs to
-    # what it landed on: a finger on a paper was not the canvas's, so a pinch
-    # begun there magnified nothing, and its moving finger was handed to the
-    # canvas as a stroke (lib/paperpick.js): lines where the person meant to
-    # zoom. Four papers put two of them under the phone pinch above. The row
-    # is marked data-on-canvas and lib/canvaszoom.js counts it as the canvas;
-    # a thumb resting off the drawing is still not a second finger. Both
-    # editors, real touches on a phone, a fresh page for each gesture.
-    print("\nPOINTER PAD AND FLIP — a pinch that starts on a paper is a pinch")
+    # A PINCH IN THE MIDDLE OF AN EMPTY PAPER IS A PINCH, its words there or not: a pinch starts in the middle,
+    # and from Dec 11 to Dec 30 a new drawing's papers sat there, whose contacts were theirs and not the
+    # canvas's (a pinch begun on one drew lines). Nothing is on the canvas to be touched now (verify_start); a
+    # thumb resting off the drawing is still not a second finger. Both editors, real touches on a phone, a
+    # fresh page for each gesture.
+    print("\nPOINTER PAD AND FLIP — a pinch in the middle of an empty paper is a pinch")
     QTHUMB = (8, 870)                    # at the foot of the glass, off the drawing, as above
     for name, route in (("Pad", "/skribl-pad"), ("Flip", "/flip")):
         qerrs = []
@@ -448,7 +444,8 @@ with sync_playwright() as sp:
             g = p.evaluate("""() => {
                 const mid = (o) => { const r = o.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
                 const s = document.querySelector('#canvas, #pad').getBoundingClientRect();
-                return { papers: [...document.querySelectorAll('[data-paper-pick] .paper-opt')].map(mid),
+                const w = mid(document.querySelector('.canvas-empty-hint'));
+                return { words: [[w[0] - 40, w[1]], [w[0] + 40, w[1]]],
                          plain: [s.left + s.width / 2, s.top + s.height * 0.25] }; }""")
             return c, p, c.new_cdp_session(p), g
 
@@ -458,13 +455,15 @@ with sync_playwright() as sp:
             cdp.send("Input.dispatchTouchEvent",
                      {"type": kind, "touchPoints": [{"x": x, "y": y, "id": i} for i, (x, y) in pts]})
 
-        QSTATE = """() => ({ zoom: ZoomView.get().zoom, papers: document.querySelectorAll('[data-paper-pick] .paper-opt').length,
+        QSTATE = """() => ({ zoom: ZoomView.get().zoom, words: document.querySelector('.canvas-empty-hand').getClientRects().length > 0,
             strokes: (typeof serializeFlip === 'function' ? serializeFlip({}).frames[0] : serializeSkribl().frames[0]).strokes.length })"""
 
-        def qspread(on_papers):
+        def qspread(both, late=False):
             c, p, cdp, g = qopen()
-            a = g["papers"][1]
-            z = g["papers"][2] if on_papers else g["plain"]
+            if late:      # (their words gone to mist)
+                p.wait_for_function("() => document.querySelector('.canvas-empty-hand').getAttribute('data-state') === 'gone'")
+            a = g["words"][0]
+            z = g["words"][1] if both else g["plain"]
             qtouch(cdp, "touchStart", [(1, a)])
             qtouch(cdp, "touchStart", [(1, a), (2, z)])
             mx, my = (a[0] + z[0]) / 2, (a[1] + z[1]) / 2
@@ -479,14 +478,14 @@ with sync_playwright() as sp:
             return st
 
         s1 = qspread(False)
-        check(f"{name}: a pinch with one finger on a paper and one on the canvas magnifies, and draws nothing",
-              s1["papers"] == 4 and s1["zoom"] > 1.1 and s1["strokes"] == 0, str(s1))
-        s2 = qspread(True)
-        check(f"{name}: ...and with both fingers on papers",
-              s2["zoom"] > 1.1 and s2["strokes"] == 0, str(s2))
-        # The thumb's rule holds on a paper too: a finger moving from one draws.
+        check(f"{name}: a pinch with one finger on the words of an empty paper and one above them magnifies, and draws nothing",
+              s1["zoom"] > 1.1 and s1["strokes"] == 0, str(s1))
+        s2, s2l = qspread(True), qspread(True, late=True)
+        check(f"{name}: ...and with both fingers on them, or where they were",
+              s2["zoom"] > 1.1 and s2["strokes"] == 0 and s2l["zoom"] > 1.1 and s2l["strokes"] == 0 and not s2l["words"], f"{s2} {s2l}")
+        # The thumb's rule holds there too: a finger moving from one draws.
         c, p, cdp, g = qopen()
-        px, py = g["papers"][1]
+        px, py = g["words"][1]
         qtouch(cdp, "touchStart", [(9, QTHUMB)])
         qtouch(cdp, "touchStart", [(9, QTHUMB), (1, (px, py))])
         for k in range(1, 9):
@@ -496,9 +495,9 @@ with sync_playwright() as sp:
         p.wait_for_timeout(300)
         s3 = p.evaluate(QSTATE)
         c.close()
-        check(f"{name}: ...but with a thumb resting off the drawing, one finger moving from a paper draws, unmagnified",
+        check(f"{name}: ...but with a thumb resting off the drawing, one finger moving from there draws, unmagnified",
               s3["zoom"] < 1.01 and s3["strokes"] >= 1, str(s3))
-        check(f"{name}: no page errors from the pinches on the papers", not qerrs, "; ".join(qerrs[:2]))
+        check(f"{name}: no page errors from the pinches there", not qerrs, "; ".join(qerrs[:2]))
 
     print("\nPOINTER PAD — a pen's pressure reaches the line; a mouse's does not")
     ctx, pg, errs, box = fresh(b)
