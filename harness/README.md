@@ -370,7 +370,8 @@ stays a sleep.
   the very first, he is whole and not a dot of the drawing is different for him
   or for his light, and a long name as bright as it was; nothing in his shoes, and their line dark on the light; the
   drawing begins as he drops back, and plays all the same where his picture never
-  comes; a glide, and with no motion wanted a fade. LEAP_ONLY=<n>[,<m>].
+  comes; a glide, and with no motion wanted a fade; and only at a moment, a
+  first or the first in a month, every other going up by itself. LEAP_ONLY=<n>[,<m>].
 - `verify_bloobyhelp.py` — How it works on Blooby is Blooby's: all it says in
   the Pad and in Flip, alone and inside what somebody is writing, has no word
   of Skribl's by itself; every place that teaches posting says where it goes

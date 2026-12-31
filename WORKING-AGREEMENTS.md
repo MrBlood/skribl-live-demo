@@ -372,6 +372,8 @@ it, until the owner says otherwise: a first, a finish and something waited for a
 what somebody does every day (begin a drawing, open a page, get to the end of one) is
 not, however well he does it there. So a new place of his is asked first how often
 somebody who is on Blooby every day would meet him in it, and its film says the answer.
+(Dec 31, "Yes, make him rare that way": he leaps at a first, or the first in a month, and
+is at the end of Home once a week at most.)
 
 **A mark is a real stroke, never a tracing.** The owner, of the flourish
 under "draw themselves", traced from their own picture: "It looks fake and

@@ -1487,8 +1487,8 @@ and the posts only fade.
 posts (posts only, as all of Home since the map's step 3; until then their
 drawings shown outside a post too, through Skribl's listing's `authors`:
 docs/INTEGRATION.md), newest first, nothing ranked. After the last of them,
-Blooby, on his own line, and "You're caught up with the people you follow."
-(section 170), then Fresh from everyone: everybody else's, so nothing shows twice. Load more
+a small tick and "You're caught up with the people you follow." (now and then
+it is Blooby, on his own line: section 170), then Fresh from everyone: everybody else's, so nothing shows twice. Load more
 carries on through both (a cursor of Following's own says which part it is
 in). Somebody who follows nobody and is on Following gets a kind card, "You're
 not following anyone yet", how, and Look around (Explore), then everyone's.
@@ -9055,9 +9055,17 @@ and as he drops back the drawing begins to draw itself.
 **Who is shown him.** A post's answer sends its maker to `/p/<id>?note=posted` (`posts.py`
 JUST_POSTED: a new drawing, one as art, one with somebody's post under it, a draw-back, an older
 drawing made a post, and the same one pressed twice; never words by themselves). `leaps()` lets him
-leap there only for its maker, and for ten minutes; the address loses the note at once (`leap.js`),
+leap there only for its maker, and for ten minutes; the address loses the note at once (`posts.js`),
 so a reload, a Back and the address passed on are the page as any other. Nobody else's page has him,
 or his files.
+
+**And only at a moment** (Dec 31; the owner: "things that we do a lot we don't want Blooby showing up
+repeatedly.  He should be sparse, but well placed at unique moments", then "Yes, make him rare that
+way"). From the 30th to the 31st he leapt at every drawing. Now `leaps()` asks what this one is to its
+maker: their very first drawing of their own (the big leap); their first flip (Skribl's word for a
+kind, asked of their newest sixty, once, as a flip goes up); the first time they draw back on
+somebody; and the first thing they put up after a month or more away (`AWAY_LONG`). Every other one
+goes up by itself: the page has no file of his, and the drawing begins to draw itself as it comes.
 
 **Where he leaps from** is measured, never worked out, since it turns on words that wrap and on the
 drawing's shape. On a phone, the top of the drawing, at its right, where the head's words are not.
@@ -9089,8 +9097,16 @@ Checks: `verify_leap.py`.
 The owner's Yes to "The end of Home" on "Where Blooby turns up", and what they asked for on the
 way there: no legs, his own arms, his shoes as they were first drawn, a light behind him in the
 dark. After the last of the people you follow he stands on his purple pen line, as on his card,
-over "You're caught up with the people you follow.", where a small tick was. He waves, blinks, has
-a look about and taps his feet.
+over "You're caught up with the people you follow.", where a small tick is the rest of the time. He
+waves, blinks, has a look about and taps his feet.
+
+**Now and then** (Dec 31, "Yes, make him rare that way"). That line is come to every day, so he is
+there a week or more after he was last met there, and the small tick is in his place between
+(`him.js` turn(); `.is-his`). MET is in sight for a second and a half: a glimpse on the way past is
+not. It is kept on the device (`blooby.met` in its localStorage), since the site has two cookies and
+says so on its rules page, and nothing on the site watches one person; where nothing can be kept he
+is never there. AND NEVER UNDER ANYBODY'S EYES: where that line is on the screen as the page comes it
+stays as it is, and he comes another day.
 
 **He is his own strokes.** `brand/him.webp` is all of him in pieces, each drawn by the real Pad:
 his body, the arm at his side, the other in three moments of a wave, his eyes three ways, his
