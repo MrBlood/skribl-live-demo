@@ -70,6 +70,8 @@
     tostudio: {{ skribl_asset('lib/tostudio.js') | tojson }},
     textlook: {{ skribl_asset('lib/textlook.js') | tojson }},
     takeback: {{ skribl_asset('lib/takeback.js') | tojson }},
+    flower: {{ skribl_asset('lib/flower.js') | tojson }},
+    flowercss: {{ skribl_asset('flower.css') | tojson }},
     {%- if bloob_goes|default(false) %}
     describe: {{ skribl_asset('lib/describe.js') | tojson }},
     describecss: {{ skribl_asset('describe.css') | tojson }},
@@ -149,7 +151,7 @@
     var idle = function (f) { if (window.requestIdleCallback) window.requestIdleCallback(f, { timeout: 4000 }); else setTimeout(f, 1200); };
     var moves = ['pointerdown', 'pointermove', 'keydown'], t;
     function come() { window.skriblLoadHelp().catch(function () { /* asked for again as it is needed */ }); }
-    idle(function () { window.skriblLoadVendor('takeback').catch(function () { /* Undo is what it was */ }); });
+    ['takeback', 'flower'].forEach(function (n) { idle(function () { window.skriblLoadVendor(n).catch(function () { /* Undo, or the rainbow, is what it was */ }); }); });
     {#- Its own address asks for it (?help=1, the site's rows for a visitor: lib/ask.js opens it as it starts). #}
     if (/[?&]help=1(&|$)/.test(location.search)) { come(); return; }
     function deaf() { clearTimeout(t); moves.forEach(function (e) { document.removeEventListener(e, still, true); }); }
