@@ -2890,10 +2890,10 @@ with sync_playwright() as p_:
         reach_c, kept_c = inside(frame_c)
         titles = [d["title"] for d in doors]
         ed = doors[0] if doors else {}
-        check("Edit this face is the first of Your face's four doors once there is a face (the others as before), saying"
+        check("Edit this face is the first of Your face's five doors once there is a face (the others as before, and Let it blink), saying"
               " what it does; it opens the Pad with the face in it, every line, Keep drawing showing the way on; a line"
               " added, Use brings the circle, and the face kept has both, every line inside its circle",
-              titles == ["Edit this face", "Draw a new one", "Trace a photo", "Use one you made"] and ed.get("edit")
+              titles == ["Edit this face", "Let it blink", "Draw a new one", "Trace a photo", "Use one you made"] and ed.get("edit")
               and ed.get("words") == "Add to it, undo or erase, then fit it in the circle." and ed.get("h", 0) >= 44
               and had > 10 and loaded == had and pill and added > loaded
               and bool(face_c) and face_c != face_b and kept_c == added and reach_c is not None and reach_c <= 0.5,
@@ -2954,17 +2954,19 @@ with sync_playwright() as p_:
             return (len(row) >= 2 and max(r["y"] for r in row) - min(r["y"] for r in row) <= 1
                     and all(a["x"] < b_["x"] for a, b_ in zip(row, row[1:])) and all(r["w"] >= 44 and r["h"] >= 44 for r in row)
                     and all(r["said"] for r in row))
-        lead, rest = (d_face[0] if d_face else {}), d_face[1:]
-        check("with a face, Your face leads with it: Edit this face, the sheet's one big door (twice any other's"
+        lead, lets, rest = (d_face[0] if d_face else {}), (d_face[1] if len(d_face) > 1 else {}), d_face[2:]
+        check("with a face, Your face leads with it: Edit this face, the sheet's one big door (twice any other way's"
               " area or more), holding a still of"
-              " their own face; Draw a new one, Trace a photo and Use one you made sit side by side under it, each"
+              " their own face; Let it blink a row under it, lower than it (Dec 31, verify_blink); Draw a new one, Trace a"
+              " photo and Use one you made sit side by side under both, each"
               " 44px or more and still saying what it does to a screen reader; before a face, the empty circle leads,"
               " Draw your face, and the other two sit side by side",
-              [d["title"] for d in d_face] == ["Edit this face", "Draw a new one", "Trace a photo", "Use one you made"]
+              [d["title"] for d in d_face] == ["Edit this face", "Let it blink", "Draw a new one", "Trace a photo", "Use one you made"]
               and lead.get("lead") and (lead.get("face") or "").endswith(f"/s/{face_w}/poster")
               and all((still_in[("face", sc)] or "").endswith(f"/s/{face_w}/poster") for sc in ("light", "dark"))
               and lead.get("w", 0) * lead.get("h", 0) >= 2 * max((r["w"] * r["h"] for r in rest), default=10 ** 9)
-              and side_by_side(rest)
+              and lets.get("w") == lead.get("w") and 44 <= lets.get("h", 0) < 0.75 * lead.get("h", 0)
+              and lead.get("y", 0) < lets.get("y", 0) < rest[0]["y"] and side_by_side(rest)
               and [d["title"] for d in d_none] == ["Draw your face", "Trace a photo", "Use one you made"]
               and d_none[0]["lead"] and d_none[0]["circle"] and side_by_side(d_none[1:]),
               f"with a face {[(d['title'], d['w'], d['h'], d['y']) for d in d_face]}, its face {lead.get('face')}"
@@ -2975,7 +2977,7 @@ with sync_playwright() as p_:
         check("every door's icon is drawn in our pen (the signature's pen, .pen-ic) in the small violet ink"
               " (--accent-ink) on the note's tint, 4.5:1 or more against its tile, and what is already there (the"
               " empty circle, the photo) faint at 40%: light and dark, with a face and before one",
-              len(inks) == 12 and all(i["pen"] and i["ink"] == i["accent"] for _, _, i in inks) and not low
+              len(inks) == 14 and all(i["pen"] and i["ink"] == i["accent"] for _, _, i in inks) and not low
               and all(i["faint"] == [0.4] for _, _, i in inks if i["door"] in ("Draw a new one", "Draw your face"))
               and all(i["faint"] == [0.4, 0.4] for _, _, i in inks if i["door"] == "Trace a photo"),
               f"{len(inks)} icons; not the pen or not the ink: {[(t, s_, i['door']) for t, s_, i in inks if not (i['pen'] and i['ink'] == i['accent'])]};"
