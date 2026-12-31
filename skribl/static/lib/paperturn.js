@@ -3,8 +3,9 @@
  *
  * lib/paperpick.js brings it as the papers come up, and asks it once one is picked. The paper itself has changed by then, at once and as it always did (the draw
  * drawer's own swatch): this is a sheet laid over it in the same breath, taken off. So nothing waits for it, a line begun on the way finds the paper there, and where it cannot turn
- * (no motion wanted, a paper with a grain or the grid on it, one out of sight, a browser that has no rounded sheet to draw) the paper simply changes.
+ * (a paper with a grain or the grid on it, one not all in the window, the same one picked, a browser that has no rounded sheet to draw) the paper simply changes.
  *
+ *   SkriblPaperTurn.onto(el, hint, change)     change() is called, and `el`, the paper, is turned from what it was to what it is; the words in `hint` go with it
  *   SkriblPaperTurn.off(el, colour, words)     a sheet of `colour` on `el`, turned over and away. `words` { d, x, y, k, wide, ink }: a path still on it */
 (function (global) {
   'use strict';
@@ -70,5 +71,21 @@
     });
   }
 
-  global.SkriblPaperTurn = { off: off };
+  function ground(el) { return (global.getComputedStyle(el).backgroundColor.match(/[\d.]+/g) || []).map(Number); }
+  function plain(el) {
+    var r = el.getBoundingClientRect(), grid = doc.getElementById('gridBtn');
+    return r.top >= 0 && r.bottom <= global.innerHeight && !(grid && (grid.classList.contains('active') || grid.getAttribute('aria-checked') === 'true'))
+      && ![].some.call(doc.querySelectorAll('.grain-layer'), function (e) { return e.getClientRects().length > 0; });
+  }
+  function onto(el, hint, change) {
+    var was = ground(el), can = was.length >= 3 && plain(el), svg = hint.querySelector('.canvas-empty-hand'), words = null, p, r, s;
+    if (can && svg && svg.getAttribute('data-state') === 'done') {      // (the words, where they are still on it, go with the sheet)
+      p = svg.firstElementChild; r = el.getBoundingClientRect(); s = svg.getBoundingClientRect();
+      if (s.width) words = { d: p.getAttribute('d'), x: s.left - r.left, y: s.top - r.top, k: s.width / svg.viewBox.baseVal.width, wide: +p.getAttribute('stroke-width'), ink: global.getComputedStyle(svg).color };
+    }
+    change();      // (first, whatever becomes of the sheet)
+    if (can && ground(el).join() !== was.join()) off(el, was.slice(0, 3), words);
+  }
+
+  global.SkriblPaperTurn = { onto: onto, off: off };
 })(window);

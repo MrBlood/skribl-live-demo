@@ -10,7 +10,9 @@
  *       o.wide    the line's width; o.box [w, h] the canvas's size in px; o.ink and o.pen [r, g, b], as they are painted
  *       o.rest    if it is given, what has not let go yet is handed to it, run after run of points ({ dot }: a stroke of one), and only the grains are drawn
  *                 here: so the writing that is still there is the writing itself, and doesn't move by so much as half a px as it begins to go
- *       at(ms)    draws it as it is `ms` after it begins to go: at(0) is the writing whole, at(long) nothing */
+ *       at(ms)    draws it as it is `ms` after it begins to go: at(0) is the writing whole, at(long) nothing
+ *   SkriblInkMist.over(title, path, mark) -> { long, at(ms), end() }
+ *       the words of an empty paper: `title` they stand in, the `path` they are drawn with, and their recording (lib/handwords.js), at(0) already */
 (function (global) {
   'use strict';
   var STEP = 1.5, GRAINS = 3, LONG = 1900;      // (a piece of the line, px; the grains it comes apart in; how long all of it takes)
@@ -64,5 +66,31 @@
     };
   }
 
-  global.SkriblInkMist = { of: of };
+  /* OVER AN EMPTY PAPER'S WORDS. What has not gone yet is the words themselves, where they were: the grains alone are drawn here, on a canvas a little larger
+   * than they are, for the room they rise in. */
+  var doc = global.document, SIDE = 26, ABOVE = 66;
+  function rgb(c) { return (String(c).match(/[\d.]+/g) || [0, 0, 0]).map(Number); }
+  function lay(a, b, k) { return [0, 1, 2].map(function (i) { return Math.round(b[i] + (a[i] - b[i]) * k); }); }
+  // The words' ink as it is painted, and the pen's: a little deeper on a light paper and lighter on a dark one, so that a mist of it is seen.
+  // The purple a new drawing starts with goes by the two shades it went by on the page the owner picked it from, to the number (verify_start).
+  function inks(title) {
+    var c = rgb(global.getComputedStyle(title).color), g = rgb(global.getComputedStyle(doc.querySelector('.canvas-wrap') || doc.getElementById('pad')).backgroundColor), dark = g[0] * 0.3 + g[1] * 0.59 + g[2] * 0.11 < 110;
+    var p = typeof color === 'string' && /^#[\da-f]{6}$/i.test(color) ? [1, 3, 5].map(function (i) { return parseInt(color.slice(i, i + 2), 16); }) : [124, 92, 255];
+    if (Math.abs(p[0] - g[0]) + Math.abs(p[1] - g[1]) + Math.abs(p[2] - g[2]) < 150) p = [124, 92, 255];
+    return { ink: lay(c, g, c.length > 3 ? c[3] : 1), pen: p.join() === '124,92,255' ? (dark ? [150, 126, 255] : [109, 76, 240]) : lay(dark ? [255, 255, 255] : [0, 0, 0], p, dark ? 0.2 : 0.08) };
+  }
+  function over(title, path, mark) {
+    var k = title.clientWidth / mark.box[0], w = title.clientWidth + 2 * SIDE, h = Math.round(mark.box[1] * k) + ABOVE + 24, D = Math.min(3, global.devicePixelRatio || 1), c = doc.createElement('canvas'), o = inks(title), m;
+    c.className = 'canvas-empty-mist'; c.width = Math.round(w * D); c.height = Math.round(h * D);
+    c.style.left = -SIDE + 'px'; c.style.top = -ABOVE + 'px'; c.style.width = w + 'px'; c.style.height = h + 'px';
+    function at(v, off) { return Math.round((v - off) / k * 100) / 100; }
+    o.wide = mark.size * k; o.box = [w, h];
+    o.rest = function (runs) { path.setAttribute('d', runs.map(function (r) { return 'M' + (r.dot ? [r[0], r[0]] : r).map(function (p) { return at(p[0], SIDE) + ' ' + at(p[1], ABOVE); }).join('L'); }).join('')); };
+    m = global.SkriblInkMist.of(c, mark.strokes.map(function (s) { var p = []; for (var i = 0; i < s.length; i += 3) p.push([SIDE + s[i] * k, ABOVE + s[i + 1] * k]); return p; }), o);
+    m.at(0);
+    title.appendChild(c);
+    return { long: m.long, at: m.at, end: function () { c.remove(); } };
+  }
+
+  global.SkriblInkMist = { of: of, over: over };
 })(window);
