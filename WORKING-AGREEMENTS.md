@@ -384,6 +384,16 @@ somebody who is on Blooby every day would meet him in it, and its film says the 
 (Dec 31, "Yes, make him rare that way": he leaps at a first, or the first in a month, and
 is at the end of Home once a week at most.)
 
+**What is met every day is quiet.** The owner, Dec 31, of a pen that writes a
+drawing's words: "Will it get silly looking after you see it a lot? ... Is it too
+gimmicky?"; and shown a smaller one beside it, that goes nowhere but where it
+writes: "I like it quieter". (They had said it of an empty canvas in November: "it's
+gonna happen everytime so it should be subtle but magic right".) Cal's reading of
+it, until the owner says otherwise: what is different every time (the words, the
+drawing) can be watched for ever, and what is the same every time (a swoop, a
+flourish) is what gets old, so it is cut to what the thing needs, and never shows
+off unasked. An effect is shown TEN IN A ROW, on a page, before one is picked.
+
 **A mark is a real stroke, never a tracing.** The owner, of the flourish
 under "draw themselves", traced from their own picture: "It looks fake and
 cheesy... The flourish is just too perfect" (Dec 11), and "It looks
@@ -517,7 +527,7 @@ code they describe changes; a config check before a release) and not its maratho
 ## Start here (read order for a new session)
 
 0. **`docs/MISSION.md`**: what we're doing here, in the owner's own words:
-   the mission, the vibe, every principle, and 243 of their quotes with their
+   the mission, the vibe, every principle, and 245 of their quotes with their
    sources. Read it first, and be ready to say it back to the owner. Then the
    newest "Handoff" entry at the bottom of `DECISIONS.md`: where things stand.
 1. **`START-HERE.md`**: the session primer and the tree's current state. Its
@@ -546,7 +556,9 @@ offer the handoff, before it is asked. (Dec 24, again: the stop was a merge at
 been shortened once, and the owner asked first, "We should start a new session
 when you can". Dec 31, a fourth: shortened at 8:29, the hour was in Cal's plan
 and in no message, and at 9:15 the owner asked. So THE FIRST MESSAGE AFTER A
-CONVERSATION HAS BEEN SHORTENED SAYS THE HOUR.) AND CAL OPENS IT. (Dec 30, told
+CONVERSATION HAS BEEN SHORTENED SAYS THE HOUR, and so does every one after it
+until the new session is open. (That evening, a fifth: the first one went
+without it.)) AND CAL OPENS IT. (Dec 30, told
 that it was time and given a line to paste: "Why aren't you just starting the
 new session?") (Dec 31, asked for beforehand: "let me know about when to tidy up
 and start a new session". The hour of it is said with the last piece: "about
