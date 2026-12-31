@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>A face that moves</title>
 <meta name="claude:search" content="A Blooby profile page to press. The profile picture draws itself, then comes alive in one of three ways to choose from, beside how it is now: it blinks, and shuts its eyes under your finger; it is a small flipbook; or its lines breathe. A girl with a purple bob, a pug, a cat, a snail, or a face you draw yourself. By day and in the dark. An app mock-up, a clickable prototype.">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
 :root { color-scheme: light dark; }
 body { --bg: #f7f5fa; --top: #e9e3fb; --ink: #14171d; --soft: #4b5563; --line: rgba(124, 92, 255, .34); --rule: rgba(80, 60, 170, .1); --card: #ffffff; --violet: #6d4cf0; --lilac: #e7e0ff; --lilac-ink: #301c8c; --accent: #4c31c4; --drop: 0 1px 0 rgba(60, 40, 140, .13); --sheet: #f3f0ff; --scrim: rgba(23, 20, 42, .36); --dash: rgba(76, 49, 196, .6); --dot: rgba(20, 23, 29, .16); }
@@ -28,7 +28,7 @@ h1 { margin: 0; font-size: 24px; line-height: 1.1; font-weight: 700; letter-spac
 .say b { color: var(--ink); }
 
 /* A profile of Blooby's, at a phone's own size: its words keep their size whatever the page's are told. */
-.phone, .phone *, .maker, .maker * { -webkit-text-size-adjust: 100% !important; text-size-adjust: 100% !important; }
+.phone, .phone *, .maker, .maker *, .ways, .ways * { -webkit-text-size-adjust: 100% !important; text-size-adjust: 100% !important; }
 .phone { position: relative; width: 100%; max-width: 402px; margin: 0 auto; overflow: hidden; border-radius: 26px; background: radial-gradient(115% 62% at 50% -6%, rgba(124, 92, 255, .1), rgba(0, 0, 0, 0) 55%), var(--bg); box-shadow: 0 0 0 .5px var(--line), var(--drop); -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
 .bar { display: flex; align-items: center; height: 56px; padding: 0 6px; font-size: 17px; font-weight: 700; }
 .bar svg { width: 44px; height: 24px; color: var(--soft); }

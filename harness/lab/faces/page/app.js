@@ -87,5 +87,12 @@
 
   const ask = new URLSearchParams(location.search), theme = document.documentElement.dataset.theme; if (SAY[ask.get('way')]) way = ask.get('way'); if (FACES[ask.get('who')]) who = ask.get('who');
   body.dataset.day = ask.get('day') || (theme === 'dark' || theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); if (ask.get('text')) body.style.webkitTextSizeAdjust = ask.get('text') + '%';
-  small(); show(); if (ask.get('open')) make(ask.get('open') === 'you' ? 'you' : 'shut');
+  /* A new version of this page keeps what was on it, a drawing half made too. */
+  const hot = window.claude && window.claude.hot;
+  if (hot && hot.snapshot) hot.snapshot(() => ({ way, who, day: body.dataset.day, making: $('maker').classList.contains('is-open') ? { mine, step, base: mine ? base : null, over } : null }));
+  const start = (d) => {
+    if (d && SAY[d.way]) { way = d.way; if (FACES[d.who]) who = d.who; body.dataset.day = d.day === 'dark' ? 'dark' : 'light'; }
+    small(); show(); const m = d && d.making; if (m && (m.over || []).concat(m.base || []).length) { make(m.mine ? 'you' : 'shut'); step = m.step; if (m.mine) base = m.base || []; over = m.over || []; which(); paint(); told(); } else if (ask.get('open')) make(ask.get('open') === 'you' ? 'you' : 'shut');
+  };
+  if (hot && hot.ready) hot.ready(start); else start(null);
 }
