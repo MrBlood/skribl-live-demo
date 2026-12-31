@@ -1,0 +1,45 @@
+.skribl-name { position: absolute; z-index: 13; left: 0; top: 0; box-sizing: content-box; margin: 0; padding: 8px 9px 6px; border: 0; background: none; color: var(--name-ink, currentColor); line-height: 0; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; transition: color var(--name-turns, .3s) ease, opacity .22s ease, transform .3s cubic-bezier(.3, .7, .2, 1); }
+.skribl-name::after { content: ''; position: absolute; right: -3px; bottom: -2px; width: max(44px, 100% + 15px); height: max(44px, 100% + 8px); }
+.skribl-name svg { display: block; width: 100%; height: 100%; overflow: visible; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.skribl-name .edge { stroke: var(--name-edge, transparent); transition: stroke var(--name-turns, .3s) ease; }
+.skribl-name:focus-visible { outline: 2px solid var(--focus-ring, currentColor); outline-offset: 0; border-radius: 8px; }
+.skribl-name:active svg, .skribl-name[aria-busy="true"] svg { opacity: .6; }
+@media (hover: hover) { .skribl-name:hover svg { opacity: .82; } }
+.skribl-name.is-away { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .22s ease, visibility 0s .22s; }
+.skribl-inline.is-signed, body.has-name .canvas-wrap { isolation: isolate; }
+body.has-name .canvas-wrap > .skribl-inline.is-words.is-words { border-radius: 0; }
+.skribl-inline .skribl-words-trace { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; transform: none; pointer-events: none; }
+.skribl-inline.is-signed.is-says .skribl-inline-veil { place-items: end start; right: calc(var(--sx, 0px) + var(--name-room, 0px)); }
+.skribl-inline.is-signed.is-says.name-left .skribl-inline-veil { place-items: end; right: var(--sx, 0px); left: calc(var(--sx, 0px) + var(--name-room, 0px)); }
+.skribl-inline.is-signed:not(.is-immersive) .db-end { justify-content: flex-start; left: 12px; right: calc(var(--name-room, 0px) + 4px); }
+.skribl-inline.is-signed.name-left:not(.is-immersive) .db-end { justify-content: flex-end; right: 12px; left: calc(var(--name-room, 0px) + 4px); }
+.skribl-inline.is-signed.name-crowds.is-says .skribl-inline-veil { left: var(--sx, 0px); right: var(--sx, 0px); bottom: calc(var(--sy, 0px) + var(--name-high, 44px) - 6px); }
+.skribl-inline.is-signed:not(.is-immersive) .db-end:has(.db-go), .skribl-inline.is-signed.name-crowds:not(.is-immersive) .db-end { justify-content: center; left: 0; right: 0; margin-bottom: calc(var(--name-high, 44px) - 10px); }
+.skribl-inline.is-signed :is(.skribl-inline-veil, .db-end) { z-index: 14; transition: opacity .2s ease; }
+.skribl-inline.is-worded :is(.skribl-inline-veil, .db-end.db-end) { opacity: 0; pointer-events: none; }
+.skribl-inline.is-signed.is-immersive { --tall: min(calc(100vw / var(--skribl-ar, 1.7778)), 100dvh); width: calc(var(--tall) * var(--skribl-ar, 1.7778)); height: auto; margin: auto; border-radius: 0; background: none; box-shadow: none; }
+#postName { touch-action: none; cursor: grab; }
+#postName.is-held { cursor: grabbing; }
+#postName > svg { transition: transform .16s ease; }
+#postName.is-held > svg { transform: scale(1.09); }
+#postName.is-going { transition: left .38s cubic-bezier(.4, 0, .2, 1), top .38s cubic-bezier(.4, 0, .2, 1), color .3s ease; }
+#postSheet > .skribl-hint, #postSheet > .skribl-hint::after { background: linear-gradient(var(--chip-glass), var(--chip-glass)), var(--menu-paper); }
+.post-words > .skribl-words-trace { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.post-preview.is-signed { isolation: isolate; }
+.post-comes[hidden] { display: none; }
+.post-comes-row { display: flex; gap: 10px; overflow-x: auto; margin: 0 -3px; padding: 3px; scrollbar-width: none; }
+.post-comes-row::-webkit-scrollbar { display: none; }
+.post-comes { position: relative; }
+.post-comes-go { display: none; }
+@media (hover: hover) and (pointer: fine) { .post-comes-go:not([hidden]) { display: grid; position: absolute; z-index: 1; margin-top: -17px; width: 34px; height: 34px; right: -11px; background: var(--menu-paper); } .post-comes-go[data-go="-1"]:not([hidden]) { right: auto; left: -11px; } }
+.post-comes-row > button { flex: none; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0; border: 0; background: none; color: var(--text-secondary); font: 600 14px/1.2 inherit; font-family: inherit; cursor: pointer; }
+.post-comes-pic { display: block; width: var(--post-comes-wide, 104px); aspect-ratio: 4 / 3; border-radius: 12px; overflow: hidden; background: var(--menu-card); box-shadow: 0 0 0 1px var(--menu-card-line); }
+.post-comes-pic canvas { display: block; width: 100%; height: 100%; object-fit: cover; }
+.post-comes-row > [aria-pressed="true"] { color: var(--text-primary); }
+.post-comes-row > [aria-pressed="true"] > .post-comes-pic { box-shadow: 0 0 0 2.5px var(--accent); }
+.post-comes-row > button:focus-visible { outline: none; }
+.post-comes-row > button:focus-visible > .post-comes-pic { outline: 2px solid var(--focus-ring, currentColor); outline-offset: 4px; }
+.player-bar.is-smart::before { transition: opacity .2s ease; }
+:is(.skribl-post-stage, .canvas-wrap):has(.is-way) .player-bar.is-smart::before { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .skribl-name, #postName.is-going, #postName > svg { transition: none; } }

@@ -1,0 +1,18 @@
+.skribl-tip {
+  position: fixed; z-index: 400; pointer-events: none;
+  max-width: 260px; padding: 7px 10px;
+  border-radius: 10px;
+  background: var(--surface-control-hover);
+  border: 1px solid var(--hairline-strong);
+  box-shadow: var(--chip-lift);
+  color: var(--text-primary);
+  font-size: 12px; line-height: 1.45; text-align: center;
+  opacity: 0; transform: translateY(3px);
+  transition: opacity 0.14s ease, transform 0.14s ease;
+}
+.skribl-tip.below { transform: translateY(-3px); }
+.skribl-tip.in { opacity: 1; transform: translateY(0); }
+.skribl-tip[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .skribl-tip { transition: none; }
+}
