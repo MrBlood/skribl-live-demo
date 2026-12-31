@@ -13,7 +13,8 @@
  * folds, so Recent has the one you left with and not each you tried. IT COMES ONCE THE PAGE IS UP (_skribl_vendor.html), its look with it (flower.css); until both are here, or where
  * either never comes, the rainbow is what it was.
  *
- * Done folds it, or its heart, or the drawer closing. A line drawn doesn't: a colour is tried, and another picked. */
+ * Done folds it, or its heart, or Escape, or the drawer closing. A line drawn doesn't: a colour is tried, and another picked. And the ink changed by something else while it is up
+ * (Undo on the words' side, a colour picked off the canvas) is the ink it is on. */
 (function () {
   'use strict';
   var W = window, doc = document, root = doc.documentElement, V = W.SKRIBL_VENDOR || {}, TAU = Math.PI * 2;
@@ -140,7 +141,7 @@
   function open(wrap, byKey) {
     var input = wrap.querySelector('input[type="color"]'), panel = wrap.closest('.tab-panel'), door = wrap.querySelector('.fl-door'), box = el('div', 'fl'), cv = doc.createElement('canvas'), g = cv.getContext('2d');
     var hex = ownColour(wrap, input), st = read(hex), geo, petals = [], from, dark, ground;
-    var born = 0, going = 0, raf = 0, last = 0, press = 0, lit = 0, shown = 0, knob = st.tone, at = null, over = null, owed = false, picked = false, watch;
+    var born = 0, going = 0, raf = 0, last = 0, press = 0, lit = 0, shown = 0, knob = st.tone, at = null, over = null, owed = false, picked = false, watch, heed, soon = 0, handed = 0;
     if (up) up.end();
     box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Colors');
     box.innerHTML = '<input type="range" class="fl-way" min="0" max="359" aria-label="Color, all the way round"><input type="range" class="fl-way" min="0" max="100" aria-label="How strong">' +
@@ -241,7 +242,7 @@
       if (!owed) return;
       owed = false; hand('input'); wear();
     }
-    function hand(kind) { input.value = hex; input.dispatchEvent(new Event(kind, { bubbles: true })); }
+    function hand(kind) { handed = Date.now(); input.value = hex; input.dispatchEvent(new Event(kind, { bubbles: true })); }
     function wear() { more.value = hex; dot.classList.toggle('has-color', picked); dot.style.setProperty('--custom-color', hex); }
     function tell() { [st.h * 360 / TAU, st.s * 100, (1 - st.tone) * 50].forEach(function (v, i) { ways[i].value = v; ways[i].setAttribute('aria-valuetext', said(st)); }); }
     function where(e) { var b = cv.getBoundingClientRect(); return [(e.clientX - b.left) * geo.w / b.width, (e.clientY - b.top) * geo.h / b.height]; }
@@ -285,8 +286,20 @@
       });
     });
     more.addEventListener('input', function () { hex = more.value; st = read(hex); lit = null; owed = picked = true; tell(); ask(); });
-    box.querySelector('.fl-done').addEventListener('click', function () { fold(); });
-    box.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); fold(true); } });
+    box.querySelector('.fl-done').addEventListener('click', function (e) { fold(!e.detail); });      // (pressed by the keys, they go back to the rainbow)
+    /* Escape, wherever the keys are: opened with a mouse, they are nowhere. A sheet over it has its own. */
+    function escape_(e) {
+      var t = e.target, b = cv.getBoundingClientRect();
+      if (e.key !== 'Escape' || going || t.closest && t.closest('[aria-modal="true"]') || !box.contains(doc.elementFromPoint(b.left + geo.x, b.top + geo.y))) return;
+      e.preventDefault(); e.stopPropagation(); fold(byKey || box.contains(doc.activeElement));
+    }
+    /* The ink is something else's doing. (Asked once all has settled: the words' side paints what it was handed a while after.) */
+    function follow() {
+      var now = ownColour(wrap, input);
+      if (at || owed || Date.now() - handed < 700) { soon = setTimeout(follow, 200); return; }
+      if (now === hex || going) return;
+      hex = now; st = read(hex); lit = 0; picked = false; wear(); tell(); ask();
+    }
 
     /* ---- Up, and folded ---- */
     var rest = [].filter.call(panel.children, function (e) { return !e.classList.contains('drawer-detent-handle'); });
@@ -300,7 +313,7 @@
     function end() {
       if (up !== me) return;
       if (picked) { give(); hand('change'); }
-      up = null; back(); door.setAttribute('aria-expanded', 'false'); watch.disconnect(); W.removeEventListener('resize', fit);
+      up = null; back(); door.setAttribute('aria-expanded', 'false'); watch.disconnect(); heed.disconnect(); clearTimeout(soon); W.removeEventListener('resize', fit); W.removeEventListener('keydown', escape_, true);
       W.cancelAnimationFrame(raf); raf = 1; box.remove(); cv.width = cv.height = 0;
     }
     var me = up = { end: end, fold: fold, panel: panel };
@@ -311,7 +324,9 @@
     // (Its drawer closed, by whatever closes one: it is gone, and the drawer is itself the next time. And the other light.)
     watch = new MutationObserver(function () { if (!panel.isConnected || !panel.getClientRects().length) end(); else dress(); });
     watch.observe(panel, { attributes: true, attributeFilter: ['hidden', 'class'] }); watch.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
-    W.addEventListener('resize', fit);
+    heed = new MutationObserver(function () { clearTimeout(soon); soon = setTimeout(follow, 120); });
+    heed.observe(wrap.parentNode, { attributes: true, subtree: true, attributeFilter: ['class', 'style', 'aria-pressed'] });
+    W.addEventListener('resize', fit); W.addEventListener('keydown', escape_, true);
     if (byKey) ways[0].focus();
   }
   /* The colour a rainbow is on: its own once it has one; before that the one in hand beside it, which is what the pen (or the paper) is. */
