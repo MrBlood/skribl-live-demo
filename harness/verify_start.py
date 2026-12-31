@@ -264,10 +264,12 @@ with sync_playwright() as pw:
                 ink = s.pg.evaluate(GROUND)["ink"]
                 s.pg.evaluate("() => document.querySelector('#undoBtn, #undo').click()")
                 s.pg.mouse.move(3, 3)      # (Flip's own cross follows a mouse over the paper)
-                for _ in range(50):
+                since = []
+                for j in range(50):      # (at no time of it: they would go again by themselves)
                     step(s, 100)
-                b_ = look(s)
-                got[when] = [left, ink, b_["words"], len(shot(s, 26).getcolors(1 << 24))]
+                    if j % 4 == 3:
+                        since += [w_[0] for w_ in look(s)["words"]]
+                got[when] = [left, ink, since, len(shot(s, 26).getcolors(1 << 24))]
                 s.close()
             check(f"{name}: a line begun over them, whole or half gone, is whole itself, and what is left of them is gone by its next breath; undone to nothing the paper is empty, and they are not back", all(v[0] == [0, False] and v[1] >= 12 and v[2] == [] and v[3] == 1 for v in got.values()), json.dumps(got))
             got = {}
@@ -413,12 +415,17 @@ with sync_playwright() as pw:
             press(s, "#paperBtn")
             one = look(s)["up"]
             press(s, "#paperBtn")
+            press(s, "#eraserToolBtn")
+            other = [look(s)["up"], s.pg.evaluate("() => (typeof flipTool !== 'undefined' ? flipTool : tool)")]
+            press(s, "#penToolBtn")
+            press(s, "#paperBtn")
             begun = line(s)
             s.pg.mouse.move(3, 3)
             rest(s, 200)
             a, g = look(s), s.pg.evaluate(GROUND)
             im = Image.open(io.BytesIO(s.pg.screenshot(clip={"x": begun[0] - 3, "y": begun[1] - 3, "width": 7, "height": 7}))).convert("RGB")
             whole = sum(1 for q in im.getdata() if q[2] - q[1] > 60)      # (the pen's violet, where it was put down)
+            check(f"{name}: a press on another tool puts them away, and is that tool's", other == [False, "eraser"], json.dumps(other))
             check(f"{name}: the fan again puts them away; and a line begun with them up is a line, from its first dot, and they are gone", not one and not a["up"] and g["ink"] >= 12 and g["held"] == PAPER and whole >= 12, json.dumps([one, a["up"], g, whole]))
             s.close()
             s = opened(path, **DESK)
