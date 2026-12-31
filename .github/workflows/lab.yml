@@ -453,6 +453,8 @@ jobs:
       - if: runner.os == 'macOS'
         run: python -m playwright install webkit
       - run: harness/lab/pad/boot.sh 5001 && SKRIBL_BASE=http://127.0.0.1:5001 FLOWER_ENGINE=webkit FLOWER_ONLY=${{ matrix.ask }} python harness/verify_flower.py
+      - if: ${{ !cancelled() && matrix.ask == '1' }}
+        run: SKRIBL_BASE=http://127.0.0.1:5001 ENG=webkit python harness/lab/flower/look.py
   # A softened photo, in the iPhone's engine: as this branch has it (5001), and as the commit before it had it (5002), by the same check.
   webkit-blur:
     if: contains(github.event.head_commit.message, '[webkit-blur]')
