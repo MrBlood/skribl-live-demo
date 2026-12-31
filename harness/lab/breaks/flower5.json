@@ -1,0 +1,6 @@
+{"suite": "verify_flower.py", "only_var": "FLOWER_ONLY",
+ "breaks": [
+  {"name": "control-14c", "parts": "14"},
+  {"name": "tray-back-twice", "file": "skribl/static/lib/flower.js", "old": "      if (!panel.classList.contains('fl-on')) return;      // (once: said again as it ends, its tray would set out a second time)\n", "new": "", "parts": "14"},
+  {"name": "tray-asks-for-room-as-it-folds", "file": "skribl/static/lib/flower.js", "old": "      if (going) return;      // (folding, it wants no more room)\n", "new": "", "parts": "14"}
+ ]}
