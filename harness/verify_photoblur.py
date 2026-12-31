@@ -84,6 +84,13 @@ LEFT, RIGHT = (235, 170, 80), (30, 60, 140)
 BAND = 0.12
 SEEN = "try { localStorage.setItem('skribl.hello.v2', '1'); localStorage.setItem('blooby.hello.v1', '1'); } catch (e) {}"
 PHONE = ("a phone, 3x", dict(viewport={"width": 402, "height": 874}, is_mobile=True, has_touch=True, device_scale_factor=3), 3)
+# AN iPHONE'S CANVAS HAS NO FILTER (Safari keeps it switched off: asked of
+# Apple's own iPhone 17, iOS 26.5, Dec 31), and from Dec 10 until then every
+# surface there showed a softened photo as sharp as it came. The same phone
+# with that taken away, held to the same reference.
+BARE = ("a phone whose canvas has no filter, as an iPhone's", PHONE[1], 3)
+NO_FILTER = "delete CanvasRenderingContext2D.prototype.filter;"
+ENGINE = os.environ.get("PHOTOBLUR_ENGINE", "chromium")      # (another engine is asked on GitHub's machines)
 DESK1 = ("a desk, 1x", dict(viewport={"width": 1440, "height": 900}, device_scale_factor=1), 1)
 DESK15 = ("a desk, 1.5x", dict(viewport={"width": 1366, "height": 768}, device_scale_factor=1.5), 1.5)
 ED = {"Pad": {"route": "/skribl-pad", "cv": "#canvas", "input": "#photoInput", "blur": "() => photoBlur_",
@@ -169,7 +176,12 @@ def near(v, ref):
 
 
 with sync_playwright() as p:
-    b = p.chromium.launch()
+    b = getattr(p, ENGINE).launch()
+
+    def context(dev, **kw):
+        ctx = b.new_context(**dev[1], **kw)
+        ctx.add_init_script(SEEN + (NO_FILTER if dev is BARE else ""))
+        return ctx
 
     # ---- 1. the instrument and the reference ---------------------------------
     print("\nPHOTOBLUR — the instrument: the reference, a canvas softening the photo at one pixel to a drawing pixel")
@@ -183,6 +195,8 @@ with sync_playwright() as p:
             const x = c.getContext('2d'); if (n) x.filter = 'blur(' + n + 'px)';
             x.drawImage(i, 0, 0, w, h); return c.toDataURL('image/png'); }""", [DATA_URL, n, OWN_W, OWN_H])
         REF[n] = soft(data_img(u))
+        if n and ENGINE != "chromium" and not rp.evaluate("() => 'filter' in document.createElement('canvas').getContext('2d')"):
+            REF[n] = 2.563 * n                     # (a gaussian's own rise, where this browser's canvas can show none)
     rp.close()
     check("unsoftened, the photo's edge rises within a few drawing pixels (the measure sees an edge at all)",
           REF[0] is not None and REF[0] < 3, f"reference {REF}")
@@ -191,9 +205,33 @@ with sync_playwright() as p:
           f"6 -> {REF[6] and round(REF[6], 2)} drawing px ({REF[6] and round(100 * REF[6] / OWN_W, 2)}% of the width), "
           f"40 -> {REF[40] and round(REF[40], 2)} ({REF[40] and round(100 * REF[40] / OWN_W, 2)}%)")
 
+    # ---- by hand, dot for dot: a busy photo that ends inside the drawing, its edges soft on nothing at all, and a
+    # quarter of it see-through (a PNG's may be: a colour counts for as much as it is solid) -------------------------
+    # Laid beside a true gaussian of it, worked out the long way. (The browser's own filter is off one by up to 11 parts of 255, so it is no ruler for this.)
+    hp = b.new_page()
+    hp.add_init_script(NO_FILTER)
+    browsing.goto(hp, BASE, "/skribl-pad")
+    hp.wait_for_function(ED["Pad"]["ready"], timeout=20000)
+    far = hp.evaluate("""async () => {
+        const W = 320, H = 240, cv = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c.getContext('2d', { willReadFrequently: true }); };
+        const s = document.createElement('canvas'); s.width = s.height = 208; const g = s.getContext('2d');
+        for (let y = 0; y < 13; y++) for (let x = 0; x < 13; x++) { const k = (x * 7 + y * 3) % 4; g.globalAlpha = k === 2 ? .4 : 1; g.fillStyle = ['#f2e7c9', '#25323f', '#c84c32', '#4f8f7a'][k]; g.fillRect(x * 16, y * 16, 16, 16); }
+        const p = cv(); p.drawImage(s, 56, 16); const d = p.getImageData(0, 0, W, H).data, flat = new Float64Array(d.length), out = {};
+        for (let i = 0; i < d.length; i++) flat[i] = i % 4 < 3 ? d[i] * d[i | 3] / 255 : d[i];
+        for (const n of [2, 6, 24]) {
+          const R = Math.ceil(n * 3.5), K = [], z = [...Array(2 * R + 1)].reduce((a, _, i) => { K.push(Math.exp(-((i - R) ** 2) / 2 / n / n)); return a + K[i]; }, 0);
+          const way = (a, step, len, at) => { const t = new Float64Array(a.length); for (let i = 0; i < a.length; i++) { const u = at(i); let v = 0; for (let k = Math.max(-R, -u); k <= Math.min(R, len - 1 - u); k++) v += K[k + R] * a[i + k * step]; t[i] = v / z; } return t; };
+          const true_ = way(way(flat, 4, W, (i) => (i >> 2) % W), 4 * W, H, (i) => Math.floor((i >> 2) / W));
+          const im = new Image(); im.src = s.toDataURL(); await im.decode(); const x = cv(); SkriblPhotoBlur.paint(x, im, { x: 56, y: 16, w: 208, h: 208 }, n, 1, W, H); const q = x.getImageData(0, 0, W, H).data;
+          let top = 0, sum = 0; for (let i = 0; i < q.length; i++) { const v = Math.abs((i % 4 < 3 ? q[i] * q[i | 3] / 255 : q[i]) - true_[i]); top = Math.max(top, v); sum += v; }
+          out[n] = [+top.toFixed(1), +(sum / q.length).toFixed(2)];
+        }
+        return out; }""")
+    hp.close()
+    check("softened by hand, a busy photo is within a few parts of 255 of a true softness, every dot, and at its edges on nothing", all(v[0] <= 10 and v[1] <= 1 for v in far.values()), json.dumps(far))
+
     def boot(ed, dev, theme="light", shape="classic"):
-        ctx = b.new_context(**dev[1], color_scheme=theme)
-        ctx.add_init_script(SEEN)
+        ctx = context(dev, color_scheme=theme)
         pg = ctx.new_page()
         browsing.goto(pg, BASE, ED[ed]["route"])
         pg.wait_for_function(ED[ed]["ready"], timeout=20000)
@@ -233,8 +271,10 @@ with sync_playwright() as p:
     # ---- 2-4. the editors: on screen, what they post and save, no rim ------------
     print("\nPHOTOBLUR — the editors: on screen, what they post and save, in the drawing's own pixels, with no rim")
     for ed in ("Pad", "Flip"):
-        for dev in (PHONE, DESK1, DESK15):
+        for dev in (PHONE, BARE, DESK1, DESK15):
             ctx, pg, own = boot(ed, dev)
+            if dev is BARE:
+                check(f"{ed}: that canvas has no filter (or it asks nothing)", not pg.evaluate("() => 'filter' in document.createElement('canvas').getContext('2d')"))
             check(f"{ed}, {dev[0]}: the photo is in, on a 4:3 drawing of 816 drawing pixels", own == OWN_W, f"own width {own}")
             for n in (6, 40):
                 got = set_blur(pg, ed, n)
@@ -244,11 +284,11 @@ with sync_playwright() as p:
                 check(f"{ed} on screen, {dev[0]}, Blur {n}: as soft as {n} of the drawing's own pixels",
                       got == n and near(d, REF[n]),
                       f"read {d and round(d, 2)} drawing px ({d and round(100 * d / OWN_W, 2)}%), reference {round(REF[n], 2)}; slider {got}")
-                if n == 40 and dev in (PHONE, DESK1):
+                if n == 40 and dev in (PHONE, BARE, DESK1):
                     k = rim(img, max(2, int(round(per * 2))))
                     check(f"{ed} on screen, {dev[0]}, Blur 40: no rim, the photo its own colour to the drawing's edges",
                           k <= 14, f"{k} off its own colour two drawing pixels in from the edge (main's faded edges read 57 to 101)")
-                if dev in (PHONE, DESK1):
+                if dev in (PHONE, BARE, DESK1):
                     pic = posted(pg, ed)
                     v2 = soft(pic) if pic else None
                     d2 = v2 / (pic.width / own) if v2 is not None else None
@@ -302,9 +342,8 @@ with sync_playwright() as p:
     ctx.close()
     check("the post made on the phone at Blur 6 was taken", bool(sid), str(sid))
     if sid:
-        for dev in (PHONE, DESK1):
-            c2 = b.new_context(**dev[1])
-            c2.add_init_script(SEEN)
+        for dev in (PHONE, BARE, DESK1):
+            c2 = context(dev)
             q = c2.new_page()
             browsing.goto(q, BASE, "/feed")
             card = f".skribl-inline[data-skribl-id='{sid}']"
@@ -327,8 +366,7 @@ with sync_playwright() as p:
                   near(playing, REF[6]) and at_rest and playing and abs(playing - at_rest) <= BAND * REF[6],
                   f"at rest {at_rest and round(at_rest, 2)}, playing {playing and round(playing, 2)}, reference {round(REF[6], 2)}")
             c2.close()
-            c3 = b.new_context(**dev[1])
-            c3.add_init_script(SEEN)
+            c3 = context(dev)
             q3 = c3.new_page()
             browsing.goto(q3, BASE, f"/s/{sid}")
             q3.wait_for_timeout(3000)
@@ -341,6 +379,42 @@ with sync_playwright() as p:
             k3 = rim(im3, max(2, int(round(im3.width / own_post * 2))))
             check(f"the link page, on {dev[0]}: no rim", k3 <= 14, f"{k3} off its own colour at the edges")
             c3.close()
+
+    # ---- 7. where somebody else's softened photo is laid: under a draw-back, and by a paper that draws itself ------
+    # One hand softens a photo everywhere (lib/photoblur.js). These two had each its own, by the canvas's filter: an iPhone has none, and theirs faded to a rim.
+    print("\nPHOTOBLUR — somebody else's softened photo: under a draw-back, and by a paper that draws itself")
+    HERS = {"canvasSize": {"cssWidth": OWN_W, "cssHeight": OWN_H}, "background": {"color": "#f6f2ea"}, "frames": [{
+        "strokes": [{"x": 20, "y": 600, "color": "#141414", "size": 2, "t": 0, "start": True}, {"x": 24, "y": 602, "color": "#141414", "size": 2, "t": 40}],
+        "photo": {"data": DATA_URL, "fit": "cover", "opacity": 1, "blur": 40, "offset": {"x": 0.5, "y": 0.5}, "zoom": 1}}]}
+
+    def told(name, dev, pic):
+        v = soft(pic) if pic is not None else None
+        d = v / (pic.width / OWN_W) if v is not None else None
+        k = rim(pic, max(2, int(round(pic.width / OWN_W * 2)))) if pic is not None else 99
+        check(f"{name}, on {dev[0]}: as soft as 40 drawing pixels, and no rim", near(d, REF[40]) and k <= 14, f"read {d and round(d, 2)}, reference {round(REF[40], 2)}; {k} off its own colour at the edges")
+    for dev in (PHONE, BARE):
+        ctx = context(dev)
+        q = ctx.new_page()
+        browsing.goto(q, BASE, "/skribl-pad?compose=1")       # (the composer's Pad has it; Flip lays her photo as its own, above)
+        q.wait_for_function("() => !!window.SkriblDrawBack && !!window.SkriblPhotoBlur", timeout=20000)
+        q.evaluate("(h) => { SkriblDrawBack.take({ payload: h, first: 'Ana' }); }", HERS)
+        q.wait_for_timeout(1500)
+        u = q.evaluate("(w) => { const c = document.createElement('canvas'); c.width = w; c.height = Math.round(w * 612 / 816); const g = c.getContext('2d'); g.fillStyle = '#f6f2ea'; g.fillRect(0, 0, c.width, c.height); return SkriblDrawBack.paintUnder(g, w) ? c.toDataURL('image/png') : null; }", OWN_W * 2)
+        told("under a draw-back, as it is posted", dev, data_img(u) if u else None)
+        ctx.close()
+        ctx = context(dev)
+        q = ctx.new_page()
+        q.route("**/a-paper.json", lambda r: r.fulfill(json=HERS))
+        browsing.goto(q, BASE, "/feed")
+        q.wait_for_function("() => window.SkriblInline && SkriblInline.engine", timeout=20000)
+        u = q.evaluate("""async (src) => {
+            await new Promise((ok) => { const s = document.createElement('script'); s.src = src; s.onload = s.onerror = ok; document.head.appendChild(s); });
+            const cv = document.createElement('canvas'); cv.style.cssText = 'position:fixed;left:0;top:0;width:400px;height:300px;background:#f6f2ea'; document.body.appendChild(cv);
+            SkriblPaperDraws.draw(cv, { src: '/a-paper' });
+            for (let i = 0; i < 120; i++) { await new Promise((r) => setTimeout(r, 50)); if (cv.width > 320 && cv.getContext('2d').getImageData(cv.width >> 2, cv.height >> 2, 1, 1).data[0] > 200) break; }
+            await new Promise((r) => setTimeout(r, 300)); return cv.toDataURL('image/png'); }""", q.evaluate("() => document.querySelector('script[data-photoblur]').src.replace(/inlineplayer\\.js.*/, 'lib/paperdraws.js')"))
+        told("a paper that draws itself", dev, data_img(u) if u else None)
+        ctx.close()
     b.close()
 
 summarise_and_exit()

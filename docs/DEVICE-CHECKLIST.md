@@ -1099,6 +1099,13 @@ the row under the drawing.
 - [ ] In full screen: it blows across the whole glass, and there is no line where the paper's edge was.
 - [ ] On the Windows machine: the row has a round arrow at whichever end there is more of it, and the wheel moves it along.
 
+## A photo's Blur on an iPhone (Dec 31)
+
+- [ ] Picture and music → a photo, and slide Blur up → the photo softens as you slide, on the paper, with no dark edge round it. (Until now it did nothing on an iPhone.)
+- [ ] The same in Flip.
+- [ ] Post it: soft on its card, soft as it plays, and as soft as you left it.
+- [ ] Draw back on somebody's drawing that has a soft photo → theirs is soft under your pen.
+
 ## An undo you can feel (Dec 31)
 
 - [ ] Draw a few lines and press Undo → the last one runs back along itself to where your finger first touched, and the arrow turns a little. Redo → it's drawn again.

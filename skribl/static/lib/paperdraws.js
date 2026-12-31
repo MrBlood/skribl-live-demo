@@ -83,6 +83,18 @@
              finish: function () { if (c) c.finish(); }, present: function () { if (c) c.present(); } };
   }
 
+  // A softened photo is softened by the one hand for it (lib/photoblur.js), which the page names: the link page in a list,
+  // a post's player on its tag. Where it never comes, the canvas softens it if it can.
+  function soften() {
+    var t = document.querySelector('script[data-photoblur]'), u = (global.SKRIBL_PHOTOBLUR || [])[1] || t && t.dataset.photoblur;
+    return !global.SkriblPhotoBlur && u && new Promise(function (ok) {
+      var s = document.createElement('script');
+      s.src = u;
+      s.onload = s.onerror = ok;
+      document.head.appendChild(s);
+    });
+  }
+
   function draw(cv, p) {
     var post = p.src || global.SKRIBL_PLAYER_BASE + '/' + encodeURIComponent(global.SKRIBL_PLAYER_ID) + '/paper';
     fetch(p.ready ? BASE + p.ready + '.json' : post + '.json', { credentials: 'same-origin' })
@@ -115,20 +127,22 @@
         var u = under.getContext('2d');
         u.fillStyle = cv.style.backgroundColor;
         u.fillRect(0, 0, W, H);
-        return Promise.all([load(ph && ph.data), load(f.baseSnapshot || d.baseSnapshot)]).then(function (im) {
+        return Promise.all([load(ph && ph.data), load(f.baseSnapshot || d.baseSnapshot), ph && ph.blur > 0 && soften()]).then(function (im) {
           if (!cv.isConnected) return;
           if (im[0]) {   // the photo where the player lays it, as faint, and as
-            // soft in the drawing's own units, as its lines are (a canvas
-            // filter does not take the scale; lib/drawback.js lays one so)
-            var PF = global.SkriblPhotoFit, o = ph.offset || {},
+            // soft in the drawing's own units, as its lines are
+            var PF = global.SkriblPhotoFit, PB = global.SkriblPhotoBlur, o = ph.offset || {},
                 q = PF ? PF.rect(im[0].naturalWidth, im[0].naturalHeight, lw, lh,
                                  { fit: ph.fit, offX: o.x == null ? 0.5 : o.x, offY: o.y == null ? 0.5 : o.y, zoom: ph.zoom })
                    : { x: 0, y: 0, w: lw, h: lh };
             u.save();
             u.scale(k, k);
             u.globalAlpha = ph.opacity == null ? 1 : ph.opacity;
-            if (ph.blur > 0) u.filter = 'blur(' + ph.blur * k + 'px)';
-            u.drawImage(im[0], q.x, q.y, q.w, q.h);
+            if (ph.blur > 0 && PB) PB.paint(u, im[0], q, ph.blur, 1, lw, lh);
+            else {
+              if (ph.blur > 0) u.filter = 'blur(' + ph.blur * k + 'px)';      // (a canvas filter does not take the scale)
+              u.drawImage(im[0], q.x, q.y, q.w, q.h);
+            }
             u.restore();
           }
           var x = ink.getContext('2d');

@@ -548,10 +548,12 @@ with sync_playwright() as sp:
     # the link page and inlineplayer.js in a post, to paint the photo in the
     # drawing's own pixels with no rim: the owner's "Yes on the blur", Dec
     # 10), pinned the same way. The editors load it as a tag, where it is
-    # theirs to carry. 4,460 measured.
+    # theirs to carry. 4,460 measured. RAISED Dec 31, to 5,968: an iPhone's canvas
+    # has no filter, so a softened photo was sharp there; it is softened by
+    # hand now (byHand).
     _pb = len(strip_bytes((STATIC / "lib" / "photoblur.js").read_bytes(), "lib/photoblur.js"))
     check("the photo module a softened photo fetches stays under its own ratchet",
-          _pb <= 4_460, f"{_pb:,} B parsed")
+          _pb <= 5_968, f"{_pb:,} B parsed")
     # THE MODULE ONLY A WRAPPED DRAWING FETCHES (lib/wrapopen.js, by app.js on
     # the link page: the paper coming off, Wrap step 3), pinned the same way,
     # and the sheet it fetches with it (wrapopen.css, its rules: CSS in a
@@ -601,10 +603,13 @@ with sync_playwright() as sp:
     # `draws`), +577 B: on a card it draws through the in-post player's own
     # pieces (SkriblInline.engine) where app.js's are not on the page, one
     # engine either way and never a third, and finds the paper at the
-    # address the card gives it (its `src`) (4,777 measured).
+    # address the card gives it (its `src`) (4,777 measured). RAISED Dec 31,
+    # +464 B: a softened photo under a paper that draws itself is softened by
+    # lib/photoblur.js, which it fetches for that alone (its own way was the
+    # canvas's filter, and an iPhone's canvas has none) (5,241 measured).
     _pd = len(strip_bytes((STATIC / "lib" / "paperdraws.js").read_bytes(), "lib/paperdraws.js"))
     check("the module a paper that draws itself fetches stays under its own ratchet",
-          _pd <= 4_777, f"{_pd:,} B parsed")
+          _pd <= 5_241, f"{_pd:,} B parsed")
     # THE MODULE ONLY A WRAP WITH A TUNE FETCHES (lib/gifttune.js, by app.js
     # on the link page and by inlineplayer.js on a card, where the paper says
     # `"tune": true`: Wrap step 4, the gift's music), pinned the same way: the

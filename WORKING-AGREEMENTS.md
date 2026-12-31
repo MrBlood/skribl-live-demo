@@ -817,6 +817,9 @@ that local run is what justifies CI's PR-side trim.
   together). Its first day it found four faults nothing here could show. It is
   slow (a key a second) and has no finger, no dictation and no owner's eye.
   AND A LAB JOB'S "SUCCESS" IS ITS LAST COMMAND'S: its count is read in its log.
+  AND A "NOT TESTED HERE: AN iPHONE" IN THE RECORD THAT IT CAN ANSWER IS ASKED OF
+  IT WHEN IT IS MET. (Dec 31: a photo's Blur had done nothing on an iPhone for
+  three weeks, under those very words.)
 - **WHAT ONE PAGE KEEPS FOR ANOTHER IS ASKED OF THE iPHONE'S ENGINE, IN THE
   APP, WITH ITS WORKERS THERE, before a word of it is said to the owner.**
   WebKit keeps three sets of copies (for a page with a service worker behind
