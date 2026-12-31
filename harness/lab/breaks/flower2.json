@@ -1,0 +1,12 @@
+{"suite": "verify_flower.py", "only_var": "FLOWER_ONLY",
+ "breaks": [
+  {"name": "no-drop", "file": "skribl/static/lib/flower.js", "old": "if (at && at.finger && !at.arc && press > 0.05) {", "new": "if (false) {", "parts": "4"},
+  {"name": "too-low-a-drawer", "file": "skribl/static/lib/flower.js", "old": "if (h < 2 * most * 0.8 + 8 && !panel.style.minHeight) {", "new": "if (false) {", "parts": "13"},
+  {"name": "moves-anyway", "file": "skribl/static/lib/flower.js", "old": "var still = W.matchMedia ? W.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };", "new": "var still = { matches: false };", "parts": "11"},
+  {"name": "escape-only-with-the-keys-in-it", "file": "skribl/static/lib/flower.js", "old": "if (e.key !== 'Escape' || going ||", "new": "if (e.key !== 'Escape' || going || !box.contains(e.target) ||", "parts": "8"},
+  {"name": "escape-from-under-a-sheet", "file": "skribl/static/lib/flower.js", "old": "|| t.closest && t.closest('[aria-modal=\"true\"]') || !box.contains(doc.elementFromPoint(b.left + geo.x, b.top + geo.y))) return;", "new": ") return;", "parts": "8"},
+  {"name": "does-not-follow", "file": "skribl/static/lib/flower.js", "old": "      hex = now; st = read(hex); lit = 0; picked = false; wear(); tell(); ask();\n", "new": "", "parts": "8,13"},
+  {"name": "done-loses-the-keys", "file": "skribl/static/lib/flower.js", "old": "function (e) { fold(!e.detail); });", "new": "function () { fold(); });", "parts": "9"},
+  {"name": "words-escape-shuts-the-drawer", "file": "skribl/static/lib/bloobside.js", "old": "if (window.SkriblFlower && window.SkriblFlower.up()) return; ", "new": "", "parts": "13"},
+  {"name": "handed-late", "file": "skribl/static/lib/flower.js", "old": "function ask() { if (!raf && geo) raf = W.requestAnimationFrame(paint); }", "new": "function ask() { if (!raf && geo) raf = setTimeout(function () { W.requestAnimationFrame(paint); }, 120); }", "parts": "3"}
+ ]}

@@ -1,0 +1,66 @@
+{
+ "suite": "verify_photoblur.py",
+ "only_var": "PHOTOBLUR_ONLY",
+ "breaks": [
+  {
+   "name": "control",
+   "parts": ""
+  },
+  {
+   "name": "as-it-was",
+   "file": "skribl/static/lib/photoblur.js",
+   "old": "} else byHand(o, L, m, px);",
+   "new": "} else o.drawImage(L, -m, -m);",
+   "parts": ""
+  },
+  {
+   "name": "half-as-soft",
+   "file": "skribl/static/lib/photoblur.js",
+   "old": "} else byHand(o, L, m, px);",
+   "new": "} else byHand(o, L, m, px / 2);",
+   "parts": ""
+  },
+  {
+   "name": "a-third-softer",
+   "file": "skribl/static/lib/photoblur.js",
+   "old": "} else byHand(o, L, m, px);",
+   "new": "} else byHand(o, L, m, px * 1.33);",
+   "parts": ""
+  },
+  {
+   "name": "not-carried-on",
+   "file": "skribl/static/lib/photoblur.js",
+   "old": "o.drawImage(t, -m, -m, L.width, L.height);",
+   "new": "o.drawImage(t, 0, 0, o.canvas.width, o.canvas.height);",
+   "parts": ""
+  },
+  {
+   "name": "unweighed",
+   "file": "skribl/static/lib/photoblur.js",
+   "old": "if (i % 4 < 3) a[i] *= a[i | 3] / 255;",
+   "new": "if (false) a[i] *= 1;",
+   "parts": ""
+  },
+  {
+   "name": "draw-back-its-own-way",
+   "file": "skribl/static/lib/drawback.js",
+   "old": "if (ph.blur > 0 && window.SkriblPhotoBlur) window.SkriblPhotoBlur.paint(ctx, img, r, ph.blur, w / run.size.w, w, h);",
+   "new": "if (ph.blur > 0 && 'filter' in ctx) { ctx.filter = 'blur(' + (ph.blur * w / run.size.w) + 'px)'; ctx.drawImage(img, r.x, r.y, r.w, r.h); }",
+   "parts": ""
+  },
+  {
+   "name": "paper-its-own-way",
+   "file": "skribl/static/lib/paperdraws.js",
+   "old": "if (ph.blur > 0 && PB) PB.paint(u, im[0], q, ph.blur, 1, lw, lh);",
+   "new": "if (false) ;",
+   "parts": ""
+  },
+  {
+   "name": "paper-asks-for-nothing",
+   "file": "skribl/static/lib/paperdraws.js",
+   "old": "ph && ph.blur > 0 && soften()",
+   "new": "null",
+   "parts": ""
+  }
+ ]
+}

@@ -1,0 +1,248 @@
+{
+ "suite": "verify_takeback.py",
+ "only_var": "TAKEBACK_ONLY",
+ "breaks": [
+  {
+   "name": "control",
+   "parts": "1,2,3,4,5,6,7"
+  },
+  {
+   "name": "forward",
+   "parts": "1",
+   "file": "skribl/static/lib/takeback.js",
+   "old": "if (dir < 0) as(1 - d,",
+   "new": "if (dir < 0) as(d,"
+  },
+  {
+   "name": "at-once",
+   "parts": "1",
+   "file": "skribl/static/lib/takeback.js",
+   "old": "if (e >= 1) return false;",
+   "new": "return false;"
+  },
+  {
+   "name": "three-times-as-long",
+   "parts": "1",
+   "file": "skribl/static/lib/takeback.js",
+   "old": "* (held ? 0.8 : 1), t0 = 0",
+   "new": "* 3, t0 = 0"
+  },
+  {
+   "name": "one-length",
+   "parts": "1",
+   "file": "skribl/static/lib/takeback.js",
+   "old": "170 + long * 0.17",
+   "new": "240 + long * 0"
+  },
+  {
+   "name": "half-a-dot-off",
+   "parts": "1",
+   "file": "skribl/static/lib/takeback.js",
+   "old": "    return off > 0.06 ? up ? top : 0 : best;",
+   "new": "    return n;"
+  },
+  {
+   "name": "drawing-waits",
+   "parts": "1",
+   "file": "skribl/static/editor_menu.js",
+   "old": "  if (!padUndoRestore(prev)) padUndoRepaint(prev);",
+   "new": "  setTimeout(() => { if (!padUndoRestore(prev)) padUndoRepaint(prev); }, 200);"
+  },
+  {
+   "name": "nothing-under",
+   "parts": "2",
+   "file": "skribl/static/lib/takeback.js",
+   "old": "for (e = cv.parentNode.firstElementChild; e && e !== cv; e = e.nextElementSibling) {",
+   "new": "for (e = null; e && e !== cv; e = e.nextElementSibling) {"
+  },
+  {
+   "name": "sharp-photo",
+   "parts": "2",
+   "file": "skribl/static/lib/takeback.js",
+   "old": "|| s.visibility !== 'visible') continue;",
+   "new": ") continue;"
+  },
+  {
+   "name": "eraser-as-ink",
+   "parts": "2",
+   "file": "skribl/static/lib/takeback.js",
+   "old": "return l.q[0].erase || l.q[0].pen",
+   "new": "return l.q[0].pen"
+  },
+  {
+   "name": "marker-as-ink",
+   "parts": "2",
+   "file": "skribl/static/lib/takeback.js",
+   "old": " || !FLIP && anyStrokeAlpha(l.q[0].color) < 1",
+   "new": ""
+  },
+  {
+   "name": "hard-wash",
+   "parts": "2",
+   "file": "skribl/static/lib/takeback.js",
+   "old": "if (wet) { on('destination-out', true); thinned(g, r); } on('source-in')",
+   "new": "on('source-in')"
+  },
+  {
+   "name": "halves-in-turn",
+   "parts": "3",
+   "file": "skribl/static/lib/takeback.js",
+   "old": "if (last && q[0].t === last.q[0].t && n === last.q.length)",
+   "new": "if (false)"
+  },
+  {
+   "name": "flip-half-a-line",
+   "parts": "3",
+   "file": "skribl/static/flip.js",
+   "old": "if(_at >= 0 && actionLog[actionLog.length-1] === 'stroke')",
+   "new": "if(false)"
+  },
+  {
+   "name": "flip-says-it",
+   "parts": "3",
+   "file": "skribl/static/flip.js",
+   "old": "    if(!m.quiet) chip((m.label || 'Fill') + ' undone');",
+   "new": "    chip((m.label || 'Fill') + ' undone');"
+  },
+  {
+   "name": "one-at-a-time",
+   "parts": "4",
+   "file": "skribl/static/lib/takeback.js",
+   "old": "if (runs.length && (gone() || runs[0].dir !== dir)) settle();",
+   "new": "if (runs.length) settle();"
+  },
+  {
+   "name": "over-the-next-line",
+   "parts": "4",
+   "file": "skribl/static/lib/takeback.js",
+   "old": "  doc.addEventListener('pointerdown', function (e) { if (runs.length",
+   "new": "  doc.addEventListener('nothing', function (e) { if (runs.length"
+  },
+  {
+   "name": "over-a-replay",
+   "parts": "4",
+   "file": "skribl/static/lib/takeback.js",
+   "old": "return playing || drawing || !mine",
+   "new": "return drawing || !mine"
+  },
+  {
+   "name": "out-of-sight",
+   "parts": "4",
+   "file": "skribl/static/lib/takeback.js",
+   "old": "  doc.addEventListener('visibilitychange', settle);",
+   "new": ""
+  },
+  {
+   "name": "over-another",
+   "parts": "4",
+   "file": "skribl/static/lib/takeback.js",
+   "old": "whose().some(function (v, i) { return v !== mine[i]; })",
+   "new": "false"
+  },
+  {
+   "name": "one-more-only",
+   "parts": "5",
+   "file": "skribl/static/lib/takeback.js",
+   "old": "        me.t = setTimeout(on, Math.max(85, 200 - me.ran * 12));",
+   "new": ""
+  },
+  {
+   "name": "one-pace",
+   "parts": "5",
+   "file": "skribl/static/lib/takeback.js",
+   "old": "Math.max(85, 200 - me.ran * 12)",
+   "new": "200"
+  },
+  {
+   "name": "lift-is-one-more",
+   "parts": "5",
+   "file": "skribl/static/lib/takeback.js",
+   "old": "if (e.isTrusted && W.performance.now() - lifted < 400",
+   "new": "if (false"
+  },
+  {
+   "name": "next-press-lost",
+   "parts": "5",
+   "file": "skribl/static/lib/takeback.js",
+   "old": "- lifted < 400",
+   "new": "- lifted < 4000"
+  },
+  {
+   "name": "never-lets-go",
+   "parts": "5",
+   "file": "skribl/static/lib/takeback.js",
+   "old": "OFF = 36",
+   "new": "OFF = 3600"
+  },
+  {
+   "name": "arrow-lets-go",
+   "parts": "5",
+   "file": "skribl/static/lib/takeback.js",
+   "old": "held = 1; tug(me.dir, true);",
+   "new": "held = 1; tug(me.dir);"
+  },
+  {
+   "name": "papers-open",
+   "parts": "5",
+   "file": "skribl/static/lib/takeback.js",
+   "old": ", #paperBtn')) { lifted",
+   "new": "')) { lifted"
+  },
+  {
+   "name": "card-in-the-way",
+   "parts": "5",
+   "file": "skribl/static/lib/learncard.js",
+   "old": " || hit.spec.goes && window.SkriblTakeBack && !hit.el.disabled",
+   "new": ""
+  },
+  {
+   "name": "grey-says-nothing",
+   "parts": "5",
+   "file": "skribl/static/lib/takeback.js",
+   "old": "if (!b.disabled || e.clientX",
+   "new": "if (true || e.clientX"
+  },
+  {
+   "name": "moves-anyway",
+   "parts": "6",
+   "file": "skribl/static/lib/takeback.js",
+   "old": "if (still.matches || playing || drawing",
+   "new": "if (playing || drawing"
+  },
+  {
+   "name": "turns-anyway",
+   "parts": "6",
+   "file": "skribl/static/lib/takeback.js",
+   "old": "if (still.matches || !a || !a.animate) return;",
+   "new": "if (!a || !a.animate) return;"
+  },
+  {
+   "name": "asked-first",
+   "parts": "6",
+   "file": "skribl/templates/skribl/_skribl_vendor.html",
+   "old": "  window.SKRIBL_VENDOR = {",
+   "new": "  (function () { var s = document.createElement('script'); s.src = {{ skribl_asset('lib/takeback.js') | tojson }}; document.head.appendChild(s); })();\n  window.SKRIBL_VENDOR = {"
+  },
+  {
+   "name": "no-hold-without-motion",
+   "parts": "6",
+   "file": "skribl/static/lib/takeback.js",
+   "old": "      if (e.button || !e.isPrimary || b.disabled) return;",
+   "new": "      if (e.button || !e.isPrimary || b.disabled || still.matches) return;"
+  },
+  {
+   "name": "kept",
+   "parts": "7",
+   "file": "skribl/static/editor_menu.js",
+   "old": "  if (felt) felt();\n});\n\nredoBtn",
+   "new": "  if (felt) { felt(); strokes.forEach((p) => { p.take = 1; }); }\n});\n\nredoBtn"
+  },
+  {
+   "name": "jumps-when-late",
+   "file": "skribl/static/lib/takeback.js",
+   "old": "        if (base && !unpacked(base) && late++ < 20) return true;\n",
+   "new": "",
+   "parts": "4"
+  }
+ ]
+}

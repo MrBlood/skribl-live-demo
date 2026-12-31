@@ -1,0 +1,13 @@
+{"suite": "verify_flower.py", "only_var": "FLOWER_ONLY",
+ "breaks": [
+  {"name": "control-14", "parts": "14"},
+  {"name": "tray-hops-up", "file": "skribl/static/lib/flower.js", "old": "return { width: r.width + 'px', minHeight: r.height + 'px', left:", "new": "return { width: r.width + 'px', height: r.height + 'px', left:", "parts": "14"},
+  {"name": "tray-hops-open", "file": "skribl/static/lib/flower.js", "old": "if (!still.matches && !panel.hidden && panel.animate) panel.animate(", "new": "if (false) panel.animate(", "parts": "14"},
+  {"name": "tray-set-by-its-size-on-the-way", "file": "skribl/static/lib/flower.js", "old": ".onfinish = set;", "new": ";", "parts": "14"},
+  {"name": "tray-not-set-over-the-fan", "file": "skribl/static/lib/flower.js", "old": "function set() { W.dispatchEvent(new Event('resize')); }", "new": "function set() {}", "parts": "14"},
+  {"name": "tray-V-left-behind", "file": "skribl/static/lib/flower.js", "old": "left: getComputedStyle(panel).left, '--from': getComputedStyle(panel).getPropertyValue('--from') };", "new": "left: getComputedStyle(panel).left };", "parts": "14"},
+  {"name": "tray-opens-on-another-paper", "file": "skribl/static/lib/flower.js", "old": ", [data-paper][aria-pressed=\"true\"]'),", "new": "'),", "parts": "14"},
+  {"name": "flower-left-in-the-tray", "file": "skribl/static/lib/flower.js", "old": "else if (tray && panel.matches('[hidden], .is-away')) setTimeout(end, 220); ", "new": "", "parts": "14"},
+  {"name": "tray-keeps-its-size", "file": "skribl/static/lib/flower.js", "old": "grow(function () { panel.classList.remove('fl-on'); panel.style.minHeight = ''; });", "new": "panel.classList.remove('fl-on');", "parts": "14"},
+  {"name": "tray-too-narrow", "file": "skribl/static/flower.css", "old": ".paper-tray.fl-on { width: min(366px, calc(100vw - 20px)); }\n", "new": "", "parts": "14"}
+ ]}
