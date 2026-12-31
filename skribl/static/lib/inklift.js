@@ -296,7 +296,7 @@
       if (!old.animate) return gone();
       old.style.pointerEvents = 'none';
       // (From a hair under whole: whole, it is a layer that lets nothing through, and Chrome painted it black where the paper's round corners are cut out of it, for its first frame.)
-      old.animate([{ opacity: 0.99 }, { opacity: 0 }], { duration: 140, easing: 'ease-out', fill: 'forwards' }).onfinish = gone;
+      old.animate({ opacity: [0.99, 0] }, { duration: 140, easing: 'ease-out', fill: 'forwards' }).onfinish = gone;
     }
     // Its box taken off the page in the middle: nobody is there to see it land, so it has.
     function lost() { if (box.isConnected) return false; stirs = false; land(); return true; }
