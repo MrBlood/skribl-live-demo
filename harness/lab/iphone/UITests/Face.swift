@@ -32,7 +32,7 @@ final class Face: XCTestCase {
   func test1Kept() {
     for (n, who) in [("a", "theo"), ("b", "pip")] {
       open("/@" + who, "face"); until("it has drawn itself", 30) { $0.mode == "rest" }; rest(1.6); shot(n + "1-open")
-      tell("press begins " + n); on("face", 0.5, 0.6)?.press(forDuration: 6); tell("press ends " + n); rest(0.7); shot(n + "3-after")
+      tell("press begins " + n); on("face", 0.5, 0.6)?.press(forDuration: 9); tell("press ends " + n); rest(0.7); shot(n + "3-after")
       let s = says(), t = since(s), up = t.firstIndex { $0.hasSuffix(" pointerup") } ?? t.count, held = t[..<up].map { $0.split(separator: " ").dropFirst().joined(separator: " ") }
       tell(who + ": " + t.joined(separator: " | "))
       expect(held.contains("shut") && !held.contains("up") && !held.contains("pointercancel") && !held.contains("contextmenu") && t.count > up, who + ": shut for as long as a finger is there, with no menu and nothing taking the finger: " + held.joined(separator: ", "))

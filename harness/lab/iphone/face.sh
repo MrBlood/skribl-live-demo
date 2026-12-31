@@ -17,8 +17,8 @@ cp ../faces/sayface.js /tmp/lab/say.js; COOKIE=$(python3 -c "import json; s=json
 go() { TEST_RUNNER_LAB_COOKIE="$COOKIE" TEST_RUNNER_LAB_OUT=/tmp/lab TEST_RUNNER_LAB_MARK="${MARK:-}" TEST_RUNNER_LAB_SITE=http://localhost:5001 TEST_RUNNER_LAB_SCRIPT=/tmp/lab/say.js xcodebuild test-without-building -project Lab.xcodeproj -scheme Lab -destination "id=$UDID" -derivedDataPath /tmp/dd "$@" >> /tmp/test.txt 2>&1; echo "tested after ${SECONDS}s"; }
 T=-only-testing:LabUITests/Face; xcrun simctl ui "$UDID" appearance light
 # (while a finger is down the test can take no picture, so this does, from outside, as fast as it goes)
-( while :; do for n in a b; do if grep -q "press begins $n" /tmp/lab/said.txt && ! grep -q "press ends $n" /tmp/lab/said.txt; then sleep 1; xcrun simctl io "$UDID" screenshot "/tmp/live/$n.png" > /dev/null 2>&1; fi; done; sleep .1; done ) & LIVE=$!
-go $T/test1Kept $T/test2Scroll $T/test3Draw
-kill $LIVE $SERVE; for n in a b; do [ -f /tmp/live/$n.png ] && cp /tmp/live/$n.png /tmp/lab/${n}2-kept.png; done
+( k=0; while :; do for n in a b; do if grep -q "press begins $n" /tmp/lab/said.txt && ! grep -q "press ends $n" /tmp/lab/said.txt; then sleep .7; k=$((k + 1)); xcrun simctl io "$UDID" screenshot "/tmp/live/$n$k.png" > /dev/null 2>&1; echo "live $n$k $(python3 -c 'import time; print(round(time.time(), 2))')" >> /tmp/live/said.txt; fi; done; sleep .1; done ) & LIVE=$!
+go $T/test1Kept
+kill $LIVE $SERVE; cat /tmp/live/said.txt; for n in a b; do f=$(ls /tmp/live/$n*.png 2>/dev/null | sort -V | head -1); [ -n "$f" ] && cp "$f" /tmp/lab/${n}2-kept.png; done
 grep -E "error:|Test Case.*(passed|failed)" /tmp/test.txt | cut -c1-300 | head -30
 echo "===== SAID"; cut -c1-1400 /tmp/lab/said.txt; echo "===== SERVER"; grep -E '" (4|5)[0-9][0-9] ' /tmp/lab-server.log | sort | uniq -c | head -20; echo "===== PICTURES"; LAB_BIG='none' python3 padpics.py
