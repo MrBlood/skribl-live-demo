@@ -990,19 +990,35 @@ with sync_playwright() as p:
     check("in a site's post box, the first time: the words are there, already written, then the snail comes",
           on_at is not None and seq[on_at][0] == "done" and not any(st == "writing" for st, _ in seq[:on_at]),
           f"{len(seq)} looks; the snail at {on_at}; the words then {seq[on_at][0] if on_at is not None else None}")
-    pg.wait_for_timeout(5600)
+    # (It rests a moment and goes with the words, since Dec 30: so it is looked at as it nears its end, and read as it reaches it.)
+    fr.wait_for_function("() => { const o = (" + _ONCE + ")(); return !!(o && o.player && o.player.at > o.player.total * .85); }", timeout=20000, polling=50)
     o = fr.evaluate(_ONCE)
     drawn = _inked(pg, _in_page(pg, o and o["box"]))
+    o = fr.wait_for_function("() => { const o = (" + _ONCE + ")(); return o && o.player && o.player.state !== 'playing' && o.player.at >= o.player.total - 30 && o; }", timeout=20000, polling=20).json_value()
     check("...it draws itself above them, centred, faint, and rests",
           bool(o) and o["on"] and 20 <= o["above"] <= 40 and abs(o["centre"]) <= 2 and abs(o["opacity"] - 0.45) < 0.02
           and bool(o["player"]) and o["player"]["state"] != "playing" and o["player"]["at"] >= o["player"]["total"] - 30 and drawn > 0.01,
           f"{o and {k: o[k] for k in ('on', 'above', 'centre', 'opacity', 'player', 'src')}}; drawn {drawn:.1%}")
-    _scribble(pg, "#canvas", fr)
-    pg.wait_for_timeout(800)
+    fr.wait_for_function("() => document.querySelector('.canvas-empty-hand').getAttribute('data-state') === 'gone'", timeout=20000, polling=50)
     o2 = fr.evaluate(_ONCE)
-    swept = _inked(pg, _in_page(pg, o and o["box"]))
-    check("...and the first stroke sweeps it away",
-          bool(o2) and not o2["on"] and o2["hidden"] and swept < 0.005, f"{o2 and (o2['on'], o2['hidden'])}; drawn {swept:.1%}")
+    left = _inked(pg, _in_page(pg, o and o["box"]))
+    check("...and goes as the words do, and the paper is empty",
+          bool(o2) and not o2["on"] and o2["hidden"] and left < 0.005, f"{o2 and (o2['on'], o2['hidden'])}; drawn {left:.1%}")
+    c2 = b.new_context(viewport={"width": 402, "height": 874}, color_scheme="dark")
+    c2.add_init_script("window.__skriblOnceForce = true;")
+    pg2 = c2.new_page()
+    fr2 = _compose(pg2, "pad")
+    _first_look(pg2, fr2)
+    pg2.wait_for_timeout(900)
+    o2, was = fr2.evaluate(_ONCE), None
+    was = o2 and o2["on"]
+    _scribble(pg2, "#canvas", fr2)
+    pg2.wait_for_timeout(800)
+    o2 = fr2.evaluate(_ONCE)
+    swept = _inked(pg2, _in_page(pg2, o and o["box"]))
+    check("...and a first stroke while it draws sweeps it away",
+          bool(was) and bool(o2) and not o2["on"] and o2["hidden"] and swept < 0.005, f"there before: {was}; {o2 and (o2['on'], o2['hidden'])}; drawn {swept:.1%}")
+    c2.close()
     fr = _reopened(pg, "pad")
     o3 = _stays_away(pg, fr)
     check("...once on a device: opened again, it does not come",
