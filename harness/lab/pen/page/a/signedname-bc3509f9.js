@@ -99,9 +99,7 @@ if (is) return;
 s = me.state();
 shade();
 if (s.elapsedMs < s.totalMs) return void write(360);
-if (way && way.goes && way.goes()) el.classList.add('goes-on');
-write(900);
-if (el.classList.contains('goes-on')) onward(); else stir();
+ended();
 }
 var pens = [];
 function write(ms) {
@@ -117,6 +115,20 @@ var a = e.animate([{ strokeDashoffset: l + 8 }, { strokeDashoffset: 0 }], { dura
 a.onfinish = function () { e.style.strokeDasharray = ''; };
 pens.push(a); t += d;
 });
+}
+function ended() {
+var late = way ? null : o.bring(), done = false;
+function sign() {
+if (done || el.classList.contains('is-playing')) return;
+done = true;
+if (way && way.goes && way.goes()) el.classList.add('goes-on');
+name.classList.remove('is-away');
+write(900);
+if (el.classList.contains('goes-on')) onward(); else stir();
+}
+if (!late) return sign();
+name.classList.add('is-away');
+late.then(sign, sign); global.setTimeout(sign, 700);
 }
 var beat = 0;
 function onward() {

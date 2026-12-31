@@ -169,11 +169,11 @@ c.save(); c.setTransform(w / wide, 0, 0, w / wide, x * w / wide, y * w / wide); 
 var violet = name.length ? name[0].color : dark ? '#d9ccff' : '#5d3ce0', black = L.ink || '#1f1b2e';
 var reach = Math.min(0.32 * w0, 0.5 * hyp(start, first)), out1 = { x: start.x - 0.5 * reach, y: start.y + 0.02 * h0 }, in1 = { x: first.x + 0.55 * reach, y: Math.max(0.03 * h0, first.y - 0.6 * reach) };
 var far2 = Math.min(0.3 * w0, 0.5 * hyp(last, start)), out2 = { x: last.x + 0.35 * far2, y: Math.max(0.03 * h0, last.y - 0.35 * far2) }, in2 = { x: start.x - 0.6 * far2, y: start.y - 0.12 * far2 };
-return { all: [was, trace, done, out].concat(it ? it.e : []), empty: false, ms: all, stir: 0.62 * at[3], from: at[2] + 0.55 * (at[3] - at[2]),
+return { all: [was, trace, done, out].concat(it ? it.e : []), empty: false, ms: all, stir: mix(at[2], at[3], 0.17), from: at[2] + 0.55 * (at[3] - at[2]),
 put: function (s) {
 var q, t, m, p, i, n, g = part(s, at[1], at[3]);
-was.style.opacity = (1 - smooth(part(g, 0.04, 0.8))).toFixed(3);
-trace.style.opacity = (trace.alpha * smooth(part(g, 0, 0.7))).toFixed(4);
+was.style.opacity = (1 - smooth(part(g, 0.34, 0.96))).toFixed(3);
+trace.style.opacity = (trace.alpha * smooth(part(g, 0.3, 0.9))).toFixed(4);
 c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, w, h);
 if (s < at[3]) {
 whole(0);

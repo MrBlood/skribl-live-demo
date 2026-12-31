@@ -2,7 +2,7 @@
 import base64, functools, http.server, io, json, os, pathlib, sys, threading
 from PIL import Image
 from playwright.sync_api import sync_playwright
-HERE = pathlib.Path(__file__).resolve().parent; PAGE = HERE / "page"; TH = sys.argv[2] if len(sys.argv) > 2 else 'light'; H = int(sys.argv[3]) if len(sys.argv) > 3 else 812; errs, ims, rows = [], [], []
+HERE = pathlib.Path(__file__).resolve().parent; PAGE = HERE / 'page'; TH = sys.argv[2] if len(sys.argv) > 2 else 'light'; H = int(sys.argv[3]) if len(sys.argv) > 3 else 812; errs, ims, rows = [], [], []
 srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(type("Q", (http.server.SimpleHTTPRequestHandler,), {"log_message": lambda *a: None}), directory=str(PAGE))); threading.Thread(target=srv.serve_forever, daemon=True).start()
 def row(n, ok, more=''): rows.append(ok); print(('ok ' if ok else 'NOT') + ' ' + n, more, flush=True)
 IN = "(js) => { const f = document.querySelector('#phone iframe:last-of-type'), w = f.contentWindow, d = f.contentDocument, n = d.querySelector('.post-page .skribl-name'), E = n && n.nextElementSibling, L = E && E._skriblInline; return new w.Function('n', 'E', 'L', 'd', 'w', 'return (' + js + ')')(n, E, L, d, w); }"
