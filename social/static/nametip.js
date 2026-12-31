@@ -61,7 +61,8 @@
   }
   function reads(tries) {
     if (on._two.side() === 'bloob') return later(function () { on.click(); later(end, HOLD); }, READ);
-    if (tries) later(function () { reads(tries - 1); }, 120); else end();      // (words that do not come: the line has said what it had to)
+    // (Words that do not come: the line has said what it had to. Ones on their way take as long as they take: a pen writes a long letter for a quarter of a minute.)
+    if (tries) later(function () { reads(tries - !on.nextElementSibling.querySelector('.skribl-lift')); }, 120); else end();
   }
   later(look, REST);
 })();
