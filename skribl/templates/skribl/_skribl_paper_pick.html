@@ -1,26 +1,32 @@
 {#
-   THE PAPER, SAID (the owner's B, Dec 11; DECISIONS.md, "The paper, said").
-   A new drawing starts on the theme's own ground, Paper in light and the dark
-   canvas in dark, or on Paper in both while Watercolor is the brush
-   (lib/canvasground.js, the owner's "Do Paper." and Dec 22's "Yes"), and that
-   ground is what everyone sees it on. So the empty canvas says it where it
-   matters: under its words, the three main papers, the one it is on ringed,
-   and "Everyone sees it on this paper". One tap changes it, and clears the
-   canvas: the words and the papers go, as the first stroke takes them (the
-   owner, Dec 12: "once you select paper the canvas should clear"). The
-   rainbow picks any colour (the owner, Dec 12: "the rainbow choose a color
-   circle"). Every paper is still in the draw drawer.
+   THE PAPER, IN THE BAR (the owner, Dec 30, of an empty Pad with "Draw
+   anything", a line under it, four papers and a line under those: "There's got
+   to be a better way to start out than with the canvas covered and cluttered
+   with stuff"; DECISIONS.md, "A paper with nothing on it").
 
-   One row for both editors (the Pad's skribl_editor.html and Flip's
-   skribl_flip.html put it in their empty canvas's words, a new drawing's
-   only: not a face, a wrapping paper, a tune or letters). It sets nothing of
-   its own: a tap presses the draw drawer's own swatch, and the ring follows
-   the drawer's (lib/paperpick.js), so a paper is picked one way, everywhere.
-   The papers are the drawer's: Dark, Paper and White, and its rainbow.
-   Two fingers on them are a pinch, as two on the canvas are: the row is
-   marked data-on-canvas, which lib/canvaszoom.js counts as the canvas.
+   Until there is something to undo, Undo and Redo have nothing to do: a little
+   fan of papers stands in their place, the one the drawing is on in front.
+   Pressed, the four come up over the bar with the rule they were on the canvas
+   to say; one picked, they go. As the first line is drawn the fan gives way to
+   Undo and Redo. Nothing stands on the paper but the drawing.
+
+   WHAT THE ROW IS HAS NOT CHANGED since Dec 11 and 12 ("The paper, said"): a
+   new drawing starts on the theme's own ground, Paper in light and the dark
+   canvas in dark, or on Paper in both while Watercolor is the brush
+   (lib/canvasground.js), and that ground is what it stays on. The papers are
+   the draw drawer's, Dark, Paper and White, and its rainbow; a tap here
+   presses the drawer's own swatch and the ring follows the drawer's
+   (lib/paperpick.js), so a paper is picked one way, everywhere.
+
+   One for both editors, in their tool row after Redo; a new drawing's only
+   (not a face, a wrapping paper, a tune or letters, whose paper is not the
+   question).
 #}
-<div class="paper-pick" role="group" aria-label="Paper" data-paper-pick data-on-canvas>
+<button type="button" class="paper-fan" id="paperBtn" title="The paper you draw on" aria-label="Paper" aria-haspopup="dialog" aria-controls="paperTray" aria-expanded="false">
+  <svg viewBox="0 0 36 34" aria-hidden="true" stroke="currentColor" stroke-width="1.7"><rect class="pf-left" x="10.5" y="4.5" width="15" height="21" rx="3.2" transform="translate(-2 0) rotate(-20 18 30)"/><rect class="pf-right" x="10.5" y="4.5" width="15" height="21" rx="3.2" transform="translate(2 0) rotate(20 18 30)"/><rect class="pf-on" x="10.5" y="4.5" width="15" height="21" rx="3.2"/></svg>
+  <span class="tool-btn-label">Paper</span>
+</button>
+<div class="paper-tray" id="paperTray" role="dialog" aria-label="Paper" data-paper-pick data-turn="{{ skribl_asset('lib/paperturn.js') }}" hidden>
   <div class="paper-row">
     <button type="button" class="paper-opt" data-paper="#0d0f14" aria-pressed="false"><span class="paper-dot" style="background:#0d0f14;" aria-hidden="true"></span><span class="paper-name">Dark</span></button>
     <button type="button" class="paper-opt" data-paper="#f6f2ea" aria-pressed="false"><span class="paper-dot" style="background:#f6f2ea;" aria-hidden="true"></span><span class="paper-name">Paper</span></button>
@@ -32,10 +38,8 @@
   </div>
   {#- WHERE THE PERSON HAS A STUDIO (the Pad's and Flip's own pages, and signed
       in: a host names its Studio's address to a visitor too, who has none
-      yet), the line says the rule and nothing of being seen:
-      the Studio has just said "Just you in here", and read straight after it
-      "Everyone sees it on this paper" sounded like everyone sees the drawing
-      (the owner's yes, Dec 24: "Three small looks is yes to all"). A post's
-      Pad, a draw-back and a page with no Studio keep the owner's line. #}
+      yet), the line says the rule and nothing of being seen (the owner's yes,
+      Dec 24: "Three small looks is yes to all"). A post's Pad and a page with
+      no Studio keep the owner's line. #}
   <p class="paper-say">{{ 'This paper stays with your drawing' if (skribl_studio and skribl_signed_in) else 'Everyone sees it on this paper' }}</p>
 </div>

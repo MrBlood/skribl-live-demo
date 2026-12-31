@@ -1081,6 +1081,15 @@ the row under the drawing.
 - [ ] The same in the dark: a soft light behind him, and none of the drawing seen before he pulls.
 - [ ] Draw something and post it from the Pad, not from the Studio → he leaps, as before.
 
+## A paper with nothing on it (Dec 30)
+
+- [ ] Open the Pad → "Draw anything" in the middle; a second or so later it goes to mist, turning violet, and the paper has nothing on it. The same in Flip with "Draw page 1", and in the dark.
+- [ ] Open it again and draw right over the words, at once → your line is whole, from where you put your finger down, and the words are gone.
+- [ ] Press the little fan of papers → Dark, Paper, White and Color come up over the bar. Pick one → the page turns to it. Pick again and start drawing while it turns → your line is there.
+- [ ] As you draw → Undo and Redo are where the fan was. Undo back to nothing → an empty paper, no words; the papers are in Undo's place and Redo beside them, and Redo brings your line back.
+- [ ] A new paper has no Post button; draw and press Done → Post is there, violet.
+- [ ] Phone settings → Reduce Motion on: the words are there, then they aren't, and the paper changes without turning.
+
 ## The wind (Dec 30)
 
 - [ ] A drawing with words, on the Post sheet: Appear → slide the row along → The wind. Its small picture blows once as you press it.

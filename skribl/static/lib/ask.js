@@ -41,6 +41,7 @@
         ? ['Click <b>' + word + '</b>, down the side.', '#sideTabs [data-drawer=' + drawer + ']', word] : row;
     };
   }
+  function bare() { return document.documentElement.classList.contains('on-paper'); }
   function stepsOf(a) { return a.steps.map(function (s) { return typeof s === 'function' ? s() : s; }); }
 
   // id, editor ('pad', 'flip' or both), title, the line under it, the words
@@ -76,7 +77,8 @@
       related: ['speed', 'post'] },
     { id: 'post', title: POST().title || 'Share it as a link', sub: 'Post', clip: 'post',
       words: ['share', 'link', 'post', 'publish', 'send'],
-      steps: [function () { var w = POST().word; return ['Tap <b>' + w + '</b>.', '#postBtn', w]; }].concat((POST().then
+      // (Post is there once there is something to post.)
+      steps: [function () { var w = POST().word, b = document.getElementById('postBtn'); return b && b.disabled ? ['Draw something first. Then tap <b>' + w + '</b>, at the top.', null, w] : ['Tap <b>' + w + '</b>.', '#postBtn', w]; }].concat((POST().then
               || ['Give it a title, and a caption if you like.', 'Post it, then copy the link.']).map(function (s) { return [s]; })),
       related: ['export'] },
     { id: 'export', title: 'Save it as a video or GIF', sub: 'Export', clip: 'export',
@@ -92,8 +94,9 @@
               ['Fill, fit or move it, then draw on top.']],
       related: ['music'] },
     { id: 'undo', title: 'Undo a mistake', sub: 'And Redo', words: ['undo', 'redo', 'mistake', 'oops', 'back'],
-      steps: [['Tap <b>Undo</b> to take back the last stroke.', isFlip ? '#undo' : '#undoBtn', 'Undo'],
-              ['Tap <b>Redo</b> to put it back.', isFlip ? '#redo' : '#redoBtn', 'Redo']],
+      // (With nothing drawn yet the papers are in their place: lib/paperpick.js.)
+      steps: [function () { return bare() ? ['Draw something first. Then tap <b>Undo</b>, in the bar, to take back the last stroke.', null, 'Undo'] : ['Tap <b>Undo</b> to take back the last stroke.', isFlip ? '#undo' : '#undoBtn', 'Undo']; },
+              function () { return ['Tap <b>Redo</b> to put it back.', bare() ? null : isFlip ? '#redo' : '#redoBtn', 'Redo']; }],
       related: ['new'] },
     { id: 'pen', title: 'Change colour and size', sub: 'Pen', demo: 'pen',
       words: ['colour', 'color', 'size', 'thick', 'thin', 'brush', 'pen'],

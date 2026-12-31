@@ -687,12 +687,13 @@ def _undrawn(words=None):
 
 
 def _rewrite(pg):
-    """The words hide and show again, as the editors do it (the class they set):
-    your hand writes them from the start. Two steps, so the module sees both."""
+    """The words hide and show again, as the editors do it when another drawing
+    is begun (the class they set, and skribl:new, said as New clears the last
+    one). Two steps, so the module sees both."""
     h = "(document.getElementById('canvasEmptyHint') || document.getElementById('flipEmptyHint'))"
     pg.evaluate(f"() => {h}.classList.add('hidden')")
     pg.wait_for_timeout(60)
-    pg.evaluate(f"() => {h}.classList.remove('hidden')")
+    pg.evaluate(f"() => {{ {h}.classList.remove('hidden'); document.dispatchEvent(new CustomEvent('skribl:new')); }}")
 
 
 def _scribble(pg, sel, q=None):
@@ -816,6 +817,16 @@ def _first_look(pg, fr):
 
 with sync_playwright() as p:
     b = p.chromium.launch()
+    # THE WORDS STAY TO BE LOOKED AT HERE. A second or so after they are there they go to mist (verify_start holds that), and
+    # a busy machine looks later than that: so on these pages the mist's file is kept back, and they fade four seconds on.
+    _plain = b.new_context
+
+    def _stay(**kw):
+        ctx_ = _plain(**kw)
+        ctx_.route("**/inkmist.js*", lambda r: None)
+        return ctx_
+
+    b.new_context = _stay
     for route, name, sel, words in (("/skribl-pad", "Pad", "#canvas", "Draw anything"), ("/flip", "Flip", "#pad", "Draw page 1")):
         c = b.new_context(viewport={"width": 402, "height": 874}, color_scheme="dark")
         c.add_init_script(_HAND_FRAMES)
@@ -859,10 +870,10 @@ with sync_playwright() as p:
             pg.wait_for_timeout(700)
             back = pg.evaluate("(n) => window.__handRows.slice(n)", n1)
             again = pg.evaluate(_HAND)
-            check("Pad: when the canvas is empty again (Undo), the words come back whole, not written again",
-                  bool(again) and late is not None and again["state"] == "done" and again["d"] == late["d"]
-                  and not any(r["state"] == "writing" for r in back) and _inked(pg, again["box"]) > 0.03,
-                  f"{again and (again['state'], again['d'])}; {sum(1 for r in back if r['state'] == 'writing')} frames writing")
+            check("Pad: when the canvas is empty again (Undo) it is empty: the words are not back, and not written again",
+                  bool(again) and late is not None and again["state"] == "gone"
+                  and not any(r["state"] in ("writing", "done") for r in back) and _inked(pg, late["box"]) < 0.005,
+                  f"{again and (again['state'], again['d'])}; {sum(1 for r in back if r['state'] == 'writing')} frames writing; painted {_inked(pg, late['box']):.1%}")
         c.close()
     c = b.new_context(viewport={"width": 402, "height": 874}, color_scheme="dark", reduced_motion="reduce")
     pg = c.new_page()
@@ -989,19 +1000,35 @@ with sync_playwright() as p:
     check("in a site's post box, the first time: the words are there, already written, then the snail comes",
           on_at is not None and seq[on_at][0] == "done" and not any(st == "writing" for st, _ in seq[:on_at]),
           f"{len(seq)} looks; the snail at {on_at}; the words then {seq[on_at][0] if on_at is not None else None}")
-    pg.wait_for_timeout(5600)
+    # (It rests a moment and goes with the words, since Dec 30: so it is looked at as it nears its end, and read as it reaches it.)
+    fr.wait_for_function("() => { const o = (" + _ONCE + ")(); return !!(o && o.player && o.player.at > o.player.total * .85); }", timeout=20000, polling=50)
     o = fr.evaluate(_ONCE)
     drawn = _inked(pg, _in_page(pg, o and o["box"]))
+    o = fr.wait_for_function("() => { const o = (" + _ONCE + ")(); return o && o.player && o.player.state !== 'playing' && o.player.at >= o.player.total - 30 && o; }", timeout=20000, polling=20).json_value()
     check("...it draws itself above them, centred, faint, and rests",
           bool(o) and o["on"] and 20 <= o["above"] <= 40 and abs(o["centre"]) <= 2 and abs(o["opacity"] - 0.45) < 0.02
           and bool(o["player"]) and o["player"]["state"] != "playing" and o["player"]["at"] >= o["player"]["total"] - 30 and drawn > 0.01,
           f"{o and {k: o[k] for k in ('on', 'above', 'centre', 'opacity', 'player', 'src')}}; drawn {drawn:.1%}")
-    _scribble(pg, "#canvas", fr)
-    pg.wait_for_timeout(800)
+    fr.wait_for_function("() => document.querySelector('.canvas-empty-hand').getAttribute('data-state') === 'gone'", timeout=20000, polling=50)
     o2 = fr.evaluate(_ONCE)
-    swept = _inked(pg, _in_page(pg, o and o["box"]))
-    check("...and the first stroke sweeps it away",
-          bool(o2) and not o2["on"] and o2["hidden"] and swept < 0.005, f"{o2 and (o2['on'], o2['hidden'])}; drawn {swept:.1%}")
+    left = _inked(pg, _in_page(pg, o and o["box"]))
+    check("...and goes as the words do, and the paper is empty",
+          bool(o2) and not o2["on"] and o2["hidden"] and left < 0.005, f"{o2 and (o2['on'], o2['hidden'])}; drawn {left:.1%}")
+    c2 = b.new_context(viewport={"width": 402, "height": 874}, color_scheme="dark")
+    c2.add_init_script("window.__skriblOnceForce = true;")
+    pg2 = c2.new_page()
+    fr2 = _compose(pg2, "pad")
+    _first_look(pg2, fr2)
+    pg2.wait_for_timeout(900)
+    o2, was = fr2.evaluate(_ONCE), None
+    was = o2 and o2["on"]
+    _scribble(pg2, "#canvas", fr2)
+    pg2.wait_for_timeout(800)
+    o2 = fr2.evaluate(_ONCE)
+    swept = _inked(pg2, _in_page(pg2, o and o["box"]))
+    check("...and a first stroke while it draws sweeps it away",
+          bool(was) and bool(o2) and not o2["on"] and o2["hidden"] and swept < 0.005, f"there before: {was}; {o2 and (o2['on'], o2['hidden'])}; drawn {swept:.1%}")
+    c2.close()
     fr = _reopened(pg, "pad")
     o3 = _stays_away(pg, fr)
     check("...once on a device: opened again, it does not come",
@@ -1104,7 +1131,7 @@ with sync_playwright() as p:
     for route, name in (("/skribl-pad", "Pad"), ("/flip", "Flip")):
         c = b.new_context(viewport={"width": 402, "height": 874}, color_scheme="dark")
         pg = c.new_page()
-        looks = _slow_open(pg, route, "others", 3000, until=lambda l: l and l["hand"] == "done" and l["boot"])
+        looks = _slow_open(pg, route, "others", 3000, until=lambda l: l and l["hand"] in ("done", "mist", "gone") and l["boot"])
         first = next((l for l in looks if l), None)
         seen = max((l["typed"] for l in looks if l), default=0)
         wrote = [l["t"] for l in looks if l and l["hand"] == "writing"]
@@ -1120,11 +1147,12 @@ with sync_playwright() as p:
     # its script ran later than 1.2 s after release (main red after #796,
     # sqlite 6/6: no class yet at 3.2 s, the words still standing), and a
     # look that ends before the decision cannot tell "not yet" from "never".
-    looks = _slow_open(pg, "/skribl-pad", "hand", 2000, until=lambda l: l and l["t"] > 3.2 and l["hand"] == "done")
+    looks = _slow_open(pg, "/skribl-pad", "hand", 2000, until=lambda l: l and l["t"] > 3.2 and l["hand"] in ("done", "mist", "gone"))
     first = next((l for l in looks if l), None)
     took = next((l["t"] for l in looks if l and l["hand"] == "done"), None)
+    until = next((i for i, l in enumerate(looks) if l and l["hand"] == "mist"), len(looks))      # (then they go: verify_start)
     check("...and the hand's own file held back 2 s: the words are there, whole, all along, and it takes them over as they are",
-          bool(first) and first["d"] > 4000 and all(l["d"] == first["d"] and l["typed"] == 0 and l["hand"] in ("page", "done") for l in looks if l)
+          bool(first) and first["d"] > 4000 and all(l["d"] == first["d"] and l["typed"] == 0 and l["hand"] in ("page", "done") for l in looks[:until] if l)
           and took is not None and took >= 2.0,
           f"first look {first and (first['t'], first['hand'], first['d'])}; states {sorted(set(l['hand'] for l in looks if l))}; "
           f"paths {sorted(set(l['d'] for l in looks if l))}; taken over at {took} s")

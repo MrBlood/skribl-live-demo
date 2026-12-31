@@ -2882,7 +2882,7 @@ all, and the page is Skribl's own, byte for byte. Otherwise, a mapping of:
   signature". The words that name the app the person is in say it too: the
   tab's title, Post's "to Example", the post sheet's line and button, How it
   works' title and its Home Screen and new-version lines, the menu's names for
-  the two editors, and the Pad's empty canvas ("Example records as you go").
+  the two editors, and what a face's and a wrapping paper's canvas says ("Example records as you go").
   And since Dec 13 (the Skribl site's "Blooby on screen, Skribl in the code"),
   every other word that names the app too: the menu's version line ("Example
   Pad · v331"), the first colour ("Example purple"), the music's pick and its

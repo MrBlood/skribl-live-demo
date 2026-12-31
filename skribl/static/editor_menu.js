@@ -107,6 +107,7 @@ function resetAll() {
   // ...and plays once (the Post sheet's Plays), as every new drawing does.
   authorLoop = false;
   if (typeof clearAutosave === 'function') clearAutosave();
+  document.dispatchEvent(new CustomEvent('skribl:new'));   // (its paper says "Draw anything" again: lib/handwords.js)
 }
 
 // Clear everything, then offer a one-tap way back. Snapshotting goes through the

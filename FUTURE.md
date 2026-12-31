@@ -1961,6 +1961,10 @@ B, the one stroke under the words, came down until this is built.
   fades (owner: "Maybe on last bounce it splatters into small parts that
   disappear?", then "Yes, build it, all yes"); with Reduce Motion it does not
   come. The mark stays the hello. The smaller line stays as it was.
+- **SINCE DEC 30** ("There's got to be a better way to start out than with the canvas covered and cluttered with stuff"; "I like 3. , but
+  draw anything fades vaporizes to 1"; DECISIONS, "A paper with nothing on it, built"): the words are there as it opens and go to mist, the
+  smaller line is gone, the papers are a fan in the bar and Post waits for something to post. If the mist wears thin, as the writing did in a
+  week: once a day.
 - **IF WE NEED SOMETHING ELSE:** a little doodle under the words that changes
   each visit (the owner likes the spiral), but "we'd need tons of Skribls to
   keep them fresh": it waits for a big set of recorded doodles.

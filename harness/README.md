@@ -359,6 +359,11 @@ stays a sleep.
   cloth and the bare paper on the other; off as one glide, then the piece whole for
   a second, then it draws itself; off at once for a touch or a key; and there all
   the same where a picture or the script never comes. CLOTH_ONLY=<n>[,<m>].
+- `verify_start.py` — a paper with nothing on it to start with: "Draw anything" there from the first
+  frame, read, and gone to mist where it stood; the fan of papers in Undo and Redo's place, the four up
+  over the bar, one picked and the page turned to it; Post once there is something to post. Both
+  editors, its own practice site; `START_ONLY=<n>` runs one part, `START_ENGINE=webkit` asks another
+  engine. (Until Dec 30 the papers stood on the canvas, and verify_theme held them.)
 - `verify_leap.py` — Blooby leaps as a drawing goes up: for its maker alone,
   once, and never for words by themselves; held at his highest, on a phone and a
   desk, by day and in the dark, a wide drawing or a tall one, an ordinary one or
