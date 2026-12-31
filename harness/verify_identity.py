@@ -687,12 +687,13 @@ def _undrawn(words=None):
 
 
 def _rewrite(pg):
-    """The words hide and show again, as the editors do it (the class they set):
-    your hand writes them from the start. Two steps, so the module sees both."""
+    """The words hide and show again, as the editors do it when another drawing
+    is begun (the class they set, and skribl:new, said as New clears the last
+    one). Two steps, so the module sees both."""
     h = "(document.getElementById('canvasEmptyHint') || document.getElementById('flipEmptyHint'))"
     pg.evaluate(f"() => {h}.classList.add('hidden')")
     pg.wait_for_timeout(60)
-    pg.evaluate(f"() => {h}.classList.remove('hidden')")
+    pg.evaluate(f"() => {{ {h}.classList.remove('hidden'); document.dispatchEvent(new CustomEvent('skribl:new')); }}")
 
 
 def _scribble(pg, sel, q=None):
