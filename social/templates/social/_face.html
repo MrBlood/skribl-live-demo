@@ -31,7 +31,8 @@
   <span class="face-lead-me" data-face-lead>{{ skribl_face(who.face_id, size=84, canvas_w=who.face_w, canvas_h=who.face_h, bp=skribl_bp) }}</span>
   <span class="make-words"><b>Edit this face</b><span>Add to it, undo or erase, then fit it in the circle.</span></span>
 </button>
-<template data-face-once>{{ skribl_face(who.face_id, play='once', size=84, secs=who|face_secs, canvas_w=who.face_w, canvas_h=who.face_h, bp=skribl_bp) }}</template>
+{%- set blinks = who|face_blink if pace else None %}
+<template data-face-once>{{ skribl_face(who.face_id, play='once', size=84, secs=who|face_secs, canvas_w=who.face_w, canvas_h=who.face_h, blink=blinks, bp=skribl_bp) }}</template>
 {%- if pace %}
 {%- set now = who|face_secs %}
 {#  HOW LONG IT TAKES TO DRAW, for everybody who opens your profile (the
@@ -49,6 +50,11 @@
   </div>
   <p class="who-say" data-pace-say role="status"{% for s in FACE_SECS %} data-says-{{ s }}="Everyone who opens your profile sees it draw in {{ s }} seconds."{% endfor %}>Everyone who opens your profile sees it draw in {{ now }} seconds.</p>
 </div>
+{#  LET IT BLINK (moving profile pictures, Dec 31; blink.py, blink.js): their eyes, drawn once more, closed, right over this face. Its step is below. Hidden until its own file has come (on a weak signal it may not): a row that does nothing is worse than none. #}
+<button class="make-door face-blink" type="button" hidden data-face-blink{% if blinks %} data-kept="{{ blinks }}"{% endif %}>
+  <span class="make-ic is-pen">{{ ic.face_blinks() }}</span>
+  <span class="make-words"><b data-blink-name data-open="Let it blink" data-kept="It blinks">{{ 'It blinks' if blinks else 'Let it blink' }}</b><span data-blink-sub data-open="Draw your eyes once more, closed." data-kept="Draw the closed eyes again, or stop it.">{{ 'Draw the closed eyes again, or stop it.' if blinks else 'Draw your eyes once more, closed.' }}</span></span>
+</button>
 {%- endif %}
 <div class="face-ways">
   <button class="make-door face-way" type="button" data-face-open>
@@ -148,6 +154,25 @@
         <button class="btn btn-primary btn-big" type="button" data-face-use>Use this face</button>
       </div>
     </div>
+    {%- if who.face_id %}
+    {#  THE EYES, CLOSED (blink.js): your face, large, and a pen in its own inks. What is under a line goes as it is drawn (Skribl's lib/faceframe.js under). #}
+    <div class="face-step" data-step="blink" hidden data-to="{{ url_for('social.face_blink') }}">
+      <h2 class="make-title" id="faceBlinkTitle">Now the eyes, closed</h2>
+      <p class="face-hint">Draw them right over the open ones, and what’s under your line goes.</p>
+      <div class="blink-stage" data-blink-stage>
+        <canvas data-blink-face aria-hidden="true"></canvas>
+        <canvas data-blink-ink role="img" aria-label="Your face. Draw on it with a finger, a pen or a mouse"></canvas>
+      </div>
+      <div class="blink-inks" data-blink-inks role="group" aria-label="Ink"></div>
+      <div class="face-size"><label for="blinkPen">Pen</label><input id="blinkPen" type="range" min="0" max="1000" step="1" value="400" data-blink-pen></div>
+      <p class="say face-say" data-face-say role="status" hidden></p>
+      <div class="face-acts">
+        <button class="btn btn-big" type="button" data-blink-back>Back</button>
+        <button class="btn btn-primary btn-big" type="button" data-blink-use disabled>Let it blink</button>
+      </div>
+      <button class="btn btn-wide blink-stop" type="button" data-blink-stop hidden>Stop it blinking</button>
+    </div>
+    {%- endif %}
   </div>
 </div>
 {{ skribl_face_maker() }}
@@ -165,6 +190,10 @@
   <span data-word="too_big">That drawing is too big to keep as a face. Try one without a photo under it?</span>
   <span data-word="network">{{ site_words.network }}</span>
   <span data-word="pace_failed">That didn’t change. Try again?</span>
+  <span data-word="blink_failed">That didn’t save. Your lines are still here. Try again?</span>
+  <span data-word="blink_another">Your face has changed since this page opened. Reload it, then draw them again.</span>
+  <span data-word="blink_stopped">Its eyes stay open now.</span>
+  <span data-word="undo">Undo</span>
   <span data-word="copied">{{ site_words.link_copied }}.</span>
   <span data-word="copy_by_hand">Here’s the link to copy: {url}</span>
   <span data-word="list_failed">Your drawings didn’t load. Try again?</span>

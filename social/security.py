@@ -489,6 +489,7 @@ LIMITS = {
     "invite-make": (60, 86400),    # links made, per admin
     "profile-edit": (60, 3600),    # name and bio saved, per person (piece 3)
     "face": (20, 3600),            # faces drawn and kept, per person (piece 3): each one is a skribl
+    "blink": (60, 3600),           # what is drawn over a face for it to blink, per person: a few lines, tried and tried again
     "signature": (40, 3600),       # a name signed, put back, or not now, per person (signature): somebody tries a few before one is right
     "post": (40, 3600),            # posts made, per person (piece 4): each one is a skribl
     "report": (30, 3600),          # reports sent, per person, or per address signed out (piece 5)

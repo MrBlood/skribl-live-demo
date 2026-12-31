@@ -202,14 +202,14 @@
   /* Keep `payload` as the face, saying how it goes in `tell` (the profile's
      own line, or the sheet's while it is up). `other`: made of a drawing you
      had, so a face still being drawn in the Pad waits there as it was. */
-  function keep(payload, tell, other) {
+  function keep(payload, tell, other, blink) {
     var said = tell || show;
     busy(true);
     said(say('saving'));
     fetch(wrap.getAttribute('data-save'), {
       method: 'POST', credentials: 'same-origin',
       headers: { 'Content-Type': 'application/json', 'X-Social-CSRF': token },
-      body: JSON.stringify({ payload: payload })
+      body: JSON.stringify(blink ? { payload: payload, blink: blink } : { payload: payload })
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) {
         if (!j || typeof j !== 'object') j = {};
@@ -257,6 +257,7 @@
   }
 
   return { keep: keep, busy: busy, trace: trace, edit: edit, reopen: reopen,
+           edits: function () { return being.indexOf('face-edit') === 0; },
            whenDrawn: function (fn) { drawn = fn; }, isSaving: function () { return saving; } };
   }
 
@@ -297,7 +298,7 @@
     var ctl = window.SocialSheet(wrap, {
       openers: openers,
       doorCloses: false,
-      ownTouch: '.face-scroll, .face-stage, .face-size',
+      ownTouch: '.face-scroll, .face-stage, .blink-stage, .face-size',
       first: function () { return firstIn(currentStep()); },
       onOpen: function () { drawLead(); if (pillThere) pillThere(); },
       onSettled: function () { go('doors', true); }
@@ -424,7 +425,7 @@
       if (next !== cur) {
         var swap = function () {
           steps.forEach(function (s) { s.hidden = s !== next; s.classList.remove('is-in'); });
-          ['pick', 'place'].forEach(function (n) {
+          ['pick', 'place', 'blink'].forEach(function (n) {
             var box = stepEl(n) && stepEl(n).querySelector('[data-face-say]');
             if (box) { box.textContent = ''; box.hidden = true; }
           });
@@ -761,6 +762,20 @@
     });
     window.addEventListener('resize', fit);
 
+    /* THE EYES DRAWN CLOSED OVER IT (blink.js) come along with a face that was
+       only added to: moved as it was, and what is under them found again. */
+    function eyes(made) {
+      var door = wrap.querySelector('[data-face-blink]'), B = window.SkriblFaceBlink, was = door && B && B.read(door.getAttribute('data-kept'));
+      if (!was || source !== 'pad' || !padApi.edits() || !F.under) return null;
+      var k = SIDE / sq.side;
+      was.lines.forEach(function (l) { l.p.forEach(function (p) { p.x = (p.x - sq.x) * k; p.y = (p.y - sq.y) * k; p.w *= k; }); });
+      var tint = {};
+      was.gone.forEach(function (i) { if (i.length) tint[i[0]] = i; });      // (one that took the colour round it still does)
+      return B.said(was.lines, F.under(made, was.lines).map(function (i) { return tint[i] || i; }));
+    }
+
+    wrap._faceSheet = { go: go, say: sayIn, word: say, regrow: regrow, isOpen: ctl.isOpen, isSaving: function () { return !!padApi && padApi.isSaving(); }, token: token };
+
     /* ---- use this face ----------------------------------------------------- */
     wrap.querySelector('[data-face-use]').addEventListener('click', function () {
       if (!drawing || !sq || !F) return;
@@ -776,7 +791,7 @@
         // Its small one (the speed check, Nov 29): a face is shown at a few
         // dozen pixels, from /s/<id>/poster?w=s.
         if (pics.small) made.thumbnailSmall = pics.small;
-        padApi.keep(made, function (text) { sayIn('place', text); }, source === 'pick');
+        padApi.keep(made, function (text) { sayIn('place', text); }, source === 'pick', eyes(made));
       }, function () {
         padApi.busy(false);
         sayIn('place', say('failed'));

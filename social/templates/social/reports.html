@@ -34,6 +34,7 @@
   </div>
   {% if note == 'down' %}<p class="note" role="status">Taken down. It’s hidden for everybody, and a copy is kept.</p>
   {% elif note == 'kept' %}<p class="note" role="status">Kept. Its reports are closed.</p>
+  {% elif note == 'unblinked' %}<p class="note" role="status">Their face keeps its eyes open now, and a copy is kept.</p>
   {% elif note == 'unsigned' %}<p class="note" role="status">Their signature is off. Their name is in Skribl’s hand now, and a copy is kept.</p>
   {% elif note == 'done' %}<p class="note" role="status">Done. It’s off this list.</p>
   {% elif note == 'gone' %}<p class="note" role="status">That one isn’t there anymore.</p>{% endif %}
@@ -76,6 +77,17 @@
         <span>Their signature:</span>
         <span class="sign-paper">{{ name_svg(c.signed) }}</span>
         <form method="post" action="{{ url_for('social.reports_unsign') }}">
+          <input type="hidden" name="csrf" value="{{ token }}"><input type="hidden" name="who" value="{{ c.who.public_id }}">
+          <button class="btn btn-small" type="submit">Take it off</button>
+        </form>
+      </div>
+      {% endif %}
+      {#- WHAT THEIR FACE DOES WHEN IT BLINKS (blink.py): drawn over it, on the page a moment at a time and here whole, and a way to take it off alone. #}
+      {% if c.blinks %}
+      <div class="rep-signed"{% if c.child %} hidden data-veil-show{% endif %}>
+        <span>What their face does as it blinks:</span>
+        <span class="rep-blinks">{{ face(c.who) }}<svg viewBox="{{ c.blinks.box }}" aria-hidden="true" focusable="false">{% for d, w, ink in c.blinks.d %}<path d="{{ d }}" stroke-width="{{ w }}" stroke="{{ ink }}"/>{% endfor %}</svg></span>
+        <form method="post" action="{{ url_for('social.reports_unblink') }}">
           <input type="hidden" name="csrf" value="{{ token }}"><input type="hidden" name="who" value="{{ c.who.public_id }}">
           <button class="btn btn-small" type="submit">Take it off</button>
         </form>

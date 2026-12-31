@@ -3237,9 +3237,12 @@ Later, when it's calm
     (`lib/flower.js`): the rainbow opens into a flower of inks. The papers'
     own rainbow, over an empty canvas, opens it too, the same day: so every
     rainbow there is does one thing.
-36. I10 Animated profile pictures. NEXT. Three ways thought of, none drawn
-    (Dec 31): it blinks, it is a Flip of yours, its lines breathe; the newest
-    Handoff says which Cal leans to.
+36. I10 Animated profile pictures. Three ways made and shown Dec 31: it
+    blinks, it is a Flip of yours, its lines breathe. BLINKS IS BUILT ("Yes",
+    Dec 31): your eyes drawn once more, closed, over the open ones
+    (SOCIAL-SITE section 174). Not built, and not asked for since: a Flip of
+    yours as your face (Flip has no face mode; twelve pages were drawn for it),
+    and lines that breathe.
 37. W4 Several loops in one Flip (6k).
 38. W3 Two layers, rough and clean (section 4, its second idea; 6d).
 39. S3 Smudge that carries ink (6f).
