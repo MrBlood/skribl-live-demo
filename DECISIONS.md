@@ -82151,7 +82151,7 @@ THE CHECKS. `verify_him` 11 and 12, nineteen rows; TWENTY-TWO BREAKS, every one 
 AGAINST THE PILLARS: kind and playful (somebody answered you, and it is met with joy), simple (one card, one press), never busy (once, ever). DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? Yes: the first time somebody answers what you made is held up for you to see. ("The art's impact is known, and rewarded by its viewers.")
 FLIP: nothing; it is the site's.
 
-## After v331 -- Out of the Studio, Blooby pulls the cloth off (Dec 30, 1:30 PM on; the idea was the owner's Yes, 9:17 AM; built and filmed, and asked)
+## After v331 -- Out of the Studio, Blooby pulls the cloth off (Dec 30, 1:30 PM on; the idea was the owner's Yes, 9:17 AM; and THE OWNER, shown the films of it built: "Yes, put the cloth on", 6:17 PM)
 
 WHAT IT IS. A piece released from the Studio comes up on its own page with a lilac cloth over it. Blooby looks over the top of it, takes hold, has a look down at it, and pulls; the piece is there, whole, for about a second, and then it draws itself. In the leap's place that once: 3.7 seconds from the page to the piece, about 5 to its first line.
 WHAT THE MOCK HAD NOT DECIDED, and what was:
