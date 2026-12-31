@@ -560,7 +560,7 @@ with app.app_context():
 _page = ANON.get(f"/p/{_j7.get('post')}").get_data(as_text=True)
 _prof = ANON.get("/@ana").get_data(as_text=True)
 _faces = re.findall(r'<img class="skribl-face-still" src="([^"]+)"', _page)
-_big_face = re.search(r'class="prof-face face-ring">.*?<img class="skribl-face-still" src="([^"]+)"', _prof, re.S)
+_big_face = re.search(r'class="prof-face face-ring"[^>]*>.*?<img class="skribl-face-still" src="([^"]+)"', _prof, re.S)
 check("the site's faces (48px or less) ask for the small one; the profile's big face for the card",
       bool(_faces) and all(f.endswith(f"/s/{S7}/poster?w=s") for f in _faces) and _big_face is not None
       and _big_face.group(1).endswith(f"/s/{S7}/poster"),

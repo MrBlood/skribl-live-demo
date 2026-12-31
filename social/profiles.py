@@ -79,6 +79,7 @@ from flask import jsonify, redirect, render_template, request, url_for
 from .accounts import (HANDLE_RE, _json_error, _page, _rests, check_bio, check_link, check_name, drop_face,
                        profile_url)
 from .models import FACE_SECS, FACE_SECS_FIRST, Person, as_utc
+from . import blink
 from .safety import between, i_blocked
 from .security import csrf_token, current_person, origin_ok, over, public_origin, site, token_ok
 from .signature import standing
@@ -240,7 +241,7 @@ def tab_view(who, me, mine, tab, before=None, skribl_blueprint="skribl", sort="n
 FACE_MAX_BODY = 16 * 1024 * 1024
 
 #: The notes a profile says once, on the way back from saving (?note=).
-NOTES = ("saved", "face")
+NOTES = ("saved", "face", "blink")
 
 
 def _person_by_handle(handle):
@@ -485,6 +486,14 @@ def register(bp, skribl_blueprint="skribl"):
         sess.flush()
         if old and old != made.public_id:
             drop_face(row.public_id, old)
+        # THE EYES DRAWN CLOSED OVER IT (blink.py) are of one face. One they only
+        # added to brings its own along, moved with it (profile.js); a new one
+        # starts with its eyes open.
+        blinks = blink.check(body.get("blink"), row.face_w, row.face_h)
+        if blinks:
+            blink.keep(row.id, made.public_id, blinks)
+        else:
+            blink.drop(row.id)
         return jsonify({"ok": True, "face": made.public_id,
                         "go": profile_url(row.handle) + "?note=face"})
 
@@ -516,6 +525,34 @@ def register(bp, skribl_blueprint="skribl"):
             names.drop(me.id)
         names.asked(me)
         return jsonify({"ok": True, **names.standing(me), "was": json.loads(was) if was else None})
+
+    @bp.post("/you/face-blink")
+    @_rests(json_answer=True)
+    def face_blink():
+        """YOUR FACE BLINKS (moving profile pictures, Dec 31; blink.py): {"face":
+        the one it was drawn over, "blink": what was drawn}, or "blink" null, and
+        its eyes stay open. The answer says where to look at it."""
+        if not origin_ok() or not token_ok():
+            return _json_error("stale", 403)
+        me = current_person()
+        if me is None:
+            return _json_error("signed_out", 401)
+        if over("blink", "person|" + me.public_id):
+            return _json_error("limited", 429)
+        body = request.get_json(silent=True)
+        body = body if isinstance(body, dict) else {}
+        row = site().session().get(Person, me.id)
+        if not row.face_id or body.get("face") != row.face_id:
+            # (Another face since, on another page of theirs: these eyes are not its.)
+            return _json_error("another", 409)
+        if body.get("blink", 0) is None:
+            blink.drop(row.id)
+            return jsonify({"ok": True, "go": profile_url(row.handle)})
+        kept = blink.check(body.get("blink"), row.face_w, row.face_h)
+        if kept is None:
+            return _json_error("bad", 400)
+        blink.keep(row.id, row.face_id, kept)
+        return jsonify({"ok": True, "go": profile_url(row.handle) + "?note=blink"})
 
     @bp.post("/you/face-pace")
     def face_pace():

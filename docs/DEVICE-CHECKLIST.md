@@ -508,6 +508,18 @@ Signed in, in the Home Screen app.
       face above draws again at each. Pick one, close it, open your page again →
       it draws at that pace, and on the Windows computer too.
 
+## A face that blinks (Dec 31)
+
+- [ ] Your page → tap your face → Let it blink → draw a closed eye right over each open one → each open eye goes as you lift your finger.
+      Undo gives it back.
+- [ ] Let it blink → your page comes back: your face draws itself, and a moment later it blinks.
+- [ ] Put a finger on somebody's face that blinks, and keep it there → its eyes stay shut, no menu of the phone's opens and no words are chosen. Lift → they open.
+- [ ] Start a scroll with your finger on the face → the page scrolls, and the face opens its eyes.
+- [ ] Your face → It blinks → Stop it blinking → it says so, and your face keeps its eyes open.
+- [ ] Your face → Edit this face, add a line, Use this face → it still blinks, over the same eyes.
+- [ ] Home, a post, Activity: the small faces are still.
+- [ ] On the Windows computer: bring the mouse to a face that blinks → it blinks at you once; press and hold → its eyes stay shut.
+
 ## Watercolor brings its paper (Dec 22)
 
 Your phone in dark mode. The tell for the new build: with Watercolor picked, the

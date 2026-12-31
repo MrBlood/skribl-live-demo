@@ -2421,6 +2421,26 @@ once at about 4x (read from the paint) and finished at once under Reduce
 Motion, still in the bar and on a Gallery card with no fetch, framed by
 lib/sharecard.js's own sums, replaced, and deleted with an account.
 
+### A face that blinks
+
+What somebody draws once more, right over their face (their eyes, closed), for a moment now and then and under a finger, once the face has drawn itself:
+
+```jinja
+{{ skribl_face(person.face_id, play='once', canvas_w=person.face_w, canvas_h=person.face_h, blink=person.blink) }}
+```
+
+- **`blink`** is its text (JSON), kept by your site beside the face's id, never in the drawing: `{"lines": [["#1f1b2e", x, y, w, dx, dy, dw, ...], ...], "gone": [21, 22]}`.
+  Each line is its ink and its points, tenths of the drawing's own pixels, each as far as it is from the one before, the pen's width with it; `gone` are the
+  drawing's own lines, counted from nothing, that are not there meanwhile, or `[21, "#fbe1c0"]`, there and of that colour. Check it on your server: it is somebody's to send.
+- **It costs a page without one nothing.** `lib/face.js` asks for `lib/faceblink.js` (named on its own tag by `skribl_face_assets()`) the first time a face has a blink. Not
+  come, the face rests.
+- **A finger** kept on the face shuts its eyes. Where something of yours lies over the face and would take the touch (a button), put `data-skribl-face-hold` on what holds both.
+- **Never** under Reduce Motion, nor where your viewer's drawings start with a tap; and a still face takes no notice of it.
+- **To make one**, on the page where a face is made (`skribl_face_maker_assets()` brings the file): `SkriblFaceFrame.under(payload, lines)`, `lines` as
+  `[{ p: [{ x, y, w }] }]`, says which of the drawing's own lines a new one takes the place of; `SkriblFaceBlink.painted(box, payload, gone, lines, k, then)` hands back
+  the drawing with those gone and these over it, painted by its own player's engine; `SkriblFaceBlink.said(lines, gone)` is what to keep, and `.read(text)` gives the
+  lines back. The Skribl site's own is `social/static/blink.js`.
+
 ### A photo to trace
 
 For someone who says "I can't draw myself" (after v330, the owner's "all

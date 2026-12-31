@@ -9195,3 +9195,38 @@ wanted he holds it, still, and they fade.
 it is stretched; `python3 harness/tools/blooby.py cloth social/static/brand` draws them. The page brings the one nearest its drawing's shape.
 
 Checks: `verify_cloth.py`.
+
+## 174. A face that blinks (Dec 31)
+
+The owner's "Yes" to "Shall I build Blinks for everybody's profile picture on Blooby, with 'Let it blink' in Your face?", the first of three ways pressed on a page
+("A face that moves": it blinks, it is a Flip, its lines breathe). On somebody's own page their face draws itself, as it always has, looks at you, and now and then
+it blinks. A finger kept on it shuts its eyes, and lifted, opens them; a mouse that comes to it is blinked at.
+
+**Two lines.** Your face (the pen on it), and under how fast it draws, Let it blink: the face, large, and a pen in the inks it was drawn in. You draw your eyes once
+more, closed, right over the open ones, and what is under a line goes as the line is drawn. It need not be eyes: whatever is drawn over a face, the face does (a
+wink, a snail's horns pulled in). Undo gives back a line and what went for it; Pen makes it broad, and the paper is one of the inks, last, so anything can be
+painted out. It says It blinks after that, and the same step draws them again or stops it. Lines not kept yet are noted on
+the device (`blooby.blink.v1`, for that face alone), so a page a phone lets go takes nothing with it; what was stopped is noted the same, to be used again. On a page where its file did not come the row is not there.
+
+**What goes** is Skribl's to find (`lib/faceframe.js` `under()`): each line the new one touches that is no bigger than an eye would be, and what lies in those, or
+most of it. AN EYE THAT WAS PAINTED, WITH NOTHING PAINTED UNDER IT, takes the colour of the face round it, as a lid does, and leaves no hole of paper: asked of the
+picture, a ring of places round the eye (`social/static/blink.js` `lids`).
+
+**A lid between two drawings** (`lib/faceblink.js`). Down in 78 ms, shut for 70, up in 135; slower under a finger. It comes down over the open eye behind an edge that
+is bowed as a lid is, and the line of the lashes rides on that edge to where it was drawn. It is drawn on the player's own canvas, only where the two differ, and put
+back dot for dot, so a face that is not blinking is the very picture it always was.
+
+**Kept beside the face, never in it.** `social_blinks` (`blink.py`): the lines, and which of the face's own are not there while they are, over ONE face. The face is not
+posted again, and stopping it leaves nothing behind. A face you only add to (Edit this face) takes its closed eyes along, moved and sized with it; a new one starts with
+its eyes open. It goes with its account. `POST /you/face-blink`, `{"face": the one it was drawn over, "blink": {"lines": [...], "gone": [...]} or null}`: 60 an hour.
+
+**Where it does not.** Small faces are still everywhere, as they were. Where no motion is wanted, and for somebody whose drawings start with a tap, nothing moves and its
+file is not asked for; nor is it by a page with no such face. Out of sight there is not even a timer, and taken off the page it lets go of everything. To a screen reader it is the face it was.
+
+**For whoever answers a report** about a person, what their face does is on the card, whole, over the still of it, with a way to take that off alone (`POST /reports/unblink`: kept, shown to
+nobody, the face untouched).
+
+Your face's sheet stands 84px taller, and is held inside the window now, scrolling within itself where it is taller (a small phone; any phone on its side, where its top had
+been above the screen since it was made).
+
+Checks: `verify_blink.py`.

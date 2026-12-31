@@ -35,6 +35,9 @@
  *   GONE. A still picture that cannot load is hidden (is-gone): the empty
  *   circle, never a broken-image glyph in somebody's face.
  *
+ *   IT BLINKS, once it has drawn itself, where somebody drew what (their eyes,
+ *   closed, right over their face): lib/faceblink.js, below.
+ *
  * Faces put in the page later: SkriblFace.mount(container), as
  * SkriblInline.mount() is for posts. Each face is started once.
  * SkriblFace.again(face, secs) draws one that has been drawn here once more, in
@@ -46,6 +49,20 @@
   'use strict';
 
   var doc = global.document;
+  /* A FACE THAT BLINKS (data-skribl-blink) asks for lib/faceblink.js, named on
+     this script's own tag, once and only then: a page whose faces don't pays
+     nothing for it. Not there, or not come, the face rests, as it always did. */
+  var CUR = doc && doc.currentScript, BLINK_SRC = CUR && CUR.getAttribute('data-faceblink'), asked = null;
+  function blinker() {
+    return asked || (asked = new Promise(function (done) {
+      if (global.SkriblFaceBlink || !BLINK_SRC) return done(global.SkriblFaceBlink);
+      var sc = doc.createElement('script');
+      sc.src = BLINK_SRC;
+      sc.onload = function () { done(global.SkriblFaceBlink); };
+      sc.onerror = function () { asked = null; done(null); };
+      doc.head.appendChild(sc);
+    }));
+  }
   /* How long the drawing may take to be the player's (a recoloured one takes
      a moment), in frames, before the still face stands in for it. */
   var WAIT_FRAMES = 240;
@@ -107,8 +124,11 @@
               return;
             }
             face._skriblPlayer = player;
+            face._skriblDrawing = p;      // (for the page it is drawn over again on: nothing more is fetched)
             run(face, player, s.totalMs);
             face.classList.add('is-live');
+            var said = face.getAttribute('data-skribl-blink');
+            if (said) blinker().then(function (B) { if (B && face.isConnected) B.live(face, player, p, said); });
           })();
         })
         .catch(function () { stillInstead(face); });
@@ -134,6 +154,7 @@
     face.setAttribute('data-skribl-secs', secs);
     player.seek(0);
     run(face, player, player.state().totalMs);
+    if (face._skriblBlink) face._skriblBlink.wait();      // (once it is on its way: asked before, it finds a face at rest)
     return true;
   }
 
