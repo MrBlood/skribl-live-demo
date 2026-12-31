@@ -537,6 +537,8 @@ merge at 3:44 PM, and the owner asked at 4:35. Dec 26, a third time: the
 conversation had been shortened once, and the owner asked first, "We should
 start a new session when you can".) AND CAL OPENS IT. (Dec 30, told that it was
 time and given a line to paste: "Why aren't you just starting the new session?")
+(Dec 31, asked for beforehand: "let me know about when to tidy up and start a new
+session". The hour of it is said with the last piece: "about 6:15 AM".)
 Once the handoff is on main, open the next one, at max effort, read its level
 back, and give the owner its link; what waited on their yes is finished where
 the yes was given.
@@ -735,7 +737,10 @@ that local run is what justifies CI's PR-side trim.
   nothing said, where that one file did not come. `verify_flipbytes` 10 and 11.)
   AND WHAT TAKES A BUTTON'S PLACE ASKS WHETHER ITS OWN FILES CAME, and gives the
   place back where they did not. (The side tabs, Dec 28, read cold: four tabs
-  that did nothing, and Photo and music nowhere. `verify_sidetabs` 12.)
+  that did nothing, and Photo and music nowhere. `verify_sidetabs` 12. Dec 30,
+  the fan of papers in Undo's place: this rule was here, two days old, nobody
+  asked it, and there was no Undo. THE RULES THAT NAME WHAT A CHANGE TOUCHES
+  ARE READ AGAIN BEFORE ITS LONG RUN, each asked of it. `verify_start` 2.)
 - **A CHANGE TO TEXT'S DRAWER RUNS `verify_text` AND `verify_bloobyletters`**, whichever style it is for: the first
   names the styles, the kept settings and every button's size, the second his letters, both outlines and the file that
   comes after the page. (Dec 26: each caught what the other did not.)
@@ -856,7 +861,15 @@ blank page as full, imports that parsed but did not import.)
   one told to imitate it (`device_scale_factor`), which rounds as no screen
   does: on Dec 28 an imitated 125% showed a drawer soft that is crisp on a
   real one. AND A SIZE IN THIRDS OF A PX IS ONE A BROWSER ROUNDS, up and to the
-  left: what has to be even is whole dots (css `round()` by `--edge`).
+  left: what has to be even is whole dots (css `round()` by `--edge`). AND AN SVG
+  AND A CANVAS LAID OVER IT ARE HALF A PX APART IN THE iPHONE'S ENGINE wherever
+  they stand at a half: one is drawn at its true half, the other on a whole one
+  (Dec 30, a line of writing that moved as it began to go). What must not move is
+  one element from beginning to end.
+- **TWO THINGS ARE CALLED THE SAME ONCE EACH HAS BEEN OPENED AS IT IS MET**, and
+  the one screen laid on the other at several moments; never with one's own
+  numbers handed to both. (Dec 30, "Is the mist the exact same as in artifact?":
+  Cal had said so, and its violet was up to 7 parts in 255 off.)
 - **Mutate per COMPONENT, not once per change.** One revert can go red for one
   part while another part's assertion pins nothing. **When two surfaces share a
   fix, they may need DIFFERENT assertions**: pin the one that can fail the

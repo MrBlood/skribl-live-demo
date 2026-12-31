@@ -6,8 +6,8 @@ what it found, is `docs/COLOR-AUDIT.md`.
 **A snapshot, and nothing keeps it in step.** It is these stylesheets as they stood (a content stamp is
 the first eight of the file's SHA-256, the `?v=` its link carries):
 
-- `social/static/social.css`, content stamp `74392785`
-- `skribl/static/styles.css`, content stamp `85630890`
+- `social/static/social.css`, content stamp `1eb51792`
+- `skribl/static/styles.css`, content stamp `0fa3094e`
 
 `python3 harness/tools/coloraudit.py --check docs/COLOR-TOKENS.md` says in a second, with no browser,
 whether either has changed since. Making it again needs a running copy and a browser (the command is in
@@ -31,7 +31,7 @@ which properties read the token, and how often.
 | `--ink` | `#14171d` | `oklch(20.4% 0.013 264)` | `#eef1f6` | `oklch(95.7% 0.007 261)` | text ×83; feeds `--text-primary` |
 | `--ink-2` | `#4b5563` | `oklch(44.6% 0.026 257)` | `#b7bfcc` | `oklch(80.2% 0.020 260)` | text ×117; feeds `--text-dim`, `--text-secondary` |
 | `--accent-ink` | `#4c31c4` | `oklch(44.8% 0.213 282)` | `#c1b2ff` | `oklch(80.4% 0.108 293)` | text ×42; focus ×5; fill ×1; edge ×1 |
-| `--brand` | `#7c5cff` | `oklch(59.9% 0.230 286)` | `#8f74ff` | `oklch(65.2% 0.198 289)` | text ×6; icon ×6; edge ×4; ring or shadow ×2; feeds `--accent`, `--tile-hover` |
+| `--brand` | `#7c5cff` | `oklch(59.9% 0.230 286)` | `#8f74ff` | `oklch(65.2% 0.198 289)` | text ×7; icon ×6; edge ×4; ring or shadow ×2; feeds `--accent`, `--tile-hover` |
 | `--blooby-ink` | `#1f1b2e` | `oklch(23.6% 0.036 293)` | `#1f1b2e` | `oklch(23.6% 0.036 293)` | icon ×5 |
 | `--blooby-blush` | `#ff6f91` | `oklch(72.5% 0.177 8)` | `#ff6f91` | `oklch(72.5% 0.177 8)` | icon ×4; feeds `--heart`, `--heart-line`, `--new-dot` |
 | `--blooby-paper` | `#f6f2ea` | `oklch(96.2% 0.011 85)` | `#f6f2ea` | `oklch(96.2% 0.011 85)` | fill ×3; icon ×2; feeds `--sign-paper` |
@@ -245,8 +245,8 @@ None.
 | `--header-rim` | `rgb(255 255 255 / 0.9)` | `oklch(100.0% 0.000 none / 0.9)` | `rgb(0 0 0 / 0.55)` | `oklch(0.0% 0.000 none / 0.55)` | ring or shadow ×1; feeds `--glass` |
 | `--glass-fill` | `rgb(234 238 244 / 0.78)` | `oklch(94.8% 0.009 258 / 0.78)` | `rgb(23 26 34 / 0.78)` | `oklch(21.8% 0.016 269 / 0.78)` | fill ×4 |
 | `--glass-drop` | `rgb(20 24 40 / 0.14)` | `oklch(21.3% 0.032 273 / 0.14)` | `rgb(0 0 0 / 0.5)` | `oklch(0.0% 0.000 none / 0.5)` | feeds `--canvas-drop`, `--glass` |
-| `--menu-paper` | `#f3f0ff` | `oklch(96.2% 0.020 295)` | `#17142a` | `oklch(20.7% 0.043 288)` | fill ×25; feeds `--menu-paper-edge` |
-| `--menu-card` | `#ffffff` | `oklch(100.0% 0.000 none)` | `#231e3b` | `oklch(25.6% 0.054 290)` | fill ×61; ring or shadow ×2; feeds `--menu-card-edge` |
+| `--menu-paper` | `#f3f0ff` | `oklch(96.2% 0.020 295)` | `#17142a` | `oklch(20.7% 0.043 288)` | fill ×26; feeds `--menu-paper-edge` |
+| `--menu-card` | `#ffffff` | `oklch(100.0% 0.000 none)` | `#231e3b` | `oklch(25.6% 0.054 290)` | fill ×60; ring or shadow ×2; feeds `--menu-card-edge` |
 | `--menu-card-line` | `rgb(124 92 255 / 0.34)` | `oklch(59.9% 0.230 286 / 0.34)` | `rgb(167 146 255 / 0.26)` | `oklch(72.4% 0.155 291 / 0.26)` | fill ×8; ring or shadow ×5; edge ×5 |
 | `--menu-card-rule` | `rgb(80 60 170 / 0.1)` | `oklch(44.4% 0.168 286 / 0.1)` | `rgb(167 146 255 / 0.12)` | `oklch(72.4% 0.155 291 / 0.12)` | edge ×7; ring or shadow ×1 |
 | `--seg-on-fill` | `rgb(124 92 255 / 0.22)` | `oklch(59.9% 0.230 286 / 0.22)` | `rgb(124 92 255 / 0.22)` | `oklch(59.9% 0.230 286 / 0.22)` | fill ×27 |
@@ -299,7 +299,7 @@ None.
 | `--menu-card-drop` | `0 1 0 #3c288c at 0.13` | `inset 0 1 0 #ffffff at 0.07` | ring or shadow ×16 |
 | `--chip-lift` | `0 1 0 #3c288c at 0.14`; `0 12 22 -12 #1e1450 at 0.45` | `inset 0 1 0 #ffffff at 0.08`; `0 12 22 -12 #000000 at 0.8` | ring or shadow ×15 |
 | `--canvas-drop` | `0 1 2 #141828 at 0.14` | `0 1 2 #000000 at 0.5` | ring or shadow ×2 |
-| `--card-ring` | `0 0 0 1 #d2c8ff` | `0 0 0 1 #453c6e` | ring or shadow ×41 |
+| `--card-ring` | `0 0 0 1 #d2c8ff` | `0 0 0 1 #453c6e` | ring or shadow ×40 |
 | `--paper-ring` | `0 0 0 1 #cbbeff` | `0 0 0 1 #3c3561` | ring or shadow ×9 |
 
 ### See-through tokens, on the grounds they can land on
@@ -402,7 +402,7 @@ Exact copies: 17 of the site's 75 colour tokens.
 | Stylesheet | Tokens | Colours written into rules | color-mix() | Gradients | Shadow lines | of them soft (blur over 2.5px) | Forced-colours blocks | More-contrast blocks |
 |---|---|---|---|---|---|---|---|---|
 | `social/static/social.css` | 147 | 13 | 16 | 14 | 106 | 0 | 7 | 1 |
-| `skribl/static/styles.css` | 167 | 220 | 42 | 21 | 179 | 32 | 3 | 1 |
+| `skribl/static/styles.css` | 167 | 216 | 42 | 21 | 178 | 31 | 3 | 1 |
 | `skribl/static/flip.css` | 8 | 31 | 1 | 0 | 31 | 3 | 0 | 0 |
 | `skribl/static/inlineplayer.css` | 1 | 56 | 7 | 2 | 5 | 2 | 0 | 0 |
 | `skribl/static/pagemenu.css` | 20 | 1 | 4 | 0 | 5 | 0 | 0 | 0 |

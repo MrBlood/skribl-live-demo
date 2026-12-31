@@ -190,6 +190,12 @@ tell you its outcome unless it's a link"). What a press reveals is pressed too.
 Its first walk, 201 presses, found the Post sheet's Copy link silent in both
 editors. The site's own buttons are a suite, `verify_outcomes.py`.
 
+`ghrun.py` reads a run on GitHub (a run's number, or a branch for its newest):
+how many jobs are green, and for each red one the suites that failed and their
+rows, `--wait` until it is over. `outside.py` asks blooby.app for every script
+and style of a tree (`origin/main`, say) and says how many it serves are that
+tree's own: what tells that a merge is live. It reads only what anybody can.
+
 `breaks.py` runs a new check against each part broken on its own server
 (WORKING-AGREEMENTS.md, "Calibrate the instrument before believing it"): a
 JSON file names the suite, the variable that runs part of it, and the breaks,
