@@ -136,7 +136,7 @@ MEASURED = {
     "verify_drafts.py": 235, "verify_drawerreveal.py": 360, "verify_drawerside.py": 280,
     "verify_drawerstays.py": 70, "verify_drawfull.py": 70, "verify_drawtiles.py": 120,
     "verify_editpost.py": 90, "verify_emptytake.py": 70, "verify_example.py": 40, "verify_exportui.py": 90,
-    "verify_blink.py": 190, "verify_facepace.py": 50, "verify_firstlook.py": 40, "verify_fix.py": 60, "verify_flipbeat.py": 180,
+    "verify_blink.py": 150, "verify_facepace.py": 50, "verify_firstlook.py": 40, "verify_fix.py": 60, "verify_flipbeat.py": 180,
     "verify_flipedges.py": 80, "verify_flipmeta.py": 90, "verify_flipopen.py": 50, "verify_flipspeed.py": 60,
     "verify_flipwater.py": 180, "verify_follow.py": 120, "verify_fullfade.py": 180,
     "verify_findbloob.py": 20, "verify_fullsmart.py": 120, "verify_galib.py": 240, "verify_gallery.py": 180, "verify_hello.py": 160,

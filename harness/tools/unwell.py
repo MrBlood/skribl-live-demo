@@ -1,0 +1,75 @@
+#!/usr/bin/env python3
+"""A suite, untouched, with one thing done to the browser it drives: how a red that came once, on a slow machine, is made to happen here.
+
+    python3 harness/tools/unwell.py --latency 700 --kb 300 harness/verify_studio2.py
+    python3 harness/tools/unwell.py --fades 0.7 harness/verify_flower.py
+
+  --latency MS   every answer comes that much later, and --kb KB a second of it (400, unsaid)
+  --cpu N        the page's processor N times slower
+  --fades R      every fade and glide at R of its pace (0.7: a fifth of a second lasts 0.29)
+  --stall MS     the page stops for about MS at a time, over and over
+
+ONE AT A TIME, so what makes it red says what it was; and the mended check is asked the same again (WORKING-AGREEMENTS.md, "A GUESS AT A RED IS MADE TO
+HAPPEN BEFORE ITS MEND"). The suite's own variables (its _ONLY or _PART, SKRIBL_BASE) go before the command, as ever. Where a wait runs out it says what was
+waited for, and where. Chromium only. A SUITE THAT TURNS THE SIGNAL OFF (set_offline) is not asked with --latency: the two are one setting of the browser's.
+
+WHY (Dec 31). Two reds of one morning came once each on GitHub's machines. Everybody's first guess, a slow processor, was wrong for both: at twenty-two times
+slower neither came. One was the network (a Pad drawn on before the pen's own file had come), the other a fade (a drawer read a hair before it was whole), and
+each came the first time its own thing was done.
+"""
+import argparse
+import os
+import runpy
+import sys
+from pathlib import Path
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    for name in ("latency", "cpu", "fades", "stall"):
+        ap.add_argument("--" + name, type=float)
+    ap.add_argument("--kb", type=float, default=400)
+    ap.add_argument("suite")
+    a = ap.parse_args()
+    suite = Path(a.suite).resolve()
+    root = suite.parents[1]
+    sys.path[:0] = [str(root), str(root / "harness"), str(root / "harness" / "tools")]
+    os.chdir(root)
+    from playwright.sync_api import BrowserContext, Page, TimeoutError as RanOut
+    new_page = BrowserContext.new_page
+
+    def page_of(ctx):
+        page = new_page(ctx)
+        say = ctx.new_cdp_session(page).send
+        if a.latency:
+            say("Network.enable")
+            say("Network.emulateNetworkConditions", {"offline": False, "latency": a.latency, "downloadThroughput": a.kb * 1024, "uploadThroughput": a.kb * 1024})
+        if a.cpu:
+            say("Emulation.setCPUThrottlingRate", {"rate": a.cpu})
+        if a.fades:
+            say("Animation.enable")
+            say("Animation.setPlaybackRate", {"playbackRate": a.fades})
+        if a.stall:
+            page.add_init_script("(() => { const go = () => { const t = performance.now(), n = %g * (0.4 + Math.random() * 1.2); while (performance.now() - t < n); setTimeout(go, n * (0.3 + Math.random() * 0.7)); }; setTimeout(go, 800); })();" % a.stall)
+        return page
+
+    def told(name):
+        wait = getattr(Page, name)
+
+        def waited(page, what, *args, **kw):
+            try:
+                return wait(page, what, *args, **kw)
+            except RanOut:
+                print(f"  [RAN OUT] {name} on {page.url}: {' '.join(str(what).split())[:220]}", flush=True)
+                raise
+        setattr(Page, name, waited)
+
+    BrowserContext.new_page = page_of
+    for name in ("wait_for_function", "wait_for_selector", "wait_for_url"):
+        told(name)
+    sys.argv = [str(suite)]
+    runpy.run_path(str(suite), run_name="__main__")
+
+
+if __name__ == "__main__":
+    main()
