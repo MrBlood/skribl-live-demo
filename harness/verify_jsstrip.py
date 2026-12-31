@@ -548,10 +548,12 @@ with sync_playwright() as sp:
     # the link page and inlineplayer.js in a post, to paint the photo in the
     # drawing's own pixels with no rim: the owner's "Yes on the blur", Dec
     # 10), pinned the same way. The editors load it as a tag, where it is
-    # theirs to carry. 4,460 measured.
+    # theirs to carry. 4,460 measured. RAISED Dec 31, to 5,968: an iPhone's canvas
+    # has no filter, so a softened photo was sharp there; it is softened by
+    # hand now (byHand).
     _pb = len(strip_bytes((STATIC / "lib" / "photoblur.js").read_bytes(), "lib/photoblur.js"))
     check("the photo module a softened photo fetches stays under its own ratchet",
-          _pb <= 4_460, f"{_pb:,} B parsed")
+          _pb <= 5_968, f"{_pb:,} B parsed")
     # THE MODULE ONLY A WRAPPED DRAWING FETCHES (lib/wrapopen.js, by app.js on
     # the link page: the paper coming off, Wrap step 3), pinned the same way,
     # and the sheet it fetches with it (wrapopen.css, its rules: CSS in a
