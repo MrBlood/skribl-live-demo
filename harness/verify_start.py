@@ -95,8 +95,12 @@ def hexed(c):
 with sync_playwright() as pw:
     b = getattr(pw, R.engine).launch()
 
-    def opened(path, init=MET, who=juno, **kw):
-        s = See(b, who, before=lambda s: s.ctx.add_init_script(init + FRAMES), **(kw or PHONE))
+    def opened(path, init=MET, who=juno, flower=True, **kw):
+        def before(s):
+            s.ctx.add_init_script(init + FRAMES)
+            if not flower:      # (where lib/flower.js has not come: the rainbow is the device's own picker, as it was)
+                s.ctx.route("**/lib/flower.js*", lambda r: r.fulfill(status=200, content_type="text/javascript", body=""))
+        s = See(b, who, before=before, **(kw or PHONE))
         s.pg.goto(BASE + path)
         s.pg.wait_for_function(waits.EDITOR_UP, polling=50)
         s.pg.wait_for_function("() => document.getElementById('paperBtn') ? document.documentElement.classList.contains('on-paper') === !document.querySelector('.canvas-empty-hint').classList.contains('hidden') : true", polling=50)
@@ -615,13 +619,14 @@ with sync_playwright() as pw:
                 sheets[why] = [s.pg.evaluate("() => !!document.querySelector('.paper-turn')"), s.pg.evaluate(GROUND)["held"], s.pg.evaluate("() => TURNS")]
                 s.close()
             check(f"{name}: with no motion wanted, with the grid on it, picked again where it was, or in a browser that has no such sheet to draw, the paper just is what was picked", sheets == {"no motion wanted": [False, WHITE, 0], "the grid on it": [False, WHITE, 0], "the one it was on": [False, PAPER, 0], "no rounded sheet to draw with": [False, WHITE, 0]}, json.dumps(sheets))
-            # The rainbow, as Safari has it: the colour is "set" at every touch in a picker that is still up, and a picker goes when what it belongs to does.
+            # The rainbow before its flower has come, or where it never does: the device's own picker (with the flower: verify_flower 14). As Safari has it, the colour is
+            # "set" at every touch in a picker that is still up, and a picker goes when what it belongs to does.
             APPLE = "Object.defineProperty(Navigator.prototype, 'vendor', { get: () => 'Apple Computer, Inc.' });"
             SET = "(c) => { const i = document.querySelector('#paperTray input'); i.value = c; ['input', 'change'].forEach((k) => i.dispatchEvent(new Event(k, { bubbles: true }))); }"
             FOCUS = "() => document.activeElement.id || document.activeElement.tagName"
             keys = {}
             for engine, more in (("theirs", APPLE.replace("Apple Computer, Inc.", "Google Inc.")), ("Apple's", APPLE)):
-                s = opened(path, init=MET + more, **DESK)
+                s = opened(path, init=MET + more, flower=False, **DESK)
                 s.pg.locator("#paperBtn").focus()
                 s.pg.keyboard.press("Enter")
                 rest(s)
@@ -633,7 +638,7 @@ with sync_playwright() as pw:
                 keys[engine] = a + [s.pg.evaluate(FOCUS), s.pg.evaluate("() => document.getElementById('paperTray').hidden")]
                 s.close()
             check(f"{name}: a colour of one's own set by the keys, the fan has the focus again: at once, or in Apple's browsers, whose picker may still be up, at the next key", keys["theirs"] == [False, "paperBtn", "paperBtn", True] and keys["Apple's"][0] is False and keys["Apple's"][2:] == ["paperBtn", True], json.dumps(keys))
-            s, own = bare(opened(path, init=MET + APPLE)), []
+            s, own = bare(opened(path, init=MET + APPLE, flower=False)), []
             laid = "() => document.querySelector('#paperTray input').getClientRects().length > 0"
             press(s, "#paperBtn")
             for c in ("#ffd9e8", "#d9ffe8"):
