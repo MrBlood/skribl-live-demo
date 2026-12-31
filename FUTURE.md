@@ -4567,6 +4567,41 @@ C. Headings over groups, nothing hidden: the least change, and still as long.
 
 WHAT IT MUST KEEP (the owner's words, docs/MISSION.md): "exact control, not buttons that decide for me": a control is never taken away, only put where it belongs; "never stranded": every page of a menu has its arrow; "never busy"; words that follow what the person does; and what somebody changes often is not put a tap further away without saying so (count the taps, now and then, for the five things done most).
 
+## 6bo. A drawing that does something when it is touched, and four smaller ideas (Cal, Dec 31; asked for by the owner)
+
+The owner, Dec 31, 1:00 PM: "When you are done, if you're not working on anything, we should clean and tidy and start a fresh session with the shelf, or any creative ideas you had while looking over the app"
+
+Cal's, from the day Blinks was made. None is drawn yet, and none is promised.
+Each is shown before anything is built, as anything else is.
+
+1. A DRAWING THAT DOES SOMETHING WHEN IT IS TOUCHED (Cal's pick of the five).
+   You finish a drawing, and then draw once more, right over it, what it does
+   under a finger: the cat opens its eyes, a light comes on in the window, the
+   balloon goes. Whoever is watching keeps a finger on it and it happens; they
+   lift it, and it goes back. FOUND MAKING BLINKS, whose snail pulls in its
+   horns: the whole of the making is there (`lib/faceframe.js` `under()` finds
+   what goes under a new line, `lib/faceblink.js` shows the other drawing for a
+   moment and puts the first back dot for dot), and it asks nobody to learn to
+   animate. A tap on a drawing pauses it, and a finger kept on one does nothing
+   today, so the way in is free. IT COULD BE A DRAW-BACK TOO: what somebody
+   answers you with is what your own drawing does when it is touched.
+   TO THINK THROUGH: how anybody knows it can be touched (it might do it once
+   by itself as its replay ends, as a face blinks); a mouse, which has no
+   finger to keep there; small pictures, which stay still; a screen reader, to
+   whom it has to be said in words.
+2. THEIR FACE LISTENS. While a drawing's own song plays, its maker's face
+   beside their name shuts its eyes, and opens them as the song ends: their own
+   drawn eyes, for whoever has let their face blink. (Small faces keep still
+   everywhere, by rule; this would be the one that does not.)
+3. DRAW THEM A HELLO. A new person's page has two thirds of a phone's screen
+   with one line on it ("No posts from Theo yet."). The one quiet thing to do
+   there could be a letter: draw them a hello, which only they see.
+4. THE BLINK, SHOWN AS IT IS FINISHED. In Let it blink, once your lines are
+   drawn, the face opens and shuts its eyes once by itself, before you keep it.
+5. A LINE BEGUN TOO SOON IS KEPT. On a weak signal the paper is there half a
+   second before its pen is, and a line drawn then is no line. It could wait,
+   and be drawn as the pen comes. (30's own work: a faster first open.)
+
 ## 7. The honest state
 
 The tool is good. It is better than it needs to be for a demo and not yet enough

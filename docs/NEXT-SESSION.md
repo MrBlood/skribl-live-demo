@@ -63,6 +63,11 @@ list from the newest handoff:
     filmed as I would see it, light and dark, beside how words come now; and if it
     can be pressed, a page to press. Put it in once I have said yes.
 
+    AND YOUR OWN IDEAS, which I asked for ("or any creative ideas you had while
+    looking over the app"): they are in FUTURE.md, 6bo. Show me the first of them,
+    a drawing that does something when it is touched, on a page I can press, after
+    the pen, or before it if I say so.
+
     THEN, my own order: words as their own art (13), talked through with me
     before anything is drawn; a faster first open (30); the lamp; and
     what needs other people last (29, 32, 22). Leave the pill alone.
