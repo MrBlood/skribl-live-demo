@@ -82150,3 +82150,17 @@ FOUND BY ITS OWN CHECKS: his light had a limit of its own (a third more than his
 THE CHECKS. `verify_him` 11 and 12, nineteen rows; TWENTY-TWO BREAKS, every one noticed.
 AGAINST THE PILLARS: kind and playful (somebody answered you, and it is met with joy), simple (one card, one press), never busy (once, ever). DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? Yes: the first time somebody answers what you made is held up for you to see. ("The art's impact is known, and rewarded by its viewers.")
 FLIP: nothing; it is the site's.
+
+## After v331 -- Out of the Studio, Blooby pulls the cloth off (Dec 30, 1:30 PM on; the idea was the owner's Yes, 9:17 AM; and THE OWNER, shown the films of it built: "Yes, put the cloth on", 6:17 PM)
+
+WHAT IT IS. A piece released from the Studio comes up on its own page with a lilac cloth over it. Blooby looks over the top of it, takes hold, has a look down at it, and pulls; the piece is there, whole, for about a second, and then it draws itself. In the leap's place that once: 3.7 seconds from the page to the piece, about 5 to its first line.
+WHAT THE MOCK HAD NOT DECIDED, and what was:
+- WHEN: a piece posted with the Studio's own Release, whose draft was theirs and has gone with it. One drawn and posted from the Pad has the leap, as ever. SOMEBODY'S VERY FIRST has the big leap wherever it is from: that one is once, ever, and it is theirs.
+- FROM THE FIRST MOMENT. The page is sent covered, and the cloth is on before the page is first shown, so not a dot of the piece is seen before he pulls. (The cloth coming a moment later would have been the piece, then the cloth, then the piece.) Its script never coming, the page uncovers itself in three seconds.
+- ON A COMPUTER the drawing stands at the very top of the window, so there is nowhere over it for him to look from. There he is between the cloth and the paper: the cloth comes down a little for him, and he goes down with it. The paper is bare behind him, so he never stands on anybody's drawing.
+- FOUR CLOTHS, one for each shape of paper, drawn by the Pad (`blooby.py cloth`): one cloth stretched to a tall drawing had fat lines one way and thin ones the other.
+- NOBODY WAITS WHO WOULD RATHER NOT: a touch on the cloth, or any key, and it is off at once.
+FOUND WITH IT, AND LIVE SINCE NOON: ON A PHONE IN THE DARK HIS LIGHT REACHED PAST THE SCREEN'S SIDE as he leapt, so the page was 4px wider than the screen for as long as he was up: a phone showed all of it a little smaller, and its bar jumped 9px and back. It is Cal's fault of the same morning; `verify_leap` had looked at the drawing, and at him, and never at how wide the page was. Mended by itself (#1632, on Blooby at 1:52 PM), with a row that asks at every frame; and the cloth's light and his are kept inside the screen from the start.
+THE CHECKS. `verify_cloth`, a suite of its own, thirty-one rows; TWENTY-TWO BREAKS, every one noticed.
+AGAINST THE PILLARS: playful (a curtain goes up on something somebody has made), kind (it is met with a moment of its own), simple (nothing to press), never busy (once, on its maker's own page). DOES IT HELP SOMEBODY BECOME MORE FULLY THEMSELVES? Yes: days of working alone end with somebody glad to show it.
+FLIP: the same. A Flip released from the Studio has the cloth too, on its page's own shape.
