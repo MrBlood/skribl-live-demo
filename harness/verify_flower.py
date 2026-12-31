@@ -596,10 +596,17 @@ with sync_playwright() as pw:
             rests(pg)
             papers = pg.evaluate(LAID)
             back = []
-            for how in ("Escape", "Done"):
+            for how in ("Escape", "Done", "the fan"):
                 e.open(".paper-any .fl-door")
                 on = pg.evaluate("() => document.querySelector('.fl-more input').value")
-                pg.keyboard.press("Escape") if how == "Escape" else e.press(".fl-done")
+                if how == "the fan":      # (pressed again it puts its tray away, whatever is in it; and pressed once more, the papers)
+                    e.press("#paperBtn")
+                    pg.wait_for_function("() => document.getElementById('paperTray').matches('[hidden], .is-away')", polling=30, timeout=5000)
+                    pg.wait_for_timeout(700)
+                    e.press("#paperBtn")
+                    rests(pg)
+                else:
+                    pg.keyboard.press("Escape") if how == "Escape" else e.press(".fl-done")
                 e.gone()
                 rests(pg)
                 now = pg.evaluate(LAID)
@@ -618,7 +625,7 @@ with sync_playwright() as pw:
             pg.wait_for_timeout(600)
             line = pg.evaluate("() => [(typeof undoStroke === 'function' ? frame() : { strokeGroups }).strokeGroups.length, document.getElementById('paperTray').hidden, document.querySelectorAll('.fl').length, String(bgColor).toLowerCase()]")
             e.end()
-            check(f"{name}: Escape, or Done with nothing picked, gives the papers back as they were; and a line begun with it up is a line, on the paper it was left on, and puts it away",
+            check(f"{name}: Escape, Done with nothing picked, or the fan pressed twice, gives the papers back as they were; and a line begun with it up is a line, on the paper it was left on, and puts it away",
                   all(all(q) for q in back) and line == [1, True, 0, got] and got != papers["bg"], json.dumps([back, line, got]))
             # It grows: read by the frame's own clock, its edges go one way, and none goes further in a frame than an even growing does twice over.
             e = Ed(path, drawer=False)
