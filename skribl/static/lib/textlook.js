@@ -382,6 +382,7 @@
       row.querySelector('#' + ID + 'Auto').addEventListener('click', function () { pick(null); });
       row.querySelector('#' + ID + 'Ink').addEventListener('input', function () { pick(this.value); });
       if (window.SkriblPalette) window.SkriblPalette.mount(row.querySelector('#' + ID + 'Inks'), { onPick: pick });
+      if (window.SkriblFlower) window.SkriblFlower.dress(row.parentNode);
     }
     var edge = (mine().edge || '').toLowerCase(), known = false, r = row.querySelector('#' + ID + 'Rim');
     row.querySelector('#' + ID + 'Auto').textContent = his ? 'Auto' : 'None';

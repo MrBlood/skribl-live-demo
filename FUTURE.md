@@ -3233,7 +3233,9 @@ Later, when it's calm
 35. N6 Little touches from the first brief: undo you can feel, a colour
     picker that blooms, export progress drawn as a sketch filling in. THE
     FIRST BUILT Dec 31 (`lib/takeback.js`): a line taken back runs back the
-    way it came, and a finger kept on Undo goes on.
+    way it came, and a finger kept on Undo goes on. THE SECOND the same day
+    (`lib/flower.js`): the rainbow opens into a flower of inks. The papers'
+    own rainbow, over an empty canvas, could open it too: not asked yet.
 36. I10 Animated profile pictures.
 37. W4 Several loops in one Flip (6k).
 38. W3 Two layers, rough and clean (section 4, its second idea; 6d).

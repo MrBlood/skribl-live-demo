@@ -364,6 +364,12 @@ stays a sleep.
   over the bar, one picked and the page turned to it; Post once there is something to post. Both
   editors, its own practice site; `START_ONLY=<n>` runs one part, `START_ENGINE=webkit` asks another
   engine. (Until Dec 30 the papers stood on the canvas, and verify_theme held them.)
+- `verify_flower.py` — the rainbow in a drawer opens into a flower of inks: all of it in the drawer and on
+  the screen at six sizes; every petal of a ring as large as the next, as painted; each one pressed gives
+  the colour it shows; a slide, the stroke from light to dark, and any colour a screen has; the device's
+  own colours one press away in it; folded, nothing left; the keys, no motion wanted, its file or its look
+  lost. Both editors, and the words' ink; `FLOWER_ONLY=<n>` runs one part, `FLOWER_ENGINE=webkit` asks
+  another engine.
 - `verify_takeback.py` — an undo you can feel: a line taken back runs back along itself and one put
   back is drawn again, every dot of every frame as it was or as it will be, on plain paper, a grained
   one, a photo and a soft one, with a marker, an eraser and a wash; a mirror's halves together and a

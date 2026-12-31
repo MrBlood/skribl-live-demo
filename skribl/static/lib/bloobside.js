@@ -231,6 +231,7 @@
     $('blWeight').addEventListener('input', function () { var f = own(), w = T.weightOf(+this.value); if (f) { f.weight(w); words.touched('weight').then(sync); } else wear({ weight: w }, 'weight'); });
     $('blSpeed').addEventListener('input', function () { wear({ speed: +this.value | 0 }, 'speed'); });
     $('blInkPick').addEventListener('input', function () { wear({ ink: this.value }, 'ink'); });
+    if (window.SkriblFlower) window.SkriblFlower.dress(inkBox.parentNode);      // (its rainbow opens as the pen's does; not here yet, that file sees to it as it comes)
     if (window.addSliderNudgers) [['blSizeBar', 5], ['blWeight', 1], ['blSpeed', 1]].forEach(function (q) { window.addSliderNudgers($(q[0]), { step: q[1] }); });
     if (window.SkriblPalette) window.SkriblPalette.mount($('blInks'), { onPick: function (hex) { wear({ ink: hex }); } });
 

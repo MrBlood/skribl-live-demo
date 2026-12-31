@@ -17,6 +17,7 @@ On the Pad and Flip, each part on both but where it says:
   10. THE PAPER'S OWN RAINBOW opens it too, on the paper's colour, and the paper is what is picked.
   11. NO MOTION WANTED: it is there, and it is gone.
   12. LOST ON A WEAK SIGNAL, its file or its look, the rainbow is the device's own colours as it was; and neither is asked for before the editor can be drawn on.
+  13. THE WORDS' OWN INK, on the words' side, and their outline in Text: their rainbows open it as the pen's does, and the words are what is picked.
 
 FLOWER_ONLY=2,3 runs those parts; FLOWER_ENGINE=webkit asks the iPhone's engine.
 """
@@ -444,10 +445,35 @@ with sync_playwright() as pw:
             e.end()
             check(f"{name}: neither is asked for before the editor can be drawn on", min(at[1:]) > at[0], json.dumps(at))
 
+    @part(13)
+    def the_words():
+        for name, path in EDITORS:
+            e = Ed(path)
+            pg = e.pg
+            pg.evaluate("() => [...document.querySelectorAll('.sides button, .sides a, [role=tab], .side-pill button')].concat([...document.querySelectorAll('button')]).filter((b) => b.textContent.trim() === 'Bloob')[0].click()")
+            pg.wait_for_function("() => { const e = document.getElementById('blInkBtn'); return e && e.getClientRects().length; }", polling=50, timeout=15000)
+            pg.wait_for_timeout(700)
+            e.press("#blInkBtn")
+            pg.wait_for_function("() => { const e = document.querySelector('#blInk .fl-door'); return e && e.getClientRects().length; }", polling=50, timeout=8000)
+            pg.wait_for_timeout(500)
+            was = pg.evaluate("() => document.getElementById('blInkPick').value")
+            w, hand = e.open("#blInk .fl-door"), e.hand()
+            on = pg.evaluate("() => document.querySelector('.fl-more input').value")
+            hand("s", *spot(w, 0, .8))
+            hand("e")
+            pg.wait_for_timeout(300)
+            got = pg.evaluate("() => [document.getElementById('blInkPick').value, SkriblFlower.colour(0, .97, 0)]")
+            inside = w["y"] - w["R"] >= w["panel"][1] and w["y"] + w["R"] <= min(w["panel"][3], w["view"][1])
+            e.press(".fl-done")
+            e.gone()
+            left = pg.evaluate("() => [document.getElementById('blInk').style.minHeight, [...document.getElementById('blInk').children].some((e) => e.inert)]")
+            e.end()
+            check(f"{name}, the words' side: their ink's rainbow opens it in their drawer, on their ink, and what is picked is their ink", on == was and got[0] == got[1] != was and inside and left == ["", False], json.dumps([was, on, got, inside, left]))
+
     b.close()
 
 if not ONLY:
-    print("\n13")
+    print("\n14")
     check("no page error, no error on the console, and nothing the page's own policy refused", not ERRS, "; ".join(ERRS)[:900])
 fails = [r for r in results if not r[0]]
 print("\n" + "=" * 62)

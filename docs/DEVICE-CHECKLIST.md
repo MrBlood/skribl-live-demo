@@ -1099,6 +1099,16 @@ the row under the drawing.
 - [ ] In full screen: it blows across the whole glass, and there is no line where the paper's edge was.
 - [ ] On the Windows machine: the row has a round arrow at whichever end there is more of it, and the wheel moves it along.
 
+## The Flower (Dec 31)
+
+- [ ] Pen → press the rainbow → it opens into a flower where the drawer's things were, More and Done beside it, nothing cut off at the foot.
+- [ ] Touch a petal → the pen in the bar turns that color, with a drop of it over your finger. Slide → it goes through everything between.
+- [ ] Slide the stroke beside it down, then up → the whole flower goes darker, then lighter, and your ink goes to black and to white.
+- [ ] More → your phone's own colors open. Pick one → the flower's middle is that color.
+- [ ] Draw while it is open → it steps back as you draw and is there after. Done → the drawer is as it was, and Recent has the one color.
+- [ ] Background → its rainbow → the paper changes as you slide. The Bloob side → the ink drop → the rainbow: the words do.
+- [ ] On the Windows machine: the same with a mouse; a petal swells a little under it.
+
 ## A photo's Blur on an iPhone (Dec 31)
 
 - [ ] Picture and music → a photo, and slide Blur up → the photo softens as you slide, on the paper, with no dark edge round it. (Until now it did nothing on an iPhone.)
