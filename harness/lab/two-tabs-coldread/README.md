@@ -1,3 +1,9 @@
+# Two tabs, one post: read cold, five times (Jan 1)
+
+This page is the first reading. The mends of each were read by the same helper: SECOND.md (1:38 to 1:58 PM), THIRD.md (2:12 to 2:25), FOURTH.md (2:39 to 2:45, the order of everything, mostly by reading) and FIFTH.md (2:50 to 2:53). The second and the third each found one fault the mend before it had brought; the fifth found none. The scripts run on `kit.py`, with TREE naming the tree and DATABASE_URL a PostgreSQL (`../two-at-once` says how one is made): `TREE=~/skribl-live-demo DATABASE_URL=postgresql://postgres@127.0.0.1:5433/postgres python3 hung.py`. The likeliest to find the next one: hung.py (any two presses on two posts that hang together), thread.py (four at one conversation), several.py and several2.py (several people at one post), carried.py, place.py.
+
+---
+
 # Two tabs, one post: the cold read (Jan 1, 12:39 to 1:11 PM MST)
 
 The change (0cf7440f) against live (6b66355a), PostgreSQL 16. All made to happen; nothing held open unless it says "held". Scripts: /tmp/claude-0/s/530479438032/scratchpad/coldread.
