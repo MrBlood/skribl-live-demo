@@ -402,8 +402,9 @@ with sync_playwright() as p:
                 c, pg, held, f, errs = opened(b, name, ctx=c)
                 pg.wait_for_timeout(200)
                 im = shot(pg)
-                check(f"{name}, {how}: what was drawn is on the paper again at the next open, before its pen has come this time too",
-                      along(im, one) > .95 and along(im, two[:24]) > .9, f"{along(im, one):.2f} and {along(im, two[:24]):.2f} of the two lines")
+                fade = pg.evaluate("(h) => document.getElementById(h).getAnimations().length", PLACES[name][3])
+                check(f"{name}, {how}: what was drawn is on the paper again at the next open, before its pen has come this time too, and no words over it",
+                      along(im, one) > .95 and along(im, two[:24]) > .9 and not fade, f"{along(im, one):.2f} and {along(im, two[:24]):.2f} of the two lines")
                 three = wave(r, .2, .8, .74)
                 f.line(three)
                 held.go()

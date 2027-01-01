@@ -147,7 +147,11 @@
   KINDS.forEach(function (k) { cv.addEventListener(k, hear); });
   ['touchstart', 'touchmove'].forEach(function (k) { cv.addEventListener(k, fingers, { passive: false }); });
   D.addEventListener('visibilitychange', function () { if (D.hidden) keep(); });      {#- (and a line still under the finger as a phone is put away) #}
-  {#- What an open before this one kept: drawn again, its last moment now. #}
-  if (q.length) { var on = Date.now() - q[q.length - 1].d; q.forEach(function (k) { k.d += on; lay(k); }); words(); }
+  {#- What an open before this one kept: drawn again, its last moment now, and the words gone at once, not fading over it (_skribl_fit_early.html, quiet). #}
+  if (q.length) {
+    var on = Date.now() - q[q.length - 1].d;
+    q.forEach(function (k) { k.d += on; lay(k); });
+    if (hint) { hint.style.transition = 'none'; words(); void getComputedStyle(hint).opacity; hint.style.transition = ''; }
+  }
 })();
 </script>
