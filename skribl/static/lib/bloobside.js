@@ -20,7 +20,7 @@
  *     ed.drawers        the editor's drawers (lib/drawers.js): the words' own three join them;  ed.after  what they stand after
  *     ed.play           { wrap, button, face(on) }  the bar's Play, and how it is made to say Stop;  ed.rate(ms)  how fast to watch
  *     ed.size(), paper(), grain()   the drawing's size, its paper's colour, and its paper's grain (lib/grain.js), or ''
- *     ed.tall()         { least, most, as } while the paper is the words' alone and its height is theirs (lib/bloob.js tallest), or null;  ed.grow(h, smooth)  makes it that tall;
+ *     ed.tall()         { least, most, as } while the paper is the words' alone and its height is theirs (lib/bloob.js tallest), or null;  ed.grow(h, smooth, then)  makes it that tall;
  *     ed.pull(h)        ...while a finger has its edge;  ed.grows(as)  which kind of height it is;  ed.sizing()  its edge is on its way;  ed.begins(b, anew)  words come to it
  *     ed.may(to)        whether it can be turned to 'bloob' or 'skribl' now (never from under a line being drawn); a replay ends here, so the drawing is whole
  *     ed.leaves(to)     it is about to go;  ed.turning(to)  it is going, and what the bar shows of a side is the other's from here;  ed.turned(to)  it has landed
@@ -124,7 +124,7 @@
     // (A letter's size is a share of the paper's shorter side wherever it is kept. Where that is a height that moves, it is held here by the width's own measure: ed.size share.)
     function said(size, out) { var s = ed.size(), by = s.share ? s.share / Math.min(s.width, s.height) : 1; return out ? +(size * by).toFixed(6) : size / by; }
     var words = B.mount(paper, {
-      size: ed.size, tall: ed.tall, grow: ed.grow, sized: ed.tall && function (to) { return to ? resize(to.h, to.as) : { h: ed.size().height, as: ed.grows() }; }, paper: ed.paper, load: load, rim: function () { return look.rim(); }, changed: changed, mist: ed.mist,
+      size: ed.size, tall: ed.tall, grow: function (h, smooth) { ed.grow(h, smooth, lay); }, sized: ed.tall && function (to) { return to ? resize(to.h, to.as) : { h: ed.size().height, as: ed.grows() }; }, paper: ed.paper, load: load, rim: function () { return look.rim(); }, changed: changed, mist: ed.mist,
       full: function (n) { if (ed.full) ed.full(n); },
       played: function (on) { ed.play.face(on); body.classList.toggle('bl-playing', on); }
     });
@@ -261,7 +261,7 @@
      * begins. Never pulled shorter than what is written on it. A height of no name is the least it is from then on, and it goes on growing; a shape is that shape, and
      * more words than it holds scroll. Each is a step of Undo. */
     var grip = null, name = null;
-    function resize(h, as) { ed.grows(as); ed.grow(h, true); }
+    function resize(h, as) { ed.grows(as); ed.grow(h, true, lay); }
     function shapeOf(h, w) { return SHAPES.filter(function (q) { return q[1] && Math.abs(Math.round(w * q[1]) - h) < 2; })[0]; }
     // (As a step of its own, the paper before it and the paper after.)
     function shape(by) { var w = ed.size().width; words.sized(function () { if (by) resize(Math.round(w * by), 0); else ed.grows(1); }).then(sync); }
@@ -299,7 +299,7 @@
         var h = Math.max(held.least, Math.min(held.most, held.h + (e.clientY - held.y) / held.k)), at = null;
         SHAPES.forEach(function (q) { var to = Math.round(held.w * q[1]); if (q[1] && to >= held.least && to - held.most < 8 && Math.abs(to - h) * held.k < 10) at = q; });
         held.at = at; held.to = at ? Math.round(held.w * at[1]) : Math.round(h);
-        ed.pull(held.to);
+        ed.pull(held.to); words.fit();
         if (at) name.textContent = at[0];
         name.classList.toggle('on', !!at);
       });
@@ -307,8 +307,8 @@
         if (!held) return;
         var was = held; held = null;
         grip.classList.remove('on'); name.classList.remove('on');
-        if (e.type === 'pointercancel' || was.to === was.h) { ed.grow(was.h); return sync(); }
-        words.sized(function () { ed.grows(was.at ? 0 : was.to); ed.grow(was.to); }, had).then(sync);
+        if (e.type === 'pointercancel' || was.to === was.h) { ed.grow(was.h, false, lay); return sync(); }
+        words.sized(function () { ed.grows(was.at ? 0 : was.to); ed.grow(was.to, false, lay); }, had).then(sync);
       }
       ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (k) { grip.addEventListener(k, done); });
       // By its own keys: a step, a longer one, as tall as the words, and as tall as it goes.
@@ -432,7 +432,7 @@
     }
     function lay() {
       if (paper.hidden) return;
-      if (ed.sizing && ed.sizing() && grip) { words.fit(); return; }      // (its edge alone is moving)
+      if (ed.sizing && ed.sizing()) return;      // (its edge alone is on its way: what is on it is where it will be, and this is asked again once it is there)
       stand();
       words.fit();
       paper.style.backgroundColor = ed.paper();

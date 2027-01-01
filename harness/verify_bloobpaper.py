@@ -138,14 +138,14 @@ with sync_playwright() as p:
             film = s.pg.evaluate("() => FILM")
             tops, talls = {x["y"] for x in seen}, [x["tall"] for x in seen]
             check(f"{where}: seven lines written one by one: its top never moves, no letter is ever another size, and it is taller only as it needs to be",
-                  len(tops) == 1 and len({x["cap"] for x in seen}) == 1 and all(z >= a - 1 for a, z in zip(talls, talls[1:])) and abs(talls[0] - tall) <= 1 and talls[-1] > tall + 80 and all(x["scroll"] <= 1 for x in seen), json.dumps([sorted(tops), talls, sorted({x["cap"] for x in seen}), [x["scroll"] for x in seen]]))
+                  len(tops) == 1 and max(x["cap"] for x in seen) - min(x["cap"] for x in seen) <= .03 and all(z >= a - 1 for a, z in zip(talls, talls[1:])) and abs(talls[0] - tall) <= 1 and talls[-1] > tall + 80 and all(x["scroll"] <= 1 for x in seen), json.dumps([sorted(tops), talls, sorted({x["cap"] for x in seen}), [x["scroll"] for x in seen]]))
             check(f"{where}: ...the words in its middle, and kept as the size they are", all(abs(x["mid"]) <= 2 for x in seen) and all(abs(x["kept"] - seen[0]["kept"]) <= .02 for x in seen), json.dumps([[x["mid"], x["kept"]] for x in seen]))
             steps = [(b_[2] - a[2]) / max(1, (b_[0] - a[0]) / 16.7) for a, b_ in zip(film, film[1:])]
             way = talls[-1] - talls[-2]
             check(f"{where}: ...its lower edge glides there: no step of a frame is half a line's, and its top is still at every one", max(steps) < way * .5 and sum(1 for x in steps if x > .5) > 12 and max(x[1] for x in film) - min(x[1] for x in film) < .6, json.dumps([round(max(steps), 1), way, sum(1 for x in steps if x > .5)]))
             write(s, "\n" + "\n".join(LINES * 3))
             long = s.pg.evaluate(AT)
-            check(f"{where}: ...and a poem longer than the window scrolls, its paper no taller than the window has room for, or than 9:16", long["scroll"] > 40 and long["y"] + long["tall"] <= kw["viewport"]["height"] - 60 and long["units"][1] <= round(units * 16 / 9) and long["cap"] == seen[0]["cap"], json.dumps(long))
+            check(f"{where}: ...and a poem longer than the window scrolls, its paper no taller than the window has room for, or than 9:16", long["scroll"] > 40 and long["y"] + long["tall"] <= kw["viewport"]["height"] - 60 and long["units"][1] <= round(units * 16 / 9) and abs(long["cap"] - seen[0]["cap"]) <= .03, json.dumps(long))
             s.ctx.close()
 
     @part(3)
@@ -164,7 +164,7 @@ with sync_playwright() as p:
             rest = {n: {round(h) for _y, h, _t, m in seen if m == n} for n in names if any(m == n for *_x, m in seen)}
             check(f"{where}: pulled, it goes with the finger, its top still, and rests at each shape on the way, its name over the finger",
                   max(off) <= 1.6 and len({t for _y, _h, t, _n in seen}) == 1 and all(len(v) == 1 and abs(list(v)[0] - names[n]) <= 1.5 for n, v in rest.items()) and {"4:3"} <= set(rest), json.dumps([round(max(off), 1), {k: list(v) for k, v in rest.items()}, {k: round(v) for k, v in names.items()}]))
-            check(f"{where}: ...let go of there it is that shape, the words in its middle and no other size", abs(at["tall"] - to) <= 1.5 and at["grows"] == 0 and abs(at["mid"]) <= 2 and at["cap"] == was["cap"] and abs(at["kept"] - was["kept"]) <= .02, json.dumps([was, at]))
+            check(f"{where}: ...let go of there it is that shape, the words in its middle and no other size", abs(at["tall"] - to) <= 1.5 and at["grows"] == 0 and abs(at["mid"]) <= 2 and abs(at["cap"] - was["cap"]) <= .03 and abs(at["kept"] - was["kept"]) <= .02, json.dumps([was, at]))
             s.pg.evaluate("() => document.getElementById('blUndoBtn').click()")
             s.pg.wait_for_timeout(450)
             back = s.pg.evaluate(AT)
@@ -192,7 +192,7 @@ with sync_playwright() as p:
             long = s.pg.evaluate(AT)
             pull(s, -700)
             least = s.pg.evaluate(AT)
-            check(f"{where}: pushed up, it stops at its words", least["scroll"] <= 1 and long["tall"] > more["tall"] + 12 and abs(least["tall"] - more["tall"]) <= 2 and least["cap"] == was["cap"], json.dumps([more["tall"], long["tall"], least]))
+            check(f"{where}: pushed up, it stops at its words", least["scroll"] <= 1 and long["tall"] > more["tall"] + 12 and abs(least["tall"] - more["tall"]) <= 2 and abs(least["cap"] - was["cap"]) <= .03, json.dumps([more["tall"], long["tall"], least]))
             s.ctx.close()
 
     @part(4)

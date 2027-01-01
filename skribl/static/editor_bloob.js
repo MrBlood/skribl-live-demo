@@ -42,21 +42,22 @@
       const k = Math.min(w / authoredW, h / (authoredW * .75));
       return { least: LEAST(authoredW), most: Math.round(Math.min(authoredW * 16 / 9, h / k)) };
     }
-    function grow(h, smooth) {
+    function grow(h, smooth, then) {      // (`then`: it is there. Never before this has returned: the words ask for a line's room in the middle of being laid out.)
       const was = canvasWrap.offsetHeight;
       const side = Math.min(authoredW, authoredH);
       at = 0;
       establishEditorCanvas(authoredW, h); layoutEditorCanvas();
       bloob.resized(side / Math.min(authoredW, authoredH));
-      if (run) run.cancel();
+      if (run) { run.onfinish = null; run.cancel(); }
       run = null;
-      if (!smooth || calm.matches || !canvasWrap.animate || was === canvasWrap.offsetHeight) return;
+      if (!smooth || calm.matches || !canvasWrap.animate || was === canvasWrap.offsetHeight) return then && Promise.resolve().then(then);
       run = canvasWrap.animate([{ height: was + 'px' }, { height: canvasWrap.style.height }], { duration: 220, easing: 'cubic-bezier(.2, .85, .25, 1)' });
-      run.onfinish = run.oncancel = function () { if (run === this) run = null; };
+      run.onfinish = function () { run = null; if (then) then(); };
     }
     return {
       on, grow, first,
-      size: () => { const s = getCanvasLogicalSize(), p = named(); return on() ? { width: s.width, height: at || s.height, held: !!at, share: p ? Math.min(p.w, p.h) : Math.round(s.width * .75) } : s; },
+      // (In whole units, as it is asked for: its canvas says them by its own dots, a hair off.)
+      size: () => { const p = named(); return on() ? { width: authoredW, height: at || authoredH, held: !!at, share: p ? Math.min(p.w, p.h) : Math.round(authoredW * .75) } : getCanvasLogicalSize(); },
       tall: () => (on() && bare() ? Object.assign(room(), { as: at ? 0 : bloob.grows() }) : null),
       pull: (h) => { at = h; canvasWrap.style.height = canvas.style.height = Math.round(h * px()) + 'px'; },
       moving: () => !!(at || run),
