@@ -82617,3 +82617,28 @@ MAIN'S RUN OF #1657 (53072720417), 29 jobs green and one red: `verify_socialpost
 #1658'S RUN (53079558456), `verify_menu`: a menu row under the pointer, its color read 300 ms after the pointer came and in the last instant of its fade (the same color, said in the way a color on its way is said). `waits.hovered` puts the pointer there and waits for the thing's own fade to be over; the two other rows that read a color under a pointer use it too (`verify_help`, `verify_musicdoors`). Made to happen with fades five times slower: main's four rows red, the mended four green.
 
 Run here from a clean copy, three at a time: socialposts2 154/154, wrapopen 50/50, soundfade 27/27, follow 83/83, wholesong 78/78, menu 78/78, help 116/116, musicdoors 122/122.
+
+## After v331 -- A Bloob's own door in Make: the first of five pieces of a Bloob as its own art (Dec 31, 9:15 to about 11:30 PM; FUTURE.md 6az; THE OWNER: "Yes, a third door in Make", and to its film, "Yes to all")
+
+WHAT IT IS FOR: somebody who has words before they have a picture. Until now a poem began with a drawing, and its words were on the back of it.
+
+ASKED with its film, and Make as it was beside it (https://claude.ai/artifact/8CNKdEpqtTB3UZEjyvx4pU): "Shall I put the third door, Bloob, in Make on blooby.app for you alone, and open it to everybody once a Bloob can be posted on its own?" THE OWNER, about 9:42 PM: "Yes to all". CAL'S READING, said back to them at once: yes to that, and yes to Cal's three picks for the paper's size, which were drawn on the same page and named in the same message as the next question (FUTURE.md 6az has them, and how they are built).
+
+NOW, FOR THE SITE'S ADMIN ALONE (`social/compose.py` `bloob_door`; everybody, once the second piece lets one be posted):
+- THREE DOORS OF ONE SIZE, in Make, in the sheet somebody signed out has, and in the Studio: "It plays back." "It moves." "It writes itself."
+- ONE PAPER AND TWO DOORS ONTO IT. A Bloob's opens the Pad's own paper, the same piece, with its words' side up; Draw's, its drawing's. But Draw never turns words alone to an empty drawing: it would look as if they had gone.
+- READY FROM ITS FIRST FRAME (`_skribl_words_first.html`): the words' side is in the page's own markup, a real field with it, which takes typing before any file of ours has come; the ink takes over under the same finger, and what was typed is kept if the page goes first. What the pen got this morning (a line begun too soon is drawn), words have from their first day.
+
+WHAT THE MAKING SHOWED, better than was drawn: "Write anything" goes to mist as "Draw anything" does, and then there was nothing on a phone to say where the writing would begin. A small caret stays there now, coming and going, with nobody's finger in the field. Shown in the film, and said.
+
+FOUND WHILE MAKING IT:
+- A SIDE STAYED ASKED FOR. A saved drawing opened from Yours, after the Bloob's door, came up on its words. It is said for one opening now. Found by reading the script again to make it smaller.
+- THE HOST'S SCRIPT WAS OVER ITS LIMIT BY 417 BYTES, and the limit was not raised: what a host says was checked twice, by the host's script and by the editor that reads it. Once, now: 5,541 bytes, against 5,556 before there was a door, and the limit is that.
+- "LINE UP" MOVED HALF A DOT on a computer as the pen's nib was painted behind it: a browser rounds letters another way on a surface of their own. They have one from the first frame.
+- IN THE APP THE WORDS' FILES WERE NOT AMONG THOSE THE SPLASH BRINGS, so a Bloob's paper would have been slower to come than a drawing's. They are, for whoever has the door.
+- A COPY THAT NOTHING HELD IN STEP: the first frame is a copy, in the page, of what two scripts make, and a tool changed in the scripts alone looked one way from the door and another from the pill, with every row green. Found by breaking it on purpose; a row lays the two side by side.
+
+CHECKED: `verify_bloobdoor.py`, twelve parts. Thirty-two breaks, each red at its own row; five had stayed green at first, and each of them said something (a guard said in two places; a row that pressed New once, where the second time is the one that goes wrong; that copy). ITS OWN SLOWNESS WAS A FAULT OF MINE: one row turned a picture gray 160,000 times over and took twenty minutes; it takes twenty seconds. What is measured once is measured outside the loop.
+
+WHO COUNTS THE DOORS: four suites' rows had two, and the first person on a site is the one who runs it, so there they are three now (`verify_composer`, `verify_studio`, `verify_editpost`, `verify_socialposts`); everybody else's two are held in `verify_bloobdoor` and `verify_studio` 4.
+
