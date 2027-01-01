@@ -67,6 +67,21 @@ import math
 #: How long the original plays before the answer, at most (choice 4's B).
 OVERTURE_MS = 3000
 
+#: ...and somebody's words (WORDS TOO, above), at most: as long as they take to
+#: read, from that up to this.
+WORDS_MS = 8000
+
+
+def overture(original):
+    """How long `original` plays before the answer, in ms, at most: three
+    seconds for a drawing, and for words (Skribl's bloob_drawing says how long
+    those on the paper take to read, `reads`) the time to read them."""
+    reads = original.get("reads")
+    if isinstance(reads, bool) or not isinstance(reads, (int, float)):
+        return OVERTURE_MS
+    return min(WORDS_MS, max(OVERTURE_MS, reads))
+
+
 # ---- TWO HANDS (the owner's "all yes", Nov 25, to the Two Hands mock: its
 # nine answers, A each, and its first step; docs/SOCIAL-SITE.md section 41) ----
 # A draw-back kept as two people's own work. His post's drawing holds HIS
@@ -510,7 +525,7 @@ def join(original, answer):
     ops, aps = _points(of), _points(answer["frames"][0])
     otimes = played(ops, original.get("pauseMode"))
     total = otimes[-1] if otimes else 0
-    k = min(1.0, OVERTURE_MS / total) if total > 0 else 1.0
+    k = min(1.0, overture(original) / total) if total > 0 else 1.0
     strokes = []
     for p, at in zip(ops, otimes):
         q = dict(p)

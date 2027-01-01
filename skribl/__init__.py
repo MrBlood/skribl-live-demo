@@ -38,6 +38,7 @@ from urllib.parse import urlsplit
 from flask import Blueprint, url_for
 
 from . import helppages
+from .bloobink import bloob_drawing
 from .bloobs import bloob_line, read_bloob, search_bloobs
 from .finding import any_accent
 from .brand import page_words, set_brand_resolver
@@ -110,6 +111,10 @@ __all__ = ["create_blueprint", "init_skribl", "SKRIBL_VERSION",
            # looking may read them (skribl/bloobs.py; docs/INTEGRATION.md,
            # "A drawing's own words").
            "read_bloob",
+           # ...and those words as a drawing, every letter a line of the pen's,
+           # for a host that draws on them (skribl/bloobink.py;
+           # docs/INTEGRATION.md, "Drawing on somebody's words").
+           "bloob_drawing",
            # ...and the drawings whose words say something, as a subquery a
            # host joins to its own posts, and the line of them that does: a
            # host's search (skribl/bloobs.py; docs/INTEGRATION.md, "Finding

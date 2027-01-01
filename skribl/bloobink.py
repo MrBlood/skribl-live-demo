@@ -25,8 +25,14 @@ ON THEIR OWN PAPER, WHATEVER WAY THEY COME: Evening, the tide and the rest are
 how a paper turns to its words, and not what the words are.
 
 WHAT NO LETTERING HAS A LETTER FOR (an emoji, a line of Japanese) no pen wrote,
-and there is no line to draw it with. `unwritten` says so, for a host to do
-something better than leave it out."""
+and there is no line to draw it with (`unwritten`). Words in front with any of that
+in them are their own picture, the one their maker's editor made as they were
+posted, laid under the drawing as a photo is: all of them are there, from the first
+moment, and none is left out. Words on a drawing's back have no picture, and are
+what of them a pen wrote; where that is nothing, there is nothing to draw on.
+
+AND HOW LONG THEY WANT, `reads`: what somebody needs to read them, for a host that
+plays them before something else."""
 import math
 
 from .bloobs import bloob_for
@@ -42,6 +48,8 @@ FAR = 0.11
 #: The most points the words of one may come to, half of what a post holds: the
 #: answer wants room of its own. (A full paper of small letters is a third of it.)
 MOST = MAX_TOTAL_POINTS // 2
+#: How long a letter takes to read, in ms: 250 words a minute.
+READ = 45
 
 
 def _fewer(pts, far, off):
@@ -143,17 +151,24 @@ def unwritten(way):
     return any(r.get("type") for r in way["lines"])
 
 
+def _fade(way, foot):
+    """Where the last of them goes to nothing, (from, to) down the paper, as a
+    card's picture of them does (bloobwatch.js `picture`); None where all of
+    them are on it."""
+    w, h = way["page"]
+    return (h - (FOOT + .12) * w, h - (FOOT - .02) * w) if foot > h - FOOT * w + 2 else None
+
+
 def ink_of(way, ground="#f6f2ea"):
     """{"strokes", "strokeGroups"} of a record's words (bloobs.py `as`), on
     paper colored `ground`, "#rrggbb"."""
-    w, h = way["page"]
     laid, foot = _lay(way)
-    fades, top, end = foot > h - FOOT * w + 2, h - (FOOT + .12) * w, h - (FOOT - .02) * w
+    fades = _fade(way, foot)
     points, groups = [], []
     for color, pts in laid:
         first = len(points)
         for x, y, t, size in pts:
-            f = min(1, max(0, (y - top) / (end - top))) if fades else 0
+            f = min(1, max(0, (y - fades[0]) / (fades[1] - fades[0]))) if fades else 0
             if f == 1 or not (abs(x) <= COORD_LIMIT and abs(y) <= COORD_LIMIT):      # (gone; and the next of it begins a line of its own)
                 if len(points) > first:
                     groups.append(len(points) - first)
@@ -169,24 +184,46 @@ def ink_of(way, ground="#f6f2ea"):
     return {"strokes": points, "strokeGroups": groups}
 
 
+def reads(way, text):
+    """How long what is on the paper of them takes to read, in ms."""
+    up, cap = _front(way), way["cap"]
+    fades = _fade(way, way["lines"][-1]["y"] - up + DOWN * cap)
+    shown = [r["at"] for r in way["lines"] if not fades or r["y"] - up < fades[1]]
+    units = text.encode("utf-16-le", "surrogatepass")      # (where a line begins and ends is counted as a browser counts)
+    return READ * sum(len("".join(units[2 * a:2 * b].decode("utf-16-le", "replace").split())) for a, b in shown)
+
+
 def bloob_drawing(public_id, *, viewer_id=None, inline_media=False):
     """A HOST'S SEAM: a post's words as a drawing (the header), as the person
     looking may read them: a payload of one page on the words' own paper, its
     color, its grain and its music the post's own, and never the drawing that is
-    on the other side. None where there are no words for them (bloob_for), and
-    where how they were written is not kept."""
-    from .describing import read_payload
+    on their other side; with `reads`, how long they take to read, in ms.
+
+    ONLY WORDS THAT GO WITH THEIR POST. Those just for their maker are None,
+    for their maker too: what is made of this is shown to others. So are none at
+    all, and a post the person may not see.
+
+    inline_media   as read_payload's, for its music, to be posted again. (A
+                   picture of words no pen can write is data either way.)"""
+    from .describing import describe_posts, read_payload
+    from .pictures import sharp_for
     from .validation import _payload_ground
     post, words = bloob_for(public_id, viewer_id)
-    way = (words or {}).get("as")
-    if post is None or not way:
+    if post is None or not words or words.get("for", "all") != "all":
         return None
     kept = read_payload(public_id, viewer_id=viewer_id, inline_media=inline_media)
     if kept is None:
         return None
     pages = kept.get("frames") if isinstance(kept.get("frames"), list) else []
     page = pages[0] if pages and isinstance(pages[0], dict) else {}
-    frame = ink_of(way, _payload_ground(kept) or "#f6f2ea")
-    frame.update(background=page.get("background") or kept.get("background"), photo=None, music=page.get("music") or kept.get("music"))
+    way, size, photo = words.get("as"), kept.get("canvasSize"), None
+    if not way or unwritten(way):
+        said = describe_posts([public_id], viewer_id=viewer_id).get(public_id) or {}
+        seen = sharp_for(public_id)[1] if said.get("front") and said.get("sharp") else None
+        photo = {"data": seen, "fit": "stretch", "opacity": 1} if seen else None
+    if way:
+        size = {"cssWidth": way["page"][0], "cssHeight": way["page"][1]}
+    frame = ink_of(way, _payload_ground(kept) or "#f6f2ea") if way and not photo else {"strokes": [], "strokeGroups": []}
+    frame.update(background=page.get("background") or kept.get("background"), photo=photo, music=page.get("music") or kept.get("music"))
     return {"version": 2, "schemaVersion": kept.get("schemaVersion", 2), "playbackMode": "replay", "pauseMode": "keep", "playSpeed": 1, "fps": None,
-            "canvasSize": {"cssWidth": way["page"][0], "cssHeight": way["page"][1]}, "frames": [frame]}
+            "canvasSize": size, "frames": [frame], "reads": reads(way, words["text"]) if way else READ * len("".join(words["text"].split()))}

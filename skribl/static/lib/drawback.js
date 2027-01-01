@@ -162,6 +162,7 @@
     o.width = bw;
     o.height = bh;
     var oc = o.getContext('2d');
+    if (run.words) lay(oc, bw, bh);      // (words no pen can write are their picture, and as faint as their ink would be: Skribl's bloobink.py)
     ink(oc, (w / run.size.w) * dpr);
     c.globalAlpha = a;
     c.drawImage(o, 0, 0);
@@ -288,9 +289,23 @@
     if (!f) return;
     var a = f.area.getBoundingClientRect(), w = f.wrap.getBoundingClientRect();
     var head = document.querySelector('.header'), hb = head ? head.getBoundingClientRect().bottom : 0;
-    var top = Math.min(Math.max(w.top + INSET, hb + INSET), Math.max(w.top + INSET, w.bottom - CHIP - INSET));
+    var foot = Math.max(w.top + INSET, w.bottom - CHIP - INSET), top = Math.min(Math.max(w.top + INSET, hb + INSET), foot);
+    if (run.words && !clear(w, top)) top = foot;
     run.pill.style.left = Math.round(w.left - a.left + INSET) + 'px';
     run.pill.style.top = Math.round(top - a.top) + 'px';
+  }
+  /* SOMEBODY'S WORDS ARE THERE TO BE READ (a Bloob under the pen: its payload says how long that takes, `reads`; FUTURE.md 6az), so nothing of this
+     stays on them: its button goes to the paper's foot, which every Bloob leaves free, where the top corner has a word in it, and the pill, where it
+     lies on one, folds by itself once it has been read. */
+  function clear(w, top, wide, high) {
+    var k = run.size.w / w.width, x0 = INSET * k, x1 = (INSET + (wide || CHIP)) * k, y0 = (top - w.top) * k, y1 = y0 + (high || CHIP) * k;
+    if (wide) { x0 = (run.pill.getBoundingClientRect().left - w.left) * k; x1 = x0 + wide * k; }
+    return !strokesOf().some(function (st) { return st.some(function (p) { return p.x > x0 && p.x < x1 && p.y > y0 && p.y < y1; }); });
+  }
+  function aside() {
+    var r = run, f = r && r.words && !r.folded && frameOf(), p = f && r.pill.getBoundingClientRect();
+    if (!f || clear(f.wrap.getBoundingClientRect(), p.top, p.width, p.height)) return;
+    setTimeout(function () { if (run === r && !r.folded) fold(); }, 2600);
   }
   function still() {
     return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -502,7 +517,7 @@
     document.body.appendChild(pill);
     document.body.classList.add('drawback');
     run = { pages: pagesOf(payload), page: 0, size: size, grain: grainOf(payload), guide: guide, pill: pill, btn: btn, state: 0, off: null,
-            first: first, own: !!(o && o.own), paper: !!(o && o.paper), folded: false, host: host,
+            first: first, own: !!(o && o.own), paper: !!(o && o.paper), words: payload.reads >= 0, folded: false, host: host,
             onResize: function () { place(); paint(); paintPhoto(); }, onScroll: function () { corner(); } };
     // THE FIRST STROKE folds the pill (fold, above): down on the drawing and
     // up after moving, as Draw along counts one (lib/drawalong.js); a pinch
@@ -527,7 +542,11 @@
     // in Flip's own backdrop: the host's).
     var ph = photoOf(payload);
     run.photo = ph;
-    if (ph && !host) {
+    if (ph && run.words) {
+      run.photoImg = new Image();
+      run.photoImg.onload = function () { if (run && run.photo === ph) paint(); };
+      run.photoImg.src = ph.data;
+    } else if (ph && !host) {
       var pc = document.createElement('canvas');
       pc.className = 'photo-bg-img db-photo';
       pc.setAttribute('aria-hidden', 'true');
@@ -567,6 +586,7 @@
     say();
     place();
     paint();
+    aside();
     // Her pages are known now: Flip paints its strip again with them faint
     // under his, and the page it is on under the pen.
     if (host && host.ready) host.ready();
