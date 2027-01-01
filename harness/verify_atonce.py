@@ -737,6 +737,18 @@ def _():
     b_, both["a change to one in no post"] = pairs("a change to one in no post", lambda: somebody(posts=False), lambda m: 200 if host(lambda: replace_post(m[1], drawing(lines=CHANGED), author_id=m[0][1])) is True else 404,
                                                    lambda m: leaves(m[0]), left_of, whens=("reads", "done"), of="skribl_posts")      # (the account's has read which drawings are theirs, and one of them is changed)
     bad.update(b_)
+
+    def chain():
+        """Zoe quotes a post of theirs, and they quote Zoe's: three that hang together, the first of them written again since (so the database comes to it last)."""
+        k = next(n)
+        w = person(f"goes{k}", f"Goes {k}")
+        a = posted(w, {"words": "One", "payload": drawing()})
+        b = posted(zoe, {"words": "Two", "quote": a})
+        posted(w, {"words": "Three", "quote": b})
+        press(w, f"/p/{a}/edit", {"words": "One, again"})
+        return w, b
+    b_, both["a post between two of theirs"] = pairs("a post between two of theirs", chain, lambda m: press(zoe, f"/p/{m[1]}/delete", {}), lambda m: leaves(m[0]), lambda said, m: left_of(said, m) or (said[0] != 200 and "refused"))
+    bad.update(b_)
     check("somebody deletes their account as, in another tab, they delete a drawing, or a post, save a change, post, or draw a comment: the account goes, and nothing of theirs is left up", not bad and all(both.values()), say([bad, both]))
 
     # The Gallery's art made into posts as the server starts, and a drawing deleted that moment.

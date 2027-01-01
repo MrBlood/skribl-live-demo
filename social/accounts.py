@@ -476,7 +476,9 @@ def delete_person(sess, person_id):
     if row is not None:
         drop_face(row.public_id, row.face_id)
         from .posts import drop_post
-        for post in sess.execute(sa.select(Post).where(Post.person_id == person_id)).scalars().all():
+        # (The older one first, as everywhere a second post's row is wanted: what hangs on a post, a
+        # quote or a draw-back, is younger than it, and somebody may be taking one of those back.)
+        for post in sess.execute(sa.select(Post).where(Post.person_id == person_id).order_by(Post.id)).scalars().all():
             drop_post(row.public_id, post)
     # Every comment on what they owned (their drawings' too: owner_id, so
     # nothing asks Skribl whose a drawing was); what they said on other
