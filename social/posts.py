@@ -836,18 +836,39 @@ def open_to(posts, viewer, say=None):
     return out
 
 
-def under_the_pen(post, me, side=None, inline_media=False):
-    """WHAT SOMEBODY DRAWS BACK ON, AS A DRAWING: (drawing, whether it is the
-    post's words). A paper has two sides, and it is the one they are LOOKING AT
-    (`side`, as the page they pressed on says it: "bloob" its words, "skribl" its
-    drawing; nothing said, the one in front). Words with nothing behind them
-    are all there is, whatever was said. Its words come as the pen's own lines
-    (Skribl's bloob_drawing), so nothing after this knows one from the other.
-    (None, ...) for what this person may not see, or that is not there."""
+def on_it(words):
+    """Whether a pen has anything to be laid on in them (bloob_drawing's payload): a letter it can write, or their own picture."""
+    return any(words["frames"][0][k] for k in ("strokes", "photo"))
+
+
+def under_the_pen(post, me, side=None, answer=None):
+    """WHAT SOMEBODY DRAWS BACK ON, AS A DRAWING: (drawing, which side it is). A
+    paper has two sides, and it is the one they are LOOKING AT (`side`, as the
+    page they pressed on says it: "bloob" its words, "skribl" its drawing; nothing
+    said, the one in front). Words with nothing behind them are all there is,
+    whatever was said. Its words come as the pen's own lines (Skribl's
+    bloob_drawing), so nothing after this knows one from the other. (None, ...)
+    for what this person may not see, or that is not there.
+
+    WORDS THAT ARE JUST FOR THEIR MAKER are in no answer of anybody's: their
+    maker, looking at them, is given the drawing they are on. So is somebody
+    looking at words with not a letter a pen can write and no picture of them
+    (on_it): there is a drawing there to answer, and not an empty paper.
+
+    `answer`, what was drawn on it, as it is posted: then her song is data, to
+    post again with the two; and HER WORDS ARE LAID ON THE PAPER IT WAS DRAWN ON.
+    A Bloob's paper is as tall as its words, so a line more of hers, written while
+    somebody drew on them, made it another shape than theirs, and what they had
+    drawn could never be posted. Words taken back altogether are no longer there to
+    answer, as a drawing that is gone is not."""
     from skribl import bloob_drawing, describe_posts, read_payload
-    front = (describe_posts([post.skribl_id], viewer_id=me.public_id).get(post.skribl_id) or {}).get("front")
-    words = front == "alone" or (side if side in ("bloob", "skribl") else "bloob" if front else "skribl") == "bloob"
-    return (bloob_drawing if words else read_payload)(post.skribl_id, viewer_id=me.public_id, inline_media=inline_media), words
+    sid, who = post.skribl_id, me.public_id
+    front = (describe_posts([sid], viewer_id=who).get(sid) or {}).get("front")
+    if front == "alone" or (side if side in ("bloob", "skribl") else "bloob" if front else "skribl") == "bloob":
+        got = bloob_drawing(sid, viewer_id=who, inline_media=answer is not None, on=(answer or {}).get("canvasSize"))
+        if answer is not None or front == "alone" or (got and on_it(got)):
+            return got, "bloob"
+    return read_payload(sid, viewer_id=who, inline_media=answer is not None), "skribl"
 
 
 def hands_said(posts, drawings, viewer):
@@ -1353,8 +1374,9 @@ def register(bp, skribl_blueprint="skribl"):
     @bp.get("/p/<public_id>/drawback")
     @_rests(json_answer=True)
     def post_drawback(public_id):
-        """DRAW BACK, for the composer: the drawing to lay under the pen
-        ({payload, first}), open to the person signed in as a like asks
+        """DRAW BACK, for the composer: the drawing to lay under the pen, or the
+        words as one (under_the_pen; ?side= the side they are looking at, and
+        `side` the one it is), ({payload, first, side}), open to the person signed in as a like asks
         (reposts.quotable), one its maker lets them draw back on (Her say:
         open_to) and one that can be drawn back on (drawback.drawable);
         "drawback_gone", "drawback_closed" or "drawback_unsupported"
@@ -1365,8 +1387,8 @@ def register(bp, skribl_blueprint="skribl"):
         if me is None:
             return _json_error("signed_out", 401)
         on = quotable(me, "p", public_id) if 0 < len(public_id) <= 32 else None
-        original = (under_the_pen(on.post, me, request.args.get("side"))[0]
-                    if on is not None and on.post is not None and on.post.skribl_id else None)
+        original, side = (under_the_pen(on.post, me, request.args.get("side"))
+                          if on is not None and on.post is not None and on.post.skribl_id else (None, None))
         if original is None:
             return _json_error("drawback_gone", 404)
         # HER SAY: closed to them since the page they pressed was made (the
@@ -1375,10 +1397,10 @@ def register(bp, skribl_blueprint="skribl"):
             return _json_error("drawback_closed", 403)
         # TWO HANDS, THE FIRST STEP: one original and one answer (the
         # seventh answer), so a two-hands draw-back is not drawn back on yet.
-        why = "hands" if getattr(on.post, "two_hands", False) else drawable(original)
+        why = "hands" if getattr(on.post, "two_hands", False) else "words" if side == "bloob" and not on_it(original) else drawable(original)
         if why:
             return _json_error("drawback_unsupported", 400, why=why)
-        resp = jsonify({"payload": original, "first": first_name(on.owner.display_name), "own": on.owner.id == me.id})
+        resp = jsonify({"payload": original, "first": first_name(on.owner.display_name), "own": on.owner.id == me.id, "side": side})
         resp.headers["Cache-Control"] = "private, no-store"
         return resp
 
@@ -1750,11 +1772,14 @@ def register(bp, skribl_blueprint="skribl"):
             return None, _json_error("drawback_closed", 403)
         # Her photo and song as data, to post again with the two (the
         # author's background and music: the owner's yes, Nov 19).
-        original, words = under_the_pen(on.post, me, side, inline_media=True)
+        if not isinstance(payload, dict):
+            return None, _json_error("no_drawing", 400)
+        original, side = under_the_pen(on.post, me, side, payload)
+        words = side == "bloob"
         if original is None:
             return None, _json_error("drawback_gone", 404)
         # Something drawn, on any page (a Flip's answer may leave pages empty).
-        if not isinstance(payload, dict) or not all_points(payload):
+        if not all_points(payload):
             return None, _json_error("no_drawing", 400)
         # Whose drawing it is that can't be joined yet, so the composer can
         # say how to fix it (a picture of yours can come out; hers can't).

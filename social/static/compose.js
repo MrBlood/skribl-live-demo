@@ -968,15 +968,16 @@
     ready();
     keep();
   }
-  /* drawBack({ id, first, from }): a post's address and its maker's first
-     name (posts.js, the row's pen). The sheet opens, then the Pad over it
+  /* drawBack({ id, first, side, from }): a post's address and its maker's first
+     name, and of one with words which side of its paper they were looking at
+     (posts.js, the row's pen). The sheet opens, then the Pad over it
      with their drawing under the pen, read from the site (/p/<id>/drawback:
      open to you as a like asks, and one that can be drawn back on). */
   var asking = false;
   function drawBack(o) {
     if (sending || asking || !o || !o.id) return;
     after = null;            // the last press is the one that counts (bring, below)
-    var here = back && back.id === o.id && back.side === (o.side || '');
+    var key = backKey({ id: o.id, side: o.side }), here = back && backKey(back) === key;
     if (!here) clearOut();
     if (view !== 'write') show('write', true);
     if (!here) drawingBack({ id: o.id, side: o.side || '', first: o.first || '', own: !!o.own, payload: null });
@@ -992,24 +993,29 @@
     Promise.all([fetch(wrap.getAttribute('data-drawback-url').replace('__ID__', encodeURIComponent(o.id)) + (o.side ? '?side=' + o.side : ''), { credentials: 'same-origin' })
       .then(function (r) {
         return r.json().catch(function () { return {}; }).then(function (j) { j.status = r.status; return j; });
-      }, function () { return { error: 'network' }; }), here ? null : K.get(backKey(back))])
+      }, function () { return { error: 'network' }; }), here ? null : K.get(key)])
       .then(function (got) {
         var j = got[0];
         asking = false;
-        if (!back || back.id !== o.id || back.side !== (o.side || '')) return;
+        if (!back || backKey(back) !== key) return;
         /* Theirs did not come: what was made of it is here all the same. */
         if (!j || !j.payload) { putBack(got[1]); tell(sayBox, why(j)); return; }
         tell(sayBox, '');
         back.payload = j.payload;
+        back.side = j.side || back.side;      // (as the site has it: words just for their maker are in no answer, and it is the drawing they are on)
         back.kind = pagesOf(j.payload) ? 'flip' : 'pad';
         if (j.first) back.first = j.first;
         if (j.own) back.own = true;
         drawingBack(back);
-        putBack(got[1]);
-        if (att) { playIt(); return; }
-        var over = overs[back.kind];
-        if (over) { into(over, backKey(back)); over.art(null); over.underlay(theirs(), o.from || null); }
+        if (backKey(back) === key) onto(got[1]); else K.get(backKey(back)).then(onto);      // (what was kept is that side's own)
       });
+    function onto(kept) {
+      if (!back || back.id !== o.id || !back.payload) return;
+      putBack(kept);
+      if (att) { playIt(); return; }
+      var over = overs[back.kind];
+      if (over) { into(over, backKey(back)); over.art(null); over.underlay(theirs(), o.from || null); }
+    }
   }
 
   /* ---- a door on the page that opens an editor inside a post ------------------- */

@@ -98,11 +98,12 @@ def _front(way):
     return max(0, min(lines[0]["y"] - UP * cap - EDGE * w, lines[-1]["y"] + DOWN * cap + FOOT * w - h))
 
 
-def _lay(way, most=MOST):
+def _lay(way, tall=None, most=MOST):
     """bloobwatch.js `lay`, at FAR: [(color, [(x, y, t, size), ...]), ...] in
     the order they are written, and how far down the last of them goes. No more
-    than `most` points, and no line whose letters are all under the paper."""
-    cap, (w, h), pace, pens = way["cap"], way["page"], way["pace"], way["pens"]
+    than `most` points, and no line whose letters are all under the paper: theirs,
+    or one `tall`."""
+    cap, h, pace, pens = way["cap"], tall or way["page"][1], way["pace"], way["pens"]
     step, up = max(1.2, cap * FAR), _front(way)
     letters = []
     for one in way["letters"]:
@@ -151,19 +152,19 @@ def unwritten(way):
     return any(r.get("type") for r in way["lines"])
 
 
-def _fade(way, foot):
+def _fade(way, foot, tall=None):
     """Where the last of them goes to nothing, (from, to) down the paper, as a
     card's picture of them does (bloobwatch.js `picture`); None where all of
     them are on it."""
-    w, h = way["page"]
+    w, h = way["page"][0], tall or way["page"][1]
     return (h - (FOOT + .12) * w, h - (FOOT - .02) * w) if foot > h - FOOT * w + 2 else None
 
 
-def ink_of(way, ground="#f6f2ea"):
+def ink_of(way, ground="#f6f2ea", tall=None):
     """{"strokes", "strokeGroups"} of a record's words (bloobs.py `as`), on
-    paper colored `ground`, "#rrggbb"."""
-    laid, foot = _lay(way)
-    fades = _fade(way, foot)
+    paper colored `ground`, "#rrggbb"; `tall`, another height of it than theirs."""
+    laid, foot = _lay(way, tall)
+    fades = _fade(way, foot, tall)
     points, groups = [], []
     for color, pts in laid:
         first = len(points)
@@ -184,16 +185,25 @@ def ink_of(way, ground="#f6f2ea"):
     return {"strokes": points, "strokeGroups": groups}
 
 
-def reads(way, text):
+def reads(way, text, tall=None):
     """How long what is on the paper of them takes to read, in ms."""
     up, cap = _front(way), way["cap"]
-    fades = _fade(way, way["lines"][-1]["y"] - up + DOWN * cap)
+    fades = _fade(way, way["lines"][-1]["y"] - up + DOWN * cap, tall)
     shown = [r["at"] for r in way["lines"] if not fades or r["y"] - up < fades[1]]
     units = text.encode("utf-16-le", "surrogatepass")      # (where a line begins and ends is counted as a browser counts)
     return READ * sum(len("".join(units[2 * a:2 * b].decode("utf-16-le", "replace").split())) for a, b in shown)
 
 
-def bloob_drawing(public_id, *, viewer_id=None, inline_media=False):
+def _tall(way, on):
+    """The height of the paper an answer was drawn on (`on`, a payload's canvasSize), where it is as wide as the words' own and no taller than one may be."""
+    try:
+        w, h = float(on["cssWidth"]), float(on["cssHeight"])
+        return on["cssHeight"] if round(w) == round(way["page"][0]) and 1 <= h <= way["page"][0] * 16 / 9 + 1 else None
+    except (KeyError, TypeError, ValueError, OverflowError):
+        return None
+
+
+def bloob_drawing(public_id, *, viewer_id=None, inline_media=False, on=None):
     """A HOST'S SEAM: a post's words as a drawing (the header), as the person
     looking may read them: a payload of one page on the words' own paper, its
     color, its grain and its music the post's own, and never the drawing that is
@@ -204,7 +214,12 @@ def bloob_drawing(public_id, *, viewer_id=None, inline_media=False):
     all, and a post the person may not see.
 
     inline_media   as read_payload's, for its music, to be posted again. (A
-                   picture of words no pen can write is data either way.)"""
+                   picture of words no pen can write is data either way.)
+    on             what an answer to them was drawn on, its payload's `canvasSize`.
+                   Their paper is as tall as they are, and they may have been
+                   changed since it was begun: they are laid on that one, each line
+                   where it stands, and what it has no room for goes to nothing at
+                   its foot, as it does on any (_fade)."""
     from .describing import describe_posts, read_payload
     from .pictures import sharp_for
     from .validation import _payload_ground
@@ -221,9 +236,10 @@ def bloob_drawing(public_id, *, viewer_id=None, inline_media=False):
         said = describe_posts([public_id], viewer_id=viewer_id).get(public_id) or {}
         seen = sharp_for(public_id)[1] if said.get("front") and said.get("sharp") else None
         photo = {"data": seen, "fit": "stretch", "opacity": 1} if seen else None
-    if way:
-        size = {"cssWidth": way["page"][0], "cssHeight": way["page"][1]}
-    frame = ink_of(way, _payload_ground(kept) or "#f6f2ea") if way and not photo else {"strokes": [], "strokeGroups": []}
+    tall = _tall(way, on) if way and isinstance(on, dict) else None
+    if way:      # (an editor may have had its paper at 816.3 by 612 on that screen; a drawing's size is in whole ones)
+        size = {"cssWidth": round(way["page"][0]), "cssHeight": tall or round(way["page"][1])}
+    frame = ink_of(way, _payload_ground(kept) or "#f6f2ea", tall) if way and not photo else {"strokes": [], "strokeGroups": []}
     frame.update(background=page.get("background") or kept.get("background"), photo=photo, music=page.get("music") or kept.get("music"))
     return {"version": 2, "schemaVersion": kept.get("schemaVersion", 2), "playbackMode": "replay", "pauseMode": "keep", "playSpeed": 1, "fps": None,
-            "canvasSize": size, "frames": [frame], "reads": reads(way, words["text"]) if way else READ * len("".join(words["text"].split()))}
+            "canvasSize": size, "frames": [frame], "reads": reads(way, words["text"], tall) if way else READ * len("".join(words["text"].split()))}
