@@ -4042,7 +4042,7 @@ with sync_playwright() as pw:
             # WHAT THE SERVER WAS ASKED FOR says what came from the phone's own copy and what did not: nothing here is
             # timed, and nothing is routed but where a row says so (a routed page keeps no copies at all). THAT AN iPHONE
             # KEEPS ITS COPIES APART (lib/bringpad.js) no Chromium can say: webkit_smoke asks its engine.
-            LIST24 = "/skribl-pad/files?compose=1&bloob=1"      # (a post here takes a drawing's own words: the Pad that will be opened)
+            LIST24 = "/skribl-pad/files?compose=1&bloob=1&side=bloob"      # (a post here takes a drawing's own words, and can begin with them: the Pad that will be opened)
             NOTED24 = "() => localStorage.getItem('blooby.pad')"
             APP24 = (STANDALONE,)
             FINGER24 = ("() => document.querySelector('nav.nav .tab-make').dispatchEvent(new PointerEvent('pointerdown',"

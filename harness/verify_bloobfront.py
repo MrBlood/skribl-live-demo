@@ -11,7 +11,7 @@ to post bloob first, with art behind it. Either way.").
    7. FOUND BY A SEARCH: its letters are lit, and nothing plays.
    8. A WEAK SIGNAL: words that did not come are asked for again; Add waits for the files that write them; a picture is never of nothing.
    9. THE OTHER PLACES A POST IS MET: a quote, a tile, a link's picture, the Studio.
-  10. CHANGED, AND POSTED AGAIN: it opens on the side in front, its paper still its words' own; Make says what it holds.
+  10. CHANGED, AND POSTED AGAIN: it opens on the side in front, its paper still its words' own; Make says what it holds. And one begun signed out is there when they have come in.
   11. FLIP, the same.
   12. no page error, and nothing the page's own policy refused.
 
@@ -22,8 +22,9 @@ import json
 import math
 import re
 
-from namesite import (app, Asks, BASE, DESK, drawing, ERRS, Held, Image, juno, line, OWN, owner, PHONE, photo, Pen, post, Rows, See, still, sync_playwright, TALL, VIOLET, WIDE)  # noqa: F401
+from namesite import (app, Asks, BASE, cookie, DESK, drawing, ERRS, Held, Image, juno, line, OWN, owner, PHONE, photo, Pen, post, Rows, See, still, sync_playwright, TALL, VIOLET, WIDE)  # noqa: F401
 import skribl.bloobs as bloobs
+import social.security as security
 from skribl import describe_posts, list_drafts
 from skribl.drafts import get_draft
 
@@ -50,6 +51,14 @@ def ask(s, js, *a):
 
 def until(s, js, **kw):
     s.pg.wait_for_function("(q) => { " + AT + " return " + js + "; }", arg=s.q, polling=40, **kw)
+
+
+def comes(s, js, ms=5000):
+    """Whether it does, for a row that says so itself."""
+    try:
+        return until(s, js, timeout=ms) is None
+    except Exception:  # noqa: BLE001 -- it did not
+        return False
 
 
 def paper(s, hide=""):
@@ -340,7 +349,15 @@ with sync_playwright() as pw:
         s.pg.wait_for_function("() => !document.querySelector('.post-words').hidden && !document.getElementById('postPreview').getAnimations().length")
         w_ = s.pg.evaluate(SIDE)
         check("its words put in front, nothing wraps what shows before Play; the drawing in front again, it can be", y["front"] == "bloob" and y["words"] and was and not y["wrap"] and not w_["wrap"], json.dumps([was, y["wrap"], w_["wrap"]]))
-        check("just for its maker, they are in front of nobody: the paper is turned back, and nothing asks which side, nor does the picture move for it; for everybody again, they are where they were", z["front"] == "skribl" and not z["button"] and not z["words"] and z["pic"] == y["pic"] and w_["front"] == "bloob" and w_["button"] and w_["words"], json.dumps([z, w_]))
+        check("just for its maker, they are in front of nobody: the paper is turned back, and nothing asks which side; for everybody again, they are where they were", z["front"] == "skribl" and not z["button"] and not z["words"] and w_["front"] == "bloob" and w_["button"] and w_["words"], json.dumps([z, w_]))
+        s.ctx.close()
+        s = At(b, juno, **PHONE).go().write(POEM).turn("skribl").draw().sheet()      # (a wide paper: what the button's place is kept out of)
+        pics = [s.pg.evaluate(SIDE)]
+        for who in ("me", "all"):
+            s.pg.evaluate("(w) => document.querySelector('#postItsBloobSeg [data-who=' + w + ']').click()", who)
+            s.pg.wait_for_function("(h) => document.querySelector('.post-words').hidden === h && !document.getElementById('postPreview').getAnimations().length && !document.getElementById('postOver').getAnimations().length", arg=who == "me")
+            pics.append(s.pg.evaluate(SIDE))
+        check("...and the picture stays where it is through all of that, the button's place beside it", [x["button"] for x in pics] == [True, False, True] and pics[0]["pic"] == pics[1]["pic"] == pics[2]["pic"], json.dumps([[x["button"], x["pic"]] for x in pics]))
         # JUST FOR THEIR MAKER, AND THEN THE DRAWING IS GONE: they are all there is to post, and that is said.
         s.pg.evaluate("() => { document.querySelector('#postItsBloobSeg [data-who=me]').click(); SkriblPostSheet.current.close(); }")
         s.pg.wait_for_timeout(700)
@@ -540,8 +557,7 @@ with sync_playwright() as pw:
         s.pg.wait_for_timeout(700)
         still_ = s.pg.evaluate("() => [document.getElementById('playerPlayBtn').getAttribute('aria-label'), +document.getElementById('playerProgress').getAttribute('aria-valuenow'), !!document.getElementById('playerFront')]")
         held.go()
-        until(s, "P && P.state().state === 'playing'")
-        check("a link's Play pressed before its words have come is kept for them, and the drawing under their picture does not stir", still_ == ["Play", 0, True], json.dumps(still_))
+        check("a link's Play pressed before its words have come is kept for them, and the drawing under their picture does not stir", comes(s, "P && P.state().state === 'playing'") and still_ == ["Play", 0, True], json.dumps(still_))
         s.close()
 
         LATE = re.compile(r"/(editor_bloob|lib/bloob|lib/bloobside|lib/textlook)\.js")
@@ -668,6 +684,47 @@ with sync_playwright() as pw:
         s.pg.wait_for_timeout(600)
         m = s.pg.evaluate("() => [document.querySelector('[data-compose-edit]').innerText.trim(), document.querySelector('[data-compose-its-words]').textContent, Math.round(document.querySelector('#composeDraft')._skriblInline.state().totalMs)]")
         check("one with its drawing in front is a drawing there, as it was", m[0] == "Edit drawing" and m[1] == "Its words go with it" and m[2] < 4000, json.dumps(m))
+        s.close()
+
+        # SIGNED OUT, from Home's own button, on a page that has had nothing to do with words yet: what writes them comes as it is asked for.
+        s = See(b, None, **PHONE)
+        s.pg.goto(BASE + "/")
+        s.pg.evaluate("() => document.querySelector('.hello .cta [data-make]').click()")
+        s.pg.wait_for_function("() => document.querySelector('#composeSheet').classList.contains('is-open') && !document.querySelector('#composeSheet .make-sheet').getAnimations().length")
+        s.pg.evaluate("() => [...document.querySelectorAll('#composeSheet [data-compose-open=bloob]')].find((e) => e.getClientRects().length).click()")
+        s.pg.wait_for_selector(FRAME, state="attached")
+        fr = s.pg.query_selector(FRAME).content_frame()
+        fr.wait_for_function(UP)
+        fr.wait_for_function("() => !!window.SkriblSides && SkriblSides.side() === 'bloob'")
+        fr.evaluate("() => { SkriblSides.words.start(); }")
+        s.pg.keyboard.insert_text(POEM)
+        fr.wait_for_function("(t) => ((bloob.kept() || {}).text || '') === t", arg=POEM)
+        fr.evaluate("() => { document.activeElement.blur(); document.getElementById('postBtn').click(); }")
+        fr.wait_for_function("() => !document.getElementById('postOverlay').hidden && !document.getElementById('postSheet').getAnimations().length")
+        fr.evaluate("() => document.querySelector('#postAs button[data-as=post]').click()")
+        fr.evaluate("() => document.getElementById('postSubmitBtn').click()")
+        HAS = "() => { const e = document.querySelector('#composeDraft'), P = e && e._skriblInline; return !document.querySelector('[data-compose-draft]').hidden && !!P && (P.state().totalMs > 0 || e.classList.contains('is-failed')); }"
+        s.pg.wait_for_function(HAS)
+        m = s.pg.evaluate("() => { const e = document.querySelector('#composeDraft'); return [e._skriblInline.state().state, e.classList.contains('is-failed'), document.querySelector('[data-compose-edit]').innerText.trim(), SkriblBloobWatch !== undefined]; }")
+        check("signed out, a Bloob written from Home is in Make, writing itself", m == ["playing", False, "Edit Bloob", True], json.dumps(m))
+        # ...finished, its button is under the words, in the room their paper leaves there.
+        s.pg.evaluate("() => document.querySelector('#composeDraft')._skriblInline.seek(1e9)")
+        s.pg.wait_for_function("() => { const P = document.querySelector('#composeDraft')._skriblInline.state(); return P.state !== 'playing' && !P.racing; }")
+        s.pg.wait_for_function("() => +getComputedStyle(document.querySelector('#composeDraft .skribl-inline-veil')).opacity > .99")
+        r = s.pg.evaluate("() => { const r = (q) => { const c = document.querySelector(q).getBoundingClientRect(); return [c.left, c.top, c.right, c.bottom]; }; return [r('#composeDraft'), r('#composeDraft .skribl-inline-play')]; }")
+        s.pg.evaluate("() => { document.querySelector('#composeDraft .skribl-inline-veil').style.visibility = 'hidden'; }")
+        im = Image.open(io.BytesIO(s.pg.screenshot(clip={"x": r[0][0], "y": r[0][1], "width": r[0][2] - r[0][0], "height": r[0][3] - r[0][1]}))).convert("L")
+        box = [(v - r[0][i % 2]) / (r[0][2 + i % 2] - r[0][i % 2]) for i, v in enumerate(r[1])]
+        check("...its button under them, and never on one", dark(im) > 900 and dark(im, box) == 0 and min(box) > 0 and max(box) < 1 and r[1][2] - r[1][0] >= 44, json.dumps([dark(im), dark(im, box), r]))
+        s.pg.evaluate("() => document.querySelector('#composeSheet [data-compose-post]').click()")
+        s.pg.wait_for_function("() => document.getElementById('composeOutSheet').classList.contains('is-open')")
+        m = s.pg.evaluate("() => [document.getElementById('composeOutTitle').textContent, document.querySelector('#composeOutSheet [data-compose-signin]').getAttribute('href')]")
+        check("...Post asks them in, by its own name", m[0] == "Post your Bloob?" and m[1].endswith("make%3Dkept"), json.dumps(m))
+        s.ctx.add_cookies([{"name": security.COOKIE, "value": cookie(juno), "url": BASE}])
+        s.pg.goto(BASE + "/?make=kept")
+        s.pg.wait_for_function(HAS)
+        m = s.pg.evaluate("() => { const e = document.querySelector('#composeDraft'); return [document.querySelector('#composeSheet').classList.contains('is-open'), document.querySelector('[data-compose-edit]').innerText.trim(), e.classList.contains('is-failed'), e._skriblInline.state().totalMs > 4000]; }")
+        check("...and it is there when they have come in", m == [True, "Edit Bloob", False, True], json.dumps(m))
         s.close()
 
     @part(11)

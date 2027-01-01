@@ -1776,9 +1776,9 @@ with sync_playwright() as p:
                        tools: [...s.querySelectorAll('.cmp-doors [data-compose-open]')].map(b => b.querySelector('b').textContent.trim()),
                        keep: s.getAttribute('data-keep'), two: !!document.getElementById('makeSheet') }; }""")
             check("signed out, Home's \"Make a drawing\" opens the member's Make (the cohesion review's third decision): the"
-                  " composer, no face and no Yours (nothing of yours yet), Draw and Flip, no two-door sheet on the page",
+                  " composer, no face and no Yours (nothing of yours yet), Draw, Flip and Bloob, no two-door sheet on the page",
                   home == {"words": "Make a drawing", "controls": "composeSheet"} and bool(made) and made["open"]
-                  and shape == {"face": False, "yours": False, "tools": ["Draw", "Flip"], "keep": "~out", "two": False},
+                  and shape == {"face": False, "yours": False, "tools": ["Draw", "Flip", "Bloob"], "keep": "~out", "two": False},
                   f"{home} {made and made['open']} {shape}")
             # Words only: Post asks; Not now leaves Make as it was.
             pg.fill("#composeSheet [data-compose-words]", "Hello, nobody yet.")
