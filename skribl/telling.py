@@ -280,10 +280,17 @@ def _wrapped(item):
     return isinstance(item.get("wrap"), dict)
 
 
+def _in_front(item):
+    """WHERE A POST'S OWN WORDS ARE IN FRONT (describe_posts' `front`) they are
+    what a picture of it shows, so they are all that is said of one: nothing of
+    the drawing behind them, which nobody has been shown."""
+    return bool((item or {}).get("front"))
+
+
 def told_in(item):
-    """The words of a drawing somebody may be told of, as a sentence; None for
-    one with none, and for a wrapped one."""
-    told = (item or {}).get("told")
+    """The words of a drawing somebody may be told of, as a sentence (its own,
+    where they are in front); None for one with none, and for a wrapped one."""
+    told = (item or {}).get("says" if _in_front(item) else "told")
     return _sentence(told) if told and not _wrapped(item) else None
 
 
@@ -296,7 +303,7 @@ def knows(item):
     """What a drawing knows by itself, to go on from a name that has said whose
     it is: ", in black, pink and purple, drawn in 32 seconds", or part of that,
     or "". Of a wrapped one the time alone, as its tag says."""
-    return _known(item, hands=True) if item else ""
+    return _known(item, hands=True) if item and not _in_front(item) else ""
 
 
 def heard_as(name, item):
@@ -308,7 +315,7 @@ def heard_as(name, item):
     if not told:
         more = knows(item)
         return (name[:-1] if more and name.endswith(".") and not name.endswith("..") else name) + more
-    took = _took(item, hands=True)
+    took = "" if _in_front(item) else _took(item, hands=True)
     return f"{_sentence(name)} {told}" + (f" {took[:1].upper()}{took[1:]}" if took else "")
 
 

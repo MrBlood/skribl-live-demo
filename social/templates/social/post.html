@@ -73,7 +73,7 @@
     drawing's link has), its title, or its words, and who made it on Blooby;
     a post of words alone, Blooby's own picture. Read by whatever draws the
     preview; nothing on the page. -#}
-{% block head %}{% set _said = card.title if card.art else ((p.words|truncate(90, true, '…', 0)) if p.words else 'A drawing') %}
+{% block head %}{% set _said = card.title if card.art else ((p.words|truncate(90, true, '…', 0)) if p.words else 'A Bloob' if card.sk and card.sk.front else 'A drawing') %}
 {#- (...and what that picture shows, for whoever is sent the link and can't see it: Skribl's telling.py; the link page has the same.) #}
 {%- set _shows = (told_in(card.sk) or heard_as(card.title if card.art else who.display_name|first_name ~ '’s ' ~ ('Flip' if card.sk and card.sk.kind == 'flip' else 'drawing'), card.sk)) if p.skribl_id else brand.app_name %}
 <meta property="og:type" content="website">

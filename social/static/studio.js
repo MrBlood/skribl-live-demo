@@ -122,11 +122,19 @@
    * sitting a chapter of it where the draft kept them (`told.begins`), the speeds
    * and full screen. The player finds the line beside its box as it attaches, and
    * then it goes out from under the board's clip, to sit under the board at the
-   * board's own width, as a post's line sits under its drawing. */
+   * board's own width, as a post's line sits under its drawing.
+   *
+   * ITS WORDS ALONE, nothing drawn beside them (Skribl's _skribl_bloob_keep.html):
+   * how they are written is made as they are released, so there is nothing here to
+   * play yet, and its own picture stands, which is of them. */
   function workPlayer(box, payload, told) {
     var over = told && told.over;
     if (!window.SkriblInline) return null;
     var frames = Array.isArray(payload.frames) ? payload.frames : [];
+    if (payload.bloob && payload.bloob.text && !frames.some(function (f) { return f && (f.strokes && f.strokes.length || f.photo || f.baseSnapshot); })) {
+      box.style.visibility = 'hidden';
+      return null;
+    }
     var RL = window.SkriblReplayLine, line = null;
     if (frames.length > 1) line = { pages: frames.length };
     else if (frames.length === 1 && RL && RL.drawnMs && Array.isArray(frames[0].strokes)) {

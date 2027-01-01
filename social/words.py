@@ -69,10 +69,11 @@ def heard_as(name, sk):
 
 def said_inks(sk):
     """The colors a small picture is drawn in, for a link that is named by what is
-    in it: "black and pink"; "" for a wrapped one, whose paper is what is seen."""
+    in it: "black and pink"; "" for a wrapped one, whose paper is what is seen, and
+    for one with its words in front."""
     from skribl import said_inks as say
     sk = _theirs(sk)
-    return say(sk.get("inks")) if sk and sk.get("wrap") is None else ""
+    return say(sk.get("inks")) if sk and sk.get("wrap") is None and not sk.get("front") else ""
 
 
 def heard(name, sk, what=None, mine=False):

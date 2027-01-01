@@ -504,7 +504,10 @@ def says(sk):
     """What a tile's ▶ says, as the play button of the in-post player says it
     at rest (inlineplayer.js, the words of its .is-says pill) without "drawn
     in": a Flip its pages, a drawing how long it took; nothing for a drawing
-    whose line Skribl does not know. (words, pages or None)."""
+    whose line Skribl does not know, nor where its own words are in front of it
+    (Skribl's `front`): it is they that are seen. (words, pages or None)."""
+    if (sk or {}).get("front"):
+        return "", None
     line = (sk or {}).get("line") or {}
     pages = line.get("pages")
     if isinstance(pages, int) and pages > 1:
@@ -648,7 +651,7 @@ def tiles(entries, viewer, eye=False):
                      else f"{on.get('first')}\u2019s drawing")
             label = f"{name}: {words}, a draw-back on {whose}" if words else f"A draw-back by {name} on {whose}"
         else:
-            label = f"{name}: {words}" if words else (f"A Flip by {name}" if pages else f"A drawing by {name}")
+            label = f"{name}: {words}" if words else (f"A Bloob by {name}" if (sk or {}).get("front") else f"A Flip by {name}" if pages else f"A drawing by {name}")
         # ART (the map, part three: an art post, or a drawing shown outside a
         # post, art waiting to be made so): its tile says its title, then its
         # artist and how long it took ("Ana Ruiz · 15 sec"; round three's
@@ -682,7 +685,7 @@ def tiles(entries, viewer, eye=False):
             hidden = (getattr(c["post"], "gallery_hidden_at", None) is not None if c["kind"] == "p"
                       else sk.get("visibility") != "public")
             tile.update(hidden=hidden, shown_label=label, hidden_label=label + ", hidden from the Gallery",
-                        what=title or words or ("A Flip" if pages else "A drawing"),
+                        what=title or words or ("A Bloob" if sk.get("front") else "A Flip" if pages else "A drawing"),
                         eye=(url_for("social.post_gallery", public_id=c["post"].public_id) if c["kind"] == "p"
                              else url_for("social.bloob_gallery", skribl_id=c["post"].skribl_id)))
             if hidden:
