@@ -3203,6 +3203,12 @@ Later, when it's calm
     an outside audit's measure of the editors' files sent as about eight
     (6bi, its speed notes; our own "eight files" of Dec 20), and asked
     whether to stay: "Yes, stay on drawing first".
+    THE PEN FIRST OF ALL, BUILT Dec 31 (`_skribl_early_pen.html`; DECISIONS.md,
+    "The pen is there as soon as the paper is"): a line can be drawn from the
+    moment the paper shows, whatever is still on its way, so what is left here is
+    how soon the TOOLS are there, and no longer how soon anybody can draw. It
+    cost the page 1.5 KB, paid for by the input log (3.9 KB, one file), which
+    everybody's first open had been asking for and nobody's uses.
 34. X6 Blooby peeking from the empty places. GROWN INTO SIX MOMENTS, Dec 30,
     each the owner's Yes on "Where Blooby turns up"
     (https://claude.ai/artifact/U3qffSjvhAxGS4xF6KYBGE; DECISIONS.md, by that
@@ -4611,9 +4617,11 @@ Each is shown before anything is built, as anything else is.
    there could be a letter: draw them a hello, which only they see.
 4. THE BLINK, SHOWN AS IT IS FINISHED. In Let it blink, once your lines are
    drawn, the face opens and shuts its eyes once by itself, before you keep it.
-5. A LINE BEGUN TOO SOON IS KEPT. On a weak signal the paper is there half a
-   second before its pen is, and a line drawn then is no line. It could wait,
-   and be drawn as the pen comes. (30's own work: a faster first open.)
+5. A LINE BEGUN TOO SOON IS KEPT. BUILT Dec 31 (DECISIONS.md, "The pen is
+   there as soon as the paper is"), and more than kept: it is drawn, as it is
+   drawn, from the first moment there is a paper. It was written here that the
+   paper is there half a second before its pen; measured, it was one on a quick
+   phone, two on an ordinary one, four and more on a slow line.
 
 ## 7. The honest state
 

@@ -405,6 +405,8 @@ BATCHES = [
     ["verify_undofast.py"],
     # The Pad opening a long drawing without a freeze (the posting mock's 2b).
     ["verify_padopen.py"],                 # measures — the frames and the long tasks while it opens, the CPU 4x slower
+    # A line drawn before the editor's pen has come (FUTURE.md 6bo, 5).
+    ["verify_earlypen.py"],                # measures — when each point of it was drawn, beside the moment the screen gave it
     # Flip opening a long Flip without a freeze (FUTURE.md 6y).
     ["verify_flipopen.py"],                # measures — the frames and the long tasks while the strip paints, the CPU 4x slower
     # After v328: the glowing dot on Flip's Draw on pages, everywhere (the owner's C).

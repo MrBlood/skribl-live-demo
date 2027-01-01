@@ -1150,3 +1150,12 @@ the row under the drawing.
 - [ ] Watch a drawing to its end: the pen is seen for a second where the words would begin, and is gone.
 - [ ] In full screen, in BloobToob, and on the page a link opens.
 - [ ] While any words are still coming (Evening is the slowest), tap the drawing itself: nothing starts under them. On an iPhone the sound would have told you.
+
+## The pen is there as soon as the paper is (Dec 31)
+
+- [ ] Right after an update, open the Pad and start drawing the moment you see the paper, before the pen shows in its button → your line is under your finger, whole, and still there when everything else has come. Done, then Play → it draws itself as you drew it.
+- [ ] The same in Flip, and from Make's Draw.
+- [ ] On a weak signal: keep drawing while the top of the page is still empty → all of it is kept, and the clock has counted from your first line.
+- [ ] Put the app away before the pen has come, and open the Pad again → what you drew is on the paper.
+- [ ] Two fingers on the paper just as it opens → no dot and no line is left behind.
+- [ ] Draw back on somebody, on a weak signal → the paper is their shape from the start, and nothing jumps as their drawing comes.

@@ -55,6 +55,9 @@ results = []
 check = make_check(results, with_detail=True)
 PART = [p for p in (os.environ.get("EARLYPEN_PART") or "").split(",") if p]
 ENGINE = os.environ.get("EARLYPEN_ENGINE", "chromium")
+# (A picture is taken of a page that is still loading, which is all this asks about: in the iPhone's engine Playwright would wait for its fonts first,
+# and they are not done until it has loaded.)
+os.environ.setdefault("PW_TEST_SCREENSHOT_NO_FONTS_READY", "1")
 PEN = (124, 92, 255)       # the pen's own violet, #7c5cff
 PHONE = dict(viewport={"width": 402, "height": 812}, device_scale_factor=2, is_mobile=True, has_touch=True)
 # name, address, the paper, the file that brings its pen, the words on the empty paper, its boot mark, what holds its lines
@@ -277,7 +280,7 @@ with sync_playwright() as p:
               cv.dispatchEvent(P('pointerdown', pts[0])); const t0 = performance.now(), late = [];
               for (const q of pts.slice(1)) { await new Promise(ok => setTimeout(ok, 14)); late.push(P('pointermove', q)); }
               const end = pts[pts.length - 1], all = P('pointermove', end); all.getCoalescedEvents = () => late; cv.dispatchEvent(all); cv.dispatchEvent(P('pointerup', end)); return performance.now() - t0; }""", [cid, three])
-            seen = pg.evaluate("() => window.__seen")
+            seen = pg.evaluate("() => { let down = false; return window.__seen.filter(e => { if (e[0] === 'pointerdown') down = true; if (e[0] === 'pointerup') down = false; return down; }); }")      # (a mouse moves before it is down)
             held.go()
             pen_here(pg, name)
             pg.wait_for_timeout(300)
@@ -288,7 +291,7 @@ with sync_playwright() as p:
             zero, drift = None, [999]
             for x, y, t, *_ in got["pts"][:sum(gs[:2])]:
                 sx, sy = x / k + r[0], y / k + r[1]
-                ev = min((e for e in seen if e[0] != "pointerup"), key=lambda e: math.hypot(e[2] - sx, e[3] - sy))
+                ev = min(seen, key=lambda e: math.hypot(e[2] - sx, e[3] - sy))
                 drift = drift if zero is not None else []
                 zero = ev[1] - t if zero is None else zero
                 drift.append(abs(ev[1] - t - zero))

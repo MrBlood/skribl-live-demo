@@ -35,6 +35,8 @@
  * handed over, comes back and what came before it does not. With no key nothing
  * is kept. The keeping is the editor's, in its own address's storage: on
  * another origin than yours forget() cannot reach it, and keep() does nothing.
+ * (A line drawn there before the editor's own files have come, and the page then
+ * gone, is kept for that key too: it is said on the frame, data-skribl-for.)
  *
  * DRAWING BACK IN THREE TAPS (the Skribl site's Draw back, Done, Post: its
  * owner's 2A, Dec 11). A host that says the Post sheet's choices under the
