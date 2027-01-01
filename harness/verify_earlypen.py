@@ -261,6 +261,8 @@ with sync_playwright() as p:
                 px = was.load()
                 ink = max(sum(abs(a - z) for a, z in zip(px[x, y], pair[0][0])) for x in range(round((r[0] + r[2] * .25) * 2), round((r[0] + r[2] * .75) * 2)) for y in range(round((r[1] + r[3] * .42) * 2), round((r[1] + r[3] * .58) * 2)))
                 check(f"{name}, {theme}: ...and the words on it are in an ink that can be read on it, from the first frame", ink > 220, f"{ink} between its darkest and its paper")
+                edge = [[im.getpixel((round(r[0] * 2) + k, round((r[1] + r[3] * .5) * 2))) for k in range(-8, 9)] for im in (was, now)]
+                check(f"{name}, {theme}: ...and its edge is the edge it will have", max(sum(abs(a - z) for a, z in zip(p0, p1)) for p0, p1 in zip(*edge)) <= 12, f"from outside it in, {edge[0][5:12]} then {edge[1][5:12]}")
                 c.close()
 
     if part("time"):
