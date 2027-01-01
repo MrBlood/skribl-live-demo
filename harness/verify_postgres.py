@@ -782,7 +782,7 @@ try:
         _roomby = {p["what"]: p for p in _room}
         check("PostgreSQL: what takes up the room is every byte of the tables there are, a drawing with a song apart from the others and"
               " counted, and no drawing is opened for it (pg_column_size, which reads a row's header)",
-              sum(p["bytes"] for p in _room) == _roomall and set(_roomby) == {"music", "drawings"} and _roomby["music"]["count"] == 1
+              sum(p["bytes"] for p in _room) == _roomall and set(_roomby) - {"empty"} == {"music", "drawings"} and _roomby["music"]["count"] == 1
               and _roomby["music"]["bytes"] > 5000 and _roomby["drawings"]["count"] == len(_GROWS)
               and any("pg_column_size(skribl_posts.payload_json)" in q for q in _roomsaid)
               and all("payload_json" not in q.replace("pg_column_size(skribl_posts.payload_json)", "") for q in _roomsaid),

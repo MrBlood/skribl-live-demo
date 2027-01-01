@@ -646,9 +646,15 @@ def on_photo_with_music(seed=50):
 
 
 def media_of(payload):
-    """A drawing's photo and song as stored: [photo, song], each its data."""
+    """A drawing's photo and song as stored: [photo, song], each its data, wherever that is kept (a song has a row of its own, which the drawing names)."""
     f0 = ((payload or {}).get("frames") or [{}])[0]
-    return [(f0.get(slot) or {}).get("data") if isinstance(f0.get(slot), dict) else None for slot in ("photo", "music")]
+
+    def whole(v):
+        if not (isinstance(v, str) and v.startswith("/media/")):
+            return v
+        got = db("select data from skribl_songs where key = ?", (v.rsplit("/", 1)[-1],))
+        return "data:audio/%s;base64,%s" % ({"mp3": "mpeg", "m4a": "mp4"}.get(v.rsplit(".", 1)[-1], v.rsplit(".", 1)[-1]), base64.b64encode(bytes(got[0][0])).decode()) if got else v
+    return [whole((f0.get(slot) or {}).get("data")) if isinstance(f0.get(slot), dict) else None for slot in ("photo", "music")]
 
 
 # WHERE THE SITE KEEPS MEDIA APART (SKRIBL_MEDIA_BACKEND=local or s3: a

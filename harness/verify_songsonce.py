@@ -848,11 +848,12 @@ def _():
         from skribl import give_room_back
         held, out = threading.Event(), {}
 
-        def reads():
-            with OWN.connect() as c:
-                c.execute("select count(*) from skribl_posts").fetchone()
+        def reads():      # (in a transaction that stays open: a read by itself lets go of the table at once)
+            with app.app_context():
+                db.session.execute(sa.text("select count(*) from skribl_posts")).scalar()
                 held.set()
                 time.sleep(1.1)
+                db.session.rollback()
 
         def comes_after():
             time.sleep(.25)
