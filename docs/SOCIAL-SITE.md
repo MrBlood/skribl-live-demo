@@ -9274,3 +9274,20 @@ goes on framing as a card.
 
 Checks: `verify_sharpback.py`.
 
+## 177. A Bloob's paper, as tall as its words (Dec 31)
+
+The owner's "Your picks but canvas size should be pickable or expandable too", and "Yes to all" to how it was drawn (FUTURE.md 6az, "THE PAPER'S SIZE"). Only where the paper is the words'
+own: opened by a Bloob's door, with nothing drawn on it. It is Skribl's (`editor_bloob.js` `sized`, `lib/bloobside.js` THE PAPER'S SIZE, `lib/bloob.js` `tallest`), so a host's door has it too.
+
+- **As you write**: as tall as a few lines to begin with, and a line taller as a line more is written, its lower edge gliding there. Its top never moves, and no letter is ever another size. Past the
+  window's foot, or 9:16, it scrolls.
+- **Pulled**: its lower edge has the grip the drawers have. It goes with the finger, rests at each shape the Pad has with its name over the finger, and stops at its words. Left between two shapes, that
+  is the least it is, and it goes on growing.
+- **Picked**: in Size, under the letters' own: As you write, 16:9, 4:3, 1:1, 9:16. A shape is that shape, and more words than it holds scroll.
+- Each is a step of Undo. The edge is a slider to a screen reader, its height said in words, with keys.
+- Turned over with nothing written it is a paper to draw on, in the shape a drawing begins in. Turned over with words it stays as it is; drawn on, it keeps its size, and the edge and the shapes go.
+
+What is kept and posted is the drawing's own `canvasSize`, and `grows` beside it (1, or the height it was pulled to), so every page that shows a drawing shows this one at its own height.
+
+Checks: `verify_bloobpaper.py`.
+

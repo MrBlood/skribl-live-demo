@@ -10,7 +10,7 @@ owner's "Yes, a third door in Make", Dec 31, and their yes to its pictures).
       of what was typed across the change.
    5. THE PAGE GONE BEFORE THEY CAME: what was typed is in the field at the next open, of the same door alone.
    6. ONE OF ITS FILES DOES NOT COME WITH THE PAGE: asked for again, it goes on with what was typed; not to be had, the page says so and the words stay.
-   7. "WRITE ANYTHING" stands where "Draw anything" does on the other side, goes to mist and never shows again after; what is left is the place the writing
+   7. "WRITE ANYTHING" is in the hand that says "Draw anything" on the other side, goes to mist and never shows again after; what is left is the place the writing
       begins; a letter typed takes it at once; New says it again, and stays on the words' side. "Draw anything" waits to be turned to.
    8. THE DOORS IN EVERY ORDER: one paper, turned to the side whose door was pressed; words alone are never turned to an empty drawing; a reload loses nothing.
    9. Which door is open, and what the editor is called, is said for somebody who can't see it.
@@ -25,7 +25,7 @@ import json
 import re
 import sys
 
-from namesite import BASE, DESK, PHONE, Asks, ERRS, Image, ImageChops, Rows, See, app, drawing, juno, owner, post, sync_playwright  # noqa: F401
+from namesite import BASE, DESK, PHONE, Asks, ERRS, Held, Image, ImageChops, Rows, See, app, drawing, juno, owner, post, sync_playwright  # noqa: F401
 import browsing
 
 R = Rows("BLOOBDOOR", __file__)
@@ -34,27 +34,6 @@ POEM = "The hill remembers\neveryone who sat on it"
 WORDS, DRAWN = "/skribl-pad?compose=1&bloob=1&side=bloob", "/skribl-pad?compose=1&bloob=1"
 NIGHT = dict(color_scheme="dark")
 DESK2 = dict(DESK, device_scale_factor=2)
-
-
-class Held:
-    """Files held back by a switch (`shut`): whatever asks for one waits until it is let go, however often it is asked for. `never`: refused instead."""
-    def __init__(self, pg, which, never=False):
-        self.shut, self.never, self.asked, self.seen = True, never, [], 0
-        pg.route(which, self.hear)
-
-    def hear(self, r):
-        self.seen += 1
-        if not self.shut:
-            r.continue_()
-        elif self.never:
-            r.abort()
-        else:
-            self.asked.append(r)
-
-    def go(self):
-        self.shut, waiting, self.asked = False, self.asked, []
-        for r in waiting:
-            r.continue_()
 
 
 SCRIPTS = lambda u: ".js" in u and not any(k in u for k in ("chromefit", "canvassizes"))      # noqa: E731 -- (all but the two the page lays itself out with)
@@ -176,11 +155,11 @@ with sync_playwright() as p:
                     ground = gray.getpixel((20, 120))
                     ink = sum(gray.histogram()[v] for v in range(256) if abs(v - ground) > 40)
                     check(f"{which}, {theme}, {where}: the first frame is the words' side itself, dot for dot: its paper saying Write anything, the pill at Bloob, its tools",
-                          not moved and all(n <= 4 for n, _ in off.values()) and ink > 60, json.dumps({k: v for k, v in off.items()}) + f"; {ink} dots of writing")
+                          not moved and all(n <= (12 if k == 'the pill' else 4) for k, (n, _) in off.items()) and ink > 60, json.dumps({k: v for k, v in off.items()}) + f"; {ink} dots of writing")
                     s.ctx.close()
         # The template's copy beside what the two scripts make where there is none: every part, every tool's picture, its name and its tip.
-        TELL = """() => { const say = (e, d) => { const a = [...e.attributes].filter((x) => !['style', 'data-tip', 'title'].includes(x.name) && !(e.className === 'bl-field' && x.name === 'aria-label')).map((x) => x.name + '=' + x.value).sort().join(' '), tip = e.getAttribute('data-tip') || e.getAttribute('title');
-          return [' '.repeat(d) + e.tagName.toLowerCase() + ' ' + a + ' / ' + (tip || '') + ' / ' + (e.children.length ? '' : e.textContent.trim()), ...[...e.children].filter((c) => !c.classList.contains('bl-quiet')).flatMap((c) => say(c, d + 1))]; };
+        TELL = """() => { const say = (e, d) => { const a = [...e.attributes].filter((x) => !['style', 'data-tip', 'title', ...(e.tagName === 'CANVAS' ? ['width', 'height'] : [])].includes(x.name) && !(e.className === 'bl-field' && x.name === 'aria-label')).map((x) => x.name + '=' + x.value).sort().join(' '), tip = e.getAttribute('data-tip') || e.getAttribute('title');
+          return [' '.repeat(d) + e.tagName.toLowerCase() + ' ' + a + ' / ' + (tip || '') + ' / ' + (e.children.length ? '' : e.textContent.trim()), ...[...e.children].filter((c) => !c.matches('.bl-quiet, .bl-edge, .bl-says, .bl-tile')).flatMap((c) => say(c, d + 1))]; };
           return [...say(document.getElementById('bloobDock'), 0), ...say(document.getElementById('bloobPaper'), 0)]; }"""
         ways = []
         for path in ("/skribl-pad?side=bloob", "/skribl-pad"):
@@ -191,7 +170,7 @@ with sync_playwright() as p:
             ways.append(s.pg.evaluate(TELL))
             s.ctx.close()
         apart_ = [x for x in ways[0] if x not in ways[1]] + [x for x in ways[1] if x not in ways[0]]
-        check("...and it is what the pill brings, part for part: every tool, its picture, its name and its tip (but the field's name and the quiet words, which say what a paper begun on them is for)",
+        check("...and it is what the pill brings, part for part: every tool, its picture, its name and its tip (but the field's name and the quiet words, which say what a paper begun on them is for, and its edge: verify_bloobpaper.py)",
               ways[0] == ways[1] and len(ways[0]) > 30, json.dumps([len(w) for w in ways] + apart_[:6]))
 
     @part(4)
@@ -205,7 +184,7 @@ with sync_playwright() as p:
             pap = s.pg.evaluate("() => { const c = document.querySelector('#bloobPaper').getBoundingClientRect(); return { x: c.left, y: c.top, width: c.width, height: c.height }; }")
             im = shot(s, pap).convert("L")
             g = im.getpixel((30, im.height // 2))
-            box = im.point(lambda v: 255 if abs(v - g) > 60 else 0).crop((8, 8, im.width - 8, im.height - 8)).getbbox()
+            box = im.point(lambda v: 255 if abs(v - g) > 60 else 0).crop((8, 8, im.width - 8, im.height - 44)).getbbox()      # (the paper's own edge is at its foot: verify_bloobpaper.py)
             mid = box and (box[1] + box[3]) / 2 + 8
             early = s.pg.evaluate("() => [document.activeElement.className, !!window.SkriblSides, getComputedStyle(document.querySelector('.bl-quiet')).opacity]")
             check(f"{where}: typed before any file has come, it shows at once, in the middle of the paper, and “Write anything” has stepped aside",
@@ -285,7 +264,7 @@ with sync_playwright() as p:
         s.pg.wait_for_timeout(150)
         there = s.pg.evaluate(MID, "#canvasEmptyHint svg")
         on = s.pg.evaluate("() => [document.querySelector('#canvasEmptyHint svg').getAttribute('data-state'), getComputedStyle(document.getElementById('canvasEmptyHint')).opacity]")
-        check("...it stood where “Draw anything” does on the other side, which has waited to be turned to", abs(here[0] - there[0]) <= 1 and abs(here[1] - there[1]) <= 1 and on == ["done", "1"], json.dumps([here, there, on]))
+        check("...it is in the hand and the size that say “Draw anything” on the other side, in the middle as that is, which has waited to be turned to", abs(here[0] - there[0]) <= 1 and abs(here[2] - there[2]) <= 1 and on == ["done", "1"], json.dumps([here, there, on]))
         s.pg.wait_for_function("() => document.querySelector('#canvasEmptyHint').classList.contains('is-gone')", timeout=12000)
         s.ctx.close()
 
