@@ -119,16 +119,18 @@
     KINDS.forEach(function (k) { cv.removeEventListener(k, hear); });
     ['touchstart', 'touchmove'].forEach(function (k) { cv.removeEventListener(k, fingers); });
     if (!q.length) return;
-    var clock = Date.now, r = cv.getBoundingClientRect();
+    var k, clock = Date.now, r = cv.getBoundingClientRect(), x = r.left + cv.clientLeft, y = r.top + cv.clientTop, w = cv.clientWidth, h = cv.clientHeight;
     try {
-      q.forEach(function (k) {
+      Date.now = function () { return k.d; };
+      P.now = function () { return k.p; };
+      q.forEach(function (one, i) {
+        k = one;
         var made = k.s.map(function (s) {
           return new PointerEvent(KINDS[k.t], { bubbles: true, cancelable: true, isPrimary: true, pointerId: k.i, pointerType: k.y, shiftKey: k.h, button: k.t === 1 ? -1 : 0,
-            buttons: k.t > 1 ? 0 : 1, pressure: s[2], clientX: r.left + cv.clientLeft + s[0] * cv.clientWidth, clientY: r.top + cv.clientTop + s[1] * cv.clientHeight });
+            buttons: k.t > 1 ? 0 : 1, pressure: s[2], clientX: x + s[0] * w, clientY: y + s[1] * h });
         }), e = made[made.length - 1];
         e.getCoalescedEvents = function () { return made; };
-        Date.now = function () { return k.d; };
-        P.now = function () { return k.p; };
+        e.more = i < q.length - 1;      {#- (another comes in the same breath: Flip paints its page once, at the end of them) #}
         cv.dispatchEvent(e);
       });
     } finally {

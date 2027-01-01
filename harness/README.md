@@ -492,7 +492,7 @@ stays a sleep.
   the three listeners hung off a stroke that a prevented pointerdown would
   silence if they still waited for mouse events (eraser ring, photo drag,
   autosave). And the input log (lib/inputlog.js) on both editors: without
-  ?inputlog it adds no bar and records nothing; with it, its bar stays off the
+  ?inputlog its file is not asked for and there is no bar; with it, its bar stays off the
   drawing, a press the editor refused is marked NO STROKE with why, and Copy
   log puts the whole log on the clipboard under the editor's name and build.
   And nothing heavy while the pen is down, on both editors: a stroke begun

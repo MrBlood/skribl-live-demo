@@ -24,7 +24,7 @@ What each row pins, and what it replaced:
   * the eraser ring follows a MOUSE erase (it listened for mousemove);
   * a mouse drags the photo in reposition mode (it listened on window mouse*);
   * a mouse stroke schedules the autosave (it listened for canvas mouseup);
-  * the input log (lib/inputlog.js) records nothing without ?inputlog, and
+  * the input log (lib/inputlog.js) is not asked for without ?inputlog, and
     with it marks a press either editor refused, with the editor's state;
   * nothing heavy happens while the pen is down: the draft's save waits for
     the lift, the saved pill drops its glass, and the take's clock is written
@@ -597,9 +597,9 @@ with sync_playwright() as sp:
         LINES = r"() => SkriblInputLog.text().split('\n').filter(l => /^ *\d+\.\d{3} /.test(l)).length"
         ictx, ip, icdp, r = iopen(route)
         istroke(r, 1, 0.4)
-        off = ip.evaluate("() => [SkriblInputLog.on(), !!document.getElementById('skriblInputLog')]")
-        check(f"{name}: without ?inputlog the log is off: no bar, and a stroke records nothing",
-              off == [False, False] and ip.evaluate(LINES) == 0, f"on, bar: {off}; lines {ip.evaluate(LINES)}")
+        off = ip.evaluate("() => ({ log: !!window.SkriblInputLog, asked: performance.getEntriesByType('resource').some(e => /inputlog/.test(e.name)), bar: !!document.getElementById('skriblInputLog') })")
+        check(f"{name}: without ?inputlog the log is not there at all: its file is not asked for (nobody else waits for it), and there is no bar",
+              not any(off.values()), str(off))
         ictx.close()
 
         ictx, ip, icdp, r = iopen(route + "?inputlog=1")
