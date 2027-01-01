@@ -136,8 +136,8 @@
   // Here, with the rest of the rule, where the link player never loads it.
   function padShape(row, fresh) {
     /* A shape the page asked for (SKRIBL_SHAPE: a face starts square, the
-       Pad's ?compose=1&face=1), before the room's own. */
-    var t = global.SkriblCanvasSizes, asked = global.SKRIBL_SHAPE && t && t.byId ? t.byId(global.SKRIBL_SHAPE) : null;
+       Pad's ?compose=1&face=1; or one of its own, { w, h }, a paper for words), before the room's own. */
+    var t = global.SkriblCanvasSizes, a = global.SKRIBL_SHAPE, asked = a && a.w ? !fresh && a : a && t && t.byId ? t.byId(a) : null;
     if (asked) return asked;
     var room = roomOf(row);
     return (!fresh && noted('pad')) || startShape(room.col, room.row, room.h);

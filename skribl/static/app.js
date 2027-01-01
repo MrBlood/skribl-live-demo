@@ -296,7 +296,8 @@ function layoutEditorCanvas() {
   // (Flip allowed 1.4 and was visibly softer than Pad for the same drawing).
   // Now the bitmap grows with the scale, so past 1:1 the lines are drawn
   // again at the new size, up to CANVAS_RATIO_MAX.
-  const scale = Math.min(availW / authoredW, availH / authoredH);
+  // (A paper that is its words' alone is as wide as a 4:3 one: editor_bloob.js, THE PAPER'S SIZE.)
+  const scale = Math.min(availW / authoredW, availH / Math.max(authoredH, window.skriblLeastTall || 0));
   const dpr = window.devicePixelRatio || 1;
   const g = Math.max(1, Math.min(scale, CANVAS_RATIO_MAX / dpr));
   wantCanvasGrowth(g);

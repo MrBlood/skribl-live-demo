@@ -63,8 +63,8 @@
 
   {#- Something is on its way in: it is not for this to be typed on, and "Write anything" is not said over it. #}
   if (!canvas || !canvas.hasAttribute('data-early')) { quiet.style.opacity = 0; return; }
-  {#- THE SIZE OF THE LETTERS is what the ink's will be: a capital a share of the paper's shorter side (lib/bloob.js lay), seven tenths of the letters' own. #}
-  var short = Math.min(paper.clientWidth, paper.clientHeight), edge = .08 * paper.clientWidth, px = Math.max(16.5, (look.size > 0 ? +look.size : .05) * short / .7);
+  {#- THE SIZE OF THE LETTERS is what the ink's will be: a capital a share of what the paper's width says (editor_bloob.js size), seven tenths of the letters' own. #}
+  var wide = +canvas.getAttribute('data-early'), like = SkriblCanvasSizes.SIZES.filter(function (p) { return p.w === wide; })[0], short = paper.clientWidth * (like ? Math.min(like.w, like.h) / wide : .75), edge = .08 * paper.clientWidth, px = Math.max(16.5, (look.size > 0 ? +look.size : .05) * short / .7);
   field.style.cssText = 'width:' + paper.clientWidth + 'px;padding:0 ' + edge + 'px;color:' + ink + ';-webkit-text-fill-color:' + ink + ';font-size:' + px + 'px';
   function lay() {      {#- (in the middle while it fits, as the ink is) #}
     field.style.paddingTop = 0; field.style.height = 0;

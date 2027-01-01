@@ -25,7 +25,7 @@ import json
 import re
 import sys
 
-from namesite import BASE, DESK, PHONE, Asks, ERRS, Image, ImageChops, Rows, See, app, drawing, juno, owner, post, sync_playwright  # noqa: F401
+from namesite import BASE, DESK, PHONE, Asks, ERRS, Held, Image, ImageChops, Rows, See, app, drawing, juno, owner, post, sync_playwright  # noqa: F401
 import browsing
 
 R = Rows("BLOOBDOOR", __file__)
@@ -34,27 +34,6 @@ POEM = "The hill remembers\neveryone who sat on it"
 WORDS, DRAWN = "/skribl-pad?compose=1&bloob=1&side=bloob", "/skribl-pad?compose=1&bloob=1"
 NIGHT = dict(color_scheme="dark")
 DESK2 = dict(DESK, device_scale_factor=2)
-
-
-class Held:
-    """Files held back by a switch (`shut`): whatever asks for one waits until it is let go, however often it is asked for. `never`: refused instead."""
-    def __init__(self, pg, which, never=False):
-        self.shut, self.never, self.asked, self.seen = True, never, [], 0
-        pg.route(which, self.hear)
-
-    def hear(self, r):
-        self.seen += 1
-        if not self.shut:
-            r.continue_()
-        elif self.never:
-            r.abort()
-        else:
-            self.asked.append(r)
-
-    def go(self):
-        self.shut, waiting, self.asked = False, self.asked, []
-        for r in waiting:
-            r.continue_()
 
 
 SCRIPTS = lambda u: ".js" in u and not any(k in u for k in ("chromefit", "canvassizes"))      # noqa: E731 -- (all but the two the page lays itself out with)
