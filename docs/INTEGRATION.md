@@ -1895,7 +1895,7 @@ drawing of theirs have let go of it each its own way, as the Skribl site's
 `accounts.delete_person` does.
 
 ```python
-from skribl import author_skribls, delete_author
+from skribl import author_skribls, delete_author, hold_author
 
 mine = author_skribls(user.id)
 in_no_post = db.session.execute(
@@ -1903,6 +1903,7 @@ in_no_post = db.session.execute(
     .where(~sa.exists().where(MyPost.skribl_id == mine.c.skribl_id))).scalar()
 
 # ...and once they have said yes:
+hold_author(user.id)             # all their drawings in hand, before the first goes
 for post in user.posts:
     db.session.delete(post)
 delete_author(user.id)           # the posts' drawings too: every one is theirs
@@ -2893,16 +2894,27 @@ handed it as ever, with the sound in it** (Skribl's own addresses, `read_payload
 itself it is at `/media/<key>`, for whoever may see a drawing it is in.) It differs
 from a folder and a bucket in one more thing, and you gain by it: **the song is written in your transaction,
 with its post.** Both are there or neither is, nothing has to be reserved, and a song
-goes in the transaction that lets go of the last drawing it is in, so there is
-nothing for `skribl.sweep` to find. Photos stay in their drawings; `takes=("audio/",
-"image/")` would keep both.
+goes in the transaction that lets go of the last drawing it is in. Nobody is waited
+for there: a song somebody else is posting in that moment is passed by, and if their
+post comes to nothing it goes with the next one let go, an hour on (or with
+`skribl.sweep --delete`, if you run it). Photos stay in their drawings;
+`takes=("audio/", "image/")` would keep both.
+
+**Skribl takes its rows in one order: a drawing first, its newest version before the
+earlier ones, and then its songs, by their names.** If you hold a lock on a
+`skribl_posts` row of your own accord, take it before you call anything of Skribl's.
+And **where a person leaves**, and you take their drawings back here and there before
+`delete_author`, call **`skribl.hold_author(author_id)`** first: it takes all of them
+at once, so nobody playing one can be waited for in the middle of it.
 
 **Going over to it, in two steps**, so that you can go back. Run it first with
 `takes=()`: it puts nothing in the table, and reads, carries along and lets go of
 what is there. Then with sound. Should you have to go back from the second to the
-first, every song posted meanwhile still plays. Drawings from before keep their songs
-inside them until `skribl.backfill_media` moves them out. The standalone app does
-this by `SKRIBL_SONGS_ONCE=1`. (`harness/verify_songsonce.py`.)
+first, every song posted meanwhile still plays. **Never go back past the first, to a
+Skribl that has no such table, once there is a song in it**: a drawing whose song is
+there is silent in it, and a change saved there loses the song. Drawings from before
+keep their songs inside them until `skribl.backfill_media` moves them out. The
+standalone app does this by `SKRIBL_SONGS_ONCE=1`. (`harness/verify_songsonce.py`.)
 
 ### LocalDiskStore temp files
 

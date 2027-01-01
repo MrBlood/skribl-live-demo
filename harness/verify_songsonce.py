@@ -257,6 +257,12 @@ def _():
     mine = [hear(name(a), w).status_code for w in (None, owner, juno)]
     keeps = hear(name(a), juno).headers["Cache-Control"]
     check("one that only its maker may see is heard by its maker alone, and kept by nobody", mine == [404, 404, 200] and keeps == "private, no-store", json.dumps([mine, keeps]))
+    with app.test_request_context("/", base_url=BASE):
+        set_post_visibility(sid_of(pid), SkriblPost.WITHHELD, require_author=False)
+        db.session.commit()
+    down = [hear(name(a), w).status_code for w in (None, owner, kit, juno)]
+    itself = [Asks(w).c.get(f"/api/skribls/{sid_of(pid)}", base_url=BASE).status_code for w in (None, owner, kit, juno)]
+    check("and one an admin took down is heard by nobody its drawing isn't there for", down == itself and down[:3] == [404] * 3, json.dumps([down, itself]))
 
 
 @part(6)
@@ -314,7 +320,7 @@ def _():
         gone = Asks(juno).ask(f"/p/{pid}/delete", {}).status_code
         with app.app_context():
             room = room_taken()
-        check("where the table is not there yet a song is posted in its drawing, as ever, and deleted with it, and the Room card counts", url(a) in doc and keys == [] and gone in (200, 302, 303) and hear(name(a)).status_code == 404 and any(p["what"] == "music" or p["what"] == "drawings" for p in room) or not room, json.dumps([len(doc), keys, gone, room])[:400])
+        check("where the table is not there yet a song is posted in its drawing, as ever, and deleted with it, and the Room card counts", url(a) in doc and keys == [] and gone in (200, 302, 303) and hear(name(a)).status_code == 404 and (any(p["what"] == "drawings" and p["bytes"] > 0 for p in room) if PG else isinstance(room, list)), json.dumps([len(doc), keys, gone, room])[:400])
     finally:
         with app.app_context():
             db.session.execute(sa.text("alter table skribl_songs_aside rename to skribl_songs"))
