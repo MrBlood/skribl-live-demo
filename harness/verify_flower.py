@@ -109,11 +109,14 @@ with sync_playwright() as pw:
         def drawer(self):
             self.pg.evaluate("() => { const t = document.querySelector('#sideTabs [data-drawer=\"draw\"]'); (t && t.getClientRects().length ? t : document.getElementById('penToolBtn')).click(); }")
             self.pg.wait_for_function("() => !document.getElementById('drawPanel').hidden", polling=30)
-            self.still()
+            self.still(there=True)
 
-        def still(self):
-            """The page has stopped scrolling, and nothing is on its way."""
-            self.pg.evaluate("() => new Promise((ok) => { let y = -1, n = 0; const go = () => { const v = window.scrollY + document.getElementById('drawPanel').getBoundingClientRect().top; n = v === y ? n + 1 : 0; y = v; n > 12 ? ok() : requestAnimationFrame(go); }; go(); })")
+        def still(self, there=False):
+            """The page has stopped scrolling, and nothing is on its way. `there`: and its drawer is up, all of it on the screen or the page at its foot (three seconds at most).
+            (The two were added together until Jan 1, where the scroll takes from the one what it gives the other: a page on its way was still, the tap came before the drawer was
+            on the screen, and the tool that taps scrolled the page to its very foot to reach it, 4px past where it rests. Main red once after #1676.)"""
+            self.pg.evaluate("(there) => new Promise((ok) => { let y = '', n = 0; const t0 = performance.now(), go = () => { const r = document.getElementById('drawPanel').getBoundingClientRect(), v = [window.scrollY, r.top, r.height].map((x) => Math.round(x)).join(); n = v === y ? n + 1 : 0; y = v;"
+                             " const up = !there || r.bottom <= innerHeight + 1 || window.scrollY + innerHeight >= document.documentElement.scrollHeight - 1 || performance.now() - t0 > 3000; n > 12 && up ? ok() : requestAnimationFrame(go); }; go(); })", there)
 
         def press(self, q):
             e = self.pg.locator(q).first

@@ -45,7 +45,7 @@ is a surprise to whoever sees it, and so to whoever hears it.
 import math
 import re
 
-from .deletion import SkriblNotFound, SkriblRefused, _authorised_post, take_newest
+from .deletion import SkriblRefused, in_hand
 from .models import SkriblPost, session
 
 #: Letters somebody may write, counted as a browser counts them (UTF-16): a
@@ -354,16 +354,13 @@ def describe_drawing(public_id, said, *, author_id=None, require_author=True):
     """Put its maker's words on a drawing that is posted already, or take them
     off (None, or nothing but spaces): the words as they are kept, or None.
 
-    Authorised as changing it is (deletion._authorised_post). NOT A NEW VERSION
+    Authorised as changing it is (deletion.in_hand). NOT A NEW VERSION
     of it, as a change to the drawing is (creation.replace_post): what everybody
     sees is what it was, so its link, its date and its pictures are as they
     were. Raises SkriblNotFound, SkriblRefused (one that was taken down) or
     ToldRefused. Flushes; never commits."""
     told = check_told(said)
-    post = _authorised_post(public_id, author_id, require_author, None)
-    if post.replaced_by:
-        raise SkriblNotFound()
-    post = take_newest(post)
+    post = in_hand(public_id, author_id=author_id, require_author=require_author)
     if post.visibility == SkriblPost.WITHHELD:
         raise SkriblRefused("This drawing was taken down, so it can't be changed.")
     post.told = told

@@ -59,7 +59,7 @@ def adopt(sess, sid, who, made=None, title=None):
     heart or a quote that meets it waits and then lands on the post; `title`
     is Skribl's (asked of Skribl when not given), kept on the post for Search
     as the art's own (posts.art_title: "Untitled" for none). The new post, or
-    None when a post holds the drawing already (posted a moment ago). The
+    None when a post holds the drawing already (posted a moment ago), or it has gone. The
     caller commits."""
     from skribl import describe_posts, read_payload
     from .bookmarks import move_drawing_bookmarks
@@ -72,12 +72,14 @@ def adopt(sess, sid, who, made=None, title=None):
     if sess.execute(sa.select(Post.id).where(Post.skribl_id == sid)).first() is not None:
         return None
     kept = read_payload(sid, viewer_id=who.public_id)
+    if kept is None:      # (deleted while this waited for its lock: a post with no drawing in it)
+        return None
     if title is None:
         title = (describe_posts([sid], viewer_id=who.public_id).get(sid) or {}).get("title")
     by = who.new_drawback_by
     row = Post(public_id=new_public_id(8), person_id=who.id, words="", skribl_id=sid, is_art=True,
                title=art_title({"title": title}),
-               undrawable=drawable(kept) if kept is not None else None,
+               undrawable=drawable(kept),
                drawback_by=None if by in (None, "everyone") else by, quote_by=getattr(who, "new_quote_by", None),
                # Who can comment (B06) rides along unseen: an art post takes no words.
                comment_by=getattr(who, "new_comment_by", None),

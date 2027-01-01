@@ -35,7 +35,7 @@ from datetime import datetime, timedelta, timezone
 from flask import current_app
 from itsdangerous import BadSignature, URLSafeTimedSerializer
 
-from .deletion import _token_matches
+from .deletion import SkriblNotFound, _token_matches, take_newest
 from .drafts import PARKED, DraftRejected, adopt_drafts, drop_parked, list_drafts, max_drafts, save_draft
 from .models import SkriblPost, normalise_user_id, session
 
@@ -137,10 +137,15 @@ def claim(token, user_id):
         return None
     s = session()
     rows = (s.query(SkriblPost).filter(SkriblPost.public_id.in_(got["p"]), SkriblPost.user_id.is_(None))
-            .all() if got["p"] else [])
+            .order_by(SkriblPost.id).all() if got["p"] else [])
+    mine = 0
     for r in rows:
-        r.user_id = owner
-        r.delete_token_hash = None
+        try:
+            r = take_newest(r)      # (as it is now: one changed in another tab this moment had come along as it was, and the changed one had not)
+        except SkriblNotFound:
+            continue
+        if r.user_id is None:
+            r.user_id, r.delete_token_hash, mine = owner, None, mine + 1
     s.flush()
     moved, left = adopt_drafts(PARKED + got["k"], owner)
-    return {"posts": len(rows), "drafts": moved, "left": left}
+    return {"posts": mine, "drafts": moved, "left": left}

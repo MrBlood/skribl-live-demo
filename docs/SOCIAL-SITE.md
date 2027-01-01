@@ -9418,7 +9418,18 @@ what was just saved is in the draft. Taken down: it is the drawing the post has 
 
 **Somebody drawing back** holds the post as it is until theirs is posted, so the drawing they answered can't be emptied from under it. Any number of people at once; a change waits for them, and they for it.
 
-**Nobody else waits**: a heart, a comment, a repost and a play of anything else go on as they did. And nobody waits for a slow phone: a change is here whole before the post is taken.
+**Nobody else waits**: a heart, a comment, a quote, a repost and a play of anything else go on as they did. And nobody waits for a slow phone: a change is here whole before the post is taken.
+
+**What is put on a post as it goes** (a comment, drawn or not, or a quote) is there before it and goes with it, or is told that the post has gone; no drawing is left up on a post that isn't there. The six
+small switches on a post (the eye, who can draw back, quote or comment, take my drawing out, hide a draw-back) are told so too, where they said the site was resting.
+
+**From a page that was open since before a change**: the drawing's Delete, its eye and its words do nothing and say that it has gone, where a Delete could take the drawing a post has by now. What an admin
+is asked about is the post, and Take it down hides all of it, though somebody had drawn back on it and the version they answered is kept.
+
+**Somebody who deletes their account** takes along what they were making in another tab: their own row goes before their drawings do, and waits for whatever names them (`accounts.delete_person`).
+
+**The order, for whoever adds a button**: a post's row first (a post before the draw-backs on it), then what is kept beside it, then its drawing's. `hold_post(id, to=…)` says what for: to `change` it, to `take`
+it away, to `answer` it, or to put something `on` it, each as little as will do.
 
 **All of a change, or none of it.** One that is refused (a song that can't be read) had kept its new words, and told the people they named, while its maker read that nothing was saved.
 

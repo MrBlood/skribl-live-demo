@@ -1891,8 +1891,10 @@ they saved, and every paper they drew and kept. It answers how many went,
 `{"skribls", "drafts", "papers"}`, flushes and never commits, so your rows and
 these go together, or neither does. `None` is refused (`ValueError`): nobody's
 everything is not a thing to take. Call it last, once your own rows that hold a
-drawing of theirs have let go of it each its own way, as the Skribl site's
-`accounts.delete_person` does.
+drawing of theirs have let go of it each its own way, and once your row for the person
+has gone: with a foreign key on it, whatever they were doing in another tab is in by
+then, and what it made goes with the rest. The Skribl site's `accounts.delete_person`
+does both.
 
 ```python
 from skribl import author_skribls, delete_author
@@ -2017,15 +2019,21 @@ was sent keeps working and shows the drawing as it is now. Whether it keeps its
 drawing is yours to say: `keep_previous=True` where something of yours names it
 (the Skribl site keeps the version a draw-back answered, and plays it under the
 answer), else it is emptied and every request for it, its drawing and pictures
-too, goes on to the newest. Only the newest can be changed; an earlier one
-raises `SkriblNotFound`, as somebody else's drawing does. `delete_post` on the
-newest deletes every version, and `set_post_visibility` on it sets them all.
+too, goes on to the newest. `delete_post` on the newest deletes every version, and
+`set_post_visibility` on it sets them all.
 
 **Asked for by an earlier version's id**, from a page that was open since before the
-change: where that one was emptied there is nothing of it left to do anything to, so
-`delete_post`, `set_post_visibility` and a report mean the newest. One kept whole is
-itself. A wrap is refused (`SkriblRefused`, its words safe to show): its picture is of
-the drawing as it was.
+change, nothing is done to the drawing, whether that one was emptied or kept whole.
+Whoever may change it is told so: `SkriblChanged`, which is a `SkriblNotFound` and whose
+words are safe to show ("This drawing has been changed since you opened it. Open it again
+first."); anybody else meets the plain `SkriblNotFound`, as for any drawing that is not
+theirs. Their page is of the drawing as it was, and so is whatever you checked before you
+called: that it is in no post of yours, say, which the drawing as it is now may be.
+Three mean the drawing, whichever version they name, its newest and the earlier ones with
+it: an operator's call (`require_author=False`), a report, and a delete or a
+`set_post_visibility` with the drawing's own key, where it is still its key (a browser
+that never heard the answer to its own change has only the id from before it). A play of
+one kept whole is its own.
 
 **Two things at once to one drawing go one after the other.** Whatever writes to a posted
 drawing (a change, a delete, who may see it, its description, its wrap, a play being

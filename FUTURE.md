@@ -4713,6 +4713,17 @@ place. TO SHOW FIRST, with pictures: where the switch stands (Cal's pick: in the
 it is called; where a drawer opens when it comes from underneath; and both
 editors, light and dark, on a wide window and one that is only just wide enough.
 
+MOCKED, AND WAITING FOR THEIR YES (Jan 1, 1:08 PM: https://claude.ai/artifact/3gCGuY8rXd8g5gvuxs7ius; how it was made, `harness/lab/side-or-under` on
+`cal/lab-iphone-engine`). What the pictures say, each of them Cal's pick until the owner's:
+- UNDERNEATH IS A PRESS EACH, AS AT THE SIDE: Text by Shape, and an icon each for Photo and Music. (The row a small window has now keeps Text behind
+  Shape, and Photo and Music on one button: that is what the tabs were made to mend.) It wants 740px and the Pad gives its row 694, so it is given the room.
+- A DRAWER OPENS BESIDE THE DRAWING EITHER WAY, with its own arrow where there are no tabs, as a window with no room for them has it today. Under the row, as on
+  a phone, it pushes a third of the drawing off a computer's screen: shown, and said to be no.
+- THE WORDS' SIDE, Style, Size and Ink, goes along.
+- PICKED in the three dots' Settings, under Theme: Tabs, "Pen, Text, Photo, Music", Side or Underneath. Only where a computer has room for the tabs. Kept on
+  that computer, and asked before anything paints.
+- Flip has all of it. A phone, and a small window, are as they were.
+
 ## 6bq. Each song kept once (the owner's "Yes", Jan 1, about 8:55 AM)
 
 THE QUESTION THEY SAID YES TO, as it was put at 8:51 AM: "Each song kept once, if you say yes. Music is the biggest thing in your database, 219 of 362 MB, and today the same song under three drawings is kept three times. My answer is yes." and "Shall I make Blooby keep each song once, right after drawing back on a Bloob?" WHERE IT CAME FROM: their own picture of the Room card, 7:16 AM: 75 drawings with music 219 MB; other drawings and photos 105; pictures for Home and the Gallery 15; drafts 6.4; everything else 16; six people, fifty drawings posted. (Seventy-five with a song and fifty posted: the rest are versions before a change, and drawings that are in no post, which is where the copies are.)

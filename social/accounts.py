@@ -476,7 +476,9 @@ def delete_person(sess, person_id):
     if row is not None:
         drop_face(row.public_id, row.face_id)
         from .posts import drop_post
-        for post in sess.execute(sa.select(Post).where(Post.person_id == person_id)).scalars().all():
+        # (The older one first, as everywhere a second post's row is wanted: what hangs on a post, a
+        # quote or a draw-back, is younger than it, and somebody may be taking one of those back.)
+        for post in sess.execute(sa.select(Post).where(Post.person_id == person_id).order_by(Post.id)).scalars().all():
             drop_post(row.public_id, post)
     # Every comment on what they owned (their drawings' too: owner_id, so
     # nothing asks Skribl whose a drawing was); what they said on other
@@ -564,12 +566,15 @@ def delete_person(sess, person_id):
     sess.execute(sa.delete(Block).where(sa.or_(Block.blocker_id == person_id, Block.blocked_id == person_id)))
     for col in (Report.about_id, Report.reporter_id, Report.handled_by_id):
         sess.execute(sa.update(Report).where(col == person_id).values({col.key: None}))
+    sess.execute(sa.delete(Person).where(Person.id == person_id))
     # Last, everything Skribl keeps for them (B): their drawings in no post,
-    # their drafts and their kept papers, through its one seam for it.
+    # their drafts and their kept papers, through its one seam for it. AFTER THEIR
+    # OWN ROW, which waits for whatever names them that is being written this moment
+    # (a post, or a comment, from another tab), and after which nothing can: its
+    # drawing is here by now to go with the rest, and was left up until Jan 1.
     if row is not None:
         from skribl import delete_author
         delete_author(row.public_id)
-    sess.execute(sa.delete(Person).where(Person.id == person_id))
     sess.flush()
 
 

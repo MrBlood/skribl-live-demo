@@ -1768,7 +1768,7 @@ def register(bp, skribl_blueprint="skribl"):
         on = quotable(me, "p", oid)
         # (Its row in hand, so the drawing this answers is not emptied by a change to it
         # before this is posted: post_edit keeps the one a draw-back names.)
-        if on is None or on.post is None or hold_post(on.post.id, read=True) is None or not on.post.skribl_id:
+        if on is None or on.post is None or hold_post(on.post.id, to="answer") is None or not on.post.skribl_id:
             return None, _json_error("drawback_gone", 404)
         if on.post.id not in open_to([on.post], me):
             return None, _json_error("drawback_closed", 403)
@@ -1879,7 +1879,7 @@ def register(bp, skribl_blueprint="skribl"):
         if drawing_id is not None:
             drawing_lock(oid)
         on = quotable(me, "p" if post_id is not None else "s", oid)
-        if on is None:
+        if on is None or (on.post is not None and hold_post(on.post.id, to="on") is None):
             # Gone, taken down, kept link-only, or a block either way: as gone
             # as one never made, saying nothing of which.
             return None, _json_error("quote_gone", 404)
@@ -2217,7 +2217,7 @@ def register(bp, skribl_blueprint="skribl"):
         # The limit first, before anything is read (post_edit's order).
         if over("post", "person|" + me.public_id):
             return _json_error("limited", 429)
-        got, refusal = _editable(public_id, me, take=True)
+        got, refusal = _editable(public_id, me, to="take")
         if refusal is not None:
             return refusal
         me, row = got
@@ -2245,18 +2245,18 @@ def register(bp, skribl_blueprint="skribl"):
     # comments, reposts and bookmarks, and says "edited" by its time; nobody is
     # told, but somebody its words newly name (mentions.rewrite_post).
 
-    def _editable(public_id, me=None, take=False):
+    def _editable(public_id, me=None, to=None):
         """(me, your own post that can be edited) or (None, refusal): the
         guards every change has, a post of your own, not taken down, and an
         account not taken down. Somebody else's is as gone as one never
-        made. (`take`: for whoever is about to change it, its row in hand:
-        hold_post.)"""
+        made. (`to`: for whoever is about to do something to it, its row in
+        hand: hold_post.)"""
         me = me or current_person()
         if me is None:
             return None, _json_error("signed_out", 401)
         sess = site().session()
         row = sess.execute(sa.select(Post).where(Post.public_id == public_id)).scalar_one_or_none()
-        if row is None or row.person_id != me.id or (take and hold_post(row.id) is None):
+        if row is None or row.person_id != me.id or (to and hold_post(row.id, to) is None):
             return None, _json_error("gone", 404)
         if row.taken_down_at is not None or sess.execute(
                 sa.select(Person.taken_down_at).where(Person.id == me.id)).scalar() is not None:
@@ -2349,7 +2349,7 @@ def register(bp, skribl_blueprint="skribl"):
         # ...and all of the request, before the post's row is taken: a slow phone's three
         # megabytes would hold it, and whoever wants it next, for as long as they take.
         body = request.get_json(silent=True)
-        got, refusal = _editable(public_id, me, take=True)
+        got, refusal = _editable(public_id, me, to="change")
         if refusal is not None:
             return refusal
         me, row = got
@@ -2463,7 +2463,7 @@ def register(bp, skribl_blueprint="skribl"):
         if refusal is not None:
             return refusal
         request.get_json(silent=True)      # (here before the post's row is taken, as post_edit's is)
-        got, refusal = _editable(public_id, me, take=True)
+        got, refusal = _editable(public_id, me, to="change")
         if refusal is not None:
             return refusal
         if not got[1].skribl_id:
@@ -2544,7 +2544,7 @@ def register(bp, skribl_blueprint="skribl"):
             return _json_error("bad", 400)
         sess = site().session()
         row = sess.execute(sa.select(Post).where(Post.public_id == public_id)).scalar_one_or_none()
-        if row is None or row.person_id != me.id or not row.skribl_id or row.taken_down_at is not None:
+        if row is None or row.person_id != me.id or hold_post(row.id) is None or not row.skribl_id or row.taken_down_at is not None:
             return _json_error("gone", 404)
         row.drawback_by = None if want == "everyone" else want
         sess.flush()
@@ -2647,7 +2647,7 @@ def register(bp, skribl_blueprint="skribl"):
             return _json_error("bad", 400)
         sess = site().session()
         row = sess.execute(sa.select(Post).where(Post.public_id == public_id)).scalar_one_or_none()
-        if row is None or row.person_id != me.id or row.taken_down_at is not None:
+        if row is None or row.person_id != me.id or hold_post(row.id) is None or row.taken_down_at is not None:
             return _json_error("gone", 404)
         row.quote_by = None if want == "everyone" else want
         sess.flush()
@@ -2673,7 +2673,7 @@ def register(bp, skribl_blueprint="skribl"):
             return _json_error("bad", 400)
         sess = site().session()
         row = sess.execute(sa.select(Post).where(Post.public_id == public_id)).scalar_one_or_none()
-        if (row is None or row.person_id != me.id or row.taken_down_at is not None
+        if (row is None or row.person_id != me.id or hold_post(row.id) is None or row.taken_down_at is not None
                 or getattr(row, "is_art", False)):
             return _json_error("gone", 404)
         row.comment_by = None if want == "everyone" else want
@@ -2700,7 +2700,9 @@ def register(bp, skribl_blueprint="skribl"):
             return _json_error("bad", 400)
         sess = site().session()
         row = sess.execute(sa.select(Post).where(Post.public_id == public_id)).scalar_one_or_none()
-        if row is None or row.quoted_post_id is None or row.quoted_owner_id != me.id or row.person_id == me.id:
+        # (Whether it is theirs to say, before its row is taken and after: what it quotes may be going this moment.)
+        ours = lambda: row.quoted_post_id is not None and row.quoted_owner_id == me.id and row.person_id != me.id      # noqa: E731
+        if row is None or not ours() or hold_post(row.id) is None or not ours():
             return _json_error("gone", 404)
         row.quote_detached_at = (row.quote_detached_at or utcnow()) if out else None
         sess.flush()
@@ -2723,8 +2725,8 @@ def register(bp, skribl_blueprint="skribl"):
             return refusal
         sess = site().session()
         row = sess.execute(sa.select(Post).where(Post.public_id == public_id)).scalar_one_or_none()
-        if (row is None or not row.is_drawback or row.drawn_on_id is None or row.drawn_on_owner_id != me.id
-                or row.taken_down_at is not None):
+        ours = lambda: row.is_drawback and row.drawn_on_id is not None and row.drawn_on_owner_id == me.id and row.taken_down_at is None      # noqa: E731
+        if row is None or not ours() or hold_post(row.id) is None or not ours():
             return _json_error("gone", 404)
         row.drawn_on_hidden_at = None if want else (row.drawn_on_hidden_at or utcnow())
         sess.flush()
@@ -2746,7 +2748,7 @@ def register(bp, skribl_blueprint="skribl"):
             return refusal
         sess = site().session()
         row = sess.execute(sa.select(Post).where(Post.public_id == public_id)).scalar_one_or_none()
-        if row is None or row.person_id != me.id or row.taken_down_at is not None:
+        if row is None or row.person_id != me.id or hold_post(row.id) is None or row.taken_down_at is not None:
             return _json_error("gone", 404)
         row.gallery_hidden_at = None if want else (row.gallery_hidden_at or utcnow())
         sess.flush()
@@ -2834,26 +2836,33 @@ def drawing_lock(skribl_id):
     s.execute(sa.text("SELECT pg_advisory_xact_lock(:n)"), {"n": n})
 
 
-def hold_post(post_id, read=False):
+#: What somebody is about to do with a post, and how much of its row that takes: PostgreSQL's own four,
+#: the least that will do (hold_post).
+_HOLDS = {"change": {"key_share": True},                 # change it, or what it has
+          "take": {},                                    # take it away: what is being put on it this moment is waited for, and goes too
+          "answer": {"read": True},                      # draw back on it: it stays as it is till that is posted, and any number may at once
+          "on": {"read": True, "key_share": True}}       # put something on it: it is there till that is, changed or not
+
+
+def hold_post(post_id, to="change"):
     """A POST'S OWN ROW, IN HAND UNTIL THIS REQUEST ENDS, and read again as it is now;
-    None where it has gone.
+    None where it has gone. `to`: what for (_HOLDS).
 
     TWO TABS, ONE POST (Jan 1; harness/verify_atonce.py makes each two of them happen):
-    a change, Delete, Back to your Studio, Describe it and an admin's Take it down each
-    read which drawing the post has, and then did something to that drawing. A change
+    a change, Delete, Back to your Studio, Describe it, an admin's Take it down and every
+    small switch on a post read it first, and then did something to it. A change
     saved in the moment between gave it another one. So the draft was the drawing as it
     had been, and the change was nowhere; or the post went, and the changed drawing
     stayed up with nothing holding it. Whoever takes this first is done before the next
     one looks.
 
-    THE POST'S ROW BEFORE ITS DRAWING'S (skribl.replace_post and the rest take that), so
-    nobody has one and waits for the other. A heart, a comment or a repost waits for
-    nobody here (FOR NO KEY UPDATE). `read`: for somebody drawing back on it, who changes
-    nothing of it and needs the drawing they answer to be there when they are done: any
-    number at once, and a change waits for them (FOR SHARE). SQLite writes one at a
-    time, and leaves all of it out."""
+    THE POST'S ROW BEFORE ITS DRAWING'S (skribl.replace_post and the rest take that), and
+    before anything that is kept beside it (drop_post_hands), so nobody has one and waits
+    for the other. A heart, a comment, a quote or a repost waits for no change, and a
+    change for none of them; whoever takes the post away waits for them, and they for
+    that. SQLite writes one at a time, and leaves all of it out."""
     return site().session().execute(
-        sa.select(Post).where(Post.id == post_id).with_for_update(**({"read": True} if read else {"key_share": True}))
+        sa.select(Post).where(Post.id == post_id).with_for_update(**_HOLDS[to])
         .execution_options(populate_existing=True)).scalar_one_or_none()
 
 
@@ -2867,14 +2876,17 @@ def drop_post_hands(post_id):
     from .models import AnswerTile, TwoHands
     sess = site().session()
     answers = [pid for (pid,) in sess.execute(sa.select(Post.id).where(Post.drawn_on_id == post_id)).all()]
+    # THEIR OWN ROWS BEFORE WHAT IS KEPT BESIDE THEM: a draw-back being deleted by its
+    # maker this moment takes its post's row first and then this. The other way round
+    # each had what the other wanted, and one of two people was refused (Jan 1).
+    if answers:
+        sess.execute(sa.update(Post).where(Post.id.in_(answers)).values(drawn_on_id=None, drawn_on_skribl_id=None)
+                     .execution_options(synchronize_session=False))
     sess.execute(sa.delete(TwoHands).where(TwoHands.post_id.in_(answers + [post_id]))
                  .execution_options(synchronize_session=False))
     # Its own tile (the answers line's), if it is a draw-back; the draw-backs
     # on it keep theirs, which are their makers' lines.
     sess.execute(sa.delete(AnswerTile).where(AnswerTile.post_id == post_id).execution_options(synchronize_session=False))
-    if answers:
-        sess.execute(sa.update(Post).where(Post.id.in_(answers)).values(drawn_on_id=None, drawn_on_skribl_id=None)
-                     .execution_options(synchronize_session=False))
 
 
 def drop_post(author_public_id, row):
@@ -2886,7 +2898,8 @@ def drop_post(author_public_id, row):
     author; a quote of words alone has none) and its row. A drawing already
     gone is no reason to keep the words. Flushes nothing: the caller does,
     with whatever else goes in the same transaction. ITS ROW FIRST (hold_post), so
-    the drawing that goes is the one it has by then. False where it has gone
+    the drawing that goes is the one it has by then, and a comment that is being
+    written on it this moment goes too, with what it drew. False where it has gone
     already."""
     from skribl import SkriblNotFound, delete_post
     from .bookmarks import drop_post_bookmarks
@@ -2896,7 +2909,7 @@ def drop_post(author_public_id, row):
     from .pins import drop_post_pin
     from .quiet import drop_post_quiet
     from .reposts import drop_post_reposts
-    if hold_post(row.id) is None:
+    if hold_post(row.id, to="take") is None:
         return False
     drop_post_comments(row.id)
     drop_post_likes(row.id)
