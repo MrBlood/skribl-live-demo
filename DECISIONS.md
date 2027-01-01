@@ -82565,7 +82565,7 @@ WHAT THE OWNER SAID, as typed, all of it about Bloobs, each with what was asked 
 
 AND AT 7:09 PM: "Where are we?  When new session?  Do mocks if it's not delaying new session. Idea to add: shouldn't you be able to toggle between side menu or underneath menu on desktop." THE PICTURES ARE MADE (7:30 PM): "A Bloob on its own", https://claude.ai/artifact/KkReaXEZYZNgaTF62Ykr92; what they show and why each is so is in FUTURE.md 6az, and what makes them is on `cal/lab-iphone-engine`, harness/lab/bloob-alone. THE IDEA is FUTURE.md 6bp, in their words.
 
-ASKED WITH THEM, AND NOT ANSWERED WHEN THIS WAS WRITTEN (at 7:32 and 7:43 PM): "How tall should the paper be when there are only a few words?" A, as tall as its words (Cal's pick, and why: a few words stay small, so Home feels like people talking, and a long poem still gets its room); B, never shorter than a square; C, always tall, like the Pad's paper. Ask it once more, on its own, with the page's link, when they have settled in.
+THEIR ANSWER, about 8:14 PM (put in here the same evening, after this entry had gone in): "Your picks but canvas size should be pickable or expandable too". So every pick in the pictures stands, a few words on a paper as tall as its words among them; and a Bloob's maker can pick another shape, or pull the paper longer. What that means, what there is today and what to show first is in FUTURE.md 6az, under their words. NOTHING IS WAITING ON THEM for the first pieces: the third door, and the paper opening on its words.
 
 WHAT COMES FIRST NOW, in their order:
 1. WHAT THEY SAY of drawing at once, of the pen that writes words, of Blinks, of the papers' Flower, of the undo and Blur, on their own phone or computer (docs/DEVICE-CHECKLIST.md has lines for each).
