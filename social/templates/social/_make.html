@@ -16,22 +16,27 @@
     own nib drawing its line and a book with a ball bouncing across it, each
     with its word beside it (the owner's "Yes, the nib with the words beside",
     Dec 12; skribl/_skribl_nib.html), and draw themselves once as the sheet
-    rises. #}
-{% from 'skribl/_skribl_nib.html' import nib, book %}
+    rises. AND A BLOOB beside them, the same size (Dec 31; _compose.html says
+    of whom, for now): the Pad's own paper, its words' side up. #}
+{% from 'skribl/_skribl_nib.html' import nib, book, verse %}
 <div class="make" id="makeSheet" hidden>
   <div class="make-scrim" data-make-close></div>
   <div class="make-sheet" role="dialog" aria-modal="true" aria-labelledby="makeTitle">
     <div class="make-grip" data-make-close aria-hidden="true"></div>
     <h2 class="make-title" id="makeTitle">Make something</h2>
-    <div class="make-ways">
+    <div class="make-ways{{ ' make-three' if bloob_door }}">
       <a class="make-door" href="{{ pad_url }}">
         <span class="make-ic is-pen">{{ nib() }}</span>
-        <span class="make-words"><b>Draw</b><span>It plays back the way you drew it.</span></span>
+        <span class="make-words"><b>Draw</b><span>{{ 'It plays back.' if bloob_door else 'It plays back the way you drew it.' }}</span></span>
       </a>
       <a class="make-door" href="{{ flip_url }}">
         <span class="make-ic is-pen">{{ book() }}</span>
-        <span class="make-words"><b>Flip</b><span>A flip book: draw page by page, and it moves.</span></span>
-      </a>
+        <span class="make-words"><b>Flip</b><span>{{ 'It moves.' if bloob_door else 'A flip book: draw page by page, and it moves.' }}</span></span>
+      </a>{% if bloob_door %}
+      <a class="make-door" href="{{ pad_url }}?side=bloob">
+        <span class="make-ic is-pen">{{ verse() }}</span>
+        <span class="make-words"><b>Bloob</b><span>It writes itself.</span></span>
+      </a>{% endif %}
     </div>
     <button class="btn btn-wide make-cancel" type="button" data-make-close>Cancel</button>
   </div>

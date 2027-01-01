@@ -1057,7 +1057,9 @@
    *
    *   var over = SocialPadOverlay(wrap, { editor, openers, onDone, onReady, onAway, onLost });
    *                            // editor: 'flip' for Flip's; the Pad when not said
-   *   over.open(back)          // back: what takes focus when it goes
+   *   over.open(back, side)    // back: what takes focus when it goes; side:
+   *                            // 'bloob', its words' side up, ready to write,
+   *                            // or 'skribl', the drawing's (composehost side)
    *   over.guide(file, back)   // a face's photo to trace (composehost guide)
    *   over.openDraft(id, back) // a saved draft on its canvas (the composer's
    *                            // Yours; composehost openDraft)
@@ -1173,7 +1175,8 @@
        behind the sheet once the editor goes. */
     function mark(on) {
       for (var i = 0; i < openers.length; i++) {
-        if (openers[i].hasAttribute('aria-expanded')) openers[i].setAttribute('aria-expanded', on ? 'true' : 'false');
+        /* (Two doors to one editor, Make's Draw and its Bloob: the one that was pressed.) */
+        if (openers[i].hasAttribute('aria-expanded')) openers[i].setAttribute('aria-expanded', on && !(o.apart && from && from !== openers[i]) ? 'true' : 'false');
       }
       for (var j = 0; j < behind.length; j++) {
         if (!behind[j]) continue;
@@ -1313,6 +1316,13 @@
       sheet.appendChild(back);
     })();
 
+    /* What it is called, and what its veil says while it comes, by which side of the paper it opens on (data-name-bloob, data-wait-bloob). */
+    var sheetEl = wrap.querySelector('.facepad-sheet'), waitEl = wrap.querySelector('.facepad-wait'), named = sheetEl && sheetEl.getAttribute('aria-label'), waits = waitEl && waitEl.textContent;
+    function saysFor(side) {
+      if (sheetEl && named) sheetEl.setAttribute('aria-label', wrap.getAttribute('data-name-' + side) || named);
+      if (waitEl) waitEl.textContent = wrap.getAttribute('data-wait-' + side) || waits;
+    }
+
     var pad = window.SkriblComposeHost.create({
       editor: o.editor,
       bloob: wrap.hasAttribute('data-bloob'),      // (its posts take a drawing's own words: _compose.html)
@@ -1369,7 +1379,12 @@
 
     return {
       pad: pad,
-      open: function (back) { from = back || null; wantHelp = false; moved(function () { pad.open(); }); },
+      open: function (back, side) {
+        from = back || null; wantHelp = false;
+        pad.side(side);
+        saysFor(side);
+        moved(function () { pad.open(); });
+      },
       guide: function (file, back) { from = back || null; wantHelp = false; moved(function () { pad.guide(file); }); },
       openDraft: function (id, back) {
         from = back || null; wantHelp = false; heard = false;

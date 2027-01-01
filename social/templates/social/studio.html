@@ -22,7 +22,7 @@
     change here is this page's alone. Every colour is a token the site has. #}
 {% extends 'social/base.html' %}
 {% import 'social/_icons.html' as ic %}
-{% from 'skribl/_skribl_nib.html' import nib, book %}
+{% from 'skribl/_skribl_nib.html' import nib, book, verse %}
 {% from 'skribl/_skribl_inline_player.html' import skribl_inline_draft %}
 {% from 'social/_gallery.html' import eye_words, plate_frame with context %}
 {% from 'social/_him.html' import him, him_files with context %}
@@ -57,11 +57,13 @@
 {%- endmacro %}
 
 {% macro doors() -%}
-{#- MAKE'S OWN TWO CARDS, word for word (_compose.html): the Pad and Flip are
-    siblings, so neither leads. Here they open the editors themselves. #}
-<div class="make-ways st-ways">
-  <a class="make-door" href="{{ draw_url }}"><span class="make-ic is-pen">{{ nib() }}</span><span class="make-words"><b>Draw</b><span>It plays back the way you drew it.</span></span></a>
-  <a class="make-door" href="{{ flip_url }}"><span class="make-ic is-pen">{{ book() }}</span><span class="make-words"><b>Flip</b><span>A flip book: draw page by page, and it moves.</span></span></a>
+{#- MAKE'S OWN CARDS, word for word (_compose.html): the Pad, Flip and a Bloob
+    (who has that one yet: compose.py bloob_door) are siblings, so none leads.
+    Here they open the editors themselves. #}
+<div class="make-ways{{ ' make-three' if bloob_door }} st-ways">
+  <a class="make-door" href="{{ draw_url }}"><span class="make-ic is-pen">{{ nib() }}</span><span class="make-words"><b>Draw</b><span>{{ 'It plays back.' if bloob_door else 'It plays back the way you drew it.' }}</span></span></a>
+  <a class="make-door" href="{{ flip_url }}"><span class="make-ic is-pen">{{ book() }}</span><span class="make-words"><b>Flip</b><span>{{ 'It moves.' if bloob_door else 'A flip book: draw page by page, and it moves.' }}</span></span></a>{% if bloob_door %}
+  <a class="make-door" href="{{ draw_url }}?side=bloob"><span class="make-ic is-pen">{{ verse() }}</span><span class="make-words"><b>Bloob</b><span>It writes itself.</span></span></a>{% endif %}
 </div>
 {%- endmacro %}
 
