@@ -388,6 +388,12 @@ with sync_playwright() as pw:
                 c = ask(s, STATE)
                 early = dark(paper(s))
                 check("a tap writes it out, from nothing, and its line says how long it was written in", c["up"] and early < dark(im) / 3 and c["line"].startswith("Written in ") and c["drawing"] == "idle", json.dumps([c, early]))
+                with s.pg.expect_request(lambda r: r.method == "POST" and "/like" in r.url) as sent:
+                    s.pg.evaluate("(q) => document.querySelector(q + ' .lk-heart').click()", s.q)
+                h, now = sent.value.post_data_json or {}, ask(s, STATE)["at"]
+                s.pg.wait_for_timeout(200)
+                dots = ask(s, "() => P.marks()")
+                check("...and a heart given as it is written is given at that moment of it, its dot on that line", isinstance(h.get("at_ms"), (int, float)) and c["at"] - 5 <= h["at_ms"] <= now + 5 and len(dots) == 1 and dots[0]["ms"] == h["at_ms"], json.dumps([h, c["at"], now, dots]))
             if kind in ("alone", "six", "full"):
                 if kind != "alone":
                     tap(s)
