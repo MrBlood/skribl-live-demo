@@ -22,7 +22,7 @@ import json
 import math
 import re
 
-from namesite import (app, Asks, BASE, db, DESK, drawing, Held, Image, juno, line, OWN, owner, PHONE, photo, Pen, post, Rows, See, still, sync_playwright, TALL, VIOLET, WIDE)  # noqa: F401
+from namesite import (app, Asks, BASE, DESK, drawing, ERRS, Held, Image, juno, line, OWN, owner, PHONE, photo, Pen, post, Rows, See, still, sync_playwright, TALL, VIOLET, WIDE)  # noqa: F401
 import skribl.bloobs as bloobs
 from skribl import describe_posts
 
@@ -522,6 +522,7 @@ with sync_playwright() as pw:
         y = s.pg.evaluate("() => { const S = window.SkriblSides; window.SkriblSides = null; const c = bloob.seen(600); window.SkriblSides = S; return [c.toDataURL(), c.width, c.height, !!c.plain]; }")
         check("...and where they can't be had its picture has the words in plain letters, never an empty paper", dark(pic(y[0])) > 900 and y[3] and y[1] == 600, json.dumps([dark(pic(y[0])), y[1:]]))
         s.ctx.close()
+        ERRS[:] = [e for e in ERRS if "the words' side did not come" not in e]      # (said where this asked for it)
 
     @part(9)
     def _():
