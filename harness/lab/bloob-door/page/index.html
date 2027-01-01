@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A Bloob's door, and its paper</title>
+<meta name="claude:search" content="Short films and pictures of a drawing app's screens. A third door beside Draw and Flip opens a paper that is ready to write on, filmed from the real thing. Under it, drawn ideas for the paper's size: pulling its lower edge for more room, picking one of five shapes, and whether it starts short or tall. Buttons pick phone or computer, light or dark.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root { color-scheme: light; --bg: #ece8f6; --ink: #14171d; --soft: #434b59; --card: #fff; --line: #d3c9f0; --go: #6d4cf0; --lilac: #ddd3fb; --deep: #4c31c4; }
+:root.dark { color-scheme: dark; --bg: #26213a; --ink: #f1eef9; --soft: #c6c0d9; --card: #1b1830; --line: #4a4274; --lilac: #43377a; --deep: #c9bbff; }
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow-x: clip; }
+header { max-width: 1180px; margin: 0 auto; padding: 18px 16px 4px; }
+h1 { margin: 0; font-size: 30px; line-height: 1.08; font-weight: 750; letter-spacing: -.02em; text-wrap: balance; }
+header p { margin: 6px 0 0; color: var(--soft); max-width: 60ch; }
+nav { position: sticky; top: 0; z-index: 3; background: var(--bg); }
+nav > div { max-width: 1180px; margin: 0 auto; padding: 10px 16px; display: flex; gap: 10px; align-items: center; }
+button { font: inherit; font-weight: 650; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button:focus-visible { outline: 3px solid var(--deep); outline-offset: 2px; }
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 3px; border-radius: 16px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); }
+nav .seg { flex: 1; max-width: 330px; }
+.seg button { min-height: 44px; padding: 0 8px; border: 0; border-radius: 13px; background: none; color: var(--soft); font-size: 16px; line-height: 1.15; }
+.seg button[aria-pressed="true"] { background: var(--go); color: #fff; }
+#day { flex: none; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 50%; background: var(--lilac); color: var(--deep); display: grid; place-items: center; }
+#day svg { width: 21px; height: 21px; }
+main { max-width: 1180px; margin: 0 auto; padding: 0 16px 60px; display: grid; gap: 44px; }
+section > div:first-child { max-width: 62ch; }
+h2 { margin: 18px 0 0; font-size: 23px; line-height: 1.15; letter-spacing: -.01em; text-wrap: balance; }
+section p { margin: 5px 0 14px; color: var(--soft); text-wrap: pretty; }
+section p b { color: var(--ink); }
+img, video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.phone { max-width: 402px; width: 100%; margin: 0 auto; border-radius: 34px; overflow: hidden; box-shadow: 0 0 0 1px var(--line); aspect-ratio: 402 / 812; background: var(--card); }
+.desk { border-radius: 14px; overflow: hidden; box-shadow: 0 0 0 1px var(--line); aspect-ratio: 1280 / 800; background: var(--card); }
+.pair .seg, .ways .seg { max-width: 402px; margin: 0 auto 12px; }
+.say { min-height: 3em; }
+body:not(.is-phone) section .seg { max-width: 560px; margin-left: 0; }
+@media (min-width: 860px) { .is-phone main { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px 40px; } .is-phone section { display: flex; flex-direction: column; } h1 { font-size: 42px; } }
+</style>
+</head>
+<body class="is-phone">
+<header><h1>A Bloob's door, and its paper</h1><p>The door is built, and filmed from the real thing. The paper's size is drawn, and waits for you.</p></header>
+<nav><div><div class="seg" role="group" aria-label="Phone or computer"><button type="button" data-w="phone" aria-pressed="true">Phone</button><button type="button" data-w="desk" aria-pressed="false">Computer</button></div>
+<button type="button" id="day" aria-label="Light or dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.500 14.700A8 8 0 1 1 9.600 4.500a6.400 6.400 0 0 0 9.900 10.200z"/></svg></button></div></nav>
+<main>
+  <section class="pair" data-set="door"><div><h2>Press Bloob, and write</h2><p>The same paper, its words' side up. “Write anything” goes to mist, and a small caret stays where the writing begins.</p></div>
+    <div><div class="seg" role="group" aria-label="Now or new"><button type="button" data-v="new">New</button><button type="button" data-v="now">Make today</button></div><div data-box></div></div></section>
+  <section data-set="pull"><div><h2>Pull the paper longer</h2><p>Its lower edge has the grip your drawers have. Pull it for more room, even while you write. It rests a moment at each shape the Pad has, and your words stay in the middle.</p></div>
+    <div><div data-box></div></div></section>
+  <section class="ways" data-set="pick"><div><h2>Or pick its shape</h2><p class="say"></p></div>
+    <div><div class="seg" role="group" aria-label="Where the shapes are"><button type="button" data-v="a">A</button><button type="button" data-v="b">B</button></div><div data-box></div></div></section>
+  <section class="ways" data-set="start"><div><h2>How tall is it to begin with?</h2><p class="say"></p></div>
+    <div><div class="seg" role="group" aria-label="How tall it begins"><button type="button" data-v="a">A</button><button type="button" data-v="b">B</button></div><div data-box></div></div></section>
+</main>
+<script>
+{
+  const root = document.documentElement, calm = matchMedia('(prefers-reduced-motion: reduce)').matches, kept = {};
+  // what each box shows: [a film or a picture, its name, what it is for somebody who can't see it]
+  const SETS = {
+    door: { new: ['film', { phone: 'door', desk: null }, 'Make with three doors; Bloob is pressed, the paper comes up, and a poem is written on it and plays back'], now: ['pic', { phone: 'now', desk: 'now' }, 'Make today, with two doors: Draw and Flip'] },
+    pull: { a: ['film', { phone: 'pull', desk: 'pull' }, 'The lower edge of the paper is pulled down, and the words stay in its middle'] },
+    pick: { a: ['pic', { phone: 'a-pick', desk: 'a-pick' }, 'The Size drawer, with the letters\' size and a row of five papers'], b: ['pic', { phone: 'b-grip', desk: 'b-grip' }, 'Five papers in a small card right under the paper\'s own edge'] },
+    start: { a: ['pic', { phone: 'a-write', desk: 'a-write' }, 'A short paper with three lines on it, all of it in sight'], b: ['pic', { phone: 't-open', desk: 't-open' }, 'A tall paper with two dashed lines where it will be cut'] }
+  };
+  const WHY = {
+    pick: { a: '<b>A, my pick.</b> In Size, under the letters\' own. Nothing new stands on the bar.', b: '<b>B.</b> Right at the edge: tap the grip. Close to hand, but nobody is told it is there.' },
+    start: { a: '<b>A, my pick.</b> As tall as a few lines, and it grows as you write. What you see is what you post, and on a phone all of it is over the keyboard.', b: '<b>B.</b> Tall from the start. The dashed lines show what is posted, and you pull those.' }
+  };
+  const on = { door: 'new', pull: 'a', pick: 'a', start: 'a' };
+  let where = 'phone', dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  const ask = new URLSearchParams(location.search);      // (?day=dark&where=desk&text=124, for looking at it on another machine)
+  if (ask.get('day')) dark = ask.get('day') === 'dark';
+  if (ask.get('where')) where = ask.get('where');
+  if (ask.get('text')) document.body.style.webkitTextSizeAdjust = ask.get('text') + '%';
+  // (A film is fetched whole and played from there, so a phone never asks for a piece of it.)
+  const film = u => kept[u] = kept[u] || fetch(u).then(r => r.blob()).then(b => URL.createObjectURL(b));
+  const show = () => {
+    root.classList.toggle('dark', dark); document.body.classList.toggle('is-phone', where === 'phone');
+    document.querySelectorAll('[data-w]').forEach(b => b.setAttribute('aria-pressed', b.dataset.w === where));
+    document.querySelectorAll('[data-set]').forEach(s => {
+      const k = s.dataset.set, [kind, names, alt] = SETS[k][on[k]]; let at = where, name = names[at];
+      if (!name) { at = 'phone'; name = names.phone; }
+      s.querySelectorAll('[data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === on[k]));
+      if (WHY[k]) s.querySelector('.say').innerHTML = WHY[k][on[k]];
+      const box = s.querySelector('[data-box]'), u = name + '-' + at + '-' + (dark ? 'dark' : 'light') + (kind === 'film' ? '.mp4' : '.webp');
+      box.className = at; if (box.dataset.u === u) return; box.dataset.u = u; box.textContent = '';
+      if (kind === 'pic') { const i = new Image(); i.alt = alt; i.src = u; box.append(i); return; }
+      const v = document.createElement('video'); v.muted = v.loop = v.playsInline = true; v.controls = calm; v.setAttribute('aria-label', alt); v.poster = u.replace('.mp4', '.webp'); box.append(v);
+      film(u).then(src => { v.src = src; if (!calm) v.play().catch(() => { v.controls = true; }); }, () => { v.src = u; v.controls = true; });
+    });
+  };
+  document.querySelectorAll('[data-w]').forEach(b => b.addEventListener('click', () => { where = b.dataset.w; show(); }));
+  document.querySelectorAll('[data-v]').forEach(b => b.addEventListener('click', () => { on[b.closest('[data-set]').dataset.set] = b.dataset.v; show(); }));
+  document.getElementById('day').addEventListener('click', () => { dark = !dark; show(); });
+  show();
+  if (ask.get('at')) setTimeout(() => document.querySelector('[data-set=' + ask.get('at') + ']').scrollIntoView(), 1200);
+}
+</script>
+</body>
+</html>

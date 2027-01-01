@@ -694,3 +694,26 @@ jobs:
       - run: |
           /tmp/bar/harness/lab/pad/boot.sh 5001; export SKRIBL_BASE=http://127.0.0.1:5001
           cd /tmp/bar && git log --oneline -1 && python harness/verify_earlypen.py | grep -E "first frame is|FAIL|passed"
+  # A Bloob's door and its paper (Dec 31): the page, every button of it pressed in the iPhone's engine, and looked at on Apple's own, before the owner sees it.
+  webkit-door:
+    if: contains(github.event.head_commit.message, '[webkit-door]')
+    runs-on: ${{ matrix.on }}
+    timeout-minutes: 12
+    strategy: { fail-fast: false, matrix: { on: [ubuntu-latest, macos-26] } }
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
+        with: { python-version: "3.12", cache: pip }
+      - run: python -m pip install -r harness/requirements.txt
+      - if: runner.os == 'Linux'
+        run: bash harness/ci-apt-sources.sh; python -m playwright install --with-deps webkit
+      - if: runner.os == 'macOS'
+        run: python -m playwright install webkit
+      - run: python harness/lab/bloob-door/press.py webkit
+  iphone-door:
+    if: contains(github.event.head_commit.message, '[iphone-door]')
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - run: harness/lab/iphone/page.sh ../bloob-door/page "?day=light" "?day=light&at=pull" "?day=light&at=pick" "dark:?day=dark&at=start" "?day=light&text=124&at=pick" "dark:?day=dark&text=124"
