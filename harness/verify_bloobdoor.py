@@ -177,6 +177,21 @@ with sync_playwright() as p:
                     check(f"{which}, {theme}, {where}: the first frame is the words' side itself, dot for dot: its paper saying Write anything, the pill at Bloob, its tools",
                           not moved and all(n <= 4 for n, _ in off.values()) and ink > 60, json.dumps({k: v for k, v in off.items()}) + f"; {ink} dots of writing")
                     s.ctx.close()
+        # The template's copy beside what the two scripts make where there is none: every part, every tool's picture, its name and its tip.
+        TELL = """() => { const say = (e, d) => { const a = [...e.attributes].filter((x) => !['style', 'data-tip', 'title'].includes(x.name) && !(e.className === 'bl-field' && x.name === 'aria-label')).map((x) => x.name + '=' + x.value).sort().join(' '), tip = e.getAttribute('data-tip') || e.getAttribute('title');
+          return [' '.repeat(d) + e.tagName.toLowerCase() + ' ' + a + ' / ' + (tip || '') + ' / ' + (e.children.length ? '' : e.textContent.trim()), ...[...e.children].filter((c) => !c.classList.contains('bl-quiet')).flatMap((c) => say(c, d + 1))]; };
+          return [...say(document.getElementById('bloobDock'), 0), ...say(document.getElementById('bloobPaper'), 0)]; }"""
+        ways = []
+        for path in ("/skribl-pad?side=bloob", "/skribl-pad"):
+            s, _h = opened(b, path, **PHONE)
+            s.pg.evaluate("() => skriblSide('bloob', true)")
+            s.pg.wait_for_function(HERE, timeout=40000)
+            s.pg.wait_for_function("() => SkriblSides.side() === 'bloob' && !SkriblSides.moving() && !document.querySelector('.bl-was, .bl-early')")
+            ways.append(s.pg.evaluate(TELL))
+            s.ctx.close()
+        apart_ = [x for x in ways[0] if x not in ways[1]] + [x for x in ways[1] if x not in ways[0]]
+        check("...and it is what the pill brings, part for part: every tool, its picture, its name and its tip (but the field's name and the quiet words, which say what a paper begun on them is for)",
+              ways[0] == ways[1] and len(ways[0]) > 30, json.dumps([len(w) for w in ways] + apart_[:6]))
 
     @part(4)
     def _():
