@@ -49,7 +49,7 @@
 <div class="gal-cell{% if on_easel %} st-work-easel{% endif %}" data-work-cell="{{ d.id }}">
 <a class="gal-tile is-draft st-work{% if on_easel %} is-playing{% endif %}" href="{{ d.url }}" data-draft="{{ d.id }}" data-kind="{{ d.kind }}"
    data-began="{{ d.began }}" data-told='{{ d.told|tojson }}' data-ar="{{ d.ar }}" data-release="{{ d.release }}"
-   data-keep-label="{{ d.label }}" data-release-label="{{ d.release_label }}" aria-label="{{ d.tile_label }}">
+   data-keep="{{ d.keep }}" data-keep-label="{{ d.label }}" data-release-label="{{ d.release_label }}" aria-label="{{ d.tile_label }}">
   <span class="gal-pic">{% if d.thumbnail %}<img class="gal-thumb" src="{{ d.thumbnail }}" alt="" decoding="async">{% endif %}</span>
   <span class="gal-title">{{ d.title }}</span>
   <span class="gal-artist">{% if on_easel %}<span class="ga-who" data-was="{{ d.line }}">On the easel</span>{% else %}<span class="ga-who">{{ d.line }}</span>{% endif %}</span>
@@ -242,7 +242,7 @@ body:has(.st-view.is-open) .mu-toasts { z-index: 65; }
       <h2 class="st-ttl" id="stEaselTitle">{{ easel.title }}</h2>
       <p class="st-line">{{ easel.began }}</p>
       <div class="st-acts">
-        <a class="btn btn-primary" href="{{ easel.url }}" aria-label="{{ easel.label }}">{{ ic.pen() }}<span>Keep drawing</span></a>
+        <a class="btn btn-primary" href="{{ easel.url }}" aria-label="{{ easel.label }}">{{ ic.pen() }}<span>{{ easel.keep }}</span></a>
         <a class="btn" href="{{ easel.release }}" aria-label="{{ easel.release_label }}" data-studio-release><span>Release</span></a>
         {{ work_dots(easel, 'btn st-dots') }}
       </div>
