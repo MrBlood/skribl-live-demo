@@ -16,7 +16,7 @@ wait $TOOLS; xcodegen generate -q || cat /tmp/brew.txt
 xcodebuild build-for-testing -project Lab.xcodeproj -scheme Lab -destination "generic/platform=iOS Simulator" -derivedDataPath /tmp/dd -quiet > /tmp/build.txt 2>&1 || grep -E "error|fail" /tmp/build.txt | head -30
 echo "built after ${SECONDS}s"; wait $BOOT; cp ../early/sayearly.js /tmp/lab/say.js
 go() { TEST_RUNNER_LAB_OUT=/tmp/lab TEST_RUNNER_LAB_MARK="${MARK:-}" TEST_RUNNER_LAB_SITE=http://localhost:5001 TEST_RUNNER_LAB_SCRIPT=/tmp/lab/say.js xcodebuild test-without-building -project Lab.xcodeproj -scheme Lab -destination "id=$UDID" -derivedDataPath /tmp/dd "$@" >> /tmp/test.txt 2>&1; echo "tested after ${SECONDS}s"; }
-T=-only-testing:LabUITests/Early; xcrun simctl ui "$UDID" appearance light; go $T/test1Pad $T/test2Flip $T/test3Gone
+T=-only-testing:LabUITests/Early; xcrun simctl ui "$UDID" appearance light; go $T/test0Free $T/test1Pad $T/test2Flip $T/test3Gone
 kill $SERVE
 grep -E "error:|Test Case.*(passed|failed)" /tmp/test.txt | cut -c1-300 | head -30
 echo "===== SAID"; cut -c1-1200 /tmp/lab/said.txt; echo "===== SERVER"; grep -E '" (4|5)[0-9][0-9] ' /tmp/lab-server.log | sort | uniq -c | head; echo "===== PICTURES"; LAB_BIG='none' python3 padpics.py

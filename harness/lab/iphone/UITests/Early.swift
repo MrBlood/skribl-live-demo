@@ -22,9 +22,20 @@ final class Early: XCTestCase {
     tell("NOT  waited for " + what + ": " + raw().prefix(900)); return says()
   }
   func expect(_ ok: Bool, _ w: String) { tell((ok ? "ok   " : "NOT  ") + w) }
-  func open(_ path: String) {
-    app.terminate(); app.launchEnvironment["LAB_URL"] = site + path; app.launchEnvironment["LAB_SCRIPT"] = script; app.launch()
-    let s = until("the paper", 90) { $0.paper }; rest(2.5); expect(s?.pen == false && s?.early == true, "the paper is there and its pen is not: pen \(s?.pen ?? true), early \(s?.early ?? false)")
+  /// What is on the glass itself, at a share of the paper: a page can say it has painted and the screen still be blank.
+  func glass(_ x: Double, _ y: Double, _ b: [Double]) -> [Int] {
+    guard let g = XCUIScreen.main.screenshot().image.cgImage else { return [] }
+    let k = Double(g.width) / 402, px = Int((b[0] + b[2] * x) * k), py = Int((b[1] + b[3] * y + bar) * k); guard let cut = g.cropping(to: CGRect(x: px, y: py, width: 1, height: 1)) else { return [] }
+    var d = [UInt8](repeating: 0, count: 4); let c = CGContext(data: &d, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+    c.draw(cut, in: CGRect(x: 0, y: 0, width: 1, height: 1)); return [Int(d[0]), Int(d[1]), Int(d[2])]
+  }
+  func open(_ path: String, held: Bool = true) {
+    app.terminate(); app.launchEnvironment["LAB_URL"] = site + path; app.launchEnvironment["LAB_SCRIPT"] = script; let t0 = Date(); app.launch(); let t1 = Date()
+    let s = until("the paper", 90) { $0.paper }, t2 = Date(); var seen: [Int] = []; let b = s?.box["paper"] ?? [18, 72, 366, 650]
+    while Date().timeIntervalSince(t2) < 60 { seen = glass(0.5, 0.06, b); if seen.count == 3 && abs(seen[0] - 246) < 9 && abs(seen[1] - 242) < 9 && abs(seen[2] - 234) < 9 { break }; rest(0.1) }
+    let t3 = Date(), z = says(); func f(_ a: Date, _ b: Date) -> String { String(format: "%.1f", b.timeIntervalSince(a)) }
+    tell("\(path), its file \(held ? "held" : "there"): the app up after \(f(t0, t1)) s, the page says it has its paper \(f(t1, t2)) s after that, and it is on the glass \(f(t2, t3)) s later (\(seen)), its pen \(z?.pen == true ? "there" : "not there")")
+    if held { expect(z?.pen == false && z?.early == true, "the paper is there and its pen is not: pen \(z?.pen ?? true), early \(z?.early ?? false)") }
   }
   func at(_ x: Double, _ y: Double) -> XCUICoordinate { let r = says()?.box["paper"] ?? [13, 73, 376, 660]; return app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: r[0] + r[2] * x, dy: r[1] + r[3] * y + bar)) }
   func line(_ x0: Double, _ y0: Double, _ x1: Double, _ y1: Double, _ v: CGFloat = 420) { at(x0, y0).press(forDuration: 0.03, thenDragTo: at(x1, y1), withVelocity: XCUIGestureVelocity(v), thenHoldForDuration: 0.02) }
@@ -40,6 +51,8 @@ final class Early: XCTestCase {
     expect(s?.lines.count == 4 && s?.sheet == false, "its pen has four lines, and nothing of the early one is left: \(s?.lines ?? [])"); expect((s?.step ?? 999) < 60 && (s?.lines.last ?? 0) > 60, "the one under the finger as it came is one line with no gap: \(s?.lines.last ?? 0) points, the longest step \(s?.step ?? -1)")
     let t = s?.span ?? []; expect(t.count == 8 && zip(t, t.dropFirst()).allSatisfy { $0 <= $1 } && t[7] - t[6] > 4000, "at their own times, one after another: \(t)"); expect(s?.color == color && (s?.errs ?? ["?"]).isEmpty, "in the pen's colour (\(s?.color ?? "")), no errors: \(s?.errs ?? [])"); rest(3); shot(n + "3-after"); rest(4); shot(n + "4-later")
   }
+  /// How long the glass is behind what the page says, with nothing held back: the phone's own doing, or the held file's.
+  func test0Free() { gate("go"); open("/skribl-pad?fresh", held: false); open("/skribl-pad?fresh", held: false); open("/flip?fresh", held: false); gate("shut"); open("/skribl-pad?fresh"); open("/flip?fresh") }
   func test1Pad() { drawn("a", "/skribl-pad", "#7c5cff") }
   func test2Flip() { drawn("b", "/flip", "#7c5cff") }
   /// The app put away before its pen has come, and opened again with it still not there.

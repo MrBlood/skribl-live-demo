@@ -261,6 +261,8 @@ with sync_playwright() as p:
                 px = was.load()
                 ink = max(sum(abs(a - z) for a, z in zip(px[x, y], pair[0][0])) for x in range(round((r[0] + r[2] * .25) * 2), round((r[0] + r[2] * .75) * 2)) for y in range(round((r[1] + r[3] * .42) * 2), round((r[1] + r[3] * .58) * 2)))
                 check(f"{name}, {theme}: ...and the words on it are in an ink that can be read on it, from the first frame", ink > 220, f"{ink} between its darkest and its paper")
+                edge = [[im.getpixel((round(r[0] * 2) + k, round((r[1] + r[3] * .5) * 2))) for k in range(-8, 9)] for im in (was, now)]
+                check(f"{name}, {theme}: ...and its edge is the edge it will have", max(sum(abs(a - z) for a, z in zip(p0, p1)) for p0, p1 in zip(*edge)) <= 12, f"from outside it in, {edge[0][5:12]} then {edge[1][5:12]}")
                 c.close()
 
     if part("time"):
@@ -400,10 +402,11 @@ with sync_playwright() as p:
                 # (A day goes by.)
                 c.add_init_script("(() => { for (const k of Object.keys(localStorage)) if (/^skribl_early:/.test(k) && !sessionStorage.__aged) { sessionStorage.__aged = 1; localStorage.setItem(k, JSON.stringify(JSON.parse(localStorage.getItem(k)).map(q => ({ ...q, d: q.d - 864e5 })))); } })()")
                 c, pg, held, f, errs = opened(b, name, ctx=c)
+                fade = pg.evaluate("(h) => document.getElementById(h).getAnimations().length", PLACES[name][3])
                 pg.wait_for_timeout(200)
                 im = shot(pg)
-                check(f"{name}, {how}: what was drawn is on the paper again at the next open, before its pen has come this time too",
-                      along(im, one) > .95 and along(im, two[:24]) > .9, f"{along(im, one):.2f} and {along(im, two[:24]):.2f} of the two lines")
+                check(f"{name}, {how}: what was drawn is on the paper again at the next open, before its pen has come this time too, and no words over it",
+                      along(im, one) > .95 and along(im, two[:24]) > .9 and not fade, f"{along(im, one):.2f} and {along(im, two[:24]):.2f} of the two lines")
                 three = wave(r, .2, .8, .74)
                 f.line(three)
                 held.go()
