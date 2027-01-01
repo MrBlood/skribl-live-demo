@@ -24,13 +24,15 @@ import re
 
 from namesite import (app, Asks, BASE, DESK, drawing, ERRS, Held, Image, juno, line, OWN, owner, PHONE, photo, Pen, post, Rows, See, still, sync_playwright, TALL, VIOLET, WIDE)  # noqa: F401
 import skribl.bloobs as bloobs
-from skribl import describe_posts
+from skribl import describe_posts, list_drafts
+from skribl.drafts import get_draft
 
 R = Rows("BLOOBFRONT", __file__)
 part, check = R.part, R.check
 DOOR, PAD, FLIP = "/skribl-pad?side=bloob", "/skribl-pad", "/flip"
 POEM = "The hill remembers\neveryone who sat on it\nand watched the moon."
 SAID = "The hill remembers everyone who sat on it and watched the moon."
+FIVE = POEM + "\nAnd then it slept,\nits grass still warm."
 SIX = POEM + "\nAnd then it slept,\nits grass still warm\nwhere we had been."
 TEN = SIX + "\nAnd the dark came down\nlike somebody's coat\nlaid over our knees,\nand nobody spoke."
 LONG = "\n".join(f"Line {i} of a long one" for i in range(1, 27))
@@ -143,19 +145,22 @@ with sync_playwright() as pw:
     MADE = {}
 
     def made(kind):
-        """A post made by the editor itself, once: alone, front, back, evening, six (its words in front, as many lines as their paper has room for over its foot), long, flip."""
+        """A post made by the editor itself, once: alone, front, back, evening, six (six lines, on a paper of their own that was drawn on after), full (drawn on a computer first, then five
+        lines put in front, which its paper has room for over its foot only if they stand higher), long, flip."""
         if kind in MADE:
             return MADE[kind]
-        s = At(b, juno, **PHONE)
+        s = At(b, juno, **(DESK if kind == "full" else PHONE))
         if kind in ("alone", "long"):
             s.go().write(LONG if kind == "long" else POEM)
         elif kind == "flip":
             s.go(FLIP).turn("bloob").write(POEM)
-        elif kind == "back":
-            s.go(PAD).draw().turn("bloob").write(POEM)
+        elif kind in ("back", "full"):
+            s.go(PAD).draw().turn("bloob").write(FIVE if kind == "full" else POEM)
         else:
             s.go().write(SIX if kind == "six" else POEM).turn("skribl").draw()
         s.sheet()
+        if kind == "full":
+            s.over()
         if kind == "evening":
             s.pg.evaluate("() => { document.getElementById('postChoice-comes').click(); document.querySelector('[data-comes=evening]').click(); }")
             s.pg.wait_for_function("() => bloob.comes() === 'evening' && !document.querySelector('.post-words').hidden && !document.querySelector('.skribl-lift') && !document.getElementById('postName').classList.contains('is-away')")
@@ -355,7 +360,7 @@ with sync_playwright() as pw:
 
     @part(4)
     def _():
-        for kind, what in (("alone", "on its own"), ("front", "in front"), ("six", "six lines, in front"), ("back front", "put in front of a tall drawing")):
+        for kind, what in (("alone", "on its own"), ("front", "in front"), ("six", "six lines, in front"), ("full", "on a paper they fill"), ("back front", "put in front of a tall drawing")):
             if kind == "back front" and kind not in MADE:
                 continue
             s = home(kind)
@@ -371,10 +376,15 @@ with sync_playwright() as pw:
                 c = ask(s, STATE)
                 early = dark(paper(s))
                 check("a tap writes it out, from nothing, and its line says how long it was written in", c["up"] and early < dark(im) / 3 and c["line"].startswith("Written in ") and c["drawing"] == "idle", json.dumps([c, early]))
+            if kind in ("alone", "six", "full"):
+                if kind != "alone":
+                    tap(s)
+                    until(s, "P && P.state().state === 'playing'")
                 ask(s, "() => P.seek(1e9)")
                 until(s, "P.state().state !== 'playing'")
-                s.pg.wait_for_timeout(200)
-                check("...and then it is there as it was met: every dot of it where its picture had it", abs(dark(paper(s)) / dark(im) - 1) < .12 and not ask(s, "() => !!T"), json.dumps([dark(im), dark(paper(s))]))
+                s.pg.wait_for_timeout(300)
+                end = dark(paper(s, ".skribl-inline-veil, .skribl-name"))
+                check(f"{what}: ...and written, it is there as it was met, every dot of it where its picture had it", abs(end / dark(im) - 1) < .12 and (kind != "alone" or not ask(s, "() => !!T")), json.dumps([dark(im), end]))
             if kind == "front":
                 tap(s)
                 until(s, "P && P.state().state === 'playing'")
@@ -471,7 +481,7 @@ with sync_playwright() as pw:
     @part(7)
     def _():
         i = LONG.index("Line 24")
-        for kind, at in (("alone", "4-8"), ("six", "19-27"), ("long", f"{i}-{i + 7}")):
+        for kind, at in (("alone", "4-8"), ("full", "19-27"), ("long", f"{i}-{i + 7}")):
             s = See(b, owner, **PHONE)
             s.pg.goto(BASE + f"/p/{made(kind)}?bloob={at}")
             s.q = ".post-page"
@@ -480,7 +490,9 @@ with sync_playwright() as pw:
             a = ask(s, STATE)
             lit = ask(s, "() => { const e = E.getBoundingClientRect(); return [...W.querySelectorAll('.skribl-words-lit')].map((x) => x.getBoundingClientRect()).map((r) => [(r.left - e.left) / e.width, (r.top - e.top) / e.height, (r.right - e.left) / e.width, (r.bottom - e.top) / e.height]); }")
             im = paper(s)
-            check(f"{kind}: opened from a search, what was found is lit where its ink is, in sight, and nothing plays", a["up"] and a["words"] == "idle" and len(lit) == 1 and 0 <= lit[0][1] and lit[0][3] <= 1 and dark(im, lit[0]) > 30, json.dumps([a["words"], lit, lit and dark(im, lit[0])]))
+            # (How far what is lit stands from the line it is on, in capitals: lib/twosides.js light lays it 1.4 of them over that line.)
+            off = ask(s, "() => { const L = E.previousElementSibling._two.words().laid, y = parseFloat(W.querySelector('.skribl-words-lit').style.top) / 100 * L.tall + 1.4 * L.cap; return Math.min(...L.lines.map((l) => Math.abs(l.y - y))) / L.cap; }")
+            check(f"{kind}: opened from a search, what was found is lit where its ink is, in sight, and nothing plays", a["up"] and a["words"] == "idle" and len(lit) == 1 and 0 <= lit[0][1] and lit[0][3] <= 1 and dark(im, lit[0]) > 30 and off < .05, json.dumps([a["words"], lit, lit and dark(im, lit[0]), round(off, 3)]))
             s.close()
 
     @part(8)
@@ -542,7 +554,9 @@ with sync_playwright() as pw:
         check("...and the picture a link of it unfurls with is called its words", f'og:image:alt" content="{SAID.replace(chr(39), "&#39;")}' in head and SAID in page, json.dumps(re.findall(r'image:alt" content="([^"]*)"', head + page)))
         with app.test_client() as c:
             ims = {w: Image.open(io.BytesIO(c.get(f"/s/{k['id']}/poster" + w, base_url=BASE, follow_redirects=True).data)).convert("L") for w in ("", "?w=s", "?w=l")}
-        check("every picture of it, the card, the small one and the sharp one, is of its words", all(dark(i, under=110) / (i.width * i.height) > .004 for i in ims.values()), json.dumps({w: round(dark(i, under=110) / (i.width * i.height), 4) for w, i in ims.items()}))
+        # (Their ink, and not the drawing's violet nor the mark at a card's foot: what is dark in the upper half of each, in thousandths of it.)
+        ink = {w: round(1000 * dark(i, (0, 0, 1, .55), 75) / (i.width * i.height * .55), 2) for w, i in ims.items()}
+        check("every picture of it, the card, the small one and the sharp one, is of its words", all(v > 4 for v in ink.values()), json.dumps([ink, {w: i.size for w, i in ims.items()}]))
         # THE STUDIO: one that is only words, in progress, is its words; and is let out from there.
         s = At(b, owner, **PHONE).go()
         s.write("The kettle sings\nand nobody hurries it.")
@@ -559,6 +573,11 @@ with sync_playwright() as pw:
         pid = s.posted("A kettle")
         check("...and released from there it is posted on its own", kept(pid)["front"] == "alone", json.dumps(kept(pid)["front"]))
         s.ctx.close()
+        a = Asks(juno).post(f"/p/{made('evening')}/studio", {})
+        MADE.pop("evening")
+        with app.app_context():
+            d = get_draft(juno[1], list_drafts(juno[1])[0]["id"])["payload"]["bloob"]
+        check("taken back to the Studio, one in front is in front there too, and comes as it came", a.get("ok") and [d.get("front"), d.get("comes")] == ["bloob", "evening"], json.dumps([a, {k: v for k, v in d.items() if k != "look"}]))
 
     FRAME = "#composePad iframe"
 

@@ -165,7 +165,7 @@ def _():
     check("a post on the site with words on its back: its answer says they are kept, and for whom; anybody may turn it over, signed in or not, and is handed the words and how they were written, just as they came",
           a.get("ok") is True and a.get("bloob") == "all" and (st, w) == (200, keeps) and words_of(JUNO, sid) == (200, keeps), json.dumps([a, st, w])[:600])
     st, mine = words_of(MIRA, sid)
-    check("...its maker is handed the look it is opened again with too, and whom it is for; nobody is told when they were written", mine == dict(keeps, look=LOOK, **{"for": "all"}) and "at" not in mine and "1798000000000" not in json.dumps([w, mine]), json.dumps(mine)[:500])
+    check("...its maker is handed the look it is opened again with too, whom it is for and which side is in front; nobody is told when they were written", mine == dict(keeps, look=LOOK, front="skribl", **{"for": "all"}) and "at" not in mine and "1798000000000" not in json.dumps([w, mine]), json.dumps(mine)[:500])
     r = NOBODY.get(ADDRESS.format(sid))
     check("...at an address no cache may keep", r.headers.get("Cache-Control") == "private, no-store" and "ETag" not in r.headers, dict(r.headers).__repr__()[:300])
     kept = OWN.connect().execute("select payload_json, title, caption from skribl_posts where public_id = ?", (sid,)).fetchone()
@@ -275,7 +275,7 @@ def _():
     more["look"].update(style="comic", size=99, ink="red", script="<b>")
     _p, s, a = MIRA.share({"words": "x", "payload": pad(bloob=more)})
     w = words_of(MIRA, s)[1]
-    check("...and nothing rides along with it: what is kept is built anew from what is known", w == {"v": 1, "text": TEXT, "as": AS, "look": {k: v for k, v in LOOK.items() if k not in ("style", "size")}, "for": "all"}, json.dumps(w)[:600])
+    check("...and nothing rides along with it: what is kept is built anew from what is known", w == {"v": 1, "text": TEXT, "as": AS, "look": {k: v for k, v in LOOK.items() if k not in ("style", "size")}, "for": "all", "front": "skribl"}, json.dumps(w)[:600])
 
 
 def edit(who, pid, body):

@@ -3,8 +3,8 @@ pickable or expandable too", and their yes to how it was drawn, Dec 31). Only wh
 
    1. IT BEGINS SHORT, from its first frame: right under the bar, as wide as a 4:3 paper there, 256px tall on a phone and about 320 on a computer, and as wide
       in the drawing's own units whatever shape the window would begin a drawing in.
-   2. IT GROWS AS IT IS WRITTEN ON: its top never moves, its letters are never another size, its lower edge glides (read at every frame), and past the window's foot it
-      scrolls.
+   2. IT GROWS AS IT IS WRITTEN ON: its top never moves, its letters are never another size, its lower edge glides (read at every frame), its words are in its middle, or as
+      high as leaves their paper a foot (where a card's button stands: verify_bloobfront.py), and past the window's foot it scrolls.
    3. PULLED: it goes with the finger, the words in its middle; rests at each shape the Pad has, its name over the finger; is never shorter than its words; and goes on
       growing after. Undo takes it back.
    4. PICKED, in Size: each shape is that shape; more words than it holds scroll; and As you write.
@@ -37,7 +37,7 @@ SCRIPTS = lambda u: ".js" in u and not any(k in u for k in ("chromefit", "canvas
 # Where it stands and how tall it is; its own units; what kind of height; a capital on the screen; what there is to scroll; the words' middle, off the paper's.
 AT = """() => { const r = canvasWrap.getBoundingClientRect(), b = document.querySelector('.header').getBoundingClientRect(), n = SkriblSides.words.now(), v = document.querySelector('.bl-view'), t = n.rows, g = document.querySelector('.bl-edge'), k = (bloob.kept() || {}).look;
   return { top: +(r.top - b.bottom).toFixed(1), y: +r.top.toFixed(1), wide: +r.width.toFixed(1), tall: canvasWrap.offsetHeight, units: [authoredW, authoredH], grows: bloob.grows(), cap: +(n.cap * n.k).toFixed(2), scroll: v.scrollHeight - v.clientHeight, over: v.scrollHeight - canvasWrap.clientHeight,
-    mid: t.length ? +((t[0].y - 1.48 * n.cap + t[t.length - 1].y + .77 * n.cap) / 2 * n.k - canvasWrap.offsetHeight / 2).toFixed(1) : null, edge: !!g && !g.hidden && g.getClientRects().length > 0, side: SkriblSides.side(),
+    mid: t.length ? (() => { const c = n.cap * n.k, up = (t[0].y - 1.48 * n.cap) * n.k, left = up + canvasWrap.offsetHeight - (t[t.length - 1].y + .77 * n.cap) * n.k; return +(up - Math.max(1.7 * c, Math.min(left / 2, left - .18 * canvasWrap.offsetWidth))).toFixed(1); })() : null, edge: !!g && !g.hidden && g.getClientRects().length > 0, side: SkriblSides.side(),
     kept: k ? +(k.size * Math.min(authoredW, authoredH)).toFixed(2) : null, text: (bloob.kept() || {}).text || '' }; }"""
 # At every frame, by its own clock: the paper's top, its height, and where its first line stands.
 FILM = """() => { window.FILM = []; const r = canvasWrap, go = (t) => { const b = r.getBoundingClientRect(); FILM.push([t, b.top, b.height]); if (!window.CUT) requestAnimationFrame(go); }; window.CUT = false; requestAnimationFrame(go); }"""
@@ -145,7 +145,7 @@ with sync_playwright() as p:
             s, _h = opened(b, **kw)
             seen = []
             s.pg.evaluate(FILM)
-            for n in range(1, 8):
+            for n in range(1, 8 if where == "a phone" else 7):      # (a seventh there is as far as the window goes: below)
                 s.pg.evaluate("() => SkriblSides.words.start()")
                 if n > 1:
                     s.pg.keyboard.press("Enter")
@@ -155,9 +155,9 @@ with sync_playwright() as p:
             s.pg.evaluate("() => { CUT = true; }")
             film = s.pg.evaluate("() => FILM")
             tops, talls = {x["y"] for x in seen}, [x["tall"] for x in seen]
-            check(f"{where}: seven lines written one by one: its top never moves, no letter is ever another size, and it is taller only as it needs to be",
+            check(f"{where}: {len(seen)} lines written one by one: its top never moves, no letter is ever another size, and it is taller only as it needs to be",
                   len(tops) == 1 and max(x["cap"] for x in seen) - min(x["cap"] for x in seen) <= .03 and all(z >= a - 1 for a, z in zip(talls, talls[1:])) and abs(talls[0] - tall) <= 1 and talls[-1] > tall + 80 and all(x["scroll"] <= 1 for x in seen), json.dumps([sorted(tops), talls, sorted({x["cap"] for x in seen}), [x["scroll"] for x in seen]]))
-            check(f"{where}: ...the words in its middle, and kept as the size they are", all(abs(x["mid"]) <= 2 for x in seen) and all(abs(x["kept"] - seen[0]["kept"]) <= .02 for x in seen), json.dumps([[x["mid"], x["kept"]] for x in seen]))
+            check(f"{where}: ...the words in its middle, or as high as leaves it its foot, and kept as the size they are", all(abs(x["mid"]) <= 2 for x in seen) and all(abs(x["kept"] - seen[0]["kept"]) <= .02 for x in seen), json.dumps([[x["mid"], x["kept"]] for x in seen]))
             steps = [(b_[2] - a[2]) / max(1, (b_[0] - a[0]) / 16.7) for a, b_ in zip(film, film[1:])]
             way = talls[-1] - talls[-2]
             check(f"{where}: ...its lower edge glides there: no step of a frame is half a line's, and its top is still at every one", max(steps) < way * .5 and sum(1 for x in steps if x > .5) > 12 and max(x[1] for x in film) - min(x[1] for x in film) < .6, json.dumps([round(max(steps), 1), way, sum(1 for x in steps if x > .5)]))
@@ -209,7 +209,7 @@ with sync_playwright() as p:
             held = s.pg.evaluate(AT)
             write(s, "\n" + LINES[3])
             four = s.pg.evaluate(AT)
-            write(s, "\n" + "\n".join(LINES[4:] + (LINES[:2] if where == "a phone" else [])))
+            write(s, "\n" + "\n".join(LINES[4:] + LINES[:2] if where == "a phone" else LINES[4:5]))      # (as many as the window leaves room to pull past)
             more = s.pg.evaluate(AT)
             check(f"{where}: pulled to no shape, that is the least it is, and it goes on growing after", abs(held["tall"] - was["tall"] - 96) <= 2 and held["grows"] == held["units"][1] and abs(four["tall"] - held["tall"]) <= 1 and more["tall"] > held["tall"] + 20 and more["grows"] == held["grows"] and more["scroll"] <= 1, json.dumps([x["tall"] for x in (was, held, four, more)] + [more["scroll"], held["grows"]]))
             pull(s, 20)

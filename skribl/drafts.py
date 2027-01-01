@@ -618,7 +618,7 @@ def draft_from_post(public_id, author_id):
     # the editor writes them from their look.)
     words = bloob_for(public_id, author_id)[1]
     if words:
-        payload["bloob"] = {k: words[k] for k in ("v", "text", "look", "for", "comes", "place") if k in words}
+        payload["bloob"] = {k: words[k] for k in ("v", "text", "look", "for", "comes", "place", "front") if k in words}
     # ...and what it shows, for somebody who can't see it (telling.py).
     if post.told:
         payload["told"] = post.told

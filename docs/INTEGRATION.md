@@ -364,8 +364,9 @@ viewer_id=...)` hands back, by public id, the listing's own item for each
 (`id`, `title`, `caption`, `kind`, `pages`, `canvas_w`, `canvas_h`, `line`,
 `views`, `user_id`, `visibility`, `created_at`), its `ground`, its
 `on_photo`, its `wrap`, its `comes_off`, its `sharp` and its `bloob`
-(whether there are words on its back for this viewer, below; and `name_at`,
-where their maker's name stands on it), its `told` and its `inks` (what it
+(whether there are words on its back for this viewer, below; `name_at`,
+where their maker's name stands on it; and `front` and `says`, whether they are
+the side people meet first, and how they begin), its `told` and its `inks` (what it
 shows, for somebody who can't see it, below), so a page of
 your feed reads its drawings' sizes, lines, plays, grounds, pictures and
 papers in one query without importing Skribl's models:
@@ -2101,6 +2102,47 @@ without words pays nothing. It wants the drawing's line (`line=True`), and a
 drawing you build yourself (`api`) has none. A tall drawing's box is at least as
 wide as its two tabs and a round corner each side (195px); where you give the
 box a height it must keep, say `min-width: 0`, and its tabs are smaller instead.
+
+#### Its words in front, or nothing but them
+
+A post can hold a drawing, its words, or both, and either can be the side people
+meet first. You ask for nothing and say nothing to have it: with `bloob: true` a
+paper with words on it and nothing drawn is something to post (the editor's Post
+or Add is there for it, and its sheet asks only what there is to ask), and where
+there are both, a round button beside the sheet's picture turns the paper over.
+It begins as the side that was begun first. Words just for their maker are never
+in front of anybody.
+
+`create_post` takes either, and `made.front` is `"bloob"` where the words are in
+front of a drawing, `"alone"` where there is nothing drawn behind them, and None for
+a drawing in front, as it always was (`skribl/bloobs.py` `front_of`: what is drawn
+is looked at, not taken on trust). `describe_posts` says the same of a post that is
+there (`front`), with the first 280 letters or so of the words, on one line
+(`says`), for somebody who can't see them. Give the box its `front`:
+
+```jinja
+{% set say = heard_words(sk, post.author.first_name ~ "’s Bloob") if sk.front else heard(sk, post.author.first_name ~ "’s drawing") %}
+{{ skribl_inline(post.skribl_id, ..., bloob=sk.bloob, signed=name if sk.front != 'alone' else none,
+                 front=sk.front, label=say.label, told=say.told, behind=heard(sk, post.author.first_name ~ "’s drawing") if sk.front else none) }}
+```
+
+**It rests on a picture of its words, already written**, and nothing of them has to
+be fetched for that: every picture such a post has (its card, the small one, the
+sharp one) is of them, so your tiles, your quotes and a shared link show them with
+nothing to do. Its button says "writes itself"; a tap writes them out, the first one
+fetching them; and its maker's name goes to the drawing, the way its maker picked,
+gone the other way. Alone, there is nothing to turn to, so give no name: none stands
+there. `behind` is what the box is called once its drawing is up. A page that plays
+a post by itself calls the player's own `play()`, as for any other, and it is the
+words that play. (`harness/verify_bloobfront.py`.)
+
+`skribl.heard_words(item, whose)` is `heard` for them: what they say, then "Play
+Theo's Bloob". `heard_as`, `told_in` and `knows` know of `front`, and say the words
+and nothing of the drawing behind them.
+
+An editor shows them in its maker's letters once it has the files that write them.
+Where those do not come, the words go out all the same, to be read in plain letters,
+and their picture has them so.
 
 **Skribl has to know who is asking** (`current_user_id`): words just for their
 maker are read at Skribl's own address, and where it is told of nobody they
