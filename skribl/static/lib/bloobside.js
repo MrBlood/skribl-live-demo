@@ -124,7 +124,7 @@
     // (A letter's size is a share of the paper's shorter side wherever it is kept. Where that is a height that moves, it is held here by the width's own measure: ed.size share.)
     function said(size, out) { var s = ed.size(), by = s.share ? s.share / Math.min(s.width, s.height) : 1; return out ? +(size * by).toFixed(6) : size / by; }
     var words = B.mount(paper, {
-      size: ed.size, tall: ed.tall, grow: function (h, smooth) { ed.grow(h, smooth, lay); }, sized: ed.tall && function (to) { return to ? resize(to.h, to.as) : { h: ed.size().height, as: ed.grows() }; }, paper: ed.paper, load: load, rim: function () { return look.rim(); }, changed: changed, mist: ed.mist,
+      size: ed.size, tall: ed.tall, grow: function (h, smooth) { ed.grow(h, smooth, lay); taller(); }, sized: ed.tall && function (to) { return to ? resize(to.h, to.as) : { h: ed.size().height, as: ed.grows() }; }, paper: ed.paper, load: load, rim: function () { return look.rim(); }, changed: changed, mist: ed.mist,
       full: function (n) { if (ed.full) ed.full(n); },
       played: function (on) { ed.play.face(on); body.classList.toggle('bl-playing', on); }
     });
@@ -261,7 +261,9 @@
      * begins. Never pulled shorter than what is written on it. A height of no name is the least it is from then on, and it goes on growing; a shape is that shape, and
      * more words than it holds scroll. Each is a step of Undo. */
     var grip = null, name = null;
-    function resize(h, as) { ed.grows(as); ed.grow(h, true, lay); }
+    function resize(h, as) { ed.grows(as); ed.grow(h, true, lay); taller(); }
+    // (A phone's tools and its keys, or a drawer in their place, stand by how tall the paper is: asked again once the words are laid out on it.)
+    function taller() { Promise.resolve().then(function () { if (room) room.go('taller'); }); }
     function shapeOf(h, w) { return SHAPES.filter(function (q) { return q[1] && Math.abs(Math.round(w * q[1]) - h) < 2; })[0]; }
     // (As a step of its own, the paper before it and the paper after.)
     function shape(by) { var w = ed.size().width; words.sized(function () { if (by) resize(Math.round(w * by), 0); else ed.grows(1); }).then(sync); }
