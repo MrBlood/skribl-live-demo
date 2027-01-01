@@ -268,7 +268,7 @@
     function tallNow() {
       var t = ed.tall && ed.tall(), s = ed.size(), at = t && ed.grows() !== 1 ? shapeOf(s.height, s.width) : null;
       if (!ed.tall) return;
-      if (t && !grip) make();
+      if (!grip && (t || paper.querySelector('.bl-edge'))) make();
       if (grip) grip.hidden = !t;
       $('blSizes').hidden = !t;
       sizeBox.querySelector('label').textContent = t ? 'Letters' : 'Size';
@@ -279,9 +279,10 @@
     }
     function make() {
       var had = null, held = null;
-      grip = el('div', 'bl-edge', paper); grip.tabIndex = 0;
-      [['role', 'slider'], ['aria-label', 'How tall the paper is'], ['aria-orientation', 'vertical']].forEach(function (a) { grip.setAttribute(a[0], a[1]); });
-      name = el('span', 'bl-says', paper); name.setAttribute('aria-hidden', 'true');
+      // (In the page already, on a paper that opened on its words.)
+      grip = paper.querySelector('.bl-edge') || el('div', 'bl-edge', paper);
+      [['role', 'slider'], ['tabindex', '0'], ['aria-label', 'How tall the paper is'], ['aria-orientation', 'vertical']].forEach(function (a) { grip.setAttribute(a[0], a[1]); });
+      name = paper.querySelector('.bl-says') || el('span', 'bl-says', paper); name.setAttribute('aria-hidden', 'true');
       grip.addEventListener('pointerdown', function (e) {
         var t = ed.tall(), s = ed.size();
         if (!t || !e.isPrimary || e.button) return;
