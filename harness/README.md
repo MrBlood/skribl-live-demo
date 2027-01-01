@@ -252,7 +252,7 @@ suite is not listed, so it runs on both until its count says otherwise.
 
 **Wait for a state, not a number of seconds.** (And two words for the
 editors: `waits.tune(page)` opens Tune from the ⋯ it is in, or shuts it by its
-Done; `waits.EDITOR_UP` is an editor's page up, its pill or its one tab there.)
+Done; `waits.EDITOR_UP` is an editor's page up, its bar whole.)
 `harness/waits.py` has two:
 `until(page, js, name, window=ms)` waits for the app's own signal (a saved
 draft, music back after a reload) and then settles the rest of the old sleep;

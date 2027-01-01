@@ -116,10 +116,11 @@
   // 4:3 and shows 828, and a new Flip on a big phone tall, 308 where it is 406:
   // the pick is against the column, and the paper reaches past it. So it is
   // picked as it was, under the 34, and the drawing alone is the bigger for it.
-  var HEAD = 34;
+  // A paper with one side had 22 for the small tab that stood on it, and has the
+  // same 8 (and 13) since Jan 1: picked under its 22.
   function asItWas(h) {
-    var el = global.document.querySelector('.has-sides');
-    return el ? h - Math.max(0, HEAD - (parseFloat(global.getComputedStyle(el).paddingTop) || 0)) : h;
+    var el = global.document.querySelector('.canvas-area, .flip-stage');
+    return el ? h - Math.max(0, (el.classList.contains('has-sides') ? 34 : 22) - (parseFloat(global.getComputedStyle(el).paddingTop) || 0)) : h;
   }
   function startShape(col, row, h) {
     var t = global.SkriblCanvasSizes, mm = global.matchMedia;
