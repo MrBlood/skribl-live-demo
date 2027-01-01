@@ -165,6 +165,26 @@ def _db_bytes(sess):
         return None
 
 
+#: WHAT TAKES UP THE ROOM, in the words of whoever runs the site (Jan 1; the owner, of a card that said only how much the database
+#: holds: "How can I tell what takes up most of the room?"). Skribl says what its own things take (skribl.room_taken), and what is
+#: left of the whole is people, their posts and what is said of them, and the database's own.
+ROOM = {"drawings": "Other drawings and photos", "pictures": "Pictures for Home and the Gallery", "drafts": "Drafts in the Studio",
+        "papers": "Wrapping papers", "bloobs": "Bloobs"}
+
+
+def room(total):
+    """[(what, bytes, its share of the whole)], the most of it first and everything else last; [] where the database can't say. A
+    part under a hundredth of it is in everything else: this answers what takes the most."""
+    from skribl import room_taken   # a documented name (skribl.__all__)
+    parts = [p for p in (room_taken() if total else []) if p["bytes"] * 100 >= total]
+    words = dict(ROOM, music=next((f"{p['count']} {'drawing' if p['count'] == 1 else 'drawings'} with music" for p in parts if p["what"] == "music"), None))
+    if not words["music"]:
+        words["drawings"] = "Drawings and photos"
+    out = [(words[p["what"]], p["bytes"], p["bytes"] / total) for p in parts if words.get(p["what"])]
+    rest = total - sum(b for _w, b, _s in out) if out else 0
+    return out + ([("Everything else", rest, rest / total)] if rest > 0 else [])
+
+
 def _count(sess, q):
     return int(sess.execute(q).scalar() or 0)
 
@@ -181,6 +201,7 @@ def stats():
     # (verify_seam), and no seam counts them all.
     drawings = _count(sess, sa.select(sa.func.count()).select_from(Post).where(Post.skribl_id.isnot(None)))
     joins = sa.select(sa.func.count()).select_from(Invite).where(Invite.kind == "join")
+    held = _db_bytes(sess)
     return {
         "reports": open_count(),
         "asks": len(way_back_asks(sess)),
@@ -190,7 +211,8 @@ def stats():
         "pace": pace(),
         "phone": phone(),
         "phone_names": PAGES,
-        "db_bytes": _db_bytes(sess),
+        "db_bytes": held,
+        "room": room(held or 0),
         "people": _count(sess, sa.select(sa.func.count()).select_from(Person)),
         "drawings": drawings,
         "posts_week": _count(sess, sa.select(sa.func.count()).select_from(Post).where(Post.created_at >= week)),

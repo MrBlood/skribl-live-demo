@@ -82791,6 +82791,17 @@ LEARNED
 - WALK IT SIGNED OUT. Make's first page there has nothing of the site's on it yet, so whatever comes late comes late there. That walk found a fault of the player's that had nothing to do with words.
 - WHAT IS ADDED TO SAVE IS WEIGHED AT ITS WORST, before it is kept: not a poem, but a full paper of the smallest letters.
 
+## After v331 -- What takes up the room (Jan 1, 6:50 to about 7:20 AM; THE OWNER, with a picture of the Room card on their phone: "How can I tell what takes up most of the room?")
+
+"The database holds 362 MB" was all the card on Running Blooby said, so the answer was that they couldn't. They were told that, and shown a list (https://claude.ai/artifact/7yxzpiYg4PwPSWT1MbwgMj), with how it was beside it. "Yes, put the list on the Room card" (7 AM).
+
+- EACH KIND OF THING, THE MOST OF IT FIRST, with how much it takes and a bar that is its share of the whole. One color: nothing has to be looked up, and the longest is the answer. Everything else is last, and holds whatever is under a hundredth.
+- DRAWINGS WITH MUSIC ARE A LINE OF THEIR OWN, since a song weighs many times the drawing it is with, and "drawings" would have hidden that. PHOTOS ARE WITH THE OTHER DRAWINGS: whether one has a photo is kept (`on_photo`), and says so wrongly of many until each is next played (the entry on a drawing's own paper, above), and asking the drawings themselves means opening every one. They were told, and that photos are split out next if that line turns out to be the biggest.
+- IT OPENS NO DRAWING. PostgreSQL knows the size of each table by looking at its files, and of each row's drawing by its header: 11 ms for forty drawings, four of them with songs (`skribl.room_taken`; asked of a PostgreSQL 16 here). Nobody is named, as the page promises.
+- NO COUNT OF THE OTHER DRAWINGS: it holds faces, drawn letters and the versions before a change, and would have disagreed with "drawings posted" in the card under it.
+
+The numbers on the picture were a practice site's, with five songs put in to have some, and said to be. CHECKED: rows in `verify_hostseams` (209), `verify_postgres` (33, on a PostgreSQL 16 here) and `verify_socialsafety` (58, on SQLite and on that PostgreSQL), and seven breaks, each red at its own row; `verify_seam` 727, `verify_problem` 33, `verify_brand` 37, `verify_surfaces` 17, and the gate's own list. NOT TESTED: blooby.app's own numbers, which only its admin can see.
+
 ## After v331 -- Handoff, Jan 1, 7 AM: a Bloob can be a post
 
 WHERE THINGS STAND. One session, opened by Cal at 11:52 PM (the first of this row of them), at max by its environment and by `get_session`. The owner slept through the making, and was asked at 5:16 AM.
@@ -82799,13 +82810,14 @@ WHERE THINGS STAND. One session, opened by Cal at 11:52 PM (the first of this ro
   ITS PAPER IS AS TALL AS ITS WORDS (#1667, 6:31 AM), pulled by its lower edge or picked in Size.
   THREE SMALL THINGS PUT RIGHT (#1668, 6:39 AM): a watercolor in Make that said it was not wired up; a name pressed with a key that turned back; the haze at a plain drawing's sides in the Gallery. One already posted is put right the next time it is played.
   blooby.app read from outside at 6:45 AM: 266 of 266 scripts and styles are this tree's own, its front door answers, and the server came up, which it does only once the new revision has run (`Procfile`).
+- LIVE FOR THE OWNER: WHAT TAKES UP THE ROOM (PRNUM), on Running Blooby's Room card, biggest first. Its own entry is above. They see their own numbers there, and nobody else does.
 - MAIN'S RUNS. 53102778193, on the last handoff: every job green. The paper's (53145395015 on a8952da0) was going at 6:45 AM; the fixes' was replaced before it began; posting's (53146841599 on 0def4050) waits behind the paper's, and this handoff's will take its place if it hasn't begun. READ THE NEWEST FIRST: it holds all of it. Before the merge GitHub's whole run of this very code had every job green but for one row of its own new suite, mended since (the piece's entry, above).
 - NOT SEALED since v331.
 
-WHAT THE OWNER SAID, as typed: "How many choices do I have?" (a little before 6:30 AM, to the question); "Yes, put both on Blooby" (6:30 AM). Nothing else, and nobody had written in this session before that.
+WHAT THE OWNER SAID, as typed: "How many choices do I have?" (a little before 6:30 AM, to the question); "Yes, put both on Blooby" (6:30 AM); "How can I tell what takes up most of the room?" (6:48, with a picture of the Room card, "The database holds 362 MB"); "Yes, put the list on the Room card" (6:59).
 
 WHAT COMES FIRST NOW, in their order:
-1. WHAT THEY SAY of a Bloob on Blooby: writing one, posting one, the round button, Home, the Gallery, Evening's edge.
+1. WHAT THEY SAY of a Bloob on Blooby: writing one, posting one, the round button, Home, the Gallery, Evening's edge. AND WHAT THE ROOM CARD TELLS THEM: if "Other drawings and photos" is the biggest, photos are split out of it next (they were told so).
 2. THE FOURTH PIECE'S REST: what a tile says under its name, where a drawing's says how long it took. A few words, in pictures, with the fifth.
 3. THE FIFTH PIECE, DRAWING BACK ON ONE. Read off the code already: FUTURE.md 6az, "THE FIFTH PIECE". Pictures of its three questions first, then built, filmed and shown.
 4. Then what is still to talk through (a drawing's paper that stretches; words in time with a replay), one at a time.

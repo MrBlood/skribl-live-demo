@@ -49,13 +49,14 @@ its shape and take its list from the newest handoff:
     WHERE THINGS STAND (Jan 1, 7:00 AM Mountain time, so check again)
     - Live for everybody: a Bloob can be a post, on its own or in front of a drawing, and its door is in Make beside Draw and Flip. Its paper is as tall as its words, and can be pulled by its lower edge or picked in Size. On Home it's already written, and a tap writes it out. It hangs in the Gallery among the drawings. Its film: https://claude.ai/artifact/HMZXtrfx4CackbXtrigpjB
     - Live for everybody: three small things put right. A watercolor shows itself in Make again. A name pressed with a key stays turned. A plain drawing in the Gallery has its own paper at its sides.
+    - Live for me alone: the Room card on Running Blooby lists what takes up the room, biggest first. I asked because it only said 362 MB.
     - Not sealed since v331, and that's fine.
 
     DO THESE FIRST
     1. Read main's newest run, every job (the handoff's: it holds the paper, the fixes and posting). If something is red, show whether it's the check's or real, then mend it. If it's real, it comes before everything else.
 
     THEN LISTEN
-    Anything I say about Bloobs (writing one, posting one, which side is in front, the round button, the Gallery), how draw-backs look at rest, drawing right away, the pen that writes words, Blinks, the papers' Flower, the undo or Blur, on my phone or my computer, comes before new work. Don't ask me for it.
+    Anything I say about Bloobs (writing one, posting one, which side is in front, the round button, the Gallery), what the Room card says takes the most (if it's "Other drawings and photos", split the photos out, as you said you would), how draw-backs look at rest, drawing right away, the pen that writes words, Blinks, the papers' Flower, the undo or Blur, on my phone or my computer, comes before new work. Don't ask me for it.
 
     THE BIG ONE: A BLOOB AS ITS OWN ART
     My words are in FUTURE.md, section 6az.

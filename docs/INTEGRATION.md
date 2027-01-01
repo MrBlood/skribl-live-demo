@@ -668,6 +668,18 @@ never comes into your list. It reads no payload, runs nothing until your
 query does, and reading it counts no play (`verify_hostseams.py`, "What is
 played most"; `verify_seam.py` holds the source).
 
+**What takes up the room** (Jan 1; the owner of the Skribl site, of a page that
+said only how much its database holds: "How can I tell what takes up most of the
+room?"). `skribl.room_taken()` answers with what each kind of thing Skribl keeps
+takes of the database, the most of it first: `[{"what": "music", "bytes": ...,
+"count": 12}, {"what": "drawings", ...}, ...]`. The kinds are `music` (the drawings
+that have music with them, and how many), `drawings` (the others, with their
+photos), `pictures` (what a feed shows of a drawing), `drafts`, `papers` (wrapping
+papers), `bloobs` and `rest`. It is the database's own count of its tables, and of
+how long each drawing is: no drawing is opened, and none is named. Yours are not
+in it: take them from your database's whole. `[]` where a database can't say
+(a SQLite built without `dbstat`). (`verify_hostseams.py`, `verify_postgres.py`.)
+
 **Your people's drawings beside your own posts** (Nov 14: the Skribl site's
 Gallery holds every drawing its people shared, in a post or not, in one
 order; the owner: "I thought gallery was only skribls (pad or flip)?").

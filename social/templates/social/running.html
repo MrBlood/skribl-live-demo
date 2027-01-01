@@ -8,18 +8,32 @@
     22: "tap to painted, by page, totals only"; running.py PHONE), under the
     server's own pace in Health: how long a tap takes a phone to show its
     page, the kinds of page tapped most (four at the most, each with its own
-    middle), the slowest, and in a row of its own where the time goes. #}
+    middle), the slowest, and in a row of its own where the time goes.
+    WHAT TAKES UP THE ROOM (Jan 1, the owner: "How can I tell what takes up
+    most of the room?"; running.py ROOM), under how much there is: each kind of
+    thing, the most of it first, how much it takes, and a bar that is its share
+    of the whole. One color: the longest is the answer. #}
 {% extends 'social/base.html' %}
 {% import 'social/_icons.html' as ic %}
 
 {% block title %}{{ brand.page_title('Running ' ~ brand.app_name) }}{% endblock %}
 {% block scripts %}<script src="{{ social_asset('you.js') }}" defer></script>{% endblock %}
+{% block head %}<style>
+/* What takes up the room: a name, how much, and under both a bar that is its share of the whole, on one line down their left. This page's alone. */
+.room { display: grid; gap: 14px; margin: 2px 0 4px; padding: 0; list-style: none; }
+.room li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; align-items: baseline; font-size: 15px; line-height: 1.35; }
+.room b { font-weight: 600; }
+.room span { font-variant-numeric: tabular-nums; }
+.room i { grid-column: 1 / -1; height: 8px; border-radius: 4px; background: var(--tint); overflow: hidden; }
+.room i::before { content: ''; display: block; width: max(4px, var(--w)); height: 100%; border-radius: 0 4px 4px 0; background: var(--brand); }
+</style>{% endblock %}
 
 {% block top %}
   <a class="icon-btn top-back" href="{{ url_for('social.you') }}" aria-label="Back">{{ ic.back() }}</a>
   <span class="top-title">Running {{ brand.app_name }}</span>
 {% endblock %}
 
+{% macro mbs(b) -%}{% set mb = (b or 0) / 1048576 %}{{ '%.0f'|format(mb) if mb >= 10 else '%.1f'|format(mb) }} MB{%- endmacro %}
 {% macro secs(v) -%}{{ 'under 0.1 s' if v < 0.1 else '%.1f'|format(v) ~ ' s' }}{%- endmacro %}
 {% macro row(icon, title, meta, href=None, go=None) -%}
   <li class="key">
@@ -82,10 +96,16 @@
   <section class="panel" aria-labelledby="runRoom">
     <h2 class="panel-title" id="runRoom">Room</h2>
     <ul class="keys">
-      {% set mb = ((s.db_bytes or 0) / 1048576) %}
-      {{ row(ic.db(), 'The database holds ' ~ ('%.0f'|format(mb) if mb >= 10 else '%.1f'|format(mb)) ~ ' MB',
+      {{ row(ic.db(), 'The database holds ' ~ mbs(s.db_bytes),
              'Everything is in it: people, drawings, their photos and their music.') }}
     </ul>
+    {% if s.room %}
+    <ul class="room" aria-label="What takes up the room, the most of it first">
+      {% for what, bytes, share in s.room %}
+      <li><b>{{ what }}</b><span>{{ mbs(bytes) }}</span><i style="--w: {{ '%.1f'|format(100 * share) }}%" aria-hidden="true"></i></li>
+      {% endfor %}
+    </ul>
+    {% endif %}
   </section>
 
   <section class="panel" aria-labelledby="runTotals">
