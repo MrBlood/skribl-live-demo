@@ -8633,6 +8633,8 @@ body.playing .flip-grid { display: none; }
   transform: scale(0.94);
   filter: brightness(0.9);
 }
+/* Pressed, and still so until its files have come (_skribl_early_press.html). A rule of its own: the one above goes to the player's sheet. */
+.kept-press { filter: brightness(0.9); @media (prefers-reduced-motion: no-preference) { transform: scale(0.94); } }
 @media (prefers-reduced-motion: reduce) {
   .tool-open:active, .icon-btn:active, .undo-btn:active, .t-btn:active,
   .onion-tint:active, .tool-btn:active, .pb:active, .loop-btn:active,
@@ -9518,6 +9520,7 @@ body.stroking .toolbar, body.stroking .flip-tools {
   --pen-nib: var(--text-tool);
 }
 .toolbar .tool-btn.active .pen-swoosh, .flip-tools .tool-btn.active .pen-swoosh { --pen-nib: var(--text-strong); }
+#penSwoosh:not([width]) { display: none; }   /* (not painted yet: the page's own nib is there, _skribl_pen_first.html) */
 /* ...and the controls that are ON rather than SELECTED -- Media while its
    drawer is open, Magnify while its HUD shows -- wear the selected tool's
    tile: the tint and its ink, on the dock's pill radius (owner, B of four

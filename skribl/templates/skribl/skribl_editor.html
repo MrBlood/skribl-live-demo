@@ -372,7 +372,7 @@
              again for its options; drag it sideways for size. #}
           <button type="button" class="tool-btn active pen-swoosh-btn" id="penToolBtn" data-tool="pen"
                   aria-label="Pen — tap again for colour and brush, drag sideways for size" title="Draw — tap again for colour and brush, drag sideways for size; shortcut P">
-            <canvas class="pen-swoosh" id="penSwoosh" aria-hidden="true"></canvas>
+            <canvas class="pen-swoosh" id="penSwoosh" aria-hidden="true"></canvas>{% with width='2' %}{% include 'skribl/_skribl_pen_first.html' %}{% endwith %}
             <span class="tool-btn-label">Pen</span>
           </button><button type="button" class="tool-btn" id="eraserToolBtn" data-tool="eraser" aria-label="Eraser" title="Erase &mdash; scales with your brush size (2&times;, 3&times; or 5&times;, set in the Draw menu); shortcut E">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><g transform="translate(-0.4 -1.5)"><path d="m7 21-4.3-4.3a2 2 0 0 1 0-2.8l9.6-9.6a2 2 0 0 1 2.8 0l5.6 5.6a2 2 0 0 1 0 2.8L13 21"/><path d="M22 21H7"/><path d="m5.3 11.3 8.7 8.7"/></g></svg>
@@ -470,6 +470,7 @@
 
   {# The canvas laid out before anything paints (the calm open, part 2), and a pen on it from then on. #}
   {% if not letters %}{% with kind='pad' %}{% include 'skribl/_skribl_fit_early.html' %}{% if not (tune or rewrap or reedit) %}{% include 'skribl/_skribl_early_pen.html' %}{% endif %}{% endwith %}{% endif %}
+  {% include 'skribl/_skribl_early_press.html' %}
 </div>
 
   <script nonce="{{ csp_nonce }}">

@@ -180,5 +180,6 @@
   lit(); sync();
   requestAnimationFrame(function () { requestAnimationFrame(function () { root.classList.add('paper-up'); }); });
   btn.setAttribute('data-up', '');      // (this file has come: _skribl_fit_early.html asks)
-  if (btn.early && root.classList.contains('on-paper')) open(true);      // (pressed before this file had come)
+  // Pressed before this file had come: answered now, and no longer waiting for the rest (_skribl_early_press.html).
+  if (btn.classList.contains('kept-press') && root.classList.contains('on-paper')) { btn.classList.remove('kept-press'); open(true); }
 })();

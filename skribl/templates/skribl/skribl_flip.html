@@ -347,18 +347,20 @@
            (toolShelf `pinned`): it is the only way into the draw drawer. #}
         <button type="button" class="tool-btn active pen-swoosh-btn" id="penToolBtn" data-tool="pen"
                 aria-label="Pen — tap again for colour and brush, drag sideways for size" title="Draw — tap again for colour and brush, drag sideways for size; shortcut P">
-          <canvas class="pen-swoosh" id="penSwoosh" aria-hidden="true"></canvas>
+          <canvas class="pen-swoosh" id="penSwoosh" aria-hidden="true"></canvas>{% with width='2.8' %}{% include 'skribl/_skribl_pen_first.html' %}{% endwith %}
           <span class="tool-btn-label">Pen</span>
         </button><button type="button" class="tool-btn" id="eraserToolBtn" data-tool="eraser" aria-label="Eraser" title="Erase &mdash; scales with your brush size (2&times;, 3&times; or 5&times;, set in the Draw menu); shortcut E">
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(-0.4 -1.5)"><path d="m7 21-4.3-4.3a2 2 0 0 1 0-2.8l9.6-9.6a2 2 0 0 1 2.8 0l5.6 5.6a2 2 0 0 1 0 2.8L13 21"/><path d="M22 21H7"/><path d="m5.3 11.3 8.7 8.7"/></g></svg>
           <span class="tool-btn-label">Eraser</span>
-        </button><button type="button" class="tool-btn" id="shapeToolBtn" data-tool="shape" aria-label="Shape" title="Draw a line, rectangle, oval, polygon or words &mdash; the kind picker opens above the tool; hold Shift for square/circle">
+        </button><button type="button" class="tool-btn" id="shapeToolBtn" data-tool="shape" aria-label="Shape" title="Draw a line, rectangle, oval, polygon or words &mdash; the kind picker opens above the tool; hold Shift for square/circle" hidden>
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.3 10a.7.7 0 0 1-.626-1.079L11.4 3a.7.7 0 0 1 1.198-.043L16.3 8.9a.7.7 0 0 1-.572 1.1Z"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h7M17.5 14v7"/></svg>
           <span class="tool-btn-label">Shape</span>
-        </button>{# The shelf's overflow cell. HIDDEN while every tool fits on the
-          shelf, which today is all three of them — so this changes nothing you
-          can see until a fourth tool is registered. syncToolShelf() owns the
-          hidden attribute; nothing else may set it. #}<button type="button" class="tool-btn tool-more" id="toolMoreBtn" aria-haspopup="dialog" aria-controls="toolTray" aria-expanded="false" aria-label="More tools" title="More tools" hidden>
+        </button>{# The shelf's overflow cell. Flip has more tools than its shelf has
+          cells, so at the start it is the pen, the eraser and this, and Shape is
+          in the tray: said here, as the first frame has to have it (Shape's
+          picture stood in this place until flip.js came). From then on
+          syncToolShelf() owns both hidden attributes, and nothing else may set
+          them. verify_earlypen holds the two to one another. #}<button type="button" class="tool-btn tool-more" id="toolMoreBtn" aria-haspopup="dialog" aria-controls="toolTray" aria-expanded="false" aria-label="More tools" title="More tools">
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14.5 12 8.5l6 6"/></svg>
           <span class="tool-btn-label">Tools</span>
         </button>
@@ -457,6 +459,7 @@
     <input type="file" id="draftInput" aria-label="Open a saved .skribl file" accept=".skribl,application/json,text/plain,application/octet-stream,text/*" class="vis-hidden" tabindex="-1">
     {# The canvas laid out before anything paints (the calm open, part 2). #}
     {% with kind='flip' %}{% include 'skribl/_skribl_fit_early.html' %}{% if not (rewrap or reedit) %}{% include 'skribl/_skribl_early_pen.html' %}{% endif %}{% endwith %}
+    {% include 'skribl/_skribl_early_press.html' %}
     {% include 'skribl/_skribl_hello.html' %}
     {# YOUR HAND loads on its own (async), here after the words and the hello it
        waits under: it needs nothing the deferred scripts make, and behind them a
