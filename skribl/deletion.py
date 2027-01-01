@@ -102,11 +102,12 @@ shape as the two byte ratchets that disagreed about `audiosession.js`.
 import hashlib
 import hmac
 
-from .models import (SkriblPost, SkriblPostMedia, SkriblReport, normalise_user_id,
+from .models import (SkriblPost, SkriblReport, normalise_user_id,
                      session, visibility_held, visibility_values)
 from .bloobs import drop_bloob
 from .papers import drop_paper
 from .pictures import drop_pictures
+from .storage import drop_media
 
 
 def hash_delete_token(token):
@@ -265,9 +266,7 @@ def _drop_row(post):
     # every mounting path, which is worth more than being clever about which
     # configurations need it. verify_deletion.py section 3 runs it with the
     # pragma explicitly OFF.
-    (s.query(SkriblPostMedia)
-     .filter(SkriblPostMedia.post_id == post.id)
-     .delete(synchronize_session=False))
+    drop_media(post.id)
     # The reports on it go too (v304): the FK says CASCADE, and the note above
     # says why that is not relied on -- verify_deletion.py section 3 runs this
     # with the pragma OFF and pins a report row gone with its post.

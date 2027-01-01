@@ -60,7 +60,6 @@ import json
 import re
 import secrets
 
-from flask import current_app
 from sqlalchemy.exc import IntegrityError
 
 from .core import MAX_CAPTION_CHARS, MAX_TITLE_CHARS, MEDIA_CLAIM_TTL
@@ -75,7 +74,7 @@ from .papers import drop_paper, keep_paper, paper_draws_ready, paper_tune_ready
 from .wrapping import check_paper, check_tune, paper_recording, without_fade
 from .pictures import clean_sharp, drop_pictures, keep_pictures
 from .telling import ToldRefused, check_told, inks_of
-from .storage import _MEDIA_LABEL_RE, claim_media, externalise_payload, pending_media_ready
+from .storage import _MEDIA_LABEL_RE, claim_media, drop_media, externalise_payload, installed_store, pending_media_ready
 from .validation import (_iter_media_items, _payload_has_audio,
                          _payload_canvas, _payload_kind, _payload_pages,
                          _payload_line, _payload_sittings, _payload_ground, _payload_on_photo,
@@ -85,22 +84,14 @@ from .validation import (_iter_media_items, _payload_has_audio,
 
 
 def _installed_media_store():
-    """The media store of the registered Skribl blueprint.
-
-    Found by ATTRIBUTE, not by the name "skribl", because a host may register
-    the blueprint under another name — `skribl/sweep.py` learned that already
-    and this is the same lookup, deliberately. The alternative (defaulting to a
+    """The media store of the registered Skribl blueprint (storage.installed_store),
+    and an error where there is none. The alternative (defaulting to a
     fresh InlineStore) is worse than failing: photos and audio would be inlined
     into the JSON column on the host's path while the endpoint externalised
     them to disk, so two posts made the same afternoon would be stored two
     different ways and only one of them sweepable.
     """
-    app = current_app._get_current_object()
-    bp = app.blueprints.get("skribl")
-    if bp is None:
-        bp = next((b for b in app.blueprints.values()
-                   if hasattr(b, "skribl_media_store")), None)
-    store = getattr(bp, "skribl_media_store", None) if bp is not None else None
+    store = installed_store()
     if store is None:
         raise RuntimeError(
             "skribl.create_post: no Skribl blueprint is registered on this "
@@ -528,7 +519,10 @@ def create_post(payload, *, author_id=None, media_store=None,
     # helper's failure mode: claim_media raises on a real failure, returns 0
     # only for its designed no-ops, and a short count is refused here whatever
     # the reason for it.
-    if media_keys:
+    # (One that rides in this very transaction needs none: it is there when the
+    # post is. And SQLite, whose one writer this transaction now is, would keep
+    # the claim's own connection waiting: storage.DatabaseStore.)
+    if media_keys and not getattr(media_store, "rides", False):
         bind = session().get_bind()
         wanted = len(dict.fromkeys(k for k in media_keys if k))
         try:
@@ -767,9 +761,7 @@ def _empty_version(row):
     and media let go (the sweeper collects bytes nothing else holds), the
     row kept so its old link still finds the newest. (Its words have gone to
     the newest already, or gone: replace_post.)"""
-    (session().query(SkriblPostMedia)
-     .filter(SkriblPostMedia.post_id == row.id)
-     .delete(synchronize_session=False))
+    drop_media(row.id)
     drop_pictures(row.id)
     drop_paper(row.id)
     row.payload_json = {}

@@ -7,7 +7,7 @@ keeps takes, by what it is to a person, so that a host's page can say it beside
 what the host keeps itself. It is the database's own count: PostgreSQL's
 `pg_total_relation_size`, which looks at a table's files and reads no row, or
 SQLite's `dbstat` where it was built with it. One number is a sum over rows, the
-drawings that have music with them, and it is of each row's stored size, which
+drawings that have their music in them, and it is of each row's stored size, which
 the row says of itself: no drawing is opened (on PostgreSQL opening one parses
 the whole of it).
 
@@ -15,14 +15,16 @@ Totals, and nobody's in particular: it names no drawing and no person.
 """
 import sqlalchemy as sa
 
-from .models import SkriblBase, SkriblPost, session
+from .models import SkriblBase, SkriblPost, SkriblPostMedia, SkriblSong, session
+from .storage import songs_ready
 
 #: A kind of thing, and the tables it is kept in. What is in no kind here is "rest".
 KINDS = (("drawings", ("skribl_posts",)),
          ("pictures", ("skribl_post_pictures",)),
          ("drafts", ("skribl_drafts",)),
          ("papers", ("skribl_papers", "skribl_post_papers")),
-         ("bloobs", ("skribl_post_bloobs",)))
+         ("bloobs", ("skribl_post_bloobs",)),
+         ("music", ("skribl_songs",)))
 
 
 def _tables(sess, dialect):
@@ -42,12 +44,12 @@ def room_taken():
     first: [{"what": "drawings", "bytes": 98_000_000, "count": 310}, ...], or []
     where the database can't say.
 
-    what    "music", the drawings that have music with them (a song is most of
-            what such a drawing weighs); "drawings", the others, with their
+    what    "music", the songs, and the drawings that have one in them (it is
+            most of what such a drawing weighs); "drawings", the others, with their
             photos; "pictures", the pictures of drawings that a feed shows;
             "drafts"; "papers", wrapping papers; "bloobs", the words on a
             drawing's other side; "rest", everything else Skribl keeps
-    count   how many, for "music" and "drawings"; None for the rest
+    count   how many drawings, for "music" and "drawings"; None for the rest
     """
     sess = session()
     dialect = sess.get_bind().dialect.name
@@ -56,16 +58,20 @@ def room_taken():
         taken = _tables(sess, dialect)
         if not taken:
             return []
+        # A song is in its drawing, or in the songs' own table, each once
+        # (storage.DatabaseStore): of a drawing whose song is there, what is left is the drawing.
         has = sa.func.coalesce(SkriblPost.has_audio, sa.false())
-        kept = {bool(a): (int(n), int(b or 0)) for a, n, b in sess.execute(
-            sa.select(has, sa.func.count(), sa.func.sum(size(SkriblPost.payload_json))).group_by(has)).all()}
+        inside = sa.and_(has, ~sa.exists().where(SkriblPostMedia.post_id == SkriblPost.id, SkriblPostMedia.media_key == SkriblSong.key)) if songs_ready() else has
+        rows = sess.execute(sa.select(inside, has, sa.func.count(), sa.func.sum(size(SkriblPost.payload_json))).group_by(inside, has)).all()
+        weight, songs = sum(int(b or 0) for i, _, _, b in rows if i), sum(int(n) for _, a, n, _ in rows if a)
+        every = sum(int(n) for _, _, n, _ in rows)
     except Exception:                                            # noqa: BLE001 -- a count it cannot read is said as none
         sess.rollback()
         return []
     of = {what: sum(taken.get(t, 0) for t in tables) for what, tables in KINDS}
     of["rest"] = sum(taken.values()) - sum(of.values())
-    songs, heavy = kept.get(True, (0, 0))
-    of["music"] = min(heavy, of["drawings"])
-    of["drawings"] -= of["music"]
-    many = {"music": songs, "drawings": kept.get(False, (0, 0))[0]}
+    heavy = min(weight, of["drawings"])
+    of["music"] += heavy
+    of["drawings"] -= heavy
+    many = {"music": songs, "drawings": every - songs}
     return sorted(({"what": k, "bytes": b, "count": many.get(k)} for k, b in of.items() if b), key=lambda p: -p["bytes"])

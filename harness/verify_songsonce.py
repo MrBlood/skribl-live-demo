@@ -1,0 +1,321 @@
+"""EACH SONG KEPT ONCE (FUTURE.md 6bq; the owner, Jan 1: "Yes", to "Shall I make Blooby keep each song once...?").
+
+   1. ONCE: three drawings with one song, a draw-back on one and a change to another hold one song between them, byte for byte what was sent, and weigh what a drawing weighs; a photo stays in its drawing.
+   2. TOGETHER OR NOT AT ALL: a post that is not made leaves no song, and a song is there as soon as its post is.
+   3. GONE WITH THE LAST: taken back from one it stays for the others, and from the last it goes in the same moment: a post deleted, a song taken out of one, a person gone.
+   4. TWO AT ONCE, on a database that can have two: somebody takes back the last drawing with a song as somebody else posts it, and it is there for them.
+   5. WHO MAY HEAR IT: whoever may see one of the drawings it is in, and nobody else, by the drawing's own rule: a block, one taken down, one only its maker has.
+   6. HOW IT IS HANDED OUT: asked about every time and sent once; a piece of it where a piece is asked for.
+   7. THE VERSION TO GO BACK TO puts nothing in: a new song stays in its drawing; one that is there is played, carried along by a change, drawn back on and let go.
+   8. A SITE WHOSE TABLE IS NOT THERE YET is as it was.
+   9. THE ROOM CARD counts songs where they are, and a drawing as a drawing.
+
+A site of its own (harness/namesite.py). SONGSONCE_ONLY=<n>[,<m>] runs those parts.
+"""
+import base64
+import json
+import os
+import random
+import struct
+import threading
+import time
+
+os.environ["SKRIBL_SONGS_ONCE"] = "1"
+
+from namesite import (app, Asks, BASE, db, drawing, juno, line, OWN, owner, person, photo, Rows, sa, VIOLET, WIDE)  # noqa: E402
+import skribl.storage as storage  # noqa: E402
+from skribl import read_payload, room_taken  # noqa: E402
+from skribl.models import SkriblPost, SkriblPostMedia, SkriblSong  # noqa: E402
+
+R = Rows("SONGSONCE", __file__)
+part, check = R.part, R.check
+kit = person("kit", "Kit Vale")
+STORE = app.blueprints["skribl"].skribl_media_store
+PG = OWN.url.startswith("postgres")
+
+
+def wav(seed, n=60_000):
+    """Sound of its own: nothing in it is anywhere else."""
+    pcm = random.Random(seed).randbytes(n)
+    return b"RIFF" + struct.pack("<I", 36 + n) + b"WAVEfmt " + struct.pack("<IHHIIHH", 16, 1, 1, 22050, 22050, 1, 8) + b"data" + struct.pack("<I", n) + pcm
+
+
+def url(raw, kind="audio/wav"):
+    return f"data:{kind};base64," + base64.b64encode(raw).decode()
+
+
+def tune(raw, kind="audio/wav", **more):
+    return {"data": url(raw, kind), "name": "a song.wav", "trimStart": 0, "trimEnd": 2, **more}
+
+
+def with_song(raw, kind="audio/wav", words="With a song", who=juno, **kw):
+    p = drawing(**kw)
+    p["frames"][0]["music"] = tune(raw, kind)
+    a = Asks(who).post("/posts", {"words": words, "payload": p})
+    assert a and a.get("ok"), a
+    return a["post"]
+
+
+def one(sql, **k):
+    with OWN.connect() as c:
+        return c.execute(sql, tuple(k.values())).fetchone()
+
+
+def sid_of(pid):
+    return one("select skribl_id from social_posts where public_id = ?", p=pid)[0]
+
+
+def kept(pid):
+    """What is kept of a drawing: its row as it is, and the songs it names."""
+    with app.app_context():
+        row = db.session.execute(sa.select(SkriblPost).where(SkriblPost.public_id == sid_of(pid))).scalar_one()
+        keys = db.session.execute(sa.select(SkriblPostMedia.media_key).where(SkriblPostMedia.post_id == row.id)).scalars().all()
+        return json.dumps(row.payload_json), keys
+
+
+def songs():
+    """{key: bytes} of every song there is."""
+    with app.app_context():
+        return {k: bytes(d) for k, d in db.session.execute(sa.select(SkriblSong.key, SkriblSong.data))}
+
+
+def name(raw, kind="audio/wav"):
+    return STORE.key_for(raw, kind)
+
+
+def hear(key, who=None, **h):
+    return Asks(who).c.get("/media/" + key, base_url=BASE, headers=h)
+
+
+MINE = [line(VIOLET, (.1, .9), (.9, .9))]
+
+
+@part(1)
+def _():
+    a = wav("one")
+    before = set(songs())
+    pids = [with_song(a, words=w) for w in ("First", "Second", "Third")]
+    back = Asks(owner).post("/posts", {"words": "", "draw_back": pids[0], "payload": drawing(lines=MINE)})["post"]
+    edit = Asks(juno).post(f"/p/{pids[1]}/edit", {"payload": {**drawing(lines=MINE), "frames": [dict(drawing(lines=MINE)["frames"][0], music=tune(a))]}})
+    rows = {k: kept(p) for k, p in zip(("first", "second", "third", "drawn back on", "changed"), (*pids, back, edit.get("post") or pids[1]))}
+    new = {k: v for k, v in songs().items() if k not in before}
+    check("one song in three drawings, in a draw-back on one of them and in another changed since, is kept once, and is what was sent, byte for byte", new == {name(a): a} and all(k == [name(a)] for _, k in rows.values()), json.dumps([[k, len(v)] for k, v in new.items()] + [[k, v[1]] for k, v in rows.items()]))
+    plain = len(kept(Asks(juno).post("/posts", {"words": "No song", "payload": drawing()})["post"])[0])
+    check("...and each of them weighs what the drawing weighs without one, naming where its song is", all(len(v[0]) < plain + 400 and f'/media/{name(a)}' in v[0] and "data:audio" not in v[0] for v in rows.values()), json.dumps([plain, {k: len(v[0]) for k, v in rows.items()}]))
+    with_song(a, "audio/x-wav")
+    with_song(a, "audio/wave")
+    check("the same sound said to be another kind of WAV is the same song", set(songs()) - before == {name(a)}, json.dumps(sorted(songs())))
+    p = drawing(photo=photo())
+    p["frames"][0]["music"] = tune(wav("two"))
+    pid = Asks(juno).post("/posts", {"words": "Both", "payload": p})["post"]
+    doc, keys = kept(pid)
+    check("a drawing's photo stays in its drawing, and only its song is beside it", "data:image/jpeg;base64," in doc and "data:audio" not in doc and keys == [name(wav("two"))], json.dumps([len(doc), keys]))
+    with app.app_context():
+        whole = read_payload(sid_of(pid), viewer_id=owner[1], inline_media=True)
+    check("...and where it is wanted whole, to be posted again, the sound is in it", whole["frames"][0]["music"]["data"] == url(wav("two")), whole["frames"][0]["music"]["data"][:40])
+
+
+@part(2)
+def _():
+    raw = wav("never")
+    bad = drawing()
+    bad["frames"][0]["music"] = tune(raw)
+    bad["frames"][0]["photo"] = {"data": "data:image/png;base64,AAAA"}
+    r = Asks(juno).ask("/posts", {"words": "No", "payload": bad})
+    with app.test_request_context("/", base_url=BASE):
+        from skribl import create_post
+        p = drawing()
+        p["frames"][0]["music"] = tune(raw)
+        made = create_post(p, author_id=juno[1])
+        during = db.session.execute(sa.select(SkriblSong.size).where(SkriblSong.key == name(raw))).scalar()
+        db.session.rollback()
+    check("a drawing that is refused, and one whose post is not made after all, leave no song behind", r.status_code == 400 and bool(made.public_id) and during == len(raw) and name(raw) not in songs(), json.dumps([r.status_code, during, name(raw) in songs()]))
+
+
+@part(3)
+def _():
+    a, b = wav("three"), wav("four")
+    x, y = with_song(a), with_song(a)
+    Asks(juno).ask(f"/p/{x}/delete", {})
+    there = name(a) in songs(), hear(name(a)).status_code
+    Asks(juno).ask(f"/p/{y}/delete", {})
+    check("taken back from one drawing a song stays for the other, and from the last it is gone in the same moment", there == (True, 200) and name(a) not in songs() and hear(name(a)).status_code == 404, json.dumps([there, name(a) in songs(), hear(name(a)).status_code]))
+    z = with_song(b)
+    Asks(juno).post(f"/p/{z}/edit", {"payload": drawing()})
+    check("a song taken out of the one drawing it was in is gone too", name(b) not in songs(), json.dumps([name(b) in songs(), kept(z)[1]]))
+    z = with_song(a)
+    Asks(juno).post(f"/p/{z}/edit", {"payload": {**drawing(), "frames": [dict(drawing()["frames"][0], music=tune(b))]}})
+    check("...and where another was put in its place, that one is there and the first is not", name(b) in songs() and name(a) not in songs(), json.dumps([name(a) in songs(), name(b) in songs()]))
+    gone = person("gone", "Gone Soon")
+    c, d = wav("five"), wav("six")
+    with_song(c, who=gone)
+    with_song(d, who=gone)
+    with_song(d)
+    from skribl import delete_author
+    with app.test_request_context("/", base_url=BASE):
+        delete_author(gone[1])
+        db.session.commit()
+    check("somebody who goes takes the songs that were only theirs, and leaves the one somebody else has", name(c) not in songs() and name(d) in songs(), json.dumps([name(c) in songs(), name(d) in songs()]))
+
+
+@part(4)
+def _():
+    if not PG:
+        check("two at once: SQLite has one writer, so there is no such moment (the postgresql lane asks it)", True)
+        return
+    a = wav("race")
+    last = with_song(a)
+    said, go, held = {}, threading.Event(), threading.Event()
+
+    def posts_it():
+        """Somebody posting the same song: it has the song's row, and has not finished."""
+        with app.test_request_context("/", base_url=BASE):
+            from skribl import create_post
+            p = drawing()
+            p["frames"][0]["music"] = tune(a)
+            said["new"] = create_post(p, author_id=owner[1]).public_id
+            held.set()
+            go.wait(8)
+            db.session.commit()
+
+    def takes_back():
+        t = time.monotonic()
+        said["deleted"] = Asks(juno).ask(f"/p/{last}/delete", {}).status_code
+        said["waited"] = round(time.monotonic() - t, 2)
+    one_, two = threading.Thread(target=posts_it), threading.Thread(target=takes_back)
+    one_.start()
+    held.wait(8)
+    two.start()
+    time.sleep(1)
+    go.set()
+    one_.join(10)
+    two.join(10)
+    with app.app_context():
+        whole = read_payload(said["new"], viewer_id=owner[1], inline_media=True)
+    check("somebody takes back the last drawing with a song while somebody else is posting it: the one waits for the other, and the song is there for them", name(a) in songs() and whole["frames"][0]["music"]["data"] == url(a) and said["waited"] > .7, json.dumps({k: v for k, v in said.items()} | {"there": name(a) in songs()}))
+    b = wav("race the other way")
+    last = with_song(b)
+    done, began = threading.Event(), threading.Event()
+
+    def lets_go():
+        with app.test_request_context("/", base_url=BASE):
+            from skribl import delete_post
+            delete_post(sid_of(last), author_id=juno[1])
+            began.set()
+            done.wait(8)
+            db.session.commit()
+    t1, t2 = threading.Thread(target=lets_go), threading.Thread(target=lambda: said.update(after=with_song(b, who=owner)))
+    t1.start()
+    began.wait(8)
+    t2.start()
+    time.sleep(1)
+    done.set()
+    t1.join(10)
+    t2.join(10)
+    check("...and the other way round, somebody posts it while its last drawing is going: it is put there again", name(b) in songs() and kept(said["after"])[1] == [name(b)], json.dumps([name(b) in songs(), said.get("after")]))
+
+
+@part(5)
+def _():
+    a, b = wav("seven"), wav("eight")
+    pid = with_song(a)
+    out = [hear(name(a), w).status_code for w in (None, owner, kit)]
+    nobody = [hear(name(b)).status_code, hear("0" * 64 + ".wav").status_code, hear("../app.py").status_code, hear(name(a)[:-4]).status_code]
+    check("anybody who may see one of the drawings a song is in may hear it, signed in or not; a name nothing has, and what is no song's name, is not found", out == [200] * 3 and nobody == [404] * 4, json.dumps([out, nobody]))
+    from social.models import Block
+    with app.app_context():
+        db.session.add(Block(blocker_id=juno[0], blocked_id=kit[0]))
+        db.session.commit()
+    across = [hear(name(a), w).status_code for w in (owner, kit)], Asks(kit).c.get(f"/api/skribls/{sid_of(pid)}", base_url=BASE).status_code
+    other = with_song(a, who=owner)
+    also = hear(name(a), kit).status_code
+    Asks(owner).ask(f"/p/{other}/delete", {})
+    with app.app_context():
+        db.session.execute(sa.delete(Block).where(Block.blocker_id == juno[0]))
+        db.session.commit()
+    check("across a block it is as gone as its drawing is, and heard again in somebody else's that they may see", across == ([200, 404], 404) and also == 200, json.dumps([across, also]))
+    from skribl import set_post_visibility
+    with app.test_request_context("/", base_url=BASE):
+        set_post_visibility(sid_of(pid), "private", author_id=juno[1])
+        db.session.commit()
+    mine = [hear(name(a), w).status_code for w in (None, owner, juno)]
+    keeps = hear(name(a), juno).headers["Cache-Control"]
+    check("one that only its maker may see is heard by its maker alone, and kept by nobody", mine == [404, 404, 200] and keeps == "private, no-store", json.dumps([mine, keeps]))
+
+
+@part(6)
+def _():
+    a = wav("nine")
+    with_song(a)
+    r = hear(name(a))
+    tag = r.headers.get("ETag")
+    again = hear(name(a), **{"If-None-Match": tag or "x"})
+    check("it is handed out as what it is, and asked about every time: unchanged, nothing is sent again", r.status_code == 200 and r.data == a and r.headers["Content-Type"].startswith("audio/wav") and r.headers["X-Content-Type-Options"] == "nosniff" and r.headers["Cache-Control"] == "private, no-cache" and again.status_code == 304 and not again.data, json.dumps([r.status_code, len(r.data), dict(r.headers).get("Cache-Control"), again.status_code, len(again.data)]))
+    first, rest, past = hear(name(a), Range="bytes=0-1"), hear(name(a), Range="bytes=1000-"), hear(name(a), Range=f"bytes={len(a) + 5}-")
+    check("a piece of it where a piece is asked for, as an iPhone asks before it plays one", (first.status_code, first.data, first.headers.get("Content-Range")) == (206, a[:2], f"bytes 0-1/{len(a)}") and (rest.status_code, rest.data) == (206, a[1000:]) and past.status_code == 416, json.dumps([first.status_code, first.headers.get("Content-Range"), rest.status_code, len(rest.data), past.status_code]))
+
+
+@part(7)
+def _():
+    a, b = wav("ten"), wav("eleven")
+    was = with_song(a)
+    kinds, STORE._kinds = STORE._kinds, ()
+    try:
+        new = with_song(b)
+        doc, keys = kept(new)
+        check("the version to go back to puts no song there: a new one stays in its drawing", url(b) in doc and keys == [] and name(b) not in songs(), json.dumps([len(doc), keys]))
+        heard = hear(name(a)).data == a
+        back = Asks(owner).post("/posts", {"words": "", "draw_back": was, "payload": drawing(lines=MINE)})["post"]
+        here = url(a) in kept(back)[0]
+        _, at = kept(was)
+        edit = Asks(juno).post(f"/p/{was}/edit", {"payload": {**drawing(lines=MINE), "frames": [dict(drawing(lines=MINE)["frames"][0], music=dict(tune(a), data="/media/" + at[0]))]}})
+        along = kept(was)
+        check("...and one that is there is heard, drawn back on with the sound in the answer, and carried along by a change that names it", heard and here and edit.get("ok") and along[1] == [name(a)] and "/media/" + name(a) in along[0], json.dumps([heard, here, edit, along[1]]))
+        Asks(juno).ask(f"/p/{was}/delete", {})
+        check("...and it goes with the last that had it", name(a) not in songs(), json.dumps(name(a) in songs()))
+    finally:
+        STORE._kinds = kinds
+
+
+@part(8)
+def _():
+    a = wav("twelve")
+    was = storage._songs_ready.copy()
+    with app.app_context():
+        db.session.execute(sa.text("alter table skribl_songs rename to skribl_songs_aside"))
+        db.session.commit()
+    storage._songs_ready.clear()
+    try:
+        pid = with_song(a)
+        doc, keys = kept(pid)
+        gone = Asks(juno).ask(f"/p/{pid}/delete", {}).status_code
+        with app.app_context():
+            room = room_taken()
+        check("where the table is not there yet a song is posted in its drawing, as ever, and deleted with it, and the Room card counts", url(a) in doc and keys == [] and gone in (200, 302, 303) and hear(name(a)).status_code == 404 and any(p["what"] == "music" or p["what"] == "drawings" for p in room) or not room, json.dumps([len(doc), keys, gone, room])[:400])
+    finally:
+        with app.app_context():
+            db.session.execute(sa.text("alter table skribl_songs_aside rename to skribl_songs"))
+            db.session.commit()
+        storage._songs_ready.clear()
+        storage._songs_ready.update(was)
+
+
+@part(9)
+def _():
+    with app.app_context():
+        was = {p["what"]: p for p in room_taken()}
+    if not was:
+        check("the Room card: this SQLite can't say how large a table is (the postgresql lane asks it)", True)
+        return
+    a = wav("thirteen", 900_000)
+    pids = [with_song(a) for _ in range(3)]
+    with app.app_context():
+        now = {p["what"]: p for p in room_taken()}
+    grew = {k: now[k]["bytes"] - was.get(k, {"bytes": 0})["bytes"] for k in ("music", "drawings")}
+    many = now["music"]["count"] - was.get("music", {"count": 0})["count"], now["drawings"]["count"] - was["drawings"]["count"]
+    check("the Room card says a song's weight once, as music, and its three drawings' as drawings; and how many drawings have one", 850_000 < grew["music"] < 1_100_000 and 0 <= grew["drawings"] < 250_000 and many == (3, 0), json.dumps([grew, many]))
+    for p in pids:
+        Asks(juno).ask(f"/p/{p}/delete", {})
+
+
+R.end(10)
