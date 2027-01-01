@@ -82690,3 +82690,23 @@ TOOLS KEPT on `cal/lab-iphone-engine`: harness/lab/words (`probe.py`, the paper'
 STALENESS, CHECKED: START-HERE's rows (the sharp picture's has draw-backs now), its opening block and "Known-open"; FUTURE 6az; MISSION (247 quotes, as WORKING-AGREEMENTS says too: nothing new was said of the mission); INTEGRATION; SOCIAL-SITE 175 and 176; harness/README; the device checklist; docs/COLOR-TOKENS.md (made again with the door); NEXT-SESSION.md.
 BRANCHES. Merged, and the owner's to delete: `cal/bar-from-the-first-moment`, `cal/handoff-dec31-night`, `cal/your-picks-and-the-paper`, `cal/the-whole-starter-message`, and those the handoffs before this one name. KEPT: `cal/the-pen`, `cal/blooby-blank`, `cal/lab-iphone-engine`, `cal/speed-rigs`, `cal/lab-names`. OPEN: `cal/wonderful-fermi-b0ov3b`.
 
+## After v331 -- A Bloob's paper is as tall as its words, pulled longer by its lower edge, or picked in Size (Dec 31, 9:45 to about 11:45 PM; FUTURE.md 6az, "THE PAPER'S SIZE"; THE OWNER: "canvas size should be pickable or expandable too", and "Yes to all" to how it was drawn)
+
+WHAT IT IS FOR: what is seen while writing is what people will see. A few words are a small paper on Home and not a tall one with a few words on it, and a poem has the room it needs.
+
+NOW, ONLY WHERE THE PAPER IS THE WORDS' OWN (a Bloob's door, with nothing drawn):
+- IT BEGINS AS TALL AS A FEW LINES and grows a line at a time, its lower edge gliding there. Its top never moves, no letter is ever another size, and no line breaks anywhere else. Past the window's foot, or 9:16, it scrolls.
+- ITS LOWER EDGE IS PULLED by the grip the drawers have, even while writing. It rests at 16:9, 4:3, 1:1 and 9:16, the name over the finger, and stops at its words. Left between two of them, that is the least it is, and it goes on growing.
+- OR IT IS PICKED, in Size, under the letters' own. Each of these is a step of Undo; the edge is a slider to a screen reader, and has keys.
+
+WHAT WAS ASKED, TWICE. The picks were theirs at 9:42 PM. Whether to put it on Blooby beside the door was asked with its film (10:46 PM, "A Bloob's paper", https://claude.ai/artifact/AoSEu9apMYD29keSNaE8Up), and again at 11:16 PM: "Shall I put the paper from the film on blooby.app too, for you alone for now?" Their next words, at 11:22 PM, were "Then new session", which is not a yes to it, and is not taken for one. "WHAT FILM OF PAPER?" (10:57 PM) was Cal's doing: a page was named in a question without saying what it was. A THING IS SAID BEFORE IT IS NAMED.
+
+FOUND WHILE MAKING IT:
+- A LETTER'S SIZE IS KEPT AS A SHARE OF THE PAPER'S SHORTER SIDE, and that side moves now. So it is held by the width while it is written, and said as a share only as it is kept. A narrower window makes the paper taller with nothing written, and the letters would have come back larger: found by a break that stayed green, and a row asks it.
+- A PULL WAS HEAVY ON A SLOW PHONE (83 ms a frame at its worst tenth, on a processor slowed six times): every move wrote the words out again. Their ink goes along as it is now, and nothing is written again until the edge is let go of: 16.7.
+- TWO LOOPS WITH NO END in one evening, both from a height that was not a whole number: the paper asked for a size, was given one a hair off, and asked again. It is said in whole units, and a hair is not a change.
+- THE iPHONE'S ENGINE HANDS OVER A NEW SIZE A FRAME LATE, so the words stood off the middle for a frame as the paper grew under them. They are laid out by whoever moves the edge, at once.
+- THE NAME OVER THE FINGER WAS IN THE WRONG WEIGHT: a browser throws away the whole of `font: 650 14px/1.2 inherit`, and says nothing. Two more lines of ours say it that way (`signed.css`, the Appear row's buttons; one in `styles.css`): left as they are, since everybody has seen them so.
+
+CHECKED: `verify_bloobpaper.py`, eight parts. Twenty-five breaks, each red at its own row; three had stayed green at first, and each is a row now: a low phone, which would begin a drawing in another shape; the window made narrower; and the edge read while the finger is still on it, since letting go puts it right.
+
