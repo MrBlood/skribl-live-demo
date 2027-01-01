@@ -228,7 +228,7 @@
          something and this one IS something, and a screen reader should hear
          the difference. Its twin lives in the compact strip's ⋯ menu; both
          must exist or the control vanishes at one size class. #}
-        <button type="button" class="pb" id="pbDraw" role="switch" aria-checked="false" title="Draw this page on" aria-label="Draw this page on"><span class="pb-glyph" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1 9.5-9.5a2 2 0 0 0-3-3L5 16l-1 4z"/></svg></span><span class="pb-tx">Draw</span></button>
+        <button type="button" class="pb" id="pbDraw" role="switch" aria-checked="false" title="Draw this page on" aria-label="Draw this page on"><span class="pb-glyph" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1 9.5-9.5a2 2 0 0 0-3-3L5 16l-1 4z"/></svg></span><span class="pb-tx lbl-own">Draw</span></button>
         {# LOOP and KEEP UNDER (Blooby's card). Loop acts on the span or this
          page and steps x2 -> x3 -> x4 -> 2 s -> 4 s -> 6 s -> Forever -> off on
          the loop itself; Keep under is a state of THIS page, so a switch. Their
@@ -241,7 +241,7 @@
       <div class="flip-speeds" id="flipSpeeds"><span class="seg" id="flipSpeedSeg" role="group" aria-label="Watching speed"><span class="seg-slider"></span><button type="button" data-rate="0.25">¼×</button><button type="button" data-rate="0.5">½×</button><button type="button" data-rate="1" class="on">1×</button><button type="button" data-rate="2">2×</button><button type="button" data-rate="4">4×</button></span></div>
       {# THE ADD ROW IN THE PAGE (the calm open, part 2): here from the first frame, so the row under the canvas is
          as tall as it will be before flip.js comes; flip.js wires it (buildStrip) and makes it only if a page lacks it. #}
-      <div class="addcol"><button class="addbtn" id="addcopy" title="Add a page that copies this one, so you can nudge and redraw"><svg class="addbtn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Duplicate</button><button class="addbtn mini" id="addblank" title="Add an empty page"><svg class="addbtn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Blank</button><button class="addbtn mini" id="addinbetween" title="Add one drawing halfway between this page and the next"><svg class="addbtn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6v12"/><path d="M19 6v12"/><path d="M12 8.5v7"/></svg>Tween</button><button class="addbtn mini" id="addtween" title="Show the movement between two drawings, the way a long exposure catches a moving puppet"><svg class="addbtn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6v12"/><path d="M14 7.5v9" opacity=".5"/><path d="M10.5 9v6" opacity=".3"/><path d="M7.5 10v4" opacity=".18"/><path d="M5 11v2" opacity=".1"/></svg>Smear</button></div>
+      <div class="addcol"><button class="addbtn" id="addcopy" title="Add a page that copies this one, so you can nudge and redraw"><svg class="addbtn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="lbl">Duplicate</span></button><button class="addbtn mini" id="addblank" title="Add an empty page"><svg class="addbtn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="lbl">Blank</span></button><button class="addbtn mini" id="addinbetween" title="Add one drawing halfway between this page and the next"><svg class="addbtn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6v12"/><path d="M19 6v12"/><path d="M12 8.5v7"/></svg>Tween</button><button class="addbtn mini" id="addtween" title="Show the movement between two drawings, the way a long exposure catches a moving puppet"><svg class="addbtn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6v12"/><path d="M14 7.5v9" opacity=".5"/><path d="M10.5 9v6" opacity=".3"/><path d="M7.5 10v4" opacity=".18"/><path d="M5 11v2" opacity=".1"/></svg>Smear</button></div>
       <div class="strip" id="strip"></div>
     </div>
 
@@ -348,13 +348,13 @@
         <button type="button" class="tool-btn active pen-swoosh-btn" id="penToolBtn" data-tool="pen"
                 aria-label="Pen — tap again for colour and brush, drag sideways for size" title="Draw — tap again for colour and brush, drag sideways for size; shortcut P">
           <canvas class="pen-swoosh" id="penSwoosh" aria-hidden="true"></canvas>{% with width='2.8' %}{% include 'skribl/_skribl_pen_first.html' %}{% endwith %}
-          <span class="tool-btn-label">Pen</span>
+          <span class="tool-btn-label lbl-own">Pen</span>
         </button><button type="button" class="tool-btn" id="eraserToolBtn" data-tool="eraser" aria-label="Eraser" title="Erase &mdash; scales with your brush size (2&times;, 3&times; or 5&times;, set in the Draw menu); shortcut E">
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(-0.4 -1.5)"><path d="m7 21-4.3-4.3a2 2 0 0 1 0-2.8l9.6-9.6a2 2 0 0 1 2.8 0l5.6 5.6a2 2 0 0 1 0 2.8L13 21"/><path d="M22 21H7"/><path d="m5.3 11.3 8.7 8.7"/></g></svg>
-          <span class="tool-btn-label">Eraser</span>
+          <span class="tool-btn-label lbl-own">Eraser</span>
         </button><button type="button" class="tool-btn" id="shapeToolBtn" data-tool="shape" aria-label="Shape" title="Draw a line, rectangle, oval, polygon or words &mdash; the kind picker opens above the tool; hold Shift for square/circle" hidden>
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.3 10a.7.7 0 0 1-.626-1.079L11.4 3a.7.7 0 0 1 1.198-.043L16.3 8.9a.7.7 0 0 1-.572 1.1Z"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h7M17.5 14v7"/></svg>
-          <span class="tool-btn-label">Shape</span>
+          <span class="tool-btn-label lbl-own">Shape</span>
         </button>{# The shelf's overflow cell. Flip has more tools than its shelf has
           cells, so at the start it is the pen, the eraser and this, and Shape is
           in the tray: said here, as the first frame has to have it (Shape's
@@ -362,7 +362,7 @@
           syncToolShelf() owns both hidden attributes, and nothing else may set
           them. verify_earlypen holds the two to one another. #}<button type="button" class="tool-btn tool-more" id="toolMoreBtn" aria-haspopup="dialog" aria-controls="toolTray" aria-expanded="false" aria-label="More tools" title="More tools">
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14.5 12 8.5l6 6"/></svg>
-          <span class="tool-btn-label">Tools</span>
+          <span class="tool-btn-label lbl-own">Tools</span>
         </button>
       </div>
       {# The colour ring that sat here is gone, as on the Pad: the pen swoosh shows

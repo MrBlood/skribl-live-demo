@@ -40,6 +40,13 @@
       if (t && t.isConnected && !t.disabled) t.click();
     });
   });
+  {#- FULL SCREEN'S BUTTON, on a computer: there from the first frame where the browser can (lib/drawfull.js asks the same), and the row in its place;
+      the whole row slid 28px aside when the button joined it, every open. And not there where its file never came. #}
+  var full = D.getElementById('drawFullBtn'), R = D.documentElement;
+  if (full && (D.fullscreenEnabled || D.webkitFullscreenEnabled) && (R.requestFullscreen || R.webkitRequestFullscreen)) {
+    full.hidden = false;
+    D.addEventListener('DOMContentLoaded', function () { if (!full.hasAttribute('data-up')) full.hidden = true; });
+  }
   var nib = D.querySelector('.pen-first'), line, brush;
   try { brush = localStorage.getItem('skribl_brush'); } catch (e) { /* the pen */ }
   var look = { marker: [1.55, .72], pencil: [.62, .9, '2.2 1.3'], airbrush: [2.6, .6] }[brush];

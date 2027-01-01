@@ -178,7 +178,8 @@ def opened(br, place, hold=True, ctx=None, view=None, path=None, kept=None, quer
         pg.add_init_script("(() => { if (!sessionStorage.__put) { sessionStorage.__put = 1; for (const [k, v] of %s) localStorage.setItem(k, v); } })()" % json.dumps(kept))
     errs = []
     pg.on("pageerror", lambda e: errs.append(str(e)))
-    held = Held(pg, f"**/{js}*") if hold else None
+    # (`hold="all"`: every script but the two the page lays itself out with, so the frame there is is the first one on any machine.)
+    held = Held(pg, (lambda u: ".js" in u and not any(k in u for k in ("chromefit", "canvassizes"))) if hold == "all" else f"**/{js}*") if hold else None
     pg.goto(BASE + (path or at) + query, wait_until="commit")
     waited(pg, PAPER, cid)
     return c, pg, held, Finger(pg), errs
@@ -661,7 +662,7 @@ with sync_playwright() as p:
         for name, bar in (("the Pad", ".toolbar"), ("Flip", ".flip-tools")):
             for theme in ("light", "dark"):
                 for where, view in (("a phone", PHONE), ("a desk", DESK)):
-                    c, pg, held, f, errs = opened(b, name, view=view, kept=[["skribl_theme_v1", theme]])
+                    c, pg, held, f, errs = opened(b, name, view=view, hold="all", kept=[["skribl_theme_v1", theme]])
                     pg.wait_for_timeout(350)
                     clip = pg.evaluate("(q) => { const r = document.querySelector(q).getBoundingClientRect(); return { x: 0, y: r.top, width: innerWidth, height: r.height }; }", bar)
                     was = Image.open(io.BytesIO(pg.screenshot(clip=clip))).convert("RGB")
@@ -688,7 +689,7 @@ with sync_playwright() as p:
         for name, bar, size in (("the Pad", ".toolbar", 5), ("Flip", ".flip-tools", 7)):
             apart, dry = {}, None
             for brush in ("marker", "pencil", "airbrush", "watercolor"):
-                c, pg, held, f, errs = opened(b, name, kept=[["skribl_brush", brush]])
+                c, pg, held, f, errs = opened(b, name, hold="all", kept=[["skribl_brush", brush]])
                 pg.wait_for_timeout(350)
                 clip = pg.evaluate("() => { const r = document.getElementById('penToolBtn').getBoundingClientRect(); return { x: r.left, y: r.top, width: r.width, height: r.height }; }")
                 was = Image.open(io.BytesIO(pg.screenshot(clip=clip))).convert("RGB")
