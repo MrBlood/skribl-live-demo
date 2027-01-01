@@ -8,7 +8,7 @@ pickable or expandable too", and their yes to how it was drawn, Dec 31). Only wh
    3. PULLED: it goes with the finger, the words in its middle; rests at each shape the Pad has, its name over the finger; is never shorter than its words; and goes on
       growing after. Undo takes it back.
    4. PICKED, in Size: each shape is that shape; more words than it holds scroll; and As you write.
-   5. KEPT: gone and come back to, it is the height it was and of the kind it was, from its first frame, and no letter is another size.
+   5. KEPT: gone and come back to, it is the height it was and of the kind it was, from its first frame, and no letter is another size; and by Draw's door too.
    6. ITS OTHER SIDE: turned to with nothing written it is a paper to draw on, in the shape a drawing begins in; with words it stays; drawn on, it keeps its size, and
       there is no edge to pull and no shape to pick. New begins another.
    7. THE DOOR PRESSED WHERE NOTHING WAS BEGUN, after Draw's, makes it one; the pill alone does not.
@@ -211,20 +211,20 @@ with sync_playwright() as p:
                   max(off) <= 2.1 and len({t for _y, _h, t, _n in seen}) == 1 and all(len(v) == 1 and abs(list(v)[0] - names[n]) <= 1.5 for n, v in rest.items()) and {"4:3"} <= set(rest), json.dumps([round(max(off), 1), {k: list(v) for k, v in rest.items()}, {k: round(v) for k, v in names.items()}]))
             check(f"{where}: ...let go of there it is that shape, the words in its middle and no other size", abs(at["tall"] - to) <= 1.5 and at["grows"] == 0 and abs(at["mid"]) <= 2 and abs(at["cap"] - was["cap"]) <= .03 and abs(at["kept"] - was["kept"]) <= .02, json.dumps([was, at]))
             s.pg.evaluate("() => document.getElementById('blUndoBtn').click()")
-            s.pg.wait_for_timeout(450)
+            still(s)
             back = s.pg.evaluate(AT)
             s.pg.evaluate("() => document.getElementById('blRedoBtn').click()")
-            s.pg.wait_for_timeout(450)
+            still(s)
             again = s.pg.evaluate(AT)
             check(f"{where}: ...Undo takes that back, and not a word with it; Redo puts it there again", abs(back["tall"] - was["tall"]) <= 1 and [back["grows"], back["text"]] == [1, was["text"]] and abs(again["tall"] - at["tall"]) <= 1 and [again["grows"], again["text"]] == [0, at["text"]], json.dumps([back, again]))
             s.pg.evaluate("() => document.getElementById('blUndoBtn').click()")
-            s.pg.wait_for_timeout(450)
+            still(s)
             # Where the ink is, as painted, off where the words are said to be: with a finger on the edge, and let go of.
             s.pg.evaluate("() => { const P = CanvasRenderingContext2D.prototype, f = P.stroke; window.INKED = 0; P.stroke = function () { INKED++; return f.apply(this, arguments); }; const s = document.createElement('style'); s.textContent = '.bl-caret { visibility: hidden !important }'; document.head.append(s); }")
             pull(s, 96, go=False)
             inked, out = s.pg.evaluate("() => INKED"), [ink_off(s)]
             s.pg.mouse.up()
-            s.pg.wait_for_timeout(450)
+            still(s)
             out.append(ink_off(s))
             check(f"{where}: under the finger nothing is written out again: its ink goes along as it is, and is where the words are, there and let go of", inked == 0 and abs(out[0] - out[1]) <= 1 and max(out) <= 7, json.dumps([inked, out]))      # (a letter's own top is not quite a capital's)
             held = s.pg.evaluate(AT)
@@ -237,7 +237,7 @@ with sync_playwright() as p:
             long = s.pg.evaluate(AT)
             low = min(h for _y, h, _t, _n in pull(s, -700, go=False, each=SAY))      # (...with the finger still on it, and let go of)
             s.pg.mouse.up()
-            s.pg.wait_for_timeout(350)
+            still(s)
             least = s.pg.evaluate(AT)
             check(f"{where}: pushed up, it stops at its words", least["scroll"] <= 1 and long["tall"] > more["tall"] + 12 and abs(least["tall"] - more["tall"]) <= 2 and abs(low - more["tall"]) <= 2 and abs(least["cap"] - was["cap"]) <= .03, json.dumps([more["tall"], long["tall"], low, least]))
             s.ctx.close()
@@ -287,6 +287,14 @@ with sync_playwright() as p:
                 at = s.pg.evaluate(AT)
                 same = ("y", "units", "grows", "cap", "edge", "side", "text")
                 check(f"{where}, {kind}: gone and come back to, it is as it was, from its first frame, and no letter another size", [was[k] for k in same] == [at[k] for k in same] and abs(was["tall"] - at["tall"]) <= 1 and max(was["scroll"], at["scroll"]) <= 1 and abs(first[0] - at["y"]) <= 1 and abs(first[2] - at["tall"]) <= 1 and abs(at["kept"] - was["kept"]) <= .02, json.dumps([was, first, at]))
+                if kind == "picked":
+                    # (By Draw's door, which knows nothing of a Bloob: only what was kept with the words says whose paper it is.)
+                    s.pg.goto(BASE + DRAWN, wait_until="commit")
+                    ready(s, DRAWN)
+                    s.pg.wait_for_function("() => window.SkriblSides && !SkriblSides.moving() && SkriblSides.side() === 'bloob'", timeout=20000)
+                    still(s)
+                    at = s.pg.evaluate(AT)
+                    check(f"{where}, {kind}: ...and by Draw's door it is the words' own paper still, in that shape, with its edge to pull", [was[k] for k in same] == [at[k] for k in same] and abs(was["tall"] - at["tall"]) <= 1, json.dumps([was, at]))
                 s.ctx.close()
 
     @part(6)
@@ -352,7 +360,7 @@ with sync_playwright() as p:
         s.pg.evaluate("() => document.querySelector('.bl-edge').focus()")
         for key in ("ArrowDown", "PageDown", "End", "Home"):
             s.pg.keyboard.press(key)
-            s.pg.wait_for_timeout(420)
+            still(s)
             seen.append(s.pg.evaluate(SAYS))
         h = [x[6] for x in seen]
         check("the edge is a slider: its name, its height in words, and its keys: a step, a longer one, as tall as it goes, and as tall as the words",
@@ -427,7 +435,7 @@ with sync_playwright() as p:
                     if more:
                         s.pg.click('.sp-side[data-side="bloob"]')
                         s.pg.wait_for_function("() => window.SkriblSides && !SkriblSides.moving() && SkriblSides.side() === 'bloob'", timeout=20000)
-                        s.pg.wait_for_timeout(350)
+                        still(s)
                         at = s.pg.evaluate(AT)
                         got[name, size_] += [s.pg.evaluate(BOX), at["edge"], at["kept"] / min(size_), s.pg.evaluate("() => 'grows' in JSON.parse(localStorage.getItem('skribl_autosave_v1'))")]
                     s.ctx.close()

@@ -82711,5 +82711,57 @@ FOUND WHILE MAKING IT:
 - A PAGE OPENED BEFORE AN UPDATE GETS THE NEW FILES, and the new ones asked things of it that it had never heard of: its words' side was gone until it was opened again. `verify_padbloob` 7 asks that of a page with no keeper at all, and was red; a row asks it now of a page from the day before. Both of these were found by suites about other things, run because this change touches their files.
 - THE NAME OVER THE FINGER WAS IN THE WRONG WEIGHT: a browser throws away the whole of `font: 650 14px/1.2 inherit`, and says nothing. Two more lines of ours say it that way (`signed.css`, the Appear row's buttons; one in `styles.css`): left as they are, since everybody has seen them so.
 
-CHECKED: `verify_bloobpaper.py`, ten parts. Thirty-five breaks, each red at its own row; three had stayed green at first, and each is a row now: a low phone, which would begin a drawing in another shape; the window made narrower; and the edge read while the finger is still on it, since letting go puts it right.
+CHECKED: `verify_bloobpaper.py`, ten parts. Thirty-five breaks, each red at its own row; four had stayed green at first, and each is a row now: a low phone, which would begin a drawing in another shape; the window made narrower; the edge read while the finger is still on it, since letting go puts it right; and a paper picked in Size come back to by Draw's door, where only what was kept with the words says whose it is.
 
+## A drawing added to a post shows itself in Make, whatever it is made of (Jan 1)
+
+Found walking a signed-out person's Bloob through Make, and no fault of the Bloob's: where the picture should be, Make said "This Skribl is not wired up." An ordinary drawing did the same on blooby.app, if playing it needs a part of the player's that comes for such drawings alone: a watercolor's water, a paper's grain, a softened photo, colors changed after. A composer hands a drawing over and asks for Play in the same breath. The player, still waiting for the part, looked for an address to fetch the drawing from, found none, and gave up for good. Whoever's page had met one like it already never saw it, which is why nobody had said so. Nothing was lost by it: the post went as it should.
+
+So one that is handed over is on its way, as one that is fetched is, and Play waits for it (`handed`, skribl/static/inlineplayer.js). If another is handed over meanwhile, that one stays.
+
+CHECKED. Two rows in verify_inline, the part held back by a switch: both red on the player as it was, in those very words. Seen on a practice site, signed out, with a watercolor and with a grained paper, before and after. What a post's own player costs a host goes up by 128 bytes, its reason beside the number.
+
+## After v331 -- A Bloob posted: on its own, or in front of a drawing (Jan 1, 2027, midnight to about 4 AM; FUTURE.md 6az, the second of the five pieces; THE OWNER, Dec 31: "a bloob should post without art behind it. Also, you should be able to post bloob first, with art behind it. Either way.")
+
+WHAT IT IS FOR: somebody with something to say and nothing to draw has a place here that is not a caption. And where the words are the thing, they are what people meet, with the drawing behind them to be found.
+
+NOW:
+- ON ITS OWN. Write, and Post is there. The sheet has the words in their picture, a title, and Post, and is only as tall as that.
+- WHICH SIDE IS IN FRONT: the one that was begun first, until the round button beside the sheet's picture turns the paper over ("In front / Bloob"). Theirs from the pictures; kept with the piece.
+- MET, IT IS ALREADY WRITTEN, and a tap writes it out (theirs, Dec 31: "Already written if bloob is in front"). Its maker's name is written last, and takes the words to the drawing, by the way that was picked, gone the other way.
+- THE DOOR IS EVERYBODY'S with it, signed in or not (`bloob_door` is gone, as its own record said it would be).
+
+MADE OF ONE IDEA, read off the code the night before: A POST'S PICTURE IS OF WHAT IS IN FRONT. The card, the small one and the sharp one are of the words, so Home at rest, a quote, a tile, Activity, a link in a message and the Studio had them with no place taught what a Bloob is. What had to be taught was who plays, and what is said.
+
+CAL'S PICKS IN THE MAKING, each until the owner says otherwise:
+- Under words in front the drawing is a breath of itself, or what the way has made of it: in Evening a Bloob in front is a night sky. Nobody asked for that; it is what Evening is, met from its other end.
+- "Words appear" is "Your drawing appears" then, and each way says what it does from there. Nothing wraps words in front: they are what shows before Play.
+- A PAPER THAT IS THE WORDS' OWN HAS A FOOT, .18 of its width, free under them: on a card the button stands there, and it stood on the last line without it. It was in the pictures they said yes to ("the pill's own room under its last line"), and not in the paper as it was first built. So it is there while they write, too: the sixth line makes the paper taller where the seventh did.
+- One that goes past its paper goes to nothing at its foot, so it is plain that there is more, and the button is on no word.
+- Edit post, and a copy of one in Make, open on the side that is in front; the button there says "Edit Bloob", and the one that plays it stands under its words.
+- EVERYTHING CALLS IT WHAT IT IS. Signed out, Make asks "Post your Bloob?" and not "your drawing". In the Studio a piece that is only words is "Bloob", and when it was begun, until it has a name, and its button says Keep writing. Its ⋯ says "Change your words" and "Copy Bloob link", and has no Describe it where there is no drawing to describe. How it works says "Words are enough".
+- A DRAWING CAN BE PUT BEHIND ONE THAT IS POSTED ALREADY, from Edit post, and taken away again. It was on the list of what was still to be talked through, and it came by itself: Edit post opens both sides. To be said to them with the film, and taken out if they would rather not.
+- No pen on a Bloob alone until its own piece; on one in front of a drawing the pen answers the drawing, as it does everywhere.
+- Words kept "Just for me" with their drawing taken away are all there is to post, and for everybody: the sheet says so ("You kept these just for you. In a post, anyone can read them."), and nothing is posted unsaid.
+
+FOUND WHILE MAKING IT, and none of it ever on Blooby but where it says so:
+- WHERE A POST PLAYS BY ITSELF THE EMPTY DRAWING PLAYED, under words nobody had asked for yet: its page says play before what plays them has come. The press is kept for them. A link's Play had the same hole, found by reading the change cold: on a slow line the hidden drawing would have started under its words' picture.
+- THE SIXTH LINE OF A POEM WAS LOST UNDER THE BUTTON where a drawing had been put behind it, for the paper keeps its size once it is drawn on. Every picture of it had looked right: the line faded, as a long one's should. The suite counts ink before and after it is written out, and said 20,552 dots where there were 29,414. A FADE IS ALSO A WAY TO HIDE A MISTAKE.
+- THE BUTTON CHANGED ITS WORDS UNDER THE FINGER that had pressed it, and after Evening it kept the night's glass over a white paper. It changes once it is out of sight, and reads the ground that is there.
+- A PICTURE ASKED FOR BEFORE THE LETTERS HAD COME WAS OF AN EMPTY PAPER, and would have been posted so. Plain letters stand in until they come, and where they cannot come at all.
+- "WRITE SOMETHING FIRST", TO SOMEBODY WHO HAD: with the words' files still on their way the page has not heard of what was typed. The press waits for them, and is pressed.
+- THE STUDIO SHOWS A PIECE THAT IS ONLY WORDS AS AN EMPTY PAPER WITH A BUTTON TO PLAY IT, under "Drawing" and "Keep drawing". This one is live (asked of that day's own code), and goes with the rest.
+- A LIGHT FRAME ROUND THE NIGHT. A post's box keeps a pixel round its picture in the paper's own color, so in Evening there was a cream line round the sky, white as paint on a dark page. It is the owner's "Look at the canvas border" (Nov 21) again, and live as well, wherever a drawing is turned to its words in Evening. Found in a picture made for the film, by looking. Chrome was put right in one go; the iPhone's engine still had a hair of it, where two edges meet, and was asked again.
+- THE ANSWER TO THAT, MADE WITH A CLOCK OF ITS OWN, WAS WRONG TOO. The edge faded to the night in .4 s, beside a sky that takes its own three, and the suite that watches the evening land went red for it, on GitHub and not here. It is the sky now: the same hours, asked at every frame, within two parts in 255 of what is painted beside it.
+- A PICTURE IN MAKE THAT SAID "THIS SKRIBL IS NOT WIRED UP." It was no Bloob's fault, and has its own entry.
+- A SAID THING READ AS A YES: the site answers a maker which side is in front, "bloob" or "skribl", and three places asked only whether something had been said. An old post being changed would have been taken for one with its words in front.
+- A box put round the sheet's picture, for the button to stand beside, moved the two tabs of a host that gives no names by 11px. It takes no part in the layout now until there is a button.
+- A PICTURE MADE TO BE READ COULD HAVE COST THE PIECE. The Studio shows words off the small picture a draft is kept with, 240px and soft. Made 800, a paper full of the smallest letters came to 308,000 letters of data where a draft may have 200,000, and the whole save would have been refused for its picture. Measured before it was kept, and bounded: the widest that is under 90,000.
+
+CHECKED. `verify_bloobfront.py`, new, twelve parts and a hundred and one rows, nearly every post in it made by the editors themselves. Eighty-nine breaks, each red at its own row; five had stayed green at first, and each is a row now: a paper its words fill, a found word off its line, the picture a tile shows, and the button's own place, twice. Every suite of the site's, and what the change touches: COUNTS_HERE. GitHub's whole run of it: COUNTS_GITHUB. The iPhone's engine: COUNTS_WEBKIT. NOT TESTED: a real iPhone in a hand, or Windows; Apple's own iPhone was asked about the paper, and not about this.
+TWO REDS OF THE CHECKS' OWN, and what they say: one measured the sheet's picture against the box it is in, and that box takes no room now (`display: contents`); one counted on a page having nothing of words yet, and had. AND A "DATABASE IS LOCKED" THAT WAS THE CHECK ITSELF, asking every fifth of a second what was kept while the save was being written: a check waits for the page's own sign.
+
+LEARNED
+- FILM THE PICTURES AT NIGHT TOO, AND LOOK AT THE EDGES. Two of tonight's finds were in stills made for the owner's page, with every row green.
+- WALK IT SIGNED OUT. Make's first page there has nothing of the site's on it yet, so whatever comes late comes late there. That walk found a fault of the player's that had nothing to do with words.
+- WHAT IS ADDED TO SAVE IS WEIGHED AT ITS WORST, before it is kept: not a poem, but a full paper of the smallest letters.
