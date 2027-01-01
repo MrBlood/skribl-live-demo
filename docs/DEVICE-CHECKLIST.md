@@ -1175,6 +1175,7 @@ the row under the drawing.
 - [ ] The paper is as tall as a few lines. Write a fifth line, and a sixth → its lower edge comes down for each, and nothing else moves. All of it is over the keyboard until it is longer than that.
 - [ ] Put a finger on the grip at its lower edge and pull → the keyboard goes, the edge is under your finger, and it rests at 4:3, 1:1 and 9:16 with the name over your finger. Let go → the words are in its middle.
 - [ ] Undo → the height it was. Push the edge up → it stops at your words.
+- [ ] Keep writing with the keys up, eight lines or ten → the line you're on is always over the tools, and the paper goes on under them.
 - [ ] Size → Letters, and under it Paper: As you write, 16:9, 4:3, 1:1, 9:16. Each of them, and back.
 - [ ] ×, and Bloob again → the same height.
 - [ ] Turn to Pad and draw a line, and back → the same paper, and no grip any more.

@@ -408,8 +408,10 @@
       if (Math.abs(by) > 1 && !still.matches && page.animate) page.animate([{ transform: 'translateY(' + by + 'px)' }, { transform: 'none' }], { duration: ms, easing: 'cubic-bezier(.2,.85,.25,1)' });
     }
     // How much of the paper can be seen (null: all of it): the rest is under a phone's keyboard and the tools on it.
+    // (A paper that grows is as tall as it is on its way to being: asked of the one who makes it so, since the words on it are laid out only once it is there.)
+    function high() { return near ? Math.round(hooks.size().height * k) : paper.clientHeight; }
     function seen(px) {
-      var y = view.scrollTop, tallest = paper.clientHeight, to = px != null && px < tallest ? Math.max(60, px) + 'px' : '';
+      var y = view.scrollTop, tallest = high(), to = px != null && px < tallest ? Math.max(60, px) + 'px' : '';
       if (view.style.height === to) return;
       view.style.height = to;
       point(); follow(true); paint();      // (with a drawer up nobody is writing, and the words are still what it is about)
@@ -682,7 +684,7 @@
       undo: function () { if (lastWhy && last) { lastWhy = ''; } back(past, ahead); if (hooks.changed) hooks.changed('words'); },
       redo: function () { back(ahead, past); if (hooks.changed) hooks.changed('words'); },
       can: function () { return { undo: past.length > 0, redo: ahead.length > 0 }; },
-      seen: seen,
+      seen: seen, high: high,
       // The least a paper of its own can be and hold every word of it, in its units.
       needs: function () { return Math.round((rows.length * LINE + 2 * OVER) * cap); },
       // The top of the paper as it is written, on somebody's own canvas (a draft's small picture, where nothing is drawn).
@@ -700,7 +702,8 @@
    * its own (a tablet's cover) takes no room, and then everything stays where it is.
    * AND A DRAWER IN THE KEYBOARD'S PLACE (the same yes: "Aa puts the styles in the keyboard's place"): the tools stand on it as they do on the
    * keys, and the bar stays, since there is room for it. A paper that fits between the two stands in the middle of the room there is; a
-   * taller one goes on under the tools (.bl-under).
+   * taller one goes on under the tools (.bl-under). ONE THAT GROWS AS IT IS WRITTEN ON SAYS SO (lib/bloobside.js taller), or its sixth line went in
+   * among the tools, and its seventh under them (Apple's own iPhone, Dec 31).
    * IN A FRAME OVER A PAGE (a post's editor) the keyboard is the page's to say, and a frame is told nothing of it: so it is asked of the outermost
    * window there is, and read in this one's own px (lib/textwrite.js outer).
    *   o: { bar, stage, dock }  what moves (the stage holds the paper);  bloob  the one written on;  note(words)  for a report;
@@ -727,7 +730,7 @@
       if (v && (v.offsetTop || framed && W.scrollY !== home)) W.scrollTo(0, home);
     }
     function set(foot, keys, top0) {      // (`top0`: where what can be seen begins, in a frame whose page a phone has moved)
-      var c = document.body.classList, at = within(sheet, o.stage), h = sheet.offsetHeight, y = top0 || 0;
+      var c = document.body.classList, at = within(sheet, o.stage), h = o.bloob.high(), y = top0 || 0;
       var bar = laid(o.bar) + o.bar.offsetHeight, floor = foot - o.dock.offsetHeight - AIR, away = keys && floor - y - bar < LEAST;
       c.toggle('bl-typing', keys); c.toggle('bl-tray', !keys);
       if (away) to(o.bar, -(bar + AIR), true); else to(o.bar, y);

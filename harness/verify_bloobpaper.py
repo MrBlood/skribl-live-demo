@@ -13,6 +13,8 @@ pickable or expandable too", and their yes to how it was drawn, Dec 31). Only wh
       there is no edge to pull and no shape to pick. New begins another.
    7. THE DOOR PRESSED WHERE NOTHING WAS BEGUN, after Draw's, makes it one; the pill alone does not.
    8. WITHOUT A MOUSE: the edge is a slider, with a name, a value in words, and keys.
+   9. ON A PHONE WITH ITS KEYS UP: the line being written is over the tools, however long the poem; the tools stand on the page, with none of the paper in among
+      them; and a shape picked in Size's drawer is stood by its own height.
 
 A site of its own (harness/namesite.py). BLOOBPAPER_ONLY=<n>[,<m>] runs those parts; BLOOBPAPER_ENGINE asks another engine.
 """
@@ -37,6 +39,13 @@ AT = """() => { const r = canvasWrap.getBoundingClientRect(), b = document.query
     kept: k ? +(k.size * Math.min(authoredW, authoredH)).toFixed(2) : null, text: (bloob.kept() || {}).text || '' }; }"""
 # At every frame, by its own clock: the paper's top, its height, and where its first line stands.
 FILM = """() => { window.FILM = []; const r = canvasWrap, go = (t) => { const b = r.getBoundingClientRect(); FILM.push([t, b.top, b.height]); if (!window.CUT) requestAnimationFrame(go); }; window.CUT = false; requestAnimationFrame(go); }"""
+
+# A phone's keys, stood in for (verify_bloob.py 10 has the same): what can be seen is that much less. And where everything stands over them.
+KEYS = """(() => { const v = window.visualViewport; window.KB = 0; const h = Object.getOwnPropertyDescriptor(VisualViewport.prototype, 'height').get; Object.defineProperty(v, 'height', { get: () => h.call(v) - window.KB });
+  window.keysUp = (n) => { window.KB = n; v.dispatchEvent(new Event('resize')); }; })()"""
+STAND = """() => { const q = (e) => document.querySelector(e).getBoundingClientRect(), p = q('.canvas-wrap'), d = q('#toolBar'), n = SkriblSides.words.now(), v = document.querySelector('.bl-view'), g = q('.bl-edge'), on = document.elementFromPoint(g.left + g.width / 2, g.bottom - 11);
+  return { bar: Math.round(q('.header').bottom), top: Math.round(p.top), foot: Math.round(p.bottom), tools: [Math.round(d.top), Math.round(d.bottom)], line: Math.round(n.rows[n.rows.length - 1].y * n.k + .4 * n.cap * n.k - v.scrollTop + p.top),
+    grip: !!on && on.classList.contains('bl-edge'), under: document.body.classList.contains('bl-under'), typing: document.body.classList.contains('bl-typing') }; }"""
 
 
 def opened(b, path=WORDS, hold=False, **kw):
@@ -328,4 +337,53 @@ with sync_playwright() as p:
               and all(x[3] <= x[4] <= x[5] for x in seen) and s.pg.evaluate("() => document.activeElement.className") == "bl-edge", json.dumps(seen))
         s.ctx.close()
 
-    R.end(9)
+    @part(9)
+    def _():
+        def among(s, at):
+            """How much of the paper's own color shows in among the tools, in px: they stand on the page."""
+            im = Image.open(io.BytesIO(s.pg.screenshot(clip={"x": 20, "y": at["tools"][0] + 6, "width": 362, "height": max(1, min(at["tools"][1], 812) - at["tools"][0] - 12)}))).convert("RGB")
+            paper = s.pg.evaluate("() => getComputedStyle(document.querySelector('.bl-paper')).backgroundColor.match(/\\d+/g).slice(0, 3).map(Number)")
+            return sum(1 for v in im.getdata() if max(abs(x - y) for x, y in zip(v, paper)) <= 2) // 4
+        s = See(b, before=lambda q: q.ctx.add_init_script(KEYS), **dict(PHONE, color_scheme="dark"))
+        s.pg.goto(BASE + WORDS, wait_until="commit")
+        ready(s)
+        s.pg.evaluate("() => { SkriblSides.words.start(); keysUp(403); }")      # (the owner's own: 403 of 812)
+        s.pg.wait_for_timeout(600)
+        seen = []
+        for n, t in enumerate((LINES * 2)[:10]):
+            if n:
+                s.pg.keyboard.press("Enter")
+            s.pg.keyboard.type(t)
+            s.pg.wait_for_timeout(430)
+            at = s.pg.evaluate(STAND)
+            at["among"] = among(s, at)
+            seen.append(at)
+        check("with a phone's keys up, ten lines written one by one: the one being written is over the tools, every time, and the paper's top never moves",
+              all(x["typing"] and x["line"] <= x["tools"][0] and x["tools"][1] <= 409 for x in seen) and len({x["top"] for x in seen}) == 1 and seen[-1]["foot"] > 409, json.dumps([[x["line"], x["tools"][0], x["foot"]] for x in seen]))
+        check("...and where the paper goes on under them they stand on the page, with none of it in among them, and no grip", all(x["under"] == (x["foot"] > x["tools"][0]) and x["among"] == 0 and x["grip"] == (not x["under"]) for x in seen) and {x["under"] for x in seen} == {True, False},
+              json.dumps([[x["foot"], x["tools"][0], x["under"], x["among"], x["grip"]] for x in seen]))
+        for _n in range(7):
+            s.pg.keyboard.press("Shift+Home")
+            s.pg.keyboard.press("Backspace")
+            s.pg.keyboard.press("Backspace")
+        s.pg.wait_for_timeout(500)
+        few = s.pg.evaluate(STAND)
+        few["among"] = among(s, few)
+        s.pg.evaluate("() => { document.activeElement.blur(); keysUp(0); }")
+        s.pg.wait_for_timeout(600)
+        rest = s.pg.evaluate(STAND)
+        check("...and seven of them taken out again it is over the tools, whole, its grip there; the keys gone, all of it is where it was", not few["under"] and few["foot"] <= few["tools"][0] and few["grip"] and few["among"] == 0 and rest["top"] == seen[0]["top"] and rest["foot"] - rest["top"] == few["foot"] - few["top"] and not rest["typing"], json.dumps([few, rest]))
+        got = {}
+        for name in ("16:9", "9:16", "1:1", "As you write"):
+            size(s, name)
+            s.pg.wait_for_timeout(300)
+            at = s.pg.evaluate(STAND)
+            at["among"] = among(s, at)
+            got[name] = at
+        fits = {n: x["foot"] - x["top"] <= x["tools"][0] - x["bar"] - 8 for n, x in got.items()}
+        mid = {n: abs((x["top"] - x["bar"]) - (x["tools"][0] - x["foot"])) for n, x in got.items()}
+        check("a shape picked in Size's drawer, in the keys' place: one that fits stands in the middle of the room there is, and one that does not is under the bar, and goes on under the tools", all(x["under"] == (not fits[n]) and x["among"] == 0 and (mid[n] <= 10 if fits[n] else 0 <= x["top"] - x["bar"] <= 8) for n, x in got.items()) and set(fits.values()) == {True, False},
+              json.dumps([{n: [x["bar"], x["top"], x["foot"], x["tools"][0], x["under"], x["among"]] for n, x in got.items()}, fits]))
+        s.ctx.close()
+
+    R.end(10)
