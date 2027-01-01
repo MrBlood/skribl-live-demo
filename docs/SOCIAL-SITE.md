@@ -9307,8 +9307,12 @@ stands on them, for there is nothing to turn to, and their maker is not asked to
 **Everywhere else its picture goes** it is the words already: a quote ("writes itself"), a tile, Activity, a link's picture. To a screen reader a Bloob in front is what it says, then "Play Juno's Bloob", and
 the drawing is described once it is turned to. A tile of one doesn't say how long the drawing behind it took.
 
-**Changed, or posted again**, it opens on the side that is in front. In Make its button is "Edit Bloob", and under it "Its words are in front". In the Studio a piece that is only words so far stands as its
-words, and is released from there.
+**Changed, or posted again**, it opens on the side that is in front. In Make its button is "Edit Bloob", and under it "Its words are in front"; and the one that plays it stands under its words, in the
+room their paper leaves there. Written signed out, Make asks "Post your Bloob?", and it is there when they have come in. In the Studio a piece that is only words so far stands as its words, is called one
+("Bloob", and when it was begun, until it is named), says Keep writing, and is released from there (`list_drafts`' `line.words`).
+
+**A paper's edge is what is on it.** A post's box keeps a pixel round its picture, in the paper's own color, so in Evening there was a light frame round the night, a white one on a dark page. The box wears
+the night there now (lib/evening.js `edge`), with a drawing in front as well; and one that rests with its words in front runs to its edge itself.
 
 **Drawing back** is on the drawing behind, where there is one, as on any; there is no pen on a Bloob alone until its own piece (the fifth).
 
