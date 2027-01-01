@@ -498,17 +498,20 @@
   }
 
   /* ---- helpers --------------------------------------------------------- */
-  function thumbFrom(canvas) {
+  // (Words on their own are read off it: finer, _skribl_bloob_keep.html `small`, and never so heavy that a piece would be refused for its picture, skribl/drafts.py.)
+  function thumbFrom(canvas, w) {
     if (!canvas || !canvas.width) return null;
+    w = w || canvas.fine || THUMB_W;
     try {
       var t = doc.createElement('canvas');
-      t.width = THUMB_W;
-      t.height = Math.max(1, Math.round(canvas.height * THUMB_W / canvas.width));
+      t.width = w;
+      t.height = Math.max(1, Math.round(canvas.height * w / canvas.width));
       var x = t.getContext('2d');
       x.fillStyle = '#0d0f14';
       x.fillRect(0, 0, t.width, t.height);
       x.drawImage(canvas, 0, 0, t.width, t.height);
-      return t.toDataURL('image/jpeg', 0.72);
+      var u = t.toDataURL('image/jpeg', 0.72);
+      return w > THUMB_W && u.length > 90000 ? thumbFrom(canvas, Math.max(THUMB_W, Math.round(w / 1.6))) : u;
     } catch (e) { return null; }
   }
   function ago(iso) {

@@ -458,8 +458,17 @@
         w = [!global.SkriblRecolorPlay && RECOLOR_SRC && Array.isArray(f.recolors) && f.recolors.length && need(RECOLOR_SRC),
              !global.SkriblPhotoBlur && BLUR_SRC && (f.photo || {}).blur > 0 && need(BLUR_SRC),
              !global.SkriblGrain && GRAIN_SRC && grainOf(p, f) && need(GRAIN_SRC),
-             !global.SkriblWatercolor && WATER_SRC && anyWater(p) && need(WATER_SRC)].filter(Boolean);
+             !global.SkriblWatercolor && WATER_SRC && anyWater(p) && need(WATER_SRC),
+             !global.SkriblBloobWatch && TWO_SRC && wordsOf(p) && need(TWO_SRC.split(' ')[1])].filter(Boolean);
     return w.length > 1 ? Promise.all(w) : w[0];
+  }
+  /* A DRAWING NOT POSTED YET, WITH ITS WORDS IN FRONT (a host's composer:
+   * FUTURE.md 6az), is played as it will be met: they write themselves. (A
+   * posted one's never come with it: lib/twosides.js asks for them.) */
+  function wordsOf(p) { var b = (p || {}).bloob; return b && b.front === 'bloob' && b.as; }
+  function asMet(p) {
+    var as = wordsOf(p), W = global.SkriblBloobWatch, f = framesOf(p || {})[0] || {};
+    return as && W ? W.played(W.lay(W.front(as), .11), as.page, { background: f.background, music: f.music }) : p;
   }
   /* A module this player fetches for some posts alone (the recolours', the
    * paper's, its tune's, a softened photo's): once for the page, and on,
@@ -1033,7 +1042,7 @@
        * nothing to play. The newest handed over is the one that stays.) */
       adopt: function (p) {
         var w = handed = needs(p);
-        if (w) handed = w = w.then(function () { if (handed === w) { handed = null; adopt(p); } return handed || payload; }); else adopt(p);
+        if (w) handed = w = w.then(function () { if (handed === w) { handed = null; adopt(asMet(p)); } return handed || payload; }); else adopt(asMet(p));
       },
       /* TRANSPORT, for a surface that is allowed one. A post is not — see
        * inlineplayer.css — but the profile's Skribls tab is a page ABOUT the
@@ -1144,7 +1153,11 @@
       ground: function () { return under ? under.color : null; },
       /* FOR ITS LINES TO BE LIFTED OFF IT (lib/signedname.js): `load` brings the drawing and plays nothing, one at rest keeping its picture; `parts`,
        * what there is of it now, whoever asks putting it together. */
-      load: function () { return (loading ? arriving : load()).then(function () { if (state === 'idle' && hasPoster) canvas.hidden = true; }); },
+      load: function () { return (loading ? arriving : load()).then(function () { if (state === 'idle' && hasPoster) canvas.hidden = true; return payload; }); },
+      /* ITS WORDS IN FRONT (lib/twosides.js): its picture was of them, and they are here; what is under them is the drawing, finished, and what its button
+       * says is the drawing's again. `lost`: they did not come, and a tap asks for them again. */
+      bare: function () { if (poster) poster.remove(); poster = null; hasPoster = canvas.hidden = false; renderIdle(); tell(); },
+      lost: function (no) { if (no) fail('retry'); else if (failed === 'retry') unfail(); },
       parts: function () {
         var at = lastShown || 0;
         return { rest: state === 'idle', still: hasPoster && poster, ink: canvas, size: size, next: timeline && timeline[drawn], flip: flipFrames && at, page: flipFrames ? flipFrames[at.index || 0] : payload && framesOf(payload)[0] };
@@ -2481,6 +2494,16 @@
     var bare = brief || says;
     var made = says && !info.by && RL.madeOver ? RL.madeOver(info.over) : '';
     if (made) says += ', ' + made;
+    // (Words in front say what a press does with them, until they are here: bare. Then it is the drawing's time, in the glass of its own ground, once the button is gone from over them.)
+    var its = [says, bare], first = info && playEl && info.says;
+    if (first) says = bare = first;
+    function tell() {
+      if (first) setTimeout(function () {
+        if (says !== first) return;      // (its line has opened, and says it)
+        says = its[0]; bare = its[1]; me.says = says && its;
+        if (says) { fitSays(); tone(); } else { playEl.removeChild(playEl.lastChild); mark('is-says', false); }
+      }, 240);
+    }
     /* ...and a wrapped box's Open tag says them too (W7: lib/wrapopen.js
      * card()), or the time alone where they do not fit. */
     me.says = says && [says, bare];
@@ -2520,8 +2543,8 @@
      * screen). A card that cannot be read (another origin's, say) keeps the
      * light glass. */
     function tone() {
-      if (!poster) return;
-      if (!poster.naturalWidth) { poster.addEventListener('load', function () { if (far) later(tone); else tone(); }, { once: true }); return; }
+      if (!poster && !first) return;
+      if (poster && !poster.naturalWidth) { poster.addEventListener('load', function () { if (far) later(tone); else tone(); }, { once: true }); return; }
       var px = readCard(0.2, 0.78, 0.6, 0.22, 8, 4), L = 0, dk = 99, lt = 99, j, g;
       if (!px) return;   // tainted or unreadable: the light glass
       for (j = 0; j < px.length; j += 4) {
@@ -2559,16 +2582,17 @@
      * the console every site page is checked against. A sample this small
      * is the CPU's anyway (lib/eyedropper.js asks the same). */
     function readCard(x, y, w, h, cw, ch) {
-      if (!poster || !poster.naturalWidth) return null;
+      var of = poster || first && canvas, w0 = of && (of.naturalWidth || of.width);      // (words in front were its picture: what is under them is on its canvas, over its ground)
+      if (!w0) return null;
       try {
-        var d = poster._d || [0, 0, CARD_W, CARD_H], k = poster.naturalWidth / CARD_W, c = doc.createElement('canvas'), g, px, i;
+        var d = poster ? poster._d || [0, 0, CARD_W, CARD_H] : [0, 0, w0, of.height], k = poster ? w0 / CARD_W : 1, c = doc.createElement('canvas'), g, px, i;
         c.width = cw; c.height = ch;
         g = c.getContext('2d', { willReadFrequently: true });
-        g.drawImage(poster, (d[0] + d[2] * x) * k, (d[1] + d[3] * y) * k, d[2] * w * k, d[3] * h * k, 0, 0, cw, ch);
+        g.drawImage(of, (d[0] + d[2] * x) * k, (d[1] + d[3] * y) * k, d[2] * w * k, d[3] * h * k, 0, 0, cw, ch);
         for (px = g.getImageData(0, 0, cw, ch).data, i = 3; i < px.length && !px[i]; i += 4);
-        if (i >= px.length) return null;
+        if (i >= px.length && poster) return null;
         g.globalCompositeOperation = 'destination-over';
-        g.fillStyle = '#fff'; g.fillRect(0, 0, cw, ch);
+        g.fillStyle = !poster && under && under.color || '#fff'; g.fillRect(0, 0, cw, ch);
         return g.getImageData(0, 0, cw, ch).data;
       } catch (e) { return null; }
     }
@@ -2657,8 +2681,16 @@
     }
 
     var two = el.previousElementSibling;
-    var ways = !two ? null : two.hasAttribute('data-skribl-two') ? TWO_SRC : two.hasAttribute('data-skribl-name') ? TWO_SRC + ' ' + NAME_SRC : null;
-    if (ways) Promise.all(ways.split(' ').map(need)).then(function () { if (global.SkriblTwoSides) global.SkriblTwoSides.card(el, me, two, line); });
+    var ways = !two ? null : two.matches('[data-skribl-two], [data-skribl-words]') ? TWO_SRC : two.hasAttribute('data-skribl-name') ? TWO_SRC + ' ' + NAME_SRC : null;
+    if (ways) {
+      var here = Promise.all(ways.split(' ').map(need)).then(function () { if (global.SkriblTwoSides) global.SkriblTwoSides.card(el, me, two, line); });
+      /* WORDS IN FRONT: the drawing is never what a press plays, nor a page that plays by itself. Asked before there is anything to play them
+       * with, they are waited for (`ours`: the drawing's own two, for when it is turned to). */
+      if (two.matches('[data-front], [data-skribl-words]')) {
+        me.off = 1; me.ours = { play: me.play, toggle: me.toggle };
+        me.play = me.toggle = function () { var was = me.play; here.then(function () { if (me.play !== was) me.play(); }); };
+      }
+    }
     applySound();
     applyLoop();
     return me;

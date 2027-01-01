@@ -2124,11 +2124,23 @@ with sync_playwright() as sp:
     #   103,143 B measured.
     # RAISED BY A MEND (Dec 30), +30 B: a drawing's own photo says it has come, to whoever stands on it (a maker's name, which
     #   chose its ink for the bare paper before that and kept it). 103,173 B measured.
+    # RAISED (a drawing's words in front of it, or posted on their own, Jan 1;
+    #   FUTURE.md 6az: the owner's "a bloob should post without art behind it.
+    #   Also, you should be able to post bloob first"), +1,380 B, all
+    #   inlineplayer.js: a box that rests on its words says "writes itself",
+    #   and is asked to play before what writes them has come, so the press is
+    #   kept for them and the drawing under them never stirs; once they are
+    #   here its picture is the drawing's own and its button says what the
+    #   drawing's does, in the glass of its own ground, and not before it is
+    #   out of sight; words that did not come are asked for by a tap, as a
+    #   drawing's data is; and a drawing not posted yet with its words in front
+    #   plays as it will be met. What lays them, and turns the paper, is not
+    #   here (lib/twosides.js, for such a box alone). 104,553 B measured.
     # RAISED BY A MEND (Jan 1), +128 B: a drawing a host hands over before a
     #   part it needs has come (a watercolor's, a grained paper's) is waited
     #   for, where its composer had "This Skribl is not wired up." in the
-    #   drawing's place for good. 103,301 B measured.
-    EMBED_RATCHET = 103_301
+    #   drawing's place for good. 104,681 B measured.
+    EMBED_RATCHET = 104_681
     # THE RATCHET MEASURES DISPLAY, NOT COMPOSE, and the two are separate costs
     # paid by separate pages. Excluded here and measured on its own below:
     #   feed.js          the PREVIEW PAGE's own script (fetch the listing, clone

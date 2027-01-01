@@ -1143,7 +1143,8 @@ with sync_playwright() as p:
         # height it has) against the picture's, the strip of the drawing's
         # ground left at each side, its height, and centred in its row.
         PIC = """() => { const f = document.getElementById('postPreview'), i = document.getElementById('postPreviewImg');
-          const r = f.getBoundingClientRect(), ir = i.getBoundingClientRect(), p = f.parentElement, ps = getComputedStyle(p), pr = p.getBoundingClientRect();
+          const r = f.getBoundingClientRect(), ir = i.getBoundingClientRect(), at = (e) => getComputedStyle(e).display === 'contents' ? at(e.parentElement) : e,      // (the row it is in: what only holds it takes no room)
+                p = at(f.parentElement), ps = getComputedStyle(p), pr = p.getBoundingClientRect();
           const drawn = Math.min(ir.width, ir.height * i.naturalWidth / i.naturalHeight);
           const l = r.left - (pr.left + parseFloat(ps.paddingLeft)), rt = (pr.right - parseFloat(ps.paddingRight)) - r.right;
           return { strip: Math.round((ir.width - drawn) / 2 * 10) / 10, w: Math.round(r.width * 10) / 10, h: Math.round(r.height * 10) / 10,

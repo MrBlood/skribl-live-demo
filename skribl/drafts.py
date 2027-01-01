@@ -36,7 +36,7 @@ from .creation import SkriblRejected
 from .deletion import SkriblNotFound
 from .describing import read_payload
 from .models import SkriblDraft, SkriblPost, normalise_user_id, session
-from .bloobs import bloob_for, remembered
+from .bloobs import bloob_for, only_words, remembered
 from .pictures import picture_for
 from .studiolink import page_studio
 from .validation import (MAX_AUDIO_BYTES, MAX_IMAGE_BYTES, _media_words, _payload_kind, _payload_line,
@@ -327,6 +327,10 @@ def _draft_line(payload):
     # the owner's "Yes" to a released piece's line on a piece in progress).
     if out.get("begins") and isinstance(line.get("play"), int) and line["play"] > 0:
         out["play"] = line["play"]
+    # AND WHETHER IT IS WORDS AND NOTHING ELSE, a Bloob on its own, so a list
+    # calls it what it is ("Keep writing", and not "Keep drawing").
+    if only_words(payload):
+        out["words"] = True
     return json.dumps(out, separators=(",", ":")) if out else None
 
 
@@ -618,7 +622,7 @@ def draft_from_post(public_id, author_id):
     # the editor writes them from their look.)
     words = bloob_for(public_id, author_id)[1]
     if words:
-        payload["bloob"] = {k: words[k] for k in ("v", "text", "look", "for", "comes", "place") if k in words}
+        payload["bloob"] = {k: words[k] for k in ("v", "text", "look", "for", "comes", "place", "front") if k in words}
     # ...and what it shows, for somebody who can't see it (telling.py).
     if post.told:
         payload["told"] = post.told

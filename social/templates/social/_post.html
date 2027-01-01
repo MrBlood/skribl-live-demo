@@ -117,7 +117,9 @@
     and what showed there was the box's waiting colour: a band of lilac
     between the picture and its one line, bright round a drawing on dark
     paper. The box takes the drawing's own ground instead (Skribl says it:
-    sk.ground), as a Gallery tile's does (_gallery.html plate_ground), so the
+    sk.ground), as a Gallery tile's does (_gallery.html plate_ground, which
+    stands round a still picture: of words in the evening that is a night,
+    and a player's box is the night or the day by itself), so the
     picture runs to its line. Not known (a drawing withheld, or not
     described yet): the waiting colour, as before. #}
 {% macro own_ground(sk) -%}
@@ -150,7 +152,7 @@ Play {{ name|first_name }}’s {{ 'Flip' if sk and sk.kind == 'flip' and what ==
     for a drawing Skribl plays; one the site plays itself (`sk.api`, two
     hands) is the site's picture, with no paper of Skribl's to take off. #}
 {%- set wrap = sk.wrap if sk and not sk.api else none -%}
-{%- if sk and sk.canvas_w %}{{ skribl_inline(p.skribl_id, canvas_w=sk.canvas_w, canvas_h=sk.canvas_h, line_info=sk.line, bp=skribl_bp, line_waits=waits, marks=marks, full=true, full_meta=fm, api=sk.api, poster=sk.poster_sharp or sk.poster, poster_whole=sk.poster_sharp, label=say.label, told=say.told, wrap=wrap, sharp=sk.sharp, comes_off=sk.comes_off, ground=sk.ground, bloob=sk.bloob if not sk.api else none, bloob_at=bloob_at, signed=sk.signed) }}
+{%- if sk and sk.canvas_w %}{{ skribl_inline(p.skribl_id, canvas_w=sk.canvas_w, canvas_h=sk.canvas_h, line_info=sk.line, bp=skribl_bp, line_waits=waits, marks=marks, full=true, full_meta=fm, api=sk.api, poster=sk.poster_sharp or sk.poster, poster_whole=sk.poster_sharp, label=say.label, told=say.told, wrap=wrap, sharp=sk.sharp, comes_off=sk.comes_off, ground=sk.ground, bloob=sk.bloob if not sk.api else none, bloob_at=bloob_at, signed=sk.signed, front=sk.front if not sk.api else none, behind=say.behind) }}
 {%- else %}{{ skribl_inline(p.skribl_id, bp=skribl_bp, line_waits=waits, marks=marks, full=true, full_meta=fm, api=sk.api if sk else none, poster=sk.poster if sk else none, label=say.label, told=say.told, wrap=wrap) }}{% endif %}
 {%- endmacro %}
 
@@ -289,6 +291,8 @@ Play {{ name|first_name }}’s {{ 'Flip' if sk and sk.kind == 'flip' and what ==
     words and what is written already (yours alone: nobody else's page says
     them but aloud). -#}
 {%- if c.tell %} data-tell="{{ c.tell }}" data-told="{{ c.sk.told or '' }}"{% endif %}
+{#- WITH ITS WORDS IN FRONT, or nothing but them (FUTURE.md 6az), the ⋯ calls it a Bloob (posts.js, `data-of-words` and `data-of-alone`). -#}
+{%- if c.sk and c.sk.front %} data-front="{{ c.sk.front }}"{% endif %}
 {#- POST AGAIN (DECISIONS.md, "Edit post, part two"; the Edit post mock's fourth
     answer): on your own post with a drawing of your own (never a draw-back,
     which holds somebody else's lines too), not taken down, the repost sheet's
@@ -375,10 +379,10 @@ Play {{ name|first_name }}’s {{ 'Flip' if sk and sk.kind == 'flip' and what ==
     draw-backs are out of sight, and it takes you down to them (post.html
     says why; social.css .pp-peek; posts.js). #}
 {% macro answers_line(c, foot=false) -%}
-{%- from 'social/_gallery.html' import plate_frame, plate_ground with context -%}
+{%- from 'social/_gallery.html' import plate_frame with context -%}
 <a class="db-peek{% if foot %} pp-peek{% endif %}" href="{{ '#dbTitle' if foot else url_for('social.post_backs', public_id=c.post.public_id) }}"{% if foot %} data-pp-peek{% endif %} aria-label="{{ c.answers.label }}">
   <span class="db-tiles" aria-hidden="true">
-  {%- for t in c.answers.tiles %}<span class="db-ti"{{ plate_ground(c.sk) }}>
+  {%- for t in c.answers.tiles %}<span class="db-ti"{{ own_ground(c.sk) }}>
     {%- if t.tile %}<img src="{{ t.src }}" alt="" loading="lazy" decoding="async">
     {%- else %}<span class="db-ti-plate" style="{{ plate_frame(c.sk) }}"><img src="{{ t.src }}" alt="" loading="lazy" decoding="async"></span>{% endif -%}
   </span>{% endfor -%}
@@ -482,7 +486,7 @@ Play {{ name|first_name }}’s {{ 'Flip' if sk and sk.kind == 'flip' and what ==
       {#- EDIT POST, first, on your own post (its card's data-edit): the
           words, the drawing or its wrap; where Wrap it again was, which
           moved inside the edit (posts.js EDIT POST, compose.js EDITING). #}
-      {% if me %}<button class="post-act mu-act" type="button" data-act="edit" hidden>{{ ic.pen(fit=true) }}<span class="mu-words"><b>Edit post</b><span class="mu-say">Change the drawing, words or wrap. Hearts and comments stay.</span></span></button>{% endif %}
+      {% if me %}<button class="post-act mu-act" type="button" data-act="edit" hidden>{{ ic.pen(fit=true) }}<span class="mu-words"><b>Edit post</b><span class="mu-say" data-of-drawing="Change the drawing, words or wrap. Hearts and comments stay." data-of-alone="Change your words. Hearts and comments stay.">Change the drawing, words or wrap. Hearts and comments stay.</span></span></button>{% endif %}
       {#- DESCRIBE IT (the owner's Yes, Dec 30), under it: what the drawing shows, in a few words of its maker's, for somebody who can't see it.
           It raises the same small place as the Post sheet's own row (#tellSheet, below). #}
       {% if me %}<button class="post-act mu-act" type="button" data-act="describe" aria-haspopup="dialog" aria-controls="tellSheet" hidden>{{ ic.page_of_words() }}<span class="mu-words"><b>Describe it</b><span class="mu-say">A few words, read aloud to somebody who can’t see it.</span></span></button>{% endif %}
@@ -496,7 +500,7 @@ Play {{ name|first_name }}’s {{ 'Flip' if sk and sk.kind == 'flip' and what ==
           on a post with a drawing, the drawing's own link, the art alone,
           playing full screen, whose page leads back to this post (app.py
           _site_brand); posts.js shows it where the card has a drawing. #}
-      <button class="post-act mu-act" type="button" data-act="copy-art" hidden>{{ ic.art_link() }}<span class="mu-words"><b>Copy drawing link</b><span class="mu-say">Just the drawing, playing full screen.</span></span></button>
+      <button class="post-act mu-act" type="button" data-act="copy-art" hidden>{{ ic.art_link() }}<span class="mu-words"><b data-of-drawing="Copy drawing link" data-of-words="Copy Bloob link">Copy drawing link</b><span class="mu-say" data-of-drawing="Just the drawing, playing full screen." data-of-words="Just the Bloob, writing itself full screen.">Just the drawing, playing full screen.</span></span></button>
       <button class="post-act" type="button" data-act="share">{{ ic.share() }}<span>Share…</span></button>
       {#- QUIET THIS POST (quiet.py; the owner's "all yes" to Talking,
           mocked): on any post, yours or theirs; once quiet, "Hear about this
@@ -716,6 +720,7 @@ Play {{ name|first_name }}’s {{ 'Flip' if sk and sk.kind == 'flip' and what ==
   <span data-word="rp_failed">{{ site_words.failed }}</span>
   <span data-word="copied">{{ site_words.link_copied }}.</span>
   <span data-word="copied_art">Drawing link copied.</span>
+  <span data-word="copied_bloob">Bloob link copied.</span>
   <span data-word="copied_row">Copied</span>
   <span data-word="copied_share">{{ site_words.link_copied }}</span>
   <span data-word="copy_by_hand">Here’s the link to copy: {url}</span>

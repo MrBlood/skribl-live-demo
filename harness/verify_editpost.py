@@ -1021,7 +1021,7 @@ with sync_playwright() as p:
                                 " document.querySelector('[data-compose-post]').textContent.trim(),"
                                 " [...document.querySelectorAll('#composeSheet [data-compose-open]')].filter(e => !e.hidden).length]")
             check("put away unsaved: the post as it was, and what Make held for a post of your own is back (its words,"
-                  " Post, and her three doors: this site is hers to run, verify_bloobdoor.py)",
+                  " Post, and its three doors)",
                   back2 == ["My own post, half written", False, "Post", 3] and post_row(post2)["words"] == "A cat at the window."
                   and not post_row(post2)["edited"], f"{back2} {post_row(post2)}")
             press(pg, "#composeSheet [data-compose-cancel]")

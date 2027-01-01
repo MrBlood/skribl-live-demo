@@ -71,6 +71,8 @@
                         hex colour or nothing (describe_posts); nothing known,
                         nothing said, and the box keeps the paper it had
                         (social.css). Never cropped: the drawing stays whole.
+                        Of words in front in the evening, whose picture is a
+                        night sky, that sky (`picture_ground`, Jan 1).
                         Both tiles, one rule.
     plate_fill(sk)      a drawing on a picture keeps its picture at its sides
                         (the owner's "Yes to both, build them", Nov 14): where
@@ -120,7 +122,7 @@
 {%- endmacro %}
 
 {% macro plate_ground(sk) -%}
-{%- if sk and sk.ground %} style="--plate-ground: {{ sk.ground }}"{% endif -%}
+{%- if sk and (sk.picture_ground or sk.ground) %} style="--plate-ground: {{ sk.picture_ground or sk.ground }}"{% endif -%}
 {%- endmacro %}
 
 {#  A drawing's resting picture: Skribl's, or the site's where it has one of

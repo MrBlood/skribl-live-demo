@@ -1284,7 +1284,11 @@ class SkriblPostBloob(SkriblBase):
     is the rest of it: how they are written, to be opened again, and how they
     were, for whoever watches them. `place` is where their maker's name stands
     on the drawing, where a host gives one (bloobs.py place_of): "1 1", or
-    nothing said, is the bottom right.
+    nothing said, is the bottom right. `front` is which side of the paper people
+    meet first: the words' ("bloob", or "alone" where nothing is drawn behind
+    them), or, nothing said, the drawing's. `comes` is by what way they came,
+    as `doc_json` has it: for a page of cards, which never reads that (36 KB
+    for a few lines, and up to 800).
 
     It goes with its post: deletion.py deletes it explicitly, and the ON
     DELETE CASCADE is the net. A post with no words has no row, and a version
@@ -1296,6 +1300,8 @@ class SkriblPostBloob(SkriblBase):
     doc_json = Column(JSON, nullable=False)
     who = Column(String(8), nullable=False)
     place = Column(String(16), nullable=True)
+    front = Column(String(8), nullable=True)
+    comes = Column(String(16), nullable=True)
     created_at = Column(DateTime(timezone=True),
                         default=lambda: datetime.now(timezone.utc), nullable=False)
 

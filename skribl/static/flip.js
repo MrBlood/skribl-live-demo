@@ -1194,14 +1194,16 @@ function wordsWaiting(){
    (A page from just before may have no keeper, or an older one, its files the new ones already: what it has not is said plainly here, and what a
    copy brought is said again.) */
 const bloob = ((ed, b = null) => Object.assign({ goes: false, kept: () => b, laid: (x) => { b = x || null; }, typed: (x) => { b = x; ed.save(); }, real: (x) => x || null,
-  said: () => (b ? { bloob: b } : {}), always: (d) => d, small: () => null, rests() {}, side() {}, again() {}, ready: () => Promise.resolve(), into: (p) => p,
-  told: () => '', tell() {}, over: (d) => ({ told: d.told }),
+  said: () => (b ? { bloob: b } : {}), always: (d) => d, small: () => null, rests() {}, side() {}, again() {}, ready: () => Promise.resolve(), shown: () => Promise.resolve(), into: (p) => p,
+  told: () => '', tell() {}, over: (d) => ({ told: d.told }), front: () => 'skribl', alone: () => false, seen: () => null,
   stays() { return !!this.kept(); } }, window.SkriblBloobKeep && window.SkriblBloobKeep(ed)))({
   // (New's way back would write over them, and has no end: a line drawn ends it too.)
   save: () => { if(clearFramesBackup && clearFramesBackup.media) invalidateClearUndo(); scheduleSave(); },
   soon: () => { if(_flipDirty) saveWhenLifted(); },
   // (No line, no photo, no song, nor one still on its way back.)
   blank: () => !frames.some(f => f.strokes.length) && !flipHasMedia(),
+  bare: () => !frames.some(f => f.strokes.length) && !bgImage && !pendingPhotoMeta,
+  began: () => (flipTakes[0] || {}).at,
   say: (words) => chip(words)
 });
 // Their side is the one that is up: the pages are out of sight, so no key is theirs, and Play is not.
@@ -4939,7 +4941,7 @@ window.addEventListener('blur', ()=> endFlipHold(true));
 // and by the button's disabled state, so the button can never promise what
 // the sheet then refuses (it did: Post was lit on an empty page and answered
 // with a chip). The Pad disables its Post the same way.
-function nothingToShare(){ return frames.length===1 && !frames[0].strokes.length && !bgImage; }
+function nothingToShare(){ return frames.length===1 && !frames[0].strokes.length && !bgImage && !bloob.alone(); }   // (words alone are something to: _skribl_bloob_keep.html)
 const playBtn=document.getElementById('play');
 // The words the desk tooltip shows over Play: Stop while it plays (anything
 // that refreshes the tool state mid-playback must not put "Flip through the
@@ -7596,7 +7598,7 @@ let sharing=false;
    payload is built. One nothing here can make small, too big as it is, throws
    with the words for the sheet (`say`). */
 async function songReady(){
-  await bloob.ready();      // (and how the words on its back are written, for a post that takes them)
+  await bloob.shown();      // (and how the words on its back are written, for a post that takes them, and, in front, how they are seen)
   if(window._skriblDecodePending){ try{ await window._skriblDecodePending; }catch(_){} }
   const PA=window.SkriblPostedAudio, song=_loopNow();
   if(!musicData || !musicEnabled || _db || !PA || !PA.isLong(song)) return;
@@ -7693,7 +7695,7 @@ function buildSharePayload(){
      as the Pad's always went: a draw-back's wrap is kept by the site since
      the owner's 2A (Dec 11), its Wrap a line under it in the composer, and
      its card is the wrap (dbFlat). */
-  const _paper = flipPaperOut();
+  const _paper = bloob.front() === 'bloob' ? null : flipPaperOut();
   if (_paper){ _payload.wrap = Object.assign({}, _payload.wrap || {}, { paper: _paper.json }); _payload.wrapPaper = _paper.picture; }
   if (_paper && _paper.drawing) _payload.wrapPaperDrawing = _paper.drawing;
   if (_paper && _paper.tune) _payload.wrapPaperTune = _paper.tune;
@@ -7752,6 +7754,8 @@ function _shareCardPair(){
     let pick = posterPage();
     if (!pick) return null;
     const page = s => {
+      const words = bloob.seen(Math.round(CW * s));
+      if (words) return words;      // (they are the side in front)
       const { flat, c } = flatAt(s);
       drawFrameTo(c, pick);
       if (window.SkriblWrapPaper) window.SkriblWrapPaper.over(flat);   // its wrapping paper on (lib/wrappaper.js)
@@ -8014,7 +8018,8 @@ var postUI = window.SkriblPostSheet ? window.SkriblPostSheet.attach({
   // drawing's own ground.
   preview: () => {
     try{
-      const pick = posterPage();
+      const pick = posterPage(), words = bloob.alone() ? bloob.seen(CW) : null;
+      if(words) return { src: words.toDataURL('image/png'), ratio: words.width / words.height, bg: bgColor, late: words.plain };
       if(!pick) return null;
       const flat = document.createElement('canvas'); flat.width = CW; flat.height = CH;
       const c = flat.getContext('2d');
@@ -8025,7 +8030,7 @@ var postUI = window.SkriblPostSheet ? window.SkriblPostSheet.attach({
       // was a line on blank paper.
       if(_db && window.SkriblDrawBack){ drawBackdrop(c); window.SkriblDrawBack.inkPage(c, Math.max(0, frames.indexOf(pick)), 1); paintFrame(c, pick.strokes); }
       else drawFrameTo(c, pick);
-      if (window.SkriblWrapPaper) window.SkriblWrapPaper.over(flat);   // its wrapping paper on
+      if (window.SkriblWrapPaper && bloob.front() !== 'bloob') window.SkriblWrapPaper.over(flat);   // its wrapping paper on
       return { src: flat.toDataURL('image/png'), ratio: CW / CH, bg: bgColor };
     }catch(_){ return null; }
   },

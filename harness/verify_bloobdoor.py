@@ -1,9 +1,9 @@
 """A BLOOB'S OWN DOOR: Make's third, beside Draw and Flip, and the paper that opens on its words' side, ready to write (FUTURE.md 6az, "WHERE ONE IS BEGUN"; the
 owner's "Yes, a third door in Make", Dec 31, and their yes to its pictures).
 
-   1. WHO HAS IT: the site's admin alone for now (social/compose.py bloob_door), in Make and the Studio; nobody where a post takes no words.
-   2. THREE DOORS OF ONE SIZE, on a phone, a narrow one and a computer, each its mark, its name and what it does on one line; and the one left where somebody
-      draws back is as it was.
+   1. WHO HAS IT: everybody, signed in or not, in Make and the Studio; nobody where a post takes no words (social/compose.py takes_bloobs).
+   2. THREE DOORS OF ONE SIZE, on a phone, a narrow one and a computer, each its mark, its name and what it does on one line; two, where there are two, as they
+      were; and the one left where somebody draws back is as it was.
    3. ITS FIRST FRAME IS ITS LAST, dot for dot: the paper, the pill at Bloob and the words' own tools, with every script held back, light and dark, phone and
       desk (_skribl_words_first.html is a copy of what lib/bloobside.js makes, and this holds the two together).
    4. TYPED BEFORE ANY FILE HAS COME: it shows, in the middle of the paper; the finger stays in the field as the ink comes; nothing typed is lost, not a letter
@@ -71,28 +71,26 @@ with sync_playwright() as p:
 
     @part(1)
     def _():
+        WHO = (("the admin", owner, "/"), ("a member", juno, "/"), ("signed out", None, "/"), ("a member's Studio", juno, "/studio"))
+
         def has(who, path="/"):
             t = Asks(who).page(path)
-            return ['data-compose-open="bloob"' in t or "side=bloob" in t, "make-three" in t, "It plays back the way you drew it." in t]
-        seen = {"the admin": has(owner), "a member": has(juno), "signed out": has(None), "the admin's Studio": has(owner, "/studio"), "a member's Studio": has(juno, "/studio")}
-        yes, no = [True, True, False], [False, False, True]
-        check("Make has a Bloob's door for the site's admin, in Make and in the Studio, and for nobody else: everybody else's two doors say what they said",
-              seen == {"the admin": yes, "a member": no, "signed out": no, "the admin's Studio": yes, "a member's Studio": no}, json.dumps(seen))
-        got = {}
+            return ['data-compose-open="bloob"' in t or "side=bloob" in t, "make-three" in t, "It plays back." in t and "It moves." in t]
+
+        def ahead():
+            return re.search(r'data-files="([^"]+)"', Asks(juno).page("/")).group(1).replace("&amp;", "&")
+        seen, yes = {n: has(w, p_) for n, w, p_ in WHO}, ahead()
         try:
-            for said in ("1", "0"):
-                app.config["SKRIBL_SOCIAL_BLOOB_DOOR"] = said
-                got[said] = [has(w)[0] for w in (owner, juno, None)]
-            app.config.update(SKRIBL_SOCIAL_BLOOB_DOOR="1", SKRIBL_SOCIAL_BLOOBS="0")
-            got["no words in a post"] = [has(w)[0] for w in (owner, juno, None)]
+            app.config["SKRIBL_SOCIAL_BLOOBS"] = "0"
+            none, no = {n: has(w, p_) for n, w, p_ in WHO}, ahead()
         finally:
-            app.config.pop("SKRIBL_SOCIAL_BLOOB_DOOR"), app.config.pop("SKRIBL_SOCIAL_BLOOBS", None)
-        ahead = {n: re.search(r'data-files="([^"]+)"', Asks(w).page("/")).group(1).replace("&amp;", "&") for n, w in (("the admin", owner), ("a member", juno))}
-        lists = {n: {u.split("?")[0] for u in Asks(owner).page(a).split("\n")} for n, a in ahead.items()}
+            app.config.pop("SKRIBL_SOCIAL_BLOOBS", None)
+        check("Make has a Bloob's door beside Draw and Flip for everybody, signed in or not, and the Studio has it", seen == {n: [True] * 3 for n, _w, _p in WHO}, json.dumps(seen))
+        check("...and nobody has it where a post takes no words: two doors, that say what they do as they say it beside a third", none == {n: [False, False, True] for n, _w, _p in WHO}, json.dumps(none))
+        lists = {n: {u.split("?")[0] for u in Asks(owner).page(a).split("\n")} for n, a in (("with", yes), ("drawn", yes.replace("&side=bloob", "")))}
         words = {"/static/skribl/" + f for f in ("bloob.css", "editor_bloob.js", "lib/bloob.js", "lib/bloobside.js", "lib/bloobwatch.js", "lib/textlook.js")}
-        check("...the words' files come ahead with the Pad's, for whoever has the door (the app's splash, a finger on Make), beside every one that Draw asks for; nobody else is sent them",
-              "side=bloob" in ahead["the admin"] and "side=" not in ahead["a member"] and lists["the admin"] - lists["a member"] == words and lists["a member"] < lists["the admin"], json.dumps([ahead, sorted(lists["the admin"] - lists["a member"])]))
-        check("...everybody's once it is said so, nobody's once it is said not, and nobody's where a post takes no words", got == {"1": [True] * 3, "0": [False] * 3, "no words in a post": [False] * 3}, json.dumps(got))
+        check("...the words' files come ahead with the Pad's (the app's splash, a finger on Make), beside every one that Draw asks for; and not where there is no such door",
+              "side=bloob" in yes and "side=" not in no and lists["with"] - lists["drawn"] == words and lists["drawn"] < lists["with"], json.dumps([yes, no, sorted(lists["with"] - lists["drawn"])]))
 
     DOORS = """() => [...document.querySelectorAll('.cmp-doors .make-door')].filter(e => e.getClientRects().length).map(e => { const r = e.getBoundingClientRect(), q = e.querySelector('.make-words > span'), n = e.querySelector('b'), i = e.querySelector('.make-ic').getBoundingClientRect(), R = document.createRange(); R.selectNodeContents(q);
       return { name: n.textContent, says: q.textContent, box: [r.left, r.top, r.width, r.height].map(v => +v.toFixed(1)), lines: new Set([...R.getClientRects()].map(c => Math.round(c.top))).size, fits: q.scrollWidth <= q.clientWidth + 1 && R.getBoundingClientRect().width <= r.width, under: n.getBoundingClientRect().top >= i.bottom - 1, row: (p => [p.left, p.right])(e.parentElement.getBoundingClientRect()), mark: e.querySelectorAll('svg').length }; })"""
@@ -115,11 +113,15 @@ with sync_playwright() as p:
             s.ctx.close()
         for where, kw in (("a phone", PHONE), ("a computer", DESK2)):
             s = See(b, who=juno, **kw)
-            s.pg.goto(BASE + "/")
+            try:
+                app.config["SKRIBL_SOCIAL_BLOOBS"] = "0"
+                s.pg.goto(BASE + "/")
+            finally:
+                app.config.pop("SKRIBL_SOCIAL_BLOOBS", None)
             make(s)
             d = s.pg.evaluate(DOORS)
-            check(f"{where}: a member's two are as they were, side by side, one size, with what they said",
-                  [x["name"] for x in d] == ["Draw", "Flip"] and [x["says"] for x in d] == ["It plays back the way you drew it.", "A flip book: draw page by page, and it moves."]
+            check(f"{where}: where a post takes no words the two are as they were, side by side, one size",
+                  [x["name"] for x in d] == ["Draw", "Flip"] and [x["says"] for x in d] == ["It plays back.", "It moves."]
                   and all(abs(d[0]["box"][i] - d[1]["box"][i]) <= 1 for i in (1, 2, 3)) and d[1]["box"][0] >= d[0]["box"][0] + d[0]["box"][2] and all(x["fits"] for x in d)
                   and abs(d[0]["box"][0] - d[0]["row"][0]) <= 1 and abs(d[1]["box"][0] + d[1]["box"][2] - d[1]["row"][1]) <= 1, json.dumps(d))
             s.ctx.close()

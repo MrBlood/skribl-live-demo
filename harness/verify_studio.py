@@ -794,7 +794,6 @@ with sync_playwright() as p:
                   " post with words, nor anybody else's art",
                   got_r == want_r and P["words"] not in json.dumps(s["released"]) and P["bart"] not in json.dumps(s["released"]),
                   json.dumps(s["released"])[:500])
-            # (Ana came first, so the site is hers to run, and she has the Bloob's door: verify_bloobdoor.py says for whom. Cy, in 4, has two.)
             check("Start something: Make's own doors, word for word, to the Pad, to Flip and to the Pad's words' side",
                   s["doors"] == [{"href": "/skribl-pad", "words": "Draw It plays back."}, {"href": "/flip", "words": "Flip It moves."},
                                  {"href": "/skribl-pad?side=bloob", "words": "Bloob It writes itself."}],
@@ -823,11 +822,11 @@ with sync_playwright() as p:
             studio(pg)
             c = pg.evaluate(READ_STUDIO)
             close_ctx(ctx, pg)
-            check("nothing yet: Draw and Flip under the head, then one quiet line, \"Room for a quick doodle, or a piece"
+            check("nothing yet: Draw, Flip and a Bloob under the head, then one quiet line, \"Room for a quick doodle, or a piece"
                   " that takes months.\", Blooby looking over his own line on top of it (verify_him 6); no easel, no heading, no wall",
                   not c["easel"] and c["heads"] == [] and not c["works"] and not c["released"]
-                  and c["doors"] == [{"href": "/skribl-pad", "words": "Draw It plays back the way you drew it."},
-                                     {"href": "/flip", "words": "Flip A flip book: draw page by page, and it moves."}]
+                  and c["doors"] == [{"href": "/skribl-pad", "words": "Draw It plays back."}, {"href": "/flip", "words": "Flip It moves."},
+                                     {"href": "/skribl-pad?side=bloob", "words": "Bloob It writes itself."}]
                   and c["order"] == ["page-head", "make-ways", "st-new"]
                   and c["empty"] == "Room for a quick doodle, or a piece that takes months.", json.dumps(c)[:500])
             ctx, pg = browser_as(b, ben, "phone", "light")

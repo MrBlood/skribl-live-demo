@@ -4,11 +4,17 @@
  * pressed is shown on the big one. AND WHERE THE NAME STANDS (the owner's "All yes", Dec 29): it starts at the bottom right, or, where something is drawn
  * or written there, in the quietest corner; a finger slides it anywhere on the paper, and it stands there on the post.
  *
- *   SkriblPostName.on(o) -> { show(on) }
+ * AND WHICH SIDE IS IN FRONT, where there are both (the owner's yes to its picture, Dec 31): a round button beside the picture turns the paper over, and the side
+ * that is up then is the one people will meet first. It begins as the side that was begun first (the keeper's front). The words' side is the picture a post
+ * rests on, where it is in front: what is under them, and they, as they will be.
+ *
+ *   SkriblPostName.on(o) -> { show(on), again(), said(), front(w), laid() }
  *       o.frame, o.img   the picture's frame, and it;  o.name   the name's own button (_skribl_post.html postNameTpl)
  *       o.keep()    the page's keeper of the words (_skribl_bloob_keep.html);  o.page()   the drawing as a post has it, its first page the one in the picture
- *       o.field     the row that asks how they come (#postComes)
+ *       o.field     the row that asks how they come (#postComes);  o.over   the round button (#postOver), or none;  o.turned()  it has been pressed
  *   show(on)       the sheet is open, or something on it has changed: with words, and its picture there to put a name on
+ *   again()        another side is in front now (who the words are for has changed): the paper turns to it;  said()  whether that can be asked has changed
+ *   front(w)       the words as they stand in front, a canvas w px wide; null where they are not, or not here yet;  laid()  a promise of that, where they are
  */
 (function (global) {
   'use strict';
@@ -37,13 +43,15 @@
 
     // The words as they will go, laid on the picture: again wherever they, or how they come, have changed.
     function lay() {
-      var K = o.keep(), d = K.kept(), of = JSON.stringify([d.text, d.look, K.comes()]);
+      var K = o.keep(), d = K.kept(), k = fronts(), of = JSON.stringify([d.text, d.look, K.comes(), k]);
       return K.ready().then(function () { return N.comes({ comes: K.comes() }); }).then(function () {
         if (B && B.of === of) return B;
-        var as = K.written(), L = as && W ? W.lay(as, 0.11) : null, hue = N.laid(L), paper = N.dress();
+        var as = K.written();
+        if (as && W && k) as = W.front(as);
+        var L = as && W ? W.lay(as, 0.11) : null, hue = N.laid(L), paper = N.dress();
         if (B && B.on) B.on.off();
         box.hidden = false; box.textContent = ''; box.style.background = 'rgb(' + (hue ? global.SkriblWays[K.comes()].over(1) : paper).join() + ')';
-        B = { of: of, box: box, laid: L, as: as, text: d.text, player: { state: me.state }, on: W ? W.on(box, { text: d.text, as: as }, { ink: global.SkriblPaperTabs && global.SkriblPaperTabs.ink(paper), wears: hue }) : null };
+        B = { of: of, box: box, laid: L, as: as, text: d.text, player: { state: me.state }, on: W ? W.on(box, { text: d.text, as: as }, { ink: paper[0] * 0.3 + paper[1] * 0.59 + paper[2] * 0.11 < 110 ? '#f6f2ea' : '#1f1b2e', wears: hue }) : null };
         B.view = box.querySelector('.bw-view');
         if (!W) { box.textContent = d.text; }
         box.hidden = !up;
@@ -64,11 +72,69 @@
         N.turn(k, landed);
       });
     }
-    function landed(k) { going = false; up = k; N.say(k); box.hidden = !k; next(); }
+    function landed(k) { going = false; up = k; N.say(k, fronts()); box.hidden = !k; next(); }
     // (Another way was picked while one was being shown: back at the drawing, it has its turn.)
     function next() { if (want !== up) turn(want); else if (!up && again) { again = false; if (!name.hidden) turn(1); } }
     // Back to the drawing at once: it is another, or the sheet has been opened again.
     function reset() { want = 0; page = null; again = false; if (going) return; up = 0; box.hidden = true; N.say(0); N.reset(); }
+
+    /* ---- Which side is in front ---- */
+    var over = o.over, still = global.matchMedia('(prefers-reduced-motion: reduce)');
+    function fronts() { var K = o.keep(); return K.front && K.front() === 'bloob' ? 1 : 0; }      // (a page opened before an update asks nothing of it)
+    // (Just for their maker they are in front of nobody, so nothing asks: but its place is kept, and the picture and the name on it do not move.)
+    function said() {
+      var K = o.keep(), on = !!over && !!K.kept() && !K.alone(), k = fronts();
+      if (!over) return;
+      over.hidden = !on; over.parentNode.classList.toggle('has-over', on); over.classList.toggle('is-off', on && K.who() !== 'all');
+      if (!on) return;
+      over.querySelector('b').textContent = over.getAttribute(k ? 'data-words' : 'data-drawing');
+      over.setAttribute('aria-label', over.getAttribute(k ? 'data-say-words' : 'data-say-drawing'));
+    }
+    // That side is up, and nothing is seen to go.
+    function face(k) {
+      up = want = k; going = false;
+      box.hidden = !k;
+      if (k && B.view) B.view.scrollTop = 0;
+      N.put(k); N.say(k, fronts()); N.place();
+    }
+    // (As the sheet opens on words in front, their picture is the drawing's for as long as they take to be laid: a moment, and they fade in over it.)
+    function begin() {
+      if (!fronts() || up || going) return;
+      going = true;
+      lay().then(function () {
+        if (name.hidden || !fronts() || !frame.isConnected) { going = false; return; }
+        face(1);
+        if (!still.matches && box.animate) box.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: 'ease-out' });
+      });
+    }
+    /* THE PAPER TURNED OVER: round to its edge, where the other side is laid on it, and round again. Nothing on it is ever seen from behind. */
+    function turnOver() {
+      var k = fronts(), half = function (a, b, ms, ease, then) { var m = frame.animate([{ transform: 'perspective(1100px) rotateY(' + a + 'deg)' }, { transform: 'perspective(1100px) rotateY(' + b + 'deg)' }], { duration: ms, easing: ease, fill: 'forwards' }); m.onfinish = function () { then(); m.cancel(); }; };
+      if (going || up === k) return;
+      going = true; want = k;
+      over.setAttribute('aria-busy', 'true');
+      (k ? lay() : Promise.resolve()).then(function () {
+        over.removeAttribute('aria-busy');
+        if (still.matches || !frame.animate) { face(k); return next(); }
+        name.classList.add('is-away');
+        half(0, 90, 170, 'cubic-bezier(.5, 0, .9, .6)', function () {
+          face(k); going = true;
+          half(-90, 0, 260, 'cubic-bezier(.1, .6, .3, 1)', function () { going = false; name.classList.remove('is-away'); if (fronts() !== up) turnOver(); });
+        });
+      });
+    }
+    function anew() { said(); pressed(); if (o.turned) o.turned(); turnOver(); }
+    if (over) over.addEventListener('click', function () { o.keep().face(fronts() ? 'skribl' : 'bloob'); anew(); });
+    function front(w) {
+      var L = B && B.laid, c, x, t;
+      if (!L || !W || !fronts()) return null;
+      c = doc.createElement('canvas'); c.width = w; c.height = Math.round(w * L.page[1] / L.page[0]); x = c.getContext('2d');
+      x.fillStyle = box.style.backgroundColor; x.fillRect(0, 0, c.width, c.height);
+      t = N.rest(w);
+      if (t) { x.globalAlpha = t.alpha || 1; x.drawImage(t, 0, 0, c.width, c.height); x.globalAlpha = 1; }
+      x.drawImage(W.picture(L.page, w, function (y) { var last = L.lines[L.lines.length - 1]; W.paint(y, L, 0, Infinity, 0, L.page[1]); return last.y + .77 * L.cap; }), 0, 0);
+      return c;
+    }
     // (A touch is answered as the finger comes up, below: a tap that follows a slide by less than a quarter of a second is one a browser keeps to itself, as
     //  the stopping of a scroll, and there is no click. One that does come after is the same touch's, whatever it was; a key's has no pointer: `detail` 0.)
     var answered = -1e9;
@@ -189,7 +255,7 @@
     }
 
     /* ---- How they come ---- */
-    function pressed() { var c = o.keep().comes(); tiles.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-comes') === c)); }); if (field) { var h = field.querySelector('[data-hint]'); h.textContent = h.getAttribute('data-' + c); reach(true); } }
+    function pressed() { var c = o.keep().comes(), back = fronts() ? 'data-back-' : 'data-', label = field && field.querySelector('[data-back]'); if (label) label.textContent = label.getAttribute(fronts() ? 'data-back' : 'data-words'); tiles.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-comes') === c)); }); if (field) { var h = field.querySelector('[data-hint]'); h.textContent = h.getAttribute(back + c) || h.getAttribute('data-' + c); reach(true); } }
     /* AS MANY AS THERE ARE, IN ONE ROW THAT GOES SIDEWAYS: all of them whole where there is room for that, and else as many as there is room for and a good part
        of the next, so it is plain that it goes on. The one that is picked is in the middle of it, or as near as the row goes: at once as the row comes up,
        and gliding there where it is pressed. */
@@ -217,7 +283,7 @@
       b.addEventListener('click', function () { var w = tiles[0].offsetWidth + GAP; along.scrollBy({ left: d * Math.max(1, Math.floor(along.clientWidth / w) - 1) * w, behavior: still.matches ? 'auto' : 'smooth' }); });
       along.parentNode.insertBefore(b, d < 0 ? along : along.nextSibling);
       return b;
-    }) : [], still = global.matchMedia('(prefers-reduced-motion: reduce)');
+    }) : [];
     function ends() {
       if (!along) return;
       var x = along.scrollLeft, far = along.scrollWidth - along.clientWidth, pic = tiles[0].firstElementChild;
@@ -264,19 +330,20 @@
       reset();
       if (name.hidden || !any) sought = false;
       name.hidden = !any;
+      said();
       if (!any) untell();
       if (field) field.hidden = !any;
       if (!any) return;
       N.dress(); N.place(); N.shade();
-      if (img.complete) stand();
+      if (img.complete) { stand(); begin(); }
       if (field) { pressed(); if (img.complete) pictures(); }
     }
-    img.addEventListener('load', function () { page = null; if (!name.hidden) { stand(); N.shade(); if (field) pictures(); } });
+    img.addEventListener('load', function () { page = null; if (!name.hidden) { stand(); begin(); N.shade(); if (field) pictures(); } });
     if (global.ResizeObserver) new global.ResizeObserver(function () { if (!name.hidden) N.place(); }).observe(frame);
     // (And to the last px once the sheet has risen: the end of a scale is no size of anything's.)
     var up_ = frame.closest('.menu-sheet');
     if (up_) up_.addEventListener('transitionend', function (e) { if (e.target === up_ && !name.hidden) N.place(); });
-    return { show: show };
+    return { show: show, again: anew, said: said, front: front, laid: function () { return fronts() && !name.hidden ? lay().catch(function () {}) : Promise.resolve(); } };
   }
   global.SkriblPostName = { on: on };
 })(window);

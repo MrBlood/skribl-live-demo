@@ -29,7 +29,8 @@
   var UP = 1.48, DOWN = 0.77;      // a line's room over its baseline and under it, in capitals: more than Text's, since a Bloob is there to be read
   var LINE = UP + DOWN;
   var EDGE = 0.08;                 // the margin, a share of the paper's width
-  var OVER = 1.7;                  // a paper as tall as its words: what is over them and under them, in capitals
+  var OVER = 1.7;                  // a paper as tall as its words: what is over them, in capitals
+  var FOOT = 0.18;                 // ...and under them, a share of its width: on a card the button that writes them out stands there, and on none of them
   var LEAST = 16.5;                // a field's letters are never set smaller than this, or an iPhone magnifies the page
   var MOST = 5000;                 // characters
   var TILE = 340;                  // the ink's canvases, each this tall in the page's px
@@ -218,6 +219,10 @@
       var to = Math.ceil(own.as > 1 ? Math.max(own.as, Math.min(own.most, words)) : Math.max(own.least, Math.min(own.most, words)));
       if (Math.abs(to - H) > .5) { H = to; hooks.grow(H, was); }
     }
+    // The least a paper of its own can be and hold every word of it; and how far down one that is `h` tall the first of them begins: in its middle, or as far up as leaves it its foot
+    // (`foot`: where that is asked of any other paper, whose words are in front: lib/bloobwatch.js front).
+    function needs() { return Math.round((rows.length * LINE + OVER) * cap + FOOT * W); }
+    function over(h, foot) { var left = h - rows.length * LINE * cap; return Math.max(near ? Math.min(EDGE * W, OVER * cap) : EDGE * W, Math.min(left / 2, near || foot ? left - FOOT * W : left)); }
     var laidKey = '';
     function lay() {
       if (!face || !W) return;
@@ -259,10 +264,10 @@
         n += s.length + 1;
       });
       cache = used;
-      var own = hooks.tall && hooks.tall(), lid = near ? Math.min(edge, OVER * cap) : edge;
-      if (own && own.as) tallest(own, rows.length * step + 2 * OVER * cap, was.length);
-      padTop = Math.max(lid, (H - rows.length * step) / 2);
-      tall = Math.max(H, 2 * padTop + rows.length * step);
+      var own = hooks.tall && hooks.tall();
+      if (own && own.as) tallest(own, needs(), was.length);
+      padTop = over(H);
+      tall = Math.max(H, padTop + rows.length * step + (near ? OVER * cap : padTop));      // (its foot is there where there is room: it is nothing to scroll for)
       rows.forEach(function (r, i) { r.y = padTop + (i * LINE + UP) * cap; });
       // (Words that fit their paper are just as tall as it is on the screen, whose height is a whole px where the drawing's own may not be: they went up by one under a finger.)
       var foot = tall > H ? tall * k : Math.min(tall * k, paper.clientHeight || Infinity);
@@ -599,7 +604,7 @@
      * THE LETTERS THEY WERE WRITTEN WITH, ONCE EACH, AND WHERE AND WHEN EACH OF THEM STANDS, so whoever watches needs no lettering file, a look never
      * changes under a post, and of somebody's own hand only the letters they wrote with are in it. (The strokes written out are five to eight
      * megabytes for a song: measured, Dec 27.) lib/bloobwatch.js writes them out again; skribl/bloobs.py checks them.
-     *   { page: [w, h]      the paper, in the drawing's own units, which cap, x, y and a pen's widths are in
+     *   { page: [w, h]      the paper, in the drawing's own units, which cap, x, y and a pen's widths are in (posted, below: how tall it is)
      *     cap, pace         a capital's height; how many times the hand's own pace they are written at (all times here are at one time)
      *     pens              [[color, wide, more], ...]: a line is `wide` by the hand's pressure, and `more` wider whatever that was (an outline)
      *     letters           [letter, ...], a letter its lines, a line [pen, x, y, t, w, dx, dy, dt, dw, ...]: thousandths of a capital, y up from the
@@ -607,9 +612,16 @@
      *     lines             [{ at: [a, b], x, y, put, over, type }, ...]: which of the text it is; where it stands, y its baseline; [letter, x, t, ...],
      *                       x in thousandths of a capital from the line's start; when each is written in the outline first, where there is one
      *                       (pens[1]); and [[characters, x, wide], ...] no style has a letter for } */
+    /* A PAPER AS TALL AS ITS WORDS IS POSTED AS TALL AS THEY ARE, up to 9:16, and never at the height the window it was written in had room for (where they scroll
+     * from there on): `tall`, and how much further down each line stands on it. Any other is the paper it is (`foot`: as it is seen, its foot left free). */
+    function posted(foot) {
+      var own = hooks.tall && hooks.tall(), to = H;
+      if (own && own.as) to = Math.ceil(Math.max(own.as > 1 ? own.as : own.least, Math.min(W * 16 / 9, needs())));
+      return { tall: to, down: over(to, foot) - padTop };
+    }
     function writing() {
       if (!face || !field.value.trim()) return null;
-      var pens = [], letters = [], had = {}, P = T.PACE, dress = { pen: { color: inkNow(), size: look.weight }, paper: hooks.paper && hooks.paper() };
+      var stands = posted(), pens = [], letters = [], had = {}, P = T.PACE, dress = { pen: { color: inkNow(), size: look.weight }, paper: hooks.paper && hooks.paper() };
       var own = face.font.own ? face.font.own(dress, cap) : null, rim = !own && hooks.rim ? hooks.rim() : null;
       function near(v, by) { return Math.round(v * by); }
       function pen(color, wide, more) {
@@ -644,7 +656,7 @@
           marks.push([{ x: 0, y: 0, t: t, w: 1 }, { x: 0, y: 0, t: t + m.took, w: 1 }]); marks[marks.length - 1].word = word;
           t += m.took + P.next;
         }
-        var out = { at: [r.a, r.b], x: near(r.x, 100) / 100, y: near(r.y, 100) / 100, put: [] };
+        var out = { at: [r.a, r.b], x: near(r.x, 100) / 100, y: near(r.y + stands.down, 100) / 100, put: [] };
         if (rim && put.length) {      // (which letter is written when is the outline's own to say: lib/textlook.js lay)
           out.over = []; n = 0;
           var laid = rim.lay(marks, look.weight, dress.pen.color);
@@ -658,7 +670,7 @@
         if (r.one.type.length) out.type = r.one.type.map(function (q) { return [q.s, near(q.x, 1000), near(at[q.b] - at[q.b - q.s.length], 1000)]; });
         return out;
       });
-      return { page: [W, H], cap: near(cap, 100) / 100, pace: T.SPEEDS[look.speed] || 1, pens: pens, letters: letters, lines: lines };
+      return { page: [W, stands.tall], cap: near(cap, 100) / 100, pace: T.SPEEDS[look.speed] || 1, pens: pens, letters: letters, lines: lines };
     }
     // How long the words take to write themselves, in ms: each line its own time, and a breath between two.
     function length() {
@@ -685,10 +697,10 @@
       redo: function () { back(ahead, past); if (hooks.changed) hooks.changed('words'); },
       can: function () { return { undo: past.length > 0, redo: ahead.length > 0 }; },
       seen: seen, high: high,
-      // The least a paper of its own can be and hold every word of it, in its units.
-      needs: function () { return Math.round((rows.length * LINE + 2 * OVER) * cap); },
-      // The top of the paper as it is written, on somebody's own canvas (a draft's small picture, where nothing is drawn).
-      picture: function (x) { if (face) { x.lineCap = x.lineJoin = 'round'; rows.forEach(function (r) { if (r.y - 1.6 * cap < H) row(x, r); }); } },
+      needs: needs,
+      // The top of the paper as it is posted, its foot left free, on somebody's own canvas (a draft's small picture, where nothing is drawn; a post's, where they are in front).
+      picture: function (x) { var P = posted(true); if (face) { x.save(); x.translate(0, P.down); x.lineCap = x.lineJoin = 'round'; rows.forEach(function (r) { if (r.y + P.down - 1.6 * cap < P.tall) row(x, r); }); x.restore(); } return rows.length ? rows[rows.length - 1].y + P.down + DOWN * cap : 0; },
+      posted: posted,
       now: function () { return { rows: rows.map(function (r) { return { a: r.a, b: r.b, x: r.x, y: r.y, at: r.one.at, type: r.one.type.length }; }), cap: cap, k: k, f: f, tall: tall, padTop: padTop, inner: inner, bare: !!(face && face.bare), caret: now, tiles: Object.keys(tiles).length }; }
     };
   }

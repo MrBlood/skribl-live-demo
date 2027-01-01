@@ -14,6 +14,7 @@
  *       o.side()              which side is up: 0 the drawing, 1 its words; o.busy(), whether it is being turned over
  *       o.box()               its paper's size and place as they are laid out, where that is not what is seen (lib/postname.js)
  *       o.words()             lib/twosides.js's own of the words, once they are laid: { box, view, laid, as }
+ *       o.front               they are the side people meet first, so it is they that are signed as they end
  *       o.bring()             a promise of them laid, whoever asked first
  *   `skribl:name` to the name, { d, box, wide, high }: another in its place, as somebody signs it
  *   dress() -> [r, g, b], the paper's ground; place() puts it where it stands (data-place, "across down" of the room it has: 0 its own edge on the
@@ -21,6 +22,8 @@
  *   comes(words) -> a promise of them, once the way they come is here too; laid(L) writes them in its ink, and says which; both before they are laid
  *   small(way, as, wide) -> a promise of a canvas: the words `as` they are written coming that way, at the one moment that says it best
  *   turn(side, landed)        asks for a side, on the way or not; landed(side) once it is there
+ *   put(side)                 that side at once, and nothing is seen to go: a paper whose words are in front begins on them (skribl/bloobs.py)
+ *   rest(wide)                a canvas, `wide` px, of what lies under the words while they are up: the drawing, a breath of itself, or what their way has come to
  */
 (function (global) {
   'use strict';
@@ -139,15 +142,15 @@
 
     /* ---- Signed ---- */
     function watch() {
-      var is = el.classList.contains('is-playing') && !o.side(), s;
-      if (is === away || me.state().kind === 'flip' && !away) return;
+      var B = o.side() && o.front && o.words(), is = (B ? B.box : el).classList.contains('is-playing') && (!o.side() || !!B), s;
+      if (is === away || !B && me.state().kind === 'flip' && !away) return;
       away = is;
       name.classList.toggle('is-away', is);
       if (is) return;
-      s = me.state();
+      s = (B ? B.player : me).state();
       shade();
       write(s.elapsedMs >= s.totalMs ? 900 : 360);
-      if (s.elapsedMs >= s.totalMs) stir();
+      if (!B && s.elapsedMs >= s.totalMs) stir();
     }
     // Each of its lines as long as its share of it, one after another, as it was written. (Stopped and started and stopped again, it is written anew.)
     var pens = [];
@@ -228,6 +231,17 @@
     // (Asked at every frame, and where it stands is measured once for each.)
     var stands = [0, 1];
     function over(s) { var g = way && way.over(s, stands[0], stands[1], paper); return g === false ? null : way ? g || (s > 0.5 ? paper : null) : s > 0.14 ? paper : null; }
+    // The ground of its box is what is on it, out to its very edge and round its corners: the sky, hour by hour (lib/evening.js). And so is the words' own, of which an iPhone shows a
+    // hair where a picture stands at half a pixel.
+    // (A dozen times a second on the way: nobody sees more of an edge, and each is a box painted.)
+    var rimmed = 0;
+    function rim(s) {
+      if (!el.style || s > 0 && s < 1 && Math.abs(s - rimmed) < 0.025) return;
+      var e = way && way.edge && paper ? way.edge(rimmed = s, paper) : '', B = o.words();
+      el.style.borderColor = e && 'transparent'; el.style.backgroundOrigin = e && 'border-box'; el.style.backgroundImage = e;
+      if (!me.now && B && B.box) B.box.style.backgroundImage = e;
+      el.classList.toggle('is-night', !!e && s === 1);      // (its own picture is no longer under it: a light hair of it showed round the corners, signed.css)
+    }
     function measured() { var f = (full() || el).getBoundingClientRect(), a = svg.getBoundingClientRect(); stands = [(a.top + a.bottom) / 2 - f.top, f.height]; }
     function lifter(B, q) {
       // (Held on their way to being written out, there are only so many words to fly, or to come back to.)
@@ -236,7 +250,7 @@
       if (way && st) sky = st;
       measured();
       return I.make({ way: way, beyond: way && st, span: st && [(a.top - b.top) / b.height, (a.bottom - b.top) / b.height], glass: st && [a.left - b.left, a.top - b.top, a.width, a.height], box: el, size: L.page, ground: css(paper), picture: q.picture, lines: lines(q, L.page[0]), source: own, words: L, wrote: at.elapsedMs > 0 && at.elapsedMs < at.totalMs ? at.elapsedMs : 1 / 0, top: page.clientWidth ? B.view.scrollTop * L.page[0] / page.clientWidth : 0, pace: B.as.pace,
-        on: function (s) { var g = over(s); if (g !== lies) { lies = g; shade(); } } });
+        on: function (s) { var g = over(s); rim(s); if (g !== lies) { lies = g; shade(); } } });
     }
     // THE DRAWING STAYS UNDER ITS WORDS, a breath of itself; none is kept once it is back.
     function trace(B, picture, L) {
@@ -248,9 +262,21 @@
       c.className = 'skribl-words-trace'; if (c.alpha) c.style.opacity = c.alpha;
       B.box.insertBefore(c, B.box.firstChild);
     }
+    function rest(wide) {
+      var q = now(), B = o.words(), L = B.laid;
+      return !way ? I.breath(q.picture, L.page, css(paper), wide) : I.make({ way: way, wide: wide / Math.min(3, global.devicePixelRatio || 1), size: L.page, ground: css(paper), picture: q.picture, lines: lines(q, L.page[0]), source: own, words: L, wrote: 1 / 0, pace: B.as.pace }).rest();
+    }
+    function put(k) {
+      var B = o.words(), q = now();
+      if (k && I && B.laid) { if (way) trace(B, null, lifter(B, q)); else trace(B, q.picture); } else trace(B);
+      worded = k; lies = over(k); wide = sized(full());
+      el.classList.toggle('is-worded', !!k);
+      if (way) nights(k);
+      rim(k); shade();
+    }
     function turn(k, landed) {
       var B = o.words(), q;
-      function there(s) { if (way && s && lift) trace(B, null, lift); if (way) { wide = sized(full()); if (sky && (!s || !way.over(1))) { way.beyond(sky, css(paper), 0); sky = null; } nights(s); } going = false; lift = null; worded = s; lies = over(s); shade(); if (!s) { trace(B); el.classList.remove('is-worded'); } landed(s); }
+      function there(s) { if (way && s && lift) trace(B, null, lift); if (way) { wide = sized(full()); if (sky && (!s || !way.over(1))) { way.beyond(sky, css(paper), 0); sky = null; } nights(s); } going = false; lift = null; worded = s; lies = over(s); rim(s); shade(); if (!s) { trace(B); el.classList.remove('is-worded'); } landed(s); }
       if (going) { if (lift) lift.to(k, there); return; }
       going = true;
       el.classList.add('is-worded');      // (what stands on the drawing alone, its play button, steps aside as they set out and is back once they are: signed.css)
@@ -262,7 +288,7 @@
       }
       // No motion wanted, or words whose writing was not kept: one gives way to the other where it stands.
       if (k && way && I && B.laid) trace(B, null, lifter(B, q));
-      worded = k; lies = over(k); shade();
+      worded = k; lies = over(k); rim(k); shade();
       if (!B.box.animate) return there(k);
       var a = B.box.animate([{ opacity: 1 - k }, { opacity: k }], { duration: 260, easing: 'ease', fill: 'forwards' });
       a.onfinish = function () { there(k); a.cancel(); };
@@ -291,11 +317,12 @@
     name.addEventListener('transitionend', function (e) { if (e.propertyName === 'transform') shade(); });      // (...and so is what is over the controls)
 
     // The drawing's side at once, and nothing flies: it is another drawing, or somebody has come back to it.
-    function reset() { if (going) return; worded = 0; lies = null; if (o.words()) trace(o.words()); el.classList.remove('is-worded'); shade(); }
+    function reset() { if (going) return; worded = 0; lies = null; if (o.words()) trace(o.words()); el.classList.remove('is-worded'); rim(0); shade(); }
     // The ground of what is up, for whatever stands round it (lib/fullbar.js): the night's, from when it is one, on the way to it too.
     function ground(was) { return function () { var g = way && way.over(1); return g && lies === g ? css(g) : was.call(me); }; }
-    return { dress: dress, place: place, free: free, ground: ground, ready: ready, comes: comes, laid: laid, small: small, shade: shade, reset: reset, turn: turn, watch: watch, flying: function () { return !!lift; },
-             say: function (k) { name.setAttribute('aria-label', k ? 'Back to the drawing' : 'Read what ' + (said || 'its maker') + ' wrote'); } };
+    return { dress: dress, place: place, free: free, ground: ground, ready: ready, comes: comes, laid: laid, small: small, shade: shade, reset: reset, turn: turn, put: put, rest: rest, watch: watch, flying: function () { return !!lift; },
+             // (`first`: the words are what is met, so what is on the other side is new.)
+             say: function (k, first) { name.setAttribute('aria-label', k && !first && !o.front ? 'Back to the drawing' : (k ? 'See what ' : 'Read what ') + (said || 'its maker') + (k ? ' drew' : ' wrote')); } };
   }
 
   global.SkriblSignedName = { on: on };

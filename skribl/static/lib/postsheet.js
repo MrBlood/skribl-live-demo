@@ -427,8 +427,16 @@
     var DESK = window.matchMedia ? window.matchMedia('(min-width: 641px)') : null;
     function holdTop() {
       letGo();
-      if (!sheet || !DESK || !DESK.matches || overlay.hidden) return;
+      if (!sheet || overlay.hidden) return;
       var more = window.SkriblPostChoices ? window.SkriblPostChoices.more() : 0;
+      // (Words alone: a phone's sheet is as tall as they ask with a title, whether one is asked now or not, so it holds as still.)
+      if (sheet.classList.contains('is-words') && titleField) {
+        var off = titleField.hidden, box = fieldsBox && fieldsBox.hidden;
+        titleField.hidden = false; if (box) fieldsBox.hidden = false;
+        sheet.style.setProperty('--post-tall', sheet.offsetHeight + 'px');
+        titleField.hidden = off; if (box) fieldsBox.hidden = true;
+      }
+      if (!DESK || !DESK.matches) return;
       sheet.style.setProperty('--post-top', Math.max(12, sheet.offsetTop - more / 2) + 'px');   // where it stands centred: a transform is not a place
       sheet.classList.add('is-held');
     }
@@ -436,6 +444,7 @@
       if (!sheet) return;
       sheet.classList.remove('is-held');
       sheet.style.removeProperty('--post-top');
+      sheet.style.removeProperty('--post-tall');
     }
     addEventListener('resize', function () {
       if (sheet && sheet.classList.contains('is-held') && !sheet.classList.contains('is-gliding')) holdTop();
@@ -769,28 +778,39 @@
      * sheet asks who they are for, "Goes with it" or "Just for me", and its
      * picture has the paper's own two tabs, so they are read over as they
      * will be. Where they do not, one line says that they stay. */
-    var staysLine = $('postBloob'), forRow = $('postItsBloob'), forSeg = $('postItsBloobSeg'), forHint = $('postItsBloobHint');
+    var staysLine = $('postBloob'), wasLine = $('postBloobWas'), forRow = $('postItsBloob'), forSeg = $('postItsBloobSeg'), forHint = $('postItsBloobHint');
     function keeper() { return cfg.bloob ? cfg.bloob() : null; }
     function forSay(who) {
       forSeg.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-who') === who); });
-      forHint.textContent = forHint.getAttribute('data-' + who);
+      forHint.textContent = forHint.getAttribute('data-' + (who === 'all' && keeper().front() === 'bloob' ? 'front' : who));
     }
+    /* WORDS ALONE ARE ASKED NOTHING OF A DRAWING (FUTURE.md 6az; the owner,
+     * Dec 31: "a bloob should post without art behind it"): they are for
+     * whoever sees the post, they are read and not described, and there is
+     * nothing for them to come from, or to play. Their picture, a title and
+     * Post are the whole sheet. */
+    var ofDrawing = ['.post-speed', '.post-plays'].map(function (q) { return sheet.querySelector(q); });
     function syncBloob() {
-      var B = keeper(), any = !!(B && B.kept());
+      var B = keeper(), any = !!(B && B.kept()), alone = any && B.alone();
       if (staysLine) staysLine.hidden = !any;
+      if (wasLine) wasLine.hidden = !alone || !B.mine();
+      sheet.classList.toggle('is-words', alone);
+      ofDrawing.forEach(function (r) { if (r) r.hidden = alone; });
       if (forRow) {
-        forRow.hidden = !any;
+        forRow.hidden = !any || alone;
         if (any) forSay(B.who());
         if (any && window.SkriblSegSlider) window.SkriblSegSlider.track(forSeg);
       }
-      sidesShow(any);
+      sidesShow(any && !alone);
       // (Made while the title is typed, so Post sends them at once.)
       if (any && B.goes) setTimeout(function () { B.ready(); }, 600);
     }
     if (forSeg) forSeg.addEventListener('click', function (e) {
       var b = e.target.closest('button[data-who]'), B = keeper();
       if (!b || !B || posting || b.classList.contains('on')) return;
+      var was = B.front();
       settle([forHint], function () { B.choose(b.getAttribute('data-who')); forSay(B.who()); });
+      if (named && B.front() !== was) named.again(); else if (named) named.said();      // (just for their maker, they are in front of nobody)
     });
     /* WHAT IT SHOWS, FOR SOMEBODY WHO CAN'T SEE IT (skribl/telling.py; the
      * owner's Yes to A of "Describe a drawing", Dec 30): in the same room, a
@@ -806,6 +826,7 @@
     function syncTell() {
       var B = keeper(), t = tellRow && B && B.told ? B.told() : '';
       if (!tellRow) return;
+      tellRow.hidden = !!(B && B.alone());
       tellBtn.textContent = t || tellBtn.getAttribute('data-empty');
       tellBtn.classList.toggle('is-empty', !t);
       // (With a Bloob's own row over it there is no room for a line more: the place itself says it.)
@@ -848,13 +869,21 @@
       }, Promise.resolve()).then(function () {
         naming = null;
         if (!window.SkriblPostName || !window.SkriblSignedName) return;
-        named = SkriblPostName.on({ frame: previewFrame, img: previewImg, name: nameTpl.content.firstElementChild.cloneNode(true), keep: keeper, page: cfg.under, field: $('postComes') });
+        named = SkriblPostName.on({ frame: previewFrame, img: previewImg, name: nameTpl.content.firstElementChild.cloneNode(true), keep: keeper, page: cfg.under, field: $('postComes'),
+          over: $('postOver'), turned: function () { settle([$('postRooms')], function () { syncWrap(); forSay(keeper().who()); }); wrapRepaint(); changed(); } });
         if (!overlay.hidden) syncBloob();
       });
     }
     function sidesShow(on) {
       if (nameTpl) return nameShow(on && previewFrame.style.display !== 'none');
       var T = window.SkriblPaperTabs;
+      if (on && tabsTpl && !T && !naming) {      // (they come with the first words there are, as a name does)
+        naming = document.createElement('script');
+        naming.src = tabsTpl.getAttribute('data-files');
+        naming.onload = function () { if (!overlay.hidden) syncBloob(); };
+        naming.onerror = function () { naming.remove(); naming = null; };
+        document.head.appendChild(naming);
+      }
       if (!on || !tabsTpl || !T || previewFrame.style.display === 'none') {
         if (two) { sideNow(); two.tabs.hidden = true; }
         return;
@@ -940,16 +969,15 @@
       // canvas, Flip its poster page. Shaped like the drawing so it shows whole
       // (no crop), on the drawing's own ground so there are never odd bars.
       var preview = shown = cfg.preview ? cfg.preview() : null;
+      // (`late`: words alone whose letters are still on their way are in plain ones until they come.)
+      if (preview && preview.late) keeper().ready().then(function () { if (!overlay.hidden) wrapRepaint(); });
       previewBg = preview ? preview.bg || null : null;
       previewRatio = (preview && preview.ratio) || 1.6;
       if (jumpImg && !jumpImg.getAttribute('src')) jumpImg.src = jumpImg.getAttribute('data-src');
       if (preview && preview.src) {
         previewImg.src = preview.src;
         if (previewFrame) {
-          previewFrame.style.aspectRatio = (preview.ratio || 1.6).toFixed(4);
-          // ...and its width: the drawing's shape at the height it may have
-          // (styles.css, THE PICTURE KEEPS THE DRAWING'S SHAPE).
-          previewFrame.style.setProperty('--post-ratio', (preview.ratio || 1.6).toFixed(4));
+          shaped(preview.ratio);
           previewFrame.style.background = preview.bg || '#0d0f14';
           previewFrame.style.display = '';
         }
@@ -1236,8 +1264,14 @@
       wrapFrame = requestAnimationFrame(function () {
         wrapFrame = 0;
         var p = cfg.preview ? cfg.preview() : null;
-        if (p && p.src) previewImg.src = p.src;
+        if (p && p.src) { previewImg.src = p.src; shaped(p.ratio); }
       });
+    }
+    function shaped(r) {
+      previewFrame.style.aspectRatio = (r || 1.6).toFixed(4);
+      // ...and its width: the drawing's shape at the height it may have
+      // (styles.css, THE PICTURE KEEPS THE DRAWING'S SHAPE).
+      previewFrame.style.setProperty('--post-ratio', (r || 1.6).toFixed(4));
     }
     function wrapChoose(i, quiet) {
       var W = cfg.wrap, k = W.kind(), n = W.steps();
@@ -1461,7 +1495,8 @@
     }
     function syncWrap() {
       if (!wrapRow) return;
-      var W = cfg.wrap, k = W && W.kind ? W.kind() : null;
+      // (Words in front are what shows before Play: nothing wraps them yet.)
+      var W = cfg.wrap, k = W && W.kind && !(keeper() && keeper().front() === 'bloob') ? W.kind() : null;
       wrapRow.hidden = !k;
       if (!k) return;
       var n = W.steps(), at = W.at();
@@ -1949,6 +1984,9 @@
       edit: edit,
       rewrapDone: function () { rewrapping = false; },
       isPosting: function () { return posting; },
+      // The words as they stand in front of their drawing, a canvas w px wide, or null (lib/postname.js).
+      front: function (w) { return named ? named.front(w) : null; },
+      laid: function () { return named ? named.laid() : naming && naming.then ? naming.then(function () { return named && named.laid(); }) : Promise.resolve(); },
       // The editor's picture asked for again, a frame later: the Pad's,
       // once the drawing's base it lays a moment on has decoded (its
       // baseDecoded, editor_post.js).

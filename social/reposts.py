@@ -383,7 +383,10 @@ def _hands_line(post, sk):
 
 def _says(sk, says):
     """What the small card's ▶ says: a Flip its pages, a drawing "drawn in"
-    and how long (the in-post player's own words at rest)."""
+    and how long, a Bloob in front that it writes itself (the in-post player's
+    own words at rest)."""
+    if (sk or {}).get("front"):
+        return "writes itself"
     words, pages = says(sk)
     if not words:
         return ""

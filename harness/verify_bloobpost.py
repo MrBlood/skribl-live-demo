@@ -322,7 +322,7 @@ with sync_playwright() as pw:
             files = c.get("/skribl-pad/files?compose=1&bloob=1", base_url=BASE).get_data(as_text=True).split("\n")
         asked = See(b).go("/explore")
         named = asked.pg.evaluate("() => document.getElementById('composePad').getAttribute('data-files')")
-        check("...what the page brings ahead of the Pad (its splash, a press on Make) is asked for as this Pad will ask", "bloob=1" in named and "compose=1" in named and all(f in page for f in files) and any("papertabs.js" in f for f in files), json.dumps([named, len(files)]))
+        check("...what the page brings ahead of the Pad (its splash, a press on Make) is asked for as this Pad will ask", "bloob=1" in named and "compose=1" in named and all(f in page for f in files) and any("sidepill.js" in f for f in files), json.dumps([named, len(files)]))
         # A saved draft opened in a post, with the words it has.
         with app.app_context():
             did = drafts.save_draft(mira[1], pad(bloob={"v": 1, "at": 1798000000000, "text": POEM, "look": LOOK, "for": "me"}), kind="pad", title="The river")["id"]
