@@ -43,6 +43,7 @@ import sys
 
 from assertions import make_check
 import browsing
+import waits
 
 BASE = os.environ.get("SKRIBL_BASE", "http://127.0.0.1:5001")
 results = []
@@ -136,7 +137,7 @@ with sync_playwright() as p:
                     # A ROW UNDER THE POINTER takes Ask's rows' faint lilac (No dinge's
                     # leftovers, the owner's "All yes", Nov 17): it was a grey wash.
                     _row = ".menu-list > .menu-item:not([hidden]):not(.menu-feature)"
-                    q.hover(_row); q.wait_for_timeout(300)
+                    waits.hovered(q, _row)
                     hv = q.evaluate(WEARS, [_row + ":hover", "color-mix(in srgb, var(--accent) 6%, var(--menu-card))"])
                     q.mouse.move(2, 2); q.wait_for_timeout(200)
                     check(f"{name}, desk, {scheme}: a menu row under the pointer takes Ask's rows' faint lilac, not a grey wash",

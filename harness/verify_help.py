@@ -180,7 +180,7 @@ with sync_playwright() as p:
             pg.wait_for_timeout(700)
             for _th in ("light", "dark"):
                 pg.evaluate("(t) => document.documentElement.setAttribute('data-theme', t)", _th); pg.wait_for_timeout(200)
-                pg.hover("#helpDrawer .accordion-header:not(.open)", timeout=5000); pg.wait_for_timeout(350)
+                waits.hovered(pg, "#helpDrawer .accordion-header:not(.open)", 5000)
                 _hv[_th] = pg.evaluate(WEARS, ["#helpDrawer .accordion-header:hover", "color-mix(in srgb, var(--accent) 6%, var(--menu-card))"])
                 pg.mouse.move(2, 2); pg.wait_for_timeout(250)
         except Exception as _e:  # a header not there to rest on is a red row, never a stop

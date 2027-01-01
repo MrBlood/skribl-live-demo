@@ -113,8 +113,8 @@ def ready(pg):
 def captured(pg, act, wait=450, undo=None):
     """What reached the speakers around `act`: reset, 80ms of what was playing
     before it (the level an edge leaves from is read there), act, let it land.
-    A record with a block missing (the audio thread fell behind, now and then
-    here: a glitch for any listener, and not the edge's) cannot be read: the
+    A record with a block missing (a glitch for any listener, and not the
+    edge's; the recorder itself is asked for one below) cannot be read: the
     act is undone (by itself, a toggle, unless `undo` says otherwise) and
     tried again, three times at most, and a record still broken says so."""
     for _ in range(3):
@@ -248,8 +248,51 @@ WAKE = """async ([rec, n]) => {
   return out;
 }"""
 
+# THE RECORDER, ASKED BOTH WAYS. A steady 880 Hz through it while the page is at
+# the audio graph nearly all the time ("held": nodes made, joined and let go of),
+# and with twenty of its turns never coming to it, a twentieth of a second ("away").
+# `behind`: how many blocks began with the browser's own clock not wound on,
+# which is what the page's holding does to it, counted by a processor beside it.
+# `breaks`: samples that are not the next of that sine, the record laid end to
+# end as it came.
+ASKED = """async ([rec, how]) => {
+  const c = new AudioContext(), C = [], clock = `registerProcessor('clock', class extends AudioWorkletProcessor {
+    constructor() { super(); this.at = 0; this.n = 0; this.port.onmessage = () => this.port.postMessage(this.n); }
+    process() { if (currentFrame < this.at) this.n++; this.at = Math.max(this.at, currentFrame) + 128; return true; } });`;
+  const away = `; { const was = SkrRec.prototype.process; let n = 0;
+    SkrRec.prototype.process = function (i) { n++; return n > 100 && n <= 120 ? true : was.call(this, i); }; }`;
+  for (const src of [rec + (how === 'away' ? away : ''), clock]) await c.audioWorklet.addModule(URL.createObjectURL(new Blob([src], { type: 'application/javascript' })));
+  const o = c.createOscillator(), w = new AudioWorkletNode(c, 'skr-rec'), k = new AudioWorkletNode(c, 'clock'), sink = c.createGain();
+  w.port.onmessage = (e) => C.push(e.data);
+  o.frequency.value = 880; sink.gain.value = 0; o.connect(w); o.connect(k); w.connect(sink); k.connect(sink); sink.connect(c.destination); o.start();
+  await c.resume();
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms)), t0 = performance.now();
+  while (performance.now() - t0 < 1500) {
+    if (how === 'held') for (const till = performance.now() + 8; performance.now() < till;) { const g = c.createGain(); g.connect(sink); g.disconnect(); }
+    await wait(4);
+  }
+  await wait(100);
+  const behind = await new Promise((r) => { k.port.onmessage = (e) => r(e.data); k.port.postMessage(0); });
+  await c.close();
+  let gaps = 0, lost = 0; const x = [];
+  C.forEach((ch, j) => { const was = j && C[j - 1].f + C[j - 1].d.length * 128; if (j && ch.f !== was) { gaps++; lost += ch.f - was; } for (const b of ch.d) x.push(...b); });
+  const q = 2 * Math.cos(2 * Math.PI * 880 / c.sampleRate); let breaks = 0;
+  for (let i = 4096; i < x.length - 1; i++) if (Math.abs(x[i + 1] - q * x[i] + x[i - 1]) > 0.01) breaks++;
+  return { behind, gaps, lost_ms: Math.round(lost / c.sampleRate * 1000), breaks, chunks: C.length };
+}"""
+
 with sync_playwright() as p:
     b = p.chromium.launch(args=["--autoplay-policy=no-user-gesture-required"])
+
+    print("\nTHE RECORDER ITSELF (soundtap.py)")
+    rc = b.new_context(bypass_csp=True)
+    rp = rc.new_page()
+    rp.goto(BASE + "/feed", wait_until="load")
+    held, away = (rp.evaluate(ASKED, [REC_JS, how]) for how in ("held", "away"))
+    check("the page at the audio graph all the while, so that the browser's own clock is behind again and again: the"
+          " record is whole, and says so", held["behind"] >= 20 and held["gaps"] == 0 and held["breaks"] == 0, json.dumps(held))
+    check("...and a stretch the recorder was never asked for is a hole, and says so", away["gaps"] == 1 and 50 <= away["lost_ms"] <= 62, json.dumps(away))
+    rc.close()
 
     print("\nTHE EDITORS — Hear the loop (lib/audioloop.js engine)")
     for name, path in (("Pad", "/skribl-pad"), ("Flip", "/flip")):

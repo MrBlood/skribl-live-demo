@@ -8,6 +8,7 @@
   --cpu N        the page's processor N times slower
   --fades R      every fade and glide at R of its pace (0.7: a fifth of a second lasts 0.29)
   --stall MS     the page stops for about MS at a time, over and over
+  --graph MS     the page is joining and letting go of sound nodes for MS of every ten or so, in every sound it has
 
 ONE AT A TIME, so what makes it red says what it was; and the mended check is asked the same again (WORKING-AGREEMENTS.md, "A GUESS AT A RED IS MADE TO
 HAPPEN BEFORE ITS MEND"). The suite's own variables (its _ONLY or _PART, SKRIBL_BASE) go before the command, as ever. Where a wait runs out it says what was
@@ -15,7 +16,8 @@ waited for, and where. Chromium only. A SUITE THAT TURNS THE SIGNAL OFF (set_off
 
 WHY (Dec 31). Two reds of one morning came once each on GitHub's machines. Everybody's first guess, a slow processor, was wrong for both: at twenty-two times
 slower neither came. One was the network (a Pad drawn on before the pen's own file had come), the other a fade (a drawer read a hair before it was whole), and
-each came the first time its own thing was done.
+each came the first time its own thing was done. And --graph, that evening: three takes of a fade that was right, each called a recording with two holes in it. Busy
+processors did nothing; a page at its sound's wiring holds the browser's frame clock back a block, which the recorder had taken for sound it never heard.
 """
 import argparse
 import os
@@ -26,7 +28,7 @@ from pathlib import Path
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    for name in ("latency", "cpu", "fades", "stall"):
+    for name in ("latency", "cpu", "fades", "stall", "graph"):
         ap.add_argument("--" + name, type=float)
     ap.add_argument("--kb", type=float, default=400)
     ap.add_argument("suite")
@@ -51,6 +53,11 @@ def main():
             say("Animation.setPlaybackRate", {"playbackRate": a.fades})
         if a.stall:
             page.add_init_script("(() => { const go = () => { const t = performance.now(), n = %g * (0.4 + Math.random() * 1.2); while (performance.now() - t < n); setTimeout(go, n * (0.3 + Math.random() * 0.7)); }; setTimeout(go, 800); })();" % a.stall)
+        if a.graph:
+            page.add_init_script("""(() => { const Was = window.AudioContext; if (!Was) return;
+  const At = function (...x) { const c = new Was(...x), z = c.createGain();
+    (function go() { if (c.state === 'closed') return; const till = performance.now() + %g; while (performance.now() < till) { const g = c.createGain(); g.connect(z); g.disconnect(); } setTimeout(go, 6); })();
+    return c; }; At.prototype = Was.prototype; window.AudioContext = At; if (window.webkitAudioContext) window.webkitAudioContext = At; })();""" % a.graph)
         return page
 
     def told(name):
