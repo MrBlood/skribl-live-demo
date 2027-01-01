@@ -3809,6 +3809,7 @@ function showPlayerError(msg, canRetry) {
   // One way to fetch each module a drawing brings (settled, come or not); and
   // a drawing whose pens meet its paper waits for the paper's before its ink.
   const fetchJs = src => new Promise(r => { const s = document.createElement('script'); s.src = src; s.onload = s.onerror = r; document.head.appendChild(s); });
+  if (window.SKRIBL_AWAKE) window.addEventListener('click', () => fetchJs(window.SKRIBL_AWAKE), { once: true, capture: true });   // what keeps the screen on while it plays: at the first click here, which is Play
   if (!window.SkriblGrain && window.SKRIBL_GRAIN && grainOf(data.background)
       && [data].concat(data.frames || []).some(f => (f.strokes || []).some(q => q.pen))) await fetchJs(window.SKRIBL_GRAIN);
   // ...and a drawing with watercolor in it the module that paints its water
@@ -4527,6 +4528,7 @@ function showPlayerError(msg, canRetry) {
   // mid-playback, start the loop where the drawing already is.
   window._skriblLateAudio = () => { if (running) paStartAtElapsed(elapsedBase + segElapsed()); };
 
+  // (A FLIP COUNTS NO POINTS, for `fresh` below: held, or pointed at on its bar, it goes on from where its clock stands.)
   function play() {
     if (running || (!timeline.length && !isFlip)) return;
     if (!lapping) giftOff();   // Watch again or Restart: the drawing's music only
@@ -4549,7 +4551,6 @@ function showPlayerError(msg, canRetry) {
       // by starting a silent source on the suspended context (v210).
       try { audioCtx.resume(); } catch (e) { console.warn('skribl: resume threw', e); }
     }
-    // (A FLIP COUNTS NO POINTS: held, or pointed at on its bar, it goes on from where its clock stands.)
     const fresh = !(isFlip ? elapsedBase : idx);
     const begin = () => {
       running = true;
