@@ -82790,3 +82790,44 @@ LEARNED
 - WHAT A PIECE BRINGS WITH IT IS LOOKED AT AND SHOWN, and not only what it was for. Nobody had built anything for the Gallery, so nobody had looked at it, and it would have been on Blooby the same day.
 - WALK IT SIGNED OUT. Make's first page there has nothing of the site's on it yet, so whatever comes late comes late there. That walk found a fault of the player's that had nothing to do with words.
 - WHAT IS ADDED TO SAVE IS WEIGHED AT ITS WORST, before it is kept: not a poem, but a full paper of the smallest letters.
+
+## After v331 -- Handoff, Jan 1, 7 AM: a Bloob can be a post
+
+WHERE THINGS STAND. One session, opened by Cal at 11:52 PM (the first of this row of them), at max by its environment and by `get_session`. The owner slept through the making, and was asked at 5:16 AM.
+- LIVE FOR EVERYBODY, all three since 6:45 AM:
+  A BLOOB CAN BE A POST (#1669, 6:44 AM), on its own or in front of a drawing, with Make's third door for everybody. Home, its page, BloobToob, a link, the Gallery and the Studio all know one.
+  ITS PAPER IS AS TALL AS ITS WORDS (#1667, 6:31 AM), pulled by its lower edge or picked in Size.
+  THREE SMALL THINGS PUT RIGHT (#1668, 6:39 AM): a watercolor in Make that said it was not wired up; a name pressed with a key that turned back; the haze at a plain drawing's sides in the Gallery. One already posted is put right the next time it is played.
+  blooby.app read from outside at 6:45 AM: 266 of 266 scripts and styles are this tree's own, its front door answers, and the server came up, which it does only once the new revision has run (`Procfile`).
+- MAIN'S RUNS. 53102778193, on the last handoff: every job green. The paper's (53145395015 on a8952da0) was going at 6:45 AM; the fixes' was replaced before it began; posting's (53146841599 on 0def4050) waits behind the paper's, and this handoff's will take its place if it hasn't begun. READ THE NEWEST FIRST: it holds all of it. Before the merge GitHub's whole run of this very code had every job green but for one row of its own new suite, mended since (the piece's entry, above).
+- NOT SEALED since v331.
+
+WHAT THE OWNER SAID, as typed: "How many choices do I have?" (a little before 6:30 AM, to the question); "Yes, put both on Blooby" (6:30 AM). Nothing else, and nobody had written in this session before that.
+
+WHAT COMES FIRST NOW, in their order:
+1. WHAT THEY SAY of a Bloob on Blooby: writing one, posting one, the round button, Home, the Gallery, Evening's edge.
+2. THE FOURTH PIECE'S REST: what a tile says under its name, where a drawing's says how long it took. A few words, in pictures, with the fifth.
+3. THE FIFTH PIECE, DRAWING BACK ON ONE. Read off the code already: FUTURE.md 6az, "THE FIFTH PIECE". Pictures of its three questions first, then built, filmed and shown.
+4. Then what is still to talk through (a drawing's paper that stretches; words in time with a replay), one at a time.
+5. THEIR IDEA FOR THE COMPUTER, 6bp: pictures first. Then 18b (with the blank canvas that goes with every drawing, its last lines), the lamp, and what needs other people.
+CLOSED, not to be offered again unless they bring it up: the touch; the pen that goes on by itself; the pill's color; Blooby on a blank paper; "Moves" and "Breathes".
+
+ASKED OF NOBODY YET, each with its default, one at a time in a quiet moment (written whole again: four handoffs had passed on their names, and the defaults had stayed behind):
+- HIS TRADING CARD STILL SAYS "skribl" across its top (Blooby's front page, Sign in, a newcomer's first post, How it works). Default: drawn again with Blooby's own word, shown first.
+- AFTER DONE, THREE THINGS LIE OVER THE DRAWING AT ONCE: "Saved. Play to watch it, or Keep drawing to add more", a "Saved" chip, and Keep drawing. Default: one of them, mocked.
+- IN FLIP, NEW WITH ONLY ANOTHER PAPER PICKED says "Already a fresh one" and leaves the paper; the Pad begins again. Default: as the Pad.
+- A COLD READ BY A HELPER for what everybody opens on, and for nothing else. Default: none until they answer.
+- HOW IT WORKS says "Draw your face. On your profile." and nothing of blinking. Default: "On your profile. It can blink, too".
+
+WHAT THIS SESSION TAUGHT (and no new rules).
+- WHAT A PIECE BRINGS WITH IT IS LOOKED AT TOO. Bloobs were in the Gallery the moment they could be posted, and nobody had looked there, since nobody had built anything for it: an Evening one stood in smoke. What else shows this, asked before the film is called done.
+- A PICTURE OF THE WHOLE SITE WITH THE NEW THING IN IT FINDS WHAT NO ROW ASKS: the night's frame, the smoke, the haze beside plain drawings (live since November) and the Studio's empty papers were all seen, not checked.
+- A RULE KEPT BY A COUNT EARNS ITS KEEP. verify_createpost counts how often a page of cards looks inside JSON; it went red for one word read out of 36 KB, a minute after it was written.
+- A ROW PUT INTO THE MIDDLE OF A PART LEAVES THE PAGE AS IT FOUND IT. One that chose Evening had everything after it posted in Evening; its own part was green, and the next one red. The whole suite once, before the long run.
+- THE FIRST DOT OF A CROP CAN BE THE PAGE'S. In the iPhone's engine a box stands between two dots. Print the rows of dots, and read where the thing begins.
+- AN IDLE SCRIPT IS SOMEBODY WITH A KEYBOARD. Pressing a name by `.click()` found that the tip took a keyboard's press back.
+
+TOOLS KEPT on `cal/lab-iphone-engine`: harness/lab/iphone/front.sh with `UITests/Front.swift` and harness/lab/words/sayfront.js (a Bloob written with Apple's own keys, posted, turned over, in the evening), harness/lab/front/probe.py, and the jobs `[webkit-front]`, `[webkit-probe]` and `[iphone-front]`.
+
+STALENESS, CHECKED: START-HERE's rows; FUTURE 6az and 18b; INTEGRATION; SOCIAL-SITE 178; the device checklist; NEXT-SESSION.md; MISSION (247 quotes: nothing new was said of the mission).
+BRANCHES. Merged, and the owner's to delete: `cal/wonderful-fermi-b0ov3b` (the paper, the fixes, posting and this), and those the handoffs before this one name. KEPT: `cal/lab-iphone-engine` (and in it, as the second parent of each of its merges, this night's work step by step), `cal/the-pen`, `cal/blooby-blank`, `cal/speed-rigs`, `cal/lab-names`.

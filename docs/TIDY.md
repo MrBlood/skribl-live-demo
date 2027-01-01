@@ -56,6 +56,8 @@ that keeps it.
 7. **Questions open to the owner.** That is anything asked and not answered,
    or answered with a question. Keep it in the handoff, in plain words with
    its default, so the next session asks it again rather than guessing.
+   WHOLE, EACH TIME: on Jan 1 four handoffs in a row had named five small
+   questions "each with its default", and the defaults were only in the fifth.
 8. **How a check was proven.** Which breaks turned which rows red lives in
    the session. Keep it in the decision entry: the breaks, one line each.
 9. **What only a real phone can confirm.** Keep it in
