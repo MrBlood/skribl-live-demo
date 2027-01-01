@@ -82827,7 +82827,7 @@ WHAT THIS SESSION TAUGHT (and no new rules).
 - THE FIRST DOT OF A CROP CAN BE THE PAGE'S. In the iPhone's engine a box stands between two dots. Print the rows of dots, and read where the thing begins.
 - AN IDLE SCRIPT IS SOMEBODY WITH A KEYBOARD. Pressing a name by `.click()` found that the tip took a keyboard's press back.
 
-TOOLS KEPT on `cal/lab-iphone-engine`: harness/lab/iphone/front.sh with `UITests/Front.swift` and harness/lab/words/sayfront.js (a Bloob written with Apple's own keys, posted, turned over, in the evening), harness/lab/front/probe.py, and the jobs `[webkit-front]`, `[webkit-probe]` and `[iphone-front]`.
+TOOLS KEPT on `cal/lab-iphone-engine`: harness/lab/iphone/front.sh with `UITests/Front.swift` and harness/lab/words/sayfront.js (a Bloob written with Apple's own keys, posted, turned over, in the evening), harness/lab/front/probe.py, and the jobs `[webkit-front]`, `[webkit-probe]` and `[iphone-front]`. And harness/lab/bloob-post, how its films were made, with a README: the next piece's begin from there.
 
 STALENESS, CHECKED: START-HERE's rows; FUTURE 6az and 18b; INTEGRATION; SOCIAL-SITE 178; the device checklist; NEXT-SESSION.md; MISSION (247 quotes: nothing new was said of the mission).
 BRANCHES. Merged, and the owner's to delete: `cal/wonderful-fermi-b0ov3b` (the paper, the fixes, posting and this), and those the handoffs before this one name. KEPT: `cal/lab-iphone-engine` (and in it, as the second parent of each of its merges, this night's work step by step), `cal/the-pen`, `cal/blooby-blank`, `cal/speed-rigs`, `cal/lab-names`.
