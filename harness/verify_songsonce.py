@@ -21,6 +21,7 @@ import base64
 import json
 import os
 import random
+import re
 import struct
 import threading
 import time
@@ -343,11 +344,15 @@ def _():
         Asks(juno).ask(f"/p/{p}/delete", {})
 
 
-def from_before(raw, who=juno, words="From before", **kw):
-    """A drawing posted before songs were kept once: its song is in it."""
+def from_before(raw, who=juno, words="From before", seen=False, **kw):
+    """A drawing posted before songs were kept once: its song is in it. `seen`: and played today already, so that playing it counts nothing (counting
+    a play takes the drawing's row by itself, and would hide what is asked here)."""
     kinds, STORE._kinds = STORE._kinds, ()
     try:
-        return with_song(raw, who=who, words=words, **kw)
+        pid = with_song(raw, who=who, words=words, **kw)
+        if seen:
+            play(pid)
+        return pid
     finally:
         STORE._kinds = kinds
 
@@ -426,7 +431,7 @@ def _():
     pid = from_before(a)
     r = meanwhile(lambda: storage.put_away(row_of(pid)), lambda: play(pid).get_json()["skribl"]["frames"][0]["music"]["data"] == url(a))
     check("two people play one from before in the same moment: both hear it, and it is moved once", r["said"] is True and r["took"] > .7 and kept(pid)[1] == [name(a)] and name(a) in songs(), json.dumps([r, kept(pid)[1]]))
-    pid = from_before(b)
+    pid = from_before(b, seen=True)
     old = sid_of(pid)
     from skribl import delete_post, replace_post
     with app.app_context():
@@ -516,7 +521,8 @@ def _():
         s.close()
         b.close()
     check("pressed, it says how it goes; stopped halfway, that nothing is lost, and it goes on; and at the end that every song is kept once, with its room given back", first == ["Older songs", "5 drawings each hold a copy of their own.", "Keep once"] and stopped == ["It stopped with 2 songs moved", "What was moved stays moved. Nothing is lost.", "Go on"] and done[:1] == ["Every song is kept once"] and done[1] in ("The room they left is given back.", "The room they left is used again before the database grows.") and done[2] is None and asked[-1] == {"tidy": True} and not after, json.dumps([first, stopped, done, asked, after]))
-    check("...and the card's own numbers are written again without leaving the page", was[0] != now[0] and was[0].startswith("The database holds") and now[0].startswith("The database holds"), json.dumps([was, now]))
+    mb = [float(re.fullmatch(r"The database holds ([\d.]+) MB", x[0]).group(1)) for x in (was, now)]
+    check("...and the card's own numbers are written again without leaving the page, the big one lower", mb[1] < mb[0], json.dumps([was, now]))
     check("...and they are all where songs are", all(kept(p)[1] for p in pids), json.dumps([kept(p)[1] for p in pids]))
 
 
