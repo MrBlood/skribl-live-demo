@@ -72,7 +72,7 @@
         N.turn(k, landed);
       });
     }
-    function landed(k) { going = false; up = k; N.say(k); box.hidden = !k; next(); }
+    function landed(k) { going = false; up = k; N.say(k, fronts()); box.hidden = !k; next(); }
     // (Another way was picked while one was being shown: back at the drawing, it has its turn.)
     function next() { if (want !== up) turn(want); else if (!up && again) { again = false; if (!name.hidden) turn(1); } }
     // Back to the drawing at once: it is another, or the sheet has been opened again.
@@ -95,7 +95,7 @@
       up = want = k; going = false;
       box.hidden = !k;
       if (k && B.view) B.view.scrollTop = 0;
-      N.put(k); N.say(k); N.place();
+      N.put(k); N.say(k, fronts()); N.place();
     }
     // (As the sheet opens on words in front, their picture is the drawing's for as long as they take to be laid: a moment, and they fade in over it.)
     function begin() {

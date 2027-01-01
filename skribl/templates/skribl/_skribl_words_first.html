@@ -69,9 +69,9 @@
   {#- THE SIZE OF THE LETTERS is what the ink's will be: a capital a share of what the paper's width says (editor_bloob.js size), seven tenths of the letters' own. #}
   var wide = +canvas.getAttribute('data-early'), like = SkriblCanvasSizes.SIZES.filter(function (p) { return p.w === wide; })[0], short = paper.clientWidth * (like ? Math.min(like.w, like.h) / wide : .75), edge = .08 * paper.clientWidth, px = Math.max(16.5, (look.size > 0 ? +look.size : .05) * short / .7);
   field.style.cssText = 'width:' + paper.clientWidth + 'px;padding:0 ' + edge + 'px;color:' + ink + ';-webkit-text-fill-color:' + ink + ';font-size:' + px + 'px';
-  function lay() {      {#- (in the middle while it fits, its foot left to it, as the ink is) #}
+  function lay() {      {#- (in the middle while it fits, as the ink is) #}
     field.style.paddingTop = 0; field.style.height = 0;
-    var h = field.scrollHeight, left = paper.clientHeight - h, top = Math.max(edge, Math.min(left / 2, left - .18 * paper.clientWidth));
+    var h = field.scrollHeight, top = Math.max(edge, (paper.clientHeight - h) / 2);
     field.style.paddingTop = top + 'px';
     field.style.height = Math.max(paper.clientHeight, h + 2 * top) + 'px';
     quiet.style.opacity = field.value ? 0 : '';

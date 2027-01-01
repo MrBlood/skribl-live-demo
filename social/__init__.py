@@ -646,11 +646,9 @@ def init_social(app, *, session=None, url_prefix="", skribl_blueprint="skribl"):
             from .safety import REASONS
             from .security import current_person
             ctx["me"] = current_person()
-            # A DRAWING'S OWN WORDS (compose.py takes_bloobs): whether Make's Pad and Flip have a second side.
-            from .compose import bloob_door, takes_bloobs
+            # A DRAWING'S OWN WORDS (compose.py takes_bloobs): whether Make's Pad and Flip have a second side, and Make its third door.
+            from .compose import takes_bloobs
             ctx["post_bloobs"] = takes_bloobs()
-            # ...and whether Make opens on one, its third door (compose.py bloob_door).
-            ctx["bloob_door"] = bloob_door()
             # THE COMPOSER, on every page of somebody signed in (compose.py):
             # its Post sends the page's token, so every such page carries one
             # (a page that passes its own still wins: a context processor's

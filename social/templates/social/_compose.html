@@ -97,20 +97,19 @@
           drawing is attached they step aside (social.css): a post holds one,
           and Edit drawing is right there. Yours stays at the foot. #}
       {#- AND A BLOOB, THE THIRD (the owner's "Yes, a third door in Make", Dec 31,
-          and their yes to its pictures; compose.py bloob_door says who has it
-          yet): the same size, and it opens the Pad's own paper on its words'
-          side. Three side by side have no room for the long lines, and the
-          short ones say more. #}
-      <div class="make-ways{{ ' make-three' if bloob_door }} cmp-doors">
+          and their yes to its pictures), where a post takes one: the same size,
+          and it opens the Pad's own paper on its words' side. Three side by side
+          have no room for the long lines two had, and the short ones say more. #}
+      <div class="make-ways{{ ' make-three' if post_bloobs }} cmp-doors">
         <button class="make-door" type="button" data-compose-open="pad" aria-haspopup="dialog" aria-controls="composePad" aria-expanded="false">
           <span class="make-ic is-pen">{{ nib() }}</span>
-          <span class="make-words"><b>Draw</b><span>{{ 'It plays back.' if bloob_door else 'It plays back the way you drew it.' }}</span></span>
+          <span class="make-words"><b>Draw</b><span>It plays back.</span></span>
         </button>
         <button class="make-door" type="button" data-compose-open="flip" aria-haspopup="dialog" aria-controls="composeFlip" aria-expanded="false">
           <span class="make-ic is-pen">{{ book() }}</span>
-          <span class="make-words"><b>Flip</b><span>{{ 'It moves.' if bloob_door else 'A flip book: draw page by page, and it moves.' }}</span></span>
+          <span class="make-words"><b>Flip</b><span>It moves.</span></span>
         </button>
-        {%- if bloob_door %}
+        {%- if post_bloobs %}
         <button class="make-door" type="button" data-compose-open="bloob" aria-haspopup="dialog" aria-controls="composePad" aria-expanded="false">
           <span class="make-ic is-pen">{{ verse() }}</span>
           <span class="make-words"><b>Bloob</b><span>It writes itself.</span></span>
@@ -183,8 +182,8 @@
 {#  data-bloob: a post here takes its drawing's own words (compose.py
     takes_bloobs), so the paper in both of Make's editors has its back
     (Skribl's lib/composehost.js; never drawing back on somebody). #}
-<div class="facepad" id="composePad" hidden data-lost="{{ site_words.network }}" data-back="Back"{% if bloob_door %} data-name-bloob="Write for your post" data-wait-bloob="Opening your paper…"{% endif %} data-compose="{{ url_for(skribl_bp ~ '.skribl_editor', compose=1) }}"{{ ' data-bloob' if post_bloobs }}
-     data-files="{{ url_for(skribl_bp ~ '.skribl_pad_files', compose=1, bloob=1 if post_bloobs else None, side='bloob' if bloob_door else None) }}" data-bring="{{ skribl_asset('lib/bringpad.js') }}" data-sw="{{ url_for(skribl_bp ~ '.skribl_sw') }}" data-scope="{{ pad_scope }}">
+<div class="facepad" id="composePad" hidden data-lost="{{ site_words.network }}" data-back="Back"{% if post_bloobs %} data-name-bloob="Write for your post" data-wait-bloob="Opening your paper…"{% endif %} data-compose="{{ url_for(skribl_bp ~ '.skribl_editor', compose=1) }}"{{ ' data-bloob' if post_bloobs }}
+     data-files="{{ url_for(skribl_bp ~ '.skribl_pad_files', compose=1, bloob=1 if post_bloobs else None, side='bloob' if post_bloobs else None) }}" data-bring="{{ skribl_asset('lib/bringpad.js') }}" data-sw="{{ url_for(skribl_bp ~ '.skribl_sw') }}" data-scope="{{ pad_scope }}">
   <div class="facepad-scrim"></div>
   <div class="facepad-sheet" role="dialog" aria-modal="true" aria-label="Draw for your post">
     <p class="facepad-wait">Opening the Pad…</p>

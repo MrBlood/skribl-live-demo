@@ -4876,6 +4876,8 @@ body.player-mode #canvasEmptyHint { display: none !important; }
   position: relative;
 }
 .post-field[hidden] { display: none; }
+/* (Round its picture and what stands on it: nothing by itself, until a round button stands beside them, signed.css.) */
+.post-look { display: contents; }
 
 /* THE SHEET'S WORDS AT THE MENU'S SIZES (item 4 of the polish list; the
    owner's yes on the mock): labels 13 bold, the lines under a choice 13, the

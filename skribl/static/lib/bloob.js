@@ -29,8 +29,8 @@
   var UP = 1.48, DOWN = 0.77;      // a line's room over its baseline and under it, in capitals: more than Text's, since a Bloob is there to be read
   var LINE = UP + DOWN;
   var EDGE = 0.08;                 // the margin, a share of the paper's width
-  var OVER = 1.7;                  // a paper as tall as its words: what is over them, in capitals
-  var FOOT = 0.18;                 // ...and under them, a share of its width: on a card the button that writes them out stands there, and on none of them
+  var OVER = 1.7;                  // a paper as tall as its words: what is over them and under them, in capitals
+  var FOOT = 0.18;                 // ...and under them where it is posted, a share of its width: on a card the button that writes them out stands there, and on none of them
   var LEAST = 16.5;                // a field's letters are never set smaller than this, or an iPhone magnifies the page
   var MOST = 5000;                 // characters
   var TILE = 340;                  // the ink's canvases, each this tall in the page's px
@@ -219,10 +219,10 @@
       var to = Math.ceil(own.as > 1 ? Math.max(own.as, Math.min(own.most, words)) : Math.max(own.least, Math.min(own.most, words)));
       if (Math.abs(to - H) > .5) { H = to; hooks.grow(H, was); }
     }
-    // The least a paper of its own can be and hold every word of it; and how far down one that is `h` tall the first of them begins: in its middle, or as far up as leaves it its foot
-    // (`foot`: where that is asked of any other paper, whose words are in front: lib/bloobwatch.js front).
-    function needs() { return Math.round(rows.length * LINE * cap + OVER * cap + FOOT * W); }
-    function over(h, foot) { var left = h - rows.length * LINE * cap, free = near || foot ? left - FOOT * W : left; return Math.max(near ? Math.min(EDGE * W, OVER * cap) : EDGE * W, Math.min(left / 2, free)); }
+    // The least a paper of its own can be and hold every word of it; and how far down one that is `h` tall the first of them begins: in its middle, or, its foot left free (`foot`: where they
+    // are in front, lib/bloobwatch.js front), as far up as that takes.
+    function needs(foot) { return Math.round((rows.length * LINE + OVER) * cap + (foot ? FOOT * W : OVER * cap)); }
+    function over(h, foot) { var left = h - rows.length * LINE * cap; return Math.max(near ? Math.min(EDGE * W, OVER * cap) : EDGE * W, Math.min(left / 2, foot ? left - FOOT * W : left)); }
     var laidKey = '';
     function lay() {
       if (!face || !W) return;
@@ -267,7 +267,7 @@
       var own = hooks.tall && hooks.tall();
       if (own && own.as) tallest(own, needs(), was.length);
       padTop = over(H);
-      tall = Math.max(H, padTop + rows.length * step + (near ? FOOT * W : padTop));
+      tall = Math.max(H, 2 * padTop + rows.length * step);
       rows.forEach(function (r, i) { r.y = padTop + (i * LINE + UP) * cap; });
       // (Words that fit their paper are just as tall as it is on the screen, whose height is a whole px where the drawing's own may not be: they went up by one under a finger.)
       var foot = tall > H ? tall * k : Math.min(tall * k, paper.clientHeight || Infinity);
@@ -612,11 +612,11 @@
      *     lines             [{ at: [a, b], x, y, put, over, type }, ...]: which of the text it is; where it stands, y its baseline; [letter, x, t, ...],
      *                       x in thousandths of a capital from the line's start; when each is written in the outline first, where there is one
      *                       (pens[1]); and [[characters, x, wide], ...] no style has a letter for } */
-    /* A PAPER AS TALL AS ITS WORDS IS POSTED AS TALL AS THEY ARE, up to 9:16, and never at the height the window it was written in had room for (where they scroll
-     * from there on): `tall`, and how much further down each line stands on it. Any other is the paper it is. */
+    /* A PAPER AS TALL AS ITS WORDS IS POSTED AS TALL AS THEY ARE, AND ITS FOOT, up to 9:16, and never at the height the window it was written in had room for (where
+     * they scroll from there on): `tall`, and how much further down each line stands on it. Any other is the paper it is (`foot`: as it is seen, its foot left free). */
     function posted(foot) {
       var own = hooks.tall && hooks.tall(), to = H;
-      if (own && own.as) to = Math.ceil(Math.max(own.as > 1 ? own.as : own.least, Math.min(W * 16 / 9, needs())));
+      if (own && own.as) { foot = true; to = Math.ceil(Math.max(own.as > 1 ? own.as : own.least, Math.min(W * 16 / 9, needs(true)))); }
       return { tall: to, down: over(to, foot) - padTop };
     }
     function writing() {
@@ -697,7 +697,8 @@
       redo: function () { back(ahead, past); if (hooks.changed) hooks.changed('words'); },
       can: function () { return { undo: past.length > 0, redo: ahead.length > 0 }; },
       seen: seen, high: high,
-      needs: needs,
+      // The least a paper of its own can be and hold every word of it, in its units.
+      needs: function () { return needs(); },
       // The top of the paper as it is posted, its foot left free, on somebody's own canvas (a draft's small picture, where nothing is drawn; a post's, where they are in front).
       picture: function (x) { var P = posted(true); if (face) { x.save(); x.translate(0, P.down); x.lineCap = x.lineJoin = 'round'; rows.forEach(function (r) { if (r.y + P.down - 1.6 * cap < P.tall) row(x, r); }); x.restore(); } return rows.length ? rows[rows.length - 1].y + P.down + DOWN * cap : 0; },
       posted: posted,
