@@ -62,10 +62,13 @@ list from the newest handoff:
     my computer: mend that first. Do not ask for it, just listen.
 
     THEN: words as their own art (13). We talked it through on Dec 31, and my
-    answers are in FUTURE.md 6az, as I typed them. NEXT ARE ITS PICTURES, if I have
-    said yes to them by then: the handoff says what they show, and what you asked me
-    last. If I haven't answered, ask me once more, on its own. Treat bloobs like
-    art.
+    answers are in FUTURE.md 6az, as I typed them. ITS PICTURES ARE MADE ("A Bloob
+    on its own"): the handoff says what you asked me of them last, and what I said.
+    If I haven't answered, ask me once more, on its own. Then build it in pieces, in
+    the order somebody meets it, and show me each. Treat bloobs like art.
+
+    THEN my idea of that evening, in my words in FUTURE.md 6bp: the tools beside the
+    drawing or underneath it, on a computer, as I like. Pictures first.
 
     THEN, my own order: the rest of a faster first open (30), which is how soon the
     tools are there, now that drawing waits for nothing: measure an everyday open
