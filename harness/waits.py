@@ -68,6 +68,16 @@ def sized(page, width, height, ms=10000):
                  f"the page to be {int(width)}x{int(height)}", ms)
 
 
+def hovered(page, sel, ms=10000):
+    """Put the pointer on SEL, and wait until what is under it wears what a pointer gives it: it says it is under one, and
+    its own fade is over. A pause after a hover is a guess at when the page came round to it: a fifth of a second's fade,
+    read 300ms after the pointer came, was half way on a busy runner (#1658's run, verify_menu, a row's faint lilac)."""
+    page.hover(sel, timeout=ms)
+    return until(page, "() => { const e = [...document.querySelectorAll(%s)].find((x) => x.matches(':hover'));"
+                       " return !!e && e.getAnimations().every((a) => a.playState === 'finished'); }" % json.dumps(sel),
+                 f"{sel} to be under the pointer, its fade over", ms)
+
+
 def help_in(page, ms=20000):
     """How it works is in: its pages and its scripts, which come once an editor is up and idle, not with its page
     (_skribl_vendor.html skriblLoadHelp; the scripts since Dec 23, the pages since Dec 26). Asked for here, so a check

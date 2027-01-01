@@ -91,6 +91,33 @@ def takes_bloobs():
     return str(v).strip().lower() not in ("0", "off", "false", "no")
 
 
+def bloob_door():
+    """WHETHER MAKE HAS ITS THIRD DOOR, a Bloob beside Draw and Flip, and the
+    Studio with it (FUTURE.md 6az; the owner's "Yes, a third door in Make",
+    Dec 31): it opens the same paper on its words' side, ready to write.
+
+    THE SITE'S ADMIN ALONE, for now. It is built in five pieces, and until what
+    it opens can be posted, met on Home, in the Gallery and answered, a door
+    there for everybody would lead nowhere. Then everybody has it, and this
+    goes, with the longer lines two doors have room for. Never where a post
+    takes no words (takes_bloobs). SKRIBL_SOCIAL_BLOOB_DOOR=1 in the app's
+    config or its environment is everybody (a practice site, a check), 0 is
+    nobody."""
+    import os
+    from flask import current_app
+    from .security import current_person
+    if not takes_bloobs():
+        return False
+    v = current_app.config.get("SKRIBL_SOCIAL_BLOOB_DOOR")
+    if v is None:
+        v = os.environ.get("SKRIBL_SOCIAL_BLOOB_DOOR", "")
+    v = str(v).strip().lower()
+    if v:
+        return v in ("1", "on", "true", "yes")
+    me = current_person()
+    return me is not None and bool(me.is_admin)
+
+
 def skribl_post_target(editor_path):
     """WHERE THE SITE'S PEOPLE POST FROM SKRIBL'S OWN PAGES (the map, part
     three, decision 8: Skribl's own app at blooby.app; docs/SOCIAL-SITE.md

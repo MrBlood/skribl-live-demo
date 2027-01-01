@@ -20,7 +20,16 @@
 @keyframes bl-caret { 0%, 48% { opacity: 1; } 60%, 88% { opacity: 0; } 100% { opacity: 1; } }
 /* One quiet line on an empty one (5.47 to 1 on the paper). */
 .bl-quiet { position: absolute; left: 0; right: 0; top: 50%; margin: -.7em 12px 0; line-height: 1.4; font-size: 17px; text-align: center; color: var(--bl-quiet-ink); pointer-events: none; transition: opacity .18s ease; }
-.bl-writing .bl-quiet, .bl-view:focus-within + .bl-quiet { opacity: 0; }
+.bl-writing .bl-quiet, .bl-view:focus-within + .bl-quiet:not(.is-hand) { opacity: 0; }
+/* ON A PAPER THAT OPENS ON ITS WORDS (_skribl_words_first.html) it is in the hand, where "Draw anything" stands on the other side and in the same ink, and goes as
+   that does (lib/bloob.js, AN EMPTY ONE'S WORDS). */
+.bl-quiet.is-hand { top: 0; bottom: 0; margin: 0; display: flex; align-items: center; justify-content: center; color: rgba(var(--on-canvas-rgb), var(--on-canvas-a1, .55)); transition-duration: .3s; }
+.bl-quiet.is-hand > span { position: relative; display: block; }
+.bl-quiet.is-hand svg { display: block; width: 100%; height: auto; overflow: visible; }
+.bl-quiet.is-gone > * { display: none !important; }
+/* ...and until its ink is here, what is typed shows in the page's own letters, in a field the size of the paper. (.bl-was: those letters, as the ink takes over.) */
+.bl-early .bl-field, .bl-was { box-sizing: border-box; margin: 0; border: 0; line-height: 1.575; font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif; font-weight: 400; caret-color: var(--bl-violet); background: none; resize: none; overflow: hidden; outline: none; white-space: pre-wrap; overflow-wrap: break-word; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+.bl-was { position: absolute; left: 0; top: 0; pointer-events: none; -webkit-appearance: none; appearance: none; border-radius: 0; }
 /* What moves as the keyboard comes and goes. */
 .bl-moves { transition: transform .36s cubic-bezier(.2, .85, .25, 1), opacity .2s ease; will-change: transform; }
 .bl-away { opacity: 0; pointer-events: none; }
@@ -52,8 +61,31 @@ body:is(.on-bloob, .bl-turning) .strip-wrap { -webkit-backdrop-filter: none; bac
 .hs-banner { transition: opacity .2s ease; }
 body.on-bloob .hs-banner { opacity: 0; visibility: hidden; transition: opacity .2s ease, visibility 0s .2s; }
 body:not(.on-bloob) .bl-paper { touch-action: none; }      /* (going by, as the drawing comes back: a finger put down there is the drawing's) */
+/* THE PAPER'S SIZE (lib/bloobside.js). One that is the words' alone stands at the top of its room, and only its lower edge moves: the grip the drawers have, and the
+   name of the shape it is resting at, over the finger. */
+.canvas-area.words-paper { align-items: flex-start; }
+.bl-edge { position: absolute; left: 50%; bottom: 0; width: 132px; height: 30px; margin-left: -66px; cursor: ns-resize; touch-action: none; -webkit-tap-highlight-color: transparent; }
+.bl-edge[hidden] { display: none; }
+.bl-edge::before { content: ''; position: absolute; left: 50%; bottom: 8px; width: 44px; height: 5px; margin-left: -22px; border-radius: 3px; background: rgba(var(--on-canvas-rgb), .36); transition: transform .15s ease, background-color .15s ease; }
+.bl-edge.on::before { background: var(--bl-violet); transform: scaleX(1.27); }
+.bl-edge:focus-visible { outline: none; }
+.bl-edge:focus-visible::before { outline: 2px solid var(--bl-violet); outline-offset: 3px; }
+.bl-says { position: absolute; left: 50%; bottom: 44px; transform: translateX(-50%); padding: 5px 12px; border-radius: 999px; background: #6d4cf0; color: #fff; font: 650 14px/1.2 inherit; font-family: inherit; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .15s ease; }
+.bl-says.on { opacity: 1; }
+body.bl-playing .bl-edge { opacity: 0; pointer-events: none; }
+/* (A phone's bar is two px shorter with a take going on and its buttons away: what stands right under it stays where it is.) */
+@media (max-width: 640px) { body.on-bloob .header { min-height: 60px; } }
+.bl-sizes { margin-top: 14px; }
+.bl-sizes[hidden] { display: none; }
+.bl-shapes { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+.bl-shape { display: grid; grid-template-rows: 34px auto; justify-items: center; align-items: center; gap: 5px; min-height: 66px; padding: 7px 2px 6px; border: 0; border-radius: 14px; background: none; color: var(--text-tool-lit); font: inherit; font-weight: 600; font-size: 13px; line-height: 1.15; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.bl-shape[aria-pressed="true"] { background: var(--seg-on-fill); color: var(--seg-on-ink); }
+.bl-shape i { display: block; border: 2px solid currentColor; border-radius: 4px; box-sizing: border-box; }
+.bl-shape svg { display: block; width: 34px; height: 34px; }
+@media (prefers-reduced-motion: reduce) { .bl-edge::before, .bl-says { transition: none; } }
 /* THE TOOLS stand where the drawing's do, and the one set fades into the other. */
-.bl-dock { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 4px; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .25s ease, visibility 0s .25s; }
+/* (A surface of its own from the first frame, or a browser rounds its words half a dot away once the pen's nib is painted behind them.) */
+.bl-dock { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 4px; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .25s ease, visibility 0s .25s; will-change: transform; }
 body.on-bloob .bl-dock { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .25s ease; }
 body.on-bloob :is(#toolBar, .flip-tools) > :not(.bl-dock) { opacity: 0; pointer-events: none; }
 body.bl-playing .bl-dock { opacity: 0; pointer-events: none; }

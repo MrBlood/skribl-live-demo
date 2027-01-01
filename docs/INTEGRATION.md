@@ -2049,6 +2049,16 @@ face's editor, which you open without it. From Skribl's own pages,
 an editor keeps them with the drawing on its maker's own device and tells them
 so on the sheet.
 
+**Open it on them**, where a door of yours begins with words and not with a
+drawing: `pad.side('bloob')`, then `pad.open()`. The same paper comes up with
+its words' side up, ready to write from its first frame, and whoever is writing
+turns it over whenever they like. `pad.side('skribl')` is the drawing's side,
+for the door beside it, so that two doors of yours open one paper, each on its
+own side. It is said for the one opening after it; with nothing said the paper
+is as it was left. Only where you say `bloob`. (At an editor's own address it is
+`?side=bloob`, and `/skribl-pad/files` takes it too, below. The Skribl site's
+Make: `harness/verify_bloobdoor.py`.)
+
 Tell your composer what `made.bloob` says. Until it hears that they were kept
 an editor goes on keeping them itself, and where you say nothing (`bloob` is
 `False` unless you pass it) they are left out as if they had not been sent: so

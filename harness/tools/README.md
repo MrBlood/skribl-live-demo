@@ -47,7 +47,10 @@ colour, then its dot bouncing in, saved as the payload the app plays
 (`skribl/static/brand/hello.json`).
 
 `make_handwords.py` writes the empty canvas's words in the owner's hand
-(lib/handwords.js: "Draw anything", "Draw page 1") with the real Text tool in
+(lib/handwords.js: "Draw anything", "Draw page 1"; and "Write anything", for a
+paper that opens on its words, kept on the server in `skribl/handwords.json`
+so that nobody's first open carries it: `make_handwords.py server` writes that
+one alone) with the real Text tool in
 Skribl's style, and writes what the Pad recorded into that file's MARK block,
 timed to about two seconds. It also trims How it works' snail to its strokes
 for a post box's first look (`skribl/static/brand/hint-snail.json`), and draws
@@ -207,7 +210,8 @@ verify_waterahead were run this way (DECISIONS.md, "Watercolor at 16x,
 built").
 
 `unwell.py` runs a suite, untouched, with one thing done to the browser it
-drives (a slow line, a slow processor, slow fades, a page that keeps stopping),
+drives (a slow line, a slow processor, slow fades, a page that keeps stopping,
+a page that keeps rewiring its sound),
 and says what was being waited for where a wait runs out: how a red that came
 once on GitHub's machines is made to happen here before it is mended, and the
 mended check asked the same (WORKING-AGREEMENTS.md, "A GUESS AT A RED").
@@ -219,7 +223,10 @@ command is in WORKING-AGREEMENTS.md), `editordup.py` measures what Pad and Flip
 still duplicate, and `mainwatch.py` reads main's battery for the CI job that
 opens an issue on red. `firstopen.py` times a first open of each editor at a
 slow phone's speed (files, bytes, first paint, ready to draw, the phone's busy
-time; FUTURE.md 6af), or a mid or quick one (`PROFILE`). `firstink.py` times
+time; FUTURE.md 6af), or a mid or quick one (`PROFILE`). `startcost.py` is
+every open after that one, the files already on the phone: how long each of them
+runs as an editor opens, the dearest first; and `relaid.py` says which function
+makes the page lay itself out again meanwhile, and how often. `firstink.py` times
 what a hand feels and `firstopen.py` cannot see: from the tap to the first ink
 that shows under an impatient finger, read off Chrome's own film of the screen
 with nothing asked of the page (Home to Draw, the Studio to Draw, Flip, a draft

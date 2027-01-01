@@ -9236,3 +9236,45 @@ Your face's sheet stands 84px taller, and is held inside the window now, scrolli
 been above the screen since it was made).
 
 Checks: `verify_blink.py`.
+
+## 175. A Bloob's own door (Dec 31)
+
+The owner's "Yes, a third door in Make", and "Yes to all" to its film: the first of five pieces of a Bloob as its own art (FUTURE.md 6az).
+
+**Who has it.** The site's admin alone, until a Bloob can be posted with nothing behind it (the second piece); then everybody, and the switch goes (`compose.py` `bloob_door`). Everybody else's
+Make is as it was, with the longer lines two doors have room for. `SKRIBL_SOCIAL_BLOOB_DOOR=1` in the app's config or its environment is everybody (a practice site, a check) and 0 is nobody; never
+where a post takes no words.
+
+**Three doors of one size**, in Make (the composer, and the sheet somebody signed out has) and in the Studio: each its mark over its name, and what it does in three words. "It plays back." "It
+moves." "It writes itself." A Bloob's mark is three lines of a hand, the last one violet with the pen's dot at its end (`_skribl_nib.html` `verse`).
+
+**One paper, two doors onto it.** It is the Pad's, kept under the same name as Draw's, so what is drawn and what is written there are two sides of one thing. Draw opens it on the drawing and a Bloob on
+the words (`composehost.js` `side`), whichever it was left on; but Draw never turns words alone to an empty drawing, which would look as if they had gone. New begins another on the side that is up.
+
+**Ready from its first frame.** The pill at Bloob, the words' tools, and a field that can be typed in before any file of ours has come (`_skribl_words_first.html`); what is typed by then goes on
+in ink under the same finger, and is kept if the page goes first. "Write anything", in the hand that says "Draw anything" on the other side, goes to mist after a moment; a small caret stays where the
+writing begins. On a phone no keyboard is asked for until the paper is touched.
+
+**The words' files come ahead** with the Pad's, for whoever has the door (`data-files`: the app's splash, a finger on Make).
+
+Until the next piece, Add on words alone says to draw something first, as it always has.
+
+Checks: `verify_bloobdoor.py`.
+
+## 176. A Bloob's paper, as tall as its words (Dec 31)
+
+The owner's "Your picks but canvas size should be pickable or expandable too", and "Yes to all" to how it was drawn (FUTURE.md 6az, "THE PAPER'S SIZE"). Only where the paper is the words'
+own: opened by a Bloob's door, with nothing drawn on it. It is Skribl's (`editor_bloob.js` `sized`, `lib/bloobside.js` THE PAPER'S SIZE, `lib/bloob.js` `tallest`), so a host's door has it too.
+
+- **As you write**: as tall as a few lines to begin with, and a line taller as a line more is written, its lower edge gliding there. Its top never moves, and no letter is ever another size. Past the
+  window's foot, or 9:16, it scrolls.
+- **Pulled**: its lower edge has the grip the drawers have. It goes with the finger, rests at each shape the Pad has with its name over the finger, and stops at its words. Left between two shapes, that
+  is the least it is, and it goes on growing.
+- **Picked**: in Size, under the letters' own: As you write, 16:9, 4:3, 1:1, 9:16. A shape is that shape, and more words than it holds scroll.
+- Each is a step of Undo. The edge is a slider to a screen reader, its height said in words, with keys.
+- Turned over with nothing written it is a paper to draw on, in the shape a drawing begins in. Turned over with words it stays as it is; drawn on, it keeps its size, and the edge and the shapes go.
+
+What is kept and posted is the drawing's own `canvasSize`, and `grows` beside it (1, or the height it was pulled to), so every page that shows a drawing shows this one at its own height.
+
+Checks: `verify_bloobpaper.py`.
+

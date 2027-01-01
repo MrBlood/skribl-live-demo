@@ -1159,3 +1159,22 @@ the row under the drawing.
 - [ ] Put the app away before the pen has come, and open the Pad again → what you drew is on the paper.
 - [ ] Two fingers on the paper just as it opens → no dot and no line is left behind.
 - [ ] Draw back on somebody, on a weak signal → the paper is their shape from the start, and nothing jumps as their drawing comes.
+- [ ] The pen is in its button from the first moment, and nothing in the bar changes as the rest comes. In Flip, the third one is the little arrow from the start.
+- [ ] Right after an update, press the papers, the ⋯ or Photo and music the moment you see them → the button stays pressed, and what it opens is up as soon as it can be. Press one and then draw → your line, and nothing opens over it.
+
+## A Bloob's own door (Dec 31; yours alone for now)
+
+- [ ] Make: three doors in a row, each its mark over its name: Draw, Flip, Bloob. A Bloob's mark writes its three lines as the sheet rises.
+- [ ] Press Bloob → the paper comes up with the pill at Bloob, saying "Write anything". A moment later the words go to mist and a small caret stays at the left, where the writing begins. No keyboard until you touch the paper.
+- [ ] Touch the paper and type → the caret is where the small one stood, and nothing jumps as the keyboard rises.
+- [ ] Right after an update, press Bloob and type the moment you can → every letter is there, in ink, and still there after × and Bloob again.
+- [ ] Write something, ×, then press Draw → your words are still up (there is no drawing yet). Turn to Pad, draw a line, ×, Draw → the drawing. ×, Bloob → the words.
+- [ ] Make → Yours → a saved drawing, right after the Bloob's door → it opens on its drawing.
+- [ ] New, on the words' side → "Write anything" again.
+- [ ] The Studio has the same three.
+- [ ] The paper is as tall as a few lines. Write a fifth line, and a sixth → its lower edge comes down for each, and nothing else moves. All of it is over the keyboard until it is longer than that.
+- [ ] Put a finger on the grip at its lower edge and pull → the keyboard goes, the edge is under your finger, and it rests at 4:3, 1:1 and 9:16 with the name over your finger. Let go → the words are in its middle.
+- [ ] Undo → the height it was. Push the edge up → it stops at your words.
+- [ ] Size → Letters, and under it Paper: As you write, 16:9, 4:3, 1:1, 9:16. Each of them, and back.
+- [ ] ×, and Bloob again → the same height.
+- [ ] Turn to Pad and draw a line, and back → the same paper, and no grip any more.

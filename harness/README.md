@@ -802,6 +802,10 @@ stays a sleep.
   reload; the page gone before its pen has come, it is on the paper at the next
   open, over a host's page for the door it was opened for and no other; two
   fingers leave no line; and nothing is drawn where a drawing is on its way.
+  And the bar with it: its first frame is the bar dot for dot, the nib in its
+  button and Flip's own first tools; every button of the bar and the header,
+  pressed as the paper shows, ends where the same press ends on a page that is
+  ready; the last thing touched wins, and nobody is answered twice.
   Pad, Flip and the Pad over a host's page. `EARLYPEN_PART=` runs only some of
   it, and `EARLYPEN_ENGINE=webkit` asks the iPhone's engine.
 - `verify_padopen.py` — a long drawing opens in the Pad without a freeze (the
@@ -1348,7 +1352,8 @@ stays a sleep.
   owner: "All yes" to a 5 ms fade on Play, Stop and the sound switch).
   Asked of what reaches the speakers: before any page script, every
   connection to a context's output is led through a recorder (`soundtap.py`,
-  verify_follow's too) that passes the sound on and keeps a copy, so what is read is everything the page plays,
+  verify_follow's and verify_wholesong's too, and the part of it beside the
+  sound is verify_wrapopen's and verify_socialposts') that passes the sound on and keeps a copy, so what is read is everything the page plays,
   after every gain. The song is a steady level, half of full scale, no
   crossfade, so an unfaded edge steps the whole level in one sample. At each
   edge the biggest one-sample step is a fiftieth of the level at most, and
@@ -1362,9 +1367,12 @@ stays a sleep.
   sound wakes up, as every first Play's is, none jumps (just woken, the
   audio can be made ahead of the clock the page reads, and a start landing
   on audio already made is over before it begins: without the 30ms lead, 27
-  in 76 jumped the whole level). Recorded by an AudioWorklet with the audio
-  thread's own frame count, so no block goes missing unseen (the pages
-  bypass the CSP for its blob). Each row was shown red on main's files, and
+  in 76 jumped the whole level). Recorded by an AudioWorklet that counts its
+  own blocks, so none goes missing unseen (the pages bypass the CSP for its
+  blob), and the recorder is asked both ways itself: whole while the page
+  holds the audio graph, which leaves the browser's own frame count behind
+  (a row of verify_socialposts2 was red for it once), and a stretch it
+  was never asked for is a hole. Each row was shown red on main's files, and
   on each part broken alone, served in place of the branch's.
 - `verify_learncard.py` — the card on the button (lib/learncard.js), Pad and
   Flip: holding a button (real touch) opens its card with its example; a
@@ -2345,6 +2353,16 @@ stays a sleep.
   and nothing let go of here until the answer says they are kept; and Make's own
   line for them (part 13).
   BLOOBPOST_ONLY=<n>[,<m>]; BLOOBPOST_ENGINE=webkit where there is one.
+  AND A DOOR OF ITS OWN, `verify_bloobdoor.py`: who has Make's third door, and
+  its size beside the two; the paper that opens ready to write, its first frame
+  laid on its last; typed on before any file has come, kept if the page goes,
+  and asked for again where one does not come; "Write anything" and the caret
+  it leaves; the doors in every order, and a saved drawing opened after one.
+  BLOOBDOOR_ONLY=<n>[,<m>], its parts side by side in a minute; BLOOBDOOR_ENGINE.
+  AND THAT PAPER'S SIZE, `verify_bloobpaper.py`: as tall as its words from its
+  first frame, its lower edge gliding as a line is written and its top still at
+  every frame; pulled, picked, taken back, kept and come back to; turned over,
+  drawn on, and begun again. BLOOBPAPER_ONLY=<n>[,<m>]; BLOOBPAPER_ENGINE.
   AND READING THEM, `verify_bloobread.py`: on a post, Home, BloobToob, in full
   screen and on the page a link opens: who has the second tab at all, the ink
   against what was typed, letter for letter, a song longer than its paper, what

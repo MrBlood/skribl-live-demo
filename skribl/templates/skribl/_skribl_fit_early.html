@@ -69,7 +69,6 @@
         update) Undo and Redo have their place back: nobody is left with a fan that does nothing, and no Undo. #}
     var fan = document.getElementById('paperBtn');
     if (fan) {
-      fan.addEventListener('click', function () { if (!fan.hasAttribute('data-up')) fan.early = true; });
       document.addEventListener('DOMContentLoaded', function () { if (!fan.hasAttribute('data-up')) { root.classList.remove('on-paper'); fan.hidden = true; } });
     }
     var fanned = function () {
@@ -175,7 +174,15 @@
     var r = area.getBoundingClientRect(), acs = getComputedStyle(area);
     var aw = Math.max(1, r.width - num(acs.paddingLeft) - num(acs.paddingRight));
     var ah = Math.max(1, r.height - num(acs.paddingTop) - num(acs.paddingBottom));
-    var s = Math.min(aw / W, ah / H), w = Math.round(W * s), hh = Math.round(H * s);
+    {% if words_first|default(false) %}{#- A PAPER OF THE WORDS' OWN stands at the top of its room, as wide as a 4:3 one would be there, and a new one is as tall as a few
+        lines (editor_bloob.js, THE PAPER'S SIZE: keep the two in step). #}
+    if (sizes && (fresh || !sizes.SIZES.some(function (p) { return p.w === W && p.h === H; }))) {
+      area.classList.add('words-paper');
+      if (fresh) W = sizes.byId(aw < 500 ? 'tall' : 'classic').w;
+      window.skriblLeastTall = W * .75;
+      if (fresh) { H = Math.round(W * (W < 612 ? .678 : .35)); window.SKRIBL_SHAPE = { w: W, h: H }; }
+    }
+    {% endif %}var s = Math.min(aw / W, ah / {{ 'Math.max(H, window.skriblLeastTall || 0)' if words_first|default(false) else 'H' }}), w = Math.round(W * s), hh = Math.round(H * s);
     wrap.style.width = w + 'px'; wrap.style.height = hh + 'px';
     canvas.style.width = w + 'px'; canvas.style.height = hh + 'px'; canvas.style.minHeight = '0';
     {% if two_sides|default(false) %}if (fit && fit.whole) fit.whole(wrap);      {# (as Flip's, above) #}{% endif %}

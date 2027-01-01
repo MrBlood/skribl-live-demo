@@ -3209,6 +3209,33 @@ Later, when it's calm
     how soon the TOOLS are there, and no longer how soon anybody can draw. It
     cost the page 1.5 KB, paid for by the input log (3.9 KB, one file), which
     everybody's first open had been asking for and nobody's uses.
+    AND THE BAR WITH IT, BUILT the same evening (DECISIONS.md, "The bar is
+    whole from the first frame"): the pen's picture in its button and Flip's
+    first three tools are in the page, and a button pressed before its files have
+    come answers once it can. So what is left here is only how long that is: the
+    files themselves, in the order above.
+    SEEN BESIDE IT, and left: on a computer with an ordinary screen (under half
+    again as fine) the letters in the Pad's bar are smoothed in color for the
+    first second and in gray after, as the drawing's surface gets a layer of its
+    own. Flip's are gray from the start. Nothing moves; whether anybody can see
+    it is for the owner's own screen to say.
+    AN EVERYDAY OPEN IS ANOTHER THING, MEASURED Dec 31 (`harness/tools/
+    startcost.py`; the files already on the phone, the processor slowed 4x): the
+    Pad's paper at 0.7 s and everything ready at 1.8, Flip's at 0.5 and 2.1. There
+    music, posting and the rest cost next to nothing to have: what costs is the page
+    being laid out again and again by a few small files that read it just after
+    something was written: `lib/labels.js` 114 ms on the Pad, `lib/nametab.js` 77,
+    `lib/segslider.js` 58 (109 in Flip), `editor_music.js` 56, beside app.js's own
+    140 and flip.js's 622. SO THERE ARE TWO LISTS, and this one comes first, since it
+    is every open of every day: those four, and where flip.js's own half second
+    goes. WHO ASKS (`harness/tools/relaid.py`, the same evening): as it opens the
+    Pad's page is laid out again 63 times, 213 ms in all at that speed, and Flip's
+    138 times, 533 ms. In Flip the dearest are paperpick.js `place`, wetsign.js
+    `fold`, musictimeline.js `base` (seven times, for a drawer that is shut) and
+    segslider.js `words` and `place` (thirty-odd times, one pill after another); on
+    the Pad grain.js `lay` and labels.js `plan`. The mend is labels.js's own of Dec
+    29: read all of them, then write; or ask nothing for what is not showing yet. The order above, by what they weigh, is for the first open after an
+    update.
 34. X6 Blooby peeking from the empty places. GROWN INTO SIX MOMENTS, Dec 30,
     each the owner's Yes on "Where Blooby turns up"
     (https://claude.ai/artifact/U3qffSjvhAxGS4xF6KYBGE; DECISIONS.md, by that
@@ -3485,7 +3512,33 @@ WHICH SIDE IS IN FRONT: THE ONE YOU STARTED WITH, with a switch on the Post shee
 ON HOME, BEFORE A TAP: ALREADY WRITTEN WHERE THE BLOOB IS IN FRONT, whole and there to read, and it writes itself out at a tap, as a drawing rests finished and plays. Where the drawing is in front it is as it is today: the drawing rests, and its words come by the name in its corner. (Asked "On Home, should a Bloob already be written, there to read, and write itself out when you tap it?"; THE OWNER, about 5:20 PM: "Already written if bloob is in front".)
 DRAWING BACK ON A BLOOB: YES, the same way as on a drawing. Their words lie faint under your pen; when it plays, their words write themselves and then your drawing draws itself around them; and whoever wrote it still says who can draw back. (Asked "Should somebody be able to draw back on a Bloob, with its words faint under their pen?"; THE OWNER, about 5:26 PM: "Yes".)
 IN THE GALLERY, BESIDE THE DRAWINGS, and it is a rule for all of it: TREAT BLOOBS LIKE ART. (Asked "Should Bloobs be in the Gallery, beside the drawings?"; THE OWNER, about 5:33 PM: "Yes, treat bloobs like art".) Cal's reading, until the owner says otherwise: wherever a drawing is made, kept, shown, watched, hearted, answered, reposted or found, a Bloob is too, with the same care and by the same hands (the Studio, a profile, Home, the Gallery, BloobToob, a link's page); a place that says only "drawing" is asked what it does with words; and where the two differ it is by what they are (words can be read, searched and heard), never by one being the lesser.
-STILL TO TALK THROUGH, one at a time, each with Cal's own answer: how tall a paper of words alone is (with pictures); a drawing put behind one that is posted already; and lyrics in time with a replay (after the rest).
+ITS PICTURES, YES: asked "Shall I draw the pictures of a Bloob on its own next?"; THE OWNER, about 7:09 PM: "Do mocks if it's not delaying new session."
+ITS PICTURES, MADE the same evening: "A Bloob on its own", https://claude.ai/artifact/KkReaXEZYZNgaTF62Ykr92 (phone and computer, light and dark; what makes them is on `cal/lab-iphone-engine`, harness/lab/bloob-alone). Blooby's real screens, the new parts drawn in; nothing is built. WHAT CAL DREW, each until the owner says otherwise:
+- Make: three doors of one size, its mark over its name, and each says what it does in three words: "It plays back." "It moves." "It writes itself." (The two doors' longer lines go: three of them side by side had no room, and the short ones say more.) A Bloob's mark is three lines of a hand, the last in violet with the pen's dot at its end.
+- It opens on the words' side of the same paper, the pill at Bloob, and the empty paper says "Write anything" in the hand that says "Draw anything" on the other side.
+- What is in front: a round button beside the Post sheet's little picture, the paper turning over at a press, with "In front" and the side's name under it. Beside it because the sheet is full: a row more would push Post off the owner's phone. Nothing there where there is only one side.
+- On Home a Bloob wears the card a drawing does, whole and written, its pill saying "writes itself" where a drawing's says how long it took (a post keeps no time for its words). No name in the corner where nothing is behind it: the name is what turns a paper over.
+- In the Gallery a tile like any other: a title, its maker, and how many lines.
+- Drawing back: their words as faint as a drawing is there.
+- HOW TALL, FOR A FEW WORDS, ASKED WITH THREE PICTURES: A, as tall as its words (Cal's pick: a few words stay small, so Home reads as people talking, and a long poem still gets its room); B, never shorter than a square; C, the Pad's tall paper always.
+SEEN WHILE DRAWING THEM: on a short paper the pill would lie over the words, so a Bloob's paper has the pill's own room under its last line.
+THEIR ANSWER TO THE PICTURES, and to "Is A right?" (THE OWNER, Dec 31, about 8:14 PM, kept on one line as typed):
+"Your picks but canvas size should be pickable or expandable too"
+SO EVERY PICK ABOVE STANDS, and a Bloob's paper is as tall as its words UNTIL ITS MAKER SAYS OTHERWISE. TODAY a paper's shape is picked once, as something new is begun (the ⋯, New, "Canvas shape": 4:3, 16:9, 1:1, 9:16; `lib/canvassizes.js`), and never changed after. CAL'S READING, until the owner says otherwise: "or" is either and both are wanted. PICKED: the same four shapes the Pad has, beside "as tall as its words", while it is being written and not only before. EXPANDED: its lower edge pulled down with a finger for more room, as far as the tall paper, and the words stay where they are. Two things that go together: what was pulled is what was picked. TO SHOW FIRST, two or three ways, on a phone and a computer: where the shapes are (Cal's pick: in the words' own row, where Style and Size are, so nothing new stands on the bar), and what the edge looks like that can be pulled. TO ASK WITH THEM, on its own: should a drawing's paper do it too? Cal's own answer, yes, pulled longer and never cut shorter than what is drawn, and after the Bloob's: a drawing and its words share one paper, and Flip would have to do it for all its pages at once.
+THE FIRST OF THE FIVE PIECES IS BUILT, Dec 31 (DECISIONS.md, "A Bloob's own door in Make"): Make's third door and the Studio's, and the paper that opens ready to write, for the owner alone until the second piece, posting one (`social/compose.py` `bloob_door`; then everybody, and the switch goes). Their answer to its film, about 9:42 PM: "Yes to all".
+THE PAPER'S SIZE, SHOWN WITH IT (the same page, https://claude.ai/artifact/8CNKdEpqtTB3UZEjyvx4pU; phone and computer, light and dark), AND THEIR "YES TO ALL" TAKEN AS A YES TO CAL'S THREE PICKS, said back to them at once:
+- IT BEGINS SHORT, as tall as a few lines, and grows as you write: what is seen is what is posted, and on a phone all of it is over the keyboard (about 267px of the owner's are). Not picked: tall from the start, with dashed lines where it will be cut.
+- ITS LOWER EDGE HAS THE GRIP THE DRAWERS HAVE, and is pulled down for more room, even while writing. It rests a moment at each shape the Pad has, its name in a small word above the finger, and the words stay in the middle.
+- OR ITS SHAPE IS PICKED, IN SIZE, under the letters' own: As you write, 16:9, 4:3, 1:1, 9:16. Not picked: the same five from a tap on the grip, close to hand and told to nobody.
+READ OFF THE CODE, AND HOW IT IS BUILT (Dec 31, night; begun on the branch the handoff names):
+- ONLY WHERE THE PAPER IS THE WORDS' OWN: opened by the Bloob's door (or a piece kept from there) with nothing drawn. Draw a line on its other side and it keeps the size it has, until they say a drawing's may stretch. A paper turned to by the pill is the drawing's, as ever.
+- ITS WIDTH NEVER CHANGES, in the drawing's own units; its height does. So letters, pens and where a line breaks stay as they are. A shape is a share of that width (16:9, 4:3, 1:1, 9:16), not one of the four presets' own sizes.
+- A LETTER'S SIZE IS A SHARE OF THE PAPER'S SHORTER SIDE, and that is the height now: so the editor holds it by the width's own measure, and it is said as that share only as it is kept or posted (`skribl/bloobs.py` takes up to a half).
+- ON THE SCREEN the paper is as wide as a 4:3 one in the same window, at the top of its room, never centered: what moves is its lower edge alone, with a keyboard up or not.
+- AS YOU WRITE: three lines' room at least (256px on a phone, 320 on a computer, as they were shown), then a line more as it is needed, with 1.7 capitals over and under; up to 9:16, or the window's foot, and then it scrolls, as they chose. PULLED to a height of no name, that is the least it is, and it goes on growing; AT A SHAPE, pulled or picked, it is that shape, and more words scroll. Never pulled shorter than its words.
+- THE PAYLOAD SAYS IT (`grows`: 1, or the height it was pulled to), since any part Skribl does not know is kept as it came.
+- NOTHING DRAWN means the canvas can be made again at no cost, but not sixty times a second: while a finger has the edge only the frame and the words follow it.
+LEFT TO TALK THROUGH, one at a time, each with Cal's own answer: whether a drawing's paper should stretch too; a drawing put behind a Bloob that is posted already; and lyrics in time with a replay (after the rest).
 KEPT FOR ANOTHER DAY, by the owner's word ("don't totally scuttle the rest - some decent ideas we may come back too"): the flipbook, the wash, the violet light, the leaf, the scroll, the label, the note, two panels, the door, the walk. Every one of them works, on "Yes or no" (https://claude.ai/artifact/LPJW8ASs1jrZcps3QeisXr), and their source is on the branch
 `cal/lab-iphone-engine`, under harness/lab/museum: yes (all of them), pad, signed, own, more. THAT BRANCH IS NOT TO BE DELETED while they are kept.
 
@@ -4622,6 +4675,23 @@ Each is shown before anything is built, as anything else is.
    drawn, from the first moment there is a paper. It was written here that the
    paper is there half a second before its pen; measured, it was one on a quick
    phone, two on an ordinary one, four and more on a slow line.
+
+## 6bp. Beside the drawing or underneath it, on a computer (the owner, Dec 31, evening)
+
+THE OWNER, Dec 31, about 7:09 PM (kept on one line, as typed):
+"Idea to add: shouldn't you be able to toggle between side menu or underneath menu on desktop."
+
+WHICH ONES: the tabs down a computer's side that open the drawers (Pen, Text,
+Photo and Music; on the words' side Style, Size and Ink; 6bl, the owner's own idea
+of Dec 28), or the same ones in the row under the drawing, as on a phone. CAL'S
+VIEW, yes. HALF OF IT IS THERE: where a computer's window has no room for a drawer
+beside the drawing, the row underneath has them already (`lib/chromefit.js`
+tabs, said on the page as `side-tabs-on` before anything paints), so what is
+missing is somebody's own pick, kept on that computer and asked in that same one
+place. TO SHOW FIRST, with pictures: where the switch stands (Cal's pick: in the
+⋯, beside what else is about the page's look, and nothing new on the bar); what
+it is called; where a drawer opens when it comes from underneath; and both
+editors, light and dark, on a wide window and one that is only just wide enough.
 
 ## 7. The honest state
 

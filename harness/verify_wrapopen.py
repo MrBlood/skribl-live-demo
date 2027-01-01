@@ -153,6 +153,7 @@ except ImportError as exc:
     print("No assertions were executed. This is NOT evidence the paper comes off.")
     raise SystemExit(77)
 import browsing  # noqa: E402
+from soundtap import REC_JS  # noqa: E402
 
 PHONE = dict(viewport={"width": 402, "height": 874}, device_scale_factor=2, is_mobile=True, has_touch=True)
 DESK = dict(viewport={"width": 1280, "height": 800})
@@ -1379,16 +1380,6 @@ with sync_playwright() as p:
         # A phone's connection, middling: 9 Mbps down, 60 ms each way (the page's own network, through the DevTools
         # protocol's throttle, so every request the page makes is slowed and nothing else is).
         SLOW = {"offline": False, "latency": 60, "downloadThroughput": 9_000_000 / 8, "uploadThroughput": 1_500_000 / 8}
-        REC_JS = """class SkrRec extends AudioWorkletProcessor {
-  constructor() { super(); this.buf = []; }
-  process(inputs) {
-    const ch = inputs[0] && inputs[0][0];
-    this.buf.push(ch ? new Float32Array(ch) : new Float32Array(128));
-    if (this.buf.length >= 8) { this.port.postMessage({ f: currentFrame - 128 * (this.buf.length - 1), d: this.buf }); this.buf = []; }
-    return true;
-  }
-}
-registerProcessor('skr-rec', SkrRec);"""
         TAP = """(() => {
   const oc = AudioNode.prototype.connect, buses = new Map();
   const url = URL.createObjectURL(new Blob([""" + json.dumps(REC_JS) + """], { type: 'application/javascript' }));
@@ -1424,7 +1415,7 @@ registerProcessor('skr-rec', SkrRec);"""
     window.AudioContext = Rec; if (window.webkitAudioContext) window.webkitAudioContext = Rec;
   }
   addEventListener('pointerdown', () => R.taps.push(performance.now()), true);
-  // Each context's record, placed by the audio thread's own frame count, read in windows of `win` ms on a grid
+  // Each context's record, placed by the recorder's own count (soundtap.py), read in windows of `win` ms on a grid
   // from the page's moment `t0` (the first tap) by two frequencies (Goertzel: the amplitude of each); every
   // context on the same grid, so their windows add.
   window.__bands = (fa, fb, win, t0) => R.ctxs.filter(c => c.chunks.length).map(c => {
@@ -1529,7 +1520,7 @@ registerProcessor('skr-rec', SkrRec);"""
             pg.wait_for_function(SAYS, arg="Pause", timeout=8000)
             pg.wait_for_function(SAYS, arg="Play", timeout=15000)
         def retake(session):
-            """A RECORD WITH A HOLE IN IT IS NO RECORD: the box's audio thread missed its deadline and a stretch of
+            """A RECORD WITH A HOLE IN IT IS NO RECORD: the recorder was not asked for a while, and a stretch of
             what played was never recorded, so a window over it would read a silence that was not there (a row
             that wants quiet passing on nothing; one that wants sound failing on nothing). The take is taken
             again, three times at most; every row below wants a whole record, and says how many takes it was."""

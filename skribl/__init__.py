@@ -397,6 +397,12 @@ def hand_words(bp, text):
             scale = float(m.group(1)) if m else scale
         except (IndexError, ValueError):
             words = {}
+        # ...and the words no browser is sent but in the page that says them (the same tool's, `server`).
+        try:
+            with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "handwords.json"), encoding="utf-8") as fh:
+                words = {**json.load(fh), **words}
+        except (OSError, ValueError):
+            pass
         drawn = {}
         for said, mark in words.items():
             d = []

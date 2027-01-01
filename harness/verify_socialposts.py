@@ -272,6 +272,7 @@ except ImportError:      # declared in harness/requirements.txt; the row that ne
 import io  # noqa: E402
 import artdraw  # noqa: E402
 import browsing  # noqa: E402
+from soundtap import REC_JS  # noqa: E402
 
 
 def free_port():
@@ -1022,6 +1023,7 @@ with sync_playwright() as p:
         # asked. (Not by the word: the gallery caption's field is in every
         # sheet, hidden, and its label says "Gallery". This row's first
         # version asked for no label with that word and failed on it.)
+        # (The doors: three for her, who came first and has the site to run. verify_bloobdoor.py says for whom.)
         check("Home's Draw opens Skribl's Pad over the composer in compose mode, asking for no gallery tick (compose=1,"
               " no gallery=1): its sheet says Add to post, holds no gallery checkbox and still asks Viewers start at;"
               " Add hands the drawing back into the composer's own in-post player, Draw and Flip stepping aside while it"
@@ -1029,13 +1031,13 @@ with sync_playwright() as p:
               bool(fr) and "compose=1" in (src or "") and "gallery=1" not in (src or "")
               and sheet.get("label") == "Add to post" and sheet.get("box") is False
               and sheet.get("speed") is True
-              and drafted["shown"] and drafted["attached"] and drafted["chips"] == [True, True] and drafted["overlay"]
+              and drafted["shown"] and drafted["attached"] and drafted["chips"] == [True] * 3 and drafted["overlay"]
               and drafted["focus"] == "Edit drawing",
               f"src {src}; sheet {sheet}; drafted {drafted}")
         check("Edit drawing reopens the Pad with the drawing put back in it (a load message); Remove takes the"
               " drawing away, Draw and Flip back, painted, and the frame is let go (about:blank)",
               reopened["open"] and reopened["loads"] >= 1
-              and removed["draft"] and removed["chips"] == [False, False] and removed["frame"] == "about:blank",
+              and removed["draft"] and removed["chips"] == [False] * 3 and removed["frame"] == "about:blank",
               f"reopened {reopened}; removed {removed}")
         pg.click("#composeSheet [data-compose-open=flip]")
         ffr = editor_frame(pg, "/flip?")
@@ -7391,19 +7393,9 @@ print("PLAN " + json.dumps(out))
             alone33 = gift33("Section 33, a tune alone", 3301, "lift", tune=TUNE33)
             both33 = gift33("Section 33, a tune and music", 3302, "unwrap", n=220, music=MUSIC33, tune=TUNE33)
             ON33 = "document.querySelector('[data-post=\"' + id + '\"] [data-skribl-inline]')"
-            REC33 = """class SkrRec extends AudioWorkletProcessor {
-  constructor() { super(); this.buf = []; }
-  process(inputs) {
-    const ch = inputs[0] && inputs[0][0];
-    this.buf.push(ch ? new Float32Array(ch) : new Float32Array(128));
-    if (this.buf.length >= 8) { this.port.postMessage({ f: currentFrame - 128 * (this.buf.length - 1), d: this.buf }); this.buf = []; }
-    return true;
-  }
-}
-registerProcessor('skr-rec', SkrRec);"""
             TAP33 = """(() => {
   const oc = AudioNode.prototype.connect, buses = new Map();
-  const url = URL.createObjectURL(new Blob([""" + json.dumps(REC33) + """], { type: 'application/javascript' }));
+  const url = URL.createObjectURL(new Blob([""" + json.dumps(REC_JS) + """], { type: 'application/javascript' }));
   const R = window.__rec33 = { ctxs: [], taps: [], starts: [], away: 0 };
   // Every sound the page starts, and when: what played before the tap is read here, whether or not the page's
   // context was let run without a gesture.
@@ -7441,7 +7433,7 @@ registerProcessor('skr-rec', SkrRec);"""
     let was = performance.now(); const till = was + 1000;
     (function turn() { const now = performance.now(); R.away = Math.max(R.away, Math.round(now - was)); was = now; if (now < till) setTimeout(turn, 0); })();
   }, true);
-  // Each context's record, placed by the audio thread's own frame count, read in windows of `win` ms on a grid
+  // Each context's record, placed by the recorder's own count (soundtap.py), read in windows of `win` ms on a grid
   // from the page's moment `t0` (the first tap), by two frequencies (Goertzel: the amplitude of each); every
   // context on the same grid, so their windows add.
   window.__bands33 = (fa, fb, win, t0) => R.ctxs.filter(c => c.chunks.length).map(c => {
@@ -7587,7 +7579,7 @@ registerProcessor('skr-rec', SkrRec);"""
             def since33(pg):
                 return pg.evaluate("() => performance.now() - window.__rec33.taps[0]")
             def retake33(session):
-                """A RECORD WITH A HOLE IN IT IS NO RECORD: the box's audio thread missed its deadline and a stretch
+                """A RECORD WITH A HOLE IN IT IS NO RECORD: the recorder was not asked for a while, and a stretch
                 of what played was never recorded, so a window over it would read a silence that was not there (a
                 row that wants quiet passing on nothing; one that wants sound failing on nothing). The take is taken
                 again, three times at most; every row below wants a whole record, and says how many takes it was.

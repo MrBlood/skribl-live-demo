@@ -21,6 +21,7 @@ bounce three times by Flip's own loop, then the splat the owner asked for),
 trimmed the same way, in Skribl purple, to hint-ball.json.
 
     python3 harness/tools/make_handwords.py ball     # the ball alone
+    python3 harness/tools/make_handwords.py server   # the words only a page asked for carries (SERVED, below)
 
 Needs the local server.
 """
@@ -43,6 +44,10 @@ DEMOS = ROOT / "skribl" / "static" / "help" / "demos"
 BRAND = ROOT / "skribl" / "static" / "brand"
 PEN = 9                       # the pen the words are written with, in the Pad's points
 WORDS = {"Draw anything": 1900, "Draw page 1": 1700}   # the words, and the time they take
+# ...and those no browser is sent but in the page that says them, whole: a paper that opens on its words' side
+# (_skribl_words_first.html). In a file of the server's own, so nobody's first open has their points.
+SERVED = {"Write anything": 1900}
+MORE = ROOT / "skribl" / "handwords.json"
 GAP = 50                      # the player's tight pause between strokes (inlineplayer.js PAUSE_CAPS)
 PURPLE = "#7c5cff"
 
@@ -156,11 +161,9 @@ def main():
         with sync_playwright() as p:
             b = p.chromium.launch(); ball(b); b.close()
         return
-    marks = {}
-    with sync_playwright() as p:
-        b = p.chromium.launch()
-        ball(b)
-        for text, ms in WORDS.items():
+    def written(b, words):
+        marks = {}
+        for text, ms in words.items():
             ctx = b.new_context(viewport={"width": 1280, "height": 960})
             page = ctx.new_page()
             errs = []
@@ -170,6 +173,17 @@ def main():
             if errs:
                 raise SystemExit(f"page errors writing {text!r}: {errs[:2]}")
             marks[text] = fitted(payload, ms)
+        return marks
+    if sys.argv[1:] == ["server"]:
+        with sync_playwright() as p:
+            b = p.chromium.launch(); marks = written(b, SERVED); b.close()
+        MORE.write_text(json.dumps(marks, separators=(",", ":")) + "\n")
+        print(f"{MORE.name}: {', '.join(marks)}, {MORE.stat().st_size // 1024} KB; " + str({t: m["box"] for t, m in marks.items()}))
+        return
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        ball(b)
+        marks = written(b, WORDS)
         b.close()
     src = TARGET.read_text()
     body = "var WORDS = " + json.dumps(marks, separators=(",", ":")) + ";"

@@ -1,0 +1,100 @@
+{# A PAPER THAT OPENS ON ITS WORDS' SIDE, READY TO WRITE (FUTURE.md 6az, "WHERE
+   ONE IS BEGUN"; the Skribl site's third door, a Bloob beside Draw and Flip: the
+   owner's "Yes, a third door in Make", Dec 31, and their yes to its pictures).
+   `words_first`, routes.py: the Pad's own page, asked for with ?side=bloob.
+
+   THE SAME PAPER, AND THE SAME WORDS' SIDE AS THE PILL TURNS TO
+   (lib/bloobside.js, lib/bloob.js). Everywhere else that side is made as it is
+   asked for; here it is what is met first, so what it starts with is in the page
+   and there from the first frame: the paper, the field, the tools. Those files
+   find each of these by its class and go on with it. NOTHING HERE IS REPLACED,
+   so a finger that is in the field when they come stays in it, its keyboard up.
+
+   WHAT IS TYPED BEFORE THEY HAVE COME IS KEPT, as a line drawn too soon is
+   (_skribl_early_pen.html). The field is a real one from the first frame, so a
+   phone's keyboard comes at the first tap; its letters show in the page's own
+   face until the ink is there, in the middle of the paper where the ink will be;
+   and they are written down on the device as they are typed, for the same paper
+   alone (the door it was opened for, where a host says one), in case the page
+   goes before the files have come. The next open has them in the field again.
+   ONLY WHERE A NEW ONE IS BEGUN: nothing on its way in (the early fit says so, as
+   it does for the pen: data-early).
+
+   `part`: 'paper', in the paper's frame; 'dock', in the bar; 'early', the script,
+   once the paper has been laid out.
+
+   KEEP IN STEP with what those files make: the dock is lib/bloobside.js's own,
+   and where a phone's tools stand is its stand(). verify_bloobdoor lays the
+   first frame on the last, dot for dot. #}
+{% if part == 'paper' %}
+{% set hand = skribl_hand_words('Write anything') if skribl_hand_words is defined else None %}
+<div class="bl-paper bl-early" id="bloobPaper"><canvas class="bl-grain" aria-hidden="true" hidden></canvas><canvas class="bl-under-ink" aria-hidden="true"></canvas>
+  <div class="bl-view"><div class="bl-page"><div class="bl-ink"></div><i class="bl-caret" aria-hidden="true"></i><div class="bl-set"><div class="bl-mirror" aria-hidden="true"></div>
+    <textarea class="bl-field" rows="1" maxlength="5000" spellcheck="true" autocapitalize="sentences" autocorrect="on" autocomplete="off" writingsuggestions="false" enterkeyhint="enter" data-gramm="false" aria-label="Your Bloob. Write anything."></textarea></div></div></div>
+  <p class="bl-quiet{{ ' is-hand' if hand }}" aria-hidden="true">{% if hand %}<span style="width: {{ hand.width }}px">{{ hand.svg }}</span>{% else %}Write anything{% endif %}</p>
+  <div class="bl-edge" role="slider" tabindex="0" aria-orientation="vertical" aria-label="How tall the paper is" hidden></div><span class="bl-says" aria-hidden="true"></span>
+</div>
+{% elif part == 'dock' %}
+<div class="bl-dock" id="bloobDock" role="group" aria-label="Tools for your words"><button type="button" class="bl-tool" id="blStyleBtn" aria-label="Style" title="Style, thickness and speed"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.8 15.4 6.2 3.400 10.400 15.400M3.500 10.950H8.800M13.300 7.900 14.500 7.200 15.600 6.900 16.700 6.800 17.550 7.150 18.250 7.800 18.700 8.700 18.800 10V15.400M18.700 13.900 17.100 15 16.150 15.300 15.100 15.400 14.200 15.150 13.500 14.650 12.950 13.900V12.750L13.350 11.900 14.300 11.150 15.250 10.800 16.400 10.450 17.450 10.250 18.700 10.200"/><path class="bl-wave" d="M2.500 20c2.200-1.900 4.400-1.900 6.600 0s4.400 1.900 6.600 0 2.700-1.500 3.800-1.200"/></svg><span class="tool-btn-label lbl-own">Style</span></button><button type="button" class="bl-tool" id="blSizeBtn" aria-label="Size" title="How big the words are"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.700 18.200 4.780 9.870 7.660 18.200M2.900 15.120H6.550M10.100 18.200 15.400 3.800 20.400 18.200M12.150 12.860H18.460"/></svg><span class="tool-btn-label lbl-own">Size</span></button><button type="button" class="bl-tool" id="blLineBtn" aria-label="Line up, on the left" title="Which side the lines stand on"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path id="blLines" d="M4 6h16M4 10.670h10M4 15.330h16M4 20h10"/></svg><span class="tool-btn-label lbl-own">Line up</span></button><button type="button" class="bl-tool undo-btn bl-do" id="blUndoBtn" aria-label="Undo" title="Undo" disabled><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-1"/></svg></button><button type="button" class="bl-tool undo-btn" id="blRedoBtn" aria-label="Redo" title="Redo" disabled><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h1"/></svg></button><button type="button" class="bl-tool bl-do" id="blInkBtn" aria-label="Ink" title="The color of the words"><svg aria-hidden="true" viewBox="0 0 24 24"><path class="bl-drop" d="M12 2.800C12 2.800 5.300 10.700 5.300 15A6.700 6.700 0 0 0 18.700 15C18.700 10.700 12 2.800 12 2.800Z"/></svg></button></div>
+{% else %}
+<script nonce="{{ csp_nonce }}">
+(function () {
+  var D = document, paper = D.getElementById('bloobPaper'), dock = D.getElementById('bloobDock');
+  if (!paper || !dock) return;
+  var field = paper.querySelector('.bl-field'), view = paper.querySelector('.bl-view'), quiet = paper.querySelector('.bl-quiet'), key = 'skribl_early_words:pad', S = null, look = {};
+  {% if compose %}try { key = frameElement.getAttribute('data-skribl-for'); key = key && 'skribl_early_words:' + key; } catch (e) { key = ''; }{% endif %}
+  try { S = localStorage; look = JSON.parse(S.getItem('skribl.bloob.look')) || {}; } catch (e) { /* nothing is kept here */ }
+  {#- The ground is the drawing's, which the early fit has just laid (the theme's, or watercolor's paper); the ink what lib/bloob.js inkNow would say. #}
+  var ground = getComputedStyle(D.querySelector('.canvas-wrap')).backgroundColor, g = (ground.match(/[\d.]+/g) || []).map(Number), dark = g.length > 2 && .3 * g[0] + .59 * g[1] + .11 * g[2] < 110;
+  var ink = look.style === 'blooby' ? '#7c5cff' : dark ? '#f6f2ea' : '#1f1b2e', canvas = D.getElementById('canvas');
+  paper.style.backgroundColor = ground;
+  dock.style.setProperty('--bl-ink', ink);
+  {#- On a phone each tool stands where one of the drawing's does (lib/bloobside.js stand). #}
+  (function () {
+    var at = dock.getBoundingClientRect(), mine = [].slice.call(dock.children), its = ['penToolBtn', 'eraserToolBtn', 'shapeToolBtn', 'undoBtn', 'redoBtn', 'mediaOpenBtn'].map(function (i) { return D.getElementById(i).getBoundingClientRect(); });
+    if (!matchMedia('(max-width: 640px)').matches || !its.every(function (r) { return r.width && r.right <= at.right + 1 && Math.abs(r.top + r.height / 2 - its[0].top - its[0].height / 2) < 2; })) return;
+    dock.classList.add('bl-set');
+    mine.forEach(function (b, i) { b.style.left = (its[i].left + its[i].width / 2 - at.left - b.offsetWidth / 2).toFixed(1) + 'px'; });
+  })();
+  {#- A computer's tabs for them wear the row's own pictures (lib/sidetabs.js icons). #}
+  [['blstyle', 'blStyleBtn'], ['blsize', 'blSizeBtn'], ['blink', 'blInkBtn']].forEach(function (p) {
+    var t = D.querySelector('.sd-tab[data-drawer="' + p[0] + '"]');
+    if (t && !t.querySelector('svg')) t.insertBefore(D.getElementById(p[1]).querySelector('svg').cloneNode(true), t.firstChild);
+  });
+
+  {#- Something is on its way in: it is not for this to be typed on, and "Write anything" is not said over it. #}
+  if (!canvas || !canvas.hasAttribute('data-early')) { quiet.style.opacity = 0; return; }
+  {#- A new one's lower edge can be pulled (lib/bloobside.js, THE PAPER'S SIZE), and says so from the start. #}
+  paper.querySelector('.bl-edge').hidden = false;
+  {#- THE SIZE OF THE LETTERS is what the ink's will be: a capital a share of what the paper's width says (editor_bloob.js size), seven tenths of the letters' own. #}
+  var wide = +canvas.getAttribute('data-early'), like = SkriblCanvasSizes.SIZES.filter(function (p) { return p.w === wide; })[0], short = paper.clientWidth * (like ? Math.min(like.w, like.h) / wide : .75), edge = .08 * paper.clientWidth, px = Math.max(16.5, (look.size > 0 ? +look.size : .05) * short / .7);
+  field.style.cssText = 'width:' + paper.clientWidth + 'px;padding:0 ' + edge + 'px;color:' + ink + ';-webkit-text-fill-color:' + ink + ';font-size:' + px + 'px';
+  function lay() {      {#- (in the middle while it fits, as the ink is) #}
+    field.style.paddingTop = 0; field.style.height = 0;
+    var h = field.scrollHeight, top = Math.max(edge, (paper.clientHeight - h) / 2);
+    field.style.paddingTop = top + 'px';
+    field.style.height = Math.max(paper.clientHeight, h + 2 * top) + 'px';
+    quiet.style.opacity = field.value ? 0 : '';
+  }
+  function keep() {
+    try { if (key) { if (field.value) S.setItem(key, field.value); else S.removeItem(key); } } catch (e) { /* no room, or none allowed */ }
+  }
+  function typed() { lay(); keep(); }
+  {#- THE FIRST TAP IS THE PAGE'S, so a phone does not slide the paper up to show the field (lib/bloob.js says the same of its own). #}
+  function tap(e) { if (D.activeElement === field) return; e.preventDefault(); field.focus({ preventScroll: true }); }
+  try { field.value = key && S.getItem(key) || ''; } catch (e) { /* nothing was kept */ }
+  lay();
+  field.addEventListener('input', typed);
+  view.addEventListener('touchend', tap);
+  {#- With a keyboard of its own (a desk) the caret is there to write at. #}
+  if (!matchMedia('(hover: none)').matches) field.focus({ preventScroll: true });
+  {#- The ink has come (lib/bloobside.js): what was typed is its own from here. #}
+  window.SkriblEarlyWords = function () {
+    window.SkriblEarlyWords = null;
+    field.removeEventListener('input', typed); view.removeEventListener('touchend', tap);
+    try { if (key) S.removeItem(key); } catch (e) { /* nothing was kept */ }
+    return field.value;
+  };
+})();
+</script>
+{% endif %}

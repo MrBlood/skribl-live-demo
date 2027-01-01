@@ -1,26 +1,35 @@
 """What reaches the speakers, recorded: verify_soundfade.py's recorder, shared with
-verify_follow.py (a drawing that follows its music: the song ends on its last beat).
+verify_follow.py (a drawing that follows its music: the song ends on its last beat) and
+verify_wholesong.py. REC_JS, the part that runs beside the sound, is verify_wrapopen.py's
+and verify_socialposts.py's too, each with a way of its own to read what it kept.
 
 TAP is an init script; __cap.reset() starts a record afresh and __cap.edges() reads it."""
 import json
 
 # THE RECORDER. Every connect() to an AudioDestinationNode goes to the
 # context's bus instead, which passes it on to the destination unchanged; an
-# AudioWorklet on the bus keeps channel 0, block by block, with the audio
-# thread's own frame count, so a record cannot miss a block unseen (a
-# ScriptProcessorNode's blocks are the page's to deliver, and a busy page
-# delays them; its playbackTime jitters by a block and cannot say). The
+# AudioWorklet on the bus keeps channel 0, block by block, each with its
+# place, so a record cannot miss a block unseen (a ScriptProcessorNode's
+# blocks are the page's to deliver, and a busy page delays them; its
+# playbackTime jitters by a block and cannot say). A BLOCK'S PLACE IS COUNTED,
+# AND THE CLOCK ONLY EVER MOVES THE COUNT ON: `currentFrame` is not wound on
+# for a block that begins while the page is holding the audio graph (a
+# connect, a disconnect, a node let go of), so read by itself it says two
+# holes where there is none. (Main's red after #1657: three takes of a fade
+# that was right.) A block this was never asked for leaves the clock ahead of
+# the count for good, and that is a hole. verify_soundfade asks both of it. The
 # worklet's script is a blob, which the page's script-src refuses, and a
 # route cannot serve it at the page's origin (Playwright does not route a
 # worklet's fetch): so these contexts bypass the page's CSP. This suite
 # measures sound; verify_csp pins the policy. __cap.edges() reads what
 # was kept since __cap.reset().
 REC_JS = """class SkrRec extends AudioWorkletProcessor {
-  constructor() { super(); this.buf = []; }
+  constructor() { super(); this.buf = []; this.at = 0; }
   process(inputs) {
     const ch = inputs[0] && inputs[0][0];
+    this.at = Math.max(this.at, currentFrame) + 128;
     this.buf.push(ch ? new Float32Array(ch) : new Float32Array(128));
-    if (this.buf.length >= 8) { this.port.postMessage({ f: currentFrame - 128 * (this.buf.length - 1), d: this.buf }); this.buf = []; }
+    if (this.buf.length >= 8) { this.port.postMessage({ f: this.at - 128 * this.buf.length, d: this.buf }); this.buf = []; }
     return true;
   }
 }

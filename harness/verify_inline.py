@@ -2208,7 +2208,16 @@ with sync_playwright() as sp:
     # RAISED (a drawing's own words go with it, FUTURE.md 6az step 3, Dec 27),
     #   +130 B: one option, `bloob`, said to the editor in its address, and not
     #   where the drawing answers another. 5,494 B measured.
-    COMPOSE_RATCHET = 5_494
+    # RAISED (the pen is there as soon as the paper is, FUTURE.md 6bo 5, Dec 31),
+    #   +62 B: what the box is for is said on its frame, so a line drawn before the
+    #   editor's files have come is kept for it if the page goes first; and a
+    #   draw-back's paper is their shape from the first frame. 5,556 B measured.
+    # A DOOR ONTO THE WORDS, AND PAID FOR (a Bloob's own door in Make, FUTURE.md 6az, Dec 31):
+    #   side(to), which side of the paper it comes up on, said for the one opening that asks
+    #   (+255 B), paid by what a host says being checked once, by the editor that reads it, and
+    #   no longer here as well (say, underlay, refuse), and by two notes on the frame written
+    #   plainly (-270 B). 5,541 B measured, and the ratchet comes down to it.
+    COMPOSE_RATCHET = 5_541
     _ch = [u for u in _all_urls if "composehost.js" in u]
     check("the feed page loads lib/composehost.js exactly once",
           len(_ch) == 1, str(_ch))

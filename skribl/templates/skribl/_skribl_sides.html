@@ -16,6 +16,11 @@
    away, and the drawing is there to draw on meanwhile: whoever has begun
    something else by the time they come is left where they are.
 
+   EXCEPT ON A PAPER THAT OPENS ON ITS WORDS (`words_first`, routes.py;
+   _skribl_words_first.html): there it is what was asked for, so its files are
+   the page's own, after the editor's, and it is up by the time the page is.
+   One that did not come is asked for again as a press would ask.
+
    WHERE IT CANNOT COME (no signal, and never here before) the page says so, and
    the drawing is as it was; its words are the drawing's all the same, kept and
    said again at every save (_skribl_bloob_keep.html). #}
@@ -31,6 +36,7 @@
   function sheet() {
     return new Promise(function (ok, no) {
       var l = document.getElementById('bloobCss');
+      if (l && l.sheet) return ok();
       if (l) l.remove();
       l = document.createElement('link');
       l.id = 'bloobCss'; l.rel = 'stylesheet'; l.href = V.bloobcss;
@@ -54,14 +60,18 @@
   var read = new Promise(function (ok) { document.addEventListener('DOMContentLoaded', ok, { once: true }); });
   window.skriblLoadSides = function () {
     if (coming) return coming;
-    coming = read.then(function () { return Promise.all([sheet()].concat(ALL.map(script))); }).then(function () {
+    coming = read.then(function () { return window.SkriblSides || Promise.all([sheet()].concat(ALL.map(script))); }).then(function () {
       if (!window.SkriblSides) throw new Error('it came, and would not start');
       return window.SkriblSides;
     });
     coming.catch(function () { coming = null; });      // (asked for again by the next press)
     return coming;
   };
-  window.skriblSide = function (to, itself) {
+  {% if words_first|default(false) %}{#- (Opened on its words, and a file of theirs did not come with the page: nobody is going to press for it.) #}
+  read.then(function () {
+    if (!window.SkriblSides) window.skriblLoadSides().catch(function () { if (window.skriblSidesLate) window.skriblSidesLate(); });
+  });
+  {% endif %}window.skriblSide = function (to, itself) {
     asked = to;
     if (to !== 'bloob' && !window.SkriblSides) return Promise.resolve(true);      // (the drawing's side is up: nothing has been turned)
     var tab = document.querySelector('#sidePill [data-side="bloob"]'), slow = setTimeout(function () { if (tab) tab.setAttribute('aria-busy', 'true'); }, 200);

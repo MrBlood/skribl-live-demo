@@ -6,6 +6,8 @@
     over a drawing already posted. `bloob_goes`: a post made here takes them too. #}
 {% set two_sides = not (letters or rewrap or reedit) and (not compose or bloob|default(false)) %}
 {% set bloob_goes = two_sides and (bloob|default(false) or (post_target|default(none) and post_target.bloob)) %}
+{#  `words_first`: it opens on its words' side, ready to write (routes.py _words_first; _skribl_words_first.html). #}
+{% set words_first = two_sides and words_first|default(false) %}
 {#  THE MUSIC GLYPH, DEFINED ONCE -- in _skribl_music_glyph.html, imported
     here and by the Photo | Music tab strip (_skribl_media_tabs.html) and the
     music drawer (_skribl_music_drawer.html), which both editors include. See
@@ -47,11 +49,12 @@
   {% include 'skribl/_skribl_fit_boot.html' %}
   {# Not on the letter sheet: a page with a job of its own, opened on purpose. #}
   {% if not letters %}{% include 'skribl/_skribl_hello_boot.html' %}{% endif %}
+  {% if words_first %}<link rel="stylesheet" href="{{ skribl_asset('bloob.css') }}" id="bloobCss">{% endif %}
 </head>
 {# paper-mode: the Draw on it layer (?paper=1, lib/drawpaper.js), for the few
    rules that are its own (styles.css, THE PAPER'S TAKE); tune-mode, Add a
    tune's (?tune=1), the music drawer's alone (styles.css, A GIFT'S TUNE). #}
-<body{% if letters or paper or tune %} class="{{ 'letters-mode' if letters else 'paper-mode' if paper else 'tune-mode' }}"{% endif %}>
+<body{% if letters or paper or tune or words_first %} class="{{ 'letters-mode' if letters else 'paper-mode' if paper else 'tune-mode' if tune else 'on-bloob' }}"{% endif %}>
   {# THE APP'S TOP EDGE: a strip of the page's own ground, shown from the Home
      Screen alone, so iOS 26 lays no glass blur over the top of the page
      (styles.css, THE APP'S TOP EDGE; _skribl_app_boot.html). #}
@@ -263,7 +266,7 @@
           say what for, and go on saying it. #}
       {% if face or paper or tune or letters %}<span class="canvas-empty-sub">{{ _brand_name ~ (' records as you go — your face draws itself the same way' if face else ' records as you go — post it and it replays') }}</span>{% endif %}
     </div>
-    {% if compose %}{% with once_src='brand/hint-snail.json', once_rate=2, once_end='rest', once_share=0.62, once_max=320 %}{% include 'skribl/_skribl_hint_once.html' %}{% endwith %}{% endif %}
+    {% if compose and not words_first %}{% with once_src='brand/hint-snail.json', once_rate=2, once_end='rest', once_share=0.62, once_max=320 %}{% include 'skribl/_skribl_hint_once.html' %}{% endwith %}{% endif %}
     </div>
     {# The post-record lock, made visible: a finished take can't be drawn
          over, and this pill is the way forward — tap to append another take.
@@ -279,7 +282,7 @@
          which has no #zoomLayer, is unaffected. #}
     {# Zoom HUD / magnify pill (shared partial — Pad + Flip) #}
     {% include 'skribl/_skribl_zoom_hud.html' %}
-
+    {% if words_first %}{% with part='paper' %}{% include 'skribl/_skribl_words_first.html' %}{% endwith %}{% endif %}
   </div>
   <div class="play-scrub" id="playScrub" hidden aria-label="Playback scrubber" role="slider" aria-valuemin="0" aria-valuemax="100"><div class="play-scrub-fill" id="playScrubFill"></div></div>
   {# What the preview is watching, and its speed (lib/replayline.js, wired by
@@ -372,20 +375,20 @@
              again for its options; drag it sideways for size. #}
           <button type="button" class="tool-btn active pen-swoosh-btn" id="penToolBtn" data-tool="pen"
                   aria-label="Pen — tap again for colour and brush, drag sideways for size" title="Draw — tap again for colour and brush, drag sideways for size; shortcut P">
-            <canvas class="pen-swoosh" id="penSwoosh" aria-hidden="true"></canvas>
-            <span class="tool-btn-label">Pen</span>
+            <canvas class="pen-swoosh" id="penSwoosh" aria-hidden="true"></canvas>{% with width='2' %}{% include 'skribl/_skribl_pen_first.html' %}{% endwith %}
+            <span class="tool-btn-label lbl-own">Pen</span>
           </button><button type="button" class="tool-btn" id="eraserToolBtn" data-tool="eraser" aria-label="Eraser" title="Erase &mdash; scales with your brush size (2&times;, 3&times; or 5&times;, set in the Draw menu); shortcut E">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><g transform="translate(-0.4 -1.5)"><path d="m7 21-4.3-4.3a2 2 0 0 1 0-2.8l9.6-9.6a2 2 0 0 1 2.8 0l5.6 5.6a2 2 0 0 1 0 2.8L13 21"/><path d="M22 21H7"/><path d="m5.3 11.3 8.7 8.7"/></g></svg>
-            <span class="tool-btn-label">Eraser</span>
+            <span class="tool-btn-label lbl-own">Eraser</span>
           </button><button type="button" class="tool-btn" id="shapeToolBtn" data-tool="shape" aria-label="Shape" title="Draw a line, rectangle, oval, polygon or words &mdash; the kind picker opens above the tool; hold Shift for square/circle">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.3 10a.7.7 0 0 1-.626-1.079L11.4 3a.7.7 0 0 1 1.198-.043L16.3 8.9a.7.7 0 0 1-.572 1.1Z"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h7M17.5 14v7"/></svg>
-            <span class="tool-btn-label">Shape</span>
+            <span class="tool-btn-label lbl-own">Shape</span>
           </button>{# The shelf's overflow cell. HIDDEN while every tool fits on the
             shelf, which today is all three of them — so this changes nothing you
             can see until a fourth tool is registered. lib/toolshelf.js owns the
             hidden attribute; nothing else may set it. #}<button type="button" class="tool-btn tool-more" id="toolMoreBtn" aria-haspopup="dialog" aria-controls="toolTray" aria-expanded="false" aria-label="More tools" title="More tools" hidden>
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14.5 12 8.5l6 6"/></svg>
-            <span class="tool-btn-label">Tools</span>
+            <span class="tool-btn-label lbl-own">Tools</span>
           </button>        </div>
     {# Every registered tool, one cell each, filled by lib/toolshelf.js. Empty in
        the served HTML on purpose: the registry is the single place a tool is
@@ -435,7 +438,8 @@
        the watch button's and the link page's, so the way in looks the same. #}
     <button type="button" id="drawFullBtn" class="tool-open draw-full-tool" title="Draw in full screen" aria-label="Draw in full screen" aria-pressed="false" hidden>
       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/><path d="M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
-    </button>
+    </button>{% if words_first %}
+    {% with part='dock' %}{% include 'skribl/_skribl_words_first.html' %}{% endwith %}{% endif %}
 </div>
 
   {# The tabs down a computer's side (shared — Pad + Flip). Not on the letter sheet, whose drawers are its own, nor where there is no canvas (a gift's tune). #}
@@ -469,7 +473,8 @@
   </div>
 
   {# The canvas laid out before anything paints (the calm open, part 2), and a pen on it from then on. #}
-  {% if not letters %}{% with kind='pad' %}{% include 'skribl/_skribl_fit_early.html' %}{% if not (tune or rewrap or reedit) %}{% include 'skribl/_skribl_early_pen.html' %}{% endif %}{% endwith %}{% endif %}
+  {% if not letters %}{% with kind='pad' %}{% include 'skribl/_skribl_fit_early.html' %}{% if not (tune or rewrap or reedit) %}{% include 'skribl/_skribl_early_pen.html' %}{% endif %}{% endwith %}{% endif %}{% if words_first %}{% with part='early' %}{% include 'skribl/_skribl_words_first.html' %}{% endwith %}{% endif %}
+  {% include 'skribl/_skribl_early_press.html' %}
 </div>
 
   <script nonce="{{ csp_nonce }}">
@@ -765,6 +770,8 @@
   <script src="{{ skribl_asset('editor_face.js') }}" defer></script>
   {% endif %}
   <script src="{{ skribl_asset('editor_draft.js') }}" defer></script>
+  {# Its words' side with the page, not after it, where that is the side it opens on (_skribl_words_first.html): last, as they would come. #}
+  {% if words_first %}{% for f in ('lib/textlook.js', 'lib/bloob.js', 'lib/bloobwatch.js', 'lib/bloobside.js', 'editor_bloob.js') %}<script src="{{ skribl_asset(f) }}" defer></script>{% endfor %}{% endif %}
   {% if letters %}
   {# The letter sheet only, and last, so the Pad is whole when it starts. An
      editor_*.js carve, so verify_player_isolation.py keeps it off the player. #}

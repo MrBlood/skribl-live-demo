@@ -17,6 +17,8 @@
  *     hooks.caret(top, bottom)  where the line being written is, in the paper's own px, once it is laid out
  *     hooks.load(style)   a style's lettering, where the editor has its own of one (Blooby's, with the words' own outline round him)
  *     hooks.rim()         the outline round the words, as lib/textlook.js makes one, or null
+ *     hooks.mist          where lib/inkmist.js is, for a paper that was opened to be written on (below, AN EMPTY ONE'S WORDS)
+ * A paper that opens on its words has its field and the rest of this in the page (_skribl_words_first.html), and each is found there and gone on with.
  */
 (function () {
   'use strict';
@@ -27,6 +29,7 @@
   var UP = 1.48, DOWN = 0.77;      // a line's room over its baseline and under it, in capitals: more than Text's, since a Bloob is there to be read
   var LINE = UP + DOWN;
   var EDGE = 0.08;                 // the margin, a share of the paper's width
+  var OVER = 1.7;                  // a paper as tall as its words: what is over them and under them, in capitals
   var LEAST = 16.5;                // a field's letters are never set smaller than this, or an iPhone magnifies the page
   var MOST = 5000;                 // characters
   var TILE = 340;                  // the ink's canvases, each this tall in the page's px
@@ -132,15 +135,17 @@
     }
     wear();
     function el(tag, cls, into) { var e = doc.createElement(tag); e.className = cls; if (into) into.appendChild(e); return e; }
-    var view = el('div', 'bl-view', paper), page = el('div', 'bl-page', view), ink = el('div', 'bl-ink', page), caret = el('i', 'bl-caret', page), set = el('div', 'bl-set', page);
-    var mirror = el('div', 'bl-mirror', set), field = el('textarea', 'bl-field', set), quiet = el('p', 'bl-quiet', paper);
+    function part(tag, cls, into) { return into.querySelector(':scope > .' + cls) || el(tag, cls, into); }
+    var early = paper.classList.contains('bl-early');
+    var view = part('div', 'bl-view', paper), page = part('div', 'bl-page', view), ink = part('div', 'bl-ink', page), caret = part('i', 'bl-caret', page), set = part('div', 'bl-set', page);
+    var mirror = part('div', 'bl-mirror', set), field = part('textarea', 'bl-field', set), quiet = part('p', 'bl-quiet', paper), hand = quiet.querySelector('path');
     caret.setAttribute('aria-hidden', 'true'); mirror.setAttribute('aria-hidden', 'true'); quiet.setAttribute('aria-hidden', 'true');
-    quiet.textContent = hooks.quiet || 'Write what it means to you';
-    field.setAttribute('aria-label', hooks.label || 'Bloob, the words on the back of your drawing');
+    if (!quiet.firstChild) quiet.textContent = hooks.quiet || 'Write what it means to you';
+    if (!field.hasAttribute('aria-label')) field.setAttribute('aria-label', hooks.label || 'Bloob, the words on the back of your drawing');
     field.maxLength = MOST; field.rows = 1; field.spellcheck = true;
     [['autocapitalize', 'sentences'], ['autocorrect', 'on'], ['autocomplete', 'off'], ['writingsuggestions', 'false'], ['enterkeyhint', 'enter'], ['data-gramm', 'false']].forEach(function (a) { field.setAttribute(a[0], a[1]); });
 
-    var W = 0, H = 0, k = 1, f = 1, cap = 0, inner = null;      // the paper; screen px to one of its units; the field's own scale; a capital
+    var W = 0, H = 0, share = 0, near = false, k = 1, f = 1, cap = 0, inner = null;      // the paper; what a letter's size is a share of; screen px to one of its units; the field's own scale; a capital
     var rows = [], cache = {}, tiles = {}, tall = 0, padTop = 0, now = null;
     var still = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
 
@@ -206,11 +211,18 @@
       at.push(x);
       return { glyphs: glyphs, width: x, at: at, type: type, skipped: 0 };
     }
+    /* A PAPER AS TALL AS ITS WORDS, where it is the words' alone (hooks.tall: FUTURE.md 6az, "THE PAPER'S SIZE"; the owner's yes, Dec 31): `least` tall, then a
+     * line more as a line more is written, up to `most`, and past that it scrolls. `as` is 1, or the height a finger pulled it to, which it is never less than;
+     * 0 is a shape somebody picked, and that is the height it is. Only its lower edge moves: what is written over it stays where it was. */
+    function tallest(own, words, was) {
+      var to = Math.ceil(own.as > 1 ? Math.max(own.as, Math.min(own.most, words)) : Math.max(own.least, Math.min(own.most, words)));
+      if (to !== H) { H = to; hooks.grow(H, was); }
+    }
     var laidKey = '';
     function lay() {
       if (!face || !W) return;
-      var text = field.value, pars = text.split('\n'), short = Math.min(W, H), n = 0;
-      cap = Math.max(6, look.size * short); f = Math.max(1, LEAST * CAP / cap);
+      var text = field.value, pars = text.split('\n'), n = 0;
+      cap = Math.max(6, look.size * share); f = Math.max(1, LEAST * CAP / cap);
       var edge = EDGE * W, step = LINE * cap, key = [face.key, cap, f, W, look.align].join('|');
       var fresh = key !== laidKey, dress = [look.weight, inkNow(), look.speed, JSON.stringify([look.his, look.rim]), hooks.paper ? hooks.paper() : ''].join('|');
       if (fresh) {
@@ -247,7 +259,9 @@
         n += s.length + 1;
       });
       cache = used;
-      padTop = Math.max(edge, (H - rows.length * step) / 2);
+      var own = hooks.tall && hooks.tall(), lid = near ? Math.min(edge, OVER * cap) : edge;
+      if (own && own.as) tallest(own, rows.length * step + 2 * OVER * cap, was.length);
+      padTop = Math.max(lid, (H - rows.length * step) / 2);
       tall = Math.max(H, 2 * padTop + rows.length * step);
       rows.forEach(function (r, i) { r.y = padTop + (i * LINE + UP) * cap; });
       // (Words that fit their paper are just as tall as it is on the screen, whose height is a whole px where the drawing's own may not be: they went up by one under a finger.)
@@ -255,14 +269,15 @@
       field.style.paddingTop = padTop * f + 'px'; field.style.height = foot / k * f + 'px';
       mirror.style.top = padTop * f + 'px'; mirror.style.left = edge * f + 'px';
       page.style.height = foot + 'px';
-      quiet.style.opacity = text ? '0' : '';
+      if (text && said) hush();
+      quiet.style.opacity = text || bare ? '0' : '';
       return { from: was.length ? (wasTop - padTop) * k : 0, taller: tall !== wasTall };
     }
 
     /* ---- The ink ---- */
     function strokesOf(one) {
       if (!one.strokes) {
-        var p = one.glyphs.length ? T.makePlan({ laid: [{ glyphs: one.glyphs, width: one.width, skipped: 0, x: 0, y: 0 }], font: face.font, print: face.print, size: look.size, speed: look.speed,
+        var p = one.glyphs.length ? T.makePlan({ laid: [{ glyphs: one.glyphs, width: one.width, skipped: 0, x: 0, y: 0 }], font: face.font, print: face.print, size: look.size * share / Math.min(W, H), speed: look.speed,
           canvas: { width: W, height: H }, pen: { color: inkNow(), size: look.weight }, paper: hooks.paper && hooks.paper(), rim: hooks.rim && hooks.rim() }) : { strokes: [], ms: 0 };
         one.strokes = p.strokes; one.ms = p.ms;
         p.strokes.forEach(function (s) { s.even = s.every(function (q) { return q.size === s[0].size; }); });
@@ -285,8 +300,12 @@
       r.one.type.forEach(function (t) { c.font = '400 ' + cap / CAP + 'px ' + FACE.slice(2); c.fillStyle = inkNow(); c.fillText(t.s, t.x * cap, 0); });
       c.restore();
     }
+    // (While a finger has the paper's edge nothing is written out again: the words are only somewhere else, and their ink goes there as it is.)
+    var held = false, inkAt = 0;
     function paint(all) {
       if (!face) return;
+      if (held) { ink.style.transform = 'translateY(' + (padTop - inkAt) * k + 'px)'; return; }
+      ink.style.transform = ''; inkAt = padTop;
       var th = TILE / k, d = Math.min(3, window.devicePixelRatio || 1), top = view.scrollTop / k, seen = view.clientHeight / k || H, on = {}, i;
       for (i = Math.max(0, Math.floor((top - seen / 2) / th)); i * th < Math.min(tall, top + seen * 1.5); i++) on[i] = 1;
       Object.keys(tiles).forEach(function (j) { if (!on[j]) { tiles[j].remove(); delete tiles[j]; } });
@@ -319,22 +338,70 @@
       if (!r) return null;
       return { x: Math.min(W - 2, r.x + r.one.at[Math.min(i - r.a, r.one.at.length - 1)] * cap), y: r.y, row: j };
     }
-    var said = '';
+    var spot = '';
     function point() {
-      var on = doc.activeElement === field, a = field.selectionStart, b = field.selectionEnd, p = on && a === b ? place(a) : null;
+      var on = doc.activeElement === field, a = field.selectionStart, b = field.selectionEnd, p = on && a === b ? place(a) : bare && !field.value ? place(0) : null;
       caret.style.opacity = p ? '' : '0';
       // (An iPhone colours a chosen word and its two handles as it would the caret, and draws none for one that cannot be seen.)
       field.classList.toggle('bl-range', on && a !== b);
       caret.classList.toggle('on', !!p);
       now = place(b);
+      if (!p) { spot = ''; caret.style.height = '0'; }      // (unseen, it is nowhere: left where it was, it hung under the foot of a paper made shorter)
       if (p) {
         var key = [p.x, p.y, k, cap].join();
         caret.style.height = 1.5 * cap * k + 'px';
         caret.style.transform = 'translate(' + (p.x * k - 1).toFixed(2) + 'px,' + ((p.y - 1.24 * cap) * k).toFixed(2) + 'px)';
         // It stands still while it is moving on, and begins to come and go once it rests.
-        if (key !== said) { said = key; if (caret.getAnimations) caret.getAnimations().forEach(function (q) { q.currentTime = 0; }); }
+        if (key !== spot) { spot = key; if (caret.getAnimations) caret.getAnimations().forEach(function (q) { q.currentTime = 0; }); }
       }
       return now;
+    }
+    /* AN EMPTY ONE'S WORDS. On the back of a drawing it says "Write what it means to you", until somebody taps it. ON A PAPER THAT WAS OPENED TO BE WRITTEN ON
+     * (_skribl_words_first.html) it says "Write anything", in the hand that says "Draw anything" on its other side, and that goes as those words do (the
+     * owner's pick, Dec 30; lib/handwords.js leave): there to be read, and then to mist. WHAT IS LEFT IS THE PLACE THE WRITING BEGINS, coming and going by
+     * itself, on a phone too, where nobody's finger is in the field yet: a paper with nothing on it is for drawing on, and this one says it is for words.
+     * A letter typed takes them at once. Another paper begun says it again; words rubbed out again do not. */
+    var said = 0, bare = false, cloud = null, whole = hand && hand.getAttribute('d'), READ = 1150;
+    function unmist() { if (cloud) { cloud.end(); hand.setAttribute('d', whole); } cloud = null; }
+    function hush() { said = 0; bare = true; setTimeout(unmist, 320); }      // (what is left of them goes in the one fade)
+    function say() {
+      if (!hand) return;
+      unmist(); bare = false; quiet.style.opacity = ''; quiet.classList.remove('is-gone');
+      var me = said = ++say.n;
+      function mine() { return said === me && !field.value; }
+      // (Gone to mist, there is nothing left to fade: whole again for a moment, they came back to go a second time.)
+      function gone() { quiet.classList.toggle('is-gone', !!cloud); unmist(); said = 0; bare = true; quiet.style.opacity = '0'; point(); }
+      (function look() {
+        if (said !== me) return;
+        if (doc.visibilityState !== 'visible' || !paper.clientWidth || doc.body.classList.contains('bl-turning')) return setTimeout(look, 200);
+        setTimeout(function () {
+          if (!mine()) return;
+          misted().then(function (here) {
+            if (!mine()) return;
+            if (!here || still.matches || !quiet.clientWidth) return gone();      // (they fade, as everything of an empty one does)
+            var box = hand.ownerSVGElement.viewBox.baseVal, t0 = 0;
+            cloud = window.SkriblInkMist.over(hand.ownerSVGElement.parentNode, hand, { box: [box.width, box.height], size: +hand.getAttribute('stroke-width'),
+              strokes: whole.split('M').slice(1).map(function (s) { var n = s.split(/[ L]/).map(Number), o = []; for (var i = 0; i < n.length; i += 2) o.push(n[i], n[i + 1], 0); return n.length === 4 && n[0] === n[2] && n[1] === n[3] ? o.slice(0, 3) : o; }) });
+            requestAnimationFrame(function step(t) {
+              if (!mine() || !cloud) return;
+              t0 = t0 || t;
+              if (t - t0 >= cloud.long) return gone();
+              cloud.at(t - t0);
+              requestAnimationFrame(step);
+            });
+          });
+        }, READ);
+      })();
+    }
+    say.n = 0;
+    function misted() {
+      if (window.SkriblInkMist || !hooks.mist) return Promise.resolve(!!window.SkriblInkMist);
+      return new Promise(function (ok) {
+        var s = doc.createElement('script');
+        s.src = hooks.mist; s.onload = function () { ok(!!window.SkriblInkMist); }; s.onerror = function () { ok(false); };
+        doc.head.appendChild(s);
+        setTimeout(function () { ok(!!window.SkriblInkMist); }, 4000);
+      });
     }
     // The words glide from where they were seen to where they are now.
     function glide(by, ms) {
@@ -358,7 +425,7 @@
 
     /* ---- What was done, and taken back ---- */
     var past = [], ahead = [], last = null, lastAt = 0, lastWhy = '';
-    function state() { return { text: field.value, a: field.selectionStart, b: field.selectionEnd, look: JSON.stringify(look) }; }
+    function state() { return { text: field.value, a: field.selectionStart, b: field.selectionEnd, look: JSON.stringify(look), tall: hooks.sized && hooks.sized() }; }
     function note(why) {      // before a change: a run of letters is one step, and a space, a line or a breath begins another
       var t = Date.now(), s = last;
       if (s && (why !== lastWhy || why === 'other' || t - lastAt > 1200)) { past.push(s); if (past.length > 200) past.shift(); }
@@ -370,6 +437,8 @@
       to.push(state()); lastWhy = '';
       field.value = s.text; wear(JSON.parse(s.look));
       try { field.setSelectionRange(s.a, s.b); } catch (e) {}
+      var t = hooks.sized && hooks.sized();
+      if (s.tall && (s.tall.h !== t.h || s.tall.as !== t.as)) hooks.sized(s.tall);
       last = state(); refresh('back');
     }
 
@@ -396,9 +465,21 @@
     }
     window.addEventListener('online', function () { if (late) refresh('late'); });
     function draw(why) {
-      var y = view.scrollTop, move = lay();
+      var y = view.scrollTop, was = early && field.value ? field.cloneNode() : null, move = lay();
       if (!move) return;
       paint(); point(); follow();
+      if (early) {      // (what was typed before the ink was here gives way to it, where it stands)
+        early = false;
+        paper.classList.remove('bl-early');
+        field.style.color = field.style.webkitTextFillColor = '';
+        if (was) {
+          was.value = field.value; was.className = 'bl-was'; was.tabIndex = -1; was.inert = true; was.removeAttribute('aria-label'); was.setAttribute('aria-hidden', 'true');
+          paper.appendChild(was);
+          var ms = still.matches || !was.animate ? 0 : 220;
+          if (ms) { ink.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms, easing: 'ease-out' }); was.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms, easing: 'ease-out', fill: 'forwards' }); }
+          setTimeout(function () { was.remove(); }, ms);
+        }
+      }
       // The words stand in the paper's middle while they fit it, so another line moves them all up half a line: they glide there.
       var by = move.from + (view.scrollTop - y);
       if (why === 'typed') glide(by, 200);
@@ -460,7 +541,7 @@
       var s = hooks.size(), w = paper.clientWidth;
       if (!w || !s.width) return;
       var was = k;
-      W = s.width; H = s.height; k = w / W;
+      W = s.width; H = s.height; share = s.share || Math.min(W, H); near = !!s.share; held = !!s.held; k = w / W;
       if (k !== was) Object.keys(tiles).forEach(function (j) { tiles[j].remove(); delete tiles[j]; });
       if (face) draw('fit'); else refresh('fit');
     }
@@ -585,14 +666,25 @@
     return {
       field: field, view: view, fit: fit, play: play, stop: stop, start: start, isPlaying: function () { return !!job; }, length: length, ink: inkNow,
       get: function () { return { text: field.value, look: JSON.parse(JSON.stringify(look)) }; }, writing: writing,
-      put: function (b) { stop(); wear(b && b.look); field.value = b && b.text || ''; past = []; ahead = []; lastWhy = ''; last = state(); if (view.scrollTop) view.scrollTop = 0; return refresh('put'); },
+      put: function (b) {
+        var text = b && b.text || '';
+        stop(); wear(b && b.look);
+        if (field.value !== text) field.value = text;      // (the same words are left as they are: a finger may be in them)
+        past = []; ahead = []; lastWhy = ''; last = state(); if (view.scrollTop) view.scrollTop = 0;
+        if (!text) say();
+        return refresh('put');
+      },
       look: function (more, run) { if (!more) return look; var was = state(); Object.assign(look, more); return looked(was, run); },
       // The same for a change made on the look itself (an outline's colour or its width: lib/textlook.js).
-      touched: function (run) { return looked(last || state(), run); }, refresh: refresh,
+      touched: function (run) { return looked(last || state(), run); }, refresh: refresh, state: state,
+      // ...and for the paper under them: `change` is another height, `was` what was before it where that was a moment ago.
+      sized: function (change, was, run) { was = was || state(); change(); return looked(was, run); },
       undo: function () { if (lastWhy && last) { lastWhy = ''; } back(past, ahead); if (hooks.changed) hooks.changed('words'); },
       redo: function () { back(ahead, past); if (hooks.changed) hooks.changed('words'); },
       can: function () { return { undo: past.length > 0, redo: ahead.length > 0 }; },
       seen: seen,
+      // The least a paper of its own can be and hold every word of it, in its units.
+      needs: function () { return Math.round((rows.length * LINE + 2 * OVER) * cap); },
       // The top of the paper as it is written, on somebody's own canvas (a draft's small picture, where nothing is drawn).
       picture: function (x) { if (face) { x.lineCap = x.lineJoin = 'round'; rows.forEach(function (r) { if (r.y - 1.6 * cap < H) row(x, r); }); } },
       now: function () { return { rows: rows.map(function (r) { return { a: r.a, b: r.b, x: r.x, y: r.y, at: r.one.at, type: r.one.type.length }; }), cap: cap, k: k, f: f, tall: tall, padTop: padTop, inner: inner, bare: !!(face && face.bare), caret: now, tiles: Object.keys(tiles).length }; }
