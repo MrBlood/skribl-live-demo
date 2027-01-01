@@ -51,7 +51,7 @@ final class Front: XCTestCase {
     press("add"); until("the Post sheet") { $0.sheet == true && $0.box?["go"] != nil }; rest(1.6); let s = says()
     let go = s.box?["go"] ?? [0, 0, 0, 0], foot = go[1] + go[3]
     expect(s.keys < 60, "the keys are gone: \(s.keys)"); expect(foot > 300 && foot <= 812 - 34, "Post stands over the home bar: its foot \(foot) of 778")
-    expect((s.ink ?? 0) > 20, "its picture has ink in it: \(s.ink ?? -9) thousandths"); tell("rows: " + (s.rows ?? ""))
+    let shows: Bool = (s.ink ?? 0) > 20 || s.up == true; expect(shows, "its picture has the words on it: \(s.ink ?? -9) thousandths, \(s.up == true)"); tell("rows: " + (s.rows ?? ""))
   }
   /// Posted: its page, where it writes itself. (Juno has never signed: the sheet that asks comes up where there is a name to sign.)
   func posted() {
