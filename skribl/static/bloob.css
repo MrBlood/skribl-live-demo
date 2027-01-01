@@ -1,5 +1,5 @@
 /* A drawing's words on the back of its paper (lib/bloob.js). It comes with that file, when a Bloob is wanted, never before. */
-:root { --bl-violet: #7c5cff; --bl-chosen: rgba(124, 92, 255, .28); --bl-quiet-ink: #5c6270; }
+:root { --bl-violet: #7c5cff; --bl-chosen: rgba(124, 92, 255, .28); --bl-quiet-ink: #5c6270; --bl-on-violet: #fff; }
 .bl-view { position: absolute; left: 0; right: 0; top: 0; height: 100%; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; border-radius: inherit; scrollbar-width: none; -webkit-tap-highlight-color: transparent; }
 .bl-view::-webkit-scrollbar { display: none; }
 .bl-page { position: relative; }
@@ -70,7 +70,7 @@ body:not(.on-bloob) .bl-paper { touch-action: none; }      /* (going by, as the 
 .bl-edge.on::before { background: var(--bl-violet); transform: scaleX(1.27); }
 .bl-edge:focus-visible { outline: none; }
 .bl-edge:focus-visible::before { outline: 2px solid var(--bl-violet); outline-offset: 3px; }
-.bl-says { position: absolute; left: 50%; bottom: 44px; transform: translateX(-50%); padding: 5px 12px; border-radius: 999px; background: #6d4cf0; color: #fff; font: inherit; font-size: 14px; font-weight: 600; line-height: 1.2; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .15s ease; }
+.bl-says { position: absolute; left: 50%; bottom: 44px; transform: translateX(-50%); padding: 5px 12px; border-radius: 999px; background: var(--accent-fill); color: var(--bl-on-violet); font: inherit; font-size: 14px; font-weight: 600; line-height: 1.2; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .15s ease; }
 .bl-says.on { opacity: 1; }
 body:is(.bl-playing, .bl-under) .bl-edge { opacity: 0; pointer-events: none; }      /* (.bl-under: its foot is under the tools, or the keys) */
 /* (A phone's bar is two px shorter with a take going on and its buttons away: what stands right under it stays where it is.) */
