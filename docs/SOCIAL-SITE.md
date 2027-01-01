@@ -7820,7 +7820,11 @@ Blooby, built").
     once moves them (`POST /running/songs`, `running.js`; the admin's alone): a
     few at a time, saying how it goes ("Moved 9, 15 to go"); then the room they
     left is given back, and the card's numbers are written again where they
-    stand. Stopped halfway, what was moved stays moved, and it goes on.
+    stand. Stopped halfway, what was moved stays moved, and it goes on. And where
+    the room could not be given back just then, or plays had moved the last of
+    them, the line stands for that alone ("Room to give back / 57 MB that no
+    drawing needs any longer.", Give it back) for as long as there are twenty
+    megabytes of it or more.
   - **Totals:** people, drawings posted (from the site's own posts: the
     site never reads Skribl's rows, and no seam counts them all), posts
     this week, invites used of made. Nothing about any one person.

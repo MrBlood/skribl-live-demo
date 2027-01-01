@@ -2920,17 +2920,26 @@ nothing about them changes. For the rest, on a page for whoever runs your site:
 
 ```python
 skribl.songs_inside()                          # 41: drawings that still have theirs inside
-skribl.put_songs_away(after=0, seconds=2.0)    # {"moved": 12, "after": 88, "left": 29, "more": True}
-db.session.commit()                            # ...and again from "after", until there is no "more"
+skribl.put_songs_away(after=0, seconds=2.0, commit=db.session.commit)
+                                               # {"moved": 12, "after": 88, "left": 29, "more": True}
+                                               # ...and again from "after", until there is no "more"
 skribl.give_room_back()                        # True: the room they left, given back to the disk
 ```
 
-Each is moved by itself, and one that can't be stays as it is, plays as it did and
-is in `left`. A database keeps the room it was given and fills it again, so it is as
-large after as before until `give_room_back()` writes the drawings' table anew.
+Each is moved by itself and kept before the next (`commit`; without it one is moved
+and that is all), so nobody saving a drawing meanwhile waits for them all. One that
+can't be moved stays as it is, plays as it did and is in `left`: it is in somebody's
+hands this moment, or its sound is one from before sounds were checked and can't be
+read. And a play that moves one waits for nobody: a twentieth of a second, and the
+song is moved another time.
+
+A database keeps the room it was given and fills it again, so it is as
+large after as before until `give_room_back()` writes the drawings' table anew
+(`room_taken()` says how much there is to give, as `"empty"`).
 NOBODY CAN READ A DRAWING WHILE IT DOES (a moment for a small site), so it is for
-somebody to press and never for a job; it gives up after `wait=3` seconds of a busy
-table, and False is then nothing changed. End your own transaction first.
+somebody to press and never for a job. It asks for the table a little at a time for
+`wait=3` seconds, so whoever is reading is not held up by its waiting, and False is
+then nothing changed: offer it again. End your own transaction first.
 (`harness/verify_songsonce.py`.)
 
 ### LocalDiskStore temp files
