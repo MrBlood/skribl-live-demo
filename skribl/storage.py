@@ -458,6 +458,7 @@ def externalise_payload(payload, store, iter_media):
 # there is no cycle, and verify_seam.py's name resolution cannot see imports
 # hidden inside a function body — which is exactly what it is there to catch.
 from .models import SkriblPost, SkriblPostMedia, SkriblPendingMedia, SkriblSong, session as _session  # noqa: E402
+from .mediameta import STRIPPED, strip_payload  # noqa: E402
 from .validation import _iter_media_items  # noqa: E402
 import sqlalchemy as _sa  # noqa: E402
 from flask import current_app as _current_app, has_app_context as _has_app  # noqa: E402
@@ -509,7 +510,9 @@ class DatabaseStore(MediaStore):
         self._kinds = tuple(takes)
 
     def takes(self, content_type):
-        return content_type.startswith(self._kinds) and songs_ready()
+        # (A kind it could not read back by its name, from before they were
+        # checked, stays in its drawing: put here it was heard once, and never again.)
+        return content_type.startswith(self._kinds) and content_type in _EXT and songs_ready()
 
     def put_bytes(self, raw, content_type, key):
         """One that is there already is only said to be wanted again, its bytes
@@ -616,24 +619,42 @@ def put_away(post):
     changing it in this very moment, or taking it back, and what was read a moment
     ago would be written over what they did. And two people may play it at once: the
     second finds it done. In a savepoint of its own, so that whatever goes wrong the
-    drawing is where it was, and is played as it is: it is asked again next time."""
+    drawing is where it was, and is played as it is: it is asked again next time.
+
+    AND IT WAITS FOR NOBODY, or for a twentieth of a second: it is nobody's errand
+    but ours, and whoever has the drawing or the song in hand is doing something of
+    their own. So it is never one of two that each wait for the other (the cold
+    read, Jan 1: somebody's save refused because somebody else pressed play). Its
+    row is taken as a change's is, which a play being counted does not wait for.
+
+    WHAT IS WRONG WITH ONE IS ITS OWN AFFAIR: a sound that can't be read, from
+    before sounds were checked, stays in its drawing and plays there as it did."""
     store = installed_store() if _has_app() else None
     if not getattr(store, "rides", False) or not store.takes("audio/wav") or not _song_inside(post.payload_json, store):
         return False
     s = _session()
+    patient = s.execute(_sa.text("SELECT current_setting('lock_timeout')")).scalar() if s.get_bind().dialect.name == "postgresql" else None
     try:
         with s.begin_nested():
-            s.refresh(post, ["payload_json"], with_for_update=True)
+            if patient is not None:
+                s.execute(_sa.text("SELECT set_config('lock_timeout', '50ms', true)"))
+            s.refresh(post, ["payload_json"], with_for_update={"key_share": True})
             if not _song_inside(post.payload_json, store):
                 return False
             had = set(s.execute(_sa.select(SkriblPostMedia.media_key).where(SkriblPostMedia.post_id == post.id)).scalars())
-            stored, keys = externalise_payload(post.payload_json, store, _iter_media_items)
+            # (As a post's is: one from before its recording's own details were taken
+            # out is handed out without them, and its song would have been there with.)
+            whole = post.payload_json if post.payload_json.get(STRIPPED) else dict(strip_payload(post.payload_json), **{STRIPPED: True})
+            stored, keys = externalise_payload(whole, store, _iter_media_items)
             post.payload_json = stored
             s.add_all([SkriblPostMedia(post_id=post.id, media_key=k) for k in keys if k not in had])
             s.flush()
         return True
-    except (_sa.exc.DBAPIError, _sa.exc.InvalidRequestError):      # (the second: the drawing was taken back meanwhile, and there is no row to read)
+    except (_sa.exc.DBAPIError, _sa.exc.InvalidRequestError, ValueError, TypeError, KeyError):      # (the second: the drawing was taken back meanwhile, and there is no row to read)
         return False
+    finally:
+        if patient is not None and s.is_active:
+            s.execute(_sa.text("SELECT set_config('lock_timeout', :was, true)"), {"was": patient})
 
 
 def _song_inside(payload, store):
@@ -655,21 +676,25 @@ def songs_inside():
     return _session().execute(_sa.select(_sa.func.count()).select_from(_with_one_inside().subquery())).scalar() or 0
 
 
-def put_songs_away(after=0, seconds=2.0):
+def put_songs_away(after=0, seconds=2.0, commit=None):
     """A HOST'S SEAM: the songs of older drawings moved where songs are kept,
     oldest drawing first from the one after `after`, one at the least and for about
     so long: {"moved": how many, "after": where to go on from, "left": how many there still
     are, "more": whether there is anything after that}. A page for whoever runs a
-    site asks it again until there is no more. Each is its own (put_away): one that
-    can't be moved stays as it is, plays as it did, and is in `left`. In your
-    transaction; commit as you would."""
+    site asks it again until there is no more.
+
+    EACH IS BY ITSELF, AND KEPT BEFORE THE NEXT: `commit`, your session's own, is
+    called after every one. Held until the last, two seconds of them had everybody
+    who was posting one of those songs waiting. Without it one is moved, and that is
+    all. One that can't be moved (put_away: it is in somebody's hands this moment, or
+    its sound can't be read) stays as it is, plays as it did, and is in `left`."""
     began, moved, more = time.monotonic(), 0, False
     store = installed_store()
     if not getattr(store, "rides", False) or not store.takes("audio/wav"):
         return {"moved": 0, "after": after, "left": 0, "more": False}
     s = _session()
     for n, i in enumerate(s.execute(_with_one_inside().where(SkriblPost.id > after).order_by(SkriblPost.id)).scalars().all()):
-        if n and time.monotonic() - began > seconds:
+        if n and (commit is None or time.monotonic() - began > seconds):
             more = True
             break
         post = s.get(SkriblPost, i)
@@ -677,6 +702,8 @@ def put_songs_away(after=0, seconds=2.0):
         if post is not None:
             s.flush()
             s.expunge(post)      # (its drawing and its song are megabytes, and the next one's are too)
+        if commit is not None:
+            commit()
         after = i
     return {"moved": moved, "after": after, "left": songs_inside(), "more": more}
 

@@ -552,6 +552,49 @@ def _():
     check("where the database refuses, it is played as it is, and moved the next time", broke == [200, True, []] and play(pid).status_code == 200 and kept(pid)[1] == [name(c)], json.dumps([broke, kept(pid)[1]]))
 
 
+def planted(raw, change):
+    """A drawing from before, its row as an older Skribl might have kept it."""
+    pid = from_before(raw)
+    with app.app_context():
+        row = db.session.execute(sa.select(SkriblPost).where(SkriblPost.public_id == sid_of(pid))).scalar_one()
+        p = json.loads(json.dumps(row.payload_json))
+        change(p)
+        row.payload_json = p
+        db.session.commit()
+    return pid
+
+
+@part(11)
+def _():
+    from skribl import put_songs_away, read_payload as whole
+    from skribl.mediameta import STRIPPED
+    said = b"Recorded at 14 Elm Street"
+    raw = wav("says where", 20_000)
+    chunk = b"LIST" + struct.pack("<I", len(said) + 13) + b"INFOINAM" + struct.pack("<I", len(said)) + said + b"\0"
+    raw = b"RIFF" + struct.pack("<I", len(raw) - 8 + len(chunk)) + raw[8:] + chunk
+
+    def older_still(p):
+        p.pop(STRIPPED, None)
+        p["frames"][0]["music"]["data"] = url(raw)
+    pid = planted(wav("says where", 20_000), older_still)
+    was = kept(pid)[0]
+    play(pid)
+    with app.app_context():
+        sent = json.dumps(whole(sid_of(pid), viewer_id=owner[1], inline_media=True))
+    inside = base64.b64decode(re.search(r"data:audio/wav;base64,([^\"]+)", sent).group(1))
+    check("one from before its recording's own details were taken out is put away without them, and nobody is sent them", said in base64.b64decode(re.search(r"base64,([^\"]+)", was).group(1)) and len(kept(pid)[1]) == 1 and said not in songs()[kept(pid)[1][0]] and said not in inside, json.dumps([len(was), kept(pid)[1]]))
+    bad = planted(wav("odd one"), lambda p: p["frames"][0]["music"].update(data="data:audio/wav;base64,UklGRg"))
+    kind = planted(wav("odd kind"), lambda p: p["frames"][0]["music"].update(data=url(b"xxxxftyp3gp" + b"x" * 3000, "audio/3gpp")))
+    good = [from_before(wav(f"sound {i}")) for i in range(3)]
+    heard = [[(lambda r: [r.status_code, r.get_json()["skribl"]["frames"][0]["music"]["data"][:40]])(play(p)) for _ in range(2)] for p in (bad, kind)]
+    with app.test_request_context("/", base_url=BASE):
+        got = put_songs_away(seconds=60, commit=db.session.commit)
+    check("a song that can't be read, or is of a kind that could not be read back, stays in its drawing and plays there as it did, every time; and the button passes it by, and moves the others",
+          all(h[0] == h[1] and h[0][0] == 200 for h in heard) and [kept(p)[1] for p in (bad, kind)] == [[], []] and all(kept(p)[1] for p in good) and got["moved"] == 3 and got["left"] == 2 and not got["more"], json.dumps([heard, got]))
+    for p in (bad, kind):
+        Asks(juno).ask(f"/p/{p}/delete", {})
+
+
 @part(12)
 def _():
     if not PG:
@@ -606,13 +649,98 @@ def _():
     r = meanwhile(lambda: delete_post(old, author_id=juno[1]), lambda: Asks(owner).c.get(f"/api/skribls/{old}", base_url=BASE).status_code)
     check("...and the other way round", name(d) not in songs() and one("select count(*) from skribl_posts where public_id = ?", p=old)[0] == 0 and r["said"] in (200, 404), json.dumps([r, name(d) in songs()]))
 
+    def counts(pid):
+        """Somebody else's play of it, being counted from an address of their own."""
+        from skribl.models import SkriblView
+        db.session.add(SkriblView(post_id=row_of(pid).id, viewer_hash="somebody else", day="2027-01-01"))
+    e, f = wav("counted beside"), wav("in hand")
+    pid = from_before(e, seen=True)
+    r = meanwhile(lambda: counts(pid), lambda: play(pid).status_code)
+    check("somebody else's play of it is being counted that moment: this one waits for nothing, and the song is moved", r["said"] == 200 and r["took"] < .7 and kept(pid)[1] == [name(e)], json.dumps([r, kept(pid)[1]]))
+    pid = from_before(f, seen=True)
+    from skribl.deletion import take_newest
+    r = meanwhile(lambda: take_newest(row_of(pid)), lambda: play(pid).status_code)
+    then = kept(pid)[1]
+    play(pid)
+    check("its maker has it in hand, a change on its way: a play is answered at once and leaves the song where it is, and the next one moves it", r["said"] == 200 and r["took"] < .7 and then == [] and kept(pid)[1] == [name(f)], json.dumps([r, then]))
+    with app.test_request_context("/", base_url=BASE):
+        patience = db.session.execute(sa.text("show lock_timeout")).scalar()
+        storage.put_away(row_of(from_before(wav("patience"))))
+        after = db.session.execute(sa.text("show lock_timeout")).scalar()
+        db.session.commit()
+    check("...and nothing else of that request is any less patient for it", patience == after, json.dumps([patience, after]))
+
+    # SIX PEOPLE, each changing only what is theirs, others playing from addresses of their own, some songs still inside, and the button pressed.
+    people = [juno, owner] + [person(h, h.title()) for h in ("ana", "ben", "cleo", "dot")]
+    raws = [wav(f"crowd {i}", 200_000) for i in range(4)]
+    want, mine, stat, until = {}, {w[1]: [] for w in people}, {}, time.time() + 9
+    had = set(orphans())
+
+    def sung(k):
+        d_ = drawing(lines=MINE)
+        if k is not None:
+            d_["frames"][0]["music"] = tune(raws[k])
+        return d_
+    for i in range(18):
+        w = people[i % 6]
+        pid = from_before(raws[i % 4], who=w, words=f"crowd {i}")
+        mine[w[1]].append(pid)
+        want[pid] = i % 4
+
+    def note(what, code):
+        stat[(what, code)] = stat.get((what, code), 0) + 1
+
+    def maker(w):
+        rnd, c = random.Random(w[1]), Asks(w)
+        while time.time() < until:
+            op, k, pool = rnd.choice(["post", "edit", "edit", "edit", "delete"]), rnd.choice([0, 1, 2, 3, None]), mine[w[1]]
+            if op == "post" and len(pool) < 7:
+                r_ = c.ask("/posts", {"words": "n", "payload": sung(k)})
+                if r_.status_code == 200:
+                    pool.append(r_.get_json()["post"])
+                    want[pool[-1]] = k
+            elif op == "edit":
+                pid_ = rnd.choice(pool)
+                r_ = c.ask(f"/p/{pid_}/edit", {"payload": sung(k)})
+                if r_.status_code == 200:
+                    want[pid_] = k
+            elif op == "delete" and len(pool) > 2:
+                pid_ = rnd.choice(pool)
+                r_ = c.ask(f"/p/{pid_}/delete", {})
+                if r_.status_code == 200:
+                    pool.remove(pid_)
+                    want.pop(pid_, None)
+            else:
+                continue
+            note(op, r_.status_code)
+            time.sleep(rnd.uniform(0, .05))
+
+    def watcher(n):
+        rnd, c, k = random.Random(n), app.test_client(), 0
+        while time.time() < until:
+            k += 1
+            got = one("select skribl_id from social_posts where public_id = ?", p=rnd.choice(list(want)))
+            if got:
+                note("play", c.get(f"/api/skribls/{got[0]}", base_url=BASE, environ_base={"REMOTE_ADDR": f"10.{n}.{k % 250}.{k // 250 + 1}"}).status_code)
+
+    def presser():
+        while time.time() < until:
+            note("button", Asks(owner).ask("/running/songs", {"after": 0}).status_code)
+            time.sleep(.4)
+    ts = [threading.Thread(target=maker, args=(w,)) for w in people] + [threading.Thread(target=watcher, args=(n,)) for n in (1, 2, 3)] + [threading.Thread(target=presser)]
+    [t.start() for t in ts]
+    [t.join(40) for t in ts]
+    wrong = [p for p, k in want.items() if (json.loads(Asks(None).c.get(f"/api/skribls/{sid_of(p)}", base_url=BASE).data)["skribl"]["frames"][0].get("music") or {}).get("data") != (url(raws[k]) if k is not None else None)]
+    refused = {f"{w} {c}": n for (w, c), n in stat.items() if c not in (200, 404 if w == "play" else 200)}
+    check("SIX PEOPLE AT IT, each changing only what is theirs, as others play and the button is pressed: nobody is refused anything, every drawing has the song its maker gave it last, and no song is left that nobody holds",
+          refused == {} and wrong == [] and sorted(set(orphans()) - had) == [] and sum(n for (w, _), n in stat.items() if w in ("post", "edit", "delete")) > 40, json.dumps([{f"{w} {c}": n for (w, c), n in sorted(stat.items())}, wrong, len(set(orphans()) - had)]))
+
 
 @part(13)
 def _():
     from skribl import put_songs_away, songs_inside
     with app.test_request_context("/", base_url=BASE):
-        put_songs_away(seconds=60)
-        db.session.commit()
+        put_songs_away(seconds=60, commit=db.session.commit)
         none = songs_inside()
     raws = [wav(f"older {i}") for i in range(3)]
     pids = [from_before(r) for r in (*raws, raws[0], raws[0])]
@@ -630,6 +758,13 @@ def _():
     keys = [kept(p)[1] for p in pids]
     check("the older ones, a few at a time: how many there are, and after each go how many are left, until there is no more", none == 0 and there == 5 and said[-1]["left"] == 0 and not said[-1]["more"] and sum(s["moved"] for s in said) == 5 and len(said) > 1, json.dumps([none, there, said]))
     check("...each where its song is, and the three that share one share it", keys == [[name(r)] for r in (*raws, raws[0], raws[0])] and all(play(p).get_json()["skribl"]["frames"][0]["music"]["data"] == url(r) for p, r in zip(pids, (*raws, raws[0], raws[0]))), json.dumps(keys))
+    more, seen = [from_before(wav(f"one by one {i}")) for i in range(4)], []
+    with app.test_request_context("/", base_url=BASE):
+        def commit():
+            db.session.commit()
+            seen.append(sum(name(wav(f"one by one {i}")) in songs() for i in range(4)))      # (as somebody else sees it)
+        got = put_songs_away(seconds=60, commit=commit)
+    check("...each of them kept before the next is moved, so nobody is made to wait for them all", seen == [1, 2, 3, 4] and got["moved"] == 4 and not got["more"] and all(kept(p)[1] for p in more), json.dumps([seen, got]))
     kinds, STORE._kinds = STORE._kinds, ()
     try:
         with app.test_request_context("/", base_url=BASE):
@@ -644,8 +779,7 @@ def _():
     from namesite import See, sync_playwright, PHONE
     from skribl import put_songs_away
     with app.test_request_context("/", base_url=BASE):
-        put_songs_away(seconds=60)
-        db.session.commit()
+        put_songs_away(seconds=60, commit=db.session.commit)
     plain = Asks(owner).page("/running")
     pids = [from_before(wav(f"room {i % 2}", 400_000)) for i in range(5)]
     here = Asks(owner).page("/running")

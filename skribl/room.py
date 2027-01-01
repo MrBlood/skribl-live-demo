@@ -15,6 +15,7 @@ Totals, and nobody's in particular: it names no drawing and no person.
 """
 import contextlib
 import sqlite3
+import time
 
 import sqlalchemy as sa
 
@@ -58,6 +59,10 @@ def give_room_back(wait=3):
     that whoever runs it presses, never for a job. Whether it was done: False where
     the table was busy for `wait` seconds, and then nothing is changed.
 
+    IT ASKS FOR THE TABLE A LITTLE AT A TIME, three tenths of a second and then half
+    a second's rest: while it waits for one reader to finish, everybody who comes
+    after stands behind it, and somebody's Home hung for as long as it was patient.
+
     Outside any transaction, on a connection of its own: end yours first, or it
     waits for it."""
     engine = session().get_bind()
@@ -67,13 +72,20 @@ def give_room_back(wait=3):
             with contextlib.closing(sqlite3.connect(engine.url.database, timeout=wait, isolation_level=None)) as conn:
                 conn.execute("VACUUM")
             return True
+        until = time.monotonic() + wait
         with engine.connect().execution_options(isolation_level="AUTOCOMMIT") as conn:
-            conn.execute(sa.text(f"SET lock_timeout = '{int(wait)}s'"))
+            conn.execute(sa.text("SET lock_timeout = '300ms'"))
             try:
-                conn.execute(sa.text("VACUUM (FULL) skribl_posts"))
+                while True:
+                    try:
+                        conn.execute(sa.text("VACUUM (FULL) skribl_posts"))
+                        return True
+                    except sa.exc.OperationalError:      # (somebody has it)
+                        if time.monotonic() >= until:
+                            return False
+                        time.sleep(.5)
             finally:
                 conn.execute(sa.text("RESET lock_timeout"))
-        return True
     except (sa.exc.DBAPIError, sqlite3.Error):
         return False
 

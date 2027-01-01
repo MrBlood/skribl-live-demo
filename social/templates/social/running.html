@@ -17,7 +17,7 @@
 {% import 'social/_icons.html' as ic %}
 
 {% block title %}{{ brand.page_title('Running ' ~ brand.app_name) }}{% endblock %}
-{% block scripts %}<script src="{{ social_asset('you.js') }}" defer></script>{% if s.songs %}<script src="{{ social_asset('running.js') }}" defer></script>{% endif %}{% endblock %}
+{% block scripts %}<script src="{{ social_asset('you.js') }}" defer></script>{% if s.songs or s.spare %}<script src="{{ social_asset('running.js') }}" defer></script>{% endif %}{% endblock %}
 {% block head %}<style>
 /* What takes up the room: a name, how much, and under both a bar that is its share of the whole, on one line down their left. This page's alone. */
 .room { display: grid; gap: 14px; margin: 2px 0 4px; padding: 0; list-style: none; }
@@ -108,16 +108,22 @@
     </ul>
     {% endif %}
     {#- THE SONGS OF DRAWINGS FROM BEFORE EACH WAS KEPT ONCE (the owner's "Yes", Jan 1; running.js, running.py running_songs): how many there still are, and a
-        button that moves them. Gone for good once there are none. #}
-    {% if s.songs %}
+        button that moves them. Gone for good once there are none. AND THE ROOM THEY LEFT, where it could not be given back in that moment, or plays had moved the
+        last of them: the same line, for as long as there is enough of it to be worth it (running.py SPARE). #}
+    {% if s.songs or s.spare %}
     <ul class="keys run-songs">
       <li class="key" data-songs="{{ s.songs }}" data-songs-url="{{ url_for('social.running_songs') }}">
         <span class="key-ic">{{ ic.sound() }}</span>
         <div class="key-body" role="status">
+          {% if s.songs %}
           <p class="key-name" data-songs-name>Older songs</p>
           <p class="key-meta" data-songs-meta>{{ s.songs }} {{ 'drawing holds a copy of its' if s.songs == 1 else 'drawings each hold a copy of their' }} own.</p>
+          {% else %}
+          <p class="key-name" data-songs-name>Room to give back</p>
+          <p class="key-meta" data-songs-meta>{{ mbs(s.spare) }} that no drawing needs any longer.</p>
+          {% endif %}
         </div>
-        <button class="btn btn-small" type="button" data-songs-go>Keep once</button>
+        <button class="btn btn-small" type="button" data-songs-go>{{ 'Keep once' if s.songs else 'Give it back' }}</button>
       </li>
     </ul>
     {% endif %}

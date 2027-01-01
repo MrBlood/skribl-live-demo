@@ -172,11 +172,21 @@ ROOM = {"drawings": "Other drawings and photos", "pictures": "Pictures for Home 
         "papers": "Wrapping papers", "bloobs": "Bloobs", "empty": "Empty, and used again before it grows"}
 
 
-def room(total):
+#: Room that is worth giving back (skribl.give_room_back holds the drawings for a moment): the songs left some hundreds of megabytes, a day's changes leave one or two.
+SPARE = 20_000_000
+
+
+def spare(taken):
+    """How many bytes are nobody's any more, where there are enough to be worth giving back; else 0."""
+    empty = next((p["bytes"] for p in taken if p["what"] == "empty"), 0)
+    return empty if empty >= SPARE else 0
+
+
+def room(total, taken=None):
     """[(what, bytes, its share of the whole)], the most of it first and everything else last; [] where the database can't say. A
     part under a hundredth of it is in everything else: this answers what takes the most."""
     from skribl import room_taken   # a documented name (skribl.__all__)
-    parts = [p for p in (room_taken() if total else []) if p["bytes"] * 100 >= total]
+    parts = [p for p in ((room_taken() if taken is None else taken) if total else []) if p["bytes"] * 100 >= total]
     words = dict(ROOM, music=next((f"{p['count']} {'drawing' if p['count'] == 1 else 'drawings'} with music" for p in parts if p["what"] == "music"), None))
     if not words["music"]:
         words["drawings"] = "Drawings and photos"
@@ -193,7 +203,7 @@ def stats():
     """Everything the page says, read once per visit."""
     sess = site().session()
     week = utcnow() - timedelta(days=7)
-    from skribl import SKRIBL_VERSION, songs_inside   # documented names (skribl.__all__)
+    from skribl import SKRIBL_VERSION, room_taken, songs_inside   # documented names (skribl.__all__)
     import social
     ready, why = social.ready()
     # DRAWINGS POSTED, from the site's own posts (a post that carries one):
@@ -202,6 +212,7 @@ def stats():
     drawings = _count(sess, sa.select(sa.func.count()).select_from(Post).where(Post.skribl_id.isnot(None)))
     joins = sa.select(sa.func.count()).select_from(Invite).where(Invite.kind == "join")
     held = _db_bytes(sess)
+    taken = room_taken() if held else []
     return {
         "reports": open_count(),
         "asks": len(way_back_asks(sess)),
@@ -212,8 +223,9 @@ def stats():
         "phone": phone(),
         "phone_names": PAGES,
         "db_bytes": held,
-        "room": room(held or 0),
+        "room": room(held or 0, taken),
         "songs": songs_inside(),
+        "spare": spare(taken),
         "people": _count(sess, sa.select(sa.func.count()).select_from(Person)),
         "drawings": drawings,
         "posts_week": _count(sess, sa.select(sa.func.count()).select_from(Post).where(Post.created_at >= week)),
@@ -268,7 +280,9 @@ def register(bp):
         """EACH SONG KEPT ONCE, for the drawings from before they were (the
         owner's "Yes", Jan 1; the Room card's own button, running.js): some of
         them, for a couple of seconds, from the one after `after`, and how many
-        are left (skribl.put_songs_away). The page asks again until there is no
+        are left (skribl.put_songs_away), EACH KEPT BEFORE THE NEXT, so that nobody
+        posting or changing a drawing meanwhile is made to wait for all of them. The
+        page asks again until there is no
         more. THEN THE ROOM THEY LEFT IS GIVEN BACK ({"tidy": true}), and what the
         database holds now is said, so that the number the page is about is the
         one that went down. The admin's alone, as the page is."""
@@ -284,6 +298,6 @@ def register(bp):
         if not isinstance(after, int) or isinstance(after, bool) or not 0 <= after < 2 ** 31:
             return _json_error("bad", 400)
         from skribl import put_songs_away   # a documented name (skribl.__all__)
-        return jsonify(dict(put_songs_away(after=after), ok=True))
+        return jsonify(dict(put_songs_away(after=after, commit=site().session().commit), ok=True))
 
     return bp
