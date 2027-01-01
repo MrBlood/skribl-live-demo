@@ -292,7 +292,7 @@ with sync_playwright() as p:
                     s.pg.goto(BASE + DRAWN, wait_until="commit")
                     ready(s, DRAWN)
                     s.pg.wait_for_function("() => window.SkriblSides && !SkriblSides.moving() && SkriblSides.side() === 'bloob'", timeout=20000)
-                    s.pg.wait_for_timeout(350)
+                    still(s)
                     at = s.pg.evaluate(AT)
                     check(f"{where}, {kind}: ...and by Draw's door it is the words' own paper still, in that shape, with its edge to pull", [was[k] for k in same] == [at[k] for k in same] and abs(was["tall"] - at["tall"]) <= 1, json.dumps([was, at]))
                 s.ctx.close()
