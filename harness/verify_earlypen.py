@@ -400,9 +400,9 @@ with sync_playwright() as p:
                 # (A day goes by.)
                 c.add_init_script("(() => { for (const k of Object.keys(localStorage)) if (/^skribl_early:/.test(k) && !sessionStorage.__aged) { sessionStorage.__aged = 1; localStorage.setItem(k, JSON.stringify(JSON.parse(localStorage.getItem(k)).map(q => ({ ...q, d: q.d - 864e5 })))); } })()")
                 c, pg, held, f, errs = opened(b, name, ctx=c)
+                fade = pg.evaluate("(h) => document.getElementById(h).getAnimations().length", PLACES[name][3])
                 pg.wait_for_timeout(200)
                 im = shot(pg)
-                fade = pg.evaluate("(h) => document.getElementById(h).getAnimations().length", PLACES[name][3])
                 check(f"{name}, {how}: what was drawn is on the paper again at the next open, before its pen has come this time too, and no words over it",
                       along(im, one) > .95 and along(im, two[:24]) > .9 and not fade, f"{along(im, one):.2f} and {along(im, two[:24]):.2f} of the two lines")
                 three = wave(r, .2, .8, .74)
