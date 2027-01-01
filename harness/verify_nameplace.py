@@ -344,9 +344,11 @@ with sync_playwright() as pw:
             z["slides"] = s.pg.evaluate("() => [Math.min(...MV), Math.max(...MV), MV[MV.length - 1]]")
             got[name] = z
             if name == "a phone":
-                (s.pg.touchscreen.tap if kw is PHONE else s.pg.mouse.click)(200, 430)
+                # (In the middle of what it says, whatever of the sheet's is there: a field, or one of its buttons.)
+                x, y, under = s.pg.evaluate("() => { const h = document.querySelector('.skribl-hint'), r = h.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; for (const e of document.elementsFromPoint(x, y)) { const f = !h.contains(e) && e.closest('input, button, textarea'); if (f) { window.UNDER = f; return [x, y, f.nodeName]; } } return [x, y, null]; }")
+                (s.pg.touchscreen.tap if kw is PHONE else s.pg.mouse.click)(x, y)
                 s.pg.wait_for_function("() => { const h = document.querySelector('.skribl-hint'); return !h || h.hidden; }", timeout=2000)
-                focus = s.pg.evaluate("() => document.activeElement && document.activeElement.nodeName")
+                focus = s.pg.evaluate("() => document.activeElement === window.UNDER")
                 s.shut().open()
                 s.pg.wait_for_timeout(500)
                 again = s.pg.evaluate(SAID)
@@ -366,7 +368,7 @@ with sync_playwright() as pw:
             s.s.close()
         check("...on a machine held up half way through the sheet's rise too: the arrow is on the name where it comes to stand", all(v["held"] == 2 and abs(v["on"]) <= 2 and 8 <= v["under"] <= 14 for v in late.values()), json.dumps(late))
         check("...the name slides a little and back as it is said, towards the paper's middle; and not where motion is held still", got["a phone"]["slides"][0] < -15 and got["at the other end"]["slides"][1] > 15 and got["held still"]["slides"] == [0, 0, 0] and all(abs(v["slides"][2]) < .6 for v in got.values()), json.dumps({k: v["slides"] for k, v in got.items()}))
-        check("...a press goes through it to what is under it, and puts it away; and it is not said again", focus == "INPUT" and again is None, json.dumps([focus, again]))
+        check("...a press goes through it to what is under it, and puts it away; and it is not said again", under is not None and focus is True and again is None, json.dumps([under, focus, again]))
 
     pen.close()
     b.close()

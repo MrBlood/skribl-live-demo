@@ -123,7 +123,7 @@ jobs:
       - run: bash harness/ci-apt-sources.sh; python -m playwright install --with-deps webkit
       - run: |
           set -- ${{ matrix.part }}
-          env "$2_ONLY=$3" "$2_ENGINE=webkit" timeout 1500 python "harness/$1.py" > /tmp/out.txt 2>&1; code=$?
+          env "$2_ONLY=$3" "$2_ENGINE=webkit" timeout 1500 python "harness/$1.py" > /tmp/out.txt 2>&1 && code=0 || code=$?
           grep -a "PASS\|FAIL\|passed\|SKIPPED\|Error" /tmp/out.txt | cut -c1-1500; exit $code
   iphone-look:
     if: contains(github.event.head_commit.message, '[iphone-look]')

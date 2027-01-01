@@ -81,11 +81,11 @@
     /* ---- Which side is in front ---- */
     var over = o.over, still = global.matchMedia('(prefers-reduced-motion: reduce)');
     function fronts() { var K = o.keep(); return K.front && K.front() === 'bloob' ? 1 : 0; }      // (a page opened before an update asks nothing of it)
-    function asks() { var K = o.keep(); return !!over && !!K.kept() && !K.alone() && K.who() === 'all'; }
+    // (Just for their maker they are in front of nobody, so nothing asks: but its place is kept, and the picture and the name on it do not move.)
     function said() {
-      var on = asks(), k = fronts();
+      var K = o.keep(), on = !!over && !!K.kept() && !K.alone(), k = fronts();
       if (!over) return;
-      over.hidden = !on; over.parentNode.classList.toggle('has-over', on);
+      over.hidden = !on; over.parentNode.classList.toggle('has-over', on); over.classList.toggle('is-off', on && K.who() !== 'all');
       if (!on) return;
       over.querySelector('b').textContent = over.getAttribute(k ? 'data-words' : 'data-drawing');
       over.setAttribute('aria-label', over.getAttribute(k ? 'data-say-words' : 'data-say-drawing'));

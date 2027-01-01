@@ -52,8 +52,9 @@ body.has-name .canvas-wrap.is-worded:not(:fullscreen, .is-immersive-page)::after
 .post-look.has-over { display: grid; grid-template-columns: minmax(84px, 1fr) auto minmax(0, 1fr); align-items: center; }
 .post-look.has-over > .post-preview { grid-column: 2; width: min(calc(100cqw - 86px), calc((var(--post-cap) - 2px) * var(--post-ratio, 1.6))); }
 #postBody:has(.post-look.has-over) { container-type: inline-size; }
-.post-over { grid-column: 1; grid-row: 1; justify-self: center; display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 0 6px; border: 0; background: none; color: var(--text-secondary); font: 500 13px/1.25 inherit; font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.post-over { grid-column: 1; grid-row: 1; justify-self: center; display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 0 6px; border: 0; background: none; color: var(--text-secondary); font: 500 13px/1.25 inherit; font-family: inherit; cursor: pointer; transition: opacity .2s ease, visibility .2s; -webkit-tap-highlight-color: transparent; }
 .post-over[hidden] { display: none; }
+.post-over.is-off { opacity: 0; visibility: hidden; }
 .post-over > span:first-child { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--seg-on-fill); color: var(--seg-on-ink); transition: transform .16s ease; }
 .post-over svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .post-over b { display: block; font-size: 15px; font-weight: 700; color: var(--text-primary); }
