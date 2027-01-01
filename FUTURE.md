@@ -4713,6 +4713,17 @@ place. TO SHOW FIRST, with pictures: where the switch stands (Cal's pick: in the
 it is called; where a drawer opens when it comes from underneath; and both
 editors, light and dark, on a wide window and one that is only just wide enough.
 
+MOCKED, AND WAITING FOR THEIR YES (Jan 1, 1:08 PM: https://claude.ai/artifact/3gCGuY8rXd8g5gvuxs7ius; how it was made, `harness/lab/side-or-under` on
+`cal/lab-iphone-engine`). What the pictures say, each of them Cal's pick until the owner's:
+- UNDERNEATH IS A PRESS EACH, AS AT THE SIDE: Text by Shape, and an icon each for Photo and Music. (The row a small window has now keeps Text behind
+  Shape, and Photo and Music on one button: that is what the tabs were made to mend.) It wants 740px and the Pad gives its row 694, so it is given the room.
+- A DRAWER OPENS BESIDE THE DRAWING EITHER WAY, with its own arrow where there are no tabs, as a window with no room for them has it today. Under the row, as on
+  a phone, it pushes a third of the drawing off a computer's screen: shown, and said to be no.
+- THE WORDS' SIDE, Style, Size and Ink, goes along.
+- PICKED in the three dots' Settings, under Theme: Tabs, "Pen, Text, Photo, Music", Side or Underneath. Only where a computer has room for the tabs. Kept on
+  that computer, and asked before anything paints.
+- Flip has all of it. A phone, and a small window, are as they were.
+
 ## 7. The honest state
 
 The tool is good. It is better than it needs to be for a demo and not yet enough
