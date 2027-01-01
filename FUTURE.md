@@ -3236,6 +3236,12 @@ Later, when it's calm
     the Pad grain.js `lay` and labels.js `plan`. The mend is labels.js's own of Dec
     29: read all of them, then write; or ask nothing for what is not showing yet. The order above, by what they weigh, is for the first open after an
     update.
+    AND A BLANK CANVAS GOES WITH EVERY DRAWING (found Jan 1): a take keeps the one it
+    began on (app.js `beginRecording`, `preRecordSnapshot`), and it is blank in all
+    but the rarest, 7 KB of it for a short paper and 58 for a wide one, in every
+    draft's save, in every post, and taken in and drawn again before a replay can
+    begin. Kept only where something is on it, all of that is saved. It is the
+    recorder's own line, so it is run whole.
 34. X6 Blooby peeking from the empty places. GROWN INTO SIX MOMENTS, Dec 30,
     each the owner's Yes on "Where Blooby turns up"
     (https://claude.ai/artifact/U3qffSjvhAxGS4xF6KYBGE; DECISIONS.md, by that

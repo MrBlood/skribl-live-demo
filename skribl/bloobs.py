@@ -177,8 +177,8 @@ def places_ready():
 
 
 def fronts_ready():
-    """Whether it keeps which side is in front (the revision after that). Where
-    it does not, every post has its drawing in front."""
+    """Whether it keeps which side is in front, and by what way words came (the
+    revision after that). Where it does not, every post has its drawing in front."""
     return _keeps("front")
 
 
@@ -366,7 +366,9 @@ def keep_bloob(post_id, got):
     if not got or not bloobs_ready():
         return None
     # (A statement names only the columns this site keeps; the clock is the model's own default.)
-    where = {k: got.get(k) for k, here in (("place", places_ready), ("front", fronts_ready)) if here()}
+    where = {"place": got.get("place")} if places_ready() else {}
+    if fronts_ready():
+        where.update(front=got.get("front"), comes=got["doc"].get("comes"))
     session().execute(sa.insert(SkriblPostBloob.__table__).values(
         post_id=post_id, text=got["text"], doc_json=got["doc"], who=got["for"], **where))
     return got["for"]
@@ -419,7 +421,7 @@ def columns():
     b, fronts = SkriblPostBloob, fronts_ready()
     return (b.who.label("who"), (b.place if places_ready() else sa.null()).label("place"), (b.front if fronts else sa.null()).label("front"),
             (sa.case((b.front.is_not(None), sa.func.substr(b.text, 1, 2 * SAID)), else_=None) if fronts else sa.null()).label("begins"),
-            (sa.case((b.front.is_not(None), b.doc_json["comes"].as_string()), else_=None) if fronts else sa.null()).label("comes"))
+            (b.comes if fronts else sa.null()).label("comes"))
 
 
 #: WHAT A PICTURE OF WORDS IN FRONT STANDS ON, where that is not the drawing's own ground: the evening's sky, as it is once it is night

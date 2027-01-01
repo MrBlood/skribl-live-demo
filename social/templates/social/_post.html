@@ -117,7 +117,9 @@
     and what showed there was the box's waiting colour: a band of lilac
     between the picture and its one line, bright round a drawing on dark
     paper. The box takes the drawing's own ground instead (Skribl says it:
-    sk.ground), as a Gallery tile's does (_gallery.html plate_ground), so the
+    sk.ground), as a Gallery tile's does (_gallery.html plate_ground, which
+    stands round a still picture: of words in the evening that is a night,
+    and a player's box is the night or the day by itself), so the
     picture runs to its line. Not known (a drawing withheld, or not
     described yet): the waiting colour, as before. #}
 {% macro own_ground(sk) -%}
@@ -377,10 +379,10 @@ Play {{ name|first_name }}’s {{ 'Flip' if sk and sk.kind == 'flip' and what ==
     draw-backs are out of sight, and it takes you down to them (post.html
     says why; social.css .pp-peek; posts.js). #}
 {% macro answers_line(c, foot=false) -%}
-{%- from 'social/_gallery.html' import plate_frame, plate_ground with context -%}
+{%- from 'social/_gallery.html' import plate_frame with context -%}
 <a class="db-peek{% if foot %} pp-peek{% endif %}" href="{{ '#dbTitle' if foot else url_for('social.post_backs', public_id=c.post.public_id) }}"{% if foot %} data-pp-peek{% endif %} aria-label="{{ c.answers.label }}">
   <span class="db-tiles" aria-hidden="true">
-  {%- for t in c.answers.tiles %}<span class="db-ti"{{ plate_ground(c.sk) }}>
+  {%- for t in c.answers.tiles %}<span class="db-ti"{{ own_ground(c.sk) }}>
     {%- if t.tile %}<img src="{{ t.src }}" alt="" loading="lazy" decoding="async">
     {%- else %}<span class="db-ti-plate" style="{{ plate_frame(c.sk) }}"><img src="{{ t.src }}" alt="" loading="lazy" decoding="async"></span>{% endif -%}
   </span>{% endfor -%}

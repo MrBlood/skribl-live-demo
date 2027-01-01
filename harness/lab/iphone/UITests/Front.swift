@@ -48,7 +48,7 @@ final class Front: XCTestCase {
     tell("Make after \(n)"); until("Make's doors") { $0.box?["door"] != nil }; rest(0.9); shot("a1-doors")
     press("door"); until("the paper, on its words", 50) { $0.pad == true && $0.side == "bloob" && $0.moving == false && $0.box?["paper"] != nil }; rest(1.0)
     press("paper", 0.5, 0.4); until("its keys") { $0.keys > 200 }; rest(1.2)
-    app.typeText(poem); rest(0.9); let s = says(); expect(s.text == poem, "typed: " + (s.text ?? "").replacingOccurrences(of: "\n", with: " / ")); expect(s.box?["add"] != nil, "Add is there over the keys: \(s.box?["add"] ?? [])")
+    app.typeText(poem); let t = Date(); while says().text != poem && Date().timeIntervalSince(t) < 20 { rest(0.3) }; rest(0.6); let s = says(); expect(s.text == poem, "typed: " + (s.text ?? "").replacingOccurrences(of: "\n", with: " / ")); expect(s.box?["add"] != nil, "Add is there over the keys: \(s.box?["add"] ?? [])")
   }
   func sheet() {
     press("add"); until("the Post sheet") { $0.sheet == true && $0.box?["go"] != nil }; rest(1.6); let s = says()

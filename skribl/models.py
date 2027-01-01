@@ -844,7 +844,7 @@ class SkriblPost(SkriblBase):
     line_json = Column(Text, nullable=True)
     # WHAT THE DRAWING IS PAINTED ON (after v330, Nov 14), for the same reason
     # and on the same terms: a host's tile lays the box around a drawing in its
-    # own ground, and a drawing made on a picture keeps that picture at its
+    # own ground, and a drawing made on a photo keeps that photo at its
     # sides (describe_posts). Both were read out of the payload by the database
     # on every page of a feed, and on PostgreSQL every path read re-parses the
     # whole drawing (measured: 80-260 ms a page for the ground's two reads,
@@ -853,8 +853,9 @@ class SkriblPost(SkriblBase):
     # _payload_on_photo).
     #
     # `ground` is "#rrggbb", or "" when the drawing has none a page could use.
-    # `on_photo` is whether the player lays a picture under it (the first
-    # page's photo, or the picture the Pad began on).
+    # `on_photo` is whether it is made on a photo (its first page's). One from
+    # before Jan 1 may say so for the canvas a take began on: its next play
+    # puts that right (routes.py).
     #
     # NULLABLE, and null means "not read yet": a post from before these columns
     # is read from its drawing by describe_posts until skribl/backfill_ground.py
@@ -1285,7 +1286,9 @@ class SkriblPostBloob(SkriblBase):
     on the drawing, where a host gives one (bloobs.py place_of): "1 1", or
     nothing said, is the bottom right. `front` is which side of the paper people
     meet first: the words' ("bloob", or "alone" where nothing is drawn behind
-    them), or, nothing said, the drawing's.
+    them), or, nothing said, the drawing's. `comes` is by what way they came,
+    as `doc_json` has it: for a page of cards, which never reads that (36 KB
+    for a few lines, and up to 800).
 
     It goes with its post: deletion.py deletes it explicitly, and the ON
     DELETE CASCADE is the net. A post with no words has no row, and a version
@@ -1298,6 +1301,7 @@ class SkriblPostBloob(SkriblBase):
     who = Column(String(8), nullable=False)
     place = Column(String(16), nullable=True)
     front = Column(String(8), nullable=True)
+    comes = Column(String(16), nullable=True)
     created_at = Column(DateTime(timezone=True),
                         default=lambda: datetime.now(timezone.utc), nullable=False)
 

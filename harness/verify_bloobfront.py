@@ -664,10 +664,24 @@ with sync_playwright() as pw:
         told = kept(made("evening"))["sk"]["picture_ground"]
         s.close()
         check("its tile in the Gallery is the night to the edge, over it and under it: what it stands on is the way's own last sky, to the color", max(strips) < 75 and told == sky.replace(", ", ",") and kept(front)["sk"]["picture_ground"] is None, json.dumps([strips, told, sky]))
-        # (Any other's is its paper: a blurred copy at a picture's sides is for a photo, and every take keeps the canvas it began on, blank or not.)
-        k = kept(front)
-        base = bool(OWN.connect().execute("select on_photo from skribl_posts where public_id = ?", (k["id"],)).fetchone()[0])
-        check("...and round any other in front it is its paper, never a blurred copy of its words", base and k["sk"]["on_photo"] is False and bool(k["sk"]["ground"]), json.dumps([base, k["sk"]["on_photo"], k["sk"]["ground"]]))
+        # (Any other's is its paper, were its drawing made on a photo: a drawing keeps its photo at its sides, and this is a picture of words.)
+        con, told = OWN.connect(), []
+        for on in (True, False):
+            con.execute("update skribl_posts set on_photo = ? where public_id = ?", (on, kept(front)["id"]))
+            con.commit()
+            k = kept(front)["sk"]
+            told.append([k["on_photo"], k["picture_ground"], k["ground"]])
+        check("...and round any other in front it is its paper, were its drawing on a photo, and never a blurred copy of its words", told == [[False, None, "#f6f2ea"]] * 2, json.dumps(told))
+        # A LIVE ONE IS THE NIGHT OR THE DAY BY ITSELF: its box is told of its drawing's own ground, and not of what its picture stands on. So are the small tiles of who drew back on it.
+        s = See(b, owner, **PHONE).page(made("evening"), ready=False)
+        s.until("T && !T.hidden")
+        s.press("skribl")
+        s.pg.wait_for_timeout(500)
+        edge = s.run("() => [getComputedStyle(E).backgroundImage, getComputedStyle(E.parentNode).getPropertyValue('--plate-ground').trim()]")
+        s.close()
+        answer = Asks(owner).post("/posts", {"words": "", "payload": drawing(size=kept(made("evening"))["size"]), "draw_back": made("evening")})
+        tiles = re.findall(r'class="db-ti"([^>]*)>', Asks(owner).page("/?feed=everyone").split(f'data-post="{made("evening")}"')[1].split("</article>")[0])
+        check("...while the box of one that can turn to day is told of its drawing's own: on its page, with its drawing up, its edge is the day's, and so are the tiles of who drew back on it", edge == ["none", "#f6f2ea"] and len(tiles) == 1 and "#f6f2ea" in tiles[0], json.dumps([edge, tiles, answer]))
         # THE STUDIO: one that is only words, in progress, is its words; and is let out from there.
         s = At(b, owner, **PHONE).go()
         s.write("The kettle sings\nand nobody hurries it.")

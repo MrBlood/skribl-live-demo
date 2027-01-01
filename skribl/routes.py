@@ -40,7 +40,7 @@ from .storage import KEY_RE
 from .ratelimit import (_client_ip, _rate_commit_post, _rate_key, _rate_limited,
                         _rate_release_post, _rate_reserve_post)
 from .telling import heard, inks_of, knows, told_in
-from .validation import _decode_data_url_audio, _decode_data_url_image
+from .validation import _decode_data_url_audio, _decode_data_url_image, _payload_on_photo
 from .creation import (CLIENT_TOKEN_RE, SkriblIdempotencyRace, SkriblRejected,
                        SkriblUnavailable, create_post, replace_post)
 from .drafts import (DraftBusy, DraftConflict, DraftNotFound, DraftRejected, delete_draft, get_draft, rename_draft,
@@ -1906,6 +1906,10 @@ def register_routes(bp, *, index_route=False):
         # were kept: the drawing is in hand here, and never in a feed. Once.
         if post.inks is None:
             post.inks = inks_of(payload)
+        # ...AND THAT IT IS NOT ON A PHOTO, where it says so and isn't: until Jan 1 the canvas a take began on, which every take keeps, was
+        # counted as one (validation._payload_on_photo), and its tile had a blurred copy of its lines at its sides. Put right the same way.
+        if post.on_photo and not _payload_on_photo(payload):
+            post.on_photo = False
 
         # ITS OWN WORDS, for its maker about to change it (?for=edit; bloobs.py), with the look they are opened again with: the
         # one place a drawing is handed out with them, and to nobody else. (A change that says nothing of them leaves them.)

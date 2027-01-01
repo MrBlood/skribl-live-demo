@@ -82727,6 +82727,18 @@ The first name anybody meets on Home turns by itself, once, to show what touchin
 
 Found by pressing a name from a script, to look at the corners of a paper: a press with no finger in it is how a keyboard presses.
 
+## A drawing's own paper at its sides, as it was picked (Jan 1)
+
+Nov 14, of the strips beside a tall drawing in the Gallery: a drawing on a photo keeps its photo there, blurred, and a plain one its own ground ("Yes to both, build them"; the haze of a plain drawing's blur, mock D, was not picked). Skribl was to say which is which, and it counted "the picture the Pad began on" with the photos. Every take keeps the canvas it began on, and that canvas is nearly always blank: so nearly every drawing made in the Pad was on a picture, and a plain tall one, as a phone makes, has had the haze at its sides since that day, in the Gallery and on a profile's Gallery tab, and beside draw-backs. The record had half of it: SOCIAL-SITE said that "on a photo" could not be said truly.
+
+- A PHOTO IS A PHOTO: `validation._payload_on_photo`, and `describe_posts` and the backfill by the same rule, look at the first page's photo alone.
+- THE ONES ALREADY POSTED say so in their row. The next time one is played, its drawing is in hand, and the row is put right then, the way its colors are filled in (`routes.py`): no command to run, and nothing in a migration.
+- THE ROWS THAT HELD IT held the wrong thing, with a picture in the base that no take of anybody's has: verify_createpost 11 and 13, verify_hostseams, verify_migrations, verify_postgres, verify_socialposts 15, verify_seam. Each says it the other way now, and a new one plays a drawing from before and reads its row.
+
+Found by looking at Bloobs in the Gallery, where a dark paper had a grey smear along its top.
+
+NOT DONE: that blank canvas still goes with every drawing, 7 to 58 KB of it, kept, sent and drawn for nothing (FUTURE.md 18b).
+
 ## After v331 -- A Bloob posted: on its own, or in front of a drawing (Jan 1, 2027, midnight to about 4 AM; FUTURE.md 6az, the second of the five pieces; THE OWNER, Dec 31: "a bloob should post without art behind it. Also, you should be able to post bloob first, with art behind it. Either way.")
 
 WHAT IT IS FOR: somebody with something to say and nothing to draw has a place here that is not a caption. And where the words are the thing, they are what people meet, with the drawing behind them to be found.
