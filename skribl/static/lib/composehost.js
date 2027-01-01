@@ -292,10 +292,8 @@
       loads++;
       loaded = false;
       inside = door;
-      var shape = coming();
-      if (shape) frame.setAttribute('data-skribl-coming', shape); else frame.removeAttribute('data-skribl-coming');
-      /* ...and what it is for, for a line drawn before the editor's own files have come and the page then gone (_skribl_early_pen.html). */
-      if (door) frame.setAttribute('data-skribl-for', door); else frame.removeAttribute('data-skribl-for');
+      /* ...and what it is for, for a line drawn before the editor's own files have come and the page then gone. */
+      [['coming', coming()], ['for', door]].forEach(function (q) { var k = 'data-skribl-' + q[0]; if (q[1]) frame.setAttribute(k, q[1]); else frame.removeAttribute(k); });
       current = at;
       frame.setAttribute('src', at);
     }
