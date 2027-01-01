@@ -91,6 +91,15 @@
        front(), face(to)    which side is in front, "bloob" or "skribl"; and put
                        there by somebody
        alone()         words, and nothing drawn beside them, where a post takes them
+       seen(w)         WHAT A POST SENDS IS A PICTURE OF WHAT IS IN FRONT: where that
+                       is its words, they, as they are read, a canvas w px wide, for
+                       its card, its small one and its sharp one. So they are there
+                       wherever a post rests, is quoted or its link unfurls, and
+                       nothing that shows a picture has to know what a Bloob is. Over
+                       a drawing they are as the sheet has them, what is left of it
+                       under them (lib/postname.js front); alone, or where no name
+                       stands on them, on their own paper (lib/bloobside.js). Null
+                       where the drawing is in front
        lean(at)        where it stands until they do (lib/postname.js: the
                        quietest corner): sent with a post, and never kept, for
                        the drawing may have changed by the next
@@ -211,6 +220,10 @@ window.SkriblBloobKeep = function (ed) {
       var began = ed.began();
       return ed.bare() ? 'bloob' : front || ((began ? words.at < began : FIRST) ? 'bloob' : 'skribl');
     },
+    seen: function (w) {
+      var S = window.SkriblPostSheet && SkriblPostSheet.current;
+      return this.front() !== 'bloob' ? null : !alone() && S && S.front(w) || (window.SkriblSides ? SkriblSides.picture(w) : null);
+    },
     face: function (to) { front = to; if (words) { changed(plus(words, { front: to })); rests(); } },
     {#- Kept with the piece, wherever it is: said to be just for them on one device, they are not everybody's on the next. #}
     choose: function (to) {
@@ -243,6 +256,7 @@ window.SkriblBloobKeep = function (ed) {
       if (GOES) p.bloob = words ? Object.assign({ v: 1, text: words.text, look: words.look, for: this.who() }, comes ? { comes: comes } : {}, place || leans ? { place: place || leans } : {}, this.front() === 'bloob' ? { front: 'bloob' } : {}, this.written() ? { as: way.as } : {}) : null;
       {#- (A paper that is the words' own goes out as tall as they are, whatever the window it was written in had room for: lib/bloob.js writing.) #}
       if (alone() && this.written() && p.canvasSize) p.canvasSize = Object.assign({}, p.canvasSize, { cssHeight: way.as.page[1] });
+      if (alone() && grows !== null) p.grows = grows;      {#- (and is theirs again where the post is changed) #}
       return p;
     },
     stays: function () { return !!words && !GOES; }

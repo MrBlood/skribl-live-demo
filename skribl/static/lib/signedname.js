@@ -14,6 +14,7 @@
  *       o.side()              which side is up: 0 the drawing, 1 its words; o.busy(), whether it is being turned over
  *       o.box()               its paper's size and place as they are laid out, where that is not what is seen (lib/postname.js)
  *       o.words()             lib/twosides.js's own of the words, once they are laid: { box, view, laid, as }
+ *       o.front               they are the side people meet first, so it is they that are signed as they end
  *       o.bring()             a promise of them laid, whoever asked first
  *   `skribl:name` to the name, { d, box, wide, high }: another in its place, as somebody signs it
  *   dress() -> [r, g, b], the paper's ground; place() puts it where it stands (data-place, "across down" of the room it has: 0 its own edge on the
@@ -141,15 +142,15 @@
 
     /* ---- Signed ---- */
     function watch() {
-      var is = el.classList.contains('is-playing') && !o.side(), s;
-      if (is === away || me.state().kind === 'flip' && !away) return;
+      var B = o.side() && o.front && o.words(), is = (B ? B.box : el).classList.contains('is-playing') && (!o.side() || !!B), s;
+      if (is === away || !B && me.state().kind === 'flip' && !away) return;
       away = is;
       name.classList.toggle('is-away', is);
       if (is) return;
-      s = me.state();
+      s = (B ? B.player : me).state();
       shade();
       write(s.elapsedMs >= s.totalMs ? 900 : 360);
-      if (s.elapsedMs >= s.totalMs) stir();
+      if (!B && s.elapsedMs >= s.totalMs) stir();
     }
     // Each of its lines as long as its share of it, one after another, as it was written. (Stopped and started and stopped again, it is written anew.)
     var pens = [];

@@ -1115,7 +1115,10 @@ def cards(entries, viewer, words=True, aligned=False):
         # for a morning and is drawn back on now (hers, then his): its pen too.
         und = getattr(p, "undrawable", None)
         kind = (sk or {}).get("kind")
-        can_back = (e["kind"] == "p" and not down and sk is not None and not getattr(p, "two_hands", False)
+        # NOT YET ON A BLOOB WITH NOTHING DRAWN BEHIND IT: its words faint
+        # under the pen are a piece of their own (FUTURE.md 6az), and until then
+        # the pen would open on an empty paper.
+        can_back = (e["kind"] == "p" and not down and sk is not None and not getattr(p, "two_hands", False) and sk.get("front") != "alone"
                     and ((kind == "pad" and und not in ("pages", "hands"))
                          or (kind == "flip" and und in (None, "pages", "draw", "recolors"))))
         # AN ART POST (the map, part three): its head says its title where a

@@ -458,8 +458,17 @@
         w = [!global.SkriblRecolorPlay && RECOLOR_SRC && Array.isArray(f.recolors) && f.recolors.length && need(RECOLOR_SRC),
              !global.SkriblPhotoBlur && BLUR_SRC && (f.photo || {}).blur > 0 && need(BLUR_SRC),
              !global.SkriblGrain && GRAIN_SRC && grainOf(p, f) && need(GRAIN_SRC),
-             !global.SkriblWatercolor && WATER_SRC && anyWater(p) && need(WATER_SRC)].filter(Boolean);
+             !global.SkriblWatercolor && WATER_SRC && anyWater(p) && need(WATER_SRC),
+             !global.SkriblBloobWatch && TWO_SRC && wordsOf(p) && need(TWO_SRC.split(' ')[1])].filter(Boolean);
     return w.length > 1 ? Promise.all(w) : w[0];
+  }
+  /* A DRAWING NOT POSTED YET, WITH ITS WORDS IN FRONT (a host's composer:
+   * FUTURE.md 6az), is played as it will be met: they write themselves. (A
+   * posted one's never come with it: lib/twosides.js asks for them.) */
+  function wordsOf(p) { var b = (p || {}).bloob; return b && b.front && b.as; }
+  function asMet(p) {
+    var as = wordsOf(p), W = global.SkriblBloobWatch, f = framesOf(p || {})[0] || {};
+    return as && W ? W.played(W.lay(as, .11), as.page, { background: f.background, music: f.music }) : p;
   }
   /* A module this player fetches for some posts alone (the recolours', the
    * paper's, its tune's, a softened photo's): once for the page, and on,
@@ -1029,7 +1038,7 @@
       water: function () { return timeline ? timeline.water || null : null; },
       /* Read by verify_inline.py. A player that can only be checked by looking
        * at it is a player nothing can hold to a number. */
-      adopt: function (p) { var w = needs(p); if (w) w.then(function () { adopt(p); }); else adopt(p); },
+      adopt: function (p) { var w = needs(p); if (w) w.then(function () { adopt(asMet(p)); }); else adopt(asMet(p)); },
       /* TRANSPORT, for a surface that is allowed one. A post is not — see
        * inlineplayer.css — but the profile's Skribls tab is a page ABOUT the
        * drawings, where scrubbing and restarting are the point. It drives this
@@ -1141,9 +1150,9 @@
        * what there is of it now, whoever asks putting it together. */
       load: function () { return (loading ? arriving : load()).then(function () { if (state === 'idle' && hasPoster) canvas.hidden = true; return payload; }); },
       /* ITS WORDS IN FRONT (lib/twosides.js): its picture was of them, and they are here; what is under them is the drawing, finished, and what its button
-       * says is the drawing's again. `lost`: they did not come. */
+       * says is the drawing's again. `lost`: they did not come, and a tap asks for them again. */
       bare: function () { if (poster) poster.remove(); poster = null; hasPoster = canvas.hidden = false; renderIdle(); tell(); },
-      lost: function () { fail('retry'); },
+      lost: function (no) { if (no) fail('retry'); else if (failed === 'retry') unfail(); },
       parts: function () {
         var at = lastShown || 0;
         return { rest: state === 'idle', still: hasPoster && poster, ink: canvas, size: size, next: timeline && timeline[drawn], flip: flipFrames && at, page: flipFrames ? flipFrames[at.index || 0] : payload && framesOf(payload)[0] };
@@ -2660,7 +2669,15 @@
 
     var two = el.previousElementSibling;
     var ways = !two ? null : two.matches('[data-skribl-two], [data-skribl-words]') ? TWO_SRC : two.hasAttribute('data-skribl-name') ? TWO_SRC + ' ' + NAME_SRC : null;
-    if (ways) Promise.all(ways.split(' ').map(need)).then(function () { if (global.SkriblTwoSides) global.SkriblTwoSides.card(el, me, two, line); });
+    if (ways) {
+      var here = Promise.all(ways.split(' ').map(need)).then(function () { if (global.SkriblTwoSides) global.SkriblTwoSides.card(el, me, two, line); });
+      /* WORDS IN FRONT: the drawing is never what a press plays, nor a page that plays by itself. Asked before there is anything to play them
+       * with, they are waited for (`ours`: the drawing's own two, for when it is turned to). */
+      if (two.matches('[data-front], [data-skribl-words]')) {
+        me.off = 1; me.ours = { play: me.play, toggle: me.toggle };
+        me.play = me.toggle = function () { var was = me.play; here.then(function () { if (me.play !== was) me.play(); }); };
+      }
+    }
     applySound();
     applyLoop();
     return me;

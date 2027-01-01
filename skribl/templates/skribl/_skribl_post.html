@@ -26,6 +26,15 @@
   ('pen', 'Pen', [['M4.2 19.8c.9-3.4 1.9-6.2 3.9-8.5l3.1-3.1 4.6 4.6-3.1 3.1c-2.3 2-5.1 3-8.5 3.9z'], ['M12.7 6.7l4.6 4.6'], ['M4.2 19.8l5-5'], ['M15.2 4.2l4.6 4.6']],
    'A pen comes down on the paper and writes your words, a letter at a time.'),
 ] %}
+{#- ...and where the words are the side in front, it is the drawing that appears: the same way, gone the other way. #}
+{% set _ways_back = {
+  'ink': 'Your words get up and become the lines you drew.',
+  'evening': 'Your words are written in stars. It gets light, and your drawing is there.',
+  'tide': 'The water comes in over your words, and goes out from your drawing.',
+  'still': 'Rings go out from your name. When the water’s calm again, it’s your drawing.',
+  'wind': 'The wind takes your words, and lays them down as your drawing.',
+  'pen': 'The pen takes your words back, and your drawing is there.',
+} %}
 {#- One of the sheet's five buttons: its mark, its name, and what is picked (lib/postchoices.js writes it, off the row itself). #}
 {% macro post_choice(key, name) -%}
           <button type="button" class="post-choice" role="tab" id="postChoice-{{ key }}" data-post-choice="{{ key }}" aria-controls="postRoom-{{ key }}" aria-selected="false" tabindex="-1"><svg aria-hidden="true" viewBox="0 0 24 24">
@@ -158,7 +167,7 @@
           <div class="post-field post-its-bloob" id="postItsBloob" hidden>
             <span class="post-field-label" id="postItsBloobLabel">Bloob <span class="post-field-optional">its words</span></span>
             <span class="seg" id="postItsBloobSeg" role="group" aria-labelledby="postItsBloobLabel"><span class="seg-slider"></span><button type="button" data-who="all" class="on">Goes with it</button><button type="button" data-who="me">Just for me</button></span>
-            <span class="post-speed-hint" id="postItsBloobHint" data-all="Anyone who can see the drawing can read it." data-me="Only you can read it. Nobody else is told it&rsquo;s there.">Anyone who can see the drawing can read it.</span>
+            <span class="post-speed-hint" id="postItsBloobHint" data-all="Anyone who can see the drawing can read it." data-front="People read it first. Your drawing is behind it." data-me="Only you can read it. Nobody else is told it&rsquo;s there.">Anyone who can see the drawing can read it.</span>
           </div>
           {#- WHAT IT SHOWS, FOR SOMEBODY WHO CAN'T SEE IT (skribl/telling.py; the owner's Yes to A of "Describe a drawing", Dec 30): always there, whatever
               is or is not on its back. One line that looks like the field it opens (lib/describe.js, the one small place), with the first of the words in it;
@@ -174,13 +183,13 @@
 {% if signed|default(none) %}
           <div class="post-room" role="tabpanel" id="postRoom-comes" aria-labelledby="postChoice-comes">
           <div class="post-field post-comes" id="postComes" hidden>
-            <span class="post-field-label" id="postComesLabel">Words appear <span class="post-field-optional">when your name is touched</span></span>
+            <span class="post-field-label" id="postComesLabel"><span data-words="Words appear" data-back="Your drawing appears">Words appear</span> <span class="post-field-optional">when your name is touched</span></span>
             <span class="post-comes-row" role="group" aria-labelledby="postComesLabel">
               {%- for w in _ways %}{% set way, called = w[0], w[1] %}
               <button type="button" data-comes="{{ way }}"{% if w[4] is defined %} data-says="{{ w[4] }}"{% endif %} aria-pressed="{{ 'true' if loop.first else 'false' }}"><span class="post-comes-pic" aria-hidden="true"></span>{{ called }}</button>
               {%- endfor %}
             </span>
-            <span class="post-speed-hint" role="status" data-hint{% for w in _ways %} data-{{ w[0] }}="{{ w[3] }}"{% endfor %}></span>
+            <span class="post-speed-hint" role="status" data-hint{% for w in _ways %} data-{{ w[0] }}="{{ w[3] }}" data-back-{{ w[0] }}="{{ _ways_back[w[0]] }}"{% endfor %}></span>
           </div>
           </div>
           {% endif %}

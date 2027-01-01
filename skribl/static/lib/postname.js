@@ -8,12 +8,12 @@
  * that is up then is the one people will meet first. It begins as the side that was begun first (the keeper's front). The words' side is the picture a post
  * rests on, where it is in front: what is under them, and they, as they will be.
  *
- *   SkriblPostName.on(o) -> { show(on), again(), front(w) }
+ *   SkriblPostName.on(o) -> { show(on), again(), said(), front(w) }
  *       o.frame, o.img   the picture's frame, and it;  o.name   the name's own button (_skribl_post.html postNameTpl)
  *       o.keep()    the page's keeper of the words (_skribl_bloob_keep.html);  o.page()   the drawing as a post has it, its first page the one in the picture
  *       o.field     the row that asks how they come (#postComes);  o.over   the round button (#postOver), or none;  o.turned()  it has been pressed
  *   show(on)       the sheet is open, or something on it has changed: with words, and its picture there to put a name on
- *   again()        another side may be in front now (who the words are for has changed): the paper turns to it
+ *   again()        another side is in front now (who the words are for has changed): the paper turns to it;  said()  whether that can be asked has changed
  *   front(w)       the words as they stand in front, a canvas w px wide; null where they are not, or not here yet
  */
 (function (global) {
@@ -121,7 +121,7 @@
         });
       });
     }
-    function anew() { said(); if (o.turned) o.turned(); turnOver(); }
+    function anew() { said(); pressed(); if (o.turned) o.turned(); turnOver(); }
     if (over) over.addEventListener('click', function () { o.keep().face(fronts() ? 'skribl' : 'bloob'); anew(); });
     function front(w) {
       var L = B && B.laid, c, x, t;
@@ -254,7 +254,7 @@
     }
 
     /* ---- How they come ---- */
-    function pressed() { var c = o.keep().comes(); tiles.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-comes') === c)); }); if (field) { var h = field.querySelector('[data-hint]'); h.textContent = h.getAttribute('data-' + c); reach(true); } }
+    function pressed() { var c = o.keep().comes(), back = fronts() ? 'data-back-' : 'data-', label = field && field.querySelector('[data-back]'); if (label) label.textContent = label.getAttribute(fronts() ? 'data-back' : 'data-words'); tiles.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-comes') === c)); }); if (field) { var h = field.querySelector('[data-hint]'); h.textContent = h.getAttribute(back + c) || h.getAttribute('data-' + c); reach(true); } }
     /* AS MANY AS THERE ARE, IN ONE ROW THAT GOES SIDEWAYS: all of them whole where there is room for that, and else as many as there is room for and a good part
        of the next, so it is plain that it goes on. The one that is picked is in the middle of it, or as near as the row goes: at once as the row comes up,
        and gliding there where it is pressed. */
@@ -342,7 +342,7 @@
     // (And to the last px once the sheet has risen: the end of a scale is no size of anything's.)
     var up_ = frame.closest('.menu-sheet');
     if (up_) up_.addEventListener('transitionend', function (e) { if (e.target === up_ && !name.hidden) N.place(); });
-    return { show: show, again: anew, front: front };
+    return { show: show, again: anew, said: said, front: front };
   }
   global.SkriblPostName = { on: on };
 })(window);

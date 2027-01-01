@@ -6,6 +6,8 @@
  *                                                                              and its lines, each with where it stands, how wide its ink is, and when. `far`: how
  *                                                                              far apart two points of a line may be, in capitals, and then no more of them
  *                                                                              than its shape asks for (0.035, and all there are, where none is said)
+ *   SkriblBloobWatch.played(laid, size, more) -> those words as a drawing a player plays (skribl/static/inlineplayer.js), on a paper `size` [w, h]; `more`, what
+ *                                                                else its page has: its ground, its song
  *   SkriblBloobWatch.spot(as, text, from, to) -> [{ x, y, wide }, ...]   where the ink of some of the words' letters is, a piece for each line it is on, in
  *                                                                the paper's own units, y its baseline
  *   SkriblBloobWatch.paint(context, laid, from, to, top, foot)   what is written between two moments, in ms (to: Infinity, all of it), of what lies
@@ -88,6 +90,11 @@
     // (The room over the first line is the room under the last.)
     var first = lines[0], last = lines[lines.length - 1];
     return { page: as.page, cap: cap, ink: as.pens[0] && as.pens[0][0], strokes: all, lines: lines, ms: T0, tall: Math.max(H, last.y + DOWN * cap + Math.max(0, first.y - UP * cap)) };
+  }
+  function played(L, size, more) {
+    var S = [];
+    L.strokes.forEach(function (s) { s.pts.forEach(function (p, i) { S.push({ x: p.x, y: p.y, t: p.t, color: s.color, size: p.size, start: !i }); }); });
+    return { version: 2, playbackMode: 'replay', pauseMode: 'keep', playSpeed: 1, canvasSize: { cssWidth: size[0], cssHeight: size[1] }, frames: [Object.assign({ strokes: S }, more)] };
   }
   // (A line's letters are kept in the order of its text, a space none of them, and what no style has a letter for a run of its own: told apart by where each stands.)
   function spot(as, text, from, to) {
@@ -172,5 +179,5 @@
     fit();
     return { fit: fit, off: function () { if (watch) watch.disconnect(); box.textContent = ''; } };
   }
-  window.SkriblBloobWatch = { lay: lay, spot: spot, paint: paint, on: on };
+  window.SkriblBloobWatch = { lay: lay, played: played, spot: spot, paint: paint, on: on };
 })();

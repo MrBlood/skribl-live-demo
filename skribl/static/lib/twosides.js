@@ -34,6 +34,7 @@
  *   SkriblTwoSides.card(el, me, tabs, line, o)   `el` the drawing's box, `me` its player, `tabs` its two tabs or its maker's name, just before it, `line` its line, after.
  *       o.need() a promise of what else is wanted before words can be played (the link page: lib/linksides.js), o.stays what in the box is not the
  *       drawing's, o.inside the paper's line is within it
+ *       (with its words in front, `me` also has: load() and bare(), lost(no), ours, marks(): skribl/static/inlineplayer.js; and tabs._two.begin() lays them at once)
  *   me.up()                                   the player of the side that is up; null where that is words in plain letters
  *   `skribl:turned` from the box, { side }    it has been turned over, "bloob" or "skribl", and what plays there has begun
  */
@@ -59,8 +60,8 @@
     if (!named && !alone) tabs.classList.toggle('is-in', !!(o && o.inside));
     var up = 0, want = 0, going, B = null, coming = null, seen, ran = [], fill, ink, edge, fit = null;
     var at = /^(\d+)-(\d+)$/.exec(tabs.getAttribute('data-at'));      // (opened on its words, those of them lit: the header)
-    tabs._two = { side: function () { return up ? 'bloob' : 'skribl'; }, words: function () { return B; } };
-    var N = alone ? nobody(el, tabs.getAttribute('data-ground')) : named && global.SkriblSignedName.on({ el: el, me: me, name: tabs, side: function () { return up; }, busy: function () { return going; }, words: function () { return B; }, bring: function () {
+    tabs._two = { side: function () { return up ? 'bloob' : 'skribl'; }, words: function () { return B; }, begin: front && begin };
+    var N = alone ? nobody(el, tabs.getAttribute('data-ground')) : named && global.SkriblSignedName.on({ el: el, me: me, name: tabs, front: front, side: function () { return up; }, busy: function () { return going; }, words: function () { return B; }, bring: function () {
       return B ? Promise.resolve(B) : ask().then(function (d) { if (!B && !d.not) lay(d); return B; });
     } });
 
@@ -136,17 +137,17 @@
         box.addEventListener('click', function (e) { e.stopPropagation(); });
         return;
       }
-      var w = L.page[0], S = [];
+      var w = L.page[0], m = alone && me.parts && me.parts().page;
       page.style.aspectRatio = w + ' / ' + L.tall;
       box.classList.toggle('is-whole', L.tall <= L.page[1] + .5);
       lines(d.text, L, page.querySelector('.skribl-words-lines'));
-      L.strokes.forEach(function (s) { s.pts.forEach(function (p, i) { S.push({ x: p.x, y: p.y, t: p.t, color: s.color, size: p.size, start: !i }); }); });
       box._line = row;
       box.setAttribute('data-skribl-line', JSON.stringify({ play: L.ms, drawn: L.ms, speed: 1, sound: false, wrote: true }));
       // As sharp as it is seen, up to what a phone will draw at all.
       var sharp = el.clientWidth / w * Math.min(3, global.devicePixelRatio || 1);
       box.hidden = false;
-      B.player = global.SkriblInline.attach(box, { version: 2, playbackMode: 'replay', pauseMode: 'keep', playSpeed: 1, canvasSize: { cssWidth: w, cssHeight: L.tall }, background: N ? null : { color: fill }, frames: [{ strokes: S }] },
+      // (Alone, the song on their paper is theirs: it plays as they are written.)
+      B.player = global.SkriblInline.attach(box, W.played(L, [w, L.tall], { background: N ? null : { color: fill }, music: m && m.music || null }),
         { dpr: Math.max(.5, Math.min(Math.max(1, sharp), Math.sqrt(MOST / (w * L.tall)))) });
       box.hidden = true;
       if (B.player) { B.player.ground = me.ground; B.player.back = me; me.back = B.player; if (front) B.player.marks(marks); }
@@ -165,6 +166,7 @@
         press.textContent = on ? 'Pause' : 'Write it out';
         if (on || box.classList.contains('is-paused')) dark();
         if (on) follow();
+        if (front && N) N.watch();
       }).observe(box, { attributes: true, attributeFilter: ['class'] });
     }
 
@@ -237,11 +239,11 @@
     }
 
     /* ---- Its words in front ---- */
-    var begun = null, marks = front && me.marks(), plays = me.play;
+    var begun = null, marks = front && me.marks();
     function begin() {
-      return begun || (begun = (plays(), Promise.all([ask(), me.load(), N && N.ready()])).then(function (d) {      // (play, with its words up, plays nothing: it lets go of a failure, to be tried again)
+      return begun || (begun = (me.lost(), Promise.all([ask(), me.load(), N && N.ready()])).then(function (d) {
         var has = d[1], had = doc.activeElement === el;
-        if (!has || d[0].not) { begun = null; if (has) me.lost(); return null; }
+        if (!has || d[0].not) { begun = null; if (has) me.lost(1); return null; }
         lay(d[0]);
         me.bare();
         // (What is heard of the box is the drawing's from here on: the words say themselves.)
@@ -258,7 +260,7 @@
     if (front) {
       up = want = me.off = 1;
       el.classList.add('is-front');
-      ['play', 'toggle'].forEach(function (k) { var its = me[k]; me[k] = function () { if (!up) return its(); begin().then(function (p) { if (p && up) p[k](); }); }; });
+      ['play', 'toggle'].forEach(function (k) { me[k] = function () { if (!up) return me.ours[k](); begin().then(function (p) { if (p && up) p[k](); }); }; });
       // (A heart given while they are written is given at that moment of theirs, and its dot is on their line: a host's marks.)
       (function (at, on) { me.playhead = function () { return up && B && B.player ? B.player.playhead() : at(); }; me.marks = function (list) { if (list) marks = list; return B && B.player ? B.player.marks(list) : on(list); }; })(me.playhead, me.marks);
     }

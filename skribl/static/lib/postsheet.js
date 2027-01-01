@@ -782,7 +782,7 @@
     function keeper() { return cfg.bloob ? cfg.bloob() : null; }
     function forSay(who) {
       forSeg.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-who') === who); });
-      forHint.textContent = forHint.getAttribute('data-' + who);
+      forHint.textContent = forHint.getAttribute('data-' + (who === 'all' && keeper().front() === 'bloob' ? 'front' : who));
     }
     /* WORDS ALONE ARE ASKED NOTHING OF A DRAWING (FUTURE.md 6az; the owner,
      * Dec 31: "a bloob should post without art behind it"): they are for
@@ -807,8 +807,9 @@
     if (forSeg) forSeg.addEventListener('click', function (e) {
       var b = e.target.closest('button[data-who]'), B = keeper();
       if (!b || !B || posting || b.classList.contains('on')) return;
+      var was = B.front();
       settle([forHint], function () { B.choose(b.getAttribute('data-who')); forSay(B.who()); });
-      if (named) named.again();      // (just for their maker, they are in front of nobody)
+      if (named && B.front() !== was) named.again(); else if (named) named.said();      // (just for their maker, they are in front of nobody)
     });
     /* WHAT IT SHOWS, FOR SOMEBODY WHO CAN'T SEE IT (skribl/telling.py; the
      * owner's Yes to A of "Describe a drawing", Dec 30): in the same room, a
@@ -868,7 +869,7 @@
         naming = null;
         if (!window.SkriblPostName || !window.SkriblSignedName) return;
         named = SkriblPostName.on({ frame: previewFrame, img: previewImg, name: nameTpl.content.firstElementChild.cloneNode(true), keep: keeper, page: cfg.under, field: $('postComes'),
-          over: $('postOver'), turned: function () { settle([$('postRooms')], syncWrap); wrapRepaint(); changed(); } });
+          over: $('postOver'), turned: function () { settle([$('postRooms')], function () { syncWrap(); forSay(keeper().who()); }); wrapRepaint(); changed(); } });
         if (!overlay.hidden) syncBloob();
       });
     }

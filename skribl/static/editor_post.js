@@ -519,19 +519,8 @@
     const out = wordsFlat() || buildPreviewCanvas();
     return out ? out.toDataURL('image/png') : null;
   }
-  /* WHAT A POST SENDS IS A PICTURE OF WHAT IS IN FRONT (FUTURE.md 6az). Where
-     its words are, they are on its card, its small one and its sharp one, as
-     they are read: so they are there, written, wherever a post rests, is
-     quoted or its link unfurls, and nothing that shows a picture has to know
-     what a Bloob is. Over a drawing they are as the sheet has them, what is
-     left of it under them (lib/postname.js front); alone, or where no name
-     stands on them, on their own paper (lib/bloobside.js picture). Null where
-     the drawing is in front. */
-  function wordsFlat() {
-    if (bloob.front() !== 'bloob') return null;
-    const w = drawingPixels().width;
-    return ui.front(w) || (window.SkriblSides ? window.SkriblSides.picture(w) : null);
-  }
+  // ...or its words, where they are the side in front (_skribl_bloob_keep.html seen).
+  function wordsFlat() { return bloob.seen(drawingPixels().width); }
 
   // The card itself is composited by lib/postedcard.js — editors only, beside
   // lib/postedaudio.js, because a host's feed never posts. It moved out of here
