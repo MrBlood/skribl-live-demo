@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A Bloob on its own</title>
+<meta name="claude:search" content="Pictures of a drawing app's screens with a new kind of post: words in handwriting on their own paper. A third door beside Draw and Flip, the paper ready to write on, a switch for which side is in front, the feed, the gallery, drawing around somebody's words, and three heights for a short one. Buttons pick phone or computer, light or dark.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root { color-scheme: light; --bg: #ece8f6; --ink: #14171d; --soft: #434b59; --card: #fff; --line: #d3c9f0; --go: #6d4cf0; --lilac: #ddd3fb; --deep: #4c31c4; }
+:root.dark { color-scheme: dark; --bg: #26213a; --ink: #f1eef9; --soft: #c6c0d9; --card: #1b1830; --line: #4a4274; --lilac: #43377a; --deep: #c9bbff; }
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow-x: clip; }
+header { max-width: 1180px; margin: 0 auto; padding: 18px 16px 4px; }
+h1 { margin: 0; font-size: 30px; line-height: 1.08; font-weight: 750; letter-spacing: -.02em; }
+header p { margin: 6px 0 0; color: var(--soft); max-width: 60ch; }
+nav { position: sticky; top: 0; z-index: 3; background: var(--bg); }
+nav > div { max-width: 1180px; margin: 0 auto; padding: 10px 16px; display: flex; gap: 10px; align-items: center; }
+button { font: inherit; font-weight: 650; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button:focus-visible { outline: 3px solid var(--deep); outline-offset: 2px; }
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 3px; border-radius: 16px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); }
+nav .seg { flex: 1; max-width: 330px; }
+.seg button { min-height: 44px; padding: 0 8px; border: 0; border-radius: 13px; background: none; color: var(--soft); font-size: 16px; line-height: 1.15; }
+.seg button[aria-pressed="true"] { background: var(--go); color: #fff; }
+#day { flex: none; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 50%; background: var(--lilac); color: var(--deep); display: grid; place-items: center; }
+#day svg { width: 21px; height: 21px; }
+main { max-width: 1180px; margin: 0 auto; padding: 0 16px 60px; display: grid; gap: 44px; }
+section > div:first-child { max-width: 62ch; }
+h2 { margin: 18px 0 0; font-size: 23px; line-height: 1.15; letter-spacing: -.01em; }
+section p { margin: 5px 0 14px; color: var(--soft); text-wrap: pretty; }
+section p b { color: var(--ink); }
+img { display: block; width: 100%; height: auto; }
+.phone { max-width: 402px; margin: 0 auto; border-radius: 34px; overflow: hidden; box-shadow: 0 0 0 1px var(--line); aspect-ratio: 402 / 812; background: var(--card); }
+.desk { border-radius: 14px; overflow: hidden; box-shadow: 0 0 0 1px var(--line); aspect-ratio: 1280 / 800; background: var(--card); }
+#tall .seg { max-width: 402px; margin: 0 auto 12px; }
+#which { min-height: 3em; max-width: 402px; margin: 0 auto 12px; }
+@media (min-width: 860px) { .is-phone main { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px 40px; } .is-phone section { display: flex; flex-direction: column; } .is-phone section > div:first-child { min-height: 8.5em; } h1 { font-size: 42px; } }
+</style>
+</head>
+<body class="is-phone">
+<header><h1>A Bloob on its own</h1><p>Words in your hand, on paper of their own. Nothing here is built. These are Blooby's real screens with the new parts drawn in.</p></header>
+<nav><div><div class="seg" role="group" aria-label="Phone or computer"><button type="button" data-w="phone" aria-pressed="true">Phone</button><button type="button" data-w="desk" aria-pressed="false">Computer</button></div>
+<button type="button" id="day" aria-label="Light or dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.500 14.700A8 8 0 1 1 9.600 4.500a6.400 6.400 0 0 0 9.900 10.200z"/></svg></button></div></nav>
+<main>
+  <section><div><h2>Make has three doors</h2><p>The same size, side by side. Draw plays back, Flip moves, a Bloob writes itself.</p></div><div data-p="make" data-d="make" data-a="Make, with three equal doors: Draw, Flip and Bloob"></div></section>
+  <section data-phone><div><h2>It opens ready to write</h2><p>The same paper, with its words' side up. The pill turns it over whenever you want to draw behind them.</p></div><div data-p="open" data-a="An empty paper that says Write anything, in handwriting"></div></section>
+  <section><div><h2>Then you write</h2><p>In any of the hands there are, yours too. Play writes it out for you.</p></div><div data-p="write" data-d="write" data-a="Three lines of handwriting on the paper"></div></section>
+  <section data-phone><div><h2>What's in front</h2><p>Only when it has a drawing too. The side you began with is in front. Press the round button and the paper turns over.</p></div><div data-p="post" data-a="The Post sheet, with a round button beside its little picture that says In front, Bloob"></div></section>
+  <section><div><h2>On Home</h2><p>Already written, there to read as you go by. Tap it and it writes itself.</p></div><div data-p="home" data-d="home" data-a="Home, with two Bloobs already written on their papers"></div></section>
+  <section><div><h2>In the Gallery</h2><p>Among the drawings, with a title and its maker's name, like any art.</p></div><div data-p="gallery" data-d="gallery" data-a="The Gallery, with Bloobs among the drawings"></div></section>
+  <section><div><h2>Drawing back on one</h2><p>Their words are faint under your pen. When it plays, their words write themselves, and then your drawing comes around them.</p></div><div data-p="back" data-d="back" data-a="A hill, a moon and stars drawn around somebody's faint words"></div></section>
+  <section data-phone id="tall"><div><h2>How tall, for a few words?</h2><p id="which"></p></div>
+    <div><div class="seg" role="group" aria-label="How tall"><button type="button" data-t="few-a" aria-pressed="true">A</button><button type="button" data-t="few-b" aria-pressed="false">B</button><button type="button" data-t="few-c" aria-pressed="false">C</button></div><div data-p="few-a" id="few" data-a="One short line on Home"></div></div></section>
+</main>
+<script>
+{
+  const $ = id => document.getElementById(id), root = document.documentElement;
+  const WHY = { 'few-a': '<b>A, my pick.</b> As tall as its words. A few words stay small, and a long poem still gets its room.', 'few-b': '<b>B.</b> Never shorter than a square. More like a picture on the wall, and Home gets longer.', 'few-c': "<b>C.</b> The Pad's tall paper, always. The same as a drawing, and mostly empty for one line." };
+  let where = 'phone', dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches, few = 'few-a';
+  const show = () => {
+    root.classList.toggle('dark', dark); document.body.classList.toggle('is-phone', where === 'phone');
+    document.querySelectorAll('[data-w]').forEach(b => b.setAttribute('aria-pressed', b.dataset.w === where));
+    document.querySelectorAll('[data-t]').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === few));
+    $('few').dataset.p = few; $('which').innerHTML = WHY[few];
+    document.querySelectorAll('section[data-phone]').forEach(s => { s.hidden = where !== 'phone'; });
+    document.querySelectorAll('[data-p]').forEach(d => {
+      const n = where === 'phone' ? d.dataset.p : d.dataset.d; d.className = where; if (!n) return;
+      let i = d.firstElementChild; if (!i) { i = new Image(); i.decoding = 'async'; i.loading = 'lazy'; i.alt = d.dataset.a; d.append(i); }
+      const u = n + '-' + where + '-' + (dark ? 'dark' : 'light') + '.webp'; if (i.getAttribute('src') !== u) i.src = u;
+    });
+  };
+  document.querySelectorAll('[data-w]').forEach(b => b.addEventListener('click', () => { where = b.dataset.w; show(); }));
+  document.querySelectorAll('[data-t]').forEach(b => b.addEventListener('click', () => { few = b.dataset.t; show(); }));
+  $('day').addEventListener('click', () => { dark = !dark; show(); });
+  show();
+}
+</script>
+</body>
+</html>
