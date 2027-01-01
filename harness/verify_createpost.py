@@ -632,10 +632,10 @@ with host.app_context():
     _guarded = {c: sum(len(re.findall(r"json_extract|#>>", b, re.I)) for b in v) for c, v in _cases.items()}
     check("...read in one query that selects no payload (deferred, as the listing's): the ground and the picture"
           " from their columns, and the drawing only in the branch a CASE takes where a column is NULL (a post from"
-          " before them): the ground's two paths there, the picture's four",
+          " before them): the ground's two paths there, the photo's two",
           len(_sel) == 1 and not re.search(r"payload_json\s+AS\s", _sel[0], re.I)
           and len(_cases["ground"]) == 1 and len(_cases["on_photo"]) == 1
-          and _guarded == {"ground": 2, "on_photo": 4} and _looks == 6,
+          and _guarded == {"ground": 2, "on_photo": 2} and _looks == 4,
           f"{len(_sel)} queries; payload selected"
           f" {bool(_sel and re.search(r'payload_json[ ]+AS[ ]', _sel[0], re.I))}; looks inside {_looks},"
           f" in a column's NULL branch {_guarded}")
@@ -770,23 +770,24 @@ with host.app_context():
 print("\n13 — WHAT THE DRAWING IS PAINTED ON: two columns, written at post time")
 # After v330 (the owner's "Yes to both, build them", Nov 14): a host's tile
 # lays the box around a drawing in its own ground, and a drawing made on a
-# picture keeps that picture at its sides. describe_posts read both out of the
+# photo keeps that photo at its sides. describe_posts read both out of the
 # payload on every page (on PostgreSQL every path read re-parses the whole
 # drawing), so create_post writes them once, as two small columns, by the
 # player's own rules (inlineplayer.js adopt(): the first page's colour, else
-# the payload's own; its photo, else a base snapshot, the page's or the
-# payload's), and the Pad and Flip both post through it.
+# the payload's own; its photo), and the Pad and Flip both post through it. The
+# canvas a take began on (its base snapshot) is no photo: every take keeps one,
+# blank or not, and until Jan 1 a plain drawing's tile had a haze for it.
 _PNG = ("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNg+M8AAAMBAQAY3Y20"
         "AAAAAElFTkSuQmCC")
 _painted = {
-    # name: (payload, the column's ground, on a picture)
+    # name: (payload, the column's ground, on a photo)
     "a Pad drawing on the Pad's dark": (payload(frames=[dict(FRAME, background={"color": "#0D0F14"})]), "#0d0f14", False),
     "a drawing on a photo": (payload(frames=[dict(FRAME, background={"color": "#f6f2ea"}, photo={"data": _PNG})]),
                              "#f6f2ea", True),
-    "on the picture the Pad began on (its page's)": (payload(frames=[{"strokes": [], "strokeGroups": [],
-                                                                      "baseSnapshot": _PNG}]), "", True),
+    "on the canvas its take began on (its page's)": (payload(frames=[{"strokes": [], "strokeGroups": [],
+                                                                      "baseSnapshot": _PNG}]), "", False),
     "the payload's own base snapshot beside its pages": (payload(frames=[dict(FRAME, background={"color": "#AbC"})],
-                                                                 baseSnapshot=_PNG), "#aabbcc", True),
+                                                                 baseSnapshot=_PNG), "#aabbcc", False),
     "a Flip, a photo under its first page": (payload(playbackMode="flip", fps=12, frames=[
         dict(FRAME, background={"color": "#123456"}, photo={"data": _PNG}), dict(FRAME, background={"color": "#654321"})]),
         "#123456", True),
@@ -814,8 +815,8 @@ _wrong = {k: (_cols[k], v[1:]) for k, v in _painted.items()
           if _cols[k][0] != v[1] or _cols[k][1] is None or bool(_cols[k][1]) != v[2]}
 check("create_post writes both columns at post time, by the player's own rules: `ground` the first page's colour,"
       " else the payload's own (an empty one passed over, as the player's ||), lowercase, six digits; `on_photo` the"
-      " first page's photo, else a base snapshot, the page's or the payload's (a Pad drawing, a photo drawing, a base"
-      " snapshot, a Flip's first page and never its second, a payload from before pages)",
+      " first page's photo (a Pad drawing, a photo drawing, a Flip's first page and never its second, a payload from"
+      " before pages), and never the canvas a take began on, which every take keeps",
       not _wrong, "; ".join(f"{k}: wrote {w}, wants {x}" for k, (w, x) in _wrong.items())[:600])
 check("...and a ground no page could use is \"\", an answer and never NULL (a name, words after a colour, eight"
       " digits, a number), as False is an answer: NULL is kept for a post from before the columns",
