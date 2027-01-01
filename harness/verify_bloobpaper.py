@@ -66,13 +66,21 @@ def ready(s, path=WORDS):
     return s
 
 
+def still(s):
+    """Nothing of it is on its way any more, its edge or its words (the caret blinks on): asked, and never a pause, which a slow machine outlasts."""
+    two = "() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => ok())))"
+    s.pg.evaluate(two)
+    s.pg.wait_for_function("() => !document.getAnimations().some((a) => a.playState === 'running' && a.effect.getComputedTiming().iterations !== Infinity)", timeout=8000)
+    s.pg.evaluate(two)
+
+
 def write(s, text, pace=0):
     s.pg.evaluate("() => SkriblSides.words.start()")
     for i, t in enumerate(text.split("\n")):
         if i:
             s.pg.keyboard.press("Enter")
         s.pg.keyboard.type(t, delay=pace)
-    s.pg.wait_for_timeout(420)
+    still(s)
 
 
 def pull(s, by, steps=12, go=True, each=None):
@@ -88,7 +96,7 @@ def pull(s, by, steps=12, go=True, each=None):
             seen.append([round(by * i / steps, 1), *s.pg.evaluate(each)])
     if go:
         s.pg.mouse.up()
-        s.pg.wait_for_timeout(350)
+        still(s)
     return seen
 
 
@@ -107,7 +115,7 @@ def size(s, pick=None):
     s.pg.wait_for_function("() => !document.getElementById('blSize').hidden")
     if pick:
         s.pg.evaluate("(q) => [...document.querySelectorAll('.bl-shape')].find((e) => e.textContent === q).click()", pick)
-    s.pg.wait_for_timeout(450)
+    still(s)
     return s.pg.evaluate("() => [document.querySelector('#blSize label').textContent, !document.getElementById('blSizes').hidden, [...document.querySelectorAll('.bl-shape')].filter((e) => e.getAttribute('aria-pressed') === 'true').map((e) => e.textContent).join()]")
 
 
@@ -150,7 +158,7 @@ with sync_playwright() as p:
                 if n > 1:
                     s.pg.keyboard.press("Enter")
                 s.pg.keyboard.type(LINES[n - 1])
-                s.pg.wait_for_timeout(330)
+                still(s)
                 seen.append(s.pg.evaluate(AT))
             s.pg.evaluate("() => { CUT = true; }")
             film = s.pg.evaluate("() => FILM")
@@ -160,7 +168,20 @@ with sync_playwright() as p:
             check(f"{where}: ...the words in its middle, or as high as leaves it its foot, and kept as the size they are", all(abs(x["mid"]) <= 2 for x in seen) and all(abs(x["kept"] - seen[0]["kept"]) <= .02 for x in seen), json.dumps([[x["mid"], x["kept"]] for x in seen]))
             steps = [(b_[2] - a[2]) / max(1, (b_[0] - a[0]) / 16.7) for a, b_ in zip(film, film[1:])]
             way = talls[-1] - talls[-2]
-            check(f"{where}: ...its lower edge glides there: no step of a frame is half a line's, and its top is still at every one", max(steps) < way * .5 and sum(1 for x in steps if x > .5) > 12 and max(x[1] for x in film) - min(x[1] for x in film) < .6, json.dumps([round(max(steps), 1), way, sum(1 for x in steps if x > .5)]))
+            # (...and once more, held, from its beginning to its end: how many frames a machine has for one is the machine's.)
+            for _i in range(len(LINES[len(seen) - 1]) + 1):
+                s.pg.keyboard.press("Backspace")
+            still(s)
+            less = s.pg.evaluate(AT)["tall"]
+            s.pg.evaluate("() => { const real = canvasWrap.animate; window.GLIDE = null; canvasWrap.animate = function (k, o) { GLIDE = real.call(this, k, o); GLIDE.pause(); return GLIDE; }; window.LET = () => { canvasWrap.animate = real; GLIDE && GLIDE.play(); }; }")
+            s.pg.keyboard.press("Enter")
+            s.pg.keyboard.type(LINES[len(seen) - 1])
+            held = s.pg.evaluate("() => { const out = [], end = GLIDE ? GLIDE.effect.getComputedTiming().endTime : 0; for (let k = 0; GLIDE && k <= 10; k++) { GLIDE.currentTime = end * k / 10.01; const r = canvasWrap.getBoundingClientRect(); out.push([+r.height.toFixed(1), +r.top.toFixed(1)]); } LET(); return out; }") or [[0, 0]]
+            still(s)
+            high = [x[0] for x in held]
+            check(f"{where}: ...its lower edge glides there: no step of a frame is half a line's, and its top is still at every one",
+                  max(steps) < way * .5 and max(x[1] for x in film) - min(x[1] for x in film) < .6 and way > 20 and abs(high[0] - less) <= 1 and less < talls[-1] - 20 and abs(high[-1] - talls[-1]) <= 1 and high == sorted(high) and len(set(high)) > 8
+                  and len({x[1] for x in held}) == 1 and abs(s.pg.evaluate(AT)["tall"] - talls[-1]) <= 1, json.dumps([round(max(steps), 1), way, less, held]))
             write(s, "\n" + "\n".join(LINES * 3))
             long = s.pg.evaluate(AT)
             check(f"{where}: ...and a poem longer than the window scrolls, its paper no taller than the window has room for, or than 9:16", long["scroll"] > 40 and long["y"] + long["tall"] <= kw["viewport"]["height"] - 60 and long["units"][1] <= round(units * 16 / 9) and abs(long["cap"] - seen[0]["cap"]) <= .03, json.dumps(long))
