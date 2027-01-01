@@ -681,7 +681,14 @@ that local run is what justifies CI's PR-side trim.
   both. (Main red after #1321.) AND `verify_seam`, which counts the lines of
   app.js the link page reaches, and `verify_inline`, which holds what a post's
   own player costs a host: four ceilings, each raised with its reason. (#1463's
-  quick check, red on the third.)
+  quick check, red on the third.) AND A CHANGE TO `inlineplayer.js` ITSELF RUNS
+  `verify_plays`, forty seconds: it has a page with no time line under its
+  player, as Flip's own card has. (Jan 1: a line said "in fewer letters", and
+  nine of GitHub's jobs red.)
+- **A ROW THAT SLIDES SIDEWAYS IS `position: relative`**, and a page is asked how
+  wide it is with that row FULL: what stands over a tile, and the words only
+  heard, are otherwise held by the page and stretch it past the phone. (Live
+  until Jan 1: a post with four draw-backs, its bars under the screen.)
 - **WHAT SKRIBL'S OLD GALLERY PAGE STYLES, A HOST'S PAGE WEARS: A CHANGE THERE
   RUNS `verify_standin` AND `verify_seam`.** The first `<style>` of
   `skribl_gallery.html`, and the sheets it links, are made into
