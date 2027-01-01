@@ -32,7 +32,6 @@ part, check = R.part, R.check
 DOOR, PAD, FLIP = "/skribl-pad?side=bloob", "/skribl-pad", "/flip"
 POEM = "The hill remembers\neveryone who sat on it\nand watched the moon."
 SAID = "The hill remembers everyone who sat on it and watched the moon."
-FIVE = POEM + "\nAnd then it slept,\nits grass still warm."
 SIX = POEM + "\nAnd then it slept,\nits grass still warm\nwhere we had been."
 TEN = SIX + "\nAnd the dark came down\nlike somebody's coat\nlaid over our knees,\nand nobody spoke."
 LONG = "\n".join(f"Line {i} of a long one" for i in range(1, 27))
@@ -145,8 +144,8 @@ with sync_playwright() as pw:
     MADE = {}
 
     def made(kind):
-        """A post made by the editor itself, once: alone, front, back, evening, six (six lines, on a paper of their own that was drawn on after), full (drawn on a computer first, then five
-        lines put in front, which its paper has room for over its foot only if they stand higher), long, flip."""
+        """A post made by the editor itself, once: alone, front, back, evening, six (six lines, on a paper of their own that was drawn on after), full (drawn on a computer first, then six
+        lines put in front, which its square paper has room for over its foot only if they stand higher), long, flip."""
         if kind in MADE:
             return MADE[kind]
         s = At(b, juno, **(DESK if kind == "full" else PHONE))
@@ -155,7 +154,7 @@ with sync_playwright() as pw:
         elif kind == "flip":
             s.go(FLIP).turn("bloob").write(POEM)
         elif kind in ("back", "full"):
-            s.go(PAD).draw().turn("bloob").write(FIVE if kind == "full" else POEM)
+            s.go(PAD).draw().turn("bloob").write(SIX if kind == "full" else POEM)
         else:
             s.go().write(SIX if kind == "six" else POEM).turn("skribl").draw()
         s.sheet()
