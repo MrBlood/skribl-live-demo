@@ -68,7 +68,7 @@ from .bloobs import BloobRefused, check_bloob, drop_bloob, keep_bloob, kept_for,
 from .models import (SkriblIdempotency, SkriblPost, SkriblPostMedia,
                      SkriblPendingMedia, SkriblReport, SkriblView,
                      normalise_user_id, session, visibility_values)
-from .deletion import SkriblNotFound, _authorised_post, hash_delete_token, take_newest
+from .deletion import SkriblNotFound, hash_delete_token, in_hand
 from .mediameta import STRIPPED, strip_payload
 from .deletion import SkriblRefused
 from .papers import drop_paper, keep_paper, paper_draws_ready, paper_tune_ready
@@ -781,10 +781,11 @@ def replace_post(public_id, payload, *, author_id=None, delete_token=None,
                  require_author=True, keep_previous=False, media_store=None, bloob=False):
     """Change a posted drawing: `payload` becomes its newest version.
 
-    Authorised as deleting it is (deletion._authorised_post: its author, the
+    Authorised as deleting it is (deletion.in_hand: its author, the
     anonymous author's key, or `require_author=False` for a host that has
     checked already), and only the newest version can be changed: an earlier
-    one raises SkriblNotFound, as a drawing that is not yours does. A
+    one raises SkriblNotFound, as a drawing that is not yours does (SkriblChanged,
+    which says why: deletion.in_hand). A
     withheld one (an operator's) is not changed either (SkriblRefused).
 
     WHAT STAYS THE DRAWING'S: its date, its plays (and the rows Hot reads),
@@ -812,12 +813,9 @@ def replace_post(public_id, payload, *, author_id=None, delete_token=None,
                    answered); else it is emptied (_empty_version).
 
     Flushes; never commits. Returns ReplacedPost."""
-    old = _authorised_post(public_id, author_id, require_author, delete_token)
-    if old.replaced_by:
-        raise SkriblNotFound()
-    # In hand before anything of it is copied, and the one somebody has just made of it
-    # where two change it at once (deletion.hold_newest): the last one kept is what it is.
-    old = take_newest(old)
+    # (In hand before anything of it is copied. Where two change it at once it is the one
+    # somebody has just made of it: the last one kept is what it is.)
+    old = in_hand(public_id, author_id=author_id, require_author=require_author, delete_token=delete_token)
     if old.visibility == SkriblPost.WITHHELD:
         raise SkriblRefused("This drawing was taken down, so it can't be changed.")
     if not isinstance(payload, dict):

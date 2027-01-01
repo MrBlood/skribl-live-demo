@@ -142,7 +142,7 @@ def _record_view(s, post):
     # version's. Written first and counted after, it stayed with the version that had
     # gone, in the total and out of Hot. (`post` itself is not touched: it is what this
     # request is about to hand over.)
-    at = hold_newest(post)
+    at = hold_newest(post, itself=True)
     if at is None or (at != post.id and seen(at)):
         return False
     try:

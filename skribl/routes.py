@@ -1872,20 +1872,6 @@ def register_routes(bp, *, index_route=False):
         if onward is not None:
             return onward
 
-        # A PLAY, COUNTED (v304). This is the fetch every player makes to
-        # play a post -- the in-post player on a tap, the /s/<id> page on
-        # load -- so it is where a view is honest. One row per (post, client
-        # hash, UTC day), unique, inside a savepoint so a lost race is a
-        # duplicate and not a poisoned transaction; the post's running total
-        # moves only when a row is new. No address is stored. The host owns
-        # the commit, as on every write here; a host that does not commit on
-        # GET simply does not count plays.
-        # NOT A PLAY: the editor fetching its author's drawing to wrap it again
-        # (lib/rewrap.js, ?for=wrap). Only what is fetched to be watched counts.
-        # Nor its author fetching it to change it (Edit post, ?for=edit).
-        if request.args.get("for") not in ("wrap", "edit"):
-            count_view(post)
-
         # Shallow-copy so we don't mutate the SQLAlchemy-tracked JSON column
         # (which could otherwise be flushed back to the DB on this GET).
         payload = dict(post.payload_json or {})
@@ -1956,6 +1942,24 @@ def register_routes(bp, *, index_route=False):
         # behind an authorisation check, and what this one did not send
         # (v321 preflight, PF-017).
         resp.headers["Cache-Control"] = "private, no-store"
+        # A PLAY, COUNTED (v304). This is the fetch every player makes to
+        # play a post -- the in-post player on a tap, the /s/<id> page on
+        # load -- so it is where a view is honest. One row per (post, client
+        # hash, UTC day), unique, inside a savepoint so a lost race is a
+        # duplicate and not a poisoned transaction; the post's running total
+        # moves only when a row is new. No address is stored. The host owns
+        # the commit, as on every write here; a host that does not commit on
+        # GET simply does not count plays.
+        # NOT A PLAY: the editor fetching its author's drawing to wrap it again
+        # (lib/rewrap.js, ?for=wrap). Only what is fetched to be watched counts.
+        # Nor its author fetching it to change it (Edit post, ?for=edit).
+        # LAST, NOW THAT THE ANSWER IS MADE (Jan 1). Counting takes the drawing's
+        # row (views.py), so it waits for a change being saved that moment, and
+        # whoever wants the row next waits for this: with the answer still to be
+        # made, for as long as three megabytes take; and what the answer was to be
+        # made of could have gone meanwhile.
+        if request.args.get("for") not in ("wrap", "edit"):
+            count_view(post)
         return resp
 
     @bp.post("/api/skribls/<public_id>/report")

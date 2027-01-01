@@ -154,6 +154,14 @@ class SkriblNotFound(LookupError):
         self.message = message
 
 
+class SkriblChanged(SkriblNotFound):
+    """It has been changed since the caller had it: this id is an earlier version's
+    (in_hand). Said only to whoever may change it, and its words are safe to show."""
+
+    def __init__(self, message="This drawing has been changed since you opened it. Open it again first."):
+        super().__init__(message)
+
+
 class SkriblRefused(ValueError):
     """The operation is not one this post can be asked to perform.
 
@@ -197,29 +205,54 @@ def _authorised_post(public_id, author_id, require_author, delete_token=None):
             .options(sa.orm.defer(SkriblPost.payload_json))
             .filter(SkriblPost.public_id == public_id)
             .one_or_none())
-    if post is None:
+    if post is None or (require_author and not _may(post, author_id, delete_token)):
         raise SkriblNotFound()
-    if not require_author:
-        return post
+    return post
+
+
+def _may(post, author_id, delete_token):
+    """The second and the third of those ways, asked of `post` as it is."""
     # The capability first, because it is the one an anonymous caller can
     # possibly satisfy — and it is checked against the post's own hash, so it
     # cannot be used to reach a post it was not minted for.
     if _token_matches(delete_token, post.delete_token_hash):
-        return post
+        return True
     # NULL user_id is an anonymous post. Nobody owns it, so nobody may claim it
     # by merely authenticating — only the capability above or an explicit
     # require_author=False gets through.
     # Normalised, because an integer host passes 42 and the column holds "42".
     # Both sides — see the note in models.visible_to: an unflushed instance
     # still holds whatever the caller put in it.
-    if (post.user_id is None or author_id is None
-            or normalise_user_id(post.user_id)
-            != normalise_user_id(author_id)):
+    return (post.user_id is not None and author_id is not None
+            and normalise_user_id(post.user_id) == normalise_user_id(author_id))
+
+
+def in_hand(public_id, *, author_id=None, require_author=True, delete_token=None, leaving=False):
+    """A POSTED DRAWING THE CALLER MAY CHANGE, ITS ROW IN HAND AND AS IT IS NOW (hold_newest):
+    what every change to one begins with. SkriblNotFound, SkriblChanged.
+
+    ASKED, TAKEN, AND ASKED AGAIN: whose it is may have changed while its row was
+    waited for (a drawing with a key that has just become somebody's account's).
+
+    AN EARLIER VERSION IS NOBODY'S TO CHANGE (SkriblChanged). Its id comes from a page
+    that has been open since before a change, and so does everything the caller knows:
+    that it is in no post, that this is its key, what its picture looks like. Done to
+    the drawing as it is, on that word, a Delete pressed on a drawing in no post took
+    the one a post has by now (the cold read, Jan 1); done to the old version, as it
+    was until then, it was answered as done, and the drawing stayed up.
+
+    AN OPERATOR (`require_author=False`) MEANS THE DRAWING, whichever version was named:
+    what is taken down is all of it."""
+    post = _authorised_post(public_id, author_id, require_author, delete_token)
+    if require_author and post.replaced_by:
+        raise SkriblChanged()
+    post = take_newest(post, leaving)
+    if require_author and not _may(post, author_id, delete_token):
         raise SkriblNotFound()
     return post
 
 
-def hold_newest(post, leaving=False):
+def hold_newest(post, leaving=False, itself=False):
     """A DRAWING'S ROW TAKEN UNTIL THIS TRANSACTION ENDS: the id of the one taken, or
     None where the drawing has gone. It is `post`'s own; or, where somebody changed the
     drawing while this waited for it, its newest version's (creation.replace_post).
@@ -232,10 +265,9 @@ def hold_newest(post, leaving=False):
     was counted on a version nobody sees. Whatever writes to a posted drawing asks
     this first, and reads it after.
 
-    AN EARLIER VERSION that was one already, asked for from a page open since before the
-    change: EMPTIED, there is nothing of it to do anything to, so it is the newest that
-    is meant, as it is for every page that asks for it (routes._onward). KEPT WHOLE, for
-    something that names it, it is itself.
+    `itself`: an earlier version that was one already is meant as one (a play of the one
+    a draw-back answers, kept whole for it). Else it is the drawing that is meant, and so
+    its newest (a report; an operator's). Whoever may only change their own asks in_hand.
 
     THE NEWEST VERSION'S ROW COMES BEFORE THE EARLIER ONES', everywhere. So one that was
     waited for and found changed is let go of again before the newest is asked for:
@@ -246,16 +278,17 @@ def hold_newest(post, leaving=False):
     about it (FOR UPDATE). Else FOR NO KEY UPDATE, which a row that only names it does
     not have to wait for."""
     s, how = session(), {} if leaving else {"key_share": True}
-    post_id, newer, kept = post.id, post.replaced_by, bool(post.replaced_by and post.payload_json)
+    post_id, newer = post.id, post.replaced_by
+    stays = bool(itself and newer)
     while True:
-        if newer and not kept:
+        if newer and not stays:
             post_id = s.execute(sa.select(SkriblPost.id).where(SkriblPost.public_id == newer)).scalar_one_or_none()
             if post_id is None:
                 return None
         held = s.begin_nested()
         row = s.execute(sa.select(SkriblPost.replaced_by).where(SkriblPost.id == post_id).with_for_update(**how)).first()
         newer = row and row.replaced_by
-        if row is None or kept or not newer:
+        if row is None or stays or not newer:
             held.commit()
             return None if row is None else post_id
         held.rollback()
@@ -286,9 +319,10 @@ def delete_post(public_id, *, author_id=None, require_author=True,
     sweeper.
 
     Raises SkriblNotFound if there is no such post OR the caller does not own
-    it — the two are deliberately indistinguishable.
+    it — the two are deliberately indistinguishable. (SkriblChanged, which is one
+    too, where it is theirs and this id is an earlier version's: in_hand.)
     """
-    post = take_newest(_authorised_post(public_id, author_id, require_author, delete_token), leaving=True)
+    post = in_hand(public_id, author_id=author_id, require_author=require_author, delete_token=delete_token, leaving=True)
     # ITS EARLIER VERSIONS GO WITH IT (creation.replace_post; models.py,
     # SkriblPost.replaced_by): the same drawing, as it was before it was
     # changed. Each names the newest, so one indexed read finds them all.
@@ -375,7 +409,7 @@ def set_post_visibility(public_id, visibility, *, author_id=None,
         raise SkriblRefused(
             f"visibility must be one of {', '.join(sorted(allowed))}")
 
-    post = take_newest(_authorised_post(public_id, author_id, require_author, delete_token))
+    post = in_hand(public_id, author_id=author_id, require_author=require_author, delete_token=delete_token)
     # After authorisation, so only the author learns why: anyone else gets the
     # same 404 as for a post that is not there.
     if require_author and post.visibility == SkriblPost.WITHHELD:
