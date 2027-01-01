@@ -2224,6 +2224,7 @@ def register(bp, skribl_blueprint="skribl"):
         if not row.skribl_id or row.is_drawback:
             return _json_error("gone", 404)
         from skribl import SkriblNotFound, SkriblRejected, draft_from_post
+        hold_hanging(row.id)      # (before their drafts are in hand: a quote of it may be theirs too, and going back from another tab)
         try:
             draft_from_post(row.skribl_id, me.public_id)
         except SkriblNotFound:
@@ -2864,10 +2865,11 @@ def hold_post(post_id, to="change"):
     one looks.
 
     THE POST'S ROW BEFORE ITS DRAWING'S (skribl.replace_post and the rest take that), and
-    before anything that is kept beside it (drop_post_hands), so nobody has one and waits
-    for the other. A heart, a comment, a quote or a repost waits for no change, and a
-    change for none of them; whoever takes the post away waits for them, and they for
-    that. SQLite writes one at a time, and leaves all of it out."""
+    before anything that hangs on it or is kept beside it, so nobody has one and waits for
+    the other: docs/SOCIAL-SITE.md, 181, has the whole order. A heart, a comment, a quote
+    or a repost waits for no change, and a change for none of them; whoever takes the post
+    away waits for them, and they for that. SQLite writes one at a time, and leaves all of
+    it out."""
     return site().session().execute(
         sa.select(Post).where(Post.id == post_id).with_for_update(**_HOLDS[to])
         .execution_options(populate_existing=True)).scalar_one_or_none()
@@ -2881,6 +2883,14 @@ def hold_posts(where):
     site().session().execute(sa.select(Post.id).where(where).order_by(Post.id).with_for_update(**_HOLDS["change"])).all()
 
 
+def hold_hanging(post_id):
+    """What hangs on a post, in hand in one go: the draw-backs on it, and the quotes of it and
+    of what was said on it (drop_post)."""
+    from .models import Comment
+    hold_posts(sa.or_(Post.quoted_post_id == post_id, Post.drawn_on_id == post_id,
+                      Post.quoted_comment_id.in_(sa.select(Comment.id).where(Comment.post_id == post_id))))
+
+
 def drop_post_hands(post_id):
     """DRAW BACK, in code (posts.drop_post): what a two-hands draw-back keeps
     beside it goes with it; and the draw-backs on this post let go of it,
@@ -2891,17 +2901,14 @@ def drop_post_hands(post_id):
     from .models import AnswerTile, TwoHands
     sess = site().session()
     answers = [pid for (pid,) in sess.execute(sa.select(Post.id).where(Post.drawn_on_id == post_id)).all()]
-    # THEIR OWN ROWS BEFORE WHAT IS KEPT BESIDE THEM: a draw-back being deleted by its
-    # maker this moment takes its post's row first and then this. The other way round
-    # each had what the other wanted, and one of two people was refused (Jan 1).
-    if answers:
-        sess.execute(sa.update(Post).where(Post.id.in_(answers)).values(drawn_on_id=None, drawn_on_skribl_id=None)
-                     .execution_options(synchronize_session=False))
     sess.execute(sa.delete(TwoHands).where(TwoHands.post_id.in_(answers + [post_id]))
                  .execution_options(synchronize_session=False))
     # Its own tile (the answers line's), if it is a draw-back; the draw-backs
     # on it keep theirs, which are their makers' lines.
     sess.execute(sa.delete(AnswerTile).where(AnswerTile.post_id == post_id).execution_options(synchronize_session=False))
+    if answers:
+        sess.execute(sa.update(Post).where(Post.id.in_(answers)).values(drawn_on_id=None, drawn_on_skribl_id=None)
+                     .execution_options(synchronize_session=False))
 
 
 def drop_post(author_public_id, row):
@@ -2926,13 +2933,10 @@ def drop_post(author_public_id, row):
     from .reposts import drop_post_reposts
     if hold_post(row.id) is None:
         return False
-    # WHAT HANGS ON IT LETS GO FIRST (the draw-backs on it, the quotes of it and of what was said
-    # on it), and only then is nobody let near it: somebody saving one of those has that one's row
-    # and may still ask for this one (PostgreSQL does, of a row written twice in one go: whether
-    # what it names is there).
-    from .models import Comment
-    hold_posts(sa.or_(Post.quoted_post_id == row.id, Post.drawn_on_id == row.id,
-                      Post.quoted_comment_id.in_(sa.select(Comment.id).where(Comment.post_id == row.id))))
+    # WHAT HANGS ON IT LETS GO FIRST, and only then is nobody let near it: somebody saving one of
+    # those has that one's row and may still ask for this one (PostgreSQL does, of a row written
+    # twice in one go: whether what it names is there).
+    hold_hanging(row.id)
     drop_post_hands(row.id)
     drop_post_reposts(row.id)
     hold_post(row.id, to="take")

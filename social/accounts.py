@@ -489,7 +489,8 @@ def delete_person(sess, person_id):
     # Every comment on what they owned (their drawings' too: owner_id, so
     # nothing asks Skribl whose a drawing was); what they said on other
     # people's posts and drawings, a place kept where replies hang under it.
-    from .comments import drop_owner_comments, drop_person_comments
+    from .comments import drop_owner_comments, drop_person_comments, hold_said
+    hold_said(person_id)
     drop_owner_comments(person_id)
     drop_person_comments(person_id)
     # Their likes, and every like on what they owned (likes: said here too).
