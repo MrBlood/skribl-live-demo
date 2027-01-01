@@ -564,7 +564,10 @@ new session?") (Dec 31, asked for beforehand: "let me know about when to tidy up
 and start a new session". The hour of it is said with the last piece: "about
 6:15 AM".) Once the handoff is on main, open the next one, at max effort, read
 its level back, and give the owner its link; what waited on their yes is
-finished where the yes was given.
+finished where the yes was given. WHERE THE APP LEAVES IT TO THE OWNER TO
+OPEN (the eighth in a row), they are given the whole message to paste, never a
+line that points at a file: Dec 31, "That's it for the starter msg.  Be more
+comprehensive" (docs/NEXT-SESSION.md).
 
 ## How work ships here
 
