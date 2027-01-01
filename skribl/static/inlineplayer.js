@@ -950,7 +950,7 @@
      * blank rectangle: the composer showed an empty box where the drawing was
      * meant to be. Posterless, idle is the FINISHED drawing. */
     var hasPoster = !!poster;
-    var payload = null, loading = false, failed = false, arriving = null;
+    var payload = null, loading = false, failed = false, arriving = null, handed = null;
     var timeline, flipFrames, flipFps = 12, flipPlan;
     var totalMs = 0, size = null, under = null;
     /* NOT `under`, which is the background colour and photo (adopt). This is
@@ -1029,7 +1029,12 @@
       water: function () { return timeline ? timeline.water || null : null; },
       /* Read by verify_inline.py. A player that can only be checked by looking
        * at it is a player nothing can hold to a number. */
-      adopt: function (p) { var w = needs(p); if (w) w.then(function () { adopt(p); }); else adopt(p); },
+      /* (One that waits for a part of this player is on its way, as one that is fetched is: a Play asked for before then waits for it, and is never told that there is
+       * nothing to play. The newest handed over is the one that stays.) */
+      adopt: function (p) {
+        var w = handed = needs(p);
+        if (w) handed = w = w.then(function () { if (handed === w) { handed = null; adopt(p); } return handed || payload; }); else adopt(p);
+      },
       /* TRANSPORT, for a surface that is allowed one. A post is not — see
        * inlineplayer.css — but the profile's Skribls tab is a page ABOUT the
        * drawings, where scrubbing and restarting are the point. It drives this
@@ -1229,6 +1234,7 @@
     }
 
     function load() {
+      if (handed) return handed;
       if (payload || loading || failed) return Promise.resolve(payload);
       if (!api) {
         /* Nothing to fetch from. The macro always writes the endpoint in, so
@@ -2257,7 +2263,7 @@
     function play() {
       if (failed === 'retry') unfail();
       if (failed || me.off) return;
-      if (!payload) {
+      if (!payload || handed) {
         want();                           // its tune's bytes beside its drawing's
         load().then(function (p) { if (p) play(); });
         return;

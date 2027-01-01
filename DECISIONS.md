@@ -82713,3 +82713,10 @@ FOUND WHILE MAKING IT:
 
 CHECKED: `verify_bloobpaper.py`, ten parts. Thirty-five breaks, each red at its own row; four had stayed green at first, and each is a row now: a low phone, which would begin a drawing in another shape; the window made narrower; the edge read while the finger is still on it, since letting go puts it right; and a paper picked in Size come back to by Draw's door, where only what was kept with the words says whose it is.
 
+## A drawing added to a post shows itself in Make, whatever it is made of (Jan 1)
+
+Found walking a signed-out person's Bloob through Make, and no fault of the Bloob's: where the picture should be, Make said "This Skribl is not wired up." An ordinary drawing did the same on blooby.app, if playing it needs a part of the player's that comes for such drawings alone: a watercolor's water, a paper's grain, a softened photo, colors changed after. A composer hands a drawing over and asks for Play in the same breath. The player, still waiting for the part, looked for an address to fetch the drawing from, found none, and gave up for good. Whoever's page had met one like it already never saw it, which is why nobody had said so. Nothing was lost by it: the post went as it should.
+
+So one that is handed over is on its way, as one that is fetched is, and Play waits for it (`handed`, skribl/static/inlineplayer.js). If another is handed over meanwhile, that one stays.
+
+CHECKED. Two rows in verify_inline, the part held back by a switch: both red on the player as it was, in those very words. Seen on a practice site, signed out, with a watercolor and with a grained paper, before and after. What a post's own player costs a host goes up by 128 bytes, its reason beside the number.
