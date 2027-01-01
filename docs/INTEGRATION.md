@@ -439,10 +439,12 @@ box's, with your own paper where it is `None`:
 .tile-box { background: var(--plate-ground, var(--your-paper)); }
 ```
 
-And whether it is on a picture (after v330, the owner's "Yes to both, build
-them", Nov 14): `on_photo` is `True` when the player lays a picture under the
-drawing, its first page's photo or the picture the Pad began on (a base
-snapshot, the page's or the payload's own), and `False` otherwise. The Skribl
+And whether it is on a photo (after v330, the owner's "Yes to both, build
+them", Nov 14): `on_photo` is `True` when it is made on one, its first page's
+(a payload from before pages, its own), and `False` otherwise. Not the canvas a
+take began on (`baseSnapshot`): every take keeps that, blank or not, and until
+Jan 1 it was counted as a picture. (A post from before then that still says so
+is put right when it is next played.) The Skribl
 site shows a photo drawing's own picture at its sides with it: a second copy
 of the poster's plate behind the plate, scaled to cover the box and blurred
 (`social/templates/social/_gallery.html`, `plate_fill`). Only for a picture: on
@@ -459,8 +461,8 @@ of a CASE only a `NULL` takes, in the same one query, until
 `python -m skribl.backfill_ground` fills it in (Maintenance jobs, below). On
 PostgreSQL the payload is plain `json`, and every path read re-parses the
 whole drawing: measured on 24 drawings of 0.7 MB to 4.7 MB, the ground's two
-reads cost 80-260 ms a page and the picture's four more 310-425 ms, which is
-why they are columns. `verify_createpost.py` sections 11 and 13 hold the
+reads cost 80-260 ms a page and the picture's four of then 310-425 ms more, which
+is why they are columns. `verify_createpost.py` sections 11 and 13 hold the
 colours it takes and refuses, the columns written at post time and the one
 query; `verify_hostseams.py` ("What a drawing is painted on") that a column
 answers where it disagrees with the drawing, that a `NULL` reads the drawing,

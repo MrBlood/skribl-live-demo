@@ -844,7 +844,7 @@ class SkriblPost(SkriblBase):
     line_json = Column(Text, nullable=True)
     # WHAT THE DRAWING IS PAINTED ON (after v330, Nov 14), for the same reason
     # and on the same terms: a host's tile lays the box around a drawing in its
-    # own ground, and a drawing made on a picture keeps that picture at its
+    # own ground, and a drawing made on a photo keeps that photo at its
     # sides (describe_posts). Both were read out of the payload by the database
     # on every page of a feed, and on PostgreSQL every path read re-parses the
     # whole drawing (measured: 80-260 ms a page for the ground's two reads,
@@ -853,8 +853,9 @@ class SkriblPost(SkriblBase):
     # _payload_on_photo).
     #
     # `ground` is "#rrggbb", or "" when the drawing has none a page could use.
-    # `on_photo` is whether the player lays a picture under it (the first
-    # page's photo, or the picture the Pad began on).
+    # `on_photo` is whether it is made on a photo (its first page's). One from
+    # before Jan 1 may say so for the canvas a take began on: its next play
+    # puts that right (routes.py).
     #
     # NULLABLE, and null means "not read yet": a post from before these columns
     # is read from its drawing by describe_posts until skribl/backfill_ground.py

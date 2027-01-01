@@ -1227,7 +1227,7 @@ _dp_code = ast.unparse(ast.Module(body=_dp_fn.body[1:], type_ignores=[])) if _dp
 check("describe_posts reads `ground` and `on_photo` from their columns and looks into the payload only where the"
       " column is NULL (a post from before them): every look sits in that column's NULL branch, read off the syntax"
       " tree; the payload deferred, the ground through validation's one rule, on_photo a bool",
-      bool(_dp_fn) and set(_dp_guarded) == {"ground", "on_photo"} and len(_dp_looks) >= 6 and not _dp_loose
+      bool(_dp_fn) and set(_dp_guarded) == {"ground", "on_photo"} and len(_dp_looks) == 4 and not _dp_loose
       and "defer(SkriblPost.payload_json)" in _dp_code and "ground=_ground(" in _dp_code and "on_photo=bool(" in _dp_code
       and "from .validation import _ground" in _desc
       and not re.search(r"\.add\(|\.delete\(|\.flush\(|\.commit\(|\.execute\(", _dp_code),
