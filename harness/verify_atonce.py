@@ -48,13 +48,16 @@ CHANGED = [line(MARK, (.1, .5), (.9, .5)), line(VIOLET, (.1, .9), (.9, .9))]
 
 class Stop:
     """Where a request stops: `reads`, as soon as it has read `of` (a table) for the first time; `holds`, as soon as it has a row of it in hand;
-    `writes`, as soon as it has written to one; or `done`, as it is about to commit."""
+    `writes`, as soon as it has written to one; or `done`, as it is about to commit. `holds 2`: the second time it does."""
     def __init__(self, when, of="social_posts"):
+        when, _, nth = when.partition(" ")
+        self.still = int(nth or 1)
         self.when, self.of, self.look = when, of, re.compile(r"\bFROM " + of + r"\b" + (r"(.|\n)*\bFOR (NO KEY )?UPDATE" if when == "holds" else ""))
         self.there, self.go, self.hit = threading.Event(), threading.Event(), 0
 
     def here(self):
-        if not self.there.is_set():
+        self.still -= 1
+        if self.still == 0:
             self.there.set()
             self.go.wait(15)
 
@@ -786,10 +789,21 @@ def _():
                   lambda said, m: said[1] != 200 and "refused" or said[0] not in (200, 404) and "not a true answer" or nothing(), of="social_comments")
     bad.update(b_)
     check("the last two answers under a place are taken back at once, and one as the post goes: both, and the place with them", not bad and met + m >= 9, say([met + m, bad]))
+    def with_an_answer():
+        pid = posted(juno, {"words": "A house", "payload": drawing()})
+        press(kit, f"/p/{pid}/comments", {"words": "Hm."})
+        c = rows("select public_id from social_comments")[0][0]
+        press(zoe, f"/p/{pid}/comments", {"words": "One", "answer_to": c})
+        return pid, c
+    clear()
+    m = with_an_answer()
+    said = race(lambda: press(zoe, f"/c/{m[1]}/like", {"liked": True}), lambda: press(kit, f"/c/{m[1]}/delete", {}), "done")
+    hearts = len(rows("select 1 from social_likes"))
+    check("a comment is taken back as somebody's heart for it is being written, an answer under it: the heart goes with it, and its place has none", said == [200, 200] and hearts == 0, say([said, hearts]))
     ROSY = {"words": "And", "payload": ROSE}
     bad, met = pairs("the last under a place, and an answer to it", lambda: under("One"), lambda m: press(juno, f"/p/{m[0]}/comments", {**ROSY, "answer_to": m[1]}), lambda m: press(zoe, f"/c/{m[1]}/delete", {}),
                      lambda said, m: said[1] != 200 and "refused" or said[0] not in (200, 404) and "not a true answer" or len(rows("select 1 from social_comments where words = 'And'")) != (said[0] == 200) and "told it is up, and it is not"
-                     or said[0] == 404 and rows("select 1 from social_comments") and "a place with nothing under it" or strays() and "left up in no place", of="social_comments")
+                     or said[0] == 404 and rows("select 1 from social_comments") and "a place with nothing under it" or strays() and "left up in no place", whens=("reads", "holds", "holds 2", "done"), of="social_comments")
     check("the last answer under a place is taken back as somebody answers it: theirs is there, or they are told that it has gone", not bad and met >= 2, say([met, bad]))
 
     def somebody(posts=True):
