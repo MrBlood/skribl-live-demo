@@ -591,11 +591,13 @@ def drawbacks(posts, viewer):
     """DRAW BACK, for a page of posts (`posts`, the site's rows): {"n": {post
     id: how many draw-backs it has}, "on": {a draw-back's id: {"url", "first",
     "who"} of the post it answers, or {"gone": True} once that post is not
-    there for this viewer; with "own" when it is its maker's own}}. Counted
+    there for this viewer; with "own" when it is its maker's own, and "what"
+    it is, "drawing" or "Bloob" (drawback.on_words)}}. Counted
     as the comments are counted: nothing
     taken down, and nobody either side of a block with the viewer. AND
     NOTHING ITS MAKER HID FROM HER POST (Her say, Nov 20: drawn_on_hidden_at),
     for anybody, her too: the count is what everyone sees."""
+    from .drawback import on_words
     from .models import Block
     ids = [p.id for p in posts if getattr(p, "id", None) is not None]
     out = {"n": {}, "on": {}}
@@ -625,6 +627,7 @@ def drawbacks(posts, viewer):
         # ON YOUR OWN DRAWING (the owner's "All yes", Nov 19, after "it shows
         # me responding to me"): "Drew back on their own drawing", one face.
         out["on"][p.id] = dict(got, own=got["who"].id == p.person_id) if got else {"gone": True}
+        out["on"][p.id]["what"] = "Bloob" if on_words(p) else "drawing"
     return out
 
 

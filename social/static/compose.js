@@ -950,7 +950,7 @@
            (mine) and a drawback on my own drawing"). */
         line.appendChild(doc.createTextNode(say('drawback_on') + ' '));
         var bo = doc.createElement('b');
-        bo.textContent = say('drawback_own');
+        bo.textContent = say(next.payload && next.payload.reads >= 0 ? 'drawback_own_bloob' : 'drawback_own');
         line.appendChild(bo);
       } else if (next) {
         line.appendChild(doc.createTextNode(say('drawback_on') + ' '));

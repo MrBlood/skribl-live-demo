@@ -117,7 +117,7 @@ _HEX = re.compile(r"#[0-9a-fA-F]{6}")
 #: screen can show.
 _CONTROL = re.compile("[\x00-\x08\x0b-\x1f\x7f-\x9f]")
 _ready = weakref.WeakKeyDictionary()
-_columns = {"place": weakref.WeakKeyDictionary(), "front": weakref.WeakKeyDictionary()}
+_columns = {c: weakref.WeakKeyDictionary() for c in ("place", "front", "lines")}
 #: How much of a Bloob in front a card is told, to say it to somebody who can't see it (describing.py `says`): a few lines, and "\u2026".
 SAID = 280
 
@@ -180,6 +180,12 @@ def fronts_ready():
     """Whether it keeps which side is in front, and by what way words came (the
     revision after that). Where it does not, every post has its drawing in front."""
     return _keeps("front")
+
+
+def lines_ready():
+    """Whether it keeps how many lines they stand in (the revision after that
+    one). Where it does not, those they were typed in are counted (columns)."""
+    return _keeps("lines")
 
 
 # ---- What it is -------------------------------------------------------------
@@ -315,6 +321,14 @@ def only_words(drawing):
     return isinstance(b, dict) and bool(str(b.get("text") or "").strip()) and not _drawn(drawing)
 
 
+def lines_of(way, text):
+    """How many lines the words stand in, as a picture of them shows them, the
+    empty ones left out: as they were written (`as`), or as they were typed where
+    that is not kept."""
+    written = [r for r in way["lines"] if r["put"] or r.get("type")] if way else [s for s in text.split("\n") if s.strip()]
+    return len(written) or 1
+
+
 def front_of(said, who, drawing):
     """WHICH SIDE OF ITS PAPER A POST HAS IN FRONT, as it is kept (the header):
     "bloob", "alone", or None for the drawing. `drawing` is the post's payload."""
@@ -369,6 +383,8 @@ def keep_bloob(post_id, got):
     where = {"place": got.get("place")} if places_ready() else {}
     if fronts_ready():
         where.update(front=got.get("front"), comes=got["doc"].get("comes"))
+    if lines_ready():
+        where["lines"] = lines_of(got["doc"].get("as"), got["text"])
     session().execute(sa.insert(SkriblPostBloob.__table__).values(
         post_id=post_id, text=got["text"], doc_json=got["doc"], who=got["for"], **where))
     return got["for"]
@@ -416,12 +432,14 @@ def bloob_shown(post, who, viewer_id):
 
 def columns():
     """A card's columns of a post's words, for a query that has joined them: who they are for, where a name stands on them, which side is in front, and
-    of those in front how they begin and by what way they came. Never the words of any that are not in front: nobody is shown those before they turn the
-    paper over."""
+    of those in front how they begin, by what way they came and how many lines they are. Never the words of any that are not in front: nobody is shown those
+    before they turn the paper over."""
     b, fronts = SkriblPostBloob, fronts_ready()
+    typed = sa.func.length(b.text) - sa.func.length(sa.func.replace(b.text, "\n", "")) + 1      # (a row from before they were counted)
     return (b.who.label("who"), (b.place if places_ready() else sa.null()).label("place"), (b.front if fronts else sa.null()).label("front"),
             (sa.case((b.front.is_not(None), sa.func.substr(b.text, 1, 2 * SAID)), else_=None) if fronts else sa.null()).label("begins"),
-            (b.comes if fronts else sa.null()).label("comes"))
+            (b.comes if fronts else sa.null()).label("comes"),
+            (sa.case((b.front.is_not(None), sa.func.coalesce(b.lines, typed) if lines_ready() else typed), else_=None) if fronts else sa.null()).label("lines"))
 
 
 #: WHAT A PICTURE OF WORDS IN FRONT STANDS ON, where that is not the drawing's own ground: the evening's sky, as it is once it is night
@@ -477,7 +495,7 @@ def bloob_for(public_id, viewer_id):
     ready = bloobs_ready()
     if ready:
         q = q.add_entity(SkriblPostBloob).outerjoin(SkriblPostBloob, SkriblPostBloob.post_id == SkriblPost.id)
-        q = q.options(*(defer(c) for c, here in ((SkriblPostBloob.place, places_ready), (SkriblPostBloob.front, fronts_ready)) if not here()))
+        q = q.options(*(defer(c) for c, here in ((SkriblPostBloob.place, places_ready), (SkriblPostBloob.front, fronts_ready), (SkriblPostBloob.lines, lines_ready)) if not here()))
     got = q.options(defer(SkriblPost.payload_json)).filter(SkriblPost.public_id == public_id).first()
     post, row = (got if ready else (got, None)) if got is not None else (None, None)
     if post is None or not post.visible_to(viewer_id):

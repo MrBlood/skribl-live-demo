@@ -500,7 +500,7 @@
     words.appendChild(b);
     // On your own drawing: "Drawing back on your own drawing" (the owner,
     // Nov 19: "it's Mr. Blood's drawing (mine)").
-    words.appendChild(document.createTextNode(o && o.own ? ' on your own drawing' : first ? ' on ' + first + '’s' : ''));
+    words.appendChild(document.createTextNode(o && o.own ? ' on your own ' + (payload.reads >= 0 ? 'Bloob' : 'drawing') : first ? ' on ' + first + '’s' : ''));
     // A WRAPPING PAPER (Wrap, step 2; lib/drawpaper.js): the paper is drawn
     // over the person's own drawing, faint under the pen, and is never part
     // of it. Its button says whose it is ("Your drawing"), and nothing steps

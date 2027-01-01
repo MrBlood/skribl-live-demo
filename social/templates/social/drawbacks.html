@@ -25,7 +25,7 @@
 {% import 'social/_icons.html' as ic %}
 {% set who = card.who %}{% set first = who.display_name|first_name %}
 
-{% block title %}{{ brand.page_title('Draw-backs on ' ~ ('your' if card.mine else first ~ '’s') ~ ' drawing') }}{% endblock %}
+{% block title %}{{ brand.page_title('Draw-backs on ' ~ ('your' if card.mine else first ~ '’s') ~ (' Bloob' if card.sk and card.sk.front else ' drawing')) }}{% endblock %}
 {% block scripts %}<script src="{{ social_asset('posts.js') }}" defer></script>
 {#- The eye on her own tiles (Her say): hers alone, as the eye is. #}
 {% if card.mine and backs %}<script src="{{ social_asset('eye.js') }}" defer></script>{% endif %}{% endblock %}
@@ -43,7 +43,7 @@
   <header class="page-head in-top">
     <h1 class="page-title" id="dbTitle">Draw-backs</h1>
     <p class="page-sub db-page-sub"><b><span data-db-n>{{ backs_shown }}</span> <span data-db-noun data-one="draw-back" data-many="draw-backs">{{ 'draw-back' if backs_shown == 1 else 'draw-backs' }}</span></b>
-      on {{ 'your' if card.mine else first ~ '’s' }} drawing, newest first</p>
+      on {{ 'your' if card.mine else first ~ '’s' }} {{ 'Bloob' if card.sk and card.sk.front else 'drawing' }}, newest first</p>
   </header>
   {% if card.mine %}<p class="db-note" data-db-note{% if not backs_hidden %} hidden{% endif %}><span data-db-hidden>{{ backs_hidden }}</span> hidden from your post</p>{% endif %}
   <div class="db-grid" data-db-grid>{% for m in backs %}{{ back_tile(m, card.mine) }}{% endfor %}</div>

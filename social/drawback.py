@@ -56,6 +56,17 @@ long as the two together. NOT IN THE FIRST STEP (said in the mock): a Flip
 with a loop, a page kept underneath or beat timing; drawable() names each
 ("loop", "under", "beat"), so its row offers no pen.
 
+WORDS TOO (the owner's "Yes", Dec 31, to "Should somebody be able to draw back on
+a Bloob, with its words faint under their pen?"; FUTURE.md 6az). A post's own
+words come here as a drawing, every letter a line of the pen's (Skribl's
+bloob_drawing; posts.under_the_pen says which side of a paper somebody is
+answering), so what is above holds of them word for word, and the answer is a
+drawing like any other. Two things are words' own: they are written at the pace
+somebody reads them, up to WORDS_MS, since an answer is to what they say
+(overture); and THEY SAY NO TIME, for a post keeps none of when its words were
+written: their hand is kept as 0 and nobody is told one (hands, posts.hands_said),
+which is also how a draw-back is known to answer words (on_words).
+
 A MALFORMED DRAWING GETS A NO, NEVER A 500 (an outside review's deeper pass,
 Nov 29). These helpers read the answer as a request sends it, before Skribl
 validates anything, and a drawing Skribl stored as it stores it: so every one
@@ -672,6 +683,15 @@ def hands(original, answer, theirs, owner_id, me_id):
     its pages, so the times are kept and not shown."""
     before = read_hands(theirs) or [[owner_id, _whole(paged_ms(original))]]
     return before + [[me_id, _whole(paged_ms(answer))]]
+
+
+def on_words(post):
+    """Whether a draw-back (the site's row) answers somebody's words, a Bloob,
+    and not a drawing: its first hand says no time (WORDS TOO, above), and the
+    second is the answer's. One drawn on that answer in its turn answers a
+    drawing."""
+    h = read_hands(getattr(post, "hands_json", None))
+    return bool(h) and len(h) == 2 and h[0][1] == 0
 
 
 def read_hands(raw):
