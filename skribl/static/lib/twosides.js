@@ -37,6 +37,8 @@
  *       (with its words in front, `me` also has: load() and bare(), lost(no), ours, marks(): skribl/static/inlineplayer.js; and tabs._two.begin() lays them at once)
  *   me.up()                                   the player of the side that is up; null where that is words in plain letters
  *   `skribl:turned` from the box, { side }    it has been turned over, "bloob" or "skribl", and what plays there has begun
+ *   `skribl:written` from the box, { box }    its words, in front, have written themselves to their end, in the box of their own that is named: for a host that
+ *                                             offers something then, in their foot, which those leave free (words on a drawing's back end and say nothing)
  */
 (function (global) {
   'use strict';
@@ -130,6 +132,7 @@
       // A key pressed on them is theirs, and so is what they say: the drawing under them, and the page, hear none of it.
       box.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') e.stopPropagation(); });
       ['skribl:ended', 'skribl:mark'].forEach(function (k) { box.addEventListener(k, function (e) { e.stopPropagation(); }); });
+      if (front) box.addEventListener('skribl:ended', function () { el.dispatchEvent(new CustomEvent('skribl:written', { bubbles: true, detail: { box: box } })); });
       if (!L) {
         page.textContent = '';
         box.classList.add('is-plain-words');      // (and its line stays unseen, in the room it has: nothing gives it its bar)
@@ -233,7 +236,7 @@
         global.requestAnimationFrame(go);
         if (B.hand) return;
         for (i = 0; i < L.lines.length && L.lines[i].from <= at; i++) n = i;
-        var r = L.lines[n], room = v.clientHeight, foot = (r.y + 1.9 * L.cap) * k, top = (r.y - 1.9 * L.cap) * k, y = v.scrollTop, to = top < y ? top : foot > y + room ? foot - room : y;
+        var r = L.lines[n], room = v.clientHeight, foot = (r.y + Math.max(1.9 * L.cap, .77 * L.cap + L.free)) * k, top = (r.y - 1.9 * L.cap) * k, y = v.scrollTop, to = top < y ? top : foot > y + room ? foot - room : y;
         to = Math.max(0, Math.min(v.scrollHeight - room, to));
         // (Sixteen times as fast, the paper goes up as much faster, or the pen would be under its foot.)
         v.scrollTop = still.matches || Math.abs(to - y) < 1 ? to : y + (to - y) * (1 - Math.pow(.84, Math.max(1, B.player.rate())));

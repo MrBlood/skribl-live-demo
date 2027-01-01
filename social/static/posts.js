@@ -990,14 +990,20 @@
      finished drawing is still seen whole, and a tap brings both back
      (social.css). Its tap leaves the full screen first, then opens the
      editor over the page. */
-  doc.addEventListener('skribl:ended', function (e) {
-    var box = e.target, art = box && box.closest ? box.closest('.post-art') : null;
+  /* AND WHEN A BLOOB HAS WRITTEN ITSELF OUT (its words in front; FUTURE.md 6az), the same, in the foot its paper leaves free, so nothing lies on a word.
+     Where its maker's name stands there too there is room for one: Draw back on a card, Watch again on its own page, whose bar has the other. In full
+     screen nothing rises: a tap writes them out again, and the band is there. */
+  doc.addEventListener('skribl:ended', function (e) { ended(e.target); });
+  doc.addEventListener('skribl:written', function (e) { if (!e.target.classList.contains('is-immersive')) ended(e.detail.box, true); });
+  function ended(box, words) {
+    var art = box && box.closest ? box.closest('.post-art') : null;
     var root = art && art.closest('[data-post], .post-page');
     var pen = root && root.querySelector('.post-row .db-pen');
-    if (!art || !pen || box.querySelector('.db-end')) return;
+    var kind = words ? 'wd-end' : 'db-end';
+    if (!art || !pen || box.querySelector(':scope > .' + kind)) return;
     var lit = root.querySelector('.ans-bar .ans-draw');
     var end = doc.createElement('div');
-    end.className = 'db-end';
+    end.className = kind;
     var again = doc.createElement('button');
     again.type = 'button';
     again.className = 'db-again';
@@ -1023,6 +1029,7 @@
     }
     if (lit) goWhere();
     else end.appendChild(go);
+    if (words && art.querySelector('[data-skribl-name]')) { end.classList.add('has-name'); if (!lit) again.remove(); }
     /* Its own click, so the box's tap (play or pause) never takes it first.
        In a full screen the editor would open under it: the full screen is
        asked to leave (lib/postfull.js, `skribl:leavefull`), and the editor
@@ -1105,7 +1112,7 @@
       if (lit) goWhere();
     });
     watch.observe(box, { attributes: true, attributeFilter: ['class'] });
-  });
+  }
 
   /* HER SAY, ON HER OWN STRIP (the owner's "All yes to everything", Nov 20):
      as an eye hides a draw-back from her post or brings it back (eye.js says
