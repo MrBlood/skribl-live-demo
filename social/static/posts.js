@@ -168,7 +168,7 @@
              quiet: p.hasAttribute('data-quiet'), detachable: p.getAttribute('data-detachable'),
              edit: p.getAttribute('data-edit') || '', again: p.getAttribute('data-again') || '',
              studio: p.getAttribute('data-studio') || '', studioName: p.getAttribute('data-studio-name') || '',
-             tell: p.getAttribute('data-tell') || '' };
+             tell: p.getAttribute('data-tell') || '', front: p.getAttribute('data-front') || '' };
   }
   /* What a thing is, wherever the page shows it: a comment by its address,
      a post or a drawing by its card's (a drawing's is b-<its id>). */
@@ -362,6 +362,10 @@
          data-skribl), never a comment's row here. */
       var ca = menuWrap.querySelector('[data-act="copy-art"]');
       if (ca) ca.hidden = !(current.skribl && current.kind !== 'c' && menuWrap.hasAttribute('data-art-link'));
+      /* WHAT IT IS CALLED: a drawing, or its words where they are in front, or all there is of it (its card's data-front). */
+      Array.prototype.forEach.call(menuWrap.querySelectorAll('[data-of-drawing]'), function (e) {
+        e.textContent = e.getAttribute(current.front === 'alone' && e.hasAttribute('data-of-alone') ? 'data-of-alone' : current.front && e.hasAttribute('data-of-words') ? 'data-of-words' : 'data-of-drawing');
+      });
       /* EDIT POST: on your own post, not taken down (its card's data-edit). */
       var ed = menuWrap.querySelector('[data-act="edit"]');
       if (ed) ed.hidden = !(current.mine && current.edit && current.kind === 'p');
@@ -591,7 +595,7 @@
       if (act === 'copy') copy(current.url, box, a);
       /* The drawing's own link (Skribl's page for it, at this address). */
       else if (act === 'copy-art' && current.skribl) {
-        copy(absolute(menuWrap.getAttribute('data-art-link').replace('__ID__', encodeURIComponent(current.skribl))), box, a, null, 'copied_art');
+        copy(absolute(menuWrap.getAttribute('data-art-link').replace('__ID__', encodeURIComponent(current.skribl))), box, a, null, current.front ? 'copied_bloob' : 'copied_art');
       }
       else if (act === 'share') share(current.url, box, a);
       else if (act === 'bookmark') {
