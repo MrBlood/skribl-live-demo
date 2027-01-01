@@ -68,9 +68,10 @@ list from the newest handoff:
 
     THEN: words as their own art (13). We talked it through on Dec 31, and my
     answers are in FUTURE.md 6az, as I typed them. ITS PICTURES ARE MADE ("A Bloob
-    on its own"): the handoff says what you asked me of them last, and what I said.
-    If I haven't answered, ask me once more, on its own. Then build it in pieces, in
-    the order somebody meets it, and show me each. Treat bloobs like art.
+    on its own"), and I said yes to your picks, and that the paper's size should be
+    pickable or expandable too: my words, and what to show me first of that, are in
+    the same place. Build it in pieces, in the order somebody meets it, and show me
+    each. Treat bloobs like art.
 
     THEN my idea of that evening, in my words in FUTURE.md 6bp: the tools beside the
     drawing or underneath it, on a computer, as I like. Pictures first.
