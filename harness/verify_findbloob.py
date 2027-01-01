@@ -498,7 +498,10 @@ def _():
         rue.get("/studio")
     finally:
         sa.event.remove(engine, "before_cursor_execute", hear)
-    check("...a search is two reads of the database more than the page, and the page itself reads nobody's words", n - len(said) == 2 and not any("bloob" in q and "text" in q for q in said), str([n, len(said)]))
+    # (Of a post whose words are in front, as many as its name is said by are read with it, and that is all: skribl/bloobs.py `begins`.)
+    others = [re.sub(r"CASE WHEN \(\S*front IS NOT NULL\) THEN substr\(\S*text, [^)]*\) END", "", q, flags=re.I) for q in said]
+    check("...a search is two reads of the database more than the page, and the page itself reads nobody's words but the first of those in front", n - len(said) == 2 and others != said and not any("bloob" in q and "text" in q for q in others),
+          str([n, len(said), [q[:900] for q in others if "bloob" in q and "text" in q][:1]]))
 
 
 bad = [r for r in results if not r[0]]

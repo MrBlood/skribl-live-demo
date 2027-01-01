@@ -487,6 +487,7 @@
   function itsFit() {
     var says = editBtn.querySelector('[data-words]');
     if (says) says.textContent = says.getAttribute(att && wordsFront(att.payload) ? 'data-words' : 'data-drawing');      // (it opens on the side in front)
+    draftWrap.classList.toggle('is-words', !!att && wordsFront(att.payload));
     if (wrapBtn) wrapBtn.hidden = !editing || !att || !att.over || wordsFront(att.payload);      // (an edit's alone; and nothing wraps words in front)
     if (!itsWrap) return;
     var b = att && att.kind === 'payload' && att.over && att.payload && att.payload.bloob, on = !!(b && b.text) && !wordsAlone(att.payload);
@@ -1272,7 +1273,7 @@
     keepNow(true);
     if (!outSheet) return;
     var title = outWrap.querySelector('#composeOutTitle');
-    if (title) title.textContent = outWrap.getAttribute(att ? 'data-title-drawing' : 'data-title-words') || title.textContent;
+    if (title) title.textContent = outWrap.getAttribute(att ? wordsFront(att.payload) ? 'data-title-bloob' : 'data-title-drawing' : 'data-title-words') || title.textContent;
     outSheet.open(from || postBtn);
   }
   var kept = !signedOut && /(?:^|[?&])make=kept(?:&|$)/.test(window.location.search);
