@@ -1092,10 +1092,15 @@
     box.classList.add('db-ended');
     void end.offsetHeight;
     end.classList.add('is-up');
+    /* A long one pushed back up to be read again has words where they stand: they step aside, and are there once more at its foot. */
+    var view = words && box.querySelector('.skribl-words-view');
+    function aside() { var up = view.scrollTop < view.scrollHeight - view.clientHeight - 4; end.classList.toggle('is-up', !up); end.inert = up; }
+    if (view) view.addEventListener('scroll', aside, { passive: true });
     function away() {
       if (!end.parentNode) return;
       watch.disconnect();
       if (fit) fit.disconnect();
+      if (view) view.removeEventListener('scroll', aside);
       end.remove();
       box.classList.remove('db-ended');
       if (lit) lit.classList.remove('is-go');
