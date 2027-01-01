@@ -82843,3 +82843,17 @@ TOOLS KEPT on `cal/lab-iphone-engine`: harness/lab/iphone/front.sh with `UITests
 
 STALENESS, CHECKED: START-HERE's rows; FUTURE 6az and 18b; INTEGRATION; SOCIAL-SITE 178; the device checklist; NEXT-SESSION.md; MISSION (247 quotes: nothing new was said of the mission).
 BRANCHES. Merged, and the owner's to delete: `cal/wonderful-fermi-b0ov3b` (the paper, the fixes, posting and this), and those the handoffs before this one name. KEPT: `cal/lab-iphone-engine` (and in it, as the second parent of each of its merges, this night's work step by step), `cal/the-pen`, `cal/blooby-blank`, `cal/speed-rigs`, `cal/lab-names`.
+
+## After v331 -- Nothing stands on the paper: the small PAD or FLIP tab is off it (Jan 1, 7:34 to about 7:55 AM; THE OWNER, with a working picture of drawing back on a Bloob: "Why is there a folder tab on the canvas?"; and "Yes", to "Shall I take the PAD and FLIP tab off the paper everywhere it's left?")
+
+WHERE IT CAME FROM, as they were told: their own pick of Dec 23 ("I picked b -on the paper"), to say which paper it is in place of a box beside the mark. On Dec 28 the pill took that job where a paper has two sides, and the tab was left wherever it has one: drawing back, a comment's drawing, a face, a wrapping paper, a gift's tune, Your hand, one already posted. So it had been on Blooby every time anybody drew back. That day they had said no to "today's folder tabs", and nobody asked what became of the one that was left.
+
+CAL'S OWN ANSWER, given with the question: off. Nobody drawing back has to be told that it is the Pad.
+
+NOW: the paper starts right under the bar everywhere, with the room over it that it has had beside the pill since Dec 28 (8px; 13 on a phone's Flip), so it stands a little higher and, where it fills the height, a little larger: on the owner's phone a tall one is 363 by 646 and was 356 by 632. The mode is still said aloud, in the mark's own name ("Blooby Pad").
+- A NEW PAPER STARTS IN THE SHAPE IT STARTED IN. 26px more had tipped that on Dec 28 at nine windows, so it is picked as it was, under the 22 the tab had (`lib/chromefit.js` asItWas). Read beside main's at 48 windows, phones, tablets and desks, in both editors: the same shape at every one, never smaller, larger at 31 (the Pad) and 40 (Flip).
+- GONE WITH IT: `lib/modetab.js` and its request, its styles, its nine rows in `verify_hello`. Skribl's own two tabs, for a host that names nobody, are all that is left of them (`_skribl_paper_tabs.html`, which was `_skribl_mode_tab.html`).
+
+CHECKED. `verify_hello`'s site part, 26 rows in CI's own face, one of them new: what is over the paper's edge is read as it is painted, along its whole straight, on the Pad's and Flip's own pages and in a post's, phone and desk, light and dark, and there is no step in it. On main's tree that row is red at every one-sided paper ("a step of 177, 22px over the paper"). `verify_padbloob` and `verify_flipbloob`, the parts that look where the Pad draws for something else (9 and 7). Looked at, before and after, on a phone by day and at night and on a computer. The whole battery on GitHub, on this branch, before it merged. NOT TESTED: an iPhone in a hand.
+
+LEARNED: WHEN SOMETHING TAKES ANOTHER THING'S PLACE, ASK WHERE THE OLD ONE IS STILL STANDING. The pill's entry named those places, as a fact and not as a question, and they stood four days.

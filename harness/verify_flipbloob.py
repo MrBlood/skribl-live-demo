@@ -214,9 +214,9 @@ with sync_playwright() as pw:
         c = b.new_context(**DESK)
         g = c.new_page()
         g.goto(FLIP + "?compose=1")
-        one = g.evaluate("() => { const t = document.getElementById('modeTab'); return [t.tagName, document.querySelectorAll('.side-pill, .sp-side').length, !!window.skriblSide, t.textContent.trim(), document.querySelectorAll('.header .flip-word').length, document.querySelectorAll('.header #tuneBtn').length]; }")
+        one = g.evaluate("() => { return [document.querySelectorAll('.flip-stage > :not(.flip-wrap):not([hidden])').length, document.querySelectorAll('.side-pill, .sp-side').length, !!window.skriblSide, document.querySelectorAll('.header .flip-word').length, document.querySelectorAll('.header #tuneBtn').length]; }")
         c.close()
-        check("...and in a post that takes no words there is no pill: the bar says whose it is, one small tab says Flip, nothing there turns, and Tune is in the ⋯ there too", one == ["SPAN", 0, False, "FLIP", 1, 0], json.dumps(one))
+        check("...and in a post that takes no words there is no pill: the bar says whose it is, nothing stands on the page, nothing there turns, and Tune is in the ⋯ there too", one == [0, 0, False, 1, 0], json.dumps(one))
 
     BOXES = "() => ['.flip-wrap', '#pad', '.strip-wrap', '.flip-tools', '.header', '#sidePill'].map((s) => { const r = document.querySelector(s).getBoundingClientRect(); return [s, r.left, r.top, r.width, r.height]; })"
 

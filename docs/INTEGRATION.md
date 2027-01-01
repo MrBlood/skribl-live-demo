@@ -2946,17 +2946,14 @@ all, and the page is Skribl's own, byte for byte. Otherwise, a mapping of:
   units tall, the baseline at 23.4, a pen 2.3 wide) and it is drawn at the
   signature's scale; the part of its `viewBox` past 30 units hangs below the
   line, as a y's tail does; and its slot is its own width. Nothing stands
-  beside it: the mode's word (PAD, FLIP) is on a small tab that sits on the
-  paper's top edge, in the paper's own colour (`_skribl_mode_tab.html`,
-  `lib/modetab.js`; `skribl/static/styles.css`, THE MODE ON A TAB), and on a
-  phone it stands halfway between your mark's right end and the header's
-  action, wherever your mark ends. (It was in a box of the accent purple
-  beside the mark until Dec 23.) ON THE PAD'S AND FLIP'S OWN PAGES YOUR MARK
+  beside it, and nothing on the paper's edge (the mode's word, PAD or FLIP, was
+  in a box of the accent purple beside the mark until Dec 23, and on a small tab
+  on the paper until Jan 1): it is said aloud, in the mark's own name. ON THE PAD'S AND FLIP'S OWN PAGES YOUR MARK
   IS NOT IN THE BAR: since Dec 28 a pill stands in its place, Pad (or Flip) and
   Bloob, which turns the paper over to the drawing's own words
   (`_skribl_side_pill.html`), there and in a post whose host takes the words;
   the page's title, its one heading and its words still say your name. A
-  drawing your composer opens for anything else has your mark and the one tab. A box
+  drawing your composer opens for anything else has your mark. A box
   under 15 or over 60 units tall is a mark drawn at another scale, and is
   refused. It is pressed into the header as the signature is; its
   `currentColor` is Skribl's purple, and whatever your markup colours itself

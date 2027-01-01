@@ -18,7 +18,7 @@ import waits
 
 LOOK = """() => { const p = document.getElementById('sidePill'), h = document.querySelector('.header').getBoundingClientRect(), f = document.querySelector('.canvas-wrap, .flip-wrap').getBoundingClientRect(), r = p.getBoundingClientRect(), s = [...p.querySelectorAll('.sp-side')], b = document.getElementById('postBtn').getBoundingClientRect();
   return { words: s.map((x) => x.textContent.trim()), pressed: s.map((x) => x.getAttribute('aria-pressed')), named: s.map((x) => x.getAttribute('aria-label')), group: p.getAttribute('role') + ': ' + p.getAttribute('aria-label'), box: [r.left, r.top, r.width, r.height].map((v) => +v.toFixed(2)),
-    level: +((r.top + r.bottom) / 2 - (b.top + b.bottom) / 2).toFixed(2), under: +(f.top - h.bottom).toFixed(2), whole: [f.left % 1, f.top % 1], onPaper: document.querySelectorAll('#modeTab, .mode-pair:not([data-skribl-two])').length, brand: document.querySelectorAll('.header .brand, .header .flip-word').length,
+    level: +((r.top + r.bottom) / 2 - (b.top + b.bottom) / 2).toFixed(2), under: +(f.top - h.bottom).toFixed(2), whole: [f.left % 1, f.top % 1], onPaper: document.querySelectorAll('.mode-pair:not([data-skribl-two])').length, brand: document.querySelectorAll('.header .brand, .header .flip-word').length,
     tune: !!document.querySelector('.header #tuneBtn') }; }"""
 
 

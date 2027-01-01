@@ -12,7 +12,7 @@
 .mode-side + .mode-side { margin-left: -13px; }
 .mode-side svg { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
 .mode-side > span { position: relative; display: block; text-box: trim-both cap alphabetic; transition: opacity .12s ease; }
-/* What takes the press: over its head as well, as far as the bar's own buttons leave (lib/modetab.js reach), cut where they lean on one another, half to
+/* What takes the press: over its head as well, as far as `--over` says, cut where they lean on one another, half to
    each, AND NOTHING UNDER ITS FOOT: that is the paper, where a line may begin. */
 .mode-side { pointer-events: none; }
 .mode-side::after { content: ''; position: absolute; inset: calc(-1 * var(--over, 0px)) 6.5px 0; pointer-events: auto; }
