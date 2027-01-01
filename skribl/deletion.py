@@ -102,6 +102,8 @@ shape as the two byte ratchets that disagreed about `audiosession.js`.
 import hashlib
 import hmac
 
+import sqlalchemy as sa
+
 from .models import (SkriblPost, SkriblPostMedia, SkriblReport, normalise_user_id,
                      session, visibility_held, visibility_values)
 from .bloobs import drop_bloob
@@ -189,7 +191,10 @@ def _authorised_post(public_id, author_id, require_author, delete_token=None):
     replacing the capability with accounts instead would strand the whole
     anonymous back-catalogue.
     """
+    # (Without the drawing itself, which is the whole weight of the row: most of what is
+    # done to one never reads it, and the rest read it with the row in hand.)
     post = (session().query(SkriblPost)
+            .options(sa.orm.defer(SkriblPost.payload_json))
             .filter(SkriblPost.public_id == public_id)
             .one_or_none())
     if post is None:
@@ -214,6 +219,64 @@ def _authorised_post(public_id, author_id, require_author, delete_token=None):
     return post
 
 
+def hold_newest(post, leaving=False):
+    """A DRAWING'S ROW TAKEN UNTIL THIS TRANSACTION ENDS: the id of the one taken, or
+    None where the drawing has gone. It is `post`'s own; or, where somebody changed the
+    drawing while this waited for it, its newest version's (creation.replace_post).
+
+    TWO THINGS AT ONCE TO ONE DRAWING GO ONE AFTER THE OTHER (Jan 1; harness/
+    verify_atonce.py makes each pair of them happen). A change makes a new row and
+    empties the one before it, so whoever had looked the drawing up a moment sooner
+    was holding what was about to be an old version: a delete took that away and left
+    the changed drawing up, a link made private left the new one public, and a play
+    was counted on a version nobody sees. Whatever writes to a posted drawing asks
+    this first, and reads it after.
+
+    AN EARLIER VERSION that was one already, asked for from a page open since before the
+    change: EMPTIED, there is nothing of it to do anything to, so it is the newest that
+    is meant, as it is for every page that asks for it (routes._onward). KEPT WHOLE, for
+    something that names it, it is itself.
+
+    THE NEWEST VERSION'S ROW COMES BEFORE THE EARLIER ONES', everywhere. So one that was
+    waited for and found changed is let go of again before the newest is asked for:
+    somebody changing that one, or taking it back, wants this one next, and each
+    would wait for the other.
+
+    `leaving`: the drawing is being taken back, so nothing may even be being written down
+    about it (FOR UPDATE). Else FOR NO KEY UPDATE, which a row that only names it does
+    not have to wait for."""
+    s, how = session(), {} if leaving else {"key_share": True}
+    post_id, newer, kept = post.id, post.replaced_by, bool(post.replaced_by and post.payload_json)
+    while True:
+        if newer and not kept:
+            post_id = s.execute(sa.select(SkriblPost.id).where(SkriblPost.public_id == newer)).scalar_one_or_none()
+            if post_id is None:
+                return None
+        held = s.begin_nested()
+        row = s.execute(sa.select(SkriblPost.replaced_by).where(SkriblPost.id == post_id).with_for_update(**how)).first()
+        newer = row and row.replaced_by
+        if row is None or kept or not newer:
+            held.commit()
+            return None if row is None else post_id
+        held.rollback()
+
+
+def take_newest(post, leaving=False):
+    """`post` with its row in hand, and as it is now (hold_newest says why); or its
+    newest version, where it has been changed. SkriblNotFound where it has gone."""
+    s = session()
+    held = hold_newest(post, leaving=leaving)
+    if held is None:
+        raise SkriblNotFound()
+    if held != post.id:
+        post = s.get(SkriblPost, held, options=[sa.orm.defer(SkriblPost.payload_json)])
+    # All of it, for whoever copies it to a new version; and the drawing itself, which
+    # is the whole weight of the row, when it is asked for.
+    s.refresh(post, [a.key for a in sa.inspect(SkriblPost).column_attrs if a.key != "payload_json"])
+    s.expire(post, ["payload_json"])
+    return post
+
+
 def delete_post(public_id, *, author_id=None, require_author=True,
                 delete_token=None):
     """Delete a Skribl. Returns the deleted post's public_id.
@@ -225,7 +288,7 @@ def delete_post(public_id, *, author_id=None, require_author=True,
     Raises SkriblNotFound if there is no such post OR the caller does not own
     it — the two are deliberately indistinguishable.
     """
-    post = _authorised_post(public_id, author_id, require_author, delete_token)
+    post = take_newest(_authorised_post(public_id, author_id, require_author, delete_token), leaving=True)
     # ITS EARLIER VERSIONS GO WITH IT (creation.replace_post; models.py,
     # SkriblPost.replaced_by): the same drawing, as it was before it was
     # changed. Each names the newest, so one indexed read finds them all.
@@ -312,7 +375,7 @@ def set_post_visibility(public_id, visibility, *, author_id=None,
         raise SkriblRefused(
             f"visibility must be one of {', '.join(sorted(allowed))}")
 
-    post = _authorised_post(public_id, author_id, require_author, delete_token)
+    post = take_newest(_authorised_post(public_id, author_id, require_author, delete_token))
     # After authorisation, so only the author learns why: anyone else gets the
     # same 404 as for a post that is not there.
     if require_author and post.visibility == SkriblPost.WITHHELD:

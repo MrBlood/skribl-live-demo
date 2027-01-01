@@ -9396,3 +9396,21 @@ a phone, and the bar with Draw back in it was under the screen. Anything here th
 
 Checks: `verify_bloobback.py` 11.
 
+## 181. Two tabs, one post (Jan 1)
+
+**Whichever is pressed first is done before the next one looks.** A change to a posted drawing gives the post another drawing and empties the one before it. A change, Delete, Back to your Studio, Describe it
+and an admin's Take it down each read which drawing the post has and then did something to that drawing, so one that had read it a moment before another was done was working on a drawing that had gone. They
+take the post's own row first now (`posts.hold_post`), and read it after.
+
+**What a person sees** is the same buttons, doing what they say. Deleted in one tab as a change is saved in another: all of it is gone, or the change is told that the post has gone. Sent back to the Studio:
+what was just saved is in the draft. Taken down: it is the drawing the post has by then that nobody sees.
+
+**Somebody drawing back** holds the post as it is until theirs is posted, so the drawing they answered can't be emptied from under it. Any number of people at once; a change waits for them, and they for it.
+
+**Nobody else waits**: a heart, a comment, a repost and a play of anything else go on as they did. And nobody waits for a slow phone: a change is here whole before the post is taken.
+
+**All of a change, or none of it.** One that is refused (a song that can't be read) had kept its new words, and told the people they named, while its maker read that nothing was saved.
+
+**An older drawing posted as it is deleted in another tab**: one of the two is done. It could leave a post with no drawing in it.
+
+Checks: `verify_atonce.py` (on PostgreSQL; SQLite writes one at a time, so there is no such moment).

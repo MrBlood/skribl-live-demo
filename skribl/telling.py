@@ -45,7 +45,7 @@ is a surprise to whoever sees it, and so to whoever hears it.
 import math
 import re
 
-from .deletion import SkriblNotFound, SkriblRefused, _authorised_post
+from .deletion import SkriblNotFound, SkriblRefused, _authorised_post, take_newest
 from .models import SkriblPost, session
 
 #: Letters somebody may write, counted as a browser counts them (UTF-16): a
@@ -363,6 +363,7 @@ def describe_drawing(public_id, said, *, author_id=None, require_author=True):
     post = _authorised_post(public_id, author_id, require_author, None)
     if post.replaced_by:
         raise SkriblNotFound()
+    post = take_newest(post)
     if post.visibility == SkriblPost.WITHHELD:
         raise SkriblRefused("This drawing was taken down, so it can't be changed.")
     post.told = told

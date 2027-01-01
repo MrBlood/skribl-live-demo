@@ -68,7 +68,7 @@ from .bloobs import BloobRefused, check_bloob, drop_bloob, keep_bloob, kept_for,
 from .models import (SkriblIdempotency, SkriblPost, SkriblPostMedia,
                      SkriblPendingMedia, SkriblReport, SkriblView,
                      normalise_user_id, session, visibility_values)
-from .deletion import SkriblNotFound, _authorised_post, hash_delete_token
+from .deletion import SkriblNotFound, _authorised_post, hash_delete_token, take_newest
 from .mediameta import STRIPPED, strip_payload
 from .deletion import SkriblRefused
 from .papers import drop_paper, keep_paper, paper_draws_ready, paper_tune_ready
@@ -815,6 +815,9 @@ def replace_post(public_id, payload, *, author_id=None, delete_token=None,
     old = _authorised_post(public_id, author_id, require_author, delete_token)
     if old.replaced_by:
         raise SkriblNotFound()
+    # In hand before anything of it is copied, and the one somebody has just made of it
+    # where two change it at once (deletion.hold_newest): the last one kept is what it is.
+    old = take_newest(old)
     if old.visibility == SkriblPost.WITHHELD:
         raise SkriblRefused("This drawing was taken down, so it can't be changed.")
     if not isinstance(payload, dict):

@@ -40,7 +40,7 @@ Flushes; never commits (the host commits, as for every route of Skribl's).
 import base64
 
 from .core import MAX_CARD_BYTES
-from .deletion import SkriblRefused, _authorised_post
+from .deletion import SkriblRefused, _authorised_post, take_newest
 from .mediameta import _strip_data_url
 from .models import SkriblPost, session
 from .papers import GROUND_RE, PAPER_OFF, paper_draws_ready, paper_tune_ready, papers_ready, set_paper
@@ -256,7 +256,12 @@ def set_post_wrap(public_id, wrap, card, small=None, *, large=None, paper=None, 
             raise SkriblRefused(err)
     if paper_tune is not None:
         paper_tune = check_tune(paper_tune, "paperTune")
-    post = _authorised_post(public_id, author_id, True, delete_token)
+    post = take_newest(_authorised_post(public_id, author_id, True, delete_token))
+    # A DRAWING THAT HAS BEEN CHANGED SINCE, in another tab: these pictures are of it as
+    # it was. Put on the version that is gone, the wrap was answered as saved and seen
+    # by nobody (until Jan 1).
+    if post.replaced_by or post.public_id != public_id:
+        raise SkriblRefused("This drawing has been changed since you opened it. Open it again to wrap it.")
     if post.visibility == SkriblPost.WITHHELD:
         raise SkriblRefused("This Skribl was withdrawn by the site, so its wrap can't be changed.")
     # Refused before anything is changed: a refusal answers 400, and the host

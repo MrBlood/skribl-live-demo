@@ -2021,6 +2021,22 @@ too, goes on to the newest. Only the newest can be changed; an earlier one
 raises `SkriblNotFound`, as somebody else's drawing does. `delete_post` on the
 newest deletes every version, and `set_post_visibility` on it sets them all.
 
+**Asked for by an earlier version's id**, from a page that was open since before the
+change: where that one was emptied there is nothing of it left to do anything to, so
+`delete_post`, `set_post_visibility` and a report mean the newest. One kept whole is
+itself. A wrap is refused (`SkriblRefused`, its words safe to show): its picture is of
+the drawing as it was.
+
+**Two things at once to one drawing go one after the other.** Whatever writes to a posted
+drawing (a change, a delete, who may see it, its description, its wrap, a play being
+counted, a report) takes the drawing's row first and reads it after, and does it to the
+newest version (`deletion.hold_newest`). **Where a row of yours names the drawing, take
+yours first, and read the id from it then**: between your reading of it and your call,
+somebody's other tab may have saved a change, and the drawing has a new id. On the Skribl
+site that is one `SELECT … FOR NO KEY UPDATE` in front of each of its buttons
+(`social/posts.py` `hold_post`), and `harness/verify_atonce.py` presses every two of them
+at once, on PostgreSQL. (SQLite has one writer, and needs none of it.)
+
 **Media it already has come back by their address.** An editor that opened a
 posted drawing (fetch it with `?for=edit`, which is not counted as a play)
 holds its photo and its music by the address the store gave them and sends them
