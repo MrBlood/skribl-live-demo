@@ -40,7 +40,7 @@
     play.
 #}
 
-{% from 'skribl/_skribl_mode_tab.html' import paper_tabs %}
+{% from 'skribl/_skribl_paper_tabs.html' import paper_tabs %}
 {#  A drawing's own words on their paper, empty until lib/twosides.js fills it: a post's, and the link page's (skribl_player.html). #}
 {% macro words_box(alone=false) -%}
 <div class="skribl-inline is-words has-line is-muted is-silent" role="group" aria-label="Bloob{{ '' if alone else ', the words on the back of the drawing' }}">

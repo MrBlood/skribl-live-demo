@@ -365,8 +365,8 @@ viewer_id=...)` hands back, by public id, the listing's own item for each
 `views`, `user_id`, `visibility`, `created_at`), its `ground`, its
 `on_photo`, its `wrap`, its `comes_off`, its `sharp` and its `bloob`
 (whether there are words on its back for this viewer, below; `name_at`,
-where their maker's name stands on it; `front` and `says`, whether they are
-the side people meet first, and how they begin; and `picture_ground`, what such a
+where their maker's name stands on it; `front`, `says` and `lines`, whether they are
+the side people meet first, how they begin, and how many lines they are; and `picture_ground`, what such a
 picture stands on where it is not the drawing's `ground`), its `told` and its `inks` (what it
 shows, for somebody who can't see it, below), so a page of
 your feed reads its drawings' sizes, lines, plays, grounds, pictures and
@@ -667,6 +667,18 @@ your rows' own rules decide what is shown, and a skribl you hold no row for
 never comes into your list. It reads no payload, runs nothing until your
 query does, and reading it counts no play (`verify_hostseams.py`, "What is
 played most"; `verify_seam.py` holds the source).
+
+**What takes up the room** (Jan 1; the owner of the Skribl site, of a page that
+said only how much its database holds: "How can I tell what takes up most of the
+room?"). `skribl.room_taken()` answers with what each kind of thing Skribl keeps
+takes of the database, the most of it first: `[{"what": "music", "bytes": ...,
+"count": 12}, {"what": "drawings", ...}, ...]`. The kinds are `music` (the drawings
+that have music with them, and how many), `drawings` (the others, with their
+photos), `pictures` (what a feed shows of a drawing), `drafts`, `papers` (wrapping
+papers), `bloobs` and `rest`. It is the database's own count of its tables, and of
+how long each drawing is: no drawing is opened, and none is named. Yours are not
+in it: take them from your database's whole. `[]` where a database can't say
+(a SQLite built without `dbstat`). (`verify_hostseams.py`, `verify_postgres.py`.)
 
 **Your people's drawings beside your own posts** (Nov 14: the Skribl site's
 Gallery holds every drawing its people shared, in a post or not, in one
@@ -2121,7 +2133,9 @@ front of a drawing, `"alone"` where there is nothing drawn behind them, and None
 a drawing in front, as it always was (`skribl/bloobs.py` `front_of`: what is drawn
 is looked at, not taken on trust). `describe_posts` says the same of a post that is
 there (`front`), with the first 280 letters or so of the words, on one line
-(`says`), for somebody who can't see them. Give the box its `front`:
+(`says`), for somebody who can't see them, and how many lines they stand in
+(`lines`: what a gallery can say under one, "3 lines", where it says of a drawing
+how long it took). Give the box its `front`:
 
 ```jinja
 {% set say = heard_words(sk, post.author.first_name ~ "’s Bloob") if sk.front else heard(sk, post.author.first_name ~ "’s drawing") %}
@@ -2152,6 +2166,36 @@ and their picture has them so.
 **Skribl has to know who is asking** (`current_user_id`): words just for their
 maker are read at Skribl's own address, and where it is told of nobody they
 could never be read again. A host that does not tell it should not say `bloob`.
+
+#### Drawing on somebody's words
+
+Where your people draw on each other's drawings (the Skribl site's Draw back:
+theirs faint under the pen, the answer playing both), they can draw on the words
+as well. `skribl.bloob_drawing(id, viewer_id=...)` is a post's words **as a drawing**:
+a payload of one page, on the words' own paper and in its color, every letter a
+line of the pen's, its points what the page itself writes. Hand it on as you hand
+on `read_payload`'s, and nothing after that knows it was words: lay it under a pen,
+join it to what is drawn, play it, post it.
+
+```python
+words = skribl.bloob_drawing(post.skribl_id, viewer_id=me.id)      # None: none here for them
+if words:
+    words["reads"]      # how long they take to read, in ms: for a host that plays them first
+```
+
+It is what a card at rest shows: where they stand in front, and of words longer
+than their paper the first of them, going to nothing at its foot. Words with a
+letter no lettering has (an emoji, a line of Japanese) are their own picture, as
+that page's `photo`, where they are in front of their drawing; on its back there is
+none, and it is what of them a pen wrote, which may be nothing: look before you open
+an editor on it. **Words just for their maker are None, for their maker too**, since
+what is made of this is for others to see.
+
+**As you take the answer, ask again and say what it was drawn on**
+(`on=answer["canvasSize"]`, `inline_media=True` for its music as data, as
+`read_payload`'s). A paper is as tall as its words, so words changed while somebody
+drew on them are on another one; given theirs, they are laid on that.
+(`harness/verify_bloobback.py`.)
 
 #### Their maker's name, in place of the tabs
 
@@ -2934,17 +2978,14 @@ all, and the page is Skribl's own, byte for byte. Otherwise, a mapping of:
   units tall, the baseline at 23.4, a pen 2.3 wide) and it is drawn at the
   signature's scale; the part of its `viewBox` past 30 units hangs below the
   line, as a y's tail does; and its slot is its own width. Nothing stands
-  beside it: the mode's word (PAD, FLIP) is on a small tab that sits on the
-  paper's top edge, in the paper's own colour (`_skribl_mode_tab.html`,
-  `lib/modetab.js`; `skribl/static/styles.css`, THE MODE ON A TAB), and on a
-  phone it stands halfway between your mark's right end and the header's
-  action, wherever your mark ends. (It was in a box of the accent purple
-  beside the mark until Dec 23.) ON THE PAD'S AND FLIP'S OWN PAGES YOUR MARK
+  beside it, and nothing on the paper's edge (the mode's word, PAD or FLIP, was
+  in a box of the accent purple beside the mark until Dec 23, and on a small tab
+  on the paper until Jan 1): it is said aloud, in the mark's own name. ON THE PAD'S AND FLIP'S OWN PAGES YOUR MARK
   IS NOT IN THE BAR: since Dec 28 a pill stands in its place, Pad (or Flip) and
   Bloob, which turns the paper over to the drawing's own words
   (`_skribl_side_pill.html`), there and in a post whose host takes the words;
   the page's title, its one heading and its words still say your name. A
-  drawing your composer opens for anything else has your mark and the one tab. A box
+  drawing your composer opens for anything else has your mark. A box
   under 15 or over 60 units tall is a mark drawn at another scale, and is
   refused. It is pressed into the header as the signature is; its
   `currentColor` is Skribl's purple, and whatever your markup colours itself

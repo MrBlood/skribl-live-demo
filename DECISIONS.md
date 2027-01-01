@@ -82743,6 +82743,8 @@ NOT DONE: that blank canvas still goes with every drawing, 7 to 58 KB of it, kep
 
 WHAT IT IS FOR: somebody with something to say and nothing to draw has a place here that is not a caption. And where the words are the thing, they are what people meet, with the drawing behind them to be found.
 
+SHOWN, with how it was beside it (https://claude.ai/artifact/HMZXtrfx4CackbXtrigpjB), at 5:16 AM, and asked with the paper, in one: "Shall I put both on Blooby, the paper that grows with its words and posting a Bloob, with its door in Make for everybody?" The owner, a little before 6:30: "How many choices do I have?" Three, they were told: both, just the paper, or neither yet; that the first brings a drawing that can be put behind a posted Bloob; and which was Cal's. Then: "Yes, put both on Blooby".
+
 NOW:
 - ON ITS OWN. Write, and Post is there. The sheet has the words in their picture, a title, and Post, and is only as tall as that.
 - WHICH SIDE IS IN FRONT: the one that was begun first, until the round button beside the sheet's picture turns the paper over ("In front / Bloob"). Theirs from the pictures; kept with the piece.
@@ -82759,7 +82761,7 @@ CAL'S PICKS IN THE MAKING, each until the owner says otherwise:
 - One that goes past its paper goes to nothing at its foot, so it is plain that there is more, and the button is on no word.
 - Edit post, and a copy of one in Make, open on the side that is in front; the button there says "Edit Bloob", and the one that plays it stands under its words.
 - EVERYTHING CALLS IT WHAT IT IS. Signed out, Make asks "Post your Bloob?" and not "your drawing". In the Studio a piece that is only words is "Bloob", and when it was begun, until it has a name, and its button says Keep writing. Its ⋯ says "Change your words" and "Copy Bloob link", and has no Describe it where there is no drawing to describe. How it works says "Words are enough".
-- A DRAWING CAN BE PUT BEHIND ONE THAT IS POSTED ALREADY, from Edit post, and taken away again. It was on the list of what was still to be talked through, and it came by itself: Edit post opens both sides. To be said to them with the film, and taken out if they would rather not.
+- A DRAWING CAN BE PUT BEHIND ONE THAT IS POSTED ALREADY, from Edit post, and taken away again. It was on the list of what was still to be talked through, and it came by itself: Edit post opens both sides. Said to them with the film and again with the three choices, with Cal's reason (a poem can find its picture later), and it is in with their yes.
 - No pen on a Bloob alone until its own piece; on one in front of a drawing the pen answers the drawing, as it does everywhere.
 - Words kept "Just for me" with their drawing taken away are all there is to post, and for everybody: the sheet says so ("You kept these just for you. In a post, anyone can read them."), and nothing is posted unsaid.
 
@@ -82788,3 +82790,70 @@ LEARNED
 - WHAT A PIECE BRINGS WITH IT IS LOOKED AT AND SHOWN, and not only what it was for. Nobody had built anything for the Gallery, so nobody had looked at it, and it would have been on Blooby the same day.
 - WALK IT SIGNED OUT. Make's first page there has nothing of the site's on it yet, so whatever comes late comes late there. That walk found a fault of the player's that had nothing to do with words.
 - WHAT IS ADDED TO SAVE IS WEIGHED AT ITS WORST, before it is kept: not a poem, but a full paper of the smallest letters.
+
+## After v331 -- What takes up the room (Jan 1, 6:50 to about 7:20 AM; THE OWNER, with a picture of the Room card on their phone: "How can I tell what takes up most of the room?")
+
+"The database holds 362 MB" was all the card on Running Blooby said, so the answer was that they couldn't. They were told that, and shown a list (https://claude.ai/artifact/7yxzpiYg4PwPSWT1MbwgMj), with how it was beside it. "Yes, put the list on the Room card" (7 AM).
+
+- EACH KIND OF THING, THE MOST OF IT FIRST, with how much it takes and a bar that is its share of the whole. One color: nothing has to be looked up, and the longest is the answer. Everything else is last, and holds whatever is under a hundredth.
+- DRAWINGS WITH MUSIC ARE A LINE OF THEIR OWN, since a song weighs many times the drawing it is with, and "drawings" would have hidden that. PHOTOS ARE WITH THE OTHER DRAWINGS: whether one has a photo is kept (`on_photo`), and says so wrongly of many until each is next played (the entry on a drawing's own paper, above), and asking the drawings themselves means opening every one. They were told, and that photos are split out next if that line turns out to be the biggest.
+- IT OPENS NO DRAWING. PostgreSQL knows the size of each table by looking at its files, and of each row's drawing by its header: 11 ms for forty drawings, four of them with songs (`skribl.room_taken`; asked of a PostgreSQL 16 here). Nobody is named, as the page promises.
+- NO COUNT OF THE OTHER DRAWINGS: it holds faces, drawn letters and the versions before a change, and would have disagreed with "drawings posted" in the card under it.
+
+The numbers on the picture were a practice site's, with five songs put in to have some, and said to be. CHECKED: rows in `verify_hostseams` (209), `verify_postgres` (33, on a PostgreSQL 16 here) and `verify_socialsafety` (58, on SQLite and on that PostgreSQL), and seven breaks, each red at its own row; `verify_seam` 727, `verify_problem` 33, `verify_brand` 37, `verify_surfaces` 17, and the gate's own list. NOT TESTED: blooby.app's own numbers, which only its admin can see.
+
+## After v331 -- Handoff, Jan 1, 7 AM: a Bloob can be a post
+
+WHERE THINGS STAND. One session, opened by Cal at 11:52 PM (the first of this row of them), at max by its environment and by `get_session`. The owner slept through the making, and was asked at 5:16 AM.
+- LIVE FOR EVERYBODY, all three since 6:45 AM:
+  A BLOOB CAN BE A POST (#1669, 6:44 AM), on its own or in front of a drawing, with Make's third door for everybody. Home, its page, BloobToob, a link, the Gallery and the Studio all know one.
+  ITS PAPER IS AS TALL AS ITS WORDS (#1667, 6:31 AM), pulled by its lower edge or picked in Size.
+  THREE SMALL THINGS PUT RIGHT (#1668, 6:39 AM): a watercolor in Make that said it was not wired up; a name pressed with a key that turned back; the haze at a plain drawing's sides in the Gallery. One already posted is put right the next time it is played.
+  blooby.app read from outside at 6:45 AM: 266 of 266 scripts and styles are this tree's own, its front door answers, and the server came up, which it does only once the new revision has run (`Procfile`).
+- LIVE FOR THE OWNER: WHAT TAKES UP THE ROOM (#1671), on Running Blooby's Room card, biggest first. Its own entry is above. They see their own numbers there, and nobody else does.
+- MAIN'S RUNS. 53102778193, on the last handoff: every job green. The paper's (53145395015 on a8952da0) was going at 6:45 AM; the fixes' was replaced before it began; posting's (53146841599 on 0def4050) waits behind the paper's, and this handoff's will take its place if it hasn't begun. READ THE NEWEST FIRST: it holds all of it. Before the merge GitHub's whole run of this very code had every job green but for one row of its own new suite, mended since (the piece's entry, above).
+- NOT SEALED since v331.
+
+WHAT THE OWNER SAID, as typed: "How many choices do I have?" (a little before 6:30 AM, to the question); "Yes, put both on Blooby" (6:30 AM); "How can I tell what takes up most of the room?" (6:48, with a picture of the Room card, "The database holds 362 MB"); "Yes, put the list on the Room card" (6:59).
+
+WHAT COMES FIRST NOW, in their order:
+1. WHAT THEY SAY of a Bloob on Blooby: writing one, posting one, the round button, Home, the Gallery, Evening's edge. AND WHAT THE ROOM CARD TELLS THEM: if "Other drawings and photos" is the biggest, photos are split out of it next (they were told so).
+2. THE FOURTH PIECE'S REST: what a tile says under its name, where a drawing's says how long it took. A few words, in pictures, with the fifth.
+3. THE FIFTH PIECE, DRAWING BACK ON ONE. Read off the code already: FUTURE.md 6az, "THE FIFTH PIECE". Pictures of its three questions first, then built, filmed and shown.
+4. Then what is still to talk through (a drawing's paper that stretches; words in time with a replay), one at a time.
+5. THEIR IDEA FOR THE COMPUTER, 6bp: pictures first. Then 18b (with the blank canvas that goes with every drawing, its last lines), the lamp, and what needs other people.
+CLOSED, not to be offered again unless they bring it up: the touch; the pen that goes on by itself; the pill's color; Blooby on a blank paper; "Moves" and "Breathes".
+
+ASKED OF NOBODY YET, each with its default, one at a time in a quiet moment (written whole again: four handoffs had passed on their names, and the defaults had stayed behind):
+- HIS TRADING CARD STILL SAYS "skribl" across its top (Blooby's front page, Sign in, a newcomer's first post, How it works). Default: drawn again with Blooby's own word, shown first.
+- AFTER DONE, THREE THINGS LIE OVER THE DRAWING AT ONCE: "Saved. Play to watch it, or Keep drawing to add more", a "Saved" chip, and Keep drawing. Default: one of them, mocked.
+- IN FLIP, NEW WITH ONLY ANOTHER PAPER PICKED says "Already a fresh one" and leaves the paper; the Pad begins again. Default: as the Pad.
+- A COLD READ BY A HELPER for what everybody opens on, and for nothing else. Default: none until they answer.
+- HOW IT WORKS says "Draw your face. On your profile." and nothing of blinking. Default: "On your profile. It can blink, too".
+
+WHAT THIS SESSION TAUGHT (and no new rules).
+- WHAT A PIECE BRINGS WITH IT IS LOOKED AT TOO. Bloobs were in the Gallery the moment they could be posted, and nobody had looked there, since nobody had built anything for it: an Evening one stood in smoke. What else shows this, asked before the film is called done.
+- A PICTURE OF THE WHOLE SITE WITH THE NEW THING IN IT FINDS WHAT NO ROW ASKS: the night's frame, the smoke, the haze beside plain drawings (live since November) and the Studio's empty papers were all seen, not checked.
+- A RULE KEPT BY A COUNT EARNS ITS KEEP. verify_createpost counts how often a page of cards looks inside JSON; it went red for one word read out of 36 KB, a minute after it was written.
+- A ROW PUT INTO THE MIDDLE OF A PART LEAVES THE PAGE AS IT FOUND IT. One that chose Evening had everything after it posted in Evening; its own part was green, and the next one red. The whole suite once, before the long run.
+- THE FIRST DOT OF A CROP CAN BE THE PAGE'S. In the iPhone's engine a box stands between two dots. Print the rows of dots, and read where the thing begins.
+- AN IDLE SCRIPT IS SOMEBODY WITH A KEYBOARD. Pressing a name by `.click()` found that the tip took a keyboard's press back.
+
+TOOLS KEPT on `cal/lab-iphone-engine`: harness/lab/iphone/front.sh with `UITests/Front.swift` and harness/lab/words/sayfront.js (a Bloob written with Apple's own keys, posted, turned over, in the evening), harness/lab/front/probe.py, and the jobs `[webkit-front]`, `[webkit-probe]` and `[iphone-front]`. And harness/lab/bloob-post, how its films were made, with a README: the next piece's begin from there.
+
+STALENESS, CHECKED: START-HERE's rows; FUTURE 6az and 18b; INTEGRATION; SOCIAL-SITE 178; the device checklist; NEXT-SESSION.md; MISSION (247 quotes: nothing new was said of the mission).
+BRANCHES. Merged, and the owner's to delete: `cal/wonderful-fermi-b0ov3b` (the paper, the fixes, posting and this), and those the handoffs before this one name. KEPT: `cal/lab-iphone-engine` (and in it, as the second parent of each of its merges, this night's work step by step), `cal/the-pen`, `cal/blooby-blank`, `cal/speed-rigs`, `cal/lab-names`.
+
+## After v331 -- Nothing stands on the paper: the small PAD or FLIP tab is off it (Jan 1, 7:34 to about 7:55 AM; THE OWNER, with a working picture of drawing back on a Bloob: "Why is there a folder tab on the canvas?"; and "Yes", to "Shall I take the PAD and FLIP tab off the paper everywhere it's left?")
+
+WHERE IT CAME FROM, as they were told: their own pick of Dec 23 ("I picked b -on the paper"), to say which paper it is in place of a box beside the mark. On Dec 28 the pill took that job where a paper has two sides, and the tab was left wherever it has one: drawing back, a comment's drawing, a face, a wrapping paper, a gift's tune, Your hand, one already posted. So it had been on Blooby every time anybody drew back. That day they had said no to "today's folder tabs", and nobody asked what became of the one that was left.
+
+CAL'S OWN ANSWER, given with the question: off. Nobody drawing back has to be told that it is the Pad.
+
+NOW: the paper starts right under the bar everywhere, with the room over it that it has had beside the pill since Dec 28 (8px; 13 on a phone's Flip), so it stands a little higher and, where it fills the height, a little larger: on the owner's phone a tall one is 363 by 646 and was 356 by 632. The mode is still said aloud, in the mark's own name ("Blooby Pad").
+- A NEW PAPER STARTS IN THE SHAPE IT STARTED IN. 26px more had tipped that on Dec 28 at nine windows, so it is picked as it was, under the 22 the tab had (`lib/chromefit.js` asItWas). Read beside main's at 48 windows, phones, tablets and desks, in both editors: the same shape at every one, never smaller, larger at 31 (the Pad) and 40 (Flip).
+- GONE WITH IT: `lib/modetab.js` and its request, its styles, its nine rows in `verify_hello`. Skribl's own two tabs, for a host that names nobody, are all that is left of them (`_skribl_paper_tabs.html`, which was `_skribl_mode_tab.html`).
+
+CHECKED. `verify_hello`'s site part, 26 rows in CI's own face, one of them new: what is over the paper's edge is read as it is painted, along its whole straight, on the Pad's and Flip's own pages and in a post's, phone and desk, light and dark, and there is no step in it. On main's tree that row is red at every one-sided paper ("a step of 177, 22px over the paper"). `verify_padbloob` and `verify_flipbloob`, the parts that look where the Pad draws for something else (9 and 7). Looked at, before and after, on a phone by day and at night and on a computer. The whole battery on GitHub, on this branch, before it merged. NOT TESTED: an iPhone in a hand.
+
+LEARNED: WHEN SOMETHING TAKES ANOTHER THING'S PLACE, ASK WHERE THE OLD ONE IS STILL STANDING. The pill's entry named those places, as a fact and not as a question, and they stood four days.

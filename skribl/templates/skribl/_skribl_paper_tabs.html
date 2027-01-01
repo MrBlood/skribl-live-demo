@@ -1,0 +1,22 @@
+{# TWO TABS, WHERE A DRAWING IS READ WITH ITS WORDS (paper_tabs; FUTURE.md
+   6az, the owner's "I like the tabs, but make them good" and "Yes to all",
+   Dec 27): on a post, on the page a link opens, and on the Post sheet's
+   picture, so the words are read over before they go. The side you are on is
+   the paper's own colour and joined to it; the other is lilac, a step behind,
+   and is the one to press. Each is as wide as its word needs in whatever face
+   the phone draws (lib/papertabs.js cut). IN THE EDITORS THEMSELVES THE PILL
+   HAS TAKEN THEIR PLACE (_skribl_side_pill.html, Dec 28), and a paper with one
+   side has nothing on its edge at all (the owner, Jan 1, of the small PAD or
+   FLIP that stood on one from Dec 23: "Why is there a folder tab on the
+   canvas?", and "Yes" to taking it off). #}
+{#  (`id`: the page's own; none for a post's, of which there are many. `more`: what a post's says of itself, and `caller`: what it holds
+     beside its two buttons, _skribl_inline_player.html.) #}
+{% macro paper_tabs(first, id='', more='', their='your') %}
+<div class="mode-pair"{% if id %} id="{{ id }}"{% endif %}{{ more }} role="group" aria-label="The two sides of the paper" hidden>
+  {% for side, word, on in (('skribl', first, true), ('bloob', 'Bloob', false)) %}
+  <button type="button" class="mode-side{{ ' on' if on }}" data-side="{{ side }}" aria-pressed="{{ 'true' if on else 'false' }}"{% if not on %} aria-label="Bloob, the words on the back of {{ their }} drawing"{% endif %}>
+    <svg aria-hidden="true" focusable="false"><path class="ms-body"/><path class="ms-join"/><path class="ms-light"/><path class="ms-foot"/><path class="ms-line"/></svg><span>{{ word }}</span>
+  </button>
+  {% endfor %}{{ caller() if caller }}
+</div>
+{% endmacro %}

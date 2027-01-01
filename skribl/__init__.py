@@ -38,6 +38,7 @@ from urllib.parse import urlsplit
 from flask import Blueprint, url_for
 
 from . import helppages
+from .bloobink import bloob_drawing
 from .bloobs import bloob_line, read_bloob, search_bloobs
 from .finding import any_accent
 from .brand import page_words, set_brand_resolver
@@ -47,6 +48,7 @@ from .creation import (CreatedPost, ReplacedPost, SkriblIdempotencyRace, SkriblR
 from .deletion import (SkriblNotFound, SkriblRefused, delete_post,
                        set_post_visibility)
 from .describing import describe_posts, list_public_posts, recent_plays, shared_skribls
+from .room import room_taken
 from .describing import line_of, read_payload
 from .drafts import list_drafts, max_drafts, search_drafts
 from .drafts import drop_draft
@@ -109,6 +111,10 @@ __all__ = ["create_blueprint", "init_skribl", "SKRIBL_VERSION",
            # looking may read them (skribl/bloobs.py; docs/INTEGRATION.md,
            # "A drawing's own words").
            "read_bloob",
+           # ...and those words as a drawing, every letter a line of the pen's,
+           # for a host that draws on them (skribl/bloobink.py;
+           # docs/INTEGRATION.md, "Drawing on somebody's words").
+           "bloob_drawing",
            # ...and the drawings whose words say something, as a subquery a
            # host joins to its own posts, and the line of them that does: a
            # host's search (skribl/bloobs.py; docs/INTEGRATION.md, "Finding
@@ -122,6 +128,10 @@ __all__ = ["create_blueprint", "init_skribl", "SKRIBL_VERSION",
            # docs/INTEGRATION.md, "What it shows, for somebody who can't see
            # it").
            "heard", "heard_as", "heard_words", "told_in", "said_inks", "knows", "describe_drawing", "ToldRefused", "MAX_TOLD",
+           # What its things take of the database, by kind, for a host's page
+           # for whoever runs it (skribl/room.py; docs/INTEGRATION.md, "What
+           # takes up the room").
+           "room_taken",
            # ...and the line of a drawing a host builds and serves itself
            # (skribl/describing.py line_of; docs/INTEGRATION.md, "A drawing
            # of several hands").

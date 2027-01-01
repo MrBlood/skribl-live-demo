@@ -1,7 +1,7 @@
 # Next session: where the handoff is
 
 The handoff is the newest "Handoff" entry at the bottom of `DECISIONS.md`
-(as of Dec 31, near midnight: "Handoff, Dec 31, near midnight"; "Handoff,
+(as of Jan 1, 7 AM: "Handoff, Jan 1, 7 AM"; "Handoff,
 Dec 29, evening" has everything on the shelf in one list), and how to work is
 `WORKING-AGREEMENTS.md`.
 Read `docs/MISSION.md` first, then that entry, then `START-HERE.md`, as
@@ -25,7 +25,7 @@ owner, Dec 30: "Why aren't you just starting the new session?"). The app allows
 eight in a row opened one by the other, and `get_session` says how many there
 have been (`lineage`: one the owner opens themselves is 0, and the eighth after it is
 theirs to open again, on this repository, with the effort at max). Dec 31's
-night's was theirs, and 0; THE NEXT IS 1, AND CAL'S.
+night's was theirs, and 0; Jan 1's first was 1; THE NEXT IS 2, AND CAL'S.
 
 WHERE IT IS THEIRS TO OPEN THEY ARE GIVEN THE WHOLE MESSAGE, never a line that
 points here (the owner, Dec 31, given one: "That's it for the starter msg.  Be
@@ -44,54 +44,51 @@ its shape and take its list from the newest handoff:
     HOW TO BEGIN
     1. Max effort, always. Check your own level first (get_session, and CLAUDE_EFFORT in your environment). If it isn't max, that's your first line to me.
     2. Run git fetch origin main. Your box opens with an older copy.
-    3. Read docs/MISSION.md to the end of "Saying it back". Then read "Handoff, Dec 31, near midnight" in DECISIONS.md, whole. WORKING-AGREEMENTS.md loads by itself and is how we work. In START-HERE.md read only the rows your change touches. Look up the rest as you need it.
+    3. Read docs/MISSION.md to the end of "Saying it back". Then read "Handoff, Jan 1, 7 AM" in DECISIONS.md, whole. WORKING-AGREEMENTS.md loads by itself and is how we work. In START-HERE.md read only the rows your change touches. Look up the rest as you need it.
 
-    WHERE THINGS STAND (Dec 31, 11:45 PM Mountain time, so check again)
-    - Live for everybody: the bar under the drawing is whole from the first frame, and a button pressed too soon answers once it can (#1658). A draw-back rests as sharp as a drawing (#1665).
-    - Live for me alone: the third door in Make, Bloob, and the paper that opens ready to write (#1664). Add still asks for a drawing. Posting one on its own is the next piece.
-    - Built, and waiting for my yes: a Bloob's paper as tall as its words, which I can pull by its lower edge or pick in Size. Its film: https://claude.ai/artifact/AoSEu9apMYD29keSNaE8Up. It's the open pull request from cal/wonderful-fermi-b0ov3b. When you asked, I said "Then new session". That wasn't a yes, and you were right not to take it for one.
+    WHERE THINGS STAND (Jan 1, 7:00 AM Mountain time, so check again)
+    - Live for everybody: a Bloob can be a post, on its own or in front of a drawing, and its door is in Make beside Draw and Flip. Its paper is as tall as its words, and can be pulled by its lower edge or picked in Size. On Home it's already written, and a tap writes it out. It hangs in the Gallery among the drawings. Its film: https://claude.ai/artifact/HMZXtrfx4CackbXtrigpjB
+    - Live for everybody: three small things put right. A watercolor shows itself in Make again. A name pressed with a key stays turned. A plain drawing in the Gallery has its own paper at its sides.
+    - Live for me alone: the Room card on Running Blooby lists what takes up the room, biggest first. I asked because it only said 362 MB.
     - Not sealed since v331, and that's fine.
 
     DO THESE FIRST
-    1. Read main's newest runs, every job: the door's (53099047144), the draw-backs' (53100621225) and the handoff's. If something is red, show whether it's the check's or real, then mend it. If it's real, it comes before everything else.
-    2. Read GitHub's whole run of the paper (the newest one asked for on cal/wonderful-fermi-b0ov3b) and mend whatever it found.
-    3. Then ask me once more: "Shall I put the paper from the film on blooby.app too, for you alone for now?" On my yes, put the counts in the pull request, merge it, look at blooby.app from outside (harness/tools/outside.py origin/main) and tell me in a line.
+    1. Read main's newest run, every job (the handoff's: it holds the paper, the fixes and posting). If something is red, show whether it's the check's or real, then mend it. If it's real, it comes before everything else.
 
     THEN LISTEN
-    Anything I say about the Bloob's door, writing on its paper, how draw-backs look at rest, drawing right away, the pen that writes words, Blinks, the papers' Flower, the undo or Blur, on my phone or my computer, comes before new work. Don't ask me for it.
+    Anything I say about Bloobs (writing one, posting one, which side is in front, the round button, the Gallery), what the Room card says takes the most (if it's "Other drawings and photos", split the photos out, as you said you would), how draw-backs look at rest, drawing right away, the pen that writes words, Blinks, the papers' Flower, the undo or Blur, on my phone or my computer, comes before new work. Don't ask me for it.
 
     THE BIG ONE: A BLOOB AS ITS OWN ART
-    We talked it through on Dec 31. My words are in FUTURE.md, section 6az.
-    - A post can hold a drawing, a Bloob or both, and either can come first. A Bloob can be posted with nothing behind it.
-    - The side you started with is in front. A switch on the Post sheet changes it.
-    - On Home, a Bloob in front is already written, and a tap writes it out. A drawing in front stays as it is today.
+    My words are in FUTURE.md, section 6az.
+    - A post can hold a drawing, a Bloob or both, and either can come first.
+    - The side you started with is in front. The round button on the Post sheet turns the paper over.
     - People can draw back on a Bloob. Its words are faint under the pen, and it plays the words and then the drawing. Its maker still chooses who can.
-    - Bloobs are in the Gallery. Treat bloobs like art, everywhere.
-    - I said yes to your picks in the pictures: https://claude.ai/artifact/KkReaXEZYZNgaTF62Ykr92. The ones still to build are a round button beside the Post sheet's little picture that turns the paper over, and "writes itself" on Home.
+    - Treat Bloobs like art, everywhere.
+    - I said yes to your picks in the pictures: https://claude.ai/artifact/KkReaXEZYZNgaTF62Ykr92.
 
     The pieces, in the order somebody meets them. Show me each one before it goes on Blooby:
     1. Done: Make's third door, and the paper that opens ready to write
-    2. NEXT: posting one, with a side in front. 6az has what you read off the code: the server takes one already, so it's mostly the editor and the Post sheet. Once it's in, the door is everybody's.
-    3. Home
-    4. The Gallery
-    5. Drawing back on one
+    2. Done: posting one, with a side in front
+    3. Done with it: Home, already written, a tap writes it out
+    4. Nearly done: the Gallery. They hang there. What a tile says under its name is left (a drawing's says how long it took).
+    5. NEXT: drawing back on one. 6az has what you read off the code: a Bloob's record already holds every letter as pen strokes, so the server can lay the words into the answer as ink.
 
     Still to talk through, one at a time, each with your own answer and why:
     - Should a drawing's paper stretch too?
-    - Can a drawing be put behind a Bloob that's already posted?
     - Can words keep time with the drawing as it plays?
+    (The third, a drawing put behind a Bloob that's already posted, is in: Edit post does it.)
 
     THEN MY IDEA FOR THE COMPUTER (FUTURE.md, section 6bp)
     Let me choose where Pen, Text, Photo and Music are: down the side, or in the row under the drawing. My computer remembers what I picked. Pictures first.
 
     AFTER THAT, IN THIS ORDER
-    1. A faster open every day. Four small files and half a second of flip.js make the page lay itself out again and again. FUTURE.md 18b names them, and harness/tools/startcost.py and relaid.py show them.
+    1. A faster open every day. Four small files and half a second of flip.js make the page lay itself out again and again. FUTURE.md 18b names them, and harness/tools/startcost.py and relaid.py show them. And a blank picture goes with every drawing for nothing, 7 to 58 KB of it (18b's last lines).
     2. The lamp, the last of the six ways a drawing's words can appear.
     3. What needs other people: finishing Two hands, everybody in a chain hearing when it's answered, and a moving glimpse when a link is shared.
 
     LEAVE THESE ALONE unless I bring them up: the pill, the drawing that does something when it's touched, the pen that goes on by itself, Blooby on a blank paper, and "Moves" and "Breathes".
 
-    Five small questions wait in the handoff under "Asked of nobody yet". Ask them one at a time, in a quiet moment.
+    Five small questions wait in the handoff under "Asked of nobody yet", each with your own answer. Ask them one at a time, in a quiet moment.
 
     HOW I LIKE TO WORK
     - Talk to me like a friend: warm, plain and short. Lead with the answer.
@@ -99,7 +96,7 @@ its shape and take its list from the newest handoff:
     - Ask one question at a time, with your own answer and why. Word it so my yes says what goes in and where.
     - Show me before you build: pictures or a film, with how it is now beside it, on a phone and a computer, in light and dark.
     - Say what an idea is for before you show how it looks. If the making shows you something better than you promised, make it, say so and show me.
-    - Film it before you call it finished.
+    - Film it before you call it finished. Look at the edges, and at night.
     - Fixes go in when their checks are green. Anything I'd see differently waits for my yes.
     - Nothing anybody makes is ever lost.
     - What I named next is what you start next. A piece that's finished and green goes in before you open another.

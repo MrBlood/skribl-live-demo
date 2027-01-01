@@ -353,7 +353,8 @@
     return wordsFront(p) && !(p.frames || []).some(function (f) { return f && (f.strokes && f.strokes.length || f.photo || f.baseSnapshot); });
   }
   function drawableHere(p) {
-    if (!p || typeof p !== 'object' || wordsAlone(p)) return false;
+    if (!p || typeof p !== 'object') return false;
+    if (wordsFront(p)) return true;      // (its words are what is met, and what is answered: posts.py)
     if (p.loop != null || p.under != null || p.beat != null) return false;
     /* A Flip, page for page since Nov 25 (drawback.py): a page that draws
        itself too, playing hers then his. */
@@ -588,7 +589,7 @@
       tell(sayBox, '');
       /* Drawing back, Draw opens the Pad with theirs under the pen again
          (Flip, a Flip's pages). */
-      into(over, back ? 'back:' + back.id : 'post');
+      into(over, back ? backKey(back) : 'post');
       if (back && back.payload && kind === (back.kind || 'pad')) { over.art(null); over.underlay(theirs(), chip); return; }
       over.art(artOffer());
       over.open(chip, side);
@@ -699,7 +700,7 @@
     if (att && att.kind === 'skribl') body.skribl = att.id;
     else if (att) body.payload = att.payload;
     if (quoted) body[quoted.kind === 's' ? 'quote_drawing' : quoted.kind === 'c' ? 'quote_comment' : 'quote'] = quoted.id;
-    if (back) body.draw_back = back.id;
+    if (back) { body.draw_back = back.id; if (back.side) body.draw_back_side = back.side; }
     /* Who can draw back on it, where the line is showing and it is not
        Everyone; since "New posts start as…", always: what is not said is
        the person's own default. */
@@ -875,7 +876,8 @@
   /* The preview of what the site will post (social/drawback.py join, which
      is the one that counts): theirs as it plays, squeezed to about three
      seconds, then yours at your pace, on their shape and paper. */
-  var OVERTURE = 3000, CAPS = { keep: Infinity, trim: 250, tight: 50 };
+  /* (Words, as long as they take to read: drawback.py overture.) */
+  var OVERTURE = 3000, READ_MS = 8000, CAPS = { keep: Infinity, trim: 250, tight: 50 };
   /* A Let it dry keeps up to a second of the pause after it, whatever the
      rule (W1; app.js LET_DRY_MS and drawback.py played, word for word). */
   var LET_DRY_MS = 1000;
@@ -917,7 +919,7 @@
       if (i) { var g = (p.t || 0) - (op[i - 1].t || 0); if (g > 0) at += Math.min(g, letDry(op[i - 1]) ? Math.max(cap, LET_DRY_MS) : cap); }
       times.push(at);
     });
-    var k = at > 0 ? Math.min(1, OVERTURE / at) : 1, out = [];
+    var k = at > 0 ? Math.min(1, (orig.reads >= 0 ? Math.min(READ_MS, Math.max(OVERTURE, orig.reads)) : OVERTURE) / at) : 1, out = [];
     op.forEach(function (p, i) { var c = Object.assign({}, p); c.t = Math.round(times[i] * k); out.push(c); });
     var t = (out.length ? out[out.length - 1].t : 0) + CAPS.tight;
     mp.forEach(function (p, i) {
@@ -931,6 +933,8 @@
                                        photo: has(of.photo) ? of.photo : has(orig.photo) ? orig.photo : null,
                                        music: has(of.music) ? of.music : has(orig.music) ? orig.music : null })] });
   }
+  /* What is kept of a draw-back is kept by what it answers: a post, and of one with two sides the side (o.side, below). */
+  function backKey(b) { return 'back:' + b.id + (b.side === 'bloob' ? ':bloob' : ''); }
   function drawingBack(next) {
     back = next;
     /* The editor that draws back on it: the Pad, or Flip for a Flip (page
@@ -946,7 +950,7 @@
            (mine) and a drawback on my own drawing"). */
         line.appendChild(doc.createTextNode(say('drawback_on') + ' '));
         var bo = doc.createElement('b');
-        bo.textContent = say('drawback_own');
+        bo.textContent = say(next.payload && next.payload.reads >= 0 ? 'drawback_own_bloob' : 'drawback_own');
         line.appendChild(bo);
       } else if (next) {
         line.appendChild(doc.createTextNode(say('drawback_on') + ' '));
@@ -964,18 +968,19 @@
     ready();
     keep();
   }
-  /* drawBack({ id, first, from }): a post's address and its maker's first
-     name (posts.js, the row's pen). The sheet opens, then the Pad over it
+  /* drawBack({ id, first, side, from }): a post's address and its maker's first
+     name, and of one with words which side of its paper they were looking at
+     (posts.js, the row's pen). The sheet opens, then the Pad over it
      with their drawing under the pen, read from the site (/p/<id>/drawback:
      open to you as a like asks, and one that can be drawn back on). */
   var asking = false;
   function drawBack(o) {
     if (sending || asking || !o || !o.id) return;
     after = null;            // the last press is the one that counts (bring, below)
-    var here = back && back.id === o.id;
+    var key = backKey({ id: o.id, side: o.side }), here = back && backKey(back) === key;
     if (!here) clearOut();
     if (view !== 'write') show('write', true);
-    if (!here) drawingBack({ id: o.id, first: o.first || '', own: !!o.own, payload: null });
+    if (!here) drawingBack({ id: o.id, side: o.side || '', first: o.first || '', own: !!o.own, payload: null });
     sheet.open(o.from || null);
     lift();
     grow();
@@ -985,27 +990,32 @@
     asking = true;
     tell(sayBox, say('opening'));
     /* Theirs, and what was kept for it (its words, or the draw-back whole). */
-    Promise.all([fetch(wrap.getAttribute('data-drawback-url').replace('__ID__', encodeURIComponent(o.id)), { credentials: 'same-origin' })
+    Promise.all([fetch(wrap.getAttribute('data-drawback-url').replace('__ID__', encodeURIComponent(o.id)) + (o.side ? '?side=' + o.side : ''), { credentials: 'same-origin' })
       .then(function (r) {
         return r.json().catch(function () { return {}; }).then(function (j) { j.status = r.status; return j; });
-      }, function () { return { error: 'network' }; }), here ? null : K.get('back:' + o.id)])
+      }, function () { return { error: 'network' }; }), here ? null : K.get(key)])
       .then(function (got) {
         var j = got[0];
         asking = false;
-        if (!back || back.id !== o.id) return;
+        if (!back || backKey(back) !== key) return;
         /* Theirs did not come: what was made of it is here all the same. */
         if (!j || !j.payload) { putBack(got[1]); tell(sayBox, why(j)); return; }
         tell(sayBox, '');
         back.payload = j.payload;
+        back.side = j.side || back.side;      // (as the site has it: words just for their maker are in no answer, and it is the drawing they are on)
         back.kind = pagesOf(j.payload) ? 'flip' : 'pad';
         if (j.first) back.first = j.first;
         if (j.own) back.own = true;
         drawingBack(back);
-        putBack(got[1]);
-        if (att) { playIt(); return; }
-        var over = overs[back.kind];
-        if (over) { into(over, 'back:' + back.id); over.art(null); over.underlay(theirs(), o.from || null); }
+        if (backKey(back) === key) onto(got[1]); else K.get(backKey(back)).then(onto);      // (what was kept is that side's own)
       });
+    function onto(kept) {
+      if (!back || back.id !== o.id || !back.payload) return;
+      putBack(kept);
+      if (att) { playIt(); return; }
+      var over = overs[back.kind];
+      if (over) { into(over, backKey(back)); over.art(null); over.underlay(theirs(), o.from || null); }
+    }
   }
 
   /* ---- a door on the page that opens an editor inside a post ------------------- */
@@ -1138,7 +1148,7 @@
      drawing back on somebody never puts away what Make was holding, and Make
      never puts away a draw-back: each waits, whole, for its own door. */
   var K = window.SocialKept, keepTimer = 0, restoring = false, postKey = '', missed = false;
-  function where() { return back ? 'back:' + back.id : ''; }
+  function where() { return back ? backKey(back) : ''; }
   function newKey() {
     var a = new Uint8Array(16);
     try { window.crypto.getRandomValues(a); } catch (e) { for (var i = 0; i < a.length; i++) a[i] = Math.floor(Math.random() * 256); }

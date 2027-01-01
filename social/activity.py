@@ -652,7 +652,7 @@ SAYS = {"comment": "said something on your post", "answer": "replied to your com
         "like": "liked your post", "like_comment": "liked your comment", "follow": "followed you",
         "repost": "reposted your post", "repost_comment": "reposted your comment",
         "quote": "quoted your post", "quote_comment": "quoted your comment", "mention": "mentioned you",
-        "drawback": "drew back on your drawing",
+        "drawback": "drew back on your drawing", "drawback_bloob": "drew back on your Bloob",
         "chain_started": "drew back on the chain you started", "chain_in": "drew back on the chain you\u2019re in"}
 
 
@@ -661,9 +661,14 @@ def sentence(row):
     something on your post", "Mira and Theo ...", "Mira and 2 others ..."."""
     n, names = row["n"], row["names"]
     if row["kind"] == "milestone":
-        return f"Your drawing has been drawn back on {n} times"
+        return f"Your {row.get('what') or 'drawing'} has been drawn back on {n} times"
     who = names[0] + (f" and {names[1]}" if n == 2 else f" and {n - 1} others" if n > 2 else "")
-    return f"{who} {SAYS[row['kind']]}"
+    return f"{who} {says_of(row)}"
+
+
+def says_of(row):
+    """What a row says after who (SAYS): a draw-back, what it was on."""
+    return SAYS["drawback_bloob" if row["kind"] == "drawback" and row.get("what") == "Bloob" else row["kind"]]
 
 
 def dot(me):
@@ -767,6 +772,7 @@ def listing(me, skribl_blueprint="skribl"):
     "when" (the newest comment's, like's or follow's), "words" (that
     comment's), "people" (newest first, each once; a like row's newest two),
     "names" (their first names), "n" (how many people), "href", "pic"}."""
+    from .drawback import on_words
     from .mutes import muted_ids
     since = as_utc(me.activity_seen_at) if getattr(me, "activity_seen_at", None) else None
     hidden = hidden_ids(me)
@@ -947,8 +953,8 @@ def listing(me, skribl_blueprint="skribl"):
             "kind": "mention", "new": new, "when": m.created_at, "words": words or None, "people": [who],
             "names": [first_name(who.display_name)], "n": 1, "href": href,
             "pic": _pic(mpics[m.id], sk.get(mpics[m.id]), skribl_blueprint)})
-    # DRAW-BACKS: a row each, "Theo drew back on your drawing", their words
-    # under it; they open the draw-back, which plays yours and then theirs.
+    # DRAW-BACKS: a row each, "Theo drew back on your drawing" ("on your
+    # Bloob", where it answers words), their words under it; they open the draw-back, which plays yours and then theirs.
     for d, who in drawn:
         new = since is None or as_utc(d.created_at) > since
         sections[0 if new else 1].append({
@@ -956,7 +962,7 @@ def listing(me, skribl_blueprint="skribl"):
             "names": [first_name(who.display_name)], "n": 1,
             "href": url_for("social.post_page", public_id=d.public_id),
             "pic": _pic(d.skribl_id, sk.get(d.skribl_id), skribl_blueprint) if d.skribl_id else None,
-            "post": d})
+            "post": d, "what": "Bloob" if on_words(d) else "drawing"})
     # A CHAIN: since you last looked one row a chain (the post of yours at its
     # top), "Kit and 3 others drew back on the chain you started", the newest
     # in front; before, one row a chain as well. It opens the newest.
@@ -983,7 +989,7 @@ def listing(me, skribl_blueprint="skribl"):
         new = since is None or as_utc(at) > since
         sections[0 if new else 1].append({
             "kind": "milestone", "new": new, "when": at, "words": m.words or None, "people": [], "names": [],
-            "n": at_n, "href": url_for("social.post_backs", public_id=m.public_id),
+            "n": at_n, "what": "Bloob" if (sk.get(m.skribl_id) or {}).get("front") else "drawing", "href": url_for("social.post_backs", public_id=m.public_id),
             "pic": _pic(m.skribl_id, sk.get(m.skribl_id), skribl_blueprint) if m.skribl_id else None})
     # FOLLOWS: since you last looked one row, before a row a day; they open
     # their page, or several, who follows you.
@@ -1028,6 +1034,6 @@ def register(bp, skribl_blueprint="skribl"):
         # like (a comment's too), a follow, a repost or a quote never lit it.
         g.social_activity_dot = ("going" if any(r["kind"] not in QUIET_KINDS
                                                  or r.get("mentioned") for r in fresh) else None)
-        return _page("activity.html", here="activity", fresh=[r for r in fresh if r is not first], earlier=earlier, first=first, says=SAYS)
+        return _page("activity.html", here="activity", fresh=[r for r in fresh if r is not first], earlier=earlier, first=first, says_of=says_of)
 
     return bp

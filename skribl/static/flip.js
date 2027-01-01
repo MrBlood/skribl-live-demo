@@ -4310,8 +4310,8 @@ function _wetFits(){
   return left + now - end >= need + 8;
 }
 // (THE MODE'S BOX was put away here where it would not fit beside Play on a
-// 360 phone, found by verify_letitdry, Dec 19. The mode is on a tab on the page
-// since Dec 23, lib/modetab.js, and takes no room on the bar.)
+// 360 phone, found by verify_letitdry, Dec 19. It has taken no room on the bar
+// since Dec 23.)
 // A PAGE STILL WET says so on its tile in the strip (lib/wetsign.js tile), as
 // it was left; never on a picture of a page anywhere else (the poster's).
 function wetTile(cv,f){

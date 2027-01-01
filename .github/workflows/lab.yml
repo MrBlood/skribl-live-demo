@@ -125,6 +125,24 @@ jobs:
           set -- ${{ matrix.part }}
           env "$2_ONLY=$3" "$2_ENGINE=webkit" timeout 1500 python "harness/$1.py" > /tmp/out.txt 2>&1 && code=0 || code=$?
           grep -a "PASS\|FAIL\|passed\|SKIPPED\|Error" /tmp/out.txt | cut -c1-1500; exit $code
+  # Drawing back on a Bloob (harness/verify_bloobback.py), as the branch merged in here has it, in the iPhone's engine.
+  webkit-back:
+    if: contains(github.event.head_commit.message, '[webkit-back]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix: { part: ["verify_bloobback BLOOBBACK 1,2,3,11", "verify_bloobback BLOOBBACK 4,5,7,11", "verify_bloobback BLOOBBACK 6,11", "verify_bloobback BLOOBBACK 8,9,10,11"] }
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
+        with: { python-version: "3.12", cache: pip }
+      - run: python -m pip install -r constraints.txt --require-hashes && python -m pip install -r harness/requirements.txt
+      - run: bash harness/ci-apt-sources.sh; python -m playwright install --with-deps webkit
+      - run: |
+          set -- ${{ matrix.part }}
+          env "$2_ONLY=$3" "$2_ENGINE=webkit" timeout 1500 python "harness/$1.py" > /tmp/out.txt 2>&1 && code=0 || code=$?
+          grep -a "PASS\|FAIL\|passed\|SKIPPED\|Error" /tmp/out.txt | cut -c1-1500; exit $code
   webkit-probe:
     if: contains(github.event.head_commit.message, '[webkit-probe]')
     runs-on: ubuntu-latest

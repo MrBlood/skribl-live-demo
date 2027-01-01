@@ -3452,9 +3452,9 @@ with app.test_request_context("/"):
                        pad: !document.getElementById('composePad').hidden, post: document.querySelector('[data-compose-post]').getAttribute('aria-disabled') }; }""")
             close_ctx(ctx, pg)
             set_by("everyone")
-            check("A PAGE OPENED BEFORE SHE CLOSED IT still shows him the pen: pressed, the composer says \"That drawing"
+            check("A PAGE OPENED BEFORE SHE CLOSED IT still shows him the pen: pressed, the composer says \"That one"
                   " isn’t open for draw-backs right now.\", kindly and not why, and no Pad opens over it",
-                  had_pen == 1 and stale == {"open": True, "says": "That drawing isn’t open for draw-backs right now.", "pad": False, "post": "true"},
+                  had_pen == 1 and stale == {"open": True, "says": "That one isn’t open for draw-backs right now.", "pad": False, "post": "true"},
                   json.dumps(stale))
 
             # THE TWO RULES AGREE: the composer's reading of "can be drawn back on" and the site's.

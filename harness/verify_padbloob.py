@@ -230,9 +230,9 @@ with sync_playwright() as pw:
             c = b.new_context(**DESK)
             g = c.new_page()
             g.goto(PAD + q)
-            one[what] = g.evaluate("() => [document.getElementById('modeTab').tagName, document.querySelectorAll('.side-pill, .sp-side').length, !!window.skriblSide, document.querySelectorAll('.header .brand').length, document.querySelectorAll('.header #tuneBtn').length]")
+            one[what] = g.evaluate("() => [document.querySelectorAll('.canvas-area > :not(.canvas-wrap):not([hidden])').length, document.querySelectorAll('.side-pill, .sp-side').length, !!window.skriblSide, document.querySelectorAll('.header .brand').length, document.querySelectorAll('.header #tuneBtn').length]")
             c.close()
-        check("...and where the Pad draws for something else there is no pill: the bar says whose it is, one small tab says Pad, nothing there turns, and Tune is in the ⋯ there too", all(v == ["SPAN", 0, False, 1, 0] for v in one.values()), json.dumps(one))
+        check("...and where the Pad draws for something else there is no pill: the bar says whose it is, nothing stands on the paper, nothing there turns, and Tune is in the ⋯ there too", all(v == [0, 0, False, 1, 0] for v in one.values()), json.dumps(one))
 
     @part(2)
     def _():

@@ -768,6 +768,25 @@ try:
         _saidg = {name: ((_said.get(f"pgg{k}") or {}).get("ground"), (_said.get(f"pgg{k}") or {}).get("on_photo"))
                   for k, name in enumerate(_GROWS)}
         _wrongg = {n: (_saidg[n], v[3]) for n, v in _GROWS.items() if _saidg[n] != v[3]}
+        # WHAT TAKES UP THE ROOM (skribl/room.py; Jan 1), on the engine a site runs on: a table's files, and a drawing's own header.
+        _roomsaid = []
+        with _ghost.app_context():
+            _ghost_db.session.execute(_SPg.__table__.insert(), [
+                {"public_id": "pgsong", "title": "a song", "payload_json": {"frames": [{"music": {"data": uuid.uuid4().hex * 20000}}]},
+                 "has_audio": True, "visibility": "public"}])
+            _ghost_db.session.commit()
+            _roomall = _ghost_db.session.execute(_sag.text("SELECT pg_total_relation_size('skribl_posts')")).scalar()
+            _sag.event.listen(_ghost_db.engine, "before_cursor_execute", lambda c, cur, q, *a: _roomsaid.append(" ".join(q.split())))
+            _room = _skg.room_taken()
+            _ghost_db.session.rollback()
+        _roomby = {p["what"]: p for p in _room}
+        check("PostgreSQL: what takes up the room is every byte of the tables there are, a drawing with a song apart from the others and"
+              " counted, and no drawing is opened for it (pg_column_size, which reads a row's header)",
+              sum(p["bytes"] for p in _room) == _roomall and set(_roomby) == {"music", "drawings"} and _roomby["music"]["count"] == 1
+              and _roomby["music"]["bytes"] > 5000 and _roomby["drawings"]["count"] == len(_GROWS)
+              and any("pg_column_size(skribl_posts.payload_json)" in q for q in _roomsaid)
+              and all("payload_json" not in q.replace("pg_column_size(skribl_posts.payload_json)", "") for q in _roomsaid),
+              f"{_room}; {_roomall} in all; {_roomsaid}"[:600])
         check("PostgreSQL: describe_posts answers from the columns where they are (one that disagrees with the drawing"
               " answers), and reads the drawing (#>>, inside the CASE) only where they are NULL",
               not _wrongg, str(_wrongg) or str(_saidg))

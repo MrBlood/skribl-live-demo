@@ -3353,7 +3353,7 @@ their label.
 **Both doors hold it.** The composer's way in (`/p/<id>/drawback`) and the
 post itself (`posts._drawing_back`) each ask the rule again, so a page
 opened before she closed it, or a draw-back begun before and posted after,
-is refused: 403 `drawback_closed`, which the composer says as "That drawing
+is refused: 403 `drawback_closed`, which the composer says as "That one
 isn’t open for draw-backs right now."
 
 **In her own post's ⋯:** a card of its own under the first, "Who can draw
@@ -5031,7 +5031,7 @@ answers peeking, and 8, Moving; the round-two mock
   days, most first, a tie to the newer draw-back; nothing with none; counted by
   the same rules; Home's own for the posts (nobody hidden or muted, nothing
   taken down). One page of at most sixty, so a ranked list never repeats or
-  skips at a seam. One quiet line over it, "Drawings people drew back on most
+  skips at a seam. One quiet line over it, "What people drew back on most
   this week."; empty, "Nothing’s been drawn back on this week yet." and no line
   over nothing. The pick is kept as Following's and Everyone's are; Flows
   plays it and its own pill says so; nothing comes in above it (no "new
@@ -7802,7 +7802,18 @@ Blooby, built").
     (`social.ready()`, as `/healthz` asks), and how quickly pages answer.
   - **Room:** what the database holds (PostgreSQL's own count, or the SQLite
     file's size). Not against the plan: the page cannot read the host's
-    limit (the owner's third pick).
+    limit (the owner's third pick). AND WHAT TAKES IT UP, SINCE JAN 1 (the
+    owner: "How can I tell what takes up most of the room?", and "Yes, put
+    the list on the Room card"): each kind of thing, the most of it first,
+    how much it takes, and a bar that is its share of the whole, in one
+    color, since the longest is the answer. Drawings that have music with
+    them are a line of their own, and how many there are; the others, with
+    their photos; the pictures Home and the Gallery show; drafts; wrapping
+    papers; Bloobs; and everything else last, with whatever is under a
+    hundredth of the whole in it. Skribl says what its own things take
+    (`skribl.room_taken`, docs/INTEGRATION.md): the database's count of its
+    tables, with no drawing opened. Where a database can't say, the card is
+    its one line.
   - **Totals:** people, drawings posted (from the site's own posts: the
     site never reads Skribl's rows, and no seam counts them all), posts
     this week, invites used of made. Nothing about any one person.
@@ -7817,8 +7828,8 @@ Blooby, built").
   phone's own count stands under it (section 152).
 
 Checks: `verify_socialsafety.py` (Settings' panel and the page's first row,
-the 404s, a figure for how quickly pages answer, every word at 4.5:1 and
-every control 44px on the page), `verify_socialauth.py` (the site names
+the 404s, a figure for how quickly pages answer, what takes up the room,
+every word at 4.5:1 and every control 44px on the page), `verify_socialauth.py` (the site names
 itself in the panel and the Invites row; the asks counted in the panel).
 
 ## 144. Your signed-in devices (Dec 20)
@@ -9308,7 +9319,7 @@ appears", each way told the other way round; and nothing wraps them, since they 
 stands on them, for there is nothing to turn to, and their maker is not asked to sign. One longer than its paper goes to nothing at its foot, under the button, and is all there once it is written.
 
 **Everywhere else its picture goes** it is the words already: a quote ("writes itself"), a tile, Activity, a link's picture. To a screen reader a Bloob in front is what it says, then "Play Juno's Bloob", and
-the drawing is described once it is turned to. A tile of one doesn't say how long the drawing behind it took.
+the drawing is described once it is turned to. A tile of one says how many lines it is, and not how long the drawing behind it took (section 179).
 
 **Changed, or posted again**, it opens on the side that is in front. In Make its button is "Edit Bloob", and under it "Its words are in front"; and the one that plays it stands under its words, in the
 room their paper leaves there. Written signed out, Make asks "Post your Bloob?", and it is there when they have come in. In the Studio a piece that is only words so far stands as its words, is called one
@@ -9321,7 +9332,42 @@ the sky itself there now, hour by hour (lib/evening.js `edge`), with a drawing i
 shows over and under it is what the picture stands on: the paper, or in the evening its sky (Skribl's `picture_ground`; `_gallery.html` `plate_ground`), on a tile, a quote and a list's small picture alike.
 The box of one that plays is told of its drawing's own ground (`_post.html` `own_ground`), since a name can make it day.
 
-**Drawing back** is on the drawing behind, where there is one, as on any; there is no pen on a Bloob alone until its own piece (the fifth).
+**Drawing back** on one is section 179.
 
 Checks: `verify_bloobfront.py`, `verify_bloobdoor.py`.
+
+## 179. Drawing back on a Bloob, and what its tile says (Jan 1)
+
+The owner, Dec 31: "Yes", to "Should somebody be able to draw back on a Bloob, with its words faint under their pen?"; and Jan 1, to its film and its pictures: "Yes" (FUTURE.md 6az, the fifth of the five
+pieces, and the last of the fourth).
+
+**Under the pen it is the words**, where they stand on the card, a third as dark as they were written. The pen is under a Bloob as it is under any drawing, on Home, a page, BloobToob and the strip. The
+server writes her words out as the pen's own strokes (Skribl's `bloob_drawing`; `skribl/bloobink.py`), point for point what the page writes, so what lies there, what Make's sheet plays, what is posted and
+everything that ever plays it are a drawing's, and none of them was taught what a word is.
+
+**A paper has two sides, and you draw on the one you are looking at.** Turned over, the pen takes the other. The page says which is up (`posts.js` `sideUp`), `/p/<id>/drawback?side=` answers it and says
+which it gave (`side`), and the post says it again (`draw_back_side`; `posts.under_the_pen`). What is begun on each side waits by itself (`compose.js` `backKey`). Nothing said, it is the side in front.
+Words just for their maker are under nobody's pen, their maker's own either: it is the drawing they are on.
+
+**It plays as hers, then yours**: her words written out in the time they take to read, three seconds at least and eight at most, and never slower than she wrote them (`drawback.overture`; `compose.js`
+`joined` the same), then the drawing at its own pace, resting on both. They are on their own paper in its own color, whatever way they come: Evening is how a paper turns to them. Nobody is told a time for
+them, since a post keeps none of when they were written: "Drawn in 8 sec", and "Mira + Theo · 8 sec" on its button. (Her hand is kept as 0 ms, and that is how a draw-back is known to answer words:
+`drawback.on_words`.) With Two hands on, one on words is kept whole all the same.
+
+**A Bloob's paper is as tall as its words**, so if she adds a line while somebody draws on them, it is another paper than theirs. Theirs is posted as it was drawn: her words, as they are now, are laid on the
+paper it was begun on. Words taken back altogether are no longer there to answer. One longer than its paper is what its card shows of it, going to nothing at the foot.
+
+**Words with a letter no lettering has** (an emoji, a line of Russian) are their own picture under the pen, whole, where they are in front; on a drawing's back they have none, and are what of them a pen wrote.
+Where that is nothing, the pen takes the drawing; and alone, with no picture of them kept, "That one can’t be drawn back on yet."
+
+**Nothing stays on the words.** The pill ("Drawing back on Mira’s") folds by itself once it has been read, where it lies on one; and its button stands at the paper's foot where the top corner has a word in
+it (`lib/drawback.js` `aside`, `clear`). On a drawing both are as they were.
+
+**It is called what it is**: "drew back on your Bloob" in Activity and on a phone's nudge, "Drew back on a Bloob" once hers is gone, "Draw-backs on Mira’s Bloob", "your own Bloob". Where the words hold for
+either, they name neither: "That one isn’t open for draw-backs right now.", "What people drew back on most this week."
+
+**In the Gallery** a tile of a Bloob in front says how many lines it is where a drawing's says how long it took ("Mira Lopez · 3 lines"), as they stand on its paper, the empty ones left out. Counted once, as it
+is kept (`skribl_post_bloobs.lines`); one from before says the lines it was typed in.
+
+Checks: `verify_bloobback.py`.
 

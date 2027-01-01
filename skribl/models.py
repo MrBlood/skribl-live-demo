@@ -1288,7 +1288,8 @@ class SkriblPostBloob(SkriblBase):
     meet first: the words' ("bloob", or "alone" where nothing is drawn behind
     them), or, nothing said, the drawing's. `comes` is by what way they came,
     as `doc_json` has it: for a page of cards, which never reads that (36 KB
-    for a few lines, and up to 800).
+    for a few lines, and up to 800). `lines` is how many they stand in, for a
+    tile to say.
 
     It goes with its post: deletion.py deletes it explicitly, and the ON
     DELETE CASCADE is the net. A post with no words has no row, and a version
@@ -1302,6 +1303,7 @@ class SkriblPostBloob(SkriblBase):
     place = Column(String(16), nullable=True)
     front = Column(String(8), nullable=True)
     comes = Column(String(16), nullable=True)
+    lines = Column(Integer, nullable=True)
     created_at = Column(DateTime(timezone=True),
                         default=lambda: datetime.now(timezone.utc), nullable=False)
 

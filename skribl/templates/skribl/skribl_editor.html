@@ -69,10 +69,10 @@
  <div class="app">
   <div class="header">
     {# ONE brand, four rooms. The mark is the single-row SKRIBL sticker
-       (shared partial, same one the library and player wear); the MODE is a
-       word on a tab that sits on the paper (_skribl_mode_tab.html, the owner's
-       pick of Dec 23; a box beside the mark before that, and the mark's own
-       pen before that). The old per-mode stickers (SKRIBL PAD / FLIP MODE)
+       (shared partial, same one the library and player wear); the MODE is the
+       pill's to say where the paper has two sides, and is said aloud alone where
+       it has one (a word on the paper's own edge was the owner's pick of Dec 23,
+       and theirs to take off, Jan 1). The old per-mode stickers (SKRIBL PAD / FLIP MODE)
        made the two editors read as two different apps. aria-label keeps the
        full name because a mode indicator must still read as one — the
        bare-icon lesson from Flip Mode's history. #}
@@ -215,7 +215,6 @@
   {% with speed_row=not (face or paper or tune), wrap_row=not (face or paper or tune), plays_row='' if (face or paper or tune) else 'pad' %}{% include 'skribl/_skribl_post.html' %}{% endwith %}
 
   <div class="canvas-area{{ ' has-sides' if two_sides }}" role="main">
-  {% if not two_sides %}{% with mode_word='PAD' %}{% include 'skribl/_skribl_mode_tab.html' %}{% endwith %}{% endif %}
   <div class="canvas-wrap">
     <div id="zoomLayer" class="zoom-layer">
     <img id="photoBgImg" class="photo-bg-img" style="display:none" alt="">
@@ -572,13 +571,10 @@
   <script src="{{ skribl_asset('lib/pendingcards.js') }}" defer></script>
   <script src="{{ skribl_asset('lib/drawers.js') }}" defer></script>
   <script src="{{ skribl_asset('lib/headerglass.js') }}" defer></script>
-  {# The pill in the bar, where the paper has two sides (lib/sidepill.js); where it has one, the mode's word on its tab, where it stands on the paper and its
-     colour (lib/modetab.js: it only watches), in lib/papertabs.js's ink (the two tabs a post's picture has on the Post sheet, where a host gives no
-     name, come with the sheet: _skribl_post.html). #}
+  {# The pill in the bar, where the paper has two sides (lib/sidepill.js). (The two tabs a post's picture has on the Post sheet, where a host gives no
+     name, come with the sheet: _skribl_post.html.) #}
   {% if two_sides %}<script src="{{ skribl_asset('lib/sidepill.js') }}" defer></script>{% endif %}
   {% if not (letters or tune) %}<script src="{{ skribl_asset('lib/sidetabs.js') }}" defer></script>{% endif %}
-  {% if not two_sides %}<script src="{{ skribl_asset('lib/papertabs.js') }}" defer></script>{% endif %}
-  {% if not two_sides %}<script src="{{ skribl_asset('lib/modetab.js') }}" defer></script>{% endif %}
   <script src="{{ skribl_asset('lib/autosavepill.js') }}" defer></script>
   <script src="{{ skribl_asset('lib/toolshelf.js') }}" defer></script>
   <script src="{{ skribl_asset('lib/gridoverlay.js') }}" defer></script>

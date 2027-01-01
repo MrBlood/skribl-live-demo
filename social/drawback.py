@@ -56,6 +56,17 @@ long as the two together. NOT IN THE FIRST STEP (said in the mock): a Flip
 with a loop, a page kept underneath or beat timing; drawable() names each
 ("loop", "under", "beat"), so its row offers no pen.
 
+WORDS TOO (the owner's "Yes", Dec 31, to "Should somebody be able to draw back on
+a Bloob, with its words faint under their pen?"; FUTURE.md 6az). A post's own
+words come here as a drawing, every letter a line of the pen's (Skribl's
+bloob_drawing; posts.under_the_pen says which side of a paper somebody is
+answering), so what is above holds of them word for word, and the answer is a
+drawing like any other. Two things are words' own: they are written at the pace
+somebody reads them, up to WORDS_MS, since an answer is to what they say
+(overture); and THEY SAY NO TIME, for a post keeps none of when its words were
+written: their hand is kept as 0 and nobody is told one (hands, posts.hands_said),
+which is also how a draw-back is known to answer words (on_words).
+
 A MALFORMED DRAWING GETS A NO, NEVER A 500 (an outside review's deeper pass,
 Nov 29). These helpers read the answer as a request sends it, before Skribl
 validates anything, and a drawing Skribl stored as it stores it: so every one
@@ -66,6 +77,21 @@ import math
 
 #: How long the original plays before the answer, at most (choice 4's B).
 OVERTURE_MS = 3000
+
+#: ...and somebody's words (WORDS TOO, above), at most: as long as they take to
+#: read, from that up to this.
+WORDS_MS = 8000
+
+
+def overture(original):
+    """How long `original` plays before the answer, in ms, at most: three
+    seconds for a drawing, and for words (Skribl's bloob_drawing says how long
+    those on the paper take to read, `reads`) the time to read them."""
+    reads = original.get("reads")
+    if isinstance(reads, bool) or not isinstance(reads, (int, float)):
+        return OVERTURE_MS
+    return min(WORDS_MS, max(OVERTURE_MS, reads))
+
 
 # ---- TWO HANDS (the owner's "all yes", Nov 25, to the Two Hands mock: its
 # nine answers, A each, and its first step; docs/SOCIAL-SITE.md section 41) ----
@@ -510,7 +536,7 @@ def join(original, answer):
     ops, aps = _points(of), _points(answer["frames"][0])
     otimes = played(ops, original.get("pauseMode"))
     total = otimes[-1] if otimes else 0
-    k = min(1.0, OVERTURE_MS / total) if total > 0 else 1.0
+    k = min(1.0, overture(original) / total) if total > 0 else 1.0
     strokes = []
     for p, at in zip(ops, otimes):
         q = dict(p)
@@ -657,6 +683,15 @@ def hands(original, answer, theirs, owner_id, me_id):
     its pages, so the times are kept and not shown."""
     before = read_hands(theirs) or [[owner_id, _whole(paged_ms(original))]]
     return before + [[me_id, _whole(paged_ms(answer))]]
+
+
+def on_words(post):
+    """Whether a draw-back (the site's row) answers somebody's words, a Bloob,
+    and not a drawing: its first hand says no time (WORDS TOO, above), and the
+    second is the answer's. One drawn on that answer in its turn answers a
+    drawing."""
+    h = read_hands(getattr(post, "hands_json", None))
+    return bool(h) and len(h) == 2 and h[0][1] == 0
 
 
 def read_hands(raw):
