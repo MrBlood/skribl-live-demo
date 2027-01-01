@@ -52,7 +52,7 @@ FAR = 0.11
 #: And what is laid out is counted as it is laid, never after: a record somebody
 #: made by hand could ask for millions of them, and it is this server that lays them.
 MOST = MAX_TOTAL_POINTS // 2
-#: bloobwatch.js's own RUN: how many points in a row one may stand for.
+#: bloobwatch.js's own 24: how many points in a row one may stand for.
 RUN = 24
 #: How long a letter takes to read, in ms: 250 words a minute.
 READ = 45

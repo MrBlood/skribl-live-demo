@@ -2486,7 +2486,7 @@
      * words: text, never markup. */
     var brief = RL && info && !(info.pages > 1) && info.drawn > 0 ? RL.words(info.drawn) : '';
     var ps = brief && Array.isArray(info.parts) ? info.parts : [];
-    var hands = wrote ? brief : ps.length > 3 ? brief + (info.people > 1 ? ' by ' + info.people + ' people' : '') : ps.map(RL.words).join(' + ');
+    var hands = wrote ? brief : ps.length > 3 ? brief + (info.people > 1 ? ' by ' + info.people + ' people' : '') : ps[0] ? ps.map(RL.words).join(' + ') : '';
     var says = (!line || waits) && RL && info && playEl && (info.pages > 1 ? info.pages + ' pages' : brief ? (info.by ? info.by + ' \u00b7 ' : 'drawn in ') + brief : '');
     /* OVER 3 WEEKS (the Studio's sittings, Dec 12): made across days, it
      * says so after its time, and a Flip after its pages (M4, Dec 19), which
