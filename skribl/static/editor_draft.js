@@ -639,7 +639,7 @@ if (typeof loadSkribl === 'function') {
       // Undo's snapshot opens wrapped as it was saved; one with none, unwrapped.
       if (window.SkriblWrapPaper) window.SkriblWrapPaper.restore(data && data.wrap && data.wrap.paper);
       padWrap.forget();   // ...and the paper kept for the drawing that made way is not this one's (above)
-      bloob.laid(data && data.bloob, true, data && data.told, data && data.toldWas);   // ...and the words on its back, or none, and those that say what it shows
+      bloob.laid(data && data.bloob, true, data && data.told, data && data.toldWas, data && data.grows);   // ...and the words on its back, or none, and those that say what it shows
     }
     return r;
   };
@@ -1669,7 +1669,7 @@ function restoreAutosave(data) {
   // The wrap, and the words typed for it, now that its lines and its name are in.
   bringWrapBack(data.wrap);
   wordsBack(data);
-  bloob.laid(data.bloob, false, data.told);
+  bloob.laid(data.bloob, false, data.told, undefined, data.grows);
 
   // The bytes are asked for next (reAddMediaFromStore, below). The route amber
   // is shown by the store lookup when it MISSES, not here: shown at this

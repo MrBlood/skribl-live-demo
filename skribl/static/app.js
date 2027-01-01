@@ -295,16 +295,16 @@ function layoutEditorCanvas() {
   // and any scale above 1 stretched a fixed bitmap and softened every line
   // (Flip allowed 1.4 and was visibly softer than Pad for the same drawing).
   // Now the bitmap grows with the scale, so past 1:1 the lines are drawn
-  // again at the new size, up to CANVAS_RATIO_MAX.
-  const scale = Math.min(availW / authoredW, availH / authoredH);
+  // again at the new size, up to CANVAS_RATIO_MAX. (A paper that is its words' alone is as wide as a 4:3 one: editor_bloob.js, THE PAPER'S SIZE.)
+  const scale = Math.min(availW / authoredW, availH / Math.max(authoredH, window.skriblLeastTall || 0));
   const dpr = window.devicePixelRatio || 1;
   const g = Math.max(1, Math.min(scale, CANVAS_RATIO_MAX / dpr));
   wantCanvasGrowth(g);
   // Grown to what shows, the canvas then takes its bitmap's own size, so the
   // screen shows it pixel for pixel: each rounded on its own, the two were a
   // pixel apart at 1.25x and 2x, and the screen resampled the whole drawing.
-  // (Up to the page's 1/64px, so a 1.25x screen gets the whole pixel too.)
-  const own = g > 1 && g === scale && grownTo(g);
+  // (Up to the page's 1/64px, so a 1.25x screen gets the whole pixel too. Not a words' paper with nothing drawn on it: there is no line to be sharp, and it stays put.)
+  const own = g > 1 && g === scale && grownTo(g) && !(window.skriblLeastTall && !strokes.length);
   const css = (px) => Math.ceil(px / dpr * 64) / 64;
   const dispW = own ? css(canvas.width) : Math.round(authoredW * scale);
   const dispH = own ? css(canvas.height) : Math.round(authoredH * scale);

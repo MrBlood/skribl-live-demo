@@ -29,6 +29,7 @@
   var UP = 1.48, DOWN = 0.77;      // a line's room over its baseline and under it, in capitals: more than Text's, since a Bloob is there to be read
   var LINE = UP + DOWN;
   var EDGE = 0.08;                 // the margin, a share of the paper's width
+  var OVER = 1.7;                  // a paper as tall as its words: what is over them and under them, in capitals
   var LEAST = 16.5;                // a field's letters are never set smaller than this, or an iPhone magnifies the page
   var MOST = 5000;                 // characters
   var TILE = 340;                  // the ink's canvases, each this tall in the page's px
@@ -144,7 +145,7 @@
     field.maxLength = MOST; field.rows = 1; field.spellcheck = true;
     [['autocapitalize', 'sentences'], ['autocorrect', 'on'], ['autocomplete', 'off'], ['writingsuggestions', 'false'], ['enterkeyhint', 'enter'], ['data-gramm', 'false']].forEach(function (a) { field.setAttribute(a[0], a[1]); });
 
-    var W = 0, H = 0, k = 1, f = 1, cap = 0, inner = null;      // the paper; screen px to one of its units; the field's own scale; a capital
+    var W = 0, H = 0, share = 0, near = false, k = 1, f = 1, cap = 0, inner = null;      // the paper; what a letter's size is a share of; screen px to one of its units; the field's own scale; a capital
     var rows = [], cache = {}, tiles = {}, tall = 0, padTop = 0, now = null;
     var still = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
 
@@ -210,11 +211,18 @@
       at.push(x);
       return { glyphs: glyphs, width: x, at: at, type: type, skipped: 0 };
     }
+    /* A PAPER AS TALL AS ITS WORDS, where it is the words' alone (hooks.tall: FUTURE.md 6az, "THE PAPER'S SIZE"; the owner's yes, Dec 31): `least` tall, then a
+     * line more as a line more is written, up to `most`, and past that it scrolls. `as` is 1, or the height a finger pulled it to, which it is never less than;
+     * 0 is a shape somebody picked, and that is the height it is. Only its lower edge moves: what is written over it stays where it was. */
+    function tallest(own, words, was) {
+      var to = Math.ceil(own.as > 1 ? Math.max(own.as, Math.min(own.most, words)) : Math.max(own.least, Math.min(own.most, words)));
+      if (Math.abs(to - H) > .5) { H = to; hooks.grow(H, was); }
+    }
     var laidKey = '';
     function lay() {
       if (!face || !W) return;
-      var text = field.value, pars = text.split('\n'), short = Math.min(W, H), n = 0;
-      cap = Math.max(6, look.size * short); f = Math.max(1, LEAST * CAP / cap);
+      var text = field.value, pars = text.split('\n'), n = 0;
+      cap = Math.max(6, look.size * share); f = Math.max(1, LEAST * CAP / cap);
       var edge = EDGE * W, step = LINE * cap, key = [face.key, cap, f, W, look.align].join('|');
       var fresh = key !== laidKey, dress = [look.weight, inkNow(), look.speed, JSON.stringify([look.his, look.rim]), hooks.paper ? hooks.paper() : ''].join('|');
       if (fresh) {
@@ -251,7 +259,9 @@
         n += s.length + 1;
       });
       cache = used;
-      padTop = Math.max(edge, (H - rows.length * step) / 2);
+      var own = hooks.tall && hooks.tall(), lid = near ? Math.min(edge, OVER * cap) : edge;
+      if (own && own.as) tallest(own, rows.length * step + 2 * OVER * cap, was.length);
+      padTop = Math.max(lid, (H - rows.length * step) / 2);
       tall = Math.max(H, 2 * padTop + rows.length * step);
       rows.forEach(function (r, i) { r.y = padTop + (i * LINE + UP) * cap; });
       // (Words that fit their paper are just as tall as it is on the screen, whose height is a whole px where the drawing's own may not be: they went up by one under a finger.)
@@ -267,7 +277,7 @@
     /* ---- The ink ---- */
     function strokesOf(one) {
       if (!one.strokes) {
-        var p = one.glyphs.length ? T.makePlan({ laid: [{ glyphs: one.glyphs, width: one.width, skipped: 0, x: 0, y: 0 }], font: face.font, print: face.print, size: look.size, speed: look.speed,
+        var p = one.glyphs.length ? T.makePlan({ laid: [{ glyphs: one.glyphs, width: one.width, skipped: 0, x: 0, y: 0 }], font: face.font, print: face.print, size: look.size * share / Math.min(W, H), speed: look.speed,
           canvas: { width: W, height: H }, pen: { color: inkNow(), size: look.weight }, paper: hooks.paper && hooks.paper(), rim: hooks.rim && hooks.rim() }) : { strokes: [], ms: 0 };
         one.strokes = p.strokes; one.ms = p.ms;
         p.strokes.forEach(function (s) { s.even = s.every(function (q) { return q.size === s[0].size; }); });
@@ -290,8 +300,12 @@
       r.one.type.forEach(function (t) { c.font = '400 ' + cap / CAP + 'px ' + FACE.slice(2); c.fillStyle = inkNow(); c.fillText(t.s, t.x * cap, 0); });
       c.restore();
     }
+    // (While a finger has the paper's edge nothing is written out again: the words are only somewhere else, and their ink goes there as it is.)
+    var held = false, inkAt = 0;
     function paint(all) {
       if (!face) return;
+      if (held) { ink.style.transform = 'translateY(' + (padTop - inkAt) * k + 'px)'; return; }
+      ink.style.transform = ''; inkAt = padTop;
       var th = TILE / k, d = Math.min(3, window.devicePixelRatio || 1), top = view.scrollTop / k, seen = view.clientHeight / k || H, on = {}, i;
       for (i = Math.max(0, Math.floor((top - seen / 2) / th)); i * th < Math.min(tall, top + seen * 1.5); i++) on[i] = 1;
       Object.keys(tiles).forEach(function (j) { if (!on[j]) { tiles[j].remove(); delete tiles[j]; } });
@@ -332,6 +346,7 @@
       field.classList.toggle('bl-range', on && a !== b);
       caret.classList.toggle('on', !!p);
       now = place(b);
+      if (!p) { spot = ''; caret.style.height = '0'; }      // (unseen, it is nowhere: left where it was, it hung under the foot of a paper made shorter)
       if (p) {
         var key = [p.x, p.y, k, cap].join();
         caret.style.height = 1.5 * cap * k + 'px';
@@ -393,8 +408,10 @@
       if (Math.abs(by) > 1 && !still.matches && page.animate) page.animate([{ transform: 'translateY(' + by + 'px)' }, { transform: 'none' }], { duration: ms, easing: 'cubic-bezier(.2,.85,.25,1)' });
     }
     // How much of the paper can be seen (null: all of it): the rest is under a phone's keyboard and the tools on it.
+    // (A paper that grows is as tall as it is on its way to being: asked of the one who makes it so, since the words on it are laid out only once it is there.)
+    function high() { return near ? Math.round(hooks.size().height * k) : paper.clientHeight; }
     function seen(px) {
-      var y = view.scrollTop, tallest = paper.clientHeight, to = px != null && px < tallest ? Math.max(60, px) + 'px' : '';
+      var y = view.scrollTop, tallest = high(), to = px != null && px < tallest ? Math.max(60, px) + 'px' : '';
       if (view.style.height === to) return;
       view.style.height = to;
       point(); follow(true); paint();      // (with a drawer up nobody is writing, and the words are still what it is about)
@@ -410,7 +427,7 @@
 
     /* ---- What was done, and taken back ---- */
     var past = [], ahead = [], last = null, lastAt = 0, lastWhy = '';
-    function state() { return { text: field.value, a: field.selectionStart, b: field.selectionEnd, look: JSON.stringify(look) }; }
+    function state() { return { text: field.value, a: field.selectionStart, b: field.selectionEnd, look: JSON.stringify(look), tall: hooks.sized && hooks.sized() }; }
     function note(why) {      // before a change: a run of letters is one step, and a space, a line or a breath begins another
       var t = Date.now(), s = last;
       if (s && (why !== lastWhy || why === 'other' || t - lastAt > 1200)) { past.push(s); if (past.length > 200) past.shift(); }
@@ -422,6 +439,8 @@
       to.push(state()); lastWhy = '';
       field.value = s.text; wear(JSON.parse(s.look));
       try { field.setSelectionRange(s.a, s.b); } catch (e) {}
+      var t = hooks.sized && hooks.sized();
+      if (s.tall && (s.tall.h !== t.h || s.tall.as !== t.as)) hooks.sized(s.tall);
       last = state(); refresh('back');
     }
 
@@ -524,7 +543,7 @@
       var s = hooks.size(), w = paper.clientWidth;
       if (!w || !s.width) return;
       var was = k;
-      W = s.width; H = s.height; k = w / W;
+      W = s.width; H = s.height; share = s.share || Math.min(W, H); near = !!s.share; held = !!s.held; k = w / W;
       if (k !== was) Object.keys(tiles).forEach(function (j) { tiles[j].remove(); delete tiles[j]; });
       if (face) draw('fit'); else refresh('fit');
     }
@@ -659,11 +678,15 @@
       },
       look: function (more, run) { if (!more) return look; var was = state(); Object.assign(look, more); return looked(was, run); },
       // The same for a change made on the look itself (an outline's colour or its width: lib/textlook.js).
-      touched: function (run) { return looked(last || state(), run); }, refresh: refresh,
+      touched: function (run) { return looked(last || state(), run); }, refresh: refresh, state: state,
+      // ...and for the paper under them: `change` is another height, `was` what was before it where that was a moment ago.
+      sized: function (change, was, run) { was = was || state(); change(); return looked(was, run); },
       undo: function () { if (lastWhy && last) { lastWhy = ''; } back(past, ahead); if (hooks.changed) hooks.changed('words'); },
       redo: function () { back(ahead, past); if (hooks.changed) hooks.changed('words'); },
       can: function () { return { undo: past.length > 0, redo: ahead.length > 0 }; },
-      seen: seen,
+      seen: seen, high: high,
+      // The least a paper of its own can be and hold every word of it, in its units.
+      needs: function () { return Math.round((rows.length * LINE + 2 * OVER) * cap); },
       // The top of the paper as it is written, on somebody's own canvas (a draft's small picture, where nothing is drawn).
       picture: function (x) { if (face) { x.lineCap = x.lineJoin = 'round'; rows.forEach(function (r) { if (r.y - 1.6 * cap < H) row(x, r); }); } },
       now: function () { return { rows: rows.map(function (r) { return { a: r.a, b: r.b, x: r.x, y: r.y, at: r.one.at, type: r.one.type.length }; }), cap: cap, k: k, f: f, tall: tall, padTop: padTop, inner: inner, bare: !!(face && face.bare), caret: now, tiles: Object.keys(tiles).length }; }
@@ -679,7 +702,8 @@
    * its own (a tablet's cover) takes no room, and then everything stays where it is.
    * AND A DRAWER IN THE KEYBOARD'S PLACE (the same yes: "Aa puts the styles in the keyboard's place"): the tools stand on it as they do on the
    * keys, and the bar stays, since there is room for it. A paper that fits between the two stands in the middle of the room there is; a
-   * taller one goes on under the tools (.bl-under).
+   * taller one goes on under the tools (.bl-under). ONE THAT GROWS AS IT IS WRITTEN ON SAYS SO (lib/bloobside.js taller), or its sixth line went in
+   * among the tools, and its seventh under them (Apple's own iPhone, Dec 31).
    * IN A FRAME OVER A PAGE (a post's editor) the keyboard is the page's to say, and a frame is told nothing of it: so it is asked of the outermost
    * window there is, and read in this one's own px (lib/textwrite.js outer).
    *   o: { bar, stage, dock }  what moves (the stage holds the paper);  bloob  the one written on;  note(words)  for a report;
@@ -706,7 +730,7 @@
       if (v && (v.offsetTop || framed && W.scrollY !== home)) W.scrollTo(0, home);
     }
     function set(foot, keys, top0) {      // (`top0`: where what can be seen begins, in a frame whose page a phone has moved)
-      var c = document.body.classList, at = within(sheet, o.stage), h = sheet.offsetHeight, y = top0 || 0;
+      var c = document.body.classList, at = within(sheet, o.stage), h = o.bloob.high(), y = top0 || 0;
       var bar = laid(o.bar) + o.bar.offsetHeight, floor = foot - o.dock.offsetHeight - AIR, away = keys && floor - y - bar < LEAST;
       c.toggle('bl-typing', keys); c.toggle('bl-tray', !keys);
       if (away) to(o.bar, -(bar + AIR), true); else to(o.bar, y);

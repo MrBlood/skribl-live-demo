@@ -1,5 +1,5 @@
 /* A drawing's words on the back of its paper (lib/bloob.js). It comes with that file, when a Bloob is wanted, never before. */
-:root { --bl-violet: #7c5cff; --bl-chosen: rgba(124, 92, 255, .28); --bl-quiet-ink: #5c6270; }
+:root { --bl-violet: #7c5cff; --bl-chosen: rgba(124, 92, 255, .28); --bl-quiet-ink: #5c6270; --bl-on-violet: #fff; }
 .bl-view { position: absolute; left: 0; right: 0; top: 0; height: 100%; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; border-radius: inherit; scrollbar-width: none; -webkit-tap-highlight-color: transparent; }
 .bl-view::-webkit-scrollbar { display: none; }
 .bl-page { position: relative; }
@@ -61,6 +61,28 @@ body:is(.on-bloob, .bl-turning) .strip-wrap { -webkit-backdrop-filter: none; bac
 .hs-banner { transition: opacity .2s ease; }
 body.on-bloob .hs-banner { opacity: 0; visibility: hidden; transition: opacity .2s ease, visibility 0s .2s; }
 body:not(.on-bloob) .bl-paper { touch-action: none; }      /* (going by, as the drawing comes back: a finger put down there is the drawing's) */
+/* THE PAPER'S SIZE (lib/bloobside.js). One that is the words' alone stands at the top of its room, and only its lower edge moves: the grip the drawers have, and the
+   name of the shape it is resting at, over the finger. */
+.canvas-area.words-paper { align-items: flex-start; }
+.bl-edge { position: absolute; left: 50%; bottom: 0; width: 132px; height: 30px; margin-left: -66px; cursor: ns-resize; touch-action: none; -webkit-tap-highlight-color: transparent; }
+.bl-edge[hidden] { display: none; }
+.bl-edge::before { content: ''; position: absolute; left: 50%; bottom: 8px; width: 44px; height: 5px; margin-left: -22px; border-radius: 3px; background: rgba(var(--on-canvas-rgb), .36); transition: transform .15s ease, background-color .15s ease; }
+.bl-edge.on::before { background: var(--bl-violet); transform: scaleX(1.27); }
+.bl-edge:focus-visible { outline: none; }
+.bl-edge:focus-visible::before { outline: 2px solid var(--bl-violet); outline-offset: 3px; }
+.bl-says { position: absolute; left: 50%; bottom: 44px; transform: translateX(-50%); padding: 5px 12px; border-radius: 999px; background: var(--accent-fill); color: var(--bl-on-violet); font: inherit; font-size: 14px; font-weight: 600; line-height: 1.2; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .15s ease; }
+.bl-says.on { opacity: 1; }
+body:is(.bl-playing, .bl-under) .bl-edge { opacity: 0; pointer-events: none; }      /* (.bl-under: its foot is under the tools, or the keys) */
+/* (A phone's bar is two px shorter with a take going on and its buttons away: what stands right under it stays where it is.) */
+@media (max-width: 640px) { body.on-bloob .header { min-height: 60px; } }
+.bl-sizes { margin-top: 14px; }
+.bl-sizes[hidden] { display: none; }
+.bl-shapes { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+.bl-shape { display: grid; grid-template-rows: 34px auto; justify-items: center; align-items: center; gap: 5px; min-height: 66px; padding: 7px 2px 6px; border: 0; border-radius: 14px; background: none; color: var(--text-tool-lit); font: inherit; font-weight: 600; font-size: 13px; line-height: 1.15; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.bl-shape[aria-pressed="true"] { background: var(--seg-on-fill); color: var(--seg-on-ink); }
+.bl-shape i { display: block; border: 2px solid currentColor; border-radius: 4px; box-sizing: border-box; }
+.bl-shape svg { display: block; width: 34px; height: 34px; }
+@media (prefers-reduced-motion: reduce) { .bl-edge::before, .bl-says { transition: none; } }
 /* THE TOOLS stand where the drawing's do, and the one set fades into the other. */
 /* (A surface of its own from the first frame, or a browser rounds its words half a dot away once the pen's nib is painted behind them.) */
 .bl-dock { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 4px; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .25s ease, visibility 0s .25s; will-change: transform; }
