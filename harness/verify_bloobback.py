@@ -259,13 +259,12 @@ with sync_playwright() as pw:
         a, c, d = under(back, "bloob"), under(none, "bloob"), under(front)
         check("on a drawing's back, where they have no picture, what a pen wrote of them is there; and where it wrote none of them, the drawing is, and not an empty paper", a[0] == 200 and a[1]["side"] == "bloob" and len(strokes(a[1]["payload"])) > 200 and c[0] == 200 and c[1]["side"] == "skribl" and len(strokes(c[1]["payload"])) == len(strokes(drawing())) and d[1]["side"] == "bloob" and bool(d[1]["payload"]["frames"][0]["photo"]), json.dumps([a[0], a[1].get("side"), c[0], c[1].get("side"), d[1].get("side")]))
         alone, sid = post("Alone, in Russian", russian, **NONE)
-        import skribl.pictures as pictures
-        keep = pictures.sharp_for
+        keep = ink.sharp_for
         try:
-            pictures.sharp_for = lambda public_id: (None, None)      # (none of them was made, or it is not there)
+            ink.sharp_for = lambda public_id: (None, None)      # (none of them was made, or it is not there)
             e, f = under(alone), under(front)
         finally:
-            pictures.sharp_for = keep
+            ink.sharp_for = keep
         check("...and with no picture of them either, in front of a drawing it is the drawing again, and a Bloob alone can't be drawn back on yet, and says so", e[0] == 400 and e[1].get("error") == "drawback_unsupported" and f[0] == 200 and f[1]["side"] == "skribl", json.dumps([e, f[0], f[1].get("side")])[:300])
 
     UP = "() => !!(window.__skriblBoot && (window.__skriblBoot.pad || window.__skriblBoot.flip) && window.SkriblDrawBack && SkriblDrawBack.state())"

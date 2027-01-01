@@ -36,7 +36,9 @@ plays them before something else."""
 import math
 
 from .bloobs import bloob_for
-from .validation import COORD_LIMIT, MAX_BRUSH, MAX_TOTAL_POINTS
+from .describing import describe_posts, read_payload
+from .pictures import sharp_for
+from .validation import COORD_LIMIT, MAX_BRUSH, MAX_TOTAL_POINTS, _payload_ground
 
 #: lib/bloobwatch.js's own: a line's room over its baseline and under it, in
 #: capitals; the margin and the foot of a paper, shares of its width; and the
@@ -220,9 +222,6 @@ def bloob_drawing(public_id, *, viewer_id=None, inline_media=False, on=None):
                    changed since it was begun: they are laid on that one, each line
                    where it stands, and what it has no room for goes to nothing at
                    its foot, as it does on any (_fade)."""
-    from .describing import describe_posts, read_payload
-    from .pictures import sharp_for
-    from .validation import _payload_ground
     post, words = bloob_for(public_id, viewer_id)
     if post is None or not words or words.get("for", "all") != "all":
         return None
