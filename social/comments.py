@@ -677,6 +677,15 @@ def _drop(where):
     site().session().execute(sa.delete(Comment).where(where).execution_options(synchronize_session=False))
 
 
+def hold_comments(ids, to="on"):
+    """COMMENTS' OWN ROWS, IN HAND UNTIL THIS REQUEST ENDS, the oldest first, and read again as they are now; those
+    that are there. To put an answer `on` one, or to `take` it away (posts.hold_post, which says how each is held)."""
+    from .posts import _HOLDS
+    return site().session().execute(
+        sa.select(Comment).where(Comment.id.in_(sorted(ids))).order_by(Comment.id).with_for_update(**_HOLDS[to])
+        .execution_options(populate_existing=True)).scalars().all()
+
+
 def retire(ids, how="deleted"):
     """COMMENTS THAT GO, KINDLY (the comment thread; the owner's yes, Nov 17,
     to "the place stays"): each of `ids` (internal ids) goes, and its words,
@@ -696,6 +705,9 @@ def retire(ids, how="deleted"):
     if not ids:
         return out
     sess = site().session()
+    # IN HAND FIRST, so an answer somebody is writing to one of them this moment is there to be seen, and keeps its
+    # place: it was told it was up, and went with what it answered (until Jan 1).
+    hold_comments(ids, to="take")
     roots = {r[0] if r[0] is not None else r[1] for r in sess.execute(
         sa.select(Comment.parent_id, Comment.id).where(Comment.id.in_(sorted(ids)))).all()}
     rows = {r[0]: r for r in sess.execute(
@@ -1189,7 +1201,9 @@ def register(bp, skribl_blueprint="skribl"):
         parent = answers = to = None
         if body.get("answer_to") is not None:
             got = seen(body.get("answer_to"), me)
-            if (got is None or got["on"].key != on.key or got["c"].taken_down_at is not None
+            asked = {got["top"].id, got["c"].id} if got is not None else ()
+            # (Both in hand before anything is made for it: they may be being taken back this moment.)
+            if (got is None or len(hold_comments(asked)) < len(asked) or got["on"].key != on.key or got["c"].taken_down_at is not None
                     or got["c"].gone is not None or any(c.taken_down_at is not None for c, _ in got["chain"])):
                 # Not there, hidden, taken down, or a place (nothing to reply to).
                 return _json_error("gone", 404)

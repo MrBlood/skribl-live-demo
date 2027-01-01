@@ -2033,7 +2033,8 @@ Three mean the drawing, whichever version they name, its newest and the earlier 
 it: an operator's call (`require_author=False`), a report, and a delete or a
 `set_post_visibility` with the drawing's own key, where it is still its key (a browser
 that never heard the answer to its own change has only the id from before it). A play of
-one kept whole is its own.
+one kept whole is its own; fetched to be changed (`?for=edit`, `?for=wrap`), either kind
+is answered with the newest, whose `id` is what the change is then saved to.
 
 **Two things at once to one drawing go one after the other.** Whatever writes to a posted
 drawing (a change, a delete, who may see it, its description, its wrap, a play being

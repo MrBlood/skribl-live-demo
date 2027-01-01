@@ -9410,15 +9410,17 @@ what was just saved is in the draft. Taken down: it is the drawing the post has 
 **Nobody else waits**: a heart, a comment, a quote, a repost and a play of anything else go on as they did. And nobody waits for a slow phone: a change is here whole before the post is taken.
 
 **What is put on a post as it goes** (a comment, drawn or not, or a quote) is there before it and goes with it, or is told that the post has gone; no drawing is left up on a post that isn't there. The six
-small switches on a post (the eye, who can draw back, quote or comment, take my drawing out, hide a draw-back) are told so too, where they said the site was resting.
+small switches on a post (the eye, who can draw back, quote or comment, take my drawing out, hide a draw-back) are told so too, where they said the site was resting. An answer to a comment the same: written as
+the comment is taken back, it is there, under its place (`comments.hold_comments`), or told that it has gone. It had been told it was up, and went with the comment.
 
-**From a page that was open since before a change**: the drawing's Delete, its eye and its words do nothing and say that it has gone, where a Delete could take the drawing a post has by now. What an admin
-is asked about is the post, and Take it down hides all of it, though somebody had drawn back on it and the version they answered is kept.
+**From a page that was open since before a change**: the drawing's Delete, its eye and its words do nothing and say that it has gone, where a Delete could take the drawing a post has by now. Wrap it again
+and Edit open the drawing as it is now, and save to that. What an admin is asked about is the post, and Take it down hides all of it, though somebody had drawn back on it and the version they answered is kept.
 
 **Somebody who deletes their account** takes along what they were making in another tab: their own row goes before their drawings do, and waits for whatever names them (`accounts.delete_person`).
 
-**The order, for whoever adds a button**: a post's row first (a post before the draw-backs on it), then what is kept beside it, then its drawing's. `hold_post(id, to=…)` says what for: to `change` it, to `take`
-it away, to `answer` it, or to put something `on` it, each as little as will do.
+**The order, for whoever adds a button**: a post's row first, an older post's before that of what hangs on it (a quote, a draw-back), then what is kept beside it, then its drawing's. `hold_post(id, to=…)` says
+what for: to `change` it, to `take` it away, to `answer` it, or to put something `on` it, each as little as will do. A POST THAT GOES IS TAKEN IN TWO STEPS (`drop_post`): in hand, what hangs on it lets go of it,
+and only then is nobody let near it. Somebody saving a quote of it has that one's row, and PostgreSQL may ask for this one on their behalf, to see that it is there: of any row written twice in one request.
 
 **All of a change, or none of it.** One that is refused (a song that can't be read) had kept its new words, and told the people they named, while its maker read that nothing was saved.
 
