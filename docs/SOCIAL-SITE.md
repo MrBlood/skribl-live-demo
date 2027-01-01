@@ -9391,5 +9391,8 @@ Bloob's foot, which goes with its width, they stand as low as it takes. A drawin
 **Where nothing rises**: on words on a drawing's back, which are there to be read; where its maker keeps drawing back to people they follow, for anybody else; and in full screen, whose band has Play and
 Restart.
 
+**The strip of draw-backs holds what is its own** (`.db-row`, `position: relative`). What stands over a tile, and the words only a screen reader says, had been held by the page: four draw-backs made it wider than
+a phone, and the bar with Draw back in it was under the screen. Anything here that slides sideways wants the same.
+
 Checks: `verify_bloobback.py` 11.
 

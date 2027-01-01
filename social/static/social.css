@@ -3154,6 +3154,9 @@ a.post-face { text-decoration: none; }
      came to rest with its first plate on the screen's edge (the walkthrough,
      Nov 19: at three draw-backs, 0 from the edge where the page keeps 16). */
   scroll-padding-inline: 16px;
+  /* And what stands over its tiles, and the words only heard, is held by the row: held by the page, four draw-backs made the page wider than the phone, and
+     everything that stands at its foot went with it (live until Jan 1). */
+  position: relative;
 }
 .db-row::-webkit-scrollbar { display: none; }
 .db-tile { flex: none; width: 132px; display: flex; flex-direction: column; gap: 4px; color: var(--ink);
