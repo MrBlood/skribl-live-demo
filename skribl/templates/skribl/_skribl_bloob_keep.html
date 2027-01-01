@@ -90,7 +90,9 @@
        place(), put(at)     where their maker slid their name to, or null
        front(), face(to)    which side is in front, "bloob" or "skribl"; and put
                        there by somebody
-       alone()         words, and nothing drawn beside them, where a post takes them
+       alone()         words, and nothing drawn beside them, where a post takes them;
+                       mine(), whether they were said to be just for their maker
+                       while there was (the sheet says what a post makes of that)
        seen(w)         WHAT A POST SENDS IS A PICTURE OF WHAT IS IN FRONT: where that
                        is its words, they, as they are read, a canvas w px wide, for
                        its card, its small one and its sharp one. So they are there
@@ -216,6 +218,7 @@ window.SkriblBloobKeep = function (ed) {
       if (to !== told) { told = to; stir(); }
     },
     who: function () { return mine && !ed.bare() ? 'me' : 'all'; },
+    mine: function () { return mine; },
     alone: alone,
     front: function () {
       if (!words || mine && !ed.bare()) return 'skribl';

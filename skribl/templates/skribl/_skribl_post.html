@@ -132,6 +132,8 @@
             where somebody is about to post, never found out after. Shown only
             where there are some (lib/postsheet.js). #}
         {% if two_sides|default(false) and not bloob_goes|default(false) %}<p class="post-bloob" id="postBloob" hidden>Your Bloob stays with you. It can&rsquo;t go in a post yet.</p>{% endif %}
+        {#- ...AND WORDS THAT WERE JUST FOR THEIR MAKER ON THE BACK OF A DRAWING, WITH THE DRAWING GONE: alone, they are all there is to post, and for everybody. Said, never done unsaid. #}
+        {% if bloob_goes|default(false) %}<p class="post-bloob" id="postBloobWas" hidden>You kept these just for you. In a post, anyone can read them.</p>{% endif %}
         {# ADDED TO A POST (compose mode), the host's composer already has the
            words for the post, so the sheet asks no title: the field stays in
            the page, hidden, because both editors read it, and the host titles

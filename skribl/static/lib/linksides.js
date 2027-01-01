@@ -99,9 +99,11 @@
     }
   }).observe(line, { attributes: true, attributeFilter: ['hidden'] });
   bar.addEventListener('click', function (e) {
-    var b = up && e.target.closest && e.target.closest('button'), P = words();
-    if (!b || !P) return;
-    if (b === play) P.toggle();
+    var b = e.target.closest && e.target.closest('button'), P = words(), T = tabs._two;
+    // (Words in front that are still on their way: the press is theirs, kept until they are here, and the drawing under their picture does not stir.)
+    if (b && !P && T && T.begin && T.side() === 'bloob' && (b === play || b === again)) T.begin().then(function (q) { if (q) q.play(); });
+    else if (!up || !b || !P) return;
+    else if (b === play) P.toggle();
     else if (b === again) { P.seek(0); P.play(); }
     else if (b === loop) P.setLoop(!P.looping());
     else return;

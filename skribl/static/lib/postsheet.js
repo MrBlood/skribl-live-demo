@@ -778,7 +778,7 @@
      * sheet asks who they are for, "Goes with it" or "Just for me", and its
      * picture has the paper's own two tabs, so they are read over as they
      * will be. Where they do not, one line says that they stay. */
-    var staysLine = $('postBloob'), forRow = $('postItsBloob'), forSeg = $('postItsBloobSeg'), forHint = $('postItsBloobHint');
+    var staysLine = $('postBloob'), wasLine = $('postBloobWas'), forRow = $('postItsBloob'), forSeg = $('postItsBloobSeg'), forHint = $('postItsBloobHint');
     function keeper() { return cfg.bloob ? cfg.bloob() : null; }
     function forSay(who) {
       forSeg.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-who') === who); });
@@ -793,6 +793,7 @@
     function syncBloob() {
       var B = keeper(), any = !!(B && B.kept()), alone = any && B.alone();
       if (staysLine) staysLine.hidden = !any;
+      if (wasLine) wasLine.hidden = !alone || !B.mine();
       sheet.classList.toggle('is-words', alone);
       ofDrawing.forEach(function (r) { if (r) r.hidden = alone; });
       if (forRow) {

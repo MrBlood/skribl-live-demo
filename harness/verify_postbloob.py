@@ -382,7 +382,7 @@ def _():
             d = skribl.list_drafts(mira[1])
             newest = (d["items"] if isinstance(d, dict) else d)[0]
         kept = MIRA.get(f"/api/drafts/{newest['id']}").get_json()["payload"]
-        check(f"back to the Studio, the piece has them ({who}), as a draft keeps words, and who they were for, and the post has gone with its own", r.status_code == 200 and kept.get("bloob") == {"v": 1, "text": "Kept through it all, " + who, "look": LOOK, "for": who} and rows(sid) == [] and sid_of(pid) is None, json.dumps([r.status_code, kept.get("bloob")])[:400])
+        check(f"back to the Studio, the piece has them ({who}), as a draft keeps words, who they were for and that they are its back, and the post has gone with its own", r.status_code == 200 and kept.get("bloob") == {"v": 1, "text": "Kept through it all, " + who, "look": LOOK, "for": who, "front": "skribl"} and rows(sid) == [] and sid_of(pid) is None, json.dumps([r.status_code, kept.get("bloob")])[:400])
     pid, sid, a = MIRA.share({"words": "None", "payload": pad()})
     MIRA.post(f"/p/{pid}/studio", {})
     with app.test_request_context("/"):
