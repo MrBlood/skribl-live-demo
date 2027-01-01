@@ -15,6 +15,8 @@ pickable or expandable too", and their yes to how it was drawn, Dec 31). Only wh
    8. WITHOUT A MOUSE: the edge is a slider, with a name, a value in words, and keys.
    9. ON A PHONE WITH ITS KEYS UP: the line being written is over the tools, however long the poem; the tools stand on the page, with none of the paper in among
       them; and a shape picked in Size's drawer is stood by its own height.
+  10. WHOSE PAPER IT IS IS SAID WITH IT: an older drawing in a shape of its own, with words on its back, stands as it did on both its sides; and a page opened
+      before an update, its files the new ones, goes on as it was.
 
 A site of its own (harness/namesite.py). BLOOBPAPER_ONLY=<n>[,<m>] runs those parts; BLOOBPAPER_ENGINE asks another engine.
 """
@@ -34,7 +36,7 @@ HERE = "() => !!window.SkriblSides && !!(window.__skriblBoot && window.__skriblB
 SCRIPTS = lambda u: ".js" in u and not any(k in u for k in ("chromefit", "canvassizes"))      # noqa: E731
 # Where it stands and how tall it is; its own units; what kind of height; a capital on the screen; what there is to scroll; the words' middle, off the paper's.
 AT = """() => { const r = canvasWrap.getBoundingClientRect(), b = document.querySelector('.header').getBoundingClientRect(), n = SkriblSides.words.now(), v = document.querySelector('.bl-view'), t = n.rows, g = document.querySelector('.bl-edge'), k = (bloob.kept() || {}).look;
-  return { top: +(r.top - b.bottom).toFixed(1), y: +r.top.toFixed(1), wide: +r.width.toFixed(1), tall: canvasWrap.offsetHeight, units: [authoredW, authoredH], grows: bloob.grows(), cap: +(n.cap * n.k).toFixed(2), scroll: v.scrollHeight - v.clientHeight,
+  return { top: +(r.top - b.bottom).toFixed(1), y: +r.top.toFixed(1), wide: +r.width.toFixed(1), tall: canvasWrap.offsetHeight, units: [authoredW, authoredH], grows: bloob.grows(), cap: +(n.cap * n.k).toFixed(2), scroll: v.scrollHeight - v.clientHeight, over: v.scrollHeight - canvasWrap.clientHeight,
     mid: t.length ? +((t[0].y - 1.48 * n.cap + t[t.length - 1].y + .77 * n.cap) / 2 * n.k - canvasWrap.offsetHeight / 2).toFixed(1) : null, edge: !!g && !g.hidden && g.getClientRects().length > 0, side: SkriblSides.side(),
     kept: k ? +(k.size * Math.min(authoredW, authoredH)).toFixed(2) : null, text: (bloob.kept() || {}).text || '' }; }"""
 # At every frame, by its own clock: the paper's top, its height, and where its first line stands.
@@ -229,7 +231,7 @@ with sync_playwright() as p:
             got = {}
             for name, by in (("16:9", 9 / 16), ("4:3", 3 / 4), ("1:1", 1), ("9:16", 16 / 9)):
                 row, at = size(s, name), s.pg.evaluate(AT)
-                got[name] = [row[2] == name, abs(at["units"][1] - units * by) <= 1, abs(at["tall"] / at["wide"] - by) < .006, at["units"][0] == units, abs(at["kept"] - was["kept"]) <= .02, at["scroll"] == 0]
+                got[name] = [row[2] == name, abs(at["units"][1] - units * by) <= 1, abs(at["tall"] / at["wide"] - by) < .006, at["units"][0] == units, abs(at["kept"] - was["kept"]) <= .02, at["over"] <= 1]      # (a tall one goes on under the drawer, and can be moved there)
             back, at = size(s, "As you write"), s.pg.evaluate(AT)
             check(f"{where}: Size has the letters' own and the paper's five, the one it is pressed; each shape is that shape, as wide as it was, and no letter kept as another size",
                   first == ["Letters", True, "As you write"] and all(all(v) for v in got.values()), json.dumps([first, got]))
@@ -386,4 +388,69 @@ with sync_playwright() as p:
               json.dumps([{n: [x["bar"], x["top"], x["foot"], x["tools"][0], x["under"], x["among"]] for n, x in got.items()}, fits]))
         s.ctx.close()
 
-    R.end(10)
+    @part(10)
+    def _():
+        BOX = "() => { const r = document.querySelector('.canvas-wrap').getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map((v) => +v.toFixed(1)); }"
+        LINE = [{"x": 100 + i * 20, "y": 200 + i * 5, "color": "#7c5cff", "size": 9, "t": i * 16} for i in range(20)]
+        WORDS_ = {"v": 1, "at": 5, "text": "Kept all the same", "look": {"style": "print", "size": .06, "align": "center"}}
+        for where, kw in (("a phone", PHONE), ("a computer", DESK2)):
+            got = {}
+            for name, more in (("bare", {}), ("words", {"bloob": WORDS_})):
+                # (900 by 500, and 816 by 540: no shape the Pad has, and the second as wide as one a Bloob's paper is)
+                for size_ in ((900, 500), (816, 540)):
+                    said = json.dumps({"version": 1, "savedAt": "2026-12-01T00:00:00.000Z", "strokes": LINE, "strokeGroups": [20], "canvasSize": {"cssWidth": size_[0], "cssHeight": size_[1], "pixelRatio": 1, "backingWidth": size_[0], "backingHeight": size_[1]}, **more})
+                    s = See(b, before=lambda q: q.ctx.add_init_script("if (!localStorage.getItem('put')) { localStorage.setItem('put', '1'); localStorage.setItem('skribl_autosave_v1', " + json.dumps(said) + "); }"), **kw)
+                    s.pg.goto(BASE + DRAWN)
+                    ready(s, DRAWN)
+                    got[name, size_] = [s.pg.evaluate(BOX)]
+                    if more:
+                        s.pg.click('.sp-side[data-side="bloob"]')
+                        s.pg.wait_for_function("() => window.SkriblSides && !SkriblSides.moving() && SkriblSides.side() === 'bloob'", timeout=20000)
+                        s.pg.wait_for_timeout(350)
+                        at = s.pg.evaluate(AT)
+                        got[name, size_] += [s.pg.evaluate(BOX), at["edge"], at["kept"] / min(size_), s.pg.evaluate("() => 'grows' in JSON.parse(localStorage.getItem('skribl_autosave_v1'))")]
+                    s.ctx.close()
+            ok = all(got["words", z][:2] == [got["bare", z][0]] * 2 and got["words", z][2] is False and abs(got["words", z][3] - .06) < .0005 and got["words", z][4] is False for z in ((900, 500), (816, 540)))
+            check(f"{where}: an older drawing in a shape of its own, words on its back: it stands where it does without them, on both its sides, has no edge to pull, and its letters are the size they were", ok, json.dumps({f"{k[0]} {k[1]}": v for k, v in got.items()}))
+
+        # By the Bloob's own door: a drawing like that one, from its first frame; and words alone, kept before they had a paper of their own.
+        seen = {}
+        for name, size_, lines, groups in (("a drawing", (900, 500), LINE, [20]), ("words alone", (531, 944), [], [])):
+            said = json.dumps({"version": 1, "savedAt": "2026-12-01T00:00:00.000Z", "strokes": lines, "strokeGroups": groups, "canvasSize": {"cssWidth": size_[0], "cssHeight": size_[1], "pixelRatio": 1, "backingWidth": size_[0], "backingHeight": size_[1]}, "bloob": WORDS_})
+            s = See(b, before=lambda q: q.ctx.add_init_script("if (!localStorage.getItem('put')) { localStorage.setItem('put', '1'); localStorage.setItem('skribl_autosave_v1', " + json.dumps(said) + "); localStorage.setItem('skribl.shape.v1.pad', '" + json.dumps({"w": size_[0], "h": size_[1], "ink": bool(lines)}) + "'); }"), **PHONE)
+            held = Held(s.pg, SCRIPTS)
+            s.pg.goto(BASE + WORDS, wait_until="commit")
+            s.pg.wait_for_function("() => document.documentElement.classList.contains('skribl-fit') && performance.getEntriesByName('first-contentful-paint').length > 0", polling=30)
+            first = s.pg.evaluate(BOX)
+            held.go()
+            ready(s)
+            at = s.pg.evaluate(AT)
+            seen[name] = [first, s.pg.evaluate(BOX), at["edge"], at["units"], at["grows"], round(at["kept"] / min(size_), 4)]
+            s.ctx.close()
+        check("come back to by the Bloob's own door, a drawing like that stands where it will from its first frame; and words alone, kept before they had a paper of their own, have one now, in the shape it was", seen["a drawing"][0] == seen["a drawing"][1] and seen["a drawing"][2] is False
+              and seen["words alone"][0] == seen["words alone"][1] and seen["words alone"][2] and seen["words alone"][3] == [531, 944] and seen["words alone"][4] == 0 and all(v[5] == .06 for v in seen.values()), json.dumps(seen))
+
+        def older(route):
+            """The page as it was the day before its paper had a size of its own: its keeper knows nothing of one."""
+            a = route.fetch()
+            text, n = a.text(), 0
+            for name in ("resized", "door", "grows", "own"):
+                i = text.index(f"    {name}: function")
+                text, n = text[:i] + text[text.index("\n", i) + 1:], n + 1
+            i = text.index("if (sizes && (fresh || ")      # (...nor its first frame)
+            text = text[:i] + "if (0) " + text[text.index("{", text.index("p.h === H", i)):]
+            route.fulfill(status=a.status, headers={k: v for k, v in a.headers.items() if k.lower() not in ("content-encoding", "content-length")}, body=text)
+        was = len(ERRS)
+        s = See(b, before=lambda q: q.ctx.route("**/skribl-pad*", older), **PHONE)
+        s.pg.goto(BASE + WORDS, wait_until="commit")
+        ready(s)
+        write(s, "Nobody asked the heron")
+        s.pg.wait_for_timeout(1500)
+        kept = s.pg.evaluate("() => [typeof bloob.own, (bloob.kept() || {}).text, JSON.parse(localStorage.getItem('skribl_autosave_v1') || '{}').bloob, SkriblSides.side(), SkriblSides.words.can().undo]")
+        s.pg.evaluate("() => document.getElementById('blUndoBtn').click()")
+        s.pg.wait_for_timeout(200)
+        undone = s.pg.evaluate("() => SkriblSides.words.field.value")
+        check("a page opened before an update, its files the new ones: words are written on it, kept, and taken back, as they were", kept[:2] == ["undefined", "Nobody asked the heron"] and (kept[2] or {}).get("text") == "Nobody asked the heron" and kept[3:] == ["bloob", True] and undone != "Nobody asked the heron" and len(ERRS) == was, json.dumps([kept, undone, ERRS[was:]]))
+        s.ctx.close()
+
+    R.end(11)

@@ -9287,7 +9287,7 @@ own: opened by a Bloob's door, with nothing drawn on it. It is Skribl's (`editor
 - Each is a step of Undo. The edge is a slider to a screen reader, its height said in words, with keys.
 - Turned over with nothing written it is a paper to draw on, in the shape a drawing begins in. Turned over with words it stays as it is; drawn on, it keeps its size, and the edge and the shapes go.
 
-What is kept and posted is the drawing's own `canvasSize`, and `grows` beside it (1, or the height it was pulled to), so every page that shows a drawing shows this one at its own height.
+What is kept is the drawing's own `canvasSize`, which a post carries as it does any drawing's, so every page that shows a drawing shows this one at its own height; and `grows` beside it (1; the height it was pulled to; or 0, a shape that was picked), which is said of no other paper, and is how one is known when it is come back to. (A post does not say it yet: that comes with posting one.)
 
 Checks: `verify_bloobpaper.py`.
 
