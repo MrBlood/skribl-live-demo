@@ -689,7 +689,14 @@ def _():
                               lambda said, m: said != [200, 200] and "refused" or strays() and "a drawing left" or len(rows("select 1 from social_posts")) != (other != "deleted") and "a post left, or one too few")
                 bad.update(b_)
                 met += m
-    check("somebody deletes their post, or sends it back to their Studio, as somebody else deletes or changes what hangs on it, a draw-back or a quote: both are done, whoever was first", not bad and met == 48, say([met, bad]))
+    def both_hers():
+        pid = posted(juno, {"words": "A house", "payload": drawing()})
+        return pid, posted(juno, {"words": "Look", "quote": pid, "payload": ROSE})
+    b_, m = pairs("her own quote of it, both back to the Studio", both_hers, lambda m: press(juno, f"/p/{m[0]}/studio", {}), lambda m: press(juno, f"/p/{m[1]}/studio", {}),
+                  lambda said, m: said != [200, 200] and "refused" or strays() and "a drawing left" or rows("select 1 from social_posts") and "a post left" or len(left()[2]) != 2 and "not two drafts", whens=("reads", "holds", "writes", "done"))
+    bad.update(b_)
+    met += m
+    check("somebody deletes their post, or sends it back to their Studio, as somebody else deletes or changes what hangs on it, a draw-back or a quote; or as their own quote of it goes back too: both are done, whoever was first", not bad and met == 56, say([met, bad]))
 
     # The small switches, as the post they are on goes.
     alone = lambda: (posted(juno, {"words": "A house", "payload": drawing()}),)      # noqa: E731
@@ -763,20 +770,26 @@ def _():
             met += m
     check("a comment with a heart, a drawing, a name, a bookmark, a repost and a quote on it is taken back, by its author or from the post, or hidden, or taken down, as its post goes, or its maker's account: nobody is refused, and nothing of it is left", not bad and met >= 24, say([met, bad]))
 
-    def under(a_place):
-        """Kit's comment, and two answers of Zoe's under it; or the one he took back, its place there for the two of them."""
+    def under(*said):
+        """A comment of Kit's that he has taken back, its place there for the answers of Zoe's under it."""
         pid = posted(juno, {"words": "A house", "payload": drawing()})
         press(kit, f"/p/{pid}/comments", {"words": "Hm."})
         top = rows("select public_id from social_comments")[0][0]
-        two_ = [press(zoe, f"/p/{pid}/comments", {"words": w_, "answer_to": top}) and w_ for w_ in ("One", "Two")]
-        a_place and press(kit, f"/c/{top}/delete", {})
-        return pid, *[rows("select public_id from social_comments where words = ?", w_)[0][0] for w_ in two_]
+        for w_ in said:
+            press(zoe, f"/p/{pid}/comments", {"words": w_, "answer_to": top})
+        press(kit, f"/c/{top}/delete", {})
+        return pid, *[rows("select public_id from social_comments where words = ?", w_)[0][0] for w_ in said]
     both_back = lambda said, m: said != [200, 200] and "refused" or rows("select 1 from social_comments") and "a place with nothing under it"      # noqa: E731
-    bad, met = pairs("the two under a place", lambda: under(True), lambda m: press(zoe, f"/c/{m[1]}/delete", {}), lambda m: press(juno, f"/c/{m[2]}/delete", {}), both_back, of="social_comments")
-    b_, m = pairs("one of the two under a place, and the post", lambda: under(True), lambda m: press(zoe, f"/c/{m[2]}/delete", {}), lambda m: press(juno, f"/p/{m[0]}/delete", {}),
+    bad, met = pairs("the two under a place", lambda: under("One", "Two"), lambda m: press(zoe, f"/c/{m[1]}/delete", {}), lambda m: press(juno, f"/c/{m[2]}/delete", {}), both_back, of="social_comments")
+    b_, m = pairs("one of the two under a place, and the post", lambda: under("One", "Two"), lambda m: press(zoe, f"/c/{m[2]}/delete", {}), lambda m: press(juno, f"/p/{m[0]}/delete", {}),
                   lambda said, m: said[1] != 200 and "refused" or said[0] not in (200, 404) and "not a true answer" or nothing(), of="social_comments")
     bad.update(b_)
     check("the last two answers under a place are taken back at once, and one as the post goes: both, and the place with them", not bad and met + m >= 9, say([met + m, bad]))
+    ROSY = {"words": "And", "payload": ROSE}
+    bad, met = pairs("the last under a place, and an answer to it", lambda: under("One"), lambda m: press(juno, f"/p/{m[0]}/comments", {**ROSY, "answer_to": m[1]}), lambda m: press(zoe, f"/c/{m[1]}/delete", {}),
+                     lambda said, m: said[1] != 200 and "refused" or said[0] not in (200, 404) and "not a true answer" or len(rows("select 1 from social_comments where words = 'And'")) != (said[0] == 200) and "told it is up, and it is not"
+                     or said[0] == 404 and rows("select 1 from social_comments") and "a place with nothing under it" or strays() and "left up in no place", of="social_comments")
+    check("the last answer under a place is taken back as somebody answers it: theirs is there, or they are told that it has gone", not bad and met >= 2, say([met, bad]))
 
     def somebody(posts=True):
         k = next(n)
@@ -839,6 +852,20 @@ def _():
         posted(w, {"words": "Look", **({"quote": pid} if quoting == "it" else {"quote_comment": rows("select public_id from social_comments")[0][0]})})
         posted(w, {"words": "", "draw_back": pid, "payload": ROSE})
         return w, pid
+    def answered():
+        """Something they said, answered by Zoe, and taken back since; they had hearted her answer."""
+        k = next(n)
+        w = person(f"goes{k}", f"Goes {k}")
+        pid = posted(juno, {"words": "A house", "payload": drawing()})
+        press(w, f"/p/{pid}/comments", {"words": "Hm."})
+        top = rows("select public_id from social_comments")[0][0]
+        press(zoe, f"/p/{pid}/comments", {"words": "One", "payload": ROSE, "answer_to": top})
+        c = rows("select public_id from social_comments where words = 'One'")[0][0]
+        press(w, f"/c/{c}/like", {"liked": True}), press(w, f"/c/{top}/delete", {})
+        return w, c
+    b_, both["an answer to what they had said"] = pairs("an answer to what they had said", answered, lambda m: press(zoe, f"/c/{m[1]}/delete", {}), lambda m: leaves(m[0]),
+                                                        lambda said, m: left_of(said, m) or said[0] != 200 and "refused" or strays() and "left up in no place", of="social_comments")
+    bad.update(b_)
     for quoting in ("it", "what was said on it"):
         b_, both[f"a post they quoted ({quoting}) and drew back on"] = pairs(f"a post they quoted ({quoting}) and drew back on", lambda: twice_on(quoting), lambda m: press(juno, f"/p/{m[1]}/delete", {}), lambda m: leaves(m[0]),
                                                                        lambda said, m: left_of(said, m) or (said[0] != 200 and "refused"), whens=("holds", "writes"))

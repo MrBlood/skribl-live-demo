@@ -681,14 +681,28 @@ def _drop(where):
     site().session().execute(sa.delete(Comment).where(where).execution_options(synchronize_session=False))
 
 
-def hold_comments(ids, to="on"):
+def hold_comments(ids, to="change"):
     """COMMENTS' OWN ROWS, IN HAND UNTIL THIS REQUEST ENDS, the oldest first, and read again as they are now; those
-    that are there. To put an answer `on` one, or to `take` it away (posts.hold_post, which says how each is held).
+    that are there. To `answer` one (any number at once; whoever is taking one back in that conversation waits, and
+    they for that), to `change` it, or to `take` it away (posts.hold_post, which says how each is held).
     AFTER ANY POST'S ROW, always: the one it is on, and the ones that quote it."""
     from .posts import _HOLDS
     return site().session().execute(
         sa.select(Comment).where(Comment.id.in_(sorted(ids))).order_by(Comment.id).with_for_update(**_HOLDS[to])
         .execution_options(populate_existing=True)).scalars().all()
+
+
+def _in_hand(where):
+    """Every comment `where` names, in hand to be changed, the oldest first, in one go."""
+    from .posts import _HOLDS
+    site().session().execute(sa.select(Comment.id).where(where).order_by(Comment.id).with_for_update(**_HOLDS["change"])).all()
+
+
+def hold_said(person_id):
+    """EVERY COMMENT THAT NAMES SOMEBODY, in hand in one go, before any of them goes (accounts.delete_person): what they
+    said, with the whole conversations it is in (retire), what was said on what they showed, and the answers to them."""
+    theirs = sa.select(sa.func.coalesce(Comment.parent_id, Comment.id)).where(Comment.person_id == person_id)
+    _in_hand(sa.or_(Comment.owner_id == person_id, Comment.to_person_id == person_id, Comment.id.in_(theirs), Comment.parent_id.in_(theirs)))
 
 
 def retire(ids, how="deleted"):
@@ -717,8 +731,7 @@ def retire(ids, how="deleted"):
         sa.select(Comment.parent_id, Comment.id).where(Comment.id.in_(sorted(ids)))).all()}
     # THE WHOLE CONVERSATION IN HAND, the oldest first, as everybody takes comments: a place above one of them may
     # go too (UP THE WAY, below), and somebody may be taking back the other one under it, or the post.
-    sess.execute(sa.select(Comment.id).where(sa.or_(Comment.id.in_(sorted(roots)), Comment.parent_id.in_(sorted(roots))))
-                 .order_by(Comment.id).with_for_update(key_share=True)).all()
+    _in_hand(sa.or_(Comment.id.in_(sorted(roots)), Comment.parent_id.in_(sorted(roots))))
     # AND THEN NOBODY NEAR THESE, so an answer somebody is writing to one of them this moment is there to be seen, and
     # keeps its place: it was told it was up, and went with what it answered (until Jan 1).
     hold_comments(ids, to="take")
@@ -1214,8 +1227,9 @@ def register(bp, skribl_blueprint="skribl"):
         if body.get("answer_to") is not None:
             got = seen(body.get("answer_to"), me)
             asked = {got["top"].id, got["c"].id} if got is not None else ()
-            # (Both in hand before anything is made for it: they may be being taken back this moment.)
-            if (got is None or len(hold_comments(asked)) < len(asked) or got["on"].key != on.key or got["c"].taken_down_at is not None
+            # (Both in hand before anything is made for it: they may be being taken back this moment, and the place
+            # above them with the last of them.)
+            if (got is None or len(hold_comments(asked, to="answer")) < len(asked) or got["on"].key != on.key or got["c"].taken_down_at is not None
                     or got["c"].gone is not None or any(c.taken_down_at is not None for c, _ in got["chain"])):
                 # Not there, hidden, taken down, or a place (nothing to reply to).
                 return _json_error("gone", 404)
