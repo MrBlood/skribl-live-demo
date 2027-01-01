@@ -453,6 +453,32 @@ with sync_playwright() as pw:
             if kind == "evening":
                 check("...and the button's glass is the night's over the night, and the day's over the drawing", g and not h, json.dumps([g, h]))
             s.close()
+        # A PAPER'S EDGE IS WHAT IS ON IT, on a dark page at night: no light frame round the sky, at rest, as it is written, or where a drawing in front is turned to its words.
+        def rim(s, over=150):
+            im = paper(s, ".skribl-name")
+            e = Image.new("L", im.size, 0)
+            e.paste(im)
+            n = max(2, round(3 * im.width / ask(s, "() => E.getBoundingClientRect().width")))
+            e.paste(0, (n, n, im.width - n, im.height - n))
+            return sum(e.histogram()[over:])
+        s = home("evening", color_scheme="dark")
+        a = rim(s)
+        tap(s)
+        until(s, "P && P.state().state === 'playing'")
+        s.pg.wait_for_timeout(500)
+        c = rim(s)
+        s.close()
+        pen = Pen(b)
+        pid, _sid = post("Night on the other side", {**pen.write(POEM, {"style": "skribl"}), "comes": "evening"})
+        pen.close()
+        s = See(b, owner, **PHONE, color_scheme="dark").home(pid)
+        until(s, "E && E.querySelector('img') && E.querySelector('img').complete && T")
+        d = rim(s)
+        s.press("bloob")
+        s.pg.wait_for_timeout(700)
+        e = rim(s)
+        check("...at night its paper's edge is the night's: no light frame round it, at rest, as it is written, or where its drawing is in front", a < 9 and c < 9 and e < 9 and d > 900, json.dumps([a, c, e, d]))
+        s.close()
 
     @part(5)
     def _():

@@ -30,6 +30,11 @@ body.has-name .canvas-wrap.is-worded:not(:fullscreen, .is-immersive-page)::after
 .skribl-inline.is-signed.name-left:not(.is-immersive) .db-end { justify-content: flex-end; right: 12px; left: calc(var(--name-room, 0px) + 4px); }
 .skribl-inline.is-signed.name-crowds.is-says .skribl-inline-veil { left: var(--sx, 0px); right: var(--sx, 0px); bottom: calc(var(--sy, 0px) + var(--name-high, 44px) - 6px); }
 .skribl-inline.is-signed:not(.is-immersive) .db-end:has(.db-go), .skribl-inline.is-signed.name-crowds:not(.is-immersive) .db-end { justify-content: center; left: 0; right: 0; margin-bottom: calc(var(--name-high, 44px) - 10px); }
+/* A PAPER'S EDGE IS WHAT IS ON IT. Its box keeps a pixel round its picture, in the paper's own colour: at night that is the night's (lib/evening.js), and
+   not a light frame round it. And what rests with its words in front runs to its edge itself, whatever they came in. */
+.skribl-inline.is-signed { transition: border-color .4s ease; }
+.skribl-inline.is-night { border-color: #150f3e #241864 #3b2696; }
+.skribl-inline.is-front { border: 0; }
 /* (Until words in front have come, the line under them is the drawing's, and says nothing: its room is kept. Waiting, it has none.) */
 .skribl-inline.is-front.is-says + .skribl-inline-line:not(.is-waiting) { visibility: hidden; }
 /* (Words with nothing behind them have no name on them, and what says that they write themselves is in the middle of their foot, as a drawing's is.) */
