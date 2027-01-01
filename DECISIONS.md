@@ -82713,3 +82713,28 @@ FOUND WHILE MAKING IT:
 
 CHECKED: `verify_bloobpaper.py`, ten parts. Thirty-five breaks, each red at its own row; four had stayed green at first, and each is a row now: a low phone, which would begin a drawing in another shape; the window made narrower; the edge read while the finger is still on it, since letting go puts it right; and a paper picked in Size come back to by Draw's door, where only what was kept with the words says whose it is.
 
+## A drawing added to a post shows itself in Make, whatever it is made of (Jan 1)
+
+Found walking a signed-out person's Bloob through Make, and no fault of the Bloob's: where the picture should be, Make said "This Skribl is not wired up." An ordinary drawing did the same on blooby.app, if playing it needs a part of the player's that comes for such drawings alone: a watercolor's water, a paper's grain, a softened photo, colors changed after. A composer hands a drawing over and asks for Play in the same breath. The player, still waiting for the part, looked for an address to fetch the drawing from, found none, and gave up for good. Whoever's page had met one like it already never saw it, which is why nobody had said so. Nothing was lost by it: the post went as it should.
+
+So one that is handed over is on its way, as one that is fetched is, and Play waits for it (`handed`, skribl/static/inlineplayer.js). If another is handed over meanwhile, that one stays.
+
+CHECKED. Two rows in verify_inline, the part held back by a switch: both red on the player as it was, in those very words. Seen on a practice site, signed out, with a watercolor and with a grained paper, before and after. What a post's own player costs a host goes up by 128 bytes, its reason beside the number.
+
+## A name pressed with a key stays turned (Jan 1)
+
+The first name anybody meets on Home turns by itself, once, to show what touching one does (nametip.js, Dec 28), and it lets go as soon as somebody touches one first. Touching meant a finger or a mouse: a key's press, and a screen reader's, is a click with nothing pointing, and went unheard. So whoever pressed their first name with Enter had the tip come all the same; and where the words take longer than it waits (Evening takes three seconds) its own press landed on the paper while it was still turning, and took it back again. On blooby.app since Dec 28. Any press of a name that is a person's is theirs now. A row in verify_signing 11, red without it.
+
+Found by pressing a name from a script, to look at the corners of a paper: a press with no finger in it is how a keyboard presses.
+
+## A drawing's own paper at its sides, as it was picked (Jan 1)
+
+Nov 14, of the strips beside a tall drawing in the Gallery: a drawing on a photo keeps its photo there, blurred, and a plain one its own ground ("Yes to both, build them"; the haze of a plain drawing's blur, mock D, was not picked). Skribl was to say which is which, and it counted "the picture the Pad began on" with the photos. Every take keeps the canvas it began on, and that canvas is nearly always blank: so nearly every drawing made in the Pad was on a picture, and a plain tall one, as a phone makes, has had the haze at its sides since that day, in the Gallery and on a profile's Gallery tab, and beside draw-backs. The record had half of it: SOCIAL-SITE said that "on a photo" could not be said truly.
+
+- A PHOTO IS A PHOTO: `validation._payload_on_photo`, and `describe_posts` and the backfill by the same rule, look at the first page's photo alone.
+- THE ONES ALREADY POSTED say so in their row. The next time one is played, its drawing is in hand, and the row is put right then, the way its colors are filled in (`routes.py`): no command to run, and nothing in a migration.
+- THE ROWS THAT HELD IT held the wrong thing, with a picture in the base that no take of anybody's has: verify_createpost 11 and 13, verify_hostseams, verify_migrations, verify_postgres, verify_socialposts 15, verify_seam. Each says it the other way now, and a new one plays a drawing from before and reads its row.
+
+Found by looking at Bloobs in the Gallery, where a dark paper had a grey smear along its top.
+
+NOT DONE: that blank canvas still goes with every drawing, 7 to 58 KB of it, kept, sent and drawn for nothing (FUTURE.md 18b).

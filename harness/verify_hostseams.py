@@ -2066,7 +2066,7 @@ check("it is a documented name: shared_skribls in skribl.__all__, its docstring 
 print("\nWHAT A DRAWING IS PAINTED ON — describe_posts reads two columns, the drawing only where one is NULL (ground, on_photo)")
 # After v330 (the owner's "Yes to both, build them", Nov 14): a host's tile
 # lays the box around a drawing in its own ground, and a drawing made on a
-# picture keeps that picture at its sides. Skribl writes both as columns at
+# photo keeps that photo at its sides. Skribl writes both as columns at
 # post time (`ground`, `on_photo`), and describe_posts reads the columns; a
 # post from before them (a NULL) is read from its drawing until `python -m
 # skribl.backfill_ground` fills it in. Asked here as a host asks it: three
@@ -2086,7 +2086,7 @@ def _painted_body(title, page, **top):
 _gpid = {k: (_gp.post("/api/skribls", json=b_).get_json() or {}).get("id") for k, b_ in (
     ("photo", _painted_body("on a photo", {"background": {"color": "#0d0f14"}, "photo": {"data": _PNG}})),
     ("plain", _painted_body("plain, on the Pad's dark", {"background": {"color": "#0D0F14"}})),
-    ("snap", _painted_body("on the picture the Pad began on", {"background": {"color": "#f6f2ea"}}, baseSnapshot=_PNG)))}
+    ("snap", _painted_body("on the canvas its take began on", {"background": {"color": "#f6f2ea"}}, baseSnapshot=_PNG)))}
 _GP_KEYS = ("photo", "plain", "snap")
 with _gp_app.app_context():
     _s = _gp_db.session
@@ -2108,7 +2108,7 @@ with _gp_app.app_context():
     # The columns say something the drawing does not.
     _gp_set("photo", ground="#123456", on_photo=False)
     _gp_set("plain", ground="", on_photo=True)
-    _gp_set("snap", ground="#abcdef", on_photo=False)
+    _gp_set("snap", ground="#abcdef", on_photo=True)
     _gp_disagree = _gp_told()
     # NULL: posts from before the columns.
     for _k in _GP_KEYS:
@@ -2140,25 +2140,33 @@ with _gp_app.app_context():
         _gp_must_read = f"raised {type(exc).__name__}"
     _gp_set("photo", payload_json=_good_payload if isinstance(_good_payload, str) else json.dumps(_good_payload),
             ground="#0d0f14", on_photo=True)
-check("(setup) three skribls posted through a throwaway host's endpoint (on a photo, plain on the Pad's dark, on the"
-      " picture the Pad began on), their columns written as posted, and described so",
-      all(_gpid.values()) and _gp_posted == {"photo": ("#0d0f14", 1), "plain": ("#0d0f14", 0), "snap": ("#f6f2ea", 1)}
-      and _gp_first == {"photo": ("#0d0f14", True), "plain": ("#0d0f14", False), "snap": ("#f6f2ea", True)},
+    # A DRAWING FROM BEFORE JAN 1 says it is on a photo for the canvas its take began on (all three say so now): played, it is put right.
+    _gp_plays = [_gp.get("/api/skribls/" + _gpid[k]).status_code for k in _GP_KEYS]
+    _s.commit()
+    _s.expire_all()
+    _gp_played = {k: bool(v[1]) for k, v in _gp_cols().items()}
+check("(setup) three skribls posted through a throwaway host's endpoint (on a photo, plain on the Pad's dark, and with"
+      " the canvas its take began on, which is no photo), their columns written as posted, and described so",
+      all(_gpid.values()) and _gp_posted == {"photo": ("#0d0f14", 1), "plain": ("#0d0f14", 0), "snap": ("#f6f2ea", 0)}
+      and _gp_first == {"photo": ("#0d0f14", True), "plain": ("#0d0f14", False), "snap": ("#f6f2ea", False)},
       f"{_gpid}; columns {_gp_posted}; described {_gp_first}")
 check("describe_posts answers from the columns: where a column says one thing and the drawing another, the column"
       " (\"\" no ground, None to a host; False and True as written)",
-      _gp_disagree == {"photo": ("#123456", False), "plain": (None, True), "snap": ("#abcdef", False)},
+      _gp_disagree == {"photo": ("#123456", False), "plain": (None, True), "snap": ("#abcdef", True)},
       f"{_gp_disagree}")
 check("...and where a column is NULL (a post from before them), from the drawing, as the player paints it: each"
       " column on its own (the ground from the drawing beside a picture kept, and the other way round)",
-      _gp_null == {"photo": ("#0d0f14", True), "plain": ("#0d0f14", False), "snap": ("#f6f2ea", True)}
-      and _gp_each == {"photo": ("#0d0f14", False), "plain": ("#222222", False), "snap": ("#f6f2ea", True)},
+      _gp_null == {"photo": ("#0d0f14", True), "plain": ("#0d0f14", False), "snap": ("#f6f2ea", False)}
+      and _gp_each == {"photo": ("#0d0f14", False), "plain": ("#222222", False), "snap": ("#f6f2ea", False)},
       f"NULL {_gp_null}; one NULL {_gp_each}")
 check("...and a row with its columns never reads its drawing: its payload made unreadable, it is described from its"
       " columns all the same, where the same row with a column NULL cannot be (it has to read it)",
       _gp_unread == {"photo": ("#0d0f14", True), "plain": ("#0d0f14", True), "snap": ("#0d0f14", True)}
       and _gp_must_read.startswith("raised"),
       f"columns set: {_gp_unread}; a column NULL: {_gp_must_read}")
+check("...and one that says it is on a photo and isn't, as the canvas a take began on had it say until Jan 1, is put right the"
+      " next time it is played; one that is on a photo stays so",
+      _gp_plays == [200, 200, 200] and _gp_played == {"photo": True, "plain": False, "snap": False}, f"{_gp_plays}; {_gp_played}")
 
 print("\nA DRAWING A HOST BUILDS — line_of(): its line, as Skribl says a stored drawing's (line_of)")
 # The Skribl site's two-hands draw-back (social/drawback.py) plays a drawing it

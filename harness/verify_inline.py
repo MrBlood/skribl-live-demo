@@ -2124,7 +2124,11 @@ with sync_playwright() as sp:
     #   103,143 B measured.
     # RAISED BY A MEND (Dec 30), +30 B: a drawing's own photo says it has come, to whoever stands on it (a maker's name, which
     #   chose its ink for the bare paper before that and kept it). 103,173 B measured.
-    EMBED_RATCHET = 103_173
+    # RAISED BY A MEND (Jan 1), +128 B: a drawing a host hands over before a
+    #   part it needs has come (a watercolor's, a grained paper's) is waited
+    #   for, where its composer had "This Skribl is not wired up." in the
+    #   drawing's place for good. 103,301 B measured.
+    EMBED_RATCHET = 103_301
     # THE RATCHET MEASURES DISPLAY, NOT COMPOSE, and the two are separate costs
     # paid by separate pages. Excluded here and measured on its own below:
     #   feed.js          the PREVIEW PAGE's own script (fetch the listing, clone
@@ -4386,6 +4390,51 @@ with sync_playwright() as _pvp:
     check("on a desk, a 4:3 drawing in a post box wider than it stops at 360px tall too",
           _pdesk["shaped"] and abs(_pdesk["ar"] / (4 / 3) - 1) < 0.01 and _pdesk["h"] <= _pdesk["cap"] + 0.5
           and abs(_pdesk["left"]) <= 0.5, json.dumps(_pdesk))
+
+    # A DRAWING THAT NEEDS A PART OF THIS PLAYER WHICH HAS NOT COME YET (a watercolor here; a grained paper, a Bloob in front), and a host that
+    # asks for Play as it hands it over, as a composer does. Until Jan 1 the box said "This Skribl is not wired up.", and never played it.
+    _pw = json.loads(json.dumps(_pv_cat))
+    for _s in _pw["frames"][0]["strokes"]:
+        if _s.get("start"):
+            _s["pen"] = "water"
+    _held = {"on": True, "asked": []}
+
+    def _hold(r):
+        if _held["on"]:
+            _held["asked"].append(r)
+        else:
+            r.continue_()
+
+    def _let():
+        _held["on"] = False
+        while _held["asked"]:
+            _held["asked"].pop().continue_()
+    _pv.context.route("**/lib/watercolor.js*", _hold)
+    _PV_IS = """() => { const b = document.getElementById('composerSkribl'), s = __pv.state(); return { says: b.innerText.trim().slice(0, 50), failed: b.classList.contains('is-failed'), state: s.state, ms: s.totalMs, shape: [+b.style.getPropertyValue('--skribl-ar') || b.clientWidth / b.clientHeight].map((v) => +v.toFixed(2))[0] }; }"""
+    browsing.goto(_pv, BASE, "/feed")
+    _pv.evaluate("(p) => { document.getElementById('composerAttach').hidden = false; window.__pv = SkriblInline.attach(document.getElementById('composerSkribl'), p); __pv.play(); }", _pw)
+    _pv.wait_for_timeout(300)
+    _w0 = _pv.evaluate(_PV_IS)
+    _w_asked = len(_held["asked"])
+    _let()
+    try:
+        _pv.wait_for_function("() => __pv.state().state === 'playing'", timeout=5000)
+    except Exception:  # noqa: BLE001 -- what it is instead is said below
+        pass
+    _w1 = _pv.evaluate(_PV_IS)
+    check("a drawing handed over before a part it needs has come (a watercolor's): Play asked for at once waits for it, and nothing says it cannot be played",
+          _w_asked == 1 and not _w0["failed"] and "wired" not in _w0["says"] and _w0["state"] == "idle" and _w1["state"] == "playing" and not _w1["failed"] and _w1["ms"] > 0, json.dumps([_w_asked, _w0, _w1]))
+    _held["on"] = True
+    browsing.goto(_pv, BASE, "/feed")
+    _pn = _pv_sized(944, 531)
+    _pv.evaluate("([p, n]) => { document.getElementById('composerAttach').hidden = false; window.__pv = SkriblInline.attach(document.getElementById('composerSkribl'), p); __pv.play(); __pv.adopt(n); __pv.play(); }", [_pw, _pn])
+    _pv.wait_for_timeout(200)
+    _n0 = _pv.evaluate(_PV_IS)
+    _let()
+    _pv.wait_for_timeout(700)
+    _n1 = _pv.evaluate(_PV_IS)
+    check("...and another handed over meanwhile is the one that plays, whenever the first one's part comes", _n0["state"] == _n1["state"] == "playing" and not _n1["failed"] and abs(_n0["shape"] - 944 / 531) < .03 and abs(_n1["shape"] - 944 / 531) < .03,
+          json.dumps([_n0, _n1]))
     _pv.context.browser.close()
 
 # THE SURFACES LAID OUT AROUND A 16:9 BOX KEEP IT (shaped=false): the
