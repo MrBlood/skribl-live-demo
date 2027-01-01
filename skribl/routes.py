@@ -418,12 +418,13 @@ def register_routes(bp, *, index_route=False):
         (lib/composehost.js does, for a host that says `bloob`)."""
         return bool(compose) and request.args.get("bloob") == "1"
 
-    def _words_first(two_sided):
+    def _words_first():
         """A PAPER THAT OPENS ON ITS WORDS' SIDE, ready to write: ?side=bloob (FUTURE.md 6az, "WHERE ONE IS BEGUN"; the Skribl
         site's third door, a Bloob beside Draw and Flip: its owner's "Yes, a third door in Make", Dec 31). The same paper and
         the same page; only what its first frame shows is the other side, and its files come with the page and not after it
-        (_skribl_words_first.html). Only where the paper has two sides, and the Pad's alone: a flip's words are its pill's."""
-        return bool(two_sided) and request.args.get("side") == "bloob"
+        (_skribl_words_first.html). The Pad's alone: a flip's words are its pill's. And only where the paper has two sides, which
+        the page knows (skribl_editor.html two_sides)."""
+        return request.args.get("side") == "bloob"
 
     def _rewrap_id(other_mode):
         """WRAP IT AGAIN (lib/rewrap.js): ?wrap=<id> opens the editor on that
@@ -508,9 +509,8 @@ def register_routes(bp, *, index_route=False):
         rewrap = _rewrap_id(compose or face or letters)
         reedit = _reedit_id(compose or face or letters or paper or tune)
         straight, into = _composing_for(compose and not (face or paper or tune))
-        bloob = _takes_words(compose and not (face or paper or tune or straight or into))
         return render_template("skribl/skribl_editor.html", signed=signed_for(None), compose=compose, straight=straight, into=into,
-                               bloob=bloob, words_first=_words_first(bloob or not (compose or letters or rewrap or reedit)),
+                               bloob=_takes_words(compose and not (face or paper or tune or straight or into)), words_first=_words_first(),
                                skribl_brand=page_brand(composing=compose), rewrap=rewrap, reedit=reedit,
                                post_target=None if (compose or letters or rewrap or reedit) else page_post_target(),
                                # A HOST'S STUDIO (skribl/studiolink.py): the ☰'s Library tile goes there.

@@ -116,7 +116,7 @@ with sync_playwright() as p:
         check("...everybody's once it is said so, nobody's once it is said not, and nobody's where a post takes no words", got == {"1": [True] * 3, "0": [False] * 3, "no words in a post": [False] * 3}, json.dumps(got))
 
     DOORS = """() => [...document.querySelectorAll('.cmp-doors .make-door')].filter(e => e.getClientRects().length).map(e => { const r = e.getBoundingClientRect(), q = e.querySelector('.make-words > span'), n = e.querySelector('b'), i = e.querySelector('.make-ic').getBoundingClientRect(), R = document.createRange(); R.selectNodeContents(q);
-      return { name: n.textContent, says: q.textContent, box: [r.left, r.top, r.width, r.height].map(v => +v.toFixed(1)), lines: new Set([...R.getClientRects()].map(c => Math.round(c.top))).size, fits: q.scrollWidth <= q.clientWidth + 1 && R.getBoundingClientRect().width <= r.width, under: n.getBoundingClientRect().top >= i.bottom - 1, mark: e.querySelectorAll('svg').length }; })"""
+      return { name: n.textContent, says: q.textContent, box: [r.left, r.top, r.width, r.height].map(v => +v.toFixed(1)), lines: new Set([...R.getClientRects()].map(c => Math.round(c.top))).size, fits: q.scrollWidth <= q.clientWidth + 1 && R.getBoundingClientRect().width <= r.width, under: n.getBoundingClientRect().top >= i.bottom - 1, row: (p => [p.left, p.right])(e.parentElement.getBoundingClientRect()), mark: e.querySelectorAll('svg').length }; })"""
 
     def make(s):
         s.pg.evaluate("() => [...document.querySelectorAll('[data-make]')].filter(e => e.getClientRects().length)[0].click()")
@@ -141,7 +141,8 @@ with sync_playwright() as p:
             d = s.pg.evaluate(DOORS)
             check(f"{where}: a member's two are as they were, side by side, one size, with what they said",
                   [x["name"] for x in d] == ["Draw", "Flip"] and [x["says"] for x in d] == ["It plays back the way you drew it.", "A flip book: draw page by page, and it moves."]
-                  and all(abs(d[0]["box"][i] - d[1]["box"][i]) <= 1 for i in (1, 2, 3)) and d[1]["box"][0] >= d[0]["box"][0] + d[0]["box"][2] and all(x["fits"] for x in d), json.dumps(d))
+                  and all(abs(d[0]["box"][i] - d[1]["box"][i]) <= 1 for i in (1, 2, 3)) and d[1]["box"][0] >= d[0]["box"][0] + d[0]["box"][2] and all(x["fits"] for x in d)
+                  and abs(d[0]["box"][0] - d[0]["row"][0]) <= 1 and abs(d[1]["box"][0] + d[1]["box"][2] - d[1]["row"][1]) <= 1, json.dumps(d))
             s.ctx.close()
         pid, _sid = post("A house", who=juno)
         s = See(b, **PHONE)
@@ -297,12 +298,15 @@ with sync_playwright() as p:
         s.pg.wait_for_timeout(400)
         rubbed = s.pg.evaluate("() => +getComputedStyle(document.querySelector('.bl-quiet')).opacity")
         check("on a desk the caret is there to write at; a letter typed takes the words at once, and rubbed out again it leaves the paper bare", typed[0] == "bl-field" and typed[1] < .05 and typed[2] == "O" and rubbed < .05, json.dumps([typed, rubbed]))
-        s.pg.keyboard.type("nce", delay=5)
-        s.pg.wait_for_timeout(100)
-        s.pg.evaluate("() => resetAll()")
-        s.pg.wait_for_timeout(500)
-        new = s.pg.evaluate("() => [SkriblSides.side(), document.querySelector('.bl-field').value, +getComputedStyle(document.querySelector('.bl-quiet')).opacity, bloob.kept()]")
-        check("New there begins another on the side that is up, and says it again", new == ["bloob", "", 1, None], json.dumps(new))
+        new = []
+        for more in ("nce", "Twice"):
+            s.pg.evaluate("() => SkriblSides.words.start()")
+            s.pg.keyboard.type(more, delay=5)
+            s.pg.wait_for_timeout(100)
+            s.pg.evaluate("() => resetAll()")
+            s.pg.wait_for_timeout(500)
+            new.append(s.pg.evaluate("() => [SkriblSides.side(), document.querySelector('.bl-field').value, +getComputedStyle(document.querySelector('.bl-quiet')).opacity, bloob.kept()]"))
+        check("New there begins another on the side that is up, and says it again; and so does the next", new == [["bloob", "", 1, None]] * 2, json.dumps(new))
         s.ctx.close()
 
         s, _h = opened(b, WORDS, reduced_motion="reduce", **PHONE)
