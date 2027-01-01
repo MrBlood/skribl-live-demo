@@ -270,8 +270,9 @@ def answer(kind, target, me, down):
                 row.taken_down_at = now
             _withhold(row.skribl_id)
     elif kind == "comment":
+        from .comments import hold_comments
         cm = sess.execute(sa.select(Comment).where(Comment.public_id == target)).scalar_one_or_none()
-        if cm is None:
+        if cm is None or not hold_comments([cm.id], to="change"):
             return False
         if down and cm.taken_down_at is None:
             cm.taken_down_at = now

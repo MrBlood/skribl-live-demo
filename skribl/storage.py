@@ -551,13 +551,19 @@ class DatabaseStore(MediaStore):
             return
         s = s.registry() if isinstance(s, _scoped_session) else s      # (the session itself: what is said on it is said of its own transactions)
         if "skribl_let_go" not in s.info:
-            _sa.event.listen(s, "after_commit", self._let_go_is_in)
+            _sa.event.listen(s, "after_commit", self._it_is_in)
+            _sa.event.listen(s, "after_transaction_end", self._let_go_is_in)
         s.info.setdefault("skribl_let_go", set()).update(keys)
 
-    def _let_go_is_in(self, s):
-        if s.in_nested_transaction():      # (a savepoint's, and not yet the whole)
-            return
-        keys, s.info["skribl_let_go"] = s.info["skribl_let_go"], set()
+    def _it_is_in(self, s):
+        if not s.in_nested_transaction():      # (a savepoint's is not yet the whole)
+            s.info["skribl_gone"], s.info["skribl_let_go"] = s.info["skribl_let_go"], set()
+
+    def _let_go_is_in(self, s, _ended):
+        """ONCE THAT TRANSACTION HAS GIVEN ITS CONNECTION BACK, and not as it is committed: a
+        moment of its own wants one of its own, and where a host has no more of them than it
+        has threads, eight people each waited half a minute for another's (the cold read)."""
+        keys = s.info.pop("skribl_gone", None)
         if not keys:
             return
         engine = s.get_bind()

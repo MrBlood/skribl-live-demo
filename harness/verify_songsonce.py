@@ -21,6 +21,7 @@
 A site of its own (harness/namesite.py). SONGSONCE_ONLY=<n>[,<m>] runs those parts.
 """
 import base64
+from datetime import datetime, timedelta, timezone
 import json
 import os
 import random
@@ -35,6 +36,7 @@ from namesite import (app, Asks, BASE, db, drawing, juno, line, OWN, owner, pers
 import skribl.storage as storage  # noqa: E402
 from skribl import read_payload, room_taken  # noqa: E402
 from skribl.models import SkriblPost, SkriblPostMedia, SkriblSong  # noqa: E402
+from skribl.describing import with_songs  # noqa: E402
 from skribl.validation import _iter_media_items  # noqa: E402
 
 R = Rows("SONGSONCE", __file__)
@@ -123,6 +125,25 @@ def _():
     with app.app_context():
         whole = [read_payload(sid_of(pid), viewer_id=owner[1], inline_media=i)["frames"][0]["music"]["data"] == url(wav("two")) for i in (True, False)]
     check("...and a host that reads one has the sound in it, to be posted again or not", whole == [True, True], json.dumps(whole))
+    kinds = {}
+    for i, (said, is_) in enumerate({"audio/wav": "audio/wav", "audio/mpeg": "audio/mpeg", "audio/mp3": "audio/mpeg", "audio/mp4": "audio/mp4", "audio/x-m4a": "audio/mp4", "audio/m4a": "audio/mp4",
+                                     "audio/webm": "audio/webm", "audio/ogg": "audio/ogg", "audio/opus": "audio/opus", "audio/aac": "audio/aac", "audio/flac": "audio/flac"}.items()):
+        raw = wav(f"kind {i}", 9_000)
+        with app.test_request_context("/", base_url=BASE):
+            at, key = STORE.put_data_url(url(raw, said))
+            db.session.commit()
+            got = with_songs({"frames": [{"music": {"data": at}}]})["frames"][0]["music"]["data"]
+            STORE.delete_key(key)
+            db.session.commit()
+        if got != url(raw, is_):
+            kinds[said] = got[:40]
+    check("whatever kind it is, an iPhone's own recording too, it is handed out as the kind it is", not kinds, json.dumps(kinds))
+    top = drawing()
+    top["music"] = tune(wav("at the top"))
+    pid = Asks(juno).post("/posts", {"words": "At the top", "payload": top})["post"]
+    doc, keys = kept(pid)
+    played = app.test_client().get(f"/api/skribls/{sid_of(pid)}", base_url=BASE).get_json()["skribl"]
+    check("one that is the whole drawing's and not a page's is kept the same way, and handed out with the sound in it", keys == [name(wav("at the top"))] and "data:audio" not in doc and played["music"]["data"] == url(wav("at the top")), json.dumps([len(doc), keys, str(played.get("music"))[:80]]))
 
     def handed(pid, more=""):
         return Asks(juno).c.get(f"/api/skribls/{sid_of(pid)}{more}", base_url=BASE).get_json()["skribl"]
@@ -180,6 +201,46 @@ def _():
         delete_author(gone[1])
         db.session.commit()
     check("somebody who goes takes the songs that were only theirs, and leaves the one somebody else has", not {name(c), name(c2)} & set(songs()) and name(d) in songs(), json.dumps([x in songs() for x in (name(c), name(c2), name(d))]))
+
+    f = wav("to the studio")
+    pid = with_song(f)
+    back = Asks(juno).ask(f"/p/{pid}/studio", {}).status_code
+    with app.app_context():
+        drafts = [d if isinstance(d, str) else json.dumps(d) for (d,) in db.session.execute(sa.text("select payload_json from skribl_drafts"))]
+        db.session.execute(sa.text("delete from skribl_drafts"))
+        db.session.commit()
+    check("sent back to the Studio, its song is in the draft, whole, and nowhere else", back == 200 and len(drafts) == 1 and url(f) in drafts[0], json.dumps([back, [len(d) for d in drafts]]))
+    check("...and its row is gone with its post", name(f) not in songs(), json.dumps(name(f) in songs()))
+
+    # The moment of its own in which a song goes: with no connection but its own, and nobody's trouble where it fails.
+    g, held, was = wav("a moment of its own"), [], storage.DatabaseStore.collect
+
+    def looks(self, on, *a, **k):
+        held.append(db.engine.pool.checkedout())
+        return was(self, on, *a, **k)
+    pid = with_song(g)
+    storage.DatabaseStore.collect = looks
+    try:
+        gone = Asks(juno).ask(f"/p/{pid}/delete", {}).status_code
+    finally:
+        storage.DatabaseStore.collect = was
+    check("whether anybody still has a song is asked once the request has given its own connection back, so nobody waits for a second one", gone == 200 and held == [1] and name(g) not in songs(), json.dumps([gone, held, name(g) in songs()]))
+
+    def fails(self, *a, **k):
+        raise sa.exc.OperationalError("select", {}, Exception("the line went"))
+    h_ = wav("not this time")
+    pid = with_song(h_)
+    storage.DatabaseStore.collect = fails
+    try:
+        gone = Asks(juno).ask(f"/p/{pid}/delete", {}).status_code
+    finally:
+        storage.DatabaseStore.collect = was
+    stays = name(h_) in songs()
+    with app.app_context():
+        db.session.execute(sa.update(SkriblSong).where(SkriblSong.key == name(h_)).values(kept_at=datetime.now(timezone.utc) - timedelta(hours=3)))
+        db.session.commit()
+    Asks(juno).ask(f"/p/{with_song(wav('the next'))}/delete", {})
+    check("a song that could not be let go then is nobody's trouble: the post is gone and said so, and the song goes with the next, an hour on", gone == 200 and stays and name(h_) not in songs(), json.dumps([gone, stays, name(h_) in songs()]))
 
 
 @part(4)
@@ -437,7 +498,6 @@ def _():
 
     d, e = wav("left behind"), wav("left a moment ago")
     with app.app_context():
-        from datetime import datetime, timedelta, timezone
         now = datetime.now(timezone.utc)
         db.session.add_all([SkriblSong(key=name(d), data=d, size=len(d), kept_at=now - timedelta(hours=2)), SkriblSong(key=name(e), data=e, size=len(e), kept_at=now)])
         db.session.commit()

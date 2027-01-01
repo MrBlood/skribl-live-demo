@@ -1890,7 +1890,9 @@ def register_routes(bp, *, index_route=False):
         # AN EMPTIED EARLIER VERSION (creation.replace_post) is the newest's
         # to answer; one kept whole is answered as it is (a draw-back plays
         # the drawing it answered).
-        onward = _onward(post)
+        # (TO BE CHANGED, it is the newest's whatever the earlier one keeps: an editor that was
+        # handed the old one had its save refused, and would have been handed it again.)
+        onward = _onward(post, always=request.args.get("for") in ("wrap", "edit"))
         if onward is not None:
             return onward
 
