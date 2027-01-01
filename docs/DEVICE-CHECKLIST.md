@@ -1159,3 +1159,5 @@ the row under the drawing.
 - [ ] Put the app away before the pen has come, and open the Pad again → what you drew is on the paper.
 - [ ] Two fingers on the paper just as it opens → no dot and no line is left behind.
 - [ ] Draw back on somebody, on a weak signal → the paper is their shape from the start, and nothing jumps as their drawing comes.
+- [ ] The pen is in its button from the first moment, and nothing in the bar changes as the rest comes. In Flip, the third one is the little arrow from the start.
+- [ ] Right after an update, press the papers, the ⋯ or Photo and music the moment you see them → the button stays pressed, and what it opens is up as soon as it can be. Press one and then draw → your line, and nothing opens over it.

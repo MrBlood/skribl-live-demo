@@ -802,6 +802,10 @@ stays a sleep.
   reload; the page gone before its pen has come, it is on the paper at the next
   open, over a host's page for the door it was opened for and no other; two
   fingers leave no line; and nothing is drawn where a drawing is on its way.
+  And the bar with it: its first frame is the bar dot for dot, the nib in its
+  button and Flip's own first tools; every button of the bar and the header,
+  pressed as the paper shows, ends where the same press ends on a page that is
+  ready; the last thing touched wins, and nobody is answered twice.
   Pad, Flip and the Pad over a host's page. `EARLYPEN_PART=` runs only some of
   it, and `EARLYPEN_ENGINE=webkit` asks the iPhone's engine.
 - `verify_padopen.py` — a long drawing opens in the Pad without a freeze (the

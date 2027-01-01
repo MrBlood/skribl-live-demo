@@ -1,0 +1,61 @@
+{# A BUTTON PRESSED BEFORE ITS FILES HAVE COME IS PRESSED ONCE THEY HAVE
+   (FUTURE.md 18b: "a tap in the first second waits for it"). The bar is in the
+   page before any script of ours, and what answers it comes with the last of
+   them: a press in that time did nothing, and said nothing.
+
+   THE LAST THING TOUCHED WINS: a press is let go by whatever is touched after
+   it, the paper too. ONLY WHERE NOBODY ANSWERED: one that changed anything in
+   the page, or was stopped on its way, has had its answer (the files come one
+   behind the other, and some buttons are listened to before the rest); and a
+   button whose answer is the browser's to give, a moment later, says so itself
+   (preventDefault: lib/drawfull.js). IT LOOKS PRESSED MEANWHILE (styles.css,
+   .kept-press): a button tells its outcome, and until it has one it says that it
+   heard. A FILE THAT CAN ANSWER ITS OWN BUTTON as it comes does, and takes that
+   class off (lib/paperpick.js). THERE IS NO OTHER WAY of keeping a press: the
+   papers' fan and the tabs down a computer's side each had one, and two ways
+   press twice.
+
+   AND THE NIB in the pen's button (_skribl_pen_first.html) is dipped as its
+   painter will have it, in the brush held last: its width, how see-through it
+   is and the pencil's dashes, lib/penswoosh.js's own numbers. Watercolor's paint
+   is not known here, so the nib is dry until it is: a violet one that turned
+   blue would be another's. #}
+<script nonce="{{ csp_nonce }}">
+(function () {
+  var D = document, b = null, said, seen = new MutationObserver(function () { said = 1; }), on = window.addEventListener, off = window.removeEventListener;
+  function drop() { if (b) b.classList.remove('kept-press'); b = null; }
+  function first(e) { drop(); said = 0; if (e.type === 'click') seen.observe(D, { subtree: true, childList: true, attributes: true, characterData: true }); }
+  function last(e) {
+    var t = e.target.closest && e.target.closest('button');
+    if (seen.takeRecords().length) said = 1;      {#- (a finger's own press is told of each change between one listener and the next) #}
+    seen.disconnect();
+    if (t && !said && !e.defaultPrevented) (b = t).classList.add('kept-press');
+  }
+  on('pointerdown', first, true); on('click', first, true); on('click', last);
+  D.addEventListener('DOMContentLoaded', function () {
+    setTimeout(function () {      {#- (after whatever else waits for the same moment) #}
+      var t = b && b.classList.contains('kept-press') && b;
+      drop();
+      off('pointerdown', first, true); off('click', first, true); off('click', last);
+      if (t && t.isConnected && !t.disabled) t.click();
+    });
+  });
+  {#- FULL SCREEN'S BUTTON, on a computer: there from the first frame where the browser can (lib/drawfull.js asks the same), and the row in its place;
+      the whole row slid 28px aside when the button joined it, every open. And not there where its file never came. #}
+  var full = D.getElementById('drawFullBtn'), R = D.documentElement;
+  if (full && (D.fullscreenEnabled || D.webkitFullscreenEnabled) && (R.requestFullscreen || R.webkitRequestFullscreen)) {
+    full.hidden = false;
+    D.addEventListener('DOMContentLoaded', function () { if (!full.hasAttribute('data-up')) full.hidden = true; });
+  }
+  var nib = D.querySelector('.pen-first'), line, brush;
+  try { brush = localStorage.getItem('skribl_brush'); } catch (e) { /* the pen */ }
+  var look = { marker: [1.55, .72], pencil: [.62, .9, '2.2 1.3'], airbrush: [2.6, .6] }[brush];
+  if (nib && brush === 'watercolor') nib.style.setProperty('--ink', 'transparent');
+  if (nib && look) {
+    line = nib.firstElementChild;
+    line.style.strokeWidth = Math.max(1.2, Math.min(line.getAttribute('stroke-width') * look[0], 4));
+    line.style.opacity = look[1];
+    line.style.strokeDasharray = look[2] || '';
+  }
+})();
+</script>
