@@ -82961,3 +82961,36 @@ TOOLS KEPT on `cal/lab-iphone-engine`: harness/lab/bloob-back, with a README: th
 
 STALENESS, CHECKED: START-HERE's rows (the Bloob's fifth piece, with its end); FUTURE 6az, and 6bq on its branch; INTEGRATION; SOCIAL-SITE 179 and 180; the device checklist; NEXT-SESSION.md; MISSION (247 quotes: nothing new was said of the mission).
 BRANCHES. Merged, and the owner's to delete: `cal/no-folder-tab`, `cal/draw-back-on-a-bloob`, `cal/flower-room`, `cal/bloob-end`, and those the handoffs before this one name. KEPT: `cal/each-song-once`, `cal/songs-in`, `cal/lab-iphone-engine` (and in it, as the second parent of each of its merges, the work step by step), `cal/the-pen`, `cal/blooby-blank`, `cal/speed-rigs`, `cal/lab-names`.
+
+## After v331 -- Two tabs, one post: whichever is pressed first is done before the next one looks (Jan 1, 12:10 to about 1 PM; faults, live, most of them since a posted drawing could be changed on Dec 9; found by the songs' second cold read, and then by asking it of every pair)
+
+The second cold read of each song kept once had found a way to lose a change: Back to your Studio pressed in one tab as it is saved in another. Mending that one pair was the plan. WORKING-AGREEMENTS had said since that morning to ask it of every pair of buttons that touch one thing, so the buttons were put in a list and every two of them pressed at once, each first, each stopped at two moments. MOST OF WHAT CAME OUT WAS LIVE ON BLOOBY, and no song had anything to do with it. Made to happen on main as it was:
+- DELETE beside a change: the post went, and the changed drawing stayed up in no post, for whoever had its link.
+- AN ADMIN'S TAKE IT DOWN beside a change: the post was hidden and the drawing was not.
+- BACK TO YOUR STUDIO beside a change: the draft was the drawing as it had been, and the change was in a drawing no post had. Pressed twice: two drafts.
+- SOMEBODY DRAWS BACK as it is being changed (two people, so the likeliest of them): the drawing they had answered was emptied from under theirs.
+- ONE OF YOUR OLDER DRAWINGS POSTED as it is deleted in another tab: a post with no drawing in it.
+- A PLAY beside a change was counted on the version that had gone, and a link made private left the new one as it was.
+- A 503, "resting", to one of two people who had only pressed a button.
+AND THREE THAT WANTED NO SECOND TAB AT ALL, only a page that had been open a while: a report, a delete or a link made private sent from before a change did its work on the old version, which is empty, and said it was done; a wrap saved from one the same. And A CHANGE THAT WAS REFUSED (a song that can't be read) KEPT ITS NEW WORDS, and told the people they named, while its maker read that nothing was saved.
+
+WHAT WAS WRONG, IN ONE SENTENCE: each of them read which drawing the post had, and then did something to that drawing. A change gives the post another one.
+
+HOW IT IS NOW. The post's row is taken first and read after (`social/posts.py` `hold_post`), then the drawing's, on its newest version (`skribl/deletion.py` `hold_newest`), by everything that changes either. Somebody drawing back holds the post as it is until theirs is in: any number of them at once, and only a change waits. A heart, a comment and a play of anything else wait for nobody. An emptied version asked for from an old page means the newest, as its pages have always done; one that was kept whole, because a draw-back answers it, is itself. And a change is here whole before the post is taken, or a slow phone would hold it for as long as three megabytes take.
+
+NOBODY SEES ANY OF IT, except that the buttons do what they say.
+
+CHECKED. `verify_atonce`, twenty rows on PostgreSQL (SQLite writes one at a time, so there is no such moment there, and it says so): 124 pairs on a post and 32 on a host's own drawing, each made to happen and not hoped for, two changes with a play or a delete in between, and the minute of a deploy with the version before this one still counting plays. Twenty-three breaks, each red. THREE WERE GREEN AT FIRST and said something: Skribl follows a changed drawing by itself now, so the post's row is only needed where the old version is kept whole, which is where somebody has drawn back; no pair had been asked of such a post. They are.
+
+LEARNED.
+- PRESS EVERY TWO OF THEM. The fault was found in one pair. The list found eight more in the next ten minutes, and it is one line longer for each new button.
+- STOP ONE OF THE TWO WHERE IT MATTERS, AND LET THE OTHER RUN UNTIL IT WAITS. The crowds had hoped for the moment, and met it one time in ten. The database says who is waiting (`pg_stat_activity`), so nothing sleeps and nothing is left to luck.
+- A NEW FILE'S NAME IS LOOKED FOR FIRST, a check's too: this one was written over `verify_twotabs.py`, which is about a drawing open in two tabs and has nothing to do with it. Git said "modified" where "new" was meant, before anything was committed.
+
+## After v331 -- One red row on main after #1676: a page called still while it was on its way (Jan 1, 12:50 to 1:05 PM; a check's own; fifteen minutes of the checks' hour)
+
+Main's run on the Bloob's end (53184354278): every job green but one, and in that one row of 121, `verify_flower`: the rainbow pressed early opened at 107px and pressed at rest at 109. IT READ AS THE EARLY PRESS BEING SMALL, the fault mended that morning, and it was the other that was odd: 107 is what that phone has in every row. Pressed at ten moments of the page's glide, here and in GitHub's letters, the flower is the same size each time. The 109 was a page at its very foot, 4px past where it rests.
+
+THE CHECK'S "HAS IT STOPPED?" ADDED THE SCROLL TO WHERE THE DRAWER STANDS ON THE SCREEN. One takes what the other gives, so a page on its way was still, always, and it was twelve frames and nothing else. On a busy machine the tap came before the drawer was on the screen, and the tool that taps scrolled the page to its foot to reach it. No finger can press what isn't there. It asks the two apart now, and that the drawer is up. MADE TO HAPPEN: `harness/tools/unwell.py --glide 300`, new, holds a page's glide back while its frames go on: seven rows of the old check red, none of the mended one; and with #1675's own mend taken out, the row is red as it should be (93 for 108).
+
+LEARNED: OF TWO NUMBERS THAT SHOULD BE ONE, ASK WHICH IS THE ODD ONE before saying which was to blame.
