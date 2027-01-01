@@ -4,9 +4,8 @@
     python -m skribl.backfill_ground --write    # do it
 
 A host's tile lays the box around a drawing in the drawing's own ground, and
-a drawing made on a picture (a photo, or the picture the Pad began on) keeps
-that picture, blurred, at its sides (the owner's "Yes to both, build them",
-Nov 14). describe_posts hands a host both from two small columns, which new
+a drawing made on a photo keeps that photo, blurred, at its sides (the
+owner's "Yes to both, build them", Nov 14). describe_posts hands a host both from two small columns, which new
 posts carry from the moment they are made (creation.py); a post from before
 them has NULL, and describe_posts reads that one from its drawing, on every
 page that shows it. On PostgreSQL the payload is plain `json` and every path
@@ -28,8 +27,8 @@ and nothing breaks if it is never run. The shape is that file's, deliberately:
     is written; a column a host already wrote is left as it is (COALESCE).
   * THE DATABASE READS EACH PAYLOAD AND SENDS ONLY WHAT IS NEEDED: the two
     colours, whether the first page is there, and the first characters of
-    each of the picture's four places (enough to tell a picture from nothing)
-    -- never the photo, the snapshot, the strokes or the music.
+    each of the photo's two places (enough to tell a photo from nothing)
+    -- never the photo, the strokes or the music.
   * IT DECIDES IN PYTHON: validation._payload_ground and _payload_on_photo,
     the rules creation.py writes with, applied to a stand-in payload built
     from those few values, so there is one spelling of each.
@@ -64,16 +63,14 @@ _QUEUE = ("FROM skribl_posts WHERE (ground IS NULL OR on_photo IS NULL) AND id >
           "ORDER BY id LIMIT :n")
 
 # The places the player looks, in its order (inlineplayer.js adopt()): the
-# first page's colour and the payload's own; the first page's photo and base
-# snapshot, the payload's own photo (a payload from before pages) and base
-# snapshot.
+# first page's colour and the payload's own; the first page's photo and the
+# payload's own (a payload from before pages).
 _PLACES = (("frames", 0, "background", "color"), ("background", "color"),
-           ("frames", 0, "photo", "data"), ("frames", 0, "baseSnapshot"),
-           ("photo", "data"), ("baseSnapshot",))
+           ("frames", 0, "photo", "data"), ("photo", "data"))
 
 
 def _extract_sql(dialect):
-    """SELECT id, the six places' JSON text cut short, and the first page's
+    """SELECT id, the four places' JSON text cut short, and the first page's
     JSON type -- never the payload.
 
     Path operators answer NULL for a path that is not there rather than
@@ -122,17 +119,15 @@ def _value(raw):
         return ("cut:" + raw) if raw.startswith('"') else {}
 
 
-def _stand_in(first_color, own_color, photo, snapshot, own_photo, own_snapshot, first):
+def _stand_in(first_color, own_color, photo, own_photo, first):
     """A payload carrying only what the rules read, in the places they read it:
     a first page when `frames` held one (`first`, its JSON type), else the top
     level alone, as a payload from before pages."""
-    payload = {"background": {"color": _value(own_color)}, "photo": {"data": _value(own_photo)},
-               "baseSnapshot": _value(own_snapshot)}
+    payload = {"background": {"color": _value(own_color)}, "photo": {"data": _value(own_photo)}}
     if first is not None:
         page = None
         if first == "object":
-            page = {"background": {"color": _value(first_color)}, "photo": {"data": _value(photo)},
-                    "baseSnapshot": _value(snapshot)}
+            page = {"background": {"color": _value(first_color)}, "photo": {"data": _value(photo)}}
         payload["frames"] = [page]
     return payload
 

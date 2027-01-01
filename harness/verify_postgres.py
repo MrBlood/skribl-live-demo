@@ -633,7 +633,7 @@ except Exception as _e9outer:                                     # noqa: BLE001
 print("\nTHE GROUND AND THE PICTURE — two columns, read by describe_posts, filled by backfill_ground")
 # After v330 (the owner's "Yes to both, build them", Nov 14): a host's tile
 # lays the box around a drawing in its own ground, and a drawing made on a
-# picture keeps that picture at its sides. describe_posts read both out of the
+# photo keeps that photo at its sides. describe_posts read both out of the
 # payload, and on PostgreSQL the payload is plain `json`: every path read
 # re-parses the whole drawing (measured on PG 16, 24 drawings: 80-260 ms a
 # page for the ground's two reads, 310-425 ms with the picture's four). They
@@ -648,9 +648,9 @@ _GPIC = "data:image/png;base64," + "A" * 120000
 _GSHAPES_PG = [
     ("a Pad drawing on the Pad's dark", '{"frames":[{"background":{"color":"#0D0F14"}}]}', ("#0d0f14", False)),
     ("a page on a photo", '{"frames":[{"background":{"color":"#fff"},"photo":{"data":"%s"}}]}' % _GPIC, ("#ffffff", True)),
-    ("a page on the picture it began on", '{"frames":[{"baseSnapshot":"%s"}]}' % _GPIC, ("", True)),
+    ("a page on the canvas it began on", '{"frames":[{"baseSnapshot":"%s"}]}' % _GPIC, ("", False)),
     ("the payload's own snapshot beside pages", '{"frames":[{"background":{"color":"#123"}}],"baseSnapshot":"%s"}' % _GPIC,
-     ("#112233", True)),
+     ("#112233", False)),
     ("from before pages, on a photo", '{"background":{"color":"#ABC"},"photo":{"data":"%s"}}' % _GPIC, ("#aabbcc", True)),
     ("from before pages, plain", '{"background":{"color":"#f6f2ea"},"strokes":[]}', ("#f6f2ea", False)),
     ("a photo on the second page alone", '{"frames":[{"background":{"color":"#000000"}},{"photo":{"data":"x"}}]}',
@@ -661,7 +661,7 @@ _GSHAPES_PG = [
     # PostgreSQL's path operator reads a key "0" of an object as a first page,
     # which the player does not: the command asks the type of `frames` first.
     ("pages an object", '{"frames":{"0":{"photo":{"data":"x"}}},"background":{"color":"#0a0b0c"}}', ("#0a0b0c", False)),
-    ("a first page that is words", '{"frames":["a page"],"baseSnapshot":"x"}', ("", True)),
+    ("a first page that is words", '{"frames":["a page"],"photo":{"data":"x"}}', ("", False)),
     ("a first page that is null", '{"frames":[null],"background":{"color":"#111"}}', ("#111111", False)),
     ("an empty photo", '{"frames":[{"photo":{"data":""}}]}', ("", False)),
     ("a photo that is words", '{"frames":[{"photo":"data:image/png;base64,AAAA"}]}', ("", False)),
@@ -749,8 +749,8 @@ try:
             # name: (payload, ground column, on_photo column, what describe_posts says)
             "on a photo, its columns NULL": ({"frames": [{"background": {"color": "#0d0f14"}, "photo": {"data": _GPIC}}]},
                                              None, None, ("#0d0f14", True)),
-            "on its first picture, NULL": ({"frames": [{"background": {"color": "#F6F2EA"}}], "baseSnapshot": _GPIC},
-                                           None, None, ("#f6f2ea", True)),
+            "on the canvas it began on, NULL": ({"frames": [{"background": {"color": "#F6F2EA"}}], "baseSnapshot": _GPIC},
+                                                None, None, ("#f6f2ea", False)),
             "plain, NULL": ({"frames": [{"background": {"color": "#0D0F14"}}]}, None, None, ("#0d0f14", False)),
             "on a photo, its columns saying otherwise": ({"frames": [{"background": {"color": "#0d0f14"},
                                                                       "photo": {"data": _GPIC}}]},

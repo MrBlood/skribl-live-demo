@@ -18,7 +18,7 @@ ground, `ground`, the colour its first page is painted on as the player
 paints it (inlineplayer.js: frames[0]'s background, else the payload's own),
 so a host can lay the box around a drawing in it. A hex colour or nothing,
 never anything a page would read as more than a colour. AND WHETHER IT IS ON
-A PICTURE (Nov 14, the owner's "Yes to both, build them"): `on_photo`, so a
+A PHOTO (Nov 14, the owner's "Yes to both, build them"): `on_photo`, so a
 host can show a photo drawing's own picture at its sides. Both are columns
 written at post time; a post from before them is read from the drawing until
 `python -m skribl.backfill_ground` fills them in.
@@ -70,7 +70,7 @@ def describe_posts(public_ids, *, viewer_id=None):
     see, the listing's own item for each (id, title, caption, kind, pages,
     canvas_w, canvas_h, line, views, user_id, visibility, created_at), its
     `ground`: the colour the drawing is painted on, "#rrggbb", or None,
-    `on_photo`: whether it is made on a picture, True or False, `wrap`: its
+    `on_photo`: whether it is made on a photo, True or False, `wrap`: its
     wrapping paper, for skribl_inline(wrap=...), `comes_off`: how that
     paper comes off, `sharp`: whether it has its sharp picture,
     `bloob`: whether there is something on its back for this viewer,
@@ -132,9 +132,10 @@ def describe_posts(public_ids, *, viewer_id=None):
                 out), and None for anything else, so a host can set it as a
                 value of its own CSS (a tile's box, around a drawing whose
                 shape is not the box's) and never meet anything but a colour.
-    on_photo    whether the player lays a picture under the drawing: the
-                first page's photo, or the picture the Pad began on (its
-                base snapshot), a page's or the payload's own. A host shows
+    on_photo    whether the drawing is made on a photo: its first page's, as
+                the player finds it (a payload from before pages, its own).
+                Not the canvas a take began on (its base snapshot), which
+                every take keeps, blank or not. A host shows
                 the drawing's own picture at its sides (the Skribl site's
                 tiles: a copy of the plate, blurred, behind it).
 
@@ -145,7 +146,7 @@ def describe_posts(public_ids, *, viewer_id=None):
     drawing, at its paths in the JSON (SQLite's json_extract, PostgreSQL's
     #>>), inside a CASE, so a row with its column never parses its payload
     (on PostgreSQL the payload is plain `json`, and every path read re-parses
-    the whole drawing); the picture's paths in the player's order, in a
+    the whole drawing); the photo's two paths in the player's order, in a
     coalesce that stops at the first one there. `python -m
     skribl.backfill_ground` fills the columns in. The payload is deferred, as
     the listing's is, and it is all one query.
@@ -171,14 +172,12 @@ def describe_posts(public_ids, *, viewer_id=None):
     # THE COLUMNS, AND THE DRAWING ONLY WHERE ONE IS NULL (a post from before
     # them, until backfill_ground reaches it): a CASE, which evaluates its
     # branch only for the rows that take it. The ground as #899 read it,
-    # frames[0]'s, else the top level's; the picture, the first of the
-    # player's four places that is there.
+    # frames[0]'s, else the top level's; the photo the same way.
     ground = sa.case((SkriblPost.ground.is_(None),
                       sa.func.coalesce(at("frames", 0, "background", "color"), pj[("background", "color")].as_string())),
                      else_=SkriblPost.ground)
     on_photo = sa.case((SkriblPost.on_photo.is_(None),
-                        sa.func.coalesce(at("frames", 0, "photo", "data"), at("frames", 0, "baseSnapshot"),
-                                         at("photo", "data"), at("baseSnapshot")).is_not(None)),
+                        sa.func.coalesce(at("frames", 0, "photo", "data"), at("photo", "data")).is_not(None)),
                        else_=SkriblPost.on_photo)
     # ITS WRAPPING PAPER (Wrap, step 3: a card opens a wrap as the link page
     # does), from the paper's own row beside it: whether there is one, and

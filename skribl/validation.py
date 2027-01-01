@@ -609,21 +609,21 @@ def _payload_ground(payload):
 
 
 def _payload_on_photo(payload):
-    """The `on_photo` column: whether the drawing is made on a picture, a
-    photo or the picture the Pad began on, as the player lays its underlay.
+    """The `on_photo` column: whether the drawing is made on a photo, as the
+    player finds one: its first page's (inlineplayer.js `ph.data`; for a
+    payload from before pages, the top level's), true as JavaScript reads it
+    (_js_truthy). One that will not load is still the drawing's photo, as the
+    player still tries it. Pure.
 
-    inlineplayer.js: `(ph && ph.data) || f0.baseSnapshot ||
-    payload.baseSnapshot`, where `ph` is the first page's photo and `f0` the
-    page framesOf hands it (for a payload from before pages, the top level's
-    photo and snapshot). True when any of them is there, each as JavaScript
-    reads it (_js_truthy); a picture that will not load is still the
-    drawing's picture, as the player still tries it. Pure."""
+    NOT THE CANVAS IT BEGAN ON (Jan 1; it counted, from Nov 14). Every take
+    keeps that one, `baseSnapshot`, blank or not (app.js beginRecording), so
+    nearly every drawing made in the Pad said it was on a picture, and a tile
+    of a plain tall one had a blurred copy of its lines at its sides: the
+    haze a plain drawing was never to have."""
     if not isinstance(payload, dict):
         return False
-    page = _first_page(payload)
-    photo = page.get("photo")
-    return bool((isinstance(photo, dict) and _js_truthy(photo.get("data")))
-                or _js_truthy(page.get("baseSnapshot")) or _js_truthy(payload.get("baseSnapshot")))
+    photo = _first_page(payload).get("photo")
+    return bool(isinstance(photo, dict) and _js_truthy(photo.get("data")))
 
 
 # --- Server-side media validation (INTEGRATION §7) ---------------------------

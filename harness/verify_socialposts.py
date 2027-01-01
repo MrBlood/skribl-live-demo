@@ -106,12 +106,12 @@ authenticator for the site's people and a real pen in Skribl's real Pad.
      "See the whole Gallery ›" in the small violet words, 44px, landing on
      the Gallery; every word at 4.5:1, every control 44px, phone and desk,
      light and dark.
- 15. A DRAWING ON A PICTURE KEEPS ITS PICTURE AT ITS SIDES (C+, the owner's
-     "Yes to both, build them", Nov 14): a drawing made on a photo, or on the
-     picture the Pad began on, a post's or one shown outside a post, shows that
-     picture at its sides, blurred (read off the paint beside the plate: its
+ 15. A DRAWING ON A PHOTO KEEPS ITS PHOTO AT ITS SIDES (C+, the owner's
+     "Yes to both, build them", Nov 14): a drawing made on a photo shows that
+     photo at its sides, blurred (read off the paint beside the plate: its
      colours, never its ground, no hard step), in the Gallery, on its maker's
-     Gallery tab and on the first visit; a plain drawing keeps
+     Gallery tab and on the first visit; a plain drawing, a post's or one shown
+     outside a post with the canvas its take began on beside it, keeps
      its strips in its own ground, with no copy behind it; every tile's ▶,
      and on your own Gallery tab its eye, is what is painted along its middle
      (elementFromPoint), phone and desk, light and dark; their words and the
@@ -3392,12 +3392,13 @@ print("PLAN " + json.dumps(out))
               f"{ {' '.join(k): (v['read'], v['lowest'], v['low'][:2], v['small'][:2]) for k, v in seen14.items()} }")
 
     # ------------------------------------------------------------------ 15
-    # A DRAWING ON A PICTURE KEEPS ITS PICTURE AT ITS SIDES (C+, the owner's
+    # A DRAWING ON A PHOTO KEEPS ITS PHOTO AT ITS SIDES (C+, the owner's
     # "Yes to both, build them", Nov 14, after "will the player not show the
-    # strips on the side?"): a tile of a drawing made on a photo, or on the
-    # picture the Pad began on, shows that picture at its sides, a copy of its
+    # strips on the side?"): a tile of a drawing made on a photo shows that
+    # photo at its sides, a copy of its
     # plate behind it, blurred; a plain drawing keeps its strips in its own
-    # ground (#899). And the first C+ mock lifted the drawing over the "▶ 3 sec"
+    # ground (#899), whatever canvas its take began on (every take keeps one:
+    # until Jan 1 that counted, and nearly every plain one had the haze). And the first C+ mock lifted the drawing over the "▶ 3 sec"
     # with a z-index: the ▶, and on your own Gallery tab the eye, stay what is
     # painted on top of every tile. Sol shares a paper drawing and a plain one
     # on the Pad's dark as posts, shows one made on the picture the Pad began
@@ -3473,7 +3474,7 @@ print("PLAN " + json.dumps(out))
           const r = await fetch('/api/skribls', { method: 'POST', credentials: 'same-origin',
             headers: { 'Content-Type': 'application/json', 'X-Skribl-CSRF': decodeURIComponent(tok) }, body: JSON.stringify(body) });
           const j = await r.json().catch(() => ({})); return [r.status, j.id || null]; }""",
-            dict(body15(TALL, "#f6f2ea", 3, baseSnapshot=png15(ORANGE)), title=f"{T15} on the picture it began on",
+            dict(body15(TALL, "#f6f2ea", 3, baseSnapshot=png15(ORANGE)), title=f"{T15} on the canvas it began on",
                  visibility="public", thumbnail=card15(*TALL, on_picture)))
         time.sleep(0.012)
         p_photo = share15(f"{T15} on a photo", dict(body15(TALL, "#0d0f14", 4, photo={"data": png15(BLUE), "fit": "cover"}),
@@ -3482,10 +3483,10 @@ print("PLAN " + json.dumps(out))
                 "snap": d_snap, "photo": (post_row(p_photo) or (None, None))[1]}
         cols15 = {k: tuple(db("select ground, on_photo from skribl_posts where public_id = ?", (v,))[0]) if v else None
                   for k, v in sk15.items()}
-        check("(setup) Sol shares a paper drawing and a plain one on the Pad's dark as posts, shows one made on the"
-              " picture the Pad began on outside a post (Skribl's own API, as the Pad posts), then posts one made on a"
-              " photo; Skribl writes each one's ground and whether it is on a picture as it is posted",
-              all(sk15.values()) and cols15 == {"four": ("#f6f2ea", 0), "plain": ("#0d0f14", 0), "snap": ("#f6f2ea", 1),
+        check("(setup) Sol shares a paper drawing and a plain one on the Pad's dark as posts, shows one with the canvas"
+              " its take began on outside a post (Skribl's own API, as the Pad posts), then posts one made on a"
+              " photo; Skribl writes each one's ground and whether it is on a photo as it is posted",
+              all(sk15.values()) and cols15 == {"four": ("#f6f2ea", 0), "plain": ("#0d0f14", 0), "snap": ("#f6f2ea", 0),
                                                  "photo": ("#0d0f14", 1)},
               f"{sk15}; columns {cols15}")
 
@@ -3563,20 +3564,21 @@ print("PLAN " + json.dumps(out))
         # Page took it off the page, Nov 20: section 3 asks that it is gone.)
         WHERE15 = ("the Gallery", "Sol's Gallery tab", "the first visit")
         short = lambda r: {k_: v for k_, v in r.items() if k_ in ("stopped", "fill", "bars", "lt", "lb", "soft", "sharp", "lm")}
-        check("A DRAWING ON A PICTURE KEEPS ITS PICTURE AT ITS SIDES: beside its plate the box is painted in its"
-              " picture's own colours (warm above, cool below), blurred (no hard step where the plate shows one),"
-              " never its ground: a post's made on a photo and a drawing shown outside a post made on the picture the"
-              " Pad began on, in the Gallery, on its maker's Gallery tab and on the first visit, a touch"
+        check("A DRAWING ON A PHOTO KEEPS ITS PHOTO AT ITS SIDES: beside its plate the box is painted in its"
+              " photo's own colours (warm above, cool below), blurred (no hard step where the plate shows one),"
+              " never its ground, in the Gallery, on its maker's Gallery tab and on the first visit, a touch"
               " phone and a desk",
-              len(read15) == 18 and all(pictured(read15[(w, s, k_)], GROUND15[k_]) for w in WHERE15
-                                        for s in ("phone", "desk") for k_ in ("photo", "snap")),
+              len(read15) == 18 and all(pictured(read15[(w, s, "photo")], GROUND15["photo"]) for w in WHERE15
+                                        for s in ("phone", "desk")),
+              json.dumps({f"{w}, {s}": short(read15.get((w, s, "photo"), {})) for w in WHERE15 for s in ("phone", "desk")
+                          if not pictured(read15.get((w, s, "photo"), {"stopped": "?"}), GROUND15["photo"])})[:900])
+        check("...and only on a photo: a plain drawing's strips stay its own ground, with no copy of its plate behind"
+              " it (on a line drawing the blur is a coloured haze), everywhere the same, and so do those of one that"
+              " has the canvas its take began on with it, as every drawing made in the Pad has",
+              all(plain15(read15.get((w, s, k_), {"stopped": "?"}), GROUND15[k_]) for w in WHERE15 for s in ("phone", "desk")
+                  for k_ in ("plain", "snap")),
               json.dumps({f"{w}, {s}, {k_}": short(read15.get((w, s, k_), {})) for w in WHERE15 for s in ("phone", "desk")
-                          for k_ in ("photo", "snap") if not pictured(read15.get((w, s, k_), {"stopped": "?"}), GROUND15[k_])})[:900])
-        check("...and only on a picture: a plain drawing's strips stay its own ground, with no copy of its plate behind"
-              " it (on a line drawing the blur is a coloured haze), everywhere the same",
-              all(plain15(read15.get((w, s, "plain"), {"stopped": "?"}), DARK15) for w in WHERE15 for s in ("phone", "desk")),
-              json.dumps({f"{w}, {s}": short(read15.get((w, s, "plain"), {})) for w in WHERE15 for s in ("phone", "desk")
-                          if not plain15(read15.get((w, s, "plain"), {"stopped": "?"}), DARK15)})[:700])
+                          for k_ in ("plain", "snap") if not plain15(read15.get((w, s, k_), {"stopped": "?"}), GROUND15[k_])})[:700])
 
         # EVERY TILE'S ▶ IS WHAT IS PAINTED ON TOP, and on your own Gallery tab
         # its eye: what is painted along the middle of each ▶ (every 2px of it
@@ -3617,7 +3619,7 @@ print("PLAN " + json.dumps(out))
               " the drawing or its picture behind it, and no chip on any tile's drawing: the Gallery, a profile's Gallery"
               " tab, its maker's own with the eye, the first visit; a touch phone and a desk, light and dark",
               len(top15) == 16 and not missed and all(len(v) >= 4 for v in top15.values())
-              and all(n == 2 for n in photos_seen.values())
+              and all(n == 1 for n in photos_seen.values())
               and all(t.get("eye") == [] for k, v in top15.items() if k[0] == "her own Gallery tab" for t in v),
               f"missed {json.dumps(missed)[:600]}; tiles {[len(v) for v in top15.values()]}; on a picture {list(photos_seen.values())}")
 

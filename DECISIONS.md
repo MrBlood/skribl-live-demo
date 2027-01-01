@@ -82726,3 +82726,15 @@ CHECKED. Two rows in verify_inline, the part held back by a switch: both red on 
 The first name anybody meets on Home turns by itself, once, to show what touching one does (nametip.js, Dec 28), and it lets go as soon as somebody touches one first. Touching meant a finger or a mouse: a key's press, and a screen reader's, is a click with nothing pointing, and went unheard. So whoever pressed their first name with Enter had the tip come all the same; and where the words take longer than it waits (Evening takes three seconds) its own press landed on the paper while it was still turning, and took it back again. On blooby.app since Dec 28. Any press of a name that is a person's is theirs now. A row in verify_signing 11, red without it.
 
 Found by pressing a name from a script, to look at the corners of a paper: a press with no finger in it is how a keyboard presses.
+
+## A drawing's own paper at its sides, as it was picked (Jan 1)
+
+Nov 14, of the strips beside a tall drawing in the Gallery: a drawing on a photo keeps its photo there, blurred, and a plain one its own ground ("Yes to both, build them"; the haze of a plain drawing's blur, mock D, was not picked). Skribl was to say which is which, and it counted "the picture the Pad began on" with the photos. Every take keeps the canvas it began on, and that canvas is nearly always blank: so nearly every drawing made in the Pad was on a picture, and a plain tall one, as a phone makes, has had the haze at its sides since that day, in the Gallery and on a profile's Gallery tab, and beside draw-backs. The record had half of it: SOCIAL-SITE said that "on a photo" could not be said truly.
+
+- A PHOTO IS A PHOTO: `validation._payload_on_photo`, and `describe_posts` and the backfill by the same rule, look at the first page's photo alone.
+- THE ONES ALREADY POSTED say so in their row. The next time one is played, its drawing is in hand, and the row is put right then, the way its colors are filled in (`routes.py`): no command to run, and nothing in a migration.
+- THE ROWS THAT HELD IT held the wrong thing, with a picture in the base that no take of anybody's has: verify_createpost 11 and 13, verify_hostseams, verify_migrations, verify_postgres, verify_socialposts 15, verify_seam. Each says it the other way now, and a new one plays a drawing from before and reads its row.
+
+Found by looking at Bloobs in the Gallery, where a dark paper had a grey smear along its top.
+
+NOT DONE: that blank canvas still goes with every drawing, 7 to 58 KB of it, kept, sent and drawn for nothing (FUTURE.md 18b).

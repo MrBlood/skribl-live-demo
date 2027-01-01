@@ -825,17 +825,17 @@ from skribl import backfill_ground as _bg                          # noqa: E402
 from skribl.validation import _payload_ground as _pyground, _payload_on_photo as _pyphoto  # noqa: E402
 
 # Each shape, and the player's own answer for it (inlineplayer.js adopt():
-# the first page's colour, else the payload's own; the first page's photo,
-# else a base snapshot, the page's or the payload's; framesOf's "a first
+# the first page's colour, else the payload's own; the first page's photo, and
+# never the canvas a take began on, its base snapshot; framesOf's "a first
 # page" only when `frames` is a list with something in it). A big picture,
 # so a backfill that sent it would be seen sending it.
 _PIC = "data:image/png;base64," + "A" * 120000
 _GSHAPES = [
     ("a Pad drawing on the Pad's dark", {"frames": [{"background": {"color": "#0D0F14"}}]}, ("#0d0f14", False)),
     ("a page on a photo", {"frames": [{"background": {"color": "#fff"}, "photo": {"data": _PIC}}]}, ("#ffffff", True)),
-    ("a page on the picture it began on", {"frames": [{"baseSnapshot": _PIC}]}, ("", True)),
+    ("a page on the canvas it began on", {"frames": [{"baseSnapshot": _PIC}]}, ("", False)),
     ("the payload's own snapshot beside pages", {"frames": [{"background": {"color": "#123"}}], "baseSnapshot": _PIC},
-     ("#112233", True)),
+     ("#112233", False)),
     ("from before pages, on a photo", {"background": {"color": "#ABC"}, "photo": {"data": _PIC}}, ("#aabbcc", True)),
     ("from before pages, plain", {"background": {"color": "#f6f2ea"}, "strokes": []}, ("#f6f2ea", False)),
     # A RUN OF HOSTILE ONES, longer than a batch.
@@ -846,7 +846,7 @@ _GSHAPES = [
      ("#010203", True)),
     ("pages an object", {"frames": {"0": {"photo": {"data": _PIC}}}, "background": {"color": "#0a0b0c"}},
      ("#0a0b0c", False)),
-    ("a first page that is words", {"frames": ["a page"], "baseSnapshot": _PIC}, ("", True)),
+    ("a first page that is words", {"frames": ["a page"], "photo": {"data": _PIC}}, ("", False)),
     ("a first page that is null", {"frames": [None], "background": {"color": "#111"}}, ("#111111", False)),
     ("an empty photo", {"frames": [{"photo": {"data": ""}}]}, ("", False)),
     ("a photo that is words", {"frames": [{"photo": "data:image/png;base64,AAAA"}]}, ("", False)),

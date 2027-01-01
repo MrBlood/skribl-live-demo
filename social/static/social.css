@@ -1091,7 +1091,7 @@ html.pull-on body { overflow-y: hidden; }
   vector-effect: non-scaling-stroke; }
 /* A DRAWING ON A PICTURE KEEPS ITS PICTURE AT ITS SIDES (the owner's "Yes to
  * both, build them", Nov 14; the pick's mock, value for value). Where the
- * drawing is made on a photo, or on the picture the Pad began on (Skribl's
+ * drawing is made on a photo (Skribl's
  * description says `on_photo`), _gallery.html plate_fill lays a second copy of
  * the plate in the box, scaled to cover it a quarter over, blurred 16px, a
  * little more saturated and at 0.9: the box's sides show the drawing's own

@@ -1998,7 +1998,7 @@ it, it rises just above them.
 "Yes to both, build them"; DECISIONS, "A drawing on a photo keeps its photo
 at its sides"). Asked on their phone, on a profile's Gallery tab: "will the
 player not show the strips on the side?" A TILE OF A DRAWING MADE ON A
-PICTURE, a photo or the picture the Pad began on, shows that picture at its
+PHOTO shows that photo at its
 sides: a second copy of the drawing's plate behind it (`_gallery.html`
 `plate_fill`), scaled to cover the box a quarter over, blurred 16px, a little
 more saturated and at 0.9, so a photo is never framed in cream or dark bars.
@@ -2009,9 +2009,11 @@ nothing has a z-index; the first mock lifted the drawing over the ▶ and the
 owner saw it). Every tile that frames a plate: the Gallery, a profile's
 Gallery tab and the first visit's six (and More from, until Nov 20). Hidden with the eye, the
 picture at its sides fades with the drawing. Skribl says which drawings are
-on a picture (`describe_posts` `on_photo`), from a column written at post
+on a photo (`describe_posts` `on_photo`), from a column written at post
 time beside the ground's (docs/INTEGRATION.md, "The ground a drawing is
-painted on"); a drawing from before the columns is read from the drawing
+painted on"). Until Jan 1 that counted the canvas a take began on, which every
+take keeps, blank or not, so a plain tall drawing had the haze after all: the
+next play of one from before then puts it right; a drawing from before the columns is read from the drawing
 until `python -m skribl.backfill_ground --write` is run, which is optional:
 nothing breaks without it.
 
@@ -4631,8 +4633,9 @@ plays, and the line's "drawn in" or pages are added after, as before.
   says "Play this Skribl", so a standalone Skribl and every other host are
   as they were.
 - **The site's words** (`_post.html` `play_label`): the maker's first name,
-  and Flip for a Flip. Not "on a photo": Skribl's `on_photo` also counts
-  the picture the Pad began on, so it cannot say that truly.
+  and Flip for a Flip. Not "on a photo": Skribl's `on_photo` also counted
+  the picture the Pad began on then, so it could not say that truly (it can
+  since Jan 1).
 - **Still to come, mocked first:** the artist's own line in Make ("Say what
   you drew"), heard after the name.
 
