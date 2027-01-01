@@ -1193,6 +1193,8 @@ the row under the drawing.
 - [ ] A long one, twenty lines → on Home it fades out at its foot. Tap it → it goes up the paper as it is written, all of it.
 - [ ] Your own ⋯, Edit post, on each → it opens on the words. Change a line, Save.
 - [ ] Repost, Post again, on each → Make says Edit Bloob, and the little one writes itself.
+- [ ] The Gallery → each one you posted as art hangs among the drawings, with its title and your name. The Evening one is night to its very edge. Tap one → it opens and writes itself.
+- [ ] The Gallery, on a tall plain drawing posted before today: play it, go back and reload → its own paper at its sides, no haze.
 - [ ] The Studio: write one and close the app → it's there as its words, called Bloob, and its button says Keep writing. Release it from there.
 - [ ] Send yourself the link of one → the picture in the message is the words, and the page has them written. Play writes them out.
 - [ ] Flip: write on its Bloob with no page drawn → Post is there.
