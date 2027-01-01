@@ -219,7 +219,9 @@ command is in WORKING-AGREEMENTS.md), `editordup.py` measures what Pad and Flip
 still duplicate, and `mainwatch.py` reads main's battery for the CI job that
 opens an issue on red. `firstopen.py` times a first open of each editor at a
 slow phone's speed (files, bytes, first paint, ready to draw, the phone's busy
-time; FUTURE.md 6af), or a mid or quick one (`PROFILE`). `firstink.py` times
+time; FUTURE.md 6af), or a mid or quick one (`PROFILE`). `startcost.py` is
+every open after that one, the files already on the phone: how long each of them
+runs as an editor opens, the dearest first. `firstink.py` times
 what a hand feels and `firstopen.py` cannot see: from the tap to the first ink
 that shows under an impatient finger, read off Chrome's own film of the screen
 with nothing asked of the page (Home to Draw, the Studio to Draw, Flip, a draft

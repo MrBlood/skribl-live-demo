@@ -3209,6 +3209,17 @@ Later, when it's calm
     how soon the TOOLS are there, and no longer how soon anybody can draw. It
     cost the page 1.5 KB, paid for by the input log (3.9 KB, one file), which
     everybody's first open had been asking for and nobody's uses.
+    AN EVERYDAY OPEN IS ANOTHER THING, MEASURED Dec 31 (`harness/tools/
+    startcost.py`; the files already on the phone, the processor slowed 4x): the
+    Pad's paper at 0.7 s and everything ready at 1.8, Flip's at 0.5 and 2.1. There
+    music, posting and the rest cost next to nothing to have: what costs is the page
+    being laid out again and again by a few small files that read it just after
+    something was written: `lib/labels.js` 114 ms on the Pad, `lib/nametab.js` 77,
+    `lib/segslider.js` 58 (109 in Flip), `editor_music.js` 56, beside app.js's own
+    140 and flip.js's 622. SO THERE ARE TWO LISTS, and this one comes first, since it
+    is every open of every day: those four, and where flip.js's own half second
+    goes. The order above, by what they weigh, is for the first open after an
+    update.
 34. X6 Blooby peeking from the empty places. GROWN INTO SIX MOMENTS, Dec 30,
     each the owner's Yes on "Where Blooby turns up"
     (https://claude.ai/artifact/U3qffSjvhAxGS4xF6KYBGE; DECISIONS.md, by that

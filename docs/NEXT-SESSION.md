@@ -71,8 +71,8 @@ list from the newest handoff:
     drawing or underneath it, on a computer, as I like. Pictures first.
 
     THEN, my own order: the rest of a faster first open (30), which is how soon the
-    tools are there, now that drawing waits for nothing: measure an everyday open
-    first; then the lamp; and what needs other people last (29, 32, 22). Leave the
+    tools are there, now that drawing waits for nothing: every day's open first, whose
+    four dear files the handoff names; then the lamp; and what needs other people last (29, 32, 22). Leave the
     pill alone. The touch is on the shelf.
 
     FILM IT BEFORE YOU CALL IT FINISHED, with what it was like before beside it.
