@@ -49,7 +49,11 @@ UP, DOWN, EDGE, FOOT, BREATH = 1.48, 0.77, 0.08, 0.18, 320
 FAR = 0.11
 #: The most points the words of one may come to, half of what a post holds: the
 #: answer wants room of its own. (A full paper of small letters is a third of it.)
+#: And what is laid out is counted as it is laid, never after: a record somebody
+#: made by hand could ask for millions of them, and it is this server that lays them.
 MOST = MAX_TOTAL_POINTS // 2
+#: bloobwatch.js's own RUN: how many points in a row one may stand for.
+RUN = 24
 #: How long a letter takes to read, in ms: 250 words a minute.
 READ = 45
 
@@ -72,18 +76,21 @@ def _fewer(pts, far, off):
     out, i, n = [pts[0]], 0, len(pts)
     while i < n - 1:
         j = i + 1
-        while j < n - 1 and says(i, j + 1):
+        while j < n - 1 and j - i < RUN and says(i, j + 1):
             j += 1
         out.append(pts[j])
         i = j
     return out
 
 
-def _closer(pts, step):
-    """bloobwatch.js `closer`: none further from the last than `step`."""
+def _closer(pts, step, most):
+    """bloobwatch.js `closer`: none further from the last than `step`; None where
+    that would be more than `most` of them."""
     out = [pts[0]]
     for a, b in zip(pts, pts[1:]):
         n = math.floor(math.hypot(b[0] - a[0], b[1] - a[1]) / step)
+        if len(out) + n >= most:
+            return None
         for k in range(1, n + 1):
             f = k / (n + 1)
             out.append(tuple(p + (q - p) * f for p, q in zip(a, b)))
@@ -119,25 +126,28 @@ def _lay(way, tall=None, most=MOST):
                 end = max(end, t)
             pts = _fewer(pts, FAR * cap, .002 * cap)
             made.append((line[0], pts * 2 if len(pts) == 1 else pts))
-        letters.append((made, end))
+        letters.append((made, end, sum(len(pts) for _, pts in made)))
     out, at, n = [], 0, 0
     for r in way["lines"]:
-        here, ms, put, x0, y0 = [], 0, r["put"], r["x"], r["y"] - up
+        here, ms, put, x0, y0, due = [], 0, r["put"], r["x"], r["y"] - up, n
         over = r.get("over")
         if y0 - UP * cap > h:      # (the lines are in order, down the paper: what comes after is under it too)
             break
         for j in range(len(put) // 3):
-            made, took = letters[put[3 * j]]
+            made, took, points = letters[put[3 * j]]
             x = x0 + put[3 * j + 1] / 1000 * cap
             for t, pen in (((over[j], 1),) if over else ()) + ((put[3 * j + 2], None),):
+                due += points
+                if due > most:
+                    return out, h * 2
                 here.extend((t, x, pens[of if pen is None else pen], pts) for of, pts in made)
                 ms = max(ms, (t + took) / pace)
         here.sort(key=lambda s: s[0])
         for t, x, (color, wide, more), pts in here:
-            pts = _closer(pts, step)
-            n += len(pts)
-            if n > most:
+            pts = _closer(pts, step, most - n)
+            if pts is None:
                 return out, h * 2
+            n += len(pts)
             out.append((color, [(x + px, y0 + py, at + (t + pt) / pace, wide * pw + more) for px, py, pt, pw in pts]))
         at += ms + (BREATH if ms else 0)
     last = way["lines"][-1]["y"] - up

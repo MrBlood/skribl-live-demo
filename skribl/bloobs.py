@@ -88,6 +88,7 @@ posted that is not.
 import json
 import re
 import weakref
+from itertools import accumulate
 
 import sqlalchemy as sa
 from sqlalchemy.orm import defer
@@ -104,6 +105,13 @@ MAX_TEXT = 5000
 #: to 31 KB, a song of 1,550 letters 27 to 60; a full paper in a hand of many
 #: slow letters, some hundreds.
 MAX_BYTES = 800_000
+#: HOW MUCH WRITING ONE MAY ASK OF WHOEVER WATCHES IT, for a record somebody made
+#: by hand: it is their phone that writes the words out (and this server, where
+#: somebody draws on them: bloobink.py). How far a letter's line may go from where
+#: it begins, in thousandths of a capital (a real one's goes one and a quarter);
+#: and how many points all of them come to, each time a letter stands (5,000 of
+#: the longest there are, outlined, are a third of it).
+MAX_REACH, MAX_LAID = 20_000, 4_000_000
 WHO = ("all", "me")
 
 _STYLES = ("yours", "skribl", "blooby", "print", "script")
@@ -258,7 +266,8 @@ def _writing(way, text):
     for one in letters:
         if not (isinstance(one, list) and len(one) <= 200
                 and all(_ints(line, 40_000) and len(line) % 4 == 1 and len(line) > 1 and 0 <= line[0] < len(pens)
-                        for line in one)):
+                        for line in one)
+                and all(abs(far) <= MAX_REACH for line in one for k in (1, 2) for far in accumulate(line[k::4]))):
             return None
     if not (isinstance(lines, list) and 1 <= len(lines) <= MAX_TEXT + 1):
         return None
@@ -288,6 +297,9 @@ def _writing(way, text):
                 return None
             kept["type"] = [[_whole(q[0]), q[1], q[2]] for q in typed]
         out.append(kept)
+    points = [sum(len(line) // 4 for line in one) for one in letters]
+    if sum((2 if "over" in r else 1) * sum(points[m] for m in r["put"][0::3]) for r in out) > MAX_LAID:
+        return None
     return {"page": page, "cap": cap, "pace": pace, "pens": [[_color(p[0]), p[1], p[2]] for p in pens],
             "letters": letters, "lines": out}
 

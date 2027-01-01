@@ -36,11 +36,13 @@
     return out;
   }
   // ...and none that says nothing: a hand's letter is some sixty points, and where the line runs straight on and as wide, a few say it all. `off`: how
-  // far from its line one that is left out may lie.
+  // far from its line one that is left out may lie. RUN: no more in a row than that (each is asked about all between: a pen held still for ten thousand
+  // points would hold the page up with it). skribl/bloobink.py does all of this again on the server, point for point.
+  var RUN = 24;
   function fewer(pts, far, off) {
     var out = [pts[0]], i = 0, n = pts.length;
     while (i < n - 1) {
-      for (var j = i + 1; j < n - 1 && says(i, j + 1); j++);
+      for (var j = i + 1; j < n - 1 && j - i < RUN && says(i, j + 1); j++);
       out.push(pts[j]); i = j;
     }
     function says(i, j) {

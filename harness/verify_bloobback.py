@@ -18,6 +18,7 @@ A site of its own (harness/namesite.py). BLOOBBACK_ONLY=<n>[,<m>] runs those par
 import json
 import math
 import re
+import resource
 import time
 
 from namesite import (app, Asks, BASE, cookie, db, DESK, drawing, ERRS, Follow, Image, juno, line, NIGHT, OWN, owner, PAPER, Pen, person, PHONE, photo, Post, post, Rows, sa, See, still, sync_playwright, TALL, VIOLET, WIDE)  # noqa: F401
@@ -114,9 +115,11 @@ with sync_playwright() as pw:
         looks = {"skribl": {}, "blooby": {"style": "blooby"}, "script": {"style": "script", "align": "center"}, "print": {"style": "print", "weight": 9, "align": "right", "ink": "#c2187a"},
                  "outlined": {"weight": 8, "rim": {"line": 2, "edge": "#7c5cff"}}, "tall": {"size": .05}, "long": {"size": .08}, "small": {"size": .03, "weight": 2}}
         said, bad = {}, {}
-        for n, look in looks.items():
-            w = words("long" if n == "long" else "ink-" + n, LONG if n == "long" else POEM, look, size=TALL if n in ("tall", "small") else WIDE)
-            way = w["as"]
+        for n, look in {**looks, "held still": None}.items():
+            w = words("long" if n == "long" else "ink-" + n, LONG if n == "long" else POEM, look, size=TALL if n in ("tall", "small") else WIDE) if look is not None else HILL
+            way = json.loads(json.dumps(w["as"]))
+            if look is None:      # (a pen that rested three hundred points long in the middle of its first letter)
+                way["letters"][0][0][9:9] = [0, 0, 8, 0] * 300
             f = ink.ink_of(way, PAPER)
             page = pen.pg.evaluate(PAINT, [way, ink.FAR, f["strokes"], PAPER])
             mine, foot = ink._lay(way)
@@ -135,12 +138,17 @@ with sync_playwright() as pw:
         check("...none of it is under the paper's foot, every line of it begins one, its parts add up, its times go on, and it is a drawing Skribl takes",
               max(ys) < paper - .15 * way["page"][0] and sum(bool(q.get("start")) for q in f["strokes"]) == len(f["strokeGroups"]) and sum(f["strokeGroups"]) == len(f["strokes"])
               and all(a <= c for a, c in zip(times, times[1:]) if c) and not _validate_payload_complexity(p) and len({q["color"] for q in f["strokes"]}) > 8, json.dumps([max(ys), paper, len(f["strokeGroups"]), _validate_payload_complexity(p)]))
-        # A record somebody made by hand, 300 KB of it, that would come to fifty million points.
-        huge = {"page": [816, 612], "cap": 300, "pace": 1, "pens": [["#1f1b2e", 4, 0]], "letters": [[[0] + [0, 0, 0, 100] + [900, 900, 5, 0, -900, -900, 5, 0] * 2000]], "lines": [{"at": [0, 1], "x": 0, "y": 400, "put": [0, 0, 0] * 5000}]}
-        t0 = time.perf_counter()
-        n = sum(len(pts) for _, pts in ink._lay(huge)[0])
-        took = time.perf_counter() - t0
-        check("...and a record made to come to millions of points is cut short at what half a post may hold, in a moment", n <= ink.MOST and took < 3, json.dumps([n, round(took, 2)]))
+        # Records somebody made by hand, a few hundred KB each: every one of them would come to millions of points, or to millions of questions about a few.
+        def by_hand(letter, put, cap=300, lines=1):
+            return {"page": [816, 612], "cap": cap, "pace": 1, "pens": [["#1f1b2e", 4, 0]], "letters": [letter], "lines": [{"at": [0, 1], "x": 0, "y": 400, "put": [0, 0, 0] * put}] * lines}
+        ways = {"a long letter, many times": by_hand([[0] + [0, 0, 0, 100] + [900, 900, 5, 0, -900, -900, 5, 0] * 2000], 5000), "one line a million long": by_hand([[0, 0, 0, 0, 100] + [10 ** 8, 0, 5, 0, -10 ** 8, 0, 5, 0] * 500], 1, cap=10),
+                "a letter of two hundred lines, many times": by_hand([[0, 0, 0, 0, 100]] * 200, 5000, lines=26), "a pen held still": by_hand([[0] + [0, 0, 1, 0] * 9999] * 10, 1)}
+        peak, hard = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss, {}
+        for name, way in ways.items():
+            t0 = time.perf_counter()
+            hard[name] = [sum(len(pts) for _, pts in ink._lay(way)[0]), round(time.perf_counter() - t0, 2)]
+        more = (resource.getrusage(resource.RUSAGE_SELF).ru_maxrss - peak) / 1024      # (MB, on Linux)
+        check("...and records made by hand to come to millions of points are cut short at what half a post may hold, in a moment and in no great room", all(n <= ink.MOST and took < 3 for n, took in hard.values()) and more < 300, json.dumps([hard, round(more)]))
         letters = len("".join(POEM.split()))
         r = [ink.reads(HILL["as"], POEM), ink.reads(W["long"]["as"], LONG)]
         check("how long they take to read is so much a letter, of those on the paper alone", r[0] == ink.READ * letters and 0 < r[1] < ink.READ * len("".join(LONG.split())), json.dumps([r, letters]))
