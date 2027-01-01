@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tabs, side or underneath</title>
+<meta name="claude:search" content="Pictures of a choice for Blooby's drawing editors on a computer: the four tabs for Pen, Text, Photo and Music stand down the right side, or go in the row of tools under the drawing. Each picture has how it is now beside it, in the Pad and in Flip, by day and at night, with the setting that picks one. A mock-up to look at and answer.">
+<style>
+:root { color-scheme: light; --bg: #ece6fd; --card: #ffffff; --ink: #1f1b2e; --soft: #4b4560; --line: #cfc3f6; --violet: #5b3fd6; --on: #ffffff; }
+:root.night { color-scheme: dark; --bg: #17131f; --card: #221c30; --ink: #f6f2ea; --soft: #c9c1dd; --line: #433763; --violet: #b9a5ff; --on: #17131f; }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.5 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; overflow-x: clip; transition: background .25s ease, color .25s ease; }
+main { max-width: 1180px; margin: 0 auto; padding: 36px 18px 72px; }
+h1 { margin: 0 0 8px; font-size: clamp(34px, 6vw, 50px); line-height: 1.05; letter-spacing: -.02em; text-wrap: balance; }
+h2 { margin: 0 0 10px; font-size: clamp(24px, 3.4vw, 32px); line-height: 1.15; letter-spacing: -.01em; text-wrap: balance; }
+p { margin: 0 0 16px; max-width: 58ch; }
+.lead { font-size: 19px; }
+.sky { position: sticky; top: 10px; z-index: 5; display: inline-flex; margin: 14px 0 22px; padding: 4px; border-radius: 999px; background: var(--card); box-shadow: 0 0 0 1px var(--line); }
+.sky button { min-height: 44px; padding: 0 20px; border: 0; border-radius: 999px; background: none; color: var(--ink); font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; }
+.sky button[aria-pressed=true] { background: var(--violet); color: var(--on); }
+.sky button:focus-visible { outline: 2px solid var(--violet); outline-offset: 3px; }
+section { padding: 36px 0; border-top: 1px solid var(--line); }
+img { display: block; width: 100%; height: auto; border-radius: 14px; box-shadow: 0 0 0 1px var(--line); }
+figure { margin: 0; }
+figcaption { margin-top: 12px; color: var(--soft); font-size: 16px; line-height: 1.4; max-width: 44ch; }
+figcaption b { display: block; color: var(--ink); font-size: 18px; }
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 30px 36px; align-items: start; }
+.rows { display: grid; gap: 22px; max-width: 760px; margin-top: 30px; }
+.one { max-width: 760px; }
+.pick { max-width: 370px; }
+.phone { max-width: 250px; }
+.night .day, :root:not(.night) .dark { display: none; }
+.small { margin-top: 30px; color: var(--soft); font-size: 16px; }
+@media (prefers-reduced-motion: reduce) { body { transition: none; } }
+</style>
+</head>
+<body>
+<main>
+<h1>Tabs: at the side, or underneath</h1>
+<p class="lead">On a computer, Pen, Text, Photo and Music stand down the right side. You could keep them under the drawing instead, with your other tools, so your hand stays in one place. Each computer remembers what you picked on it.</p>
+<div class="sky" role="group" aria-label="Light or dark"><button type="button" data-sky="day">By day</button><button type="button" data-sky="night">At night</button></div>
+
+<section>
+  <div class="pair">
+    <figure><img class="day " src="pad-now-day.jpg" alt="The Pad on a computer: the four tabs stand down the right side of the window"><img class="dark " src="pad-now-night.jpg" alt="The Pad on a computer: the four tabs stand down the right side of the window"><figcaption><b>At the side, as it is now</b>Four tabs, a press each.</figcaption></figure>
+    <figure><img class="day " src="pad-then-day.jpg" alt="The Pad with nothing at its side: Text, Photo and Music are in the row under the drawing"><img class="dark " src="pad-then-night.jpg" alt="The Pad with nothing at its side: Text, Photo and Music are in the row under the drawing"><figcaption><b>Underneath</b>The same four in the row, a press each. Nothing at the side.</figcaption></figure>
+  </div>
+  <div class="rows">
+    <figure><img class="day " src="row-now-day.jpg" alt="The row now: Eraser, Shape, undo, redo, magnify, full screen"><img class="dark " src="row-now-night.jpg" alt="The row now: Eraser, Shape, undo, redo, magnify, full screen"><figcaption><b>The row now</b></figcaption></figure>
+    <figure><img class="day " src="row-then-day.jpg" alt="The row with Text beside Shape, and Photo and Music beside undo and redo"><img class="dark " src="row-then-night.jpg" alt="The row with Text beside Shape, and Photo and Music beside undo and redo"><figcaption><b>The row with them in it</b>Text by Shape, then Photo and Music. Pen was there already.</figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <h2>A drawer opens beside the drawing either way</h2>
+  <p>All of your drawing stays where you can see it.</p>
+  <div class="pair">
+    <figure><img class="day " src="pen-now-day.jpg" alt="Pen open beside the drawing, joined to the tabs"><img class="dark " src="pen-now-night.jpg" alt="Pen open beside the drawing, joined to the tabs"><figcaption><b>At the side, as it is now</b></figcaption></figure>
+    <figure><img class="day " src="pen-then-day.jpg" alt="Pen open beside the drawing, with a small arrow on its edge that closes it"><img class="dark " src="pen-then-night.jpg" alt="Pen open beside the drawing, with a small arrow on its edge that closes it"><figcaption><b>Underneath</b>It has a small arrow that closes it, or press Pen again.</figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <h2>I wouldn&rsquo;t open it under the row</h2>
+  <p>That&rsquo;s how a phone does it. On a computer it pushes the top third of your drawing off the screen.</p>
+  <figure class="one"><img class="day " src="below-day.jpg" alt="Pen open under the row of tools: the top of the drawing, its moon and two stars, is off the screen"><img class="dark " src="below-night.jpg" alt="Pen open under the row of tools: the top of the drawing, its moon and two stars, is off the screen"></figure>
+</section>
+
+<section>
+  <h2>Flip, the same</h2>
+  <div class="pair">
+    <figure><img class="day " src="flip-now-day.jpg" alt="Flip with Photo open from its tab at the side"><img class="dark " src="flip-now-night.jpg" alt="Flip with Photo open from its tab at the side"><figcaption><b>At the side, as it is now</b></figcaption></figure>
+    <figure><img class="day " src="flip-then-day.jpg" alt="Flip with Photo open from the row underneath"><img class="dark " src="flip-then-night.jpg" alt="Flip with Photo open from the row underneath"><figcaption><b>Underneath</b></figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <h2>Your Bloob&rsquo;s own three go with them</h2>
+  <div class="pair">
+    <figure><img class="day " src="bloob-now-day.jpg" alt="A Bloob with Style open from its tab at the side"><img class="dark " src="bloob-now-night.jpg" alt="A Bloob with Style open from its tab at the side"><figcaption><b>At the side, as it is now</b></figcaption></figure>
+    <figure><img class="day " src="bloob-then-day.jpg" alt="A Bloob with Style open from the row underneath"><img class="dark " src="bloob-then-night.jpg" alt="A Bloob with Style open from the row underneath"><figcaption><b>Underneath</b>Style, Size and the ink, by Line up.</figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <h2>Where you pick it</h2>
+  <p>In the three dots, under Settings. The line is only there on a computer with room for the tabs.</p>
+  <figure class="pick"><img class="day " src="pick-day.jpg" alt="Settings with a new line, Tabs: Side or Underneath, under Theme"><img class="dark " src="pick-night.jpg" alt="Settings with a new line, Tabs: Side or Underneath, under Theme"></figure>
+</section>
+
+<section>
+  <h2>A phone stays as it is</h2>
+  <p>It has no room at its side, so everything is underneath already. A small window on a computer is the same.</p>
+  <figure class="phone"><img class="day " src="phone-day.jpg" alt="The Pad on a phone, its tools under the drawing"><img class="dark " src="phone-night.jpg" alt="The Pad on a phone, its tools under the drawing"></figure>
+  <p class="small">These are the real Pad and Flip on a practice Blooby. Only Underneath is made up: the buttons don&rsquo;t work yet.</p>
+</section>
+</main>
+<script>
+{
+  const root = document.documentElement, set = (sky) => { root.classList.toggle('night', sky === 'night'); document.querySelectorAll('.sky button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.sky === sky))); };
+  const said = root.dataset.theme, dark = said ? said === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  set(dark ? 'night' : 'day');
+  document.querySelector('.sky').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) set(b.dataset.sky); });
+}
+</script>
+</body>
+</html>
