@@ -9385,6 +9385,9 @@ eye or by key, and are back at its foot.
 **Beside its maker's name there is room for one**: Draw back on a card, at the left, and the name where it was. On the post's own page it is Watch again alone, as for a drawing (section 23: the bar has Draw
 back, and lights up).
 
+**On a paper narrower than the two** (most phones under 390px) there is a little less air in each, and where that is not enough there is one, Draw back, since a tap on the paper watches it again. Over a
+Bloob's foot, which goes with its width, they stand as low as it takes. A drawing's end is the same there: the two had been cut off at the paper's edges since November (`posts.js` `place`).
+
 **Where nothing rises**: on words on a drawing's back, which are there to be read; where its maker keeps drawing back to people they follow, for anybody else; and in full screen, whose band has Play and
 Restart.
 
