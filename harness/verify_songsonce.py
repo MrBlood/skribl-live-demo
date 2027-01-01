@@ -736,6 +736,16 @@ def _():
     r2 = meanwhile(lambda: plays_open(old), lambda: len(replace_it(old, with_it(h))) > 5)
     c2 = counted()
     check("somebody plays one from before for the first time as its maker saves a change, its song in it, whichever is first: neither is refused, and the play is counted on the drawing as it is", r1["said"] == 200 and r2["said"] is True and (c1, c2) == (1, 1) and {name(g), name(h)} <= set(songs()), json.dumps([r1, c1, r2, c2]))
+    had_, puts = wav("the one it had"), wav("another put in")
+    pid = with_song(had_)
+    old, got = sid_of(pid), {}
+
+    def hears():
+        r_ = app.test_client().get(f"/api/skribls/{old}", base_url=BASE, environ_base={"REMOTE_ADDR": "10.77.2.1"})
+        got["song"] = ((r_.get_json(silent=True) or {}).get("skribl") or {"frames": [{}]})["frames"][0].get("music", {}).get("data") == url(had_)
+        return r_.status_code
+    r = meanwhile(lambda: replace_post(old, with_it(puts), author_id=juno[1]), hears)
+    check("somebody presses Play in the moment its maker puts another song in: they hear the one it had, which nobody has by then", r["said"] == 200 and got["song"] and name(had_) not in songs() and name(puts) in songs(), json.dumps([r, got, name(had_) in songs()]))
     with app.test_request_context("/", base_url=BASE):
         patience = db.session.execute(sa.text("show lock_timeout")).scalar()
         storage.put_away(row_of(from_before(wav("patience"))))
