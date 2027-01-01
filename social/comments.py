@@ -1172,8 +1172,11 @@ def register(bp, skribl_blueprint="skribl"):
             # A comment says something, or draws it.
             return _json_error("empty", 400)
         on = find(me)
-        if on is None or not on.open_to(me):
+        from .posts import hold_post
+        if on is None or not on.open_to(me) or (on.post is not None and hold_post(on.post.id, to="on") is None):
             # Not there, taken down, or a block either way: gone, as its page is.
+            # (Or gone this moment: its row is in hand before anything is made for
+            # it, so a drawing is not left behind on a post that is not there.)
             return _json_error("gone", 404)
         if on.quiet:
             # AN ART POST TAKES NO WORDS (On.quiet): said kindly, from a page
