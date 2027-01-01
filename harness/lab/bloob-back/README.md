@@ -1,0 +1,14 @@
+How "Drawing back on a Bloob" was filmed and broken (Jan 1; https://claude.ai/artifact/93wgRZBaQuax5dThYDi85S).
+
+A practice site first (`harness/tools/practice_site.py DIR 5002 --dressed`), and a copy of it for each tree served (`mine.sh FOLDER PORT [TREE]`). Its `STATE.json` and
+`site.json` are the keys to its practice accounts, so that folder is never in the repository.
+
+- `seed.py`, `answer.py`: the Bloobs and the answer the pictures are of. `kit.py`: a phone and a computer, signed in as somebody of the practice site.
+- `film.py phone light|dark`: the real app, the finger drawn on. `stills.py`, `homes.py`, `press.py`: what lies under the pen on each, and how each waits on Home.
+- `page.html`: the page the owner was shown. `pagelook.py`: the page itself, at a phone's text size.
+- `hold.py`, `recs.py`: real records written out by the server and by the page, held together (now verify_bloobback 1).
+- `breaks_list.py` writes the forty-five breaks, `breaks.py <worker> <of>` makes each in a tree of its own and says which rows went red. `hand.py`: the two that would take all of a
+  machine's memory, asked under a cap (`ulimit -v`).
+- `shapes.py pad|flip`: the shape and the size a one-sided paper starts in at 48 windows, two trees side by side (the folder tab's piece).
+- `songs.py`: how often one song is kept, and how much of it is sent with a drawing (for the question of keeping each once).
+- `the-end-of-a-bloob.patch`, `ends.py`: WATCH AGAIN and DRAW BACK at a Bloob's end, made and not shown to anybody. Good over a short one; over a long one it lies on the last line.

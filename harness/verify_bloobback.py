@@ -19,6 +19,7 @@ import json
 import math
 import re
 import time
+import tracemalloc
 
 from namesite import (app, Asks, BASE, cookie, db, DESK, drawing, ERRS, Follow, Image, juno, line, NIGHT, OWN, owner, PAPER, Pen, person, PHONE, photo, Post, post, Rows, sa, See, still, sync_playwright, TALL, VIOLET, WIDE)  # noqa: F401
 import io
@@ -114,9 +115,11 @@ with sync_playwright() as pw:
         looks = {"skribl": {}, "blooby": {"style": "blooby"}, "script": {"style": "script", "align": "center"}, "print": {"style": "print", "weight": 9, "align": "right", "ink": "#c2187a"},
                  "outlined": {"weight": 8, "rim": {"line": 2, "edge": "#7c5cff"}}, "tall": {"size": .05}, "long": {"size": .08}, "small": {"size": .03, "weight": 2}}
         said, bad = {}, {}
-        for n, look in looks.items():
-            w = words("long" if n == "long" else "ink-" + n, LONG if n == "long" else POEM, look, size=TALL if n in ("tall", "small") else WIDE)
-            way = w["as"]
+        for n, look in {**looks, "held still": None}.items():
+            w = words("long" if n == "long" else "ink-" + n, LONG if n == "long" else POEM, look, size=TALL if n in ("tall", "small") else WIDE) if look is not None else HILL
+            way = json.loads(json.dumps(w["as"]))
+            if look is None:      # (a pen that rested three hundred points long in the middle of its first letter)
+                way["letters"][0][0][9:9] = [0, 0, 8, 0] * 300
             f = ink.ink_of(way, PAPER)
             page = pen.pg.evaluate(PAINT, [way, ink.FAR, f["strokes"], PAPER])
             mine, foot = ink._lay(way)
@@ -135,12 +138,20 @@ with sync_playwright() as pw:
         check("...none of it is under the paper's foot, every line of it begins one, its parts add up, its times go on, and it is a drawing Skribl takes",
               max(ys) < paper - .15 * way["page"][0] and sum(bool(q.get("start")) for q in f["strokes"]) == len(f["strokeGroups"]) and sum(f["strokeGroups"]) == len(f["strokes"])
               and all(a <= c for a, c in zip(times, times[1:]) if c) and not _validate_payload_complexity(p) and len({q["color"] for q in f["strokes"]}) > 8, json.dumps([max(ys), paper, len(f["strokeGroups"]), _validate_payload_complexity(p)]))
-        # A record somebody made by hand, 300 KB of it, that would come to fifty million points.
-        huge = {"page": [816, 612], "cap": 300, "pace": 1, "pens": [["#1f1b2e", 4, 0]], "letters": [[[0] + [0, 0, 0, 100] + [900, 900, 5, 0, -900, -900, 5, 0] * 2000]], "lines": [{"at": [0, 1], "x": 0, "y": 400, "put": [0, 0, 0] * 5000}]}
-        t0 = time.perf_counter()
-        n = sum(len(pts) for _, pts in ink._lay(huge)[0])
-        took = time.perf_counter() - t0
-        check("...and a record made to come to millions of points is cut short at what half a post may hold, in a moment", n <= ink.MOST and took < 3, json.dumps([n, round(took, 2)]))
+        # Records somebody made by hand, a few hundred KB each: every one of them would come to millions of points, or to millions of questions about a few.
+        def by_hand(letter, put, cap=300, lines=1):
+            return {"page": [816, 612], "cap": cap, "pace": 1, "pens": [["#1f1b2e", 4, 0]], "letters": [letter], "lines": [{"at": [0, 1], "x": 0, "y": 400, "put": [0, 0, 0] * put}] * lines}
+        ways = {"a long letter, many times": by_hand([[0] + [0, 0, 0, 100] + [900, 900, 5, 0, -900, -900, 5, 0] * 2000], 5000), "one line a million long": by_hand([[0, 0, 0, 0, 100] + [10 ** 8, 0, 5, 0, -10 ** 8, 0, 5, 0] * 500], 1, cap=10),
+                "a letter of two hundred lines, many times": by_hand([[0, 0, 0, 0, 100]] * 200, 5000, lines=26), "a pen held still": by_hand([[0] + [0, 0, 1, 0] * 9999] * 10, 1)}
+        hard = {}
+        for name, way in ways.items():
+            t0 = time.perf_counter()
+            n, took = sum(len(pts) for _, pts in ink._lay(way)[0]), time.perf_counter() - t0
+            tracemalloc.start()
+            ink._lay(way)
+            hard[name] = [n, round(took, 2), round(tracemalloc.get_traced_memory()[1] / 1e6)]      # (...and how many MB it held at once)
+            tracemalloc.stop()
+        check("...and records made by hand to come to millions of points are cut short at what half a post may hold, in a moment and in no great room", all(n <= ink.MOST and took < 3 and room < 60 for n, took, room in hard.values()), json.dumps(hard))
         letters = len("".join(POEM.split()))
         r = [ink.reads(HILL["as"], POEM), ink.reads(W["long"]["as"], LONG)]
         check("how long they take to read is so much a letter, of those on the paper alone", r[0] == ink.READ * letters and 0 < r[1] < ink.READ * len("".join(LONG.split())), json.dumps([r, letters]))
@@ -204,6 +215,13 @@ with sync_playwright() as pw:
               all(abs(t - min(8000, max(3000, reads))) < 60 for t, reads in said.values()) and abs(quick - min(3000, own)) < 60, json.dumps([said, quick, own]))
         a = row(j["post"])
         check("...and whose hands: hers says no time, for a post keeps none of when its words were written, and the other's is their drawing's", a["hands"][0] == [juno[0], 0] and a["hands"][1][0] == owner[0] and a["hands"][1][1] >= 1000 and a["back"], json.dumps(a["hands"]))
+        from types import SimpleNamespace
+        from social.drawback import hands, on_words
+        dot = {"frames": [{"strokes": [{"x": 1, "y": 1, "t": 0, "start": True}], "strokeGroups": [1]}]}
+        least = {"a dot": dot, "a photo and no line": {"frames": [{"strokes": [], "photo": {"data": "x"}}]}, "a line with no times": {"frames": [{"strokes": [{"x": 1, "y": 1}, {"x": 9, "y": 9}]}]}}
+        called = {k: on_words(SimpleNamespace(hands_json=json.dumps(hands(v, dot, None, 1, 2)))) for k, v in least.items()}
+        called.update({"her words": on_words(SimpleNamespace(hands_json=json.dumps(a["hands"]))), "somebody gone": on_words(SimpleNamespace(hands_json="[[null, 0], [null, 1000]]")), "before they were kept": on_words(SimpleNamespace(hands_json=None))})
+        check("...which is how one is known to be on words, and nothing drawn is ever taken for them, not a dot", called == {**{k: False for k in least}, "her words": True, "somebody gone": True, "before they were kept": False}, json.dumps(called))
         was = app.config.get("SKRIBL_SOCIAL_TWO_HANDS")
         app.config["SKRIBL_SOCIAL_TWO_HANDS"] = "1"
         try:
@@ -259,13 +277,12 @@ with sync_playwright() as pw:
         a, c, d = under(back, "bloob"), under(none, "bloob"), under(front)
         check("on a drawing's back, where they have no picture, what a pen wrote of them is there; and where it wrote none of them, the drawing is, and not an empty paper", a[0] == 200 and a[1]["side"] == "bloob" and len(strokes(a[1]["payload"])) > 200 and c[0] == 200 and c[1]["side"] == "skribl" and len(strokes(c[1]["payload"])) == len(strokes(drawing())) and d[1]["side"] == "bloob" and bool(d[1]["payload"]["frames"][0]["photo"]), json.dumps([a[0], a[1].get("side"), c[0], c[1].get("side"), d[1].get("side")]))
         alone, sid = post("Alone, in Russian", russian, **NONE)
-        import skribl.pictures as pictures
-        keep = pictures.sharp_for
+        keep = ink.sharp_for
         try:
-            pictures.sharp_for = lambda public_id: (None, None)      # (none of them was made, or it is not there)
+            ink.sharp_for = lambda public_id: (None, None)      # (none of them was made, or it is not there)
             e, f = under(alone), under(front)
         finally:
-            pictures.sharp_for = keep
+            ink.sharp_for = keep
         check("...and with no picture of them either, in front of a drawing it is the drawing again, and a Bloob alone can't be drawn back on yet, and says so", e[0] == 400 and e[1].get("error") == "drawback_unsupported" and f[0] == 200 and f[1]["side"] == "skribl", json.dumps([e, f[0], f[1].get("side")])[:300])
 
     UP = "() => !!(window.__skriblBoot && (window.__skriblBoot.pad || window.__skriblBoot.flip) && window.SkriblDrawBack && SkriblDrawBack.state())"
@@ -380,9 +397,9 @@ with sync_playwright() as pw:
             go(pid)
             to = "skribl" if at[0] == "bloob" else "bloob"
             See.press(s, to)
-            s.press()
+            s.press(".ans-bar" if n.startswith("a page") else None)      # (on a page, its other door: the bar's Draw back)
             got[n] = at + [to, s.said["side"]]
-        check("the side that is up is the one under the pen, on a card, on a page and in BloobToob, and the other once it is turned to", all(v[0] == v[1] and v[2] == v[3] and v[0] != v[2] for v in got.values()), json.dumps(got))
+        check("the side that is up is the one under the pen, on a card, on a page and in BloobToob, and the other once it is turned to, from the bar at a page's foot too", all(v[0] == v[1] and v[2] == v[3] and v[0] != v[2] for v in got.values()), json.dumps(got))
 
         # An answer begun on each side, put away, and come back to.
         s.page(made("back"))

@@ -1,0 +1,117 @@
+diff --git a/skribl/static/lib/twosides.js b/skribl/static/lib/twosides.js
+index 10ad9cf9..37d90d4e 100644
+--- a/skribl/static/lib/twosides.js
++++ b/skribl/static/lib/twosides.js
+@@ -37,6 +37,8 @@
+  *       (with its words in front, `me` also has: load() and bare(), lost(no), ours, marks(): skribl/static/inlineplayer.js; and tabs._two.begin() lays them at once)
+  *   me.up()                                   the player of the side that is up; null where that is words in plain letters
+  *   `skribl:turned` from the box, { side }    it has been turned over, "bloob" or "skribl", and what plays there has begun
++ *   `skribl:written` from the box, { box }    its words, in front, have written themselves to their end, in the box of their own that is named: for a host that
++ *                                             offers something then, in their foot, which those leave free (words on a drawing's back end and say nothing)
+  */
+ (function (global) {
+   'use strict';
+@@ -130,6 +132,7 @@
+       // A key pressed on them is theirs, and so is what they say: the drawing under them, and the page, hear none of it.
+       box.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') e.stopPropagation(); });
+       ['skribl:ended', 'skribl:mark'].forEach(function (k) { box.addEventListener(k, function (e) { e.stopPropagation(); }); });
++      if (front) box.addEventListener('skribl:ended', function () { el.dispatchEvent(new CustomEvent('skribl:written', { bubbles: true, detail: { box: box } })); });
+       if (!L) {
+         page.textContent = '';
+         box.classList.add('is-plain-words');      // (and its line stays unseen, in the room it has: nothing gives it its bar)
+diff --git a/social/static/posts.js b/social/static/posts.js
+index 8f3c2fd8..3d2875dc 100644
+--- a/social/static/posts.js
++++ b/social/static/posts.js
+@@ -990,14 +990,20 @@
+      finished drawing is still seen whole, and a tap brings both back
+      (social.css). Its tap leaves the full screen first, then opens the
+      editor over the page. */
+-  doc.addEventListener('skribl:ended', function (e) {
+-    var box = e.target, art = box && box.closest ? box.closest('.post-art') : null;
++  /* AND WHEN A BLOOB HAS WRITTEN ITSELF OUT (its words in front; FUTURE.md 6az), the same, in the foot its paper leaves free, so nothing lies on a word.
++     Where its maker's name stands there too there is room for one: Draw back on a card, Watch again on its own page, whose bar has the other. In full
++     screen nothing rises: a tap writes them out again, and the band is there. */
++  doc.addEventListener('skribl:ended', function (e) { ended(e.target); });
++  doc.addEventListener('skribl:written', function (e) { if (!e.target.classList.contains('is-immersive')) ended(e.detail.box, true); });
++  function ended(box, words) {
++    var art = box && box.closest ? box.closest('.post-art') : null;
+     var root = art && art.closest('[data-post], .post-page');
+     var pen = root && root.querySelector('.post-row .db-pen');
+-    if (!art || !pen || box.querySelector('.db-end')) return;
++    var kind = words ? 'wd-end' : 'db-end';
++    if (!art || !pen || box.querySelector(':scope > .' + kind)) return;
+     var lit = root.querySelector('.ans-bar .ans-draw');
+     var end = doc.createElement('div');
+-    end.className = 'db-end';
++    end.className = kind;
+     var again = doc.createElement('button');
+     again.type = 'button';
+     again.className = 'db-again';
+@@ -1023,6 +1029,7 @@
+     }
+     if (lit) goWhere();
+     else end.appendChild(go);
++    if (words && art.querySelector('[data-skribl-name]')) { end.classList.add('has-name'); if (!lit) again.remove(); }
+     /* Its own click, so the box's tap (play or pause) never takes it first.
+        In a full screen the editor would open under it: the full screen is
+        asked to leave (lib/postfull.js, `skribl:leavefull`), and the editor
+@@ -1105,7 +1112,7 @@
+       if (lit) goWhere();
+     });
+     watch.observe(box, { attributes: true, attributeFilter: ['class'] });
+-  });
++  }
+ 
+   /* HER SAY, ON HER OWN STRIP (the owner's "All yes to everything", Nov 20):
+      as an eye hides a draw-back from her post or brings it back (eye.js says
+diff --git a/social/static/social.css b/social/static/social.css
+index 21450550..e2b9bea0 100644
+--- a/social/static/social.css
++++ b/social/static/social.css
+@@ -3065,30 +3065,33 @@ a.post-face { text-decoration: none; }
+    itself, and the pen's purple on it is 1.23:1 (dark 1.55), a wave nobody
+    sees. */
+ .ic .db-line { stroke: var(--brand); }
+-.db-end .db-go .db-line { stroke: currentColor; }
++:is(.db-end, .wd-end) .db-go .db-line { stroke: currentColor; }
+ /* WHEN A REPLAY ENDS (Draw back; posts.js): "Watch again" and Draw back at
+    the drawing's foot, in its own box, the box's replay button aside, 44px each, rising 8px as
+    they fade in (a fade alone under Reduce Motion). Watch again in the play
+-   button's own dress; Draw back the action's fill, white on it (5.33:1). */
+-.db-end {
++   button's own dress; Draw back the action's fill, white on it (5.33:1).
++   .wd-end, the same in the foot of a Bloob that has written itself out (its words in front), on its words' own paper: beside its maker's name there is
++   room for one (posts.js). */
++:is(.db-end, .wd-end) {
+   position: absolute; left: 0; right: 0; bottom: 12px; z-index: 6; display: flex; justify-content: center; gap: 8px;
+   opacity: 0; transform: translateY(8px); transition: opacity .22s ease, transform .22s ease; pointer-events: none;
+ }
+-.db-end.is-up { opacity: 1; transform: none; pointer-events: auto; }
+-.db-end button {
++:is(.db-end, .wd-end).is-up { opacity: 1; transform: none; pointer-events: auto; }
++:is(.db-end, .wd-end) button {
+   display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px;
+   font: 650 15px/1.2 var(--font); cursor: pointer; white-space: nowrap;   /* the box's own face is the player's */
+ }
+-.db-end .db-again { background: var(--card); color: var(--accent-ink); box-shadow: 0 0 0 0.5px rgba(20, 23, 29, 0.14), 0 1px 2px rgba(10, 6, 30, 0.16); }
+-.db-end .db-go { background: var(--fill); color: var(--on-fill); box-shadow: var(--fill-drop); }
+-.db-end .ic { width: 18px; height: 18px; }
+-.db-end button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
++:is(.db-end, .wd-end) .db-again { background: var(--card); color: var(--accent-ink); box-shadow: 0 0 0 0.5px rgba(20, 23, 29, 0.14), 0 1px 2px rgba(10, 6, 30, 0.16); }
++:is(.db-end, .wd-end) .db-go { background: var(--fill); color: var(--on-fill); box-shadow: var(--fill-drop); }
++:is(.db-end, .wd-end) .ic { width: 18px; height: 18px; }
++:is(.db-end, .wd-end) button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+ .db-ended .skribl-inline-play { visibility: hidden; }
+-@media (prefers-reduced-motion: reduce) { .db-end { transform: none; } }
++.wd-end.has-name { justify-content: flex-start; left: 12px; }
++@media (prefers-reduced-motion: reduce) { :is(.db-end, .wd-end) { transform: none; } }
+ /* On a slide a tall drawing is narrower than the two pills are side by side (282px of it on the owner's phone, and 288 of them): a little less air in
+    each and they stand in it whole; where it is narrower still, one stands over the other. */
+-.wt-slide .db-end { flex-wrap: wrap; }
+-.wt-slide .db-end button { padding: 0 13px; }
++.wt-slide :is(.db-end, .wd-end) { flex-wrap: wrap; }
++.wt-slide :is(.db-end, .wd-end) button { padding: 0 13px; }
+ /* IN A POST'S FULL SCREEN DRAW BACK RISES ALONE (the W8 mock's A and its
+    second pick; the owner's "All yes", Dec 18; lib/postfull.js puts the box in
+    .is-immersive). The band's Restart and Play are the end's Watch again, so

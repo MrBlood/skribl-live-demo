@@ -687,9 +687,9 @@ def hands(original, answer, theirs, owner_id, me_id):
 
 def on_words(post):
     """Whether a draw-back (the site's row) answers somebody's words, a Bloob,
-    and not a drawing: its first hand says no time (WORDS TOO, above), and the
-    second is the answer's. One drawn on that answer in its turn answers a
-    drawing."""
+    and not a drawing: its first hand says no time (WORDS TOO, above: a
+    drawing's is a second at the least, _whole, a dot's too), and the second is
+    the answer's. One drawn on that answer in its turn answers a drawing."""
     h = read_hands(getattr(post, "hands_json", None))
     return bool(h) and len(h) == 2 and h[0][1] == 0
 

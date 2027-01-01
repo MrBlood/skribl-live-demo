@@ -825,7 +825,7 @@ with sync_playwright() as pw:
             s.pg.wait_for_timeout(900)
             m = s.pg.evaluate("""() => { const v = (q) => { const e = document.querySelector(q); return !!e && e.getClientRects().length > 0; }, P = document.querySelector('#composeDraft')._skriblInline;
               return { edit: document.querySelector('[data-compose-edit]').innerText.trim(), wrap: v('[data-compose-wrap]'), who: v('[data-compose-who]'), its: v('[data-compose-its]') ? document.querySelector('[data-compose-its-words]').textContent : null, total: Math.round(P.state().totalMs), state: P.state().state }; }""")
-            want = {"edit": "Edit Bloob", "wrap": False, "who": kind == "front", "its": "Its words are in front" if kind == "front" else None}
+            want = {"edit": "Edit Bloob", "wrap": False, "who": True, "its": "Its words are in front" if kind == "front" else None}      # (who can draw back: asked of both, verify_bloobback)
             check(f"{kind}: posted again, Make has it writing itself, and says of it what there is to say", {k: m[k] for k in want} == want and m["total"] > 4000, json.dumps(m))
             s.close()
         back = made("back")
