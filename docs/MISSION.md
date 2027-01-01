@@ -31,7 +31,9 @@ night) is where an artist makes art away from the social site: drafts, a body of
 work built over days, weeks or months, and a release when it's ready.
 Nobody sees anything until then. Fast fun art keeps its place too. On file
 since Dec 19: a drawing's own words, a story or lyrics, in a **.bloob**
-beside its .skribl, the drawing first for now (FUTURE.md 6az).
+beside its .skribl. Since Dec 31 a **Bloob** is art of its own too: posted
+alone, or with a drawing, either in front (talked through, not built;
+FUTURE.md 6az).
 
 **Blooby** is the place people talk in drawings. It looks like a social site
 (cards, faces, a feed, Activity), but what is new in it is art answering art:
@@ -68,6 +70,8 @@ Plain words, Cal's, each standing on quotes in the section after this one.
 - Artists first: the Studio is a place of their own, away from the social
   site, where work is safe until they release it. Serious art made over
   months and fast fun art both have room.
+- Words are art too: a Bloob is treated as a drawing is, wherever drawings
+  are made, kept, shown and answered.
 - Blooby is a real social site that looks like one, but what is new in it is
   art answering art. Before any feature every social site has, ask how it
   serves talking in drawings.
@@ -136,7 +140,7 @@ is waiting on the owner).
 
 ## The owner's words, all of them
 
-245 quotes: 197 gathered and checked against their sources on Dec 1, 2026,
+247 quotes: 197 gathered and checked against their sources on Dec 1, 2026,
 one added Dec 12 (the Studio), three Dec 13 (blooby.app only), three Dec 19
 (a drawing's words, the .bloob; tidying before a new session; a key for a
 certificate of authenticity), three Dec 20 (questions about direction:
@@ -157,8 +161,9 @@ as an art form of its own, section 1), one Dec 28 (a high class museum,
 section 3), eight Dec 30 (what Blooby never has, two of what he can say
 without a word, how rare he is, section 3; a paper with nothing on it to start
 with, and the words on it going to mist, section 4; two platforms or one, section 7, 25),
-and three Dec 31 (ideas of Cal's own, section 5; a pen that is met every day,
-section 4; what an idea is for, section 7, 26).
+and five Dec 31 (ideas of Cal's own, section 5; a pen that is met every day,
+section 4; what an idea is for, section 7, 26; a Bloob as a post of its own, and
+treated like art, section 1).
 Sources are file:line as they stood that day; DECISIONS.md only grows at the
 bottom, so its numbers hold. The other files are edited above their lines, so
 a `FUTURE.md:2398` or a `WORKING-AGREEMENTS.md:93` is read at the commit of
@@ -166,7 +171,7 @@ the day it was gathered (`git show 34ebff6b:FUTURE.md | sed -n 2398p`): Dec 1
 `34ebff6b`; Dec 12 `a20b6eb5`; Dec 13 `ed379353`; the Dec 19 quotes' FUTURE.md
 lines, settled Dec 20, `f7a6aa01`. Checked Dec 21: all ninety-seven such
 citations read right there. Dec 21's own name a section (`FUTURE.md` 6bc) or
-a DECISIONS.md line; Dec 22's name a section (`FUTURE.md` 6bg) and a DECISIONS.md line; Dec 23's name a section (`FUTURE.md` 6aw); Dec 24's name DECISIONS.md lines; Dec 25's, Dec 26's, Dec 28's and Dec 30's name a DECISIONS.md entry; Dec 27's names a section (`FUTURE.md` 6az).
+a DECISIONS.md line; Dec 22's name a section (`FUTURE.md` 6bg) and a DECISIONS.md line; Dec 23's name a section (`FUTURE.md` 6aw); Dec 24's name DECISIONS.md lines; Dec 25's, Dec 26's, Dec 28's and Dec 30's name a DECISIONS.md entry; Dec 27's, and Dec 31's two about Bloobs, name a section (`FUTURE.md` 6az).
 
 ### How to read this
 
@@ -223,6 +228,8 @@ a DECISIONS.md line; Dec 22's name a section (`FUTURE.md` 6bg) and a DECISIONS.m
   - Its name, the Studio, and mocks first: the owner's "Yes = yup" to both, about 5:46 PM — `DECISIONS.md:63594`
 - "Put this in the studio ideas:  connect a document to the art.  Maybe a narrative or lyrics or anything .. also maybe a wysiwyg editor for that file.  Maybe that's too much at first, but the idea is that part of the art is the accompanying text document (or rich doc, maybe media).  So .skribl and .bloob go together.  .skribl is art and .bloob is language?  I know they are both art no matter the medium, but I can't really explain the differences and the similarities but they go together.  They don't have to, but right now .skribl has to exist before .bloob.  Eventually maybe .bloobs would be first with .skribl not necessary, but for now bloob goes with skribl not other way around.  Does this make sense." — Dec 19, mid-afternoon — `FUTURE.md:3021`
 - Of the editor for those words, the day it went into the Pad and was built for Flip: "Make sure that the editor needs to be its own thing so it can be powerful eventually as its own art form.  Maybe merge into .bloob eventually?  Does this make sense?" — Dec 27, 5:44 PM — `FUTURE.md` 6az
+- Asked whether a Bloob should be able to stand on its own, as a post with no drawing behind it: "I like what you're doing and yes, a bloob should post without art behind it.  Also, you should be able to post bloob first, with art behind it.  Either way." — Dec 31, about 4:53 PM — `FUTURE.md` 6az
+- Asked whether Bloobs should be in the Gallery, beside the drawings: "Yes, treat bloobs like art" — Dec 31, about 5:33 PM — `FUTURE.md` 6az
 
 #### Becoming yourself: the purpose beneath (Dec 21)
 
