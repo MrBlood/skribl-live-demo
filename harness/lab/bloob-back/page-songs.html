@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Each song kept once</title>
+<meta name="claude:search" content="Pictures of one button on the Room card of Running Blooby, the page for whoever runs the site: older drawings that each hold a copy of their own song have them moved so that every song is kept once, and the database's number goes down. The card as it is now, with the button, while it works and when it is done, on a phone and a computer, by day and at night.">
+<style>
+:root { color-scheme: light; --bg: #ece6fd; --card: #ffffff; --ink: #1f1b2e; --soft: #4b4560; --line: #cfc3f6; --violet: #5b3fd6; --on: #ffffff; }
+:root.night { color-scheme: dark; --bg: #17131f; --card: #221c30; --ink: #f6f2ea; --soft: #c9c1dd; --line: #433763; --violet: #b9a5ff; --on: #17131f; }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.5 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; overflow-x: clip; transition: background .25s ease, color .25s ease; }
+main { max-width: 1080px; margin: 0 auto; padding: 36px 18px 72px; }
+h1 { margin: 0 0 8px; font-size: clamp(34px, 6vw, 50px); line-height: 1.05; letter-spacing: -.02em; text-wrap: balance; }
+h2 { margin: 0 0 14px; font-size: clamp(24px, 3.4vw, 32px); line-height: 1.15; letter-spacing: -.01em; text-wrap: balance; }
+p { margin: 0 0 12px; max-width: 58ch; }
+.lead { font-size: 19px; }
+.sky { position: sticky; top: 10px; z-index: 5; display: inline-flex; margin: 14px 0 22px; padding: 4px; border-radius: 999px; background: var(--card); box-shadow: 0 0 0 1px var(--line); }
+.sky button { min-height: 44px; padding: 0 20px; border: 0; border-radius: 999px; background: none; color: var(--ink); font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; }
+.sky button[aria-pressed=true] { background: var(--violet); color: var(--on); }
+.sky button:focus-visible { outline: 2px solid var(--violet); outline-offset: 3px; }
+section { padding: 36px 0; border-top: 1px solid var(--line); }
+img { display: block; width: 100%; height: auto; border-radius: 5.5% / 4.8%; }
+.desk img { border-radius: 3.6% / 4.8%; }
+figure { margin: 0; }
+figcaption { margin-top: 12px; color: var(--soft); font-size: 16px; line-height: 1.4; max-width: 40ch; }
+figcaption b { display: block; color: var(--ink); font-size: 18px; }
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 30px 40px; align-items: start; max-width: 840px; }
+ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 16px; max-width: 58ch; }
+li b { display: block; font-size: 18px; }
+.night .day, :root:not(.night) .dark { display: none; }
+.small { margin-top: 26px; color: var(--soft); font-size: 16px; }
+</style>
+</head>
+<body>
+<main>
+<h1>Each song kept once</h1>
+<p class="lead">One button, on your own Room card. Nobody else sees it, and nobody hears a difference.</p>
+<div class="sky" role="group" aria-label="Light or dark"><button type="button" data-sky="day">By day</button><button type="button" data-sky="night">At night</button></div>
+
+<section>
+  <div class="pair">
+    <figure><img class="day" src="phone-now-day.jpg" alt="The Room card as it is: the database holds 74 MB, most of it drawings with music"><img class="dark" src="phone-now-night.jpg" alt="The Room card as it is: the database holds 74 MB, most of it drawings with music"><figcaption><b>How it is now</b>A song in five drawings is in there five times.</figcaption></figure>
+    <figure><img class="day" src="phone-offer-day.jpg" alt="The same card with a line under it: Older songs, 24 drawings each hold a copy of their own, and a button, Keep once"><img class="dark" src="phone-offer-night.jpg" alt="The same card with a line under it: Older songs, 24 drawings each hold a copy of their own, and a button, Keep once"><figcaption><b>One line more, and a button</b>It&rsquo;s there only while there&rsquo;s something to do.</figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <h2>Press it, and the big number goes down</h2>
+  <div class="pair">
+    <figure><img class="day" src="phone-going-day.jpg" alt="While it works: Moved 9, 15 to go. Stay on this page."><img class="dark" src="phone-going-night.jpg" alt="While it works: Moved 9, 15 to go. Stay on this page."><figcaption><b>It says how it&rsquo;s going</b>If you leave or lose signal, nothing is lost. Press it again and it goes on.</figcaption></figure>
+    <figure><img class="day" src="phone-done-day.jpg" alt="Done: every song is kept once, and the database holds 17 MB"><img class="dark" src="phone-done-night.jpg" alt="Done: every song is kept once, and the database holds 17 MB"><figcaption><b>74 MB is 17</b>The line is gone the next time you come.</figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <h2>On a computer</h2>
+  <div class="pair desk">
+    <figure><img class="day" src="desk-offer-day.jpg" alt="The Room card on a computer, with the button"><img class="dark" src="desk-offer-night.jpg" alt="The Room card on a computer, with the button"></figure>
+    <figure><img class="day" src="desk-done-day.jpg" alt="The Room card on a computer, done"><img class="dark" src="desk-done-night.jpg" alt="The Room card on a computer, done"></figure>
+  </div>
+</section>
+
+<section>
+  <h2>Four things to know</h2>
+  <ul>
+    <li><b>Your numbers will be your own.</b> Here, 24 older drawings share five songs. How far yours goes down depends on how many of your 75 share one. Even a song used once takes a quarter less.</li>
+    <li><b>New drawings do it by themselves.</b> Older ones do too, the first time somebody plays one. The button does the rest at once.</li>
+    <li><b>At the very end, drawings can&rsquo;t open for a moment,</b> while the empty room is given back.</li>
+    <li><b>It won&rsquo;t go in today.</b> The step before it changes nothing you can see, and stands for a day first. That way there&rsquo;s always a way back.</li>
+  </ul>
+  <p class="small">All of this is the real thing on a practice Blooby, with made-up songs.</p>
+</section>
+</main>
+<script>
+{
+  const root = document.documentElement;
+  const sky = (night) => { root.classList.toggle('night', night); document.querySelectorAll('[data-sky]').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.sky === 'night') === night))); };
+  const theirs = () => { const t = root.getAttribute('data-theme'); sky(t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches); };
+  theirs(); new MutationObserver(theirs).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+  document.querySelectorAll('[data-sky]').forEach((b) => b.addEventListener('click', () => sky(b.dataset.sky === 'night')));
+}
+</script>
+</body>
+</html>

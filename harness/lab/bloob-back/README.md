@@ -11,4 +11,12 @@ A practice site first (`harness/tools/practice_site.py DIR 5002 --dressed`), and
   machine's memory, asked under a cap (`ulimit -v`).
 - `shapes.py pad|flip`: the shape and the size a one-sided paper starts in at 48 windows, two trees side by side (the folder tab's piece).
 - `songs.py`: how often one song is kept, and how much of it is sent with a drawing (for the question of keeping each once).
-- `the-end-of-a-bloob.patch`, `ends.py`: WATCH AGAIN and DRAW BACK at a Bloob's end, made and not shown to anybody. Good over a short one; over a long one it lies on the last line.
+- `endpics.py now|then`, `page-end.html`: WHEN A BLOOB FINISHES (https://claude.ai/artifact/32U9SV6BKkoo9u16otyyZy); its code is the branch `cal/bloob-end`.
+
+EACH SONG KEPT ONCE (FUTURE.md 6bq; the branches `cal/each-song-once` and `cal/songs-in`).
+- `wayback.py TREE1 TREE2`: the first step, the second started in its place, back to the first, and on again, on one database: every drawing's song still there? Run it on both kinds
+  (`DATABASE_URL`) before the second goes in.
+- `giveback.py TREE`: thirty older drawings with five songs moved, and the room given back: how long, and how large before and after.
+- `songs_seed.py FOLDER TREE HOW_MANY`: older drawings with their songs inside them, on a practice site; `roompics.py` takes the Room card's pictures (`page-songs.html`:
+  https://claude.ai/artifact/ChgQRmYF8idPs8fVdHvgq2).
+- `songs_pg.json`, `in.json`: the breaks of its two steps, for `breaks.py <worker> <of> verify_songsonce.py SONGSONCE_ONLY <list>` (`REPO`: the tree they are made from; a PostgreSQL in `DATABASE_URL`).

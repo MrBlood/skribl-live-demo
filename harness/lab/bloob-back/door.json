@@ -1,0 +1,1 @@
+[{"name": "door: a letter may go as far as it likes", "parts": "", "edits": [["skribl/bloobs.py", "MAX_REACH, MAX_LAID = 20_000, 4_000_000", "MAX_REACH, MAX_LAID = 10 ** 9, 4_000_000"]]}, {"name": "door: as many points as it likes", "parts": "", "edits": [["skribl/bloobs.py", "MAX_REACH, MAX_LAID = 20_000, 4_000_000", "MAX_REACH, MAX_LAID = 20_000, 10 ** 12"]]}]
