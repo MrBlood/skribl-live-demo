@@ -717,29 +717,46 @@ def hands_states(posts, viewer, drawings=None):
         else:
             out[p.id] = {"view": "both", "hers": p.drawn_on_skribl_id, "first": first_name(who.display_name),
                          "name": who.display_name, "handle": who.handle, "own": who.id == p.person_id,
-                         # Her drawing's own line, for the view of hers alone.
-                         "line": (lines.get(p.drawn_on_skribl_id) or {}).get("line")}
+                         # Her drawing's own line, for the view of hers alone,
+                         # and whether it has its sharp picture to rest on.
+                         "line": (lines.get(p.drawn_on_skribl_id) or {}).get("line"),
+                         "sharp": bool((lines.get(p.drawn_on_skribl_id) or {}).get("sharp"))}
     return out
 
 
 def hands_lines(ids):
     """The line both hands make (TwoHands.line_json), for the two-hands
-    draw-backs `ids` shown both: {post id: line}, one read of that column
-    alone (never the picture)."""
+    draw-backs `ids` shown both, and which of them have the sharp picture of
+    both: ({post id: line}, {post ids}), one read that never touches a
+    picture."""
     import json
     from .models import TwoHands
     if not ids:
-        return {}
-    out = {}
-    for pid, raw in site().session().execute(sa.select(TwoHands.post_id, TwoHands.line_json)
-                                             .where(TwoHands.post_id.in_(sorted(ids)))).all():
+        return {}, set()
+    out, sharp = {}, set()
+    for pid, raw, large in site().session().execute(sa.select(TwoHands.post_id, TwoHands.line_json, TwoHands.large.isnot(None))
+                                                    .where(TwoHands.post_id.in_(sorted(ids)))).all():
+        if large:
+            sharp.add(pid)
         try:
             line = json.loads(raw) if raw else None
         except (TypeError, ValueError):
             line = None
         if isinstance(line, dict):
             out[pid] = line
-    return out
+    return out, sharp
+
+
+def hands_rest(skribl_id, sharp):
+    """What both hands rest on, for a drawing's `sk`: `poster`, the picture of
+    both as a card, which every small picture frames (a quote, a tile, the
+    answers); and `poster_sharp`, the same alone and sharp where it was kept
+    (hands_picture ?w=l), for the player in a post, as every other drawing
+    rests there (the owner, Dec 31, of a draw-back on Home: "First looks low
+    res?"; it had rested on the card, drawn up to more than three times its
+    size)."""
+    return {"poster": url_for("social.hands_picture", skribl_id=skribl_id),
+            "poster_sharp": url_for("social.hands_picture", skribl_id=skribl_id, w="l") if sharp else None}
 
 
 #: HER SAY, WHO CAN DRAW BACK ON A POST: what its maker may choose, in the
@@ -885,14 +902,15 @@ def hands_said(posts, drawings, viewer):
 PICTURE_MAX = 2_700_000
 
 
-def _picture(raw):
+def _picture(raw, sharp=False):
     """`raw` if it is a picture the site may keep and serve (a data: URL of a
     PNG or a JPEG, its base64 whole, within PICTURE_MAX), else None. Never
-    anything a browser would run (an SVG)."""
+    anything a browser would run (an SVG). `sharp`, a WebP too: the sharp
+    one is one where the browser writes them (Skribl's lib/postedcard.js)."""
     if not isinstance(raw, str) or len(raw) > PICTURE_MAX:
         return None
     head, _, data = raw.partition(",")
-    if head not in ("data:image/png;base64", "data:image/jpeg;base64") or not data:
+    if head not in ("data:image/png;base64", "data:image/jpeg;base64") + (("data:image/webp;base64",) if sharp else ()) or not data:
         return None
     try:
         base64.b64decode(data, validate=True)
@@ -1024,7 +1042,7 @@ def cards(entries, viewer, words=True, aligned=False):
     # shown to this viewer: both hands, with the picture and the line both
     # make, or his strokes alone and why (hands_states).
     hands = hands_states([e["post"] for e in entries if e["kind"] == "p"], viewer, drawings)
-    both_lines = hands_lines([pid for pid, st in hands.items() if st["view"] == "both"])
+    both_lines, both_sharp = hands_lines([pid for pid, st in hands.items() if st["view"] == "both"])
     # THE NAMES of whoever made one that has words, in one read; a page with none of them asks for nothing.
     bring_names([e["who"].id for e in entries if (drawings.get(e["post"].skribl_id if e["kind"] == "p" else e["sk"]["id"]) or {}).get("bloob")])
     made = {}
@@ -1040,9 +1058,13 @@ def cards(entries, viewer, words=True, aligned=False):
                 # (hands_picture), its line the two together's; and his own
                 # line kept for the view of his alone (post.html).
                 st = dict(st, his_line=sk.get("line"), apis={v: hands_api(v) for v in ("both", "hers", "his")})
+                # ONE FROM BEFORE THE SHARP PICTURE WAS KEPT, on a page of its
+                # maker's: that page makes it, once (hands_mend). Not one in a
+                # wrapping paper: it rests on the wrap, which is not in its lines.
+                if viewer is not None and viewer.id == who.id and p.id not in both_sharp and sk.get("wrap") is None:
+                    st["mend"] = url_for("social.hands_mend", skribl_id=p.skribl_id)
                 sk = dict(sk, line=both_lines.get(p.id) or sk.get("line"),
-                          poster=url_for("social.hands_picture", skribl_id=p.skribl_id),
-                          api=st["apis"]["both"])
+                          api=st["apis"]["both"], **hands_rest(p.skribl_id, p.id in both_sharp))
             if sk is not None and p.id in whose and (st is None or st["view"] == "both"):
                 # Nobody is named once the drawing it answers is gone for this
                 # viewer: its card says "Drew back on a drawing" then, and its
@@ -1383,7 +1405,8 @@ def register(bp, skribl_blueprint="skribl"):
         # (once a viewer a day): Both, which a card plays, and his alone.
         # Hers alone counts nothing toward hers, as a draw-back's play never
         # did; it is her drawing as he answered it, on his post.
-        if view in ("both", "his"):
+        # (`rest`: nobody is playing it; its maker's page is making its picture, hands_mend.)
+        if view in ("both", "his") and request.args.get("rest") != "1":
             count_play(row.skribl_id, viewer_id=who)
         resp = jsonify({"skribl": out})
         resp.headers["Cache-Control"] = "private, no-store"
@@ -1393,17 +1416,18 @@ def register(bp, skribl_blueprint="skribl"):
     @_rests()
     def hands_picture(skribl_id):
         """The picture a two-hands draw-back rests on while her drawing is
-        shown to the viewer: both hands (TwoHands.picture). Not shown to
+        shown to the viewer: both hands (TwoHands.picture; ?w=l, the sharp
+        one, TwoHands.large, as Skribl's poster takes it). Not shown to
         them, or none kept (an older Pad sent none), his own drawing's
         picture, as Skribl serves it."""
         from .models import TwoHands
         me = current_person()
         got = _hands_open(skribl_id, me)
-        pic = None
+        pic, sharp = None, request.args.get("w") == "l"
         if got is not None and got[1]["view"] == "both":
-            pic = site().session().execute(sa.select(TwoHands.picture).where(TwoHands.post_id == got[0].id)).scalar()
-        if not _picture(pic):
-            return redirect(url_for(skribl_blueprint + ".skribl_poster", public_id=str(skribl_id or "_")[:32]))
+            pic = site().session().execute(sa.select(TwoHands.large if sharp else TwoHands.picture).where(TwoHands.post_id == got[0].id)).scalar()
+        if not _picture(pic, sharp):
+            return redirect(url_for(skribl_blueprint + ".skribl_poster", public_id=str(skribl_id or "_")[:32], w="l" if sharp else None))
         head, _, data = pic.partition(",")
         resp = current_app.response_class(base64.b64decode(data), mimetype=head[5:].split(";")[0])
         # KEPT, SHOWN AT ONCE AND ASKED AGAIN QUIETLY, WHERE ANYBODY MAY SEE
@@ -1422,6 +1446,32 @@ def register(bp, skribl_blueprint="skribl"):
         resp.headers["Cache-Control"] = PICTURE_KEPT
         resp.add_etag()
         return resp.make_conditional(request)
+
+    @bp.post("/hands/picture/<skribl_id>")
+    @_rests(json_answer=True)
+    def hands_mend(skribl_id):
+        """THE SHARP PICTURE OF BOTH HANDS, FOR A DRAW-BACK POSTED BEFORE ONE
+        WAS KEPT: {"large"}, a data: URL, made from its own lines by a page of
+        whoever posted it (bothsharp.js), who could have sent any picture with
+        it then. Once: one that is there is never written over. Theirs alone,
+        and only while hers is shown to them."""
+        from .models import TwoHands
+        if not origin_ok() or not token_ok():
+            return _json_error("stale", 403)
+        me = current_person()
+        if me is None:
+            return _json_error("signed_out", 401)
+        if over("mend", me.public_id):
+            return _json_error("slow", 429)
+        got = _hands_open(skribl_id, me)
+        if got is None or got[0].person_id != me.id or got[1]["view"] != "both":
+            return _json_error("gone", 404)
+        body = request.get_json(silent=True)
+        large = _picture(body.get("large") if isinstance(body, dict) else None, sharp=True)
+        if large is None:
+            return _json_error("no_picture", 400)
+        kept = site().session().execute(sa.update(TwoHands).where(TwoHands.post_id == got[0].id, TwoHands.large.is_(None)).values(large=large)).rowcount
+        return jsonify({"ok": True, "kept": bool(kept)})
 
     def _tile_shown(found, viewer):
         """Whether a draw-back's tile is shown to `viewer`: as its post is
@@ -1601,6 +1651,7 @@ def register(bp, skribl_blueprint="skribl"):
         # tile (the answers line) are the site's to use (_drawing_back),
         # never a drawing's to keep.
         drawing.pop("thumbnailOwn", None)
+        drawing.pop("thumbnailOwnLarge", None)
         drawing.pop("thumbnailTile", None)
         # WHETHER IT CAN BE DRAWN BACK ON (drawback.drawable), read from the
         # drawing as it is sent, before Skribl stores its media apart. A
@@ -1628,7 +1679,7 @@ def register(bp, skribl_blueprint="skribl"):
             # TWO HANDS: the picture of both and the line of both, beside it.
             import json
             from .models import TwoHands
-            sess.add(TwoHands(post_id=row.id, picture=both.get("picture"),
+            sess.add(TwoHands(post_id=row.id, picture=both.get("picture"), large=both.get("large"),
                               line_json=json.dumps(both["line"]) if both.get("line") else None))
             sess.flush()
         if tile is not None:
@@ -1728,9 +1779,13 @@ def register(bp, skribl_blueprint="skribl"):
         pic = _picture(payload.get("thumbnailOwn"))
         if pic:
             mine["thumbnail"] = pic
+            # ...and his lines alone, sharp (Skribl's to check and to keep),
+            # for where hers is not shown, and for the view of his alone.
+            if isinstance(payload.get("thumbnailOwnLarge"), str):
+                mine["thumbnailLarge"] = payload["thumbnailOwnLarge"]
         columns.update(two_hands=True, drawn_on_skribl_id=on.post.skribl_id)
         return {"payload": mine, "columns": columns, "tile": tile,
-                "both": {"picture": _picture(payload.get("thumbnail")), "line": line_of(joined)}}, None
+                "both": {"picture": _picture(payload.get("thumbnail")), "large": _picture(payload.get("thumbnailLarge"), sharp=True), "line": line_of(joined)}}, None
 
     def mentioned(row):
         """MENTIONS (mentions.py): the people its words name, written beside
@@ -2285,6 +2340,7 @@ def register(bp, skribl_blueprint="skribl"):
             drawing["title"] = (title or UNTITLED) if row.is_art else title_from(row.words or "")
             drawing.pop("caption", None)
             drawing.pop("thumbnailOwn", None)
+            drawing.pop("thumbnailOwnLarge", None)
             drawing.pop("thumbnailTile", None)
             # A DRAW-BACK KEEPS THE DRAWING IT ANSWERED (the Nov 25 answer):
             # where one names this version, it is kept whole beside the new.

@@ -792,6 +792,12 @@ stays a sleep.
   Flip is kept as the draft, written in a task of its own after the file's.
   `FLIPOPEN_PART=slices,tap,short,draft` and `FLIPOPEN_VIEW=desk|phone` run
   only those parts.
+- `verify_sharpback.py` — a draw-back rests as sharp as a drawing: what the
+  Pad and Flip send of one, through the site's own pen, Done and Post; at rest
+  on Home and in the three views of its own page, with as many dots as the
+  screen shows, and the picture its play ends on; one from before, made good by
+  a page of whoever posted it, once, and never with another picture.
+  SHARPBACK_ONLY=<n>[,<m>]; SHARPBACK_ENGINE.
 - `verify_earlypen.py` — the pen is there as soon as the paper is
   (`_skribl_early_pen.html`). The editor's own file is held back by a switch, a
   real finger draws on the paper there is, and the file is let go: the line

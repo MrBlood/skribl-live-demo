@@ -334,7 +334,7 @@ class Quoted:
             from .posts import hands_lines, hands_states
             twos = [p for p, _who in self.posts.values() if getattr(p, "two_hands", False)]
             self._hands = hands_states(twos, self.viewer, described)
-            self._both_lines = hands_lines([pid for pid, st in self._hands.items() if st["view"] == "both"])
+            self._both_lines, _sharp = hands_lines([pid for pid, st in self._hands.items() if st["view"] == "both"])
         st = self._hands.get(post.id)
         if not st or st["view"] != "both":
             return sk

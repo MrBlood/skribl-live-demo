@@ -993,6 +993,10 @@ class TwoHands(SocialBase):
     post_id = sa.Column(BigId, sa.ForeignKey("social_posts.id", ondelete="CASCADE"), primary_key=True)
     #: A data: URL of an image (PNG or JPEG), as a drawing's thumbnail is.
     picture = sa.Column(sa.Text(), nullable=True)
+    #: The same, sharp: the two drawings alone, up to 1600 pixels on the long
+    #: side, as Skribl keeps one for any other drawing (skribl/pictures.py
+    #: `large`). None on one posted before Jan 1, which rests on the card's.
+    large = sa.Column(sa.Text(), nullable=True)
     #: JSON: the joined drawing's line, as Skribl describes a drawing's.
     line_json = sa.Column(sa.Text(), nullable=True)
     created_at = sa.Column(sa.DateTime(timezone=True), nullable=False, default=utcnow)

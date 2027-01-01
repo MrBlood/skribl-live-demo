@@ -82642,3 +82642,16 @@ CHECKED: `verify_bloobdoor.py`, twelve parts. Thirty-two breaks, each red at its
 
 WHO COUNTS THE DOORS: four suites' rows had two, and the first person on a site is the one who runs it, so there they are three now (`verify_composer`, `verify_studio`, `verify_editpost`, `verify_socialposts`); everybody else's two are held in `verify_bloobdoor` and `verify_studio` 4.
 
+## After v331 -- A draw-back rests as sharp as a drawing (Dec 31, 10:53 PM to about midnight; a fault, since Dec 13; THE OWNER, with two pictures of their own draw-back on Home, before play and after: "First is on home timeline.  Second is after play.  First looks low res?")
+
+IT WAS. Their picture had steps three dots long: the small share card, 1200 by 630 with a tall drawing 277 dots wide in the middle of it, drawn up to the 942 their phone gives it. Made to happen here the same minute: the draw-back at 277, an ordinary drawing beside it at 900.
+- SINCE DEC 13, when "The resolution on the feed images is poor" was mended for every drawing: the editor makes a sharp picture, and Skribl keeps it beside the post. A DRAW-BACK OF TWO HANDS RESTS ON THE SITE'S OWN PICTURE OF BOTH, which that mend did not know of; its editor had sent the sharp one with every draw-back for eighteen days, and the site let it go. WHAT A MEND COVERS IS EVERY PLACE THE SAME THING IS SHOWN, and where a second picture is kept is looked for by who draws it, not by its name.
+- KEPT NOW (`social_two_hands.large`, revision 7b2e9d41c6a3; `posts.hands_picture` ?w=l), and the player in a post rests on it whole; `skribl_inline(poster_whole=True)` is the seam. His lines alone are sent sharp too (`thumbnailOwnLarge`, the Pad's and Flip's), for where hers is gone, and for the three views on its own page: all three had rested on cards.
+- NOT EVERYWHERE THE SMALL ONE WAS: a quote, a tile and the answers frame it as a card, and given the sharp one they would have shown a third of it. Caught before it ran, by looking for who else reads the same word: it has a name of its own (`poster_sharp`).
+
+THE ONES ALREADY POSTED had no sharp picture to go back to. A page of whoever posted one makes it again from its own lines, once, a while after the page is still (`bothsharp.js`, which only such a page asks for); the site keeps it, and everybody has it from then on. No play is counted for it. AND ONLY WHERE IT IS THE SAME PICTURE: what a drawing rests on may be a moment its maker picked, or its wrapping paper, so what was made is laid beside the small one that is there, and where the two are not alike it stays as it was.
+
+LEFT: a drawing of one pair of hands from before Dec 13 rests on its card still, as it was decided then. The same way would do for those, if they are ever missed.
+
+CHECKED: `verify_sharpback.py`, seven parts, nineteen rows, the first through the real Pad and the real Flip.
+
