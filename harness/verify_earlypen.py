@@ -25,10 +25,17 @@ another length on every machine), a finger draws on the paper there is, and the 
  10. the other brushes: each at its own width and how see-through it is; watercolor kept and not shown; a stylus's press; a mouse's
      other button draws nothing.
 
+AND THE BAR WITH IT (the same evening):
+ 11. WHOLE FROM THE FIRST FRAME: what it shows then is what it shows once everything has come, the pen's own picture in its button (an
+     empty pill until its painter came) and Flip's chevron (Shape's picture stood there), dot for dot, light and dark, phone and desk;
+ 12. A BUTTON PRESSED TOO SOON IS PRESSED ONCE IT CAN ANSWER (_skribl_early_press.html): every button of the bar and the header, in both
+     editors, ends where the same press ends on a page that is ready; it looks pressed meanwhile; whatever is touched after it takes its
+     place, the paper too; and one that was answered already is not pressed twice.
+
 THE FINGER is a real one (touch input through the browser's own protocol), and what shows is read off the screen's pixels, never off a
 rect. Pad, Flip and the Pad in a host's page alike.
 
-EARLYPEN_PART=shows,ground,time,under,drawing,gone,doors,pinch,coming,brushes runs only those parts (for its breaks).
+EARLYPEN_PART=shows,ground,time,under,drawing,gone,doors,pinch,coming,brushes,bar,press,deskpress,waits runs only those parts (for its breaks).
 EARLYPEN_ENGINE=webkit asks the iPhone's engine (on GitHub's machines: this box has none), where the hand is a mouse's: two fingers and a
 stylus are Chromium's protocol's to make, and those rows are left out and said so.
 """
@@ -43,7 +50,7 @@ from assertions import make_check
 import browsing
 
 try:
-    from PIL import Image
+    from PIL import Image, ImageChops
     from playwright.sync_api import sync_playwright
 except ImportError as exc:
     print(f"SUITE-SKIPPED: {exc}")
@@ -171,7 +178,8 @@ def opened(br, place, hold=True, ctx=None, view=None, path=None, kept=None, quer
         pg.add_init_script("(() => { if (!sessionStorage.__put) { sessionStorage.__put = 1; for (const [k, v] of %s) localStorage.setItem(k, v); } })()" % json.dumps(kept))
     errs = []
     pg.on("pageerror", lambda e: errs.append(str(e)))
-    held = Held(pg, f"**/{js}*") if hold else None
+    # (`hold="all"`: every script but the two the page lays itself out with, so the frame there is is the first one on any machine.)
+    held = Held(pg, (lambda u: ".js" in u and not any(k in u for k in ("chromefit", "canvassizes"))) if hold == "all" else f"**/{js}*") if hold else None
     pg.goto(BASE + (path or at) + query, wait_until="commit")
     waited(pg, PAPER, cid)
     return c, pg, held, Finger(pg), errs
@@ -189,7 +197,9 @@ def summarise_and_exit():
 
 
 with sync_playwright() as p:
-    b = getattr(p, ENGINE).launch()
+    # (THE EDGES OF THE LETTERS ARE THE MACHINE'S. On an ordinary screen Chromium smooths them in color, and stops as the drawing's surface gets a layer of its
+    # own: the words under the Pad's tools were 971 dots apart on GitHub's machines, and had not moved. This asks what the page does, so that is off.)
+    b = getattr(p, ENGINE).launch(args=["--disable-lcd-text"] if ENGINE == "chromium" else [])
 
     if part("shows"):
         for name, (_at, cid, _js, hint, key) in PLACES.items():
@@ -646,6 +656,148 @@ with sync_playwright() as p:
         got = pg.evaluate(LINES, "pad")
         check("a mouse on a desk: a line with its own button, and none with the other", along(im, one) > .97 and along(im, two) < .1 and len(got["groups"]) == 1 and not errs,
               f"{along(im, one):.2f} and {along(im, two):.2f} on the paper; {got['groups']}; {errs[:2]}")
+        c.close()
+
+    DESK = dict(viewport={"width": 1440, "height": 900}, device_scale_factor=2)
+    if part("bar"):
+        print("\nThe bar, whole from the first frame")
+        for name, bar in (("the Pad", ".toolbar"), ("Flip", ".flip-tools")):
+            for theme in ("light", "dark"):
+                for where, view in (("a phone", PHONE), ("a desk", DESK)):
+                    c, pg, held, f, errs = opened(b, name, view=view, hold="all", kept=[["skribl_theme_v1", theme]])
+                    pg.wait_for_timeout(350)
+                    clip = pg.evaluate("(q) => { const r = document.querySelector(q).getBoundingClientRect(); return { x: 0, y: r.top, width: innerWidth, height: r.height }; }", bar)
+                    was = Image.open(io.BytesIO(pg.screenshot(clip=clip))).convert("RGB")
+                    held.go()
+                    here = pen_here(pg, name)
+                    waited(pg, "() => !document.querySelector('.pen-first') && !document.getAnimations().some(a => a.playState === 'running' && a.effect.target && a.effect.target.closest('.toolbar, .flip-tools'))")
+                    pg.wait_for_timeout(350)
+                    now = Image.open(io.BytesIO(pg.screenshot(clip=clip))).convert("RGB")
+                    far = ImageChops.difference(was, now).convert("L").point(lambda v: 255 if v > 14 else 0)
+                    n, at = far.histogram()[255], far.getbbox()
+                    ink = was.crop([round(v * 2) for v in pg.evaluate("(q) => { const r = document.getElementById('penToolBtn').getBoundingClientRect(), t = document.querySelector(q).getBoundingClientRect(); return [r.left, r.top - t.top, r.right, r.bottom - t.top]; }", bar)])
+                    violet = sum(1 for v in ink.convert("RGB").tobytes("raw", "RGB")[::3] if 118 <= v <= 130)
+                    check(f"{name}, {theme}, {where}: the bar's first frame is the bar, the pen in its button, dot for dot",
+                          here and was.size == now.size and n <= 24 and violet > 60 and not errs, f"{n} dots apart{f' within {[round(v / 2) for v in at]}' if at else ''}; {violet} in the pen's ink; {errs[:2]}")
+                    c.close()
+
+    # Where a press ended: what is open, pressed, chosen or showing, by name. (A drawer that glides open is waited for.)
+    ENDS = """() => { const on = e => { const r = e.getClientRects(); return r.length > 0 && getComputedStyle(e).visibility !== 'hidden'; };
+      const name = e => (e.id || e.getAttribute('data-side') || e.getAttribute('data-tool') || e.className || e.tagName) + '';
+      return [...document.querySelectorAll('[aria-expanded="true"], [aria-pressed="true"], [aria-checked="true"], [aria-selected="true"], [role="dialog"], [role="menu"], .drawer.open, .pop')].filter(on).map(name).concat(
+        'class ' + [...document.body.classList].filter(k => !/hello|tip|first|settl/.test(k)).sort().join(' '), 'pages ' + (typeof frames !== 'undefined' && frames.length || 0)).sort(); }"""
+    if part("bar"):
+        # THE BRUSH HELD LAST: the nib is dipped in it from the first frame; and watercolor, whose paint is not known yet, has none of the pen's violet.
+        for name, bar, size in (("the Pad", ".toolbar", 5), ("Flip", ".flip-tools", 7)):
+            apart, dry = {}, None
+            for brush in ("marker", "pencil", "airbrush", "watercolor"):
+                c, pg, held, f, errs = opened(b, name, hold="all", kept=[["skribl_brush", brush]])
+                pg.wait_for_timeout(350)
+                clip = pg.evaluate("() => { const r = document.getElementById('penToolBtn').getBoundingClientRect(); return { x: r.left, y: r.top, width: r.width, height: r.height }; }")
+                was = Image.open(io.BytesIO(pg.screenshot(clip=clip))).convert("RGB")
+                held.go()
+                pen_here(pg, name)
+                waited(pg, "() => !document.querySelector('.pen-first')")
+                pg.wait_for_timeout(350)
+                now = Image.open(io.BytesIO(pg.screenshot(clip=clip))).convert("RGB")
+                if brush == "watercolor":
+                    dry = [sum(1 for k in range(0, len(im) - 2, 3) if sum(abs(im[k + j] - PEN[j]) for j in range(3)) < 60) for im in (was.tobytes(), now.tobytes())]
+                else:
+                    apart[brush] = ImageChops.difference(was, now).convert("L").point(lambda v: 255 if v > 40 else 0).histogram()[255]
+                c.close()
+            check(f"{name}: a brush held from last time, and the nib is dipped in it from the first frame; watercolor's is dry until its paint is known, and never violet",
+                  apart["marker"] <= 30 and apart["pencil"] <= 40 and apart["airbrush"] <= 260 and dry == [0, 0], f"{apart} dots apart; violet in watercolor's: {dry}")
+
+    if part("press") or part("deskpress"):
+        BUTTONS = """(bars) => { const out = []; for (const e of document.querySelectorAll(bars)) { const r = e.getBoundingClientRect();
+          if (e.disabled || r.width < 12 || r.top < 0 || r.bottom > innerHeight) continue; const x = r.left + r.width / 2, y = r.top + r.height / 2, t = document.elementFromPoint(x, y);
+          if (t && (t === e || e.contains(t))) out.push([e.id || e.getAttribute('data-side') || e.getAttribute('aria-label') || e.textContent.trim(), x, y]); } return out; }"""
+        # (On a computer, what a phone has not: the tabs down the side, and what the row has there alone.)
+        BARS = [("the Pad", "a phone", PHONE, ".header button, .toolbar button"), ("Flip", "a phone", PHONE, ".header button, .flip-tools button, .strip-wrap button"),
+                ("the Pad", "a desk", DESK, ".side-tabs button, #magnifyBtn, #drawFullBtn"), ("Flip", "a desk", DESK, ".side-tabs button, #magnifyBtn, #drawFullBtn")]
+        for name, where, view, bars in (q for q in BARS if part("press" if q[2] is PHONE else "deskpress")):
+            print(f"\n{name}, {where}: a button pressed before it can answer")
+            press = (lambda pg, x, y: pg.touchscreen.tap(x, y)) if view is PHONE else (lambda pg, x, y: pg.mouse.click(x, y))
+            c, pg, held, f, errs = opened(b, name, view=view)
+            names = [n for n, _x, _y in pg.evaluate(BUTTONS, bars)]
+            c.close()
+            apart, flat, n, kept = [], [], 0, 0
+            for what in names:
+                ends = []
+                for early in (True, False):
+                    c, pg, held, f, errs = opened(b, name, hold=early, view=view, kept=[["skribl_hints", "off"]])
+                    if not early:
+                        pen_here(pg, name)
+                        pg.wait_for_timeout(250)
+                    it = next(q for q in pg.evaluate(BUTTONS, bars) if q[0] == what)
+                    press(pg, it[1], it[2])
+                    if early:
+                        pg.wait_for_timeout(150)          # (past the look a finger's own press has)
+                        look = pg.evaluate("() => { const t = document.querySelectorAll('.kept-press'); return [t.length, t[0] ? getComputedStyle(t[0]).filter : '', t[0] ? t[0].id || t[0].getAttribute('data-side') || t[0].getAttribute('aria-label') || t[0].textContent.trim() : '']; }")
+                        kept += look[0] == 1 and "0.9" in look[1] and look[2] == what
+                        if look[0] and look[2] != what:
+                            flat.append([what, look])
+                        held.go()
+                        pen_here(pg, name)
+                    pg.wait_for_timeout(900)
+                    ends.append(pg.evaluate(ENDS))
+                    if errs or pg.evaluate("() => document.querySelectorAll('.kept-press').length"):
+                        apart.append([what, "errors, or still pressed", errs[:1]])
+                    c.close()
+                n += 1
+                if ends[0] != ends[1]:
+                    apart.append([what, sorted(set(ends[0]) ^ set(ends[1]))[:6]])
+            check(f"{name}, {where}: each of its buttons, pressed as the paper shows, ends where the same press ends once everything is there", n >= (8 if view is PHONE else 5) and not apart, f"{n} of them: {names}; {apart[:4]}")
+            check(f"{name}, {where}: ...and those with nobody to answer yet look pressed until there is", n >= 5 and kept >= n - 2 and not flat, f"{kept} of {n}; {flat[:4]}")      # (the pill and the fan have files that come early)
+
+    if part("waits"):
+        print("\nThe last thing touched wins, and nobody is answered twice")
+        c, pg, held, f, errs = opened(b, "the Pad")
+        r = box(pg, "canvas")
+        pg.tap("#menuBtn")
+        f.line(wave(r, .2, .8, .5))
+        held.go()
+        pen_here(pg, "the Pad")
+        pg.wait_for_timeout(700)
+        check("a button, and then a line: the line is drawn, and nothing opens over it", pg.evaluate("() => document.getElementById('menuBtn').getAttribute('aria-expanded')") == "false" and len(pg.evaluate(LINES, "pad")["groups"]) == 1 and not errs,
+              f"{pg.evaluate(ENDS)}")
+        c.close()
+        c, pg, held, f, errs = opened(b, "the Pad")
+        pg.tap("#menuBtn")
+        pg.tap("#mediaOpenBtn")
+        held.go()
+        pen_here(pg, "the Pad")
+        pg.wait_for_timeout(700)
+        got = pg.evaluate("() => [document.getElementById('menuBtn').getAttribute('aria-expanded'), document.getElementById('mediaOpenBtn').getAttribute('aria-expanded')]")
+        check("one button and then another: the second", got == ["false", "true"] and not errs, str(got))
+        c.close()
+        c, errs = b.new_context(**PHONE), []
+        pg = c.new_page()
+        pg.on("pageerror", lambda e: errs.append(str(e)))
+        rest, own = Held(pg, "**/app.js*"), Held(pg, "**/lib/paperpick.js*")
+        pg.goto(BASE + "/skribl-pad", wait_until="commit")
+        waited(pg, PAPER, "canvas")
+        pg.tap("#paperBtn")
+        UP = "() => [!document.getElementById('paperTray').hidden, document.querySelectorAll('.kept-press').length]"
+        before = pg.evaluate(UP)
+        own.go()
+        waited(pg, "() => !document.getElementById('paperTray').hidden", timeout=4000)
+        mid = pg.evaluate(UP)
+        rest.go()
+        pen_here(pg, "the Pad")
+        pg.wait_for_timeout(600)
+        check("the papers' fan, pressed before its own file: it opens as that file comes, the rest still on its way, and stays", before == [False, 1] and mid == [True, 0] and pg.evaluate(UP) == [True, 0] and not errs, f"{before}, {mid}, {pg.evaluate(UP)}; {errs[:2]}")
+        c.close()
+        # The Pad's files come one behind the other: the fan can answer while the last of them are still on their way, and a second press would shut it again.
+        c, pg, held, f, errs = opened(b, "the Pad")
+        up = waited(pg, "() => document.getElementById('paperBtn').hasAttribute('data-up')")
+        pg.tap("#paperBtn")
+        pg.wait_for_timeout(250)
+        then = pg.evaluate(UP)
+        held.go()
+        pen_here(pg, "the Pad")
+        pg.wait_for_timeout(700)
+        check("a button that could answer already, the rest still on its way, has answered, and is not pressed again as the rest comes", up and then == [True, 0] and pg.evaluate(UP) == [True, 0] and not errs, f"{then} then {pg.evaluate(UP)}; {errs[:2]}")
         c.close()
 
     b.close()

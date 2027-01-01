@@ -3209,6 +3209,16 @@ Later, when it's calm
     how soon the TOOLS are there, and no longer how soon anybody can draw. It
     cost the page 1.5 KB, paid for by the input log (3.9 KB, one file), which
     everybody's first open had been asking for and nobody's uses.
+    AND THE BAR WITH IT, BUILT the same evening (DECISIONS.md, "The bar is
+    whole from the first frame"): the pen's picture in its button and Flip's
+    first three tools are in the page, and a button pressed before its files have
+    come answers once it can. So what is left here is only how long that is: the
+    files themselves, in the order above.
+    SEEN BESIDE IT, and left: on a computer with an ordinary screen (under half
+    again as fine) the letters in the Pad's bar are smoothed in color for the
+    first second and in gray after, as the drawing's surface gets a layer of its
+    own. Flip's are gray from the start. Nothing moves; whether anybody can see
+    it is for the owner's own screen to say.
     AN EVERYDAY OPEN IS ANOTHER THING, MEASURED Dec 31 (`harness/tools/
     startcost.py`; the files already on the phone, the processor slowed 4x): the
     Pad's paper at 0.7 s and everything ready at 1.8, Flip's at 0.5 and 2.1. There

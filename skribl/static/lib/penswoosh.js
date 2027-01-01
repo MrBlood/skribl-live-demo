@@ -64,6 +64,8 @@
     if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) {
       c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
     }
+    var first = c.nextElementSibling;
+    if (first && first.classList.contains('pen-first')) first.remove();      // (the page's own, until now: _skribl_pen_first.html)
     var x = c.getContext('2d');
     x.setTransform(dpr, 0, 0, dpr, 0, 0);
     x.clearRect(0, 0, w, h);
