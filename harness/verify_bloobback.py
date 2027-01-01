@@ -483,7 +483,7 @@ with sync_playwright() as pw:
         check("a tile says how many lines a Bloob is, as they stand on its paper, the empty ones left out", got["three"] == [3, "3 lines"] and got["one"] == [1, "1 line"] and got["a line that runs on"] == [n, f"{n} lines"] and n > 2 and got["two verses"] == [2, "2 lines"] and got["in front of a drawing"] == [3, "3 lines"], json.dumps(got))
         check("...and one with its drawing in front says how long that took, as ever, and nobody is told that there are lines behind it", back["lines"] is None and re.fullmatch(r"\d+ sec", says(back)[0]), json.dumps([back["lines"], says(back)[0]]))
         # One kept before they were counted; and a table that has no such column yet (a deploy between its code and its migration).
-        pid, sid = post("Before", HILL, **NONE)
+        pid, sid = post("Before", gaps, **NONE)
         with app.app_context():
             db.session.execute(sa.text("update skribl_post_bloobs set lines = null where post_id = (select id from skribl_posts where public_id = :s)"), {"s": sid})
             db.session.commit()
@@ -497,7 +497,7 @@ with sync_playwright() as pw:
                 read = bloobs.read_bloob(sid2, viewer_id=juno[1])
         finally:
             bloobs._keeps = was
-        check("one from before they were counted says the lines it was typed in, and so does a site whose table has no such column yet, where it is posted and read as ever", old == 3 and bare == 3 and read["text"] == POEM, json.dumps([old, bare]))
+        check("one from before they were counted says the lines it was typed in, and so does a site whose table has no such column yet, where it is posted and read as ever", old == 2 and bare == 3 and read["text"] == POEM, json.dumps([old, bare]))
         a = Asks(juno).post("/posts", {"art": True, "title": "The hill", "payload": {**drawing(lines=[]), "bloob": {**HILL, "for": "all"}}})
         html = Asks(kit).page("/explore")
         t = re.search(r'<a class="gal-tile"[^>]*data-post="%s".*?</a>' % a["post"], html, re.S).group(0)

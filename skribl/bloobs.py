@@ -435,7 +435,8 @@ def columns():
     of those in front how they begin, by what way they came and how many lines they are. Never the words of any that are not in front: nobody is shown those
     before they turn the paper over."""
     b, fronts = SkriblPostBloob, fronts_ready()
-    typed = sa.func.length(b.text) - sa.func.length(sa.func.replace(b.text, "\n", "")) + 1      # (a row from before they were counted)
+    close = sa.func.replace(sa.func.replace(b.text, "\n\n", "\n"), "\n\n", "\n")      # (verses without the empty lines between them)
+    typed = sa.func.length(close) - sa.func.length(sa.func.replace(close, "\n", "")) + 1      # (a row from before they were counted)
     return (b.who.label("who"), (b.place if places_ready() else sa.null()).label("place"), (b.front if fronts else sa.null()).label("front"),
             (sa.case((b.front.is_not(None), sa.func.substr(b.text, 1, 2 * SAID)), else_=None) if fronts else sa.null()).label("begins"),
             (b.comes if fronts else sa.null()).label("comes"),
