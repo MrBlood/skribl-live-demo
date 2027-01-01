@@ -200,8 +200,8 @@ window.SkriblBloobKeep = function (ed) {
     {#- A save that says nothing of them, from a page before there was a back, leaves a draft's as they are
         (skribl/drafts.py), where one that could not show them would lose them: so this page's own always says. #}
     always: function (d) { if (!d.bloob) d.bloob = null; if (!d.told) d.told = ''; return d; },
-    {#- (The drawing's own is a blank paper then.) #}
-    small: function () { return words && ed.blank() && window.SkriblSides ? SkriblSides.picture(640) : null; },
+    {#- (The drawing's own is a blank paper then. Finer than a drawing's: words are read off it, where a host shows it large and a drawing plays.) #}
+    small: function () { var c = words && ed.blank() && window.SkriblSides ? SkriblSides.picture(800) : null; if (c) c.fine = 800; return c; },
     {#- LEFT ON ITS WORDS, IT IS COME BACK TO THERE: a phone puts an app away in the middle of a poem, and a blank
         drawing is not where it was left. The paper turns over, which says so. Not where the page was opened for
         something else (a draft, a post, Text: their own addresses say), and where the words' side cannot come the

@@ -2388,8 +2388,9 @@ button.make-door { width: 100%; border: 0; font: inherit; text-align: left; curs
 .cmp-att { margin: 6px 0 0 52px; }
 .cmp-att[hidden], .cmp-att .btn[hidden], .cmp-more[hidden] { display: none; }
 /* A Bloob's own button is under its words, in the room its paper leaves there, as its card's is: never on them. */
-.cmp-att.is-words .skribl-inline-veil { place-items: end center; padding-bottom: 5px; }
-.cmp-att.is-words .skribl-inline-play { width: 44px; height: 44px; }
+.cmp-att.is-words .skribl-inline-veil { place-items: end center; padding-bottom: min(5px, calc(var(--skribl-ar, 1.6) * 3px)); }
+.cmp-att.is-words .skribl-inline-play { width: min(44px, calc(var(--skribl-ar, 1.6) * 60px)); height: auto; aspect-ratio: 1; }
+.cmp-att.is-words .skribl-inline-play svg { width: 50%; height: auto; }
 /* A QUOTE (reposts): the post small under the words (and under a drawing
    added), where the words start; the quote card's own (_gallery.html). */
 .cmp-quote { margin: 0 0 0 52px; }
