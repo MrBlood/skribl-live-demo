@@ -82655,3 +82655,38 @@ LEFT: a drawing of one pair of hands from before Dec 13 rests on its card still,
 
 CHECKED: `verify_sharpback.py`, seven parts, nineteen rows, the first through the real Pad and the real Flip.
 
+## After v331 -- Handoff, Dec 31, near midnight: a Bloob has its own door, draw-backs rest sharp, and a Bloob's paper waits on a yes
+
+WHERE THINGS STAND. One session, opened by the owner at 8:34 PM with the whole message (so the row begins again, and the next ones are Cal's to open). At max by its environment; `get_session` said medium, and that was its first line to them.
+- LIVE FOR EVERYBODY: THE BAR IS WHOLE FROM THE FIRST FRAME (#1658, 9:04 PM). A DRAW-BACK RESTS AS SHARP AS A DRAWING (#1665, 11:27 PM), which the owner saw and sent two pictures of; the ones already posted turn sharp once whoever posted them comes to them. blooby.app read from outside at 11:29 PM: 266 of 266 scripts and styles are this tree's own.
+- LIVE FOR THE OWNER ALONE: A BLOOB'S OWN DOOR (#1664, 11:12 PM), in Make and in the Studio, and the paper that opens ready to write. They have been told how to find it. Add still wants a drawing: that is the second piece.
+- MENDED: two reds of main's that were the checks' own (#1663, 9:11 PM).
+- ONE PULL REQUEST WAITS ON THE OWNER'S YES, and its branch is `cal/wonderful-fermi-b0ov3b`: A BLOOB'S PAPER IS AS TALL AS ITS WORDS, pulled longer by its lower edge, or picked in Size (its own entry in the record goes in with it). Written, filmed (https://claude.ai/artifact/AoSEu9apMYD29keSNaE8Up), broken on purpose, green here, and written on with Apple's own iPhone and its keys (what that showed is in its entry). GitHub's whole run of it is the newest one asked for on that branch (`workflow_dispatch`), begun once this was in.
+- MAIN'S RUNS. 53086712513 on 3a6806fb (holds #1658 and #1663): every job green. THE DOOR'S (53099047144 on 17cadcf6) going at 11:32 PM, three jobs green and none red; the whole battery on its branch had two reds, one line of a document, mended before it went in. DRAW-BACKS' (53100621225 on 1992f7de) waits behind it, and this handoff's behind that. READ THEM FIRST.
+- NOT SEALED since v331.
+
+WHAT THE OWNER SAID TONIGHT, as typed: "Yes to all" (9:42 PM, to the door and the paper's three picks); "Where are we?" (10:47); "First is on home timeline.  Second is after play.  First looks low res?" (10:53, with two pictures of their own draw-back); "What film of paper?" (10:57, to a question that named a page without saying what it was); "Then new session" (11:22).
+"THEN NEW SESSION" CAME AFTER THE QUESTION ABOUT THE PAPER, and is not a yes to it. It is asked again, once: "Shall I put the paper from the film on blooby.app too, for you alone for now?", with Cal's answer, yes: it is the size they asked for, it grows as they write, and then what they try is the real thing.
+
+WHAT COMES FIRST NOW, in their order:
+1. WHAT THEY SAY of the door, of writing on it, of draw-backs at rest, and of anything else on their phone or computer.
+2. THE PAPER, ON THEIR YES: its run read, every job, its counts in the pull request (two places wait for them), merged, looked at from outside, told in a line.
+3. THE SECOND PIECE, POSTING ONE WITH A SIDE IN FRONT. Their yes to its picture is from the evening (the round button beside the Post sheet's little picture). What is known of it is in FUTURE.md 6az, "THE SECOND PIECE": the server takes one already. It is filmed on the real page and shown before it goes on Blooby; with it in, the door is everybody's (`social/compose.py` `bloob_door` goes).
+4. HOME, THE GALLERY, DRAWING BACK on one, each shown first. Then the three still to talk through (a drawing's paper that stretches; a drawing put behind a Bloob that is posted; words in time with a replay).
+5. THEIR IDEA FOR THE COMPUTER, 6bp: pictures first. Then 18b, the lamp, and what needs other people.
+CLOSED, not to be offered again unless they bring it up: the touch; the pen that goes on by itself; the pill's color; Blooby on a blank paper; "Moves" and "Breathes".
+
+ASKED OF NOBODY YET, each with its default, one at a time in a quiet moment: his trading card still says "skribl"; three things over the drawing after Done; in Flip, New with only another paper picked; a cold read by a helper for what everybody opens on; "How it works" and a face that blinks.
+
+WHAT THIS SESSION TAUGHT (and no new rules).
+- A MEND IS FOR EVERY PLACE THE SAME THING IS SHOWN. Dec 13 made every drawing rest sharp, and missed the one picture the site draws itself; the editor had been sending the sharp one for eighteen days. Who else shows this, and from where, is asked of the code at the mend.
+- A BREAK THAT STAYS GREEN IS A ROW THAT ISN'T THERE: eight of tonight's seventy-five. One of them was two copies of the same tools that nothing held in step.
+- SAY WHAT A THING IS BEFORE ITS NAME. "This paper" and "the film" were Cal's words for something the owner had not been shown yet.
+- THIS BOX RUNS TWO OR THREE SUITES AT ONCE. More made reds that were only the crowd, and cost more than they saved.
+- AN iPHONE'S TEST THAT DOES NOT COMPILE IS A GREEN JOB WITH NOTHING IN IT. Its count is read, and its lines are kept short: Apple's compiler gave up on one long comparison.
+
+TOOLS KEPT on `cal/lab-iphone-engine`: harness/lab/words (`probe.py`, the paper's sizes asked of WebKit on Linux and on a Mac; `saypaper.js`), harness/lab/iphone/paper.sh with `UITests/Paper.swift` (Apple's own keys, and a finger on the edge), and the jobs `[webkit-words]` and `[iphone-words]`.
+
+STALENESS, CHECKED: START-HERE's rows (the sharp picture's has draw-backs now), its opening block and "Known-open"; FUTURE 6az; MISSION (247 quotes, as WORKING-AGREEMENTS says too: nothing new was said of the mission); INTEGRATION; SOCIAL-SITE 175 and 176; harness/README; the device checklist; docs/COLOR-TOKENS.md (made again with the door); NEXT-SESSION.md.
+BRANCHES. Merged, and the owner's to delete: `cal/bar-from-the-first-moment`, `cal/handoff-dec31-night`, `cal/your-picks-and-the-paper`, `cal/the-whole-starter-message`, and those the handoffs before this one name. KEPT: `cal/the-pen`, `cal/blooby-blank`, `cal/lab-iphone-engine`, `cal/speed-rigs`, `cal/lab-names`. OPEN: `cal/wonderful-fermi-b0ov3b`.
+

@@ -1,7 +1,7 @@
 # Next session: where the handoff is
 
 The handoff is the newest "Handoff" entry at the bottom of `DECISIONS.md`
-(as of Dec 31, night: "Handoff, Dec 31, night"; "Handoff,
+(as of Dec 31, near midnight: "Handoff, Dec 31, near midnight"; "Handoff,
 Dec 29, evening" has everything on the shelf in one list), and how to work is
 `WORKING-AGREEMENTS.md`.
 Read `docs/MISSION.md` first, then that entry, then `START-HERE.md`, as
@@ -23,9 +23,9 @@ note's first paragraph after "new session" is always the one about it.
 CAL OPENS IT, once the handoff is on main, and gives the owner its link (the
 owner, Dec 30: "Why aren't you just starting the new session?"). The app allows
 eight in a row opened one by the other, and `get_session` says how many there
-have been (`lineage`: the one of Dec 29's evening, which the owner opened
-themselves, was 0; Dec 31's evening's was 7). THE NEXT IS THE EIGHTH, AND THEIRS
-TO OPEN, on this repository, with the effort at max; the one they open is 0 again.
+have been (`lineage`: one the owner opens themselves is 0, and the eighth after it is
+theirs to open again, on this repository, with the effort at max). Dec 31's
+night's was theirs, and 0; THE NEXT IS 1, AND CAL'S.
 
 WHERE IT IS THEIRS TO OPEN THEY ARE GIVEN THE WHOLE MESSAGE, never a line that
 points here (the owner, Dec 31, given one: "That's it for the starter msg.  Be
@@ -44,36 +44,34 @@ its shape and take its list from the newest handoff:
     HOW TO BEGIN
     1. Max effort, always. Check your own level first (get_session, and CLAUDE_EFFORT in your environment). If it isn't max, that's your first line to me.
     2. Run git fetch origin main. Your box opens with an older copy.
-    3. Read docs/MISSION.md to the end of "Saying it back". Then read "Handoff, Dec 31, night" in DECISIONS.md, whole. WORKING-AGREEMENTS.md loads by itself and is how we work. In START-HERE.md read only the rows your change touches. Look up the rest as you need it.
+    3. Read docs/MISSION.md to the end of "Saying it back". Then read "Handoff, Dec 31, near midnight" in DECISIONS.md, whole. WORKING-AGREEMENTS.md loads by itself and is how we work. In START-HERE.md read only the rows your change touches. Look up the rest as you need it.
 
-    WHERE THINGS STAND (Dec 31, 8:30 PM Mountain time, so check again)
-    - Live on Blooby: you can draw as soon as you see the paper, in the Pad, in Flip and over Blooby's own pages (#1657).
-    - Written and waiting on GitHub's checks: #1658. It puts the pen in its button from the first moment, lets a button pressed too soon answer once it can, and keeps the row under the drawing from sliding as a computer opens it.
-    - Main's run for #1657 (53072720417) had one red with nine jobs still going: verify_socialposts2, "THE ARTIST'S FADE on a card". The fade was right (612 ms for 600), but the recording had two holes in it. The same job was green in the three runs before.
+    WHERE THINGS STAND (Dec 31, 11:45 PM Mountain time, so check again)
+    - Live for everybody: the bar under the drawing is whole from the first frame, and a button pressed too soon answers once it can (#1658). A draw-back rests as sharp as a drawing (#1665).
+    - Live for me alone: the third door in Make, Bloob, and the paper that opens ready to write (#1664). Add still asks for a drawing. Posting one on its own is the next piece.
+    - Built, and waiting for my yes: a Bloob's paper as tall as its words, which I can pull by its lower edge or pick in Size. Its film: https://claude.ai/artifact/AoSEu9apMYD29keSNaE8Up. It's the open pull request from cal/wonderful-fermi-b0ov3b. When you asked, I said "Then new session". That wasn't a yes, and you were right not to take it for one.
     - Not sealed since v331, and that's fine.
 
     DO THESE FIRST
-    1. Read main's newest run, every job. Show whether that red is the check's or real, then mend it. If it's real, it comes before everything else.
-    2. Finish #1658. GitHub's whole run of it is 53079558456 (commit a9b5d503). When every job is green, put the counts in the pull request and merge it. Look at blooby.app from outside (harness/tools/outside.py origin/main), then tell me in a line. If something is red, mend it. Afterwards make docs/COLOR-TOKENS.md again; only its stamp should change.
-    3. #1661 holds this message and what I said about it. It's documents only, so merge it on green.
+    1. Read main's newest runs, every job: the door's (53099047144), the draw-backs' (53100621225) and the handoff's. If something is red, show whether it's the check's or real, then mend it. If it's real, it comes before everything else.
+    2. Read GitHub's whole run of the paper (the newest one asked for on cal/wonderful-fermi-b0ov3b) and mend whatever it found.
+    3. Then ask me once more: "Shall I put the paper from the film on blooby.app too, for you alone for now?" On my yes, put the counts in the pull request, merge it, look at blooby.app from outside (harness/tools/outside.py origin/main) and tell me in a line.
 
     THEN LISTEN
-    Anything I say about drawing right away, the pen that writes words, Blinks, the papers' Flower, the undo or Blur, on my phone or my computer, comes before new work. Don't ask me for it.
+    Anything I say about the Bloob's door, writing on its paper, how draw-backs look at rest, drawing right away, the pen that writes words, Blinks, the papers' Flower, the undo or Blur, on my phone or my computer, comes before new work. Don't ask me for it.
 
     THE BIG ONE: A BLOOB AS ITS OWN ART
     We talked it through on Dec 31. My words are in FUTURE.md, section 6az.
     - A post can hold a drawing, a Bloob or both, and either can come first. A Bloob can be posted with nothing behind it.
-    - Make gets a third door, the same size as Draw and Flip. It opens the same paper on its words' side, ready to write.
     - The side you started with is in front. A switch on the Post sheet changes it.
     - On Home, a Bloob in front is already written, and a tap writes it out. A drawing in front stays as it is today.
     - People can draw back on a Bloob. Its words are faint under the pen, and it plays the words and then the drawing. Its maker still chooses who can.
     - Bloobs are in the Gallery. Treat bloobs like art, everywhere.
-    - I said yes to your picks in the pictures: https://claude.ai/artifact/KkReaXEZYZNgaTF62Ykr92. Those are "It plays back. It moves. It writes itself." on the doors, "Write anything" on the empty paper, a round button beside the Post sheet's little picture that turns the paper over, "writes itself" on Home, and a paper as tall as its words.
-    - I also said "canvas size should be pickable or expandable too". You read that as picking one of the Pad's four shapes, or pulling the bottom edge down for more room, even while writing. Show me pictures of both before you build them.
+    - I said yes to your picks in the pictures: https://claude.ai/artifact/KkReaXEZYZNgaTF62Ykr92. The ones still to build are a round button beside the Post sheet's little picture that turns the paper over, and "writes itself" on Home.
 
-    Build it in pieces, in the order somebody meets it, and show me each one before it goes on Blooby:
-    1. Make's third door, and the paper that opens ready to write
-    2. Posting one, with a side in front
+    The pieces, in the order somebody meets them. Show me each one before it goes on Blooby:
+    1. Done: Make's third door, and the paper that opens ready to write
+    2. NEXT: posting one, with a side in front. 6az has what you read off the code: the server takes one already, so it's mostly the editor and the Post sheet. Once it's in, the door is everybody's.
     3. Home
     4. The Gallery
     5. Drawing back on one
@@ -97,6 +95,7 @@ its shape and take its list from the newest handoff:
 
     HOW I LIKE TO WORK
     - Talk to me like a friend: warm, plain and short. Lead with the answer.
+    - Say what a thing is before you name it. A question of yours once named a film I didn't know was one.
     - Ask one question at a time, with your own answer and why. Word it so my yes says what goes in and where.
     - Show me before you build: pictures or a film, with how it is now beside it, on a phone and a computer, in light and dark.
     - Say what an idea is for before you show how it looks. If the making shows you something better than you promised, make it, say so and show me.
