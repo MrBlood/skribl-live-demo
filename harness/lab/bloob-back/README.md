@@ -20,3 +20,8 @@ EACH SONG KEPT ONCE (FUTURE.md 6bq; the branches `cal/each-song-once` and `cal/s
 - `songs_seed.py FOLDER TREE HOW_MANY`: older drawings with their songs inside them, on a practice site; `roompics.py` takes the Room card's pictures (`page-songs.html`:
   https://claude.ai/artifact/ChgQRmYF8idPs8fVdHvgq2).
 - `songs_pg.json`, `in.json`: the breaks of its two steps, for `breaks.py <worker> <of> verify_songsonce.py SONGSONCE_ONLY <list>` (`REPO`: the tree they are made from; a PostgreSQL in `DATABASE_URL`).
+
+LOOKING AT PHONES (Jan 1, noon; each has this session's paths in it, so set them first).
+- `pages_wide.py TREE`: every page of the site on a phone, one post with six draw-backs: is any wider than the phone? `strip.py TREE`: one to five draw-backs, and how wide the post's page gets.
+- `narrow.py`: a drawing's end and a Bloob's on phones 375, 360 and 320 across. `endfilm.py`: the last second of a Bloob, frame by frame.
+- `early.py BASE`: the rainbow pressed while its drawer is still rising, on four phones: how large is the flower?
