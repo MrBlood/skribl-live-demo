@@ -643,6 +643,17 @@ with sync_playwright() as pw:
             g = s.ends()
             up.append([g["up"], g["inert"], [x["hit"] for x in g["all"]]])
         check("...pushed back up to be read again they step aside, where there are words again, and at its foot they are back", up == [[False, True, [False, False]], [True, False, [True, True]]], json.dumps(up))
+        s.pg.evaluate("([q, n]) => { const P = (" + SIDE + ")(q); P.seek(P.state().totalMs - n); P.play(); }", [s.q, 1200])
+        s.pg.wait_for_timeout(200)
+        s.pg.evaluate("(q) => { const v = document.querySelector(q + ' .skribl-words-view'); v.dispatchEvent(new Event('wheel', { bubbles: true })); v.scrollTop -= 300; }", s.q)
+        s.pg.wait_for_function("(q) => (" + SIDE + ")(q).state().state !== 'playing'", arg=s.q)
+        held = []
+        for to in (0, 1e6):
+            s.pg.evaluate("([q, to]) => { document.querySelector(q + ' .skribl-words-view').scrollTop += to; }", [s.q, to])
+            s.pg.wait_for_timeout(450)
+            g = s.ends()
+            held.append([g["ends"], g["up"], [x["hit"] for x in g["all"]]])
+        check("...and one a hand was holding as its last line was written has nothing come up over what is being read: they are there once it is at its foot", held == [[["wd-end"], False, [False, False]], [["wd-end"], True, [True, True]]], json.dumps(held))
         s.close()
 
         two = {"playbackMode": "flip", "fps": 6, "frames": [dict(drawing(lines=i)["frames"][0]) for i in (MINE, MINE)]}
@@ -688,10 +699,25 @@ with sync_playwright() as pw:
             s.pg.wait_for_function("(q) => { const e = document.querySelector(q + ' .skribl-inline'); return !!(e && e._skriblInline); }", arg=s.q)
             s.written()
             g = s.ends()
-            check(f"on its own page{', its name on it,' if n == 'evening' else ''} it is Watch again alone, and the bar's Draw back lights up", says(g) == ["Watch again"] and good(g) and g["lit"] and g["name"] in (True, None) and s.lies_on(g, PALE if n == "evening" else DARK)[0] < 12, json.dumps(g))
+            lies = s.lies_on(g, PALE if n == "evening" else DARK)
+            check(f"on its own page{', its name on it,' if n == 'evening' else ''} it is Watch again alone, and the bar's Draw back lights up", says(g) == ["Watch again"] and good(g) and g["lit"] and g["name"] in (True, None) and lies[0] < 12, json.dumps([g, lies]))
         s.pg.tap(".post-page .wd-end .db-again")
         s.pg.wait_for_timeout(300)
         check("...and goes dim again as the words are written again", not s.ends()["lit"] and s.ends()["ends"] == [], json.dumps(s.ends()))
+        s.close()
+
+        # FIVE HAVE DRAWN BACK ON IT: the row above this one was red, its button measured in a page 593px wide on a phone of 402. The strip under the post held
+        # neither what stands over its tiles nor the words only heard, so they widened the page, and all that stands at its foot went under the screen.
+        many, _ = post("Drawn back on five times", HILL, **NONE)
+        for _i in range(5):
+            answer(many)
+        s = Ends(b, owner, **PHONE)
+        s.pg.goto(BASE + "/p/" + many)
+        s.pg.wait_for_function("() => document.querySelectorAll('.db-row .db-tile').length === 5")
+        s.pg.wait_for_timeout(300)
+        g = s.pg.evaluate("""() => { const r = document.querySelector('.ans-bar .ans-draw').getBoundingClientRect(), s = document.querySelector('.db-row'), at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return [innerWidth, document.documentElement.clientWidth,
+          s.scrollWidth > s.clientWidth, !!at && !!at.closest('.ans-draw')]; }""")
+        check("however many have drawn back on a post its own page is as wide as the phone, the strip of them slides, and Draw back is on the screen in the bar", g == [402, 402, True, True], json.dumps(g))
         s.close()
 
         # Where nothing rises.
