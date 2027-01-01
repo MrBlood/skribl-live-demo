@@ -55,7 +55,7 @@ its shape and take its list from the newest handoff:
     DO THESE FIRST
     1. Read main's newest run, every job. Show whether that red is the check's or real, then mend it. If it's real, it comes before everything else.
     2. Finish #1658. GitHub's whole run of it is 53079558456 (commit a9b5d503). When every job is green, put the counts in the pull request and merge it. Look at blooby.app from outside (harness/tools/outside.py origin/main), then tell me in a line. If something is red, mend it. Afterwards make docs/COLOR-TOKENS.md again; only its stamp should change.
-    3. #@@N@@ holds this message and what I said about it. It's documents only, so merge it on green.
+    3. #1661 holds this message and what I said about it. It's documents only, so merge it on green.
 
     THEN LISTEN
     Anything I say about drawing right away, the pen that writes words, Blinks, the papers' Flower, the undo or Blur, on my phone or my computer, comes before new work. Don't ask me for it.
