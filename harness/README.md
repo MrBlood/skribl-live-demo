@@ -2382,7 +2382,8 @@ stays a sleep.
   under the pen; the answer, hers and then theirs, and what becomes of it when
   she changes her words or takes them back; words no pen can write; somebody
   doing it on a phone, from Home and back to it; the pill and its button off the
-  words; what every place calls it; and how many lines a tile says.
+  words; what every place calls it; how many lines a tile says; and what comes up
+  at its own end, never on a word, its ink counted with the buttons put by.
   BLOOBBACK_ONLY=<n>[,<m>]; BLOOBBACK_ENGINE.
   AND READING THEM, `verify_bloobread.py`: on a post, Home, BloobToob, in full
   screen and on the page a link opens: who has the second tab at all, the ink

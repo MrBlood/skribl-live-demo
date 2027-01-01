@@ -9371,3 +9371,22 @@ is kept (`skribl_post_bloobs.lines`); one from before says the lines it was type
 
 Checks: `verify_bloobback.py`.
 
+## 180. When a Bloob finishes (Jan 1)
+
+The owner, Jan 1, about 10:10 AM: "Yes to both", the second of the two "the two buttons at a Bloob's end?", with its pictures (https://claude.ai/artifact/32U9SV6BKkoo9u16otyyZy).
+
+**As at a drawing's end**, Watch again and Draw back come up once its words have written themselves out, where they are in front (`posts.js` `ended`, told by Skribl's `skribl:written`): on a card on Home and a
+profile, and in BloobToob. Watch again writes them out from their first line; Draw back takes the words. Both go as it plays.
+
+**In the foot of its paper, and never on a word.** A Bloob's paper has always had a margin there. One longer than its paper goes up it as it is written, and leaves that much free all the way now
+(`lib/bloobwatch.js` `front`, `free`; `lib/twosides.js` `follow`), so its last line ends over the two. Pushed back up to be read again, it has words there: they step aside, where nobody can press them by
+eye or by key, and are back at its foot.
+
+**Beside its maker's name there is room for one**: Draw back on a card, at the left, and the name where it was. On the post's own page it is Watch again alone, as for a drawing (section 23: the bar has Draw
+back, and lights up).
+
+**Where nothing rises**: on words on a drawing's back, which are there to be read; where its maker keeps drawing back to people they follow, for anybody else; and in full screen, whose band has Play and
+Restart.
+
+Checks: `verify_bloobback.py` 11.
+
