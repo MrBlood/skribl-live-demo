@@ -246,7 +246,10 @@ both optional, and one function:
 
 `api` is where the player asks for the drawing: it adds `/` and the id, as
 it does to Skribl's own listing endpoint, and reads Skribl's envelope,
-`{"skribl": <the drawing>}`. `poster` is the picture the box rests on.
+`{"skribl": <the drawing>}`. `poster` is the picture the box rests on, a card
+like Skribl's own (`thumbnail`, 1200 by 630, the drawing in its middle); with
+`poster_whole=True` it is the drawing alone, in its own shape, as sharp as you
+have it (the editor sends one with every drawing, `thumbnailLarge`).
 Leave them out and both are Skribl's. Nothing the player runs or downloads
 changes: it is the same player, handed a drawing from somewhere else. Your
 route answers for who may see what it serves (Skribl's `read_payload` reads

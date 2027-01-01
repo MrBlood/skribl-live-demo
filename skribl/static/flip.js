@@ -7498,14 +7498,14 @@ function dbAnswerTile(){
   try { return PC.tile(dbFlat(true)); } catch(_){ return null; }
 }
 /* The card and its small one, as the Pad's buildShareCardPair, and the
-   sharp one beside them (`large`) for the drawing as posted; not for his
-   lines alone (`own`), which rest only where hers is not shown. */
+   sharp one beside them (`large`), of the two together and of his lines
+   alone (`own`), which rest where hers is not shown. */
 function dbCards(own){
   const PC = window.SkriblPostedCard;
   if(!PC || !PC.buildPair){ const one = dbCard(own); return one ? { full: one, small: null } : null; }
   try {
     const flat = dbFlat(own), pair = PC.buildPair(flat), k = sharpScale();
-    if (pair && !own && PC.sharp) pair.large = PC.sharp(k > 1 ? dbFlat(false, k) : flat);
+    if (pair && PC.sharp) pair.large = PC.sharp(k > 1 ? dbFlat(own, k) : flat);
     return pair;
   } catch(_){ return null; }
 }
@@ -7699,7 +7699,7 @@ function buildSharePayload(){
   if (_paper && _paper.tune) _payload.wrapPaperTune = _paper.tune;
   /* DRAWING BACK, the second picture: his lines alone on her paper, for a
      host that keeps a draw-back as two hands (the Pad's thumbnailOwn). */
-  if (_db){ const _own = dbCard(true); if (_own) _payload.thumbnailOwn = _own; }
+  if (_db){ const _own = dbCards(true); if (_own && _own.full) _payload.thumbnailOwn = _own.full; if (_own && _own.full && _own.large) _payload.thumbnailOwnLarge = _own.large; }
   /* ...and the TILE: his lines cut close, as the Pad's (lib/postedcard.js tile). */
   if (_db){ const _tile = dbAnswerTile(); if (_tile) _payload.thumbnailTile = _tile; }
   /* ITS OWN WORDS (THE BLOOB), where a post made here takes them, as the Pad's. */

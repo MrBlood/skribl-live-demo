@@ -1172,3 +1172,10 @@ the row under the drawing.
 - [ ] Make → Yours → a saved drawing, right after the Bloob's door → it opens on its drawing.
 - [ ] New, on the words' side → "Write anything" again.
 - [ ] The Studio has the same three.
+
+## A draw-back rests sharp (Dec 31)
+
+- [ ] Home: a draw-back at rest is as crisp as it is after you play it.
+- [ ] One of yours from before, the first time you come to it: soft for a second or two, then crisp. Come back: crisp from the start.
+- [ ] Draw back on somebody, Done, Post → crisp on Home at once.
+

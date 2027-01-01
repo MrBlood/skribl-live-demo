@@ -9260,3 +9260,17 @@ writing begins. On a phone no keyboard is asked for until the paper is touched.
 Until the next piece, Add on words alone says to draw something first, as it always has.
 
 Checks: `verify_bloobdoor.py`.
+
+## 176. A draw-back rests sharp (Dec 31)
+
+The owner, of their own draw-back on Home before play: "First looks low res?" It rested on the small card of both hands. The editors had sent a sharp picture of both all along
+(`thumbnailLarge`), and it is kept now: `social_two_hands.large` (revision 7b2e9d41c6a3), served at `/hands/picture/<id>?w=l` by the same rules as the small one, which every small picture of it
+goes on framing as a card.
+
+- His lines alone are sent sharp too (`thumbnailOwnLarge`), and are his drawing's own sharp picture, in Skribl's keeping.
+- **One posted before** has none. A page of whoever posted it makes it from its lines, once (`bothsharp.js`; `POST /hands/picture/<id>`, its maker's alone, never over one that is there), where what it
+  makes is the picture the card already shows. Until then it rests on the card, as it did.
+- No play is counted for that (`/hands/play/both/<id>?rest=1`).
+
+Checks: `verify_sharpback.py`.
+
