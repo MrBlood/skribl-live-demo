@@ -1,6 +1,7 @@
 """EACH SONG KEPT ONCE (FUTURE.md 6bq; the owner, Jan 1: "Yes", to "Shall I make Blooby keep each song once...?").
 
-   1. ONCE: three drawings with one song, a draw-back on one and a change to another hold one song between them, byte for byte what was sent, and weigh what a drawing weighs; a photo stays in its drawing.
+   1. ONCE: three drawings with one song, a draw-back on one and a change to another hold one song between them, byte for byte what was sent, and weigh what a drawing weighs; a photo stays in its drawing;
+      and whoever is handed one is handed it as ever, with its song in it.
    2. TOGETHER OR NOT AT ALL: a post that is not made leaves no song, and a song is there as soon as its post is.
    3. GONE WITH THE LAST: taken back from one it stays for the others, and from the last it goes in the same moment: a post deleted, a song taken out of one, a person gone.
    4. TWO AT ONCE, on a database that can have two: somebody takes back the last drawing with a song as somebody else posts it, and it is there for them.
@@ -111,8 +112,20 @@ def _():
     doc, keys = kept(pid)
     check("a drawing's photo stays in its drawing, and only its song is beside it", "data:image/jpeg;base64," in doc and "data:audio" not in doc and keys == [name(wav("two"))], json.dumps([len(doc), keys]))
     with app.app_context():
-        whole = read_payload(sid_of(pid), viewer_id=owner[1], inline_media=True)
-    check("...and where it is wanted whole, to be posted again, the sound is in it", whole["frames"][0]["music"]["data"] == url(wav("two")), whole["frames"][0]["music"]["data"][:40])
+        whole = [read_payload(sid_of(pid), viewer_id=owner[1], inline_media=i)["frames"][0]["music"]["data"] == url(wav("two")) for i in (True, False)]
+    check("...and a host that reads one has the sound in it, to be posted again or not", whole == [True, True], json.dumps(whole))
+
+    def handed(pid, more=""):
+        return Asks(juno).c.get(f"/api/skribls/{sid_of(pid)}{more}", base_url=BASE).get_json()["skribl"]
+    row = kept(pids[0])
+    kinds, STORE._kinds = STORE._kinds, ()
+    try:
+        as_ever = with_song(a, words="First")
+    finally:
+        STORE._kinds = kinds
+    now, was = [handed(pids[0], m) for m in ("", "?for=edit", "?for=wrap")], [handed(as_ever, m) for m in ("", "?for=edit", "?for=wrap")]
+    check("WHOEVER IS HANDED A DRAWING IS HANDED IT AS EVER, its song in it, to play, to change or to wrap: the same answer as where a song is in its drawing", url(a) in kept(as_ever)[0] and now == was and all(p["frames"][0]["music"]["data"] == url(a) for p in now), json.dumps([[len(json.dumps(p)) for p in x] for x in (now, was)]))
+    check("...and what is kept is not written over by it", kept(pids[0]) == row and "data:audio" not in row[0], json.dumps(len(row[0])))
 
 
 @part(2)

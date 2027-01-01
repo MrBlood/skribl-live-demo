@@ -35,6 +35,7 @@ from .moved import app_moving, send_on
 from .moving import MovingRefused
 from .moving import pack as moving_pack
 from .studiolink import page_studio
+from .describing import with_songs
 from .mediameta import STRIPPED, strip_payload
 from .storage import KEY_RE
 from .ratelimit import (_client_ip, _rate_commit_post, _rate_key, _rate_limited,
@@ -1910,6 +1911,8 @@ def register_routes(bp, *, index_route=False):
         # Shallow-copy so we don't mutate the SQLAlchemy-tracked JSON column
         # (which could otherwise be flushed back to the DB on this GET).
         payload = dict(post.payload_json or {})
+        # ...its song in it, wherever that is kept (describing.with_songs).
+        payload = with_songs(payload)
         # A POST STORED BEFORE v321 still holds what strip_payload removes --
         # a photo's location, a file's name -- so it is removed on the way
         # out instead, with no migration to run and nothing for an operator to

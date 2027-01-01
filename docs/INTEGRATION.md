@@ -2887,9 +2887,11 @@ from skribl.storage import DatabaseStore
 init_skribl(app, ..., media_store=DatabaseStore(lambda key: url_for("skribl.media", key=key)))
 ```
 
-A drawing then names its song, `/media/<key>`, and Skribl hands it to whoever may
-see a drawing it is in; its players ask for it there. It differs from a folder and a
-bucket in one thing, and you gain by it: **the song is written in your transaction,
+In the database a drawing then names its song. **Whoever is handed the drawing is
+handed it as ever, with the sound in it** (Skribl's own addresses, `read_payload`,
+`bloob_drawing`), so no player, no editor and nothing of yours has to know. (By
+itself it is at `/media/<key>`, for whoever may see a drawing it is in.) It differs
+from a folder and a bucket in one more thing, and you gain by it: **the song is written in your transaction,
 with its post.** Both are there or neither is, nothing has to be reserved, and a song
 goes in the transaction that lets go of the last drawing it is in, so there is
 nothing for `skribl.sweep` to find. Photos stay in their drawings; `takes=("audio/",
