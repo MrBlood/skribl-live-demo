@@ -1051,7 +1051,7 @@ rather than a shared rule.
 | `inklift.js` | Pad+Flip+player+in-post | THE INK, LIFTED: a drawing's own lines come off its paper and settle as its words, and go back (FUTURE.md 6az; the signature, the owner's pick of twenty-one ways, Dec 28). |
 | `inkmist.js` | Pad+Flip | HANDWRITING GOES TO MIST (the owner, Dec 30, of three ways a new paper could start, "Draw anything" alone on one and nothing on another: "I like 3. |
 | `inkpool.js` | Pad+Flip | Ink's pool: where the pen rests, the ink spreads, wider and darker, as a fountain pen's does (the owner's "All yes", Dec 14: the Ink mock's A). |
-| `inputlog.js` | Pad+Flip | The input log: what the screen said, for a bug only a phone shows. Asked for only with `?inputlog` in the address. |
+| `inputlog.js` | Pad+Flip | The input log: what the screen said, for a bug only a phone shows. |
 | `inputsamples.js` | Pad+Flip | The points the browser already captured and the handler was throwing away. |
 | `keyregistry.js` | Flip | lib/keyregistry.js — what is bound to which key, and whether two things answer at once. |
 | `labels.js` | Pad+Flip+library+gallery+host gallery | WORDS IN A BUTTON SIT IN THE MIDDLE BY THEIR CAPITALS, in any font. |

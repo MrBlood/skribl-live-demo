@@ -35,14 +35,13 @@
     var fit = window.SkriblChromeFit, sizes = window.SkriblCanvasSizes;
     var note = {% if compose %}(fit && fit.hold) ? fit.hold() : null;{% else %}(fit && fit.noted) ? fit.noted('{{ kind }}') : null;{% endif %}
     var num = function (v) { return parseFloat(v) || 0; };
-    var water = false, day = false, fresh = false;
-    {#- `fresh`: a new drawing will be begun on this paper, nothing is on its way in. Said on the paper itself (data-early: the drawing's
-        own width) for the pen that is there before its files are (_skribl_early_pen.html). #}
+    var clean = false, water = false, fresh = false;
+    {#- `clean`: nothing is on its way in to this paper. `fresh`: a new drawing will be begun on it, which is said on the paper itself (data-early:
+        the drawing's own width) for the pen that is there before its files are (_skribl_early_pen.html). #}
     {% if not (rewrap or reedit) %}try {
-      fresh = !note && !/[?&]draft=/.test(location.search);
-      day = fresh && root.getAttribute('data-theme') === 'light';
-      water = fresh && localStorage.getItem('skribl_brush') === 'watercolor';
-      {% if not compose %}fresh = fresh && !localStorage.getItem('skribl_{{ 'flip_' if kind == 'flip' else '' }}autosave_v1');{% endif %}
+      fresh = clean = !note && !/[?&]draft=/.test(location.search);
+      water = clean && localStorage.getItem('skribl_brush') === 'watercolor';
+      {% if not compose %}fresh = clean && !localStorage.getItem('skribl_{{ 'flip_' if kind == 'flip' else '' }}autosave_v1');{% endif %}
     } catch (e) { /* the theme's ground */ }{% endif %}
     {#- The ground on `el`, and the light canvas's edges and ink on `lit` at once, for the same reason as the words' below. #}
     var paper = function (el, lit, light) {
@@ -95,13 +94,14 @@
       strip.appendChild(tile);
     }
     if (note && note.ink) quiet('flipEmptyHint');
-    {#- BY DAY A NEW FLIP IS ON PAPER, its words and its edge in the ink for it, from the first frame, and its page in the strip too: they were flip.js's
-        to say, and until it came "Draw page 1" was white on cream (the Pad's are styles.css's own to begin with). #}
+    {#- A NEW FLIP'S PAGE IS THE COLOUR IT WILL BE, and by day its words, its edge and its page in the strip are in the ink for it, from the first
+        frame: they were flip.js's to say, and until it came "Draw page 1" was white on cream (the Pad's are styles.css's own to begin with). #}
+    var day = water || clean && root.getAttribute('data-theme') === 'light';
     paper(pad, document.getElementById('zoomLayer'), day);
-    if (water || day) {
+    if (day) {
       document.querySelector('.flip-wrap').classList.add('light-ground');
       if (tile) tile.style.backgroundColor = '#f6f2ea';
-    }
+    } else if (clean) pad.style.backgroundColor = '#0d0f14';
     {#- sizeStage(), at rest: the chrome's heights, then the slack in the column. #}
     var px = function (sel) { var el = document.querySelector(sel); return el ? el.offsetHeight : 0; };
     var h = Math.max(220, window.innerHeight - (px('.header') + px('.tune-shell') + px('.flip-tools') + px('.flip-chip') + px('.strip-wrap') + 30));
