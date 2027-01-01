@@ -39,9 +39,9 @@
   // far from its line one that is left out may lie. NO MORE THAN 24 IN A ROW (each is asked about all between: a pen held still for ten thousand
   // points would hold the page up with it). skribl/bloobink.py does all of this again on the server, point for point (its RUN).
   function fewer(pts, far, off) {
-    var out = [pts[0]], i = 0, n = pts.length;
-    while (i < n - 1) {
-      for (var j = i + 1; j < n - 1 && j - i < 24 && says(i, j + 1); j++);
+    var out = [pts[0]], i = 0, n = pts.length - 1;
+    while (i < n) {
+      for (var j = i + 1; j < n && j - i < 24 && says(i, j + 1); j++);
       out.push(pts[j]); i = j;
     }
     function says(i, j) {
@@ -56,14 +56,14 @@
     return out;
   }
   function lay(as, far) {
-    var cap = as.cap, step = Math.max(1.2, cap * (far || 0.035)), all = [], lines = [], T0 = 0, H = as.page[1];
+    var cap = as.cap, step = Math.max(1.2, cap * (far || .035)), all = [], lines = [], T0 = 0, H = as.page[1];
     // Each letter once: its lines, from its own start and its own baseline.
     var letters = as.letters.map(function (one) {
       var end = 0, made = one.map(function (l) {
         var x = 0, y = 0, t = 0, w = 0, pts = [];
         for (var i = 1; i + 3 < l.length; i += 4) { x += l[i]; y += l[i + 1]; t += l[i + 2]; w += l[i + 3]; pts.push({ x: x / 1000 * cap, y: -y / 1000 * cap, t: t, w: w / 100 }); end = Math.max(end, t); }
         if (far) pts = fewer(pts, far * cap, .002 * cap);
-        if (pts.length === 1) pts.push(pts[0]);
+        if (!pts[1]) pts.push(pts[0]);
         return { pen: l[0], pts: pts };
       });
       return { lines: made, took: end };
