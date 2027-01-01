@@ -370,10 +370,14 @@ with sync_playwright() as p:
         # A page that leaves at once takes this evaluation with it: that is
         # the failure this row exists for, said as one.
         try:
+            # BY THE FRAMES' OWN CLOCK (main red after #1652, {'under': False}): it looked 265 ms after the tap by the clock on the wall, and a
+            # page held up for 60 of them has its glide that much later. So two frames on: is it on its way, and does its way end under the other one.
             glide = q.evaluate("""(sel) => new Promise(res => { const a = document.querySelector(sel), pill = a.parentElement.querySelector('.seg-slider');
+                const mid = (e) => { const r = e.getBoundingClientRect(); return r.left + r.width / 2; }, from = mid(pill), t0 = performance.now();
                 a.click();
-                setTimeout(() => { const p = pill.getBoundingClientRect(), o = a.getBoundingClientRect();
-                  res({ under: Math.abs((p.left + p.width / 2) - (o.left + o.width / 2)) < 4, path: location.pathname }); }, 265); })""", other)
+                requestAnimationFrame(() => requestAnimationFrame(() => { const way = pill.getAnimations(), late = performance.now() - t0 > 260;
+                  way.forEach(g => g.finish());
+                  res({ slides: Math.abs(mid(a) - from) > 20 && (way.length > 0 || late), under: Math.abs(mid(pill) - mid(a)) < 4, path: location.pathname }); })); })""", other)
         except Exception as e:
             glide = {"under": False, "path": "left at once: " + str(e)[:60]}
         try:
@@ -382,7 +386,7 @@ with sync_playwright() as p:
         except Exception:
             arrived = False
         check(f"{name}: a tap on the other editor slides the pill under it while this page is still up, then goes there",
-              glide["under"] and glide["path"].rstrip("/") == route.rstrip("/") and arrived, f"{glide}, arrived {arrived}")
+              glide["under"] and glide.get("slides") and glide["path"].rstrip("/") == route.rstrip("/") and arrived, f"{glide}, arrived {arrived}")
         q.wait_for_timeout(400)
         faded = q.evaluate("() => window.__faded") if arrived else None
         check(f"{name}: ...and the other editor fades in over this one, not a cut", faded is True, str(faded))
