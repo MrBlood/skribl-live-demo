@@ -579,7 +579,8 @@
       c.width = w; c.height = Math.round(w * P[1] / o.width);
       x.fillStyle = ed.paper(); x.fillRect(0, 0, c.width, c.height);
       if (key) ['under', 'over'].forEach(function (k) { x.save(); x.scale(w / o.width, w / o.width); window.SkriblGrain.draw(x, key, k, o.width, c.height * o.width / w, ed.paper()); x.restore(); });
-      x.drawImage(window.SkriblBloobWatch.picture(P, w, words.picture), 0, 0);
+      // (A page opened before an update may have the one file from before it: its words all the same, for a copy is being kept.)
+      if (window.SkriblBloobWatch.picture) x.drawImage(window.SkriblBloobWatch.picture(P, w, words.picture), 0, 0); else { x.scale(w / o.width, w / o.width); words.picture(x); }
       return c;
     }
 

@@ -2491,7 +2491,13 @@
     // (Words in front say what a press does with them, until they are here: bare. Then it is the drawing's time, in the glass of its own ground, once the button is gone from over them.)
     var its = [says, bare], first = info && playEl && info.says;
     if (first) says = bare = first;
-    function tell() { if (first) setTimeout(function () { says = its[0]; bare = its[1]; me.says = says && its; if (!says) mark('is-says', false); fitSays(); tone(); }, 240); }
+    function tell() {
+      if (first) setTimeout(function () {
+        if (says !== first) return;      // (its line has opened, and says it)
+        says = its[0]; bare = its[1]; me.says = says && its;
+        if (says) { fitSays(); tone(); } else { playEl.removeChild(playEl.lastChild); mark('is-says', false); }
+      }, 240);
+    }
     /* ...and a wrapped box's Open tag says them too (W7: lib/wrapopen.js
      * card()), or the time alone where they do not fit. */
     me.says = says && [says, bare];

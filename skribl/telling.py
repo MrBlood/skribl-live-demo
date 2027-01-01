@@ -273,7 +273,7 @@ def _took(item, hands=False):
 def _sentence(words):
     """What somebody wrote, ending as a sentence does, so a voice draws breath
     before it says what a press does."""
-    return words if any(c in ".!?\u2026" for c in words[-2:]) else words + "."
+    return words if any(c in ".!?\u2026" for c in words[-2:]) else words.rstrip(" ,;:-\u2013\u2014") + "."
 
 
 def _wrapped(item):

@@ -390,7 +390,7 @@
 </template>
 {% endcall %}
 {%- endif %}
-<div class="skribl-inline is-muted is-silent{% if line %} has-line{% endif %}{% if shaped %} is-shaped{% endif %}{% if wrapped %} is-wrapped{% endif %}{% if alone %} is-signed is-alone{% elif bloob and line and signed %} is-signed{% endif %}"
+<div class="skribl-inline is-muted is-silent{% if line %} has-line{% endif %}{% if shaped %} is-shaped{% endif %}{% if wrapped %} is-wrapped{% endif %}{% if front %} is-front{% endif %}{% if alone %} is-signed is-alone{% elif bloob and line and signed %} is-signed{% endif %}"
      data-skribl-inline
      data-skribl-id="{{ public_id }}"
 {%- if canvas_w and canvas_h %}
