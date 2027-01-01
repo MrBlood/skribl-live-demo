@@ -160,7 +160,8 @@ window.SkriblBloobKeep = function (ed) {
     rests: rests,
     side: function (on) { up = on; if (!on) { asked = false; rests(); } },
     {#- The drawing is the side it is met on. BUT ONE THAT IS ONLY WORDS OPENS ON THEM: a piece kept before a line was
-        drawn came up as an empty drawing, its words a press away, and looked as if they had gone. #}
+        drawn came up as an empty drawing, its words a press away, and looked as if they had gone. And so does one whose
+        words somebody put in front (a post being changed): it is met here as it is there. #}
     laid: function (b, open, says, was, tall) {
       words = real(b);
       grows = tall == null ? null : +tall > 0 ? +tall : 0;
@@ -172,7 +173,7 @@ window.SkriblBloobKeep = function (ed) {
       post();
       way = words && words.as ? { of: said(words), as: words.as } : null;
       if (words && words.as) words = plus(words, { as: undefined });
-      var to = words && open && ed.blank() ? 'bloob' : 'skribl';
+      var to = words && open && (front === 'bloob' || ed.blank()) ? 'bloob' : 'skribl';
       {#- A PAPER OPENED TO BE WRITTEN ON (routes.py _words_first) comes up on its words, whatever was kept for it: a drawing of
           theirs shows through, as it does when the pill turns it. And another begun there (New) is begun on the side that is up. #}
       if (FIRST && (asked || !open && up)) to = 'bloob';

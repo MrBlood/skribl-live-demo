@@ -574,12 +574,11 @@
 
     // This side as it is posted, w px wide: its paper, its grain and the first of its words.
     function picture(w) {
-      var o = ed.size(), c = document.createElement('canvas'), key = ed.grain && window.SkriblGrain ? ed.grain() : '', x = c.getContext('2d');
-      c.width = w; c.height = Math.round(w * words.posted().tall / o.width);
+      var o = ed.size(), c = document.createElement('canvas'), key = ed.grain && window.SkriblGrain ? ed.grain() : '', x = c.getContext('2d'), P = [o.width, words.posted().tall];
+      c.width = w; c.height = Math.round(w * P[1] / o.width);
       x.fillStyle = ed.paper(); x.fillRect(0, 0, c.width, c.height);
       if (key) ['under', 'over'].forEach(function (k) { x.save(); x.scale(w / o.width, w / o.width); window.SkriblGrain.draw(x, key, k, o.width, c.height * o.width / w, ed.paper()); x.restore(); });
-      x.scale(w / o.width, w / o.width);
-      words.picture(x);
+      x.drawImage(window.SkriblBloobWatch.picture(P, w, words.picture), 0, 0);
       return c;
     }
 

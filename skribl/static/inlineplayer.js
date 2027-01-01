@@ -465,10 +465,10 @@
   /* A DRAWING NOT POSTED YET, WITH ITS WORDS IN FRONT (a host's composer:
    * FUTURE.md 6az), is played as it will be met: they write themselves. (A
    * posted one's never come with it: lib/twosides.js asks for them.) */
-  function wordsOf(p) { var b = (p || {}).bloob; return b && b.front && b.as; }
+  function wordsOf(p) { var b = (p || {}).bloob; return b && b.front === 'bloob' && b.as; }
   function asMet(p) {
     var as = wordsOf(p), W = global.SkriblBloobWatch, f = framesOf(p || {})[0] || {};
-    return as && W ? W.played(W.lay(as, .11), as.page, { background: f.background, music: f.music }) : p;
+    return as && W ? W.played(W.lay(W.front(as), .11), as.page, { background: f.background, music: f.music }) : p;
   }
   /* A module this player fetches for some posts alone (the recolours', the
    * paper's, its tune's, a softened photo's): once for the page, and on,
@@ -2488,10 +2488,10 @@
     var bare = brief || says;
     var made = says && !info.by && RL.madeOver ? RL.madeOver(info.over) : '';
     if (made) says += ', ' + made;
-    // (Words in front say what a press does with them, until they are here: bare.)
+    // (Words in front say what a press does with them, until they are here: bare. Then it is the drawing's time, in the glass of its own ground, once the button is gone from over them.)
     var its = [says, bare], first = info && playEl && info.says;
     if (first) says = bare = first;
-    function tell() { if (first) { says = its[0]; bare = its[1]; me.says = says && its; if (!says) mark('is-says', false); fitSays(); } }
+    function tell() { if (first) setTimeout(function () { says = its[0]; bare = its[1]; me.says = says && its; if (!says) mark('is-says', false); fitSays(); tone(); }, 240); }
     /* ...and a wrapped box's Open tag says them too (W7: lib/wrapopen.js
      * card()), or the time alone where they do not fit. */
     me.says = says && [says, bare];
@@ -2531,8 +2531,8 @@
      * screen). A card that cannot be read (another origin's, say) keeps the
      * light glass. */
     function tone() {
-      if (!poster) return;
-      if (!poster.naturalWidth) { poster.addEventListener('load', function () { if (far) later(tone); else tone(); }, { once: true }); return; }
+      if (!poster && !first) return;
+      if (poster && !poster.naturalWidth) { poster.addEventListener('load', function () { if (far) later(tone); else tone(); }, { once: true }); return; }
       var px = readCard(0.2, 0.78, 0.6, 0.22, 8, 4), L = 0, dk = 99, lt = 99, j, g;
       if (!px) return;   // tainted or unreadable: the light glass
       for (j = 0; j < px.length; j += 4) {
@@ -2570,16 +2570,17 @@
      * the console every site page is checked against. A sample this small
      * is the CPU's anyway (lib/eyedropper.js asks the same). */
     function readCard(x, y, w, h, cw, ch) {
-      if (!poster || !poster.naturalWidth) return null;
+      var of = poster || first && canvas, w0 = of && (of.naturalWidth || of.width);      // (words in front were its picture: what is under them is on its canvas, over its ground)
+      if (!w0) return null;
       try {
-        var d = poster._d || [0, 0, CARD_W, CARD_H], k = poster.naturalWidth / CARD_W, c = doc.createElement('canvas'), g, px, i;
+        var d = poster ? poster._d || [0, 0, CARD_W, CARD_H] : [0, 0, w0, of.height], k = poster ? w0 / CARD_W : 1, c = doc.createElement('canvas'), g, px, i;
         c.width = cw; c.height = ch;
         g = c.getContext('2d', { willReadFrequently: true });
-        g.drawImage(poster, (d[0] + d[2] * x) * k, (d[1] + d[3] * y) * k, d[2] * w * k, d[3] * h * k, 0, 0, cw, ch);
+        g.drawImage(of, (d[0] + d[2] * x) * k, (d[1] + d[3] * y) * k, d[2] * w * k, d[3] * h * k, 0, 0, cw, ch);
         for (px = g.getImageData(0, 0, cw, ch).data, i = 3; i < px.length && !px[i]; i += 4);
-        if (i >= px.length) return null;
+        if (i >= px.length && poster) return null;
         g.globalCompositeOperation = 'destination-over';
-        g.fillStyle = '#fff'; g.fillRect(0, 0, cw, ch);
+        g.fillStyle = !poster && under && under.color || '#fff'; g.fillRect(0, 0, cw, ch);
         return g.getImageData(0, 0, cw, ch).data;
       } catch (e) { return null; }
     }

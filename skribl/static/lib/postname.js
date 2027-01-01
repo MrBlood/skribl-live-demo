@@ -43,10 +43,12 @@
 
     // The words as they will go, laid on the picture: again wherever they, or how they come, have changed.
     function lay() {
-      var K = o.keep(), d = K.kept(), of = JSON.stringify([d.text, d.look, K.comes()]);
+      var K = o.keep(), d = K.kept(), k = fronts(), of = JSON.stringify([d.text, d.look, K.comes(), k]);
       return K.ready().then(function () { return N.comes({ comes: K.comes() }); }).then(function () {
         if (B && B.of === of) return B;
-        var as = K.written(), L = as && W ? W.lay(as, 0.11) : null, hue = N.laid(L), paper = N.dress();
+        var as = K.written();
+        if (as && W && k) as = W.front(as);
+        var L = as && W ? W.lay(as, 0.11) : null, hue = N.laid(L), paper = N.dress();
         if (B && B.on) B.on.off();
         box.hidden = false; box.textContent = ''; box.style.background = 'rgb(' + (hue ? global.SkriblWays[K.comes()].over(1) : paper).join() + ')';
         B = { of: of, box: box, laid: L, as: as, text: d.text, player: { state: me.state }, on: W ? W.on(box, { text: d.text, as: as }, { ink: paper[0] * 0.3 + paper[1] * 0.59 + paper[2] * 0.11 < 110 ? '#f6f2ea' : '#1f1b2e', wears: hue }) : null };
@@ -130,8 +132,7 @@
       x.fillStyle = box.style.backgroundColor; x.fillRect(0, 0, c.width, c.height);
       t = N.rest(w);
       if (t) { x.globalAlpha = t.alpha || 1; x.drawImage(t, 0, 0, c.width, c.height); x.globalAlpha = 1; }
-      x.scale(w / L.page[0], w / L.page[0]);
-      W.paint(x, L, 0, Infinity, 0, L.page[1]);
+      x.drawImage(W.picture(L.page, w, function (y) { var last = L.lines[L.lines.length - 1]; W.paint(y, L, 0, Infinity, 0, L.page[1]); return last.y + .77 * L.cap; }), 0, 0);
       return c;
     }
     // (A touch is answered as the finger comes up, below: a tap that follows a slide by less than a quarter of a second is one a browser keeps to itself, as

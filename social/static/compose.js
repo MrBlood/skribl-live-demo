@@ -347,9 +347,10 @@
     for (var i = 0; i < fr.length; i++) if (!fr[i] || typeof fr[i] !== 'object' || Array.isArray(fr[i])) return null;
     return fr;
   }
-  // A Bloob with nothing drawn behind it (Skribl's skribl/bloobs.py front_of): what is here is its words, and there is nothing to say of them.
+  // Its words are in front (Skribl's skribl/bloobs.py front_of); and with nothing drawn behind them, what is here is they, and there is nothing to say of them.
+  function wordsFront(p) { return !!(p && p.bloob && p.bloob.front === 'bloob'); }
   function wordsAlone(p) {
-    return !!(p && p.bloob && p.bloob.front) && !(p.frames || []).some(function (f) { return f && (f.strokes && f.strokes.length || f.photo); });
+    return wordsFront(p) && !(p.frames || []).some(function (f) { return f && (f.strokes && f.strokes.length || f.photo || f.baseSnapshot); });
   }
   function drawableHere(p) {
     if (!p || typeof p !== 'object' || wordsAlone(p)) return false;
@@ -485,11 +486,12 @@
   var itsWrap = q('[data-compose-its]'), itsLine = q('[data-compose-its-line]'), itsWords = q('[data-compose-its-words]');
   function itsFit() {
     var says = editBtn.querySelector('[data-words]');
-    if (says) says.textContent = says.getAttribute(att && wordsAlone(att.payload) ? 'data-words' : 'data-drawing');
+    if (says) says.textContent = says.getAttribute(att && wordsFront(att.payload) ? 'data-words' : 'data-drawing');      // (it opens on the side in front)
+    if (wrapBtn) wrapBtn.hidden = !editing || !att || !att.over || wordsFront(att.payload);      // (an edit's alone; and nothing wraps words in front)
     if (!itsWrap) return;
     var b = att && att.kind === 'payload' && att.over && att.payload && att.payload.bloob, on = !!(b && b.text) && !wordsAlone(att.payload);
     itsWrap.hidden = !on;
-    if (on) itsWords.textContent = itsWords.getAttribute(b.for === 'me' ? 'data-says-me' : b.front ? 'data-says-front' : 'data-says-all');
+    if (on) itsWords.textContent = itsWords.getAttribute(b.for === 'me' ? 'data-says-me' : wordsFront(att.payload) ? 'data-says-front' : 'data-says-all');
   }
   if (itsLine) itsLine.addEventListener('click', function () {
     if (!att || !att.over || sending) return;
@@ -1520,7 +1522,6 @@
       restoring = true;
       try { attachPayload(payload, over, null, 0); } finally { restoring = false; }
       removeBtn.hidden = true;
-      wrapBtn.hidden = false;
     }, function () { if (editing === was) tell(sayBox, say('open_failed')); });
   }
   wrapBtn.addEventListener('click', function () {

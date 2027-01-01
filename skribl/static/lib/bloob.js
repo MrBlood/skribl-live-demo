@@ -219,9 +219,10 @@
       var to = Math.ceil(own.as > 1 ? Math.max(own.as, Math.min(own.most, words)) : Math.max(own.least, Math.min(own.most, words)));
       if (Math.abs(to - H) > .5) { H = to; hooks.grow(H, was); }
     }
-    // The least a paper of its own can be and hold every word of it; and how far down one that is `h` tall the first of them begins: in its middle, or as far up as leaves it its foot.
+    // The least a paper of its own can be and hold every word of it; and how far down one that is `h` tall the first of them begins: in its middle, or as far up as leaves it its foot
+    // (`foot`: where that is asked of any other paper, whose words are in front: lib/bloobwatch.js front).
     function needs() { return Math.round(rows.length * LINE * cap + OVER * cap + FOOT * W); }
-    function over(h) { var left = h - rows.length * LINE * cap; return near ? Math.max(Math.min(EDGE * W, OVER * cap), Math.min(left / 2, left - FOOT * W)) : Math.max(EDGE * W, left / 2); }
+    function over(h, foot) { var left = h - rows.length * LINE * cap, free = near || foot ? left - FOOT * W : left; return Math.max(near ? Math.min(EDGE * W, OVER * cap) : EDGE * W, Math.min(left / 2, free)); }
     var laidKey = '';
     function lay() {
       if (!face || !W) return;
@@ -613,10 +614,10 @@
      *                       (pens[1]); and [[characters, x, wide], ...] no style has a letter for } */
     /* A PAPER AS TALL AS ITS WORDS IS POSTED AS TALL AS THEY ARE, up to 9:16, and never at the height the window it was written in had room for (where they scroll
      * from there on): `tall`, and how much further down each line stands on it. Any other is the paper it is. */
-    function posted() {
+    function posted(foot) {
       var own = hooks.tall && hooks.tall(), to = H;
       if (own && own.as) to = Math.ceil(Math.max(own.as > 1 ? own.as : own.least, Math.min(W * 16 / 9, needs())));
-      return { tall: to, down: over(to) - padTop };
+      return { tall: to, down: over(to, foot) - padTop };
     }
     function writing() {
       if (!face || !field.value.trim()) return null;
@@ -697,8 +698,8 @@
       can: function () { return { undo: past.length > 0, redo: ahead.length > 0 }; },
       seen: seen, high: high,
       needs: needs,
-      // The top of the paper as it is posted, on somebody's own canvas (a draft's small picture, where nothing is drawn; a post's, where they are in front).
-      picture: function (x) { var P = posted(); if (face) { x.save(); x.translate(0, P.down); x.lineCap = x.lineJoin = 'round'; rows.forEach(function (r) { if (r.y + P.down - 1.6 * cap < P.tall) row(x, r); }); x.restore(); } },
+      // The top of the paper as it is posted, its foot left free, on somebody's own canvas (a draft's small picture, where nothing is drawn; a post's, where they are in front).
+      picture: function (x) { var P = posted(true); if (face) { x.save(); x.translate(0, P.down); x.lineCap = x.lineJoin = 'round'; rows.forEach(function (r) { if (r.y + P.down - 1.6 * cap < P.tall) row(x, r); }); x.restore(); } return rows.length ? rows[rows.length - 1].y + P.down + DOWN * cap : 0; },
       posted: posted,
       now: function () { return { rows: rows.map(function (r) { return { a: r.a, b: r.b, x: r.x, y: r.y, at: r.one.at, type: r.one.type.length }; }), cap: cap, k: k, f: f, tall: tall, padTop: padTop, inner: inner, bare: !!(face && face.bare), caret: now, tiles: Object.keys(tiles).length }; }
     };

@@ -117,7 +117,9 @@
     }
     function lay(d) {
       var t = tabs.querySelector('template').content.cloneNode(true), box = t.querySelector('.is-words'), row = t.querySelector('.skribl-inline-line');
-      var view = box.querySelector('.skribl-words-view'), page = box.querySelector('.skribl-words-page'), press = box.querySelector('.skribl-words-play'), W = global.SkriblBloobWatch, L = d.as && W ? W.lay(d.as, .11) : null, own = N && N.laid(L);      // (a point every tenth of a capital: a letter is some two dozen, a frame's worth or two at a time as it is written)
+      var view = box.querySelector('.skribl-words-view'), page = box.querySelector('.skribl-words-page'), press = box.querySelector('.skribl-words-play'), W = global.SkriblBloobWatch;
+      if (front && d.as && W) d.as = W.front(d.as);
+      var L = d.as && W ? W.lay(d.as, .11) : null, own = N && N.laid(L);      // (a point every tenth of a capital: a letter is some two dozen, a frame's worth or two at a time as it is written)
       B = { box: box, row: row, view: view, not: !!d.not, player: null, laid: L, as: d.as, text: d.text };
       box.hidden = row.hidden = true;
       box.querySelector('.bw-said').textContent = d.text || d.not;
