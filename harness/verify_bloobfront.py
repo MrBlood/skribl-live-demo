@@ -359,19 +359,19 @@ with sync_playwright() as pw:
             s.pg.wait_for_function("(h) => document.querySelector('.post-words').hidden === h && !document.getElementById('postPreview').getAnimations().length && !document.getElementById('postOver').getAnimations().length", arg=who == "me")
             pics.append(s.pg.evaluate(SIDE))
         check("...and the picture stays where it is through all of that, the button's place beside it", [x["button"] for x in pics] == [True, False, True] and pics[0]["pic"] == pics[1]["pic"] == pics[2]["pic"], json.dumps([[x["button"], x["pic"]] for x in pics]))
-        s.ctx.close()
         # IN THE EVENING the picture is the night to its very edge and round its corners: the day's, under it, showed as a light hair there (three dots to a px, as an iPhone has them).
-        s = At(b, juno, **{**PHONE, "device_scale_factor": 3}, color_scheme="dark").go()
-        s.pg.evaluate("() => { const e = [...document.querySelectorAll('[data-bg]')].find((e) => /f6f2ea/i.test(e.getAttribute('data-bg'))); if (e) e.click(); else bgColor = '#f6f2ea'; }")
-        s.write(POEM).turn("skribl").draw().sheet()
-        s.pg.evaluate("() => { document.getElementById('postChoice-comes').click(); document.querySelector('[data-comes=evening]').click(); }")
-        s.pg.wait_for_function("() => bloob.comes() === 'evening' && !document.querySelector('.post-words').hidden && !document.querySelector('.skribl-lift') && !document.getElementById('postName').classList.contains('is-away')")
-        s.pg.wait_for_timeout(500)
-        r = s.pg.evaluate("() => { document.getElementById('postName').style.visibility = 'hidden'; const c = document.getElementById('postPreview').getBoundingClientRect(); return [c.left, c.top, c.width, c.height, bgColor]; }")
-        im = Image.open(io.BytesIO(s.pg.screenshot(clip={"x": r[0], "y": r[1], "width": r[2], "height": r[3]}))).convert("L")
+        v = At(b, juno, **{**PHONE, "device_scale_factor": 3}, color_scheme="dark").go()
+        v.pg.evaluate("() => { const e = [...document.querySelectorAll('[data-bg]')].find((e) => /f6f2ea/i.test(e.getAttribute('data-bg'))); if (e) e.click(); else bgColor = '#f6f2ea'; }")
+        v.write(POEM).turn("skribl").draw().sheet()
+        v.pg.evaluate("() => { document.getElementById('postChoice-comes').click(); document.querySelector('[data-comes=evening]').click(); }")
+        v.pg.wait_for_function("() => bloob.comes() === 'evening' && !document.querySelector('.post-words').hidden && !document.querySelector('.skribl-lift') && !document.getElementById('postName').classList.contains('is-away')")
+        v.pg.wait_for_timeout(500)
+        r = v.pg.evaluate("() => { document.getElementById('postName').style.visibility = 'hidden'; const c = document.getElementById('postPreview').getBoundingClientRect(); return [c.left, c.top, c.width, c.height, bgColor]; }")
+        im = Image.open(io.BytesIO(v.pg.screenshot(clip={"x": r[0], "y": r[1], "width": r[2], "height": r[3]}))).convert("L")
         m, mid = 22 * 3, dark(im, (.2, .1, .8, .9), 75)      # (a corner is 15px round)
         corners = [sum(im.crop((x, y, x + m, y + m)).histogram()[75:]) for x, y in ((0, 0), (0, im.height - m), (im.width - m, im.height - m))]      # (a star stands in the fourth)
         check("in the evening its picture is the night to its edge, and no light hair of the day goes round its corners", r[4].lower() == "#f6f2ea" and mid > 9000 and sum(corners) == 0, json.dumps([r[4], mid, corners]))
+        v.ctx.close()
         # JUST FOR THEIR MAKER, AND THEN THE DRAWING IS GONE: they are all there is to post, and that is said.
         s.pg.evaluate("() => { document.querySelector('#postItsBloobSeg [data-who=me]').click(); SkriblPostSheet.current.close(); }")
         s.pg.wait_for_timeout(700)
@@ -657,13 +657,15 @@ with sync_playwright() as pw:
         s.pg.wait_for_timeout(300)
         r = s.pg.evaluate("(q) => { const c = document.querySelector(q).getBoundingClientRect(); return [c.left, c.top, c.width, c.height]; }", tile + " .gal-pic")
         im = Image.open(io.BytesIO(s.pg.screenshot(clip={"x": r[0], "y": r[1], "width": r[2], "height": r[3]}))).convert("L")
-        strips = [round(sum(k * n for k, n in enumerate(im.crop((round(im.width * .2), y, round(im.width * .8), y + 3)).histogram())) / (round(im.width * .8) - round(im.width * .2)) / 3) for y in (1, im.height - 4)]
+        # (Each row of dots from its edge in, five px of it: the first two may be the page's, where a tile stands between two dots.)
+        strips = [[round(sum(k * n for k, n in enumerate(im.crop((round(im.width * .2), y, round(im.width * .8), y + 1)).histogram())) / (round(im.width * .8) - round(im.width * .2))) for y in ys]
+                  for ys in (range(10), range(im.height - 1, im.height - 11, -1))]
         s.home(made("evening"))
         s.press("skribl")      # (its way's file is here then)
         sky = s.pg.evaluate("() => SkriblWays.evening.edge(1, [246, 242, 234])")
         told = kept(made("evening"))["sk"]["picture_ground"]
         s.close()
-        check("its tile in the Gallery is the night to the edge, over it and under it: what it stands on is the way's own last sky, to the color", max(strips) < 75 and told == sky.replace(", ", ",") and kept(front)["sk"]["picture_ground"] is None, json.dumps([strips, told, sky]))
+        check("its tile in the Gallery is the night to the edge, over it and under it: what it stands on is the way's own last sky, to the color", max(strips[0][2:] + strips[1][2:]) < 75 and told == sky.replace(", ", ",") and kept(front)["sk"]["picture_ground"] is None, json.dumps([strips, told, sky]))
         # (Any other's is its paper, were its drawing made on a photo: a drawing keeps its photo at its sides, and this is a picture of words.)
         con, told = OWN.connect(), []
         for on in (True, False):
