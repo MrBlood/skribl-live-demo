@@ -814,6 +814,61 @@ def _():
         s.close()
         b.close()
     check("pressed, it says how it goes; stopped halfway, that nothing is lost, and it goes on; and at the end that every song is kept once, with its room given back", first == ["Older songs", "5 drawings each hold a copy of their own.", "Keep once"] and stopped == ["It stopped with 2 songs moved", "What was moved stays moved. Nothing is lost.", "Go on"] and done[:1] == ["Every song is kept once"] and done[1] in ("The room they left is given back.", "The room they left is used again before the database grows.") and done[2] is None and asked[-1] == {"tidy": True} and not after, json.dumps([first, stopped, done, asked, after]))
+    # AND THE ROOM, LATER: busy in that moment, or the last of the songs moved by plays, the same line is there for as long as there is enough of it to be worth giving back.
+    import social.running as running
+    quiet = Asks(owner).page("/running")
+    enough, running.SPARE = running.SPARE, 1
+    with sync_playwright() as pw:
+        b = pw.chromium.launch()
+        s = See(b, owner, **PHONE)
+        s.pg.goto(BASE + "/running")
+        there = s.pg.evaluate("() => !!document.querySelector('[data-songs]')")
+        busy, freed = None, None
+        if there:
+            met = said()
+            tries = []
+
+            def answers(r):
+                tries.append(json.loads(r.request.post_data))
+                r.fulfill(json={"ok": False, "held": 1}) if len(tries) == 1 else r.continue_()
+            s.pg.route("**/running/songs", answers)
+            s.pg.evaluate("() => document.querySelector('[data-songs-go]').click()")
+            s.pg.wait_for_function("() => document.querySelector('[data-songs-go]').textContent === 'Give it back' && !document.querySelector('[data-songs-go]').hasAttribute('aria-disabled')")
+            busy = said()
+            running.SPARE = enough
+            s.pg.evaluate("() => document.querySelector('[data-songs-go]').click()")
+            s.pg.wait_for_function("() => !document.querySelector('[data-songs-go]')", timeout=30000)
+            freed = said()
+        s.close()
+        b.close()
+    running.SPARE = enough
+    check("where there is room left to give back and no song to move, the line is there for that alone; busy, it says so and can be pressed again; done, it is said; and a little room is nobody's business",
+          "data-songs" not in quiet and (not there if not PG and not there else met[0] == "Room to give back" and met[2] == "Give it back" and busy[0] == "Room to give back" and busy[1].startswith("Somebody was using the drawings") and freed[:2] == ["The room is given back", "No drawing needed it any longer."] and tries == [{"tidy": True}] * 2), json.dumps([there, met if there else None, busy, freed]))
+    if PG:
+        from skribl import give_room_back
+        held, out = threading.Event(), {}
+
+        def reads():
+            with OWN.connect() as c:
+                c.execute("select count(*) from skribl_posts").fetchone()
+                held.set()
+                time.sleep(1.1)
+
+        def comes_after():
+            time.sleep(.25)
+            t = time.monotonic()
+            with OWN.connect() as c:
+                c.execute("select count(*) from skribl_posts").fetchone()
+            out["waited"] = round(time.monotonic() - t, 2)
+        x, y = threading.Thread(target=reads), threading.Thread(target=comes_after)
+        x.start()
+        held.wait(5)
+        y.start()
+        with app.app_context():
+            out["given"] = give_room_back(wait=4)
+        x.join(10)
+        y.join(10)
+        check("the room is asked for a little at a time: somebody reading is waited for, and whoever comes after them is not kept standing behind it", out["given"] is True and out["waited"] < .6, json.dumps(out))
     mb = [float(re.fullmatch(r"The database holds ([\d.]+) MB", x[0]).group(1)) for x in (was, now)]
     check("...and the card's own numbers are written again without leaving the page, the big one lower", mb[1] < mb[0], json.dumps([was, now]))
     check("...and they are all where songs are", all(kept(p)[1] for p in pids), json.dumps([kept(p)[1] for p in pids]))
