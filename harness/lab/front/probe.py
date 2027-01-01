@@ -1,18 +1,22 @@
-"""A long Bloob in front, written and scrolled to its end, in the iPhone's engine: what is on its canvas, and what is painted. (Jan 1; its row in verify_bloobfront 6 was red there alone.)"""
+"""A drawing in front turned to its words in the evening, on a dark page, in the iPhone's engine: where round its edge anything light is, and what is there. (Jan 1; its row in verify_bloobfront 4 was red there alone.)"""
 import base64, io, json, os, pathlib, sys
 ROOT = pathlib.Path(__file__).resolve().parents[3]; sys.path[:0] = [str(ROOT / "harness")]
 src = (ROOT / "harness" / "verify_bloobfront.py").read_text(); cut = src.index("    @part(1)\n")
 os.environ["BLOOBFRONT_ENGINE"] = os.environ.get("ENG", "webkit")
-head = src[:cut]; i = src.index("    def home(kind, **kw):"); j = src.index("    @part(4)\n"); g = {"base64": base64, "__name__": "__main__", "__file__": str(ROOT / "harness" / "verify_bloobfront.py")}
+g = {"base64": base64, "__name__": "__main__", "__file__": str(ROOT / "harness" / "verify_bloobfront.py")}
 body = '''
-    s = home("long")
+    pen = Pen(b); pid, _sid = post("Night on the other side", {**pen.write(POEM, {"style": "skribl"}), "comes": "evening"}); pen.close()
+    s = See(b, owner, **PHONE, color_scheme="dark").home(pid); until(s, "E && E.querySelector('img') && E.querySelector('img').complete && T")
     def say(w):
-        z = ask(s, """() => { const v = W.querySelector('.skribl-words-view'), c = W.querySelector('canvas'), x = c.getContext('2d'), n = c.height, bands = []; for (let k = 0; k < 20; k++) { const d = x.getImageData(0, Math.floor(n * k / 20), c.width, Math.max(1, Math.floor(n / 20))).data; let m = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 60) m++; bands.push(m); }
-          const r = c.getBoundingClientRect(), e = E.getBoundingClientRect(); return { top: v.scrollTop, high: v.scrollHeight, view: v.clientHeight, canvas: [c.width, c.height, Math.round(r.top - e.top), Math.round(r.height)], hidden: c.hidden, state: P.state(), bands, cls: W.className }; }""")
-        im = paper(s); print(w, json.dumps(z), "painted", [dark(im, (0, k / 20, 1, (k + 1) / 20)) for k in range(20)], flush=True); return im
-    tap(s); until(s, "P && P.state().state === 'playing'"); ask(s, "() => P.seek(1e9)"); until(s, "P.state().state !== 'playing'"); s.pg.wait_for_timeout(300); say("written")
-    ask(s, "() => { const v = W.querySelector('.skribl-words-view'); v.scrollTop = v.scrollHeight; }")
-    for ms in (60, 200, 600, 1500): s.pg.wait_for_timeout(ms); im = say("scrolled +%d" % ms)
-    b_ = io.BytesIO(); im.convert("L").save(b_, "PNG"); print("PICTURE", base64.b64encode(b_.getvalue()).decode())
+        im = paper(s, ".skribl-name"); W_, H_ = im.size; px = im.load(); where = {"top": {}, "left": {}, "right": {}, "foot": {}}
+        for k in range(8):
+            where["top"][k] = sum(1 for x in range(W_) if px[x, k] > 150); where["foot"][k] = sum(1 for x in range(W_) if px[x, H_ - 1 - k] > 150); where["left"][k] = sum(1 for y in range(H_) if px[k, y] > 150); where["right"][k] = sum(1 for y in range(H_) if px[W_ - 1 - k, y] > 150)
+        print(w, im.size, json.dumps(where), flush=True)
+        print("  boxes", json.dumps(ask(s, """() => { const r = (e) => { const c = e.getBoundingClientRect(); return [c.left, c.top, c.width, c.height].map((v) => +v.toFixed(3)); }, c = getComputedStyle(E); return { dpr: devicePixelRatio, E: r(E), border: [c.borderTopWidth, c.borderTopColor, c.borderRightColor, c.borderBottomColor, c.borderLeftColor], ground: c.backgroundColor, inside: [...E.querySelectorAll('*')].filter((e) => { const q = e.getBoundingClientRect(); return q.width > E.clientWidth * .8 && q.height > E.clientHeight * .8 && !e.closest('svg'); }).map((e) => [e.nodeName, String(e.className).slice(0, 50), r(e), getComputedStyle(e).backgroundColor, getComputedStyle(e).visibility, e.hidden, getComputedStyle(e).opacity]) }; }""")), flush=True)
+        return im
+    say("rest"); s.press("bloob"); s.pg.wait_for_timeout(700); im = say("turned"); s.pg.wait_for_timeout(1500); im = say("turned, later")
+    W_, H_ = im.size
+    for n, box in (("top left", (0, 0, 60, 60)), ("top right", (W_ - 60, 0, W_, 60)), ("foot right", (W_ - 60, H_ - 60, W_, H_))):
+        b_ = io.BytesIO(); im.crop(box).save(b_, "PNG"); print("PICTURE", n, base64.b64encode(b_.getvalue()).decode())
 '''
-exec(compile(head + src[i:j] + body, "probe", "exec"), g)
+exec(compile(src[:cut] + body, "probe", "exec"), g)

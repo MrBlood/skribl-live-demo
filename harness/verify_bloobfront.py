@@ -660,6 +660,17 @@ with sync_playwright() as pw:
         sheet_ = s.pg.evaluate("() => [...document.querySelectorAll('[data-work-keep]')].find((e) => e.getClientRects().length).innerText.trim()")
         check("...and is called one: its name until it has another, and Keep writing, on the easel and from its tile; what is drawn says Keep drawing",
               words[0].startswith("Bloob \u00b7 ") and words[1] == sheet_ == "Keep writing" and words[2].startswith("Keep writing Bloob") and tile and lines[0].startswith("Drawing \u00b7 ") and lines[1] == "Keep drawing", json.dumps([words, lines, tile, sheet_]))
+        # As many words as a paper takes, in the smallest letters: its picture is not what a piece is refused for.
+        q = At(b, owner, **PHONE).go()
+        q.write(" ".join(["The kettle sings and nobody hurries it."] * 130)[:4990])
+        q.pg.evaluate("() => { const r = document.querySelector('#blSize input[type=range]'); r.value = r.min; ['input', 'change'].forEach((k) => r.dispatchEvent(new Event(k, { bubbles: true }))); }")
+        q.pg.wait_for_function("() => bloob.small().height > 1200")
+        q.pg.wait_for_function("() => window.SkriblSavedDrafts && SkriblSavedDrafts.current && SkriblSavedDrafts.current()")
+        q.pg.wait_for_timeout(2500)
+        with app.app_context():
+            most = [d for d in list_drafts(owner[1]) if len((get_draft(owner[1], d["id"])["payload"].get("bloob") or {"text": ""})["text"]) > 4900]
+        check("...and a paper full of the smallest letters is kept too, its picture no heavier than a piece may have", len(most) == 1 and len(most[0]["thumbnail"]) < 100_000, json.dumps([len(most), [len(d["thumbnail"] or "") for d in most]]))
+        q.ctx.close()
         s.pg.goto(BASE + s.pg.evaluate("() => [...document.querySelectorAll('[data-work-release]')].find((e) => e.getClientRects().length).getAttribute('href')"))
         s.pg.wait_for_function("() => !document.getElementById('postOverlay').hidden && !!window.SkriblSides && bloob.alone()")
         s.pg.wait_for_timeout(700)
