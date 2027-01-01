@@ -271,6 +271,13 @@ def _():
         edit = Asks(juno).post(f"/p/{was}/edit", {"payload": {**drawing(lines=MINE), "frames": [dict(drawing(lines=MINE)["frames"][0], music=dict(tune(a), data="/media/" + at[0]))]}})
         along = kept(was)
         check("...and one that is there is heard, drawn back on with the sound in the answer, and carried along by a change that names it", heard and here and edit.get("ok") and along[1] == [name(a)] and "/media/" + name(a) in along[0], json.dumps([heard, here, edit, along[1]]))
+        from skribl import replace_post
+        with app.test_request_context("/", base_url=BASE):
+            with db.session.no_autoflush:      # (a host's session may not write by itself what it is asked about)
+                new = replace_post(sid_of(was), {**drawing(), "frames": [dict(drawing()["frames"][0], music=dict(tune(a), data="/media/" + name(a)))]}, author_id=juno[1]).public_id
+            db.session.execute(sa.text("update social_posts set skribl_id = :n where public_id = :p"), {"n": new, "p": was})
+            db.session.commit()
+        check("...on a host whose session writes nothing by itself too", name(a) in songs() and kept(was)[1] == [name(a)], json.dumps([name(a) in songs(), kept(was)[1]]))
         Asks(juno).ask(f"/p/{was}/delete", {})
         check("...and it goes with the last that had it", name(a) not in songs(), json.dumps(name(a) in songs()))
     finally:
@@ -313,7 +320,7 @@ def _():
         now = {p["what"]: p for p in room_taken()}
     grew = {k: now[k]["bytes"] - was.get(k, {"bytes": 0})["bytes"] for k in ("music", "drawings")}
     many = now["music"]["count"] - was.get("music", {"count": 0})["count"], now["drawings"]["count"] - was["drawings"]["count"]
-    check("the Room card says a song's weight once, as music, and its three drawings' as drawings; and how many drawings have one", 850_000 < grew["music"] < 1_100_000 and 0 <= grew["drawings"] < 250_000 and many == (3, 0), json.dumps([grew, many]))
+    check("the Room card says a song's weight once, as music, and its three drawings' as drawings; and how many drawings have one", 900_000 <= grew["music"] < 960_000 and 0 < grew["drawings"] < 250_000 and many == (3, 0), json.dumps([grew, many]))
     for p in pids:
         Asks(juno).ask(f"/p/{p}/delete", {})
 

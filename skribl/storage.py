@@ -536,7 +536,7 @@ class DatabaseStore(MediaStore):
         if not keys or not songs_ready():
             return
         s = _session()
-        s.flush()
+        s.flush()      # (a change's own row for the song it keeps may not be written yet, and a host's session need not write it by itself)
         there = s.execute(_sa.select(SkriblSong.key).where(SkriblSong.key.in_(keys)).order_by(SkriblSong.key).with_for_update()).scalars().all()
         if there:
             s.execute(_sa.delete(SkriblSong).where(SkriblSong.key.in_(there), ~_sa.exists().where(SkriblPostMedia.media_key == SkriblSong.key))
