@@ -227,7 +227,7 @@ def _may(post, author_id, delete_token):
             and normalise_user_id(post.user_id) == normalise_user_id(author_id))
 
 
-def in_hand(public_id, *, author_id=None, require_author=True, delete_token=None, leaving=False):
+def in_hand(public_id, *, author_id=None, require_author=True, delete_token=None, leaving=False, whole=False):
     """A POSTED DRAWING THE CALLER MAY CHANGE, ITS ROW IN HAND AND AS IT IS NOW (hold_newest):
     what every change to one begins with. SkriblNotFound, SkriblChanged.
 
@@ -236,16 +236,21 @@ def in_hand(public_id, *, author_id=None, require_author=True, delete_token=None
 
     AN EARLIER VERSION IS NOBODY'S TO CHANGE (SkriblChanged). Its id comes from a page
     that has been open since before a change, and so does everything the caller knows:
-    that it is in no post, that this is its key, what its picture looks like. Done to
-    the drawing as it is, on that word, a Delete pressed on a drawing in no post took
-    the one a post has by now (the cold read, Jan 1); done to the old version, as it
-    was until then, it was answered as done, and the drawing stayed up.
+    that it is in no post, what its picture looks like. Done to the drawing as it is, on
+    that word, a Delete pressed on a drawing in no post took the one a post has by now
+    (the cold read, Jan 1); done to the old version, as it was until then, it was
+    answered as done, and the drawing stayed up.
 
-    AN OPERATOR (`require_author=False`) MEANS THE DRAWING, whichever version was named:
-    what is taken down is all of it."""
+    BUT ALL OF IT IS MEANT (`whole`: a delete, who may see it), whichever version is
+    named, by an operator (`require_author=False`), and by whoever has ITS KEY: a browser
+    that never heard the answer to its own change has the id from before it, and no other.
+    The key has to be the drawing's as it is now: it is nobody's any more once the drawing
+    is in an account (moving.claim)."""
     post = _authorised_post(public_id, author_id, require_author, delete_token)
     if require_author and post.replaced_by:
-        raise SkriblChanged()
+        if not (whole and _token_matches(delete_token, post.delete_token_hash)):
+            raise SkriblChanged()
+        author_id = None
     post = take_newest(post, leaving)
     if require_author and not _may(post, author_id, delete_token):
         raise SkriblNotFound()
@@ -320,9 +325,9 @@ def delete_post(public_id, *, author_id=None, require_author=True,
 
     Raises SkriblNotFound if there is no such post OR the caller does not own
     it — the two are deliberately indistinguishable. (SkriblChanged, which is one
-    too, where it is theirs and this id is an earlier version's: in_hand.)
+    too, where it is their account's and this id is an earlier version's: in_hand.)
     """
-    post = in_hand(public_id, author_id=author_id, require_author=require_author, delete_token=delete_token, leaving=True)
+    post = in_hand(public_id, author_id=author_id, require_author=require_author, delete_token=delete_token, leaving=True, whole=True)
     # ITS EARLIER VERSIONS GO WITH IT (creation.replace_post; models.py,
     # SkriblPost.replaced_by): the same drawing, as it was before it was
     # changed. Each names the newest, so one indexed read finds them all.
@@ -409,7 +414,7 @@ def set_post_visibility(public_id, visibility, *, author_id=None,
         raise SkriblRefused(
             f"visibility must be one of {', '.join(sorted(allowed))}")
 
-    post = in_hand(public_id, author_id=author_id, require_author=require_author, delete_token=delete_token)
+    post = in_hand(public_id, author_id=author_id, require_author=require_author, delete_token=delete_token, whole=True)
     # After authorisation, so only the author learns why: anyone else gets the
     # same 404 as for a post that is not there.
     if require_author and post.visibility == SkriblPost.WITHHELD:

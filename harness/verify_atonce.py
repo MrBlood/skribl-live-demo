@@ -545,18 +545,35 @@ def _():
         "a description": lambda sid, **who: describe_drawing(sid, "A small house", **who),
         "back to the Studio": lambda sid, **who: draft_from_post(sid, **who),
     }
-    late, strangers, kept = {}, {}, {}
+    late, strangers, kept, by_key = {}, {}, {}, {}
     for whole in (False, True):      # (the version before it emptied; and kept whole, because something names it)
         for by in (None, juno[1]):
-            sid, new, key = two(by, **({"keep_previous": True} if whole else {}))
+            more = {"keep_previous": True} if whole else {}
+            sid, new, key = two(by, **more)
             them = {"author_id": by} if by else {"delete_token": key}
             for name, call in asked.items():
-                if by is None and name in ("a description", "back to the Studio"):
-                    continue      # (those two are for somebody signed in)
+                if by is None and name not in ("a change", "a wrap"):
+                    continue      # (two are for somebody signed in; and the other two are of all of it, whichever version its key comes with: below)
                 late[f"{name} ({'hers' if by else 'by its key'}{', kept whole' if whole else ''})"] = host(lambda: call(sid, **them))
                 by and strangers.update({name: host(lambda: call(sid, author_id=kit[1]))})
             kept[f"{bool(by)}, {whole}"] = seen(sid, new) == {sid: "unlisted", new: "unlisted"} and [host(lambda: asked[n](new, **them)) for n in ("a wrap", "its link made private", "a delete")] == [True] * 3 and seen(sid, new) == {}
-    check(f"from a page that was open before the drawing was changed, whoever's it is ({len(late)} asked): each is told that it has changed, and nothing is done to it", len(late) == 20 and all("changed since" in str(v) for v in late.values()) and all(kept.values()) and len(kept) == 4, json.dumps([{k: v for k, v in late.items() if "changed since" not in str(v)}, kept]))
+            if by is None:
+                sid, new, key = two(None, **more)
+                by_key[whole] = [host(lambda: asked["its link made private"](sid, **{"delete_token": key})), sorted(seen(sid, new).values()), host(lambda: asked["a delete"](sid, **{"delete_token": key})), seen(sid, new)] == [True, ["private"] * 2, True, {}]
+    check(f"from a page that was open before the drawing was changed, whoever's it is ({len(late)} asked): each is told that it has changed, and nothing is done to it", len(late) == 16 and all("changed since" in str(v) for v in late.values()) and all(kept.values()) and len(kept) == 4, json.dumps([{k: v for k, v in late.items() if "changed since" not in str(v)}, kept]))
+    check("...but whoever has its key, and the id from before, can still hide all of it and take all of it back", by_key == {False: True, True: True}, json.dumps(by_key))
+    from skribl import moving
+    old = {}
+    for signed in (False, True):
+        for name in ("a change", "a wrap", "its link made private", "a delete"):
+            sid, new, key = two()
+            with app.test_request_context("/", base_url=BASE):
+                moving.claim(moving.pack([{"id": new, "tok": key}], [])["token"], juno[1])
+                db.session.commit()
+            said = host(lambda: asked[name](sid, delete_token=key, author_id=juno[1] if signed else None))
+            if said is True or seen(new) != {new: "unlisted"}:
+                old[f"{name} ({'signed in' if signed else 'signed out'})"] = [said, seen(new)]
+    check("the key of a drawing that has since been brought into an account does nothing any more, on its first id either, whoever is asking", not old, json.dumps(old))
     check("...and somebody it is not is told nothing of that: it is as gone as one that never was", strangers == {n: "gone" for n in asked}, json.dumps(strangers))
 
     out = {}
