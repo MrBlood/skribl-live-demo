@@ -7814,6 +7814,13 @@ Blooby, built").
     (`skribl.room_taken`, docs/INTEGRATION.md): the database's count of its
     tables, with no drawing opened. Where a database can't say, the card is
     its one line.
+    EACH SONG KEPT ONCE (the owner's "Yes", Jan 1; FUTURE.md 6bq): while any
+    drawing from before still has its song inside it, a line under the bars says
+    how many ("Older songs / 24 drawings each hold a copy of their own.") and Keep
+    once moves them (`POST /running/songs`, `running.js`; the admin's alone): a
+    few at a time, saying how it goes ("Moved 9, 15 to go"); then the room they
+    left is given back, and the card's numbers are written again where they
+    stand. Stopped halfway, what was moved stays moved, and it goes on.
   - **Totals:** people, drawings posted (from the site's own posts: the
     site never reads Skribl's rows, and no seam counts them all), posts
     this week, invites used of made. Nothing about any one person.
