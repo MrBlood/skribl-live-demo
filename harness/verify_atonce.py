@@ -628,10 +628,11 @@ def _():
 
     def noting(conn, cur, statement, *_):
         getattr(HELD, "noted", None) is not None and asks.append(statement)
+    sid, _key = loose()      # (somebody's: whose it is is the last thing an answer reads)
     sa.event.listen(ENGINE, "after_cursor_execute", noting)
     try:
         HELD.noted = True
-        plays(new)
+        plays(sid)
     finally:
         HELD.noted = None
         sa.event.remove(ENGINE, "after_cursor_execute", noting)
