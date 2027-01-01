@@ -300,8 +300,12 @@
       r.one.type.forEach(function (t) { c.font = '400 ' + cap / CAP + 'px ' + FACE.slice(2); c.fillStyle = inkNow(); c.fillText(t.s, t.x * cap, 0); });
       c.restore();
     }
+    // (While a finger has the paper's edge nothing is written out again: the words are only somewhere else, and their ink goes there as it is.)
+    var held = false, inkAt = 0;
     function paint(all) {
       if (!face) return;
+      if (held) { ink.style.transform = 'translateY(' + (padTop - inkAt) * k + 'px)'; return; }
+      ink.style.transform = ''; inkAt = padTop;
       var th = TILE / k, d = Math.min(3, window.devicePixelRatio || 1), top = view.scrollTop / k, seen = view.clientHeight / k || H, on = {}, i;
       for (i = Math.max(0, Math.floor((top - seen / 2) / th)); i * th < Math.min(tall, top + seen * 1.5); i++) on[i] = 1;
       Object.keys(tiles).forEach(function (j) { if (!on[j]) { tiles[j].remove(); delete tiles[j]; } });
@@ -537,7 +541,7 @@
       var s = hooks.size(), w = paper.clientWidth;
       if (!w || !s.width) return;
       var was = k;
-      W = s.width; H = s.height; share = s.share || Math.min(W, H); near = !!s.share; k = w / W;
+      W = s.width; H = s.height; share = s.share || Math.min(W, H); near = !!s.share; held = !!s.held; k = w / W;
       if (k !== was) Object.keys(tiles).forEach(function (j) { tiles[j].remove(); delete tiles[j]; });
       if (face) draw('fit'); else refresh('fit');
     }

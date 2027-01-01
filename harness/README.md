@@ -2359,6 +2359,10 @@ stays a sleep.
   and asked for again where one does not come; "Write anything" and the caret
   it leaves; the doors in every order, and a saved drawing opened after one.
   BLOOBDOOR_ONLY=<n>[,<m>], its parts side by side in a minute; BLOOBDOOR_ENGINE.
+  AND THAT PAPER'S SIZE, `verify_bloobpaper.py`: as tall as its words from its
+  first frame, its lower edge gliding as a line is written and its top still at
+  every frame; pulled, picked, taken back, kept and come back to; turned over,
+  drawn on, and begun again. BLOOBPAPER_ONLY=<n>[,<m>]; BLOOBPAPER_ENGINE.
   AND READING THEM, `verify_bloobread.py`: on a post, Home, BloobToob, in full
   screen and on the page a link opens: who has the second tab at all, the ink
   against what was typed, letter for letter, a song longer than its paper, what

@@ -16,9 +16,10 @@ pickable or expandable too", and their yes to how it was drawn, Dec 31). Only wh
 
 A site of its own (harness/namesite.py). BLOOBPAPER_ONLY=<n>[,<m>] runs those parts; BLOOBPAPER_ENGINE asks another engine.
 """
+import io
 import json
 
-from namesite import BASE, DESK, PHONE, ERRS, Held, Rows, See, sync_playwright
+from namesite import BASE, DESK, PHONE, ERRS, Held, Image, Rows, See, sync_playwright
 import waits  # noqa: F401
 
 R = Rows("BLOOBPAPER", __file__)
@@ -78,6 +79,15 @@ def pull(s, by, steps=12, go=True, each=None):
         s.pg.mouse.up()
         s.pg.wait_for_timeout(350)
     return seen
+
+
+def ink_off(s):
+    """How far the top and the foot of the ink on the glass are from where the lines stand, in px."""
+    r = s.pg.evaluate("() => { const r = canvasWrap.getBoundingClientRect(), n = SkriblSides.words.now(), t = n.rows; return [r.left, r.top, r.width, r.height, (t[0].y - n.cap) * n.k, t[t.length - 1].y * n.k]; }")
+    im = Image.open(io.BytesIO(s.pg.screenshot(clip={"x": r[0], "y": r[1], "width": r[2], "height": r[3] - 26}))).convert("L")
+    d, g = im.width / r[2], im.getpixel((30, im.height // 2))
+    box = im.point(lambda v: 255 if abs(v - g) > 110 else 0).crop((12, 12, round(im.width * .9), im.height - 12)).getbbox()
+    return round(max(abs((box[1] + 12) / d - r[4]), abs((box[3] + 12) / d - r[5])), 1)
 
 
 def size(s, pick=None):
@@ -164,7 +174,14 @@ with sync_playwright() as p:
             check(f"{where}: ...Undo takes that back, and not a word with it; Redo puts it there again", abs(back["tall"] - was["tall"]) <= 1 and [back["grows"], back["text"]] == [1, was["text"]] and abs(again["tall"] - at["tall"]) <= 1 and [again["grows"], again["text"]] == [0, at["text"]], json.dumps([back, again]))
             s.pg.evaluate("() => document.getElementById('blUndoBtn').click()")
             s.pg.wait_for_timeout(450)
-            pull(s, 96)
+            # Where the ink is, as painted, off where the words are said to be: with a finger on the edge, and let go of.
+            s.pg.evaluate("() => { const P = CanvasRenderingContext2D.prototype, f = P.stroke; window.INKED = 0; P.stroke = function () { INKED++; return f.apply(this, arguments); }; const s = document.createElement('style'); s.textContent = '.bl-caret { visibility: hidden !important }'; document.head.append(s); }")
+            pull(s, 96, go=False)
+            inked, out = s.pg.evaluate("() => INKED"), [ink_off(s)]
+            s.pg.mouse.up()
+            s.pg.wait_for_timeout(450)
+            out.append(ink_off(s))
+            check(f"{where}: under the finger nothing is written out again: its ink goes along as it is, and is where the words are, there and let go of", inked == 0 and abs(out[0] - out[1]) <= 1 and max(out) <= 7, json.dumps([inked, out]))      # (a letter's own top is not quite a capital's)
             held = s.pg.evaluate(AT)
             write(s, "\n" + LINES[3])
             four = s.pg.evaluate(AT)

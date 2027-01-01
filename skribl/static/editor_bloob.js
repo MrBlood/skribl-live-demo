@@ -56,7 +56,7 @@
     }
     return {
       on, grow, first,
-      size: () => { const s = getCanvasLogicalSize(), p = named(); return on() ? { width: s.width, height: at || s.height, share: p ? Math.min(p.w, p.h) : Math.round(s.width * .75) } : s; },
+      size: () => { const s = getCanvasLogicalSize(), p = named(); return on() ? { width: s.width, height: at || s.height, held: !!at, share: p ? Math.min(p.w, p.h) : Math.round(s.width * .75) } : s; },
       tall: () => (on() && bare() ? Object.assign(room(), { as: at ? 0 : bloob.grows() }) : null),
       pull: (h) => { at = h; canvasWrap.style.height = canvas.style.height = Math.round(h * px()) + 'px'; },
       moving: () => !!(at || run),
