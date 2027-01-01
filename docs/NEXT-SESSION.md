@@ -1,7 +1,7 @@
 # Next session: where the handoff is
 
 The handoff is the newest "Handoff" entry at the bottom of `DECISIONS.md`
-(as of Dec 31, evening: "Handoff, Dec 31, evening"; "Handoff,
+(as of Dec 31, night: "Handoff, Dec 31, night"; "Handoff,
 Dec 29, evening" has everything on the shelf in one list), and how to work is
 `WORKING-AGREEMENTS.md`.
 Read `docs/MISSION.md` first, then that entry, then `START-HERE.md`, as
@@ -24,9 +24,10 @@ CAL OPENS IT, once the handoff is on main, and gives the owner its link (the
 owner, Dec 30: "Why aren't you just starting the new session?"). The app allows
 eight in a row opened one by the other, and `get_session` says how many there
 have been (`lineage`: the one of Dec 29's evening, which the owner opened
-themselves, was 0; Dec 30's before dawn was 1, its morning's 2, its midday's 3, Dec
-31's before dawn 4, its late morning's 5, its afternoon's 6, and the next is 7). At the eighth it is theirs to open again, and they are
-given this to paste, on this repository, with the effort at max:
+themselves, was 0; Dec 30's before dawn was 1, its morning's 2, its midday's 3,
+Dec 31's before dawn 4, its late morning's 5, its afternoon's 6, its evening's
+7). THE NEXT IS THE EIGHTH, AND THEIRS TO OPEN: they are given this to paste, on
+this repository, with the effort at max, and the one they open is 0 again:
 
     Hi Cal, new session. Max effort. Read docs/NEXT-SESSION.md on main and do
     what it says.
@@ -45,33 +46,39 @@ list from the newest handoff:
     said max). If it isn't max, that is your first line to me.
 
     READ FIRST: docs/MISSION.md to the end of "Saying it back"; then in
-    DECISIONS.md "Handoff, Dec 31, evening", whole. WORKING-AGREEMENTS.md
+    DECISIONS.md "Handoff, Dec 31, night", whole. WORKING-AGREEMENTS.md
     loads itself. START-HERE.md is long: read the rows your change touches.
     That is all; the rest is looked up.
 
     BEFORE ANYTHING: `git fetch origin main` (this box opens with an older
     one). Read main's newest run, every job (`harness/tools/ghrun.py main`):
-    the pen, the fifth way for a drawing's words to come, went in last. Look at
-    blooby.app from outside (`harness/tools/outside.py origin/main`): strangers
-    should see only the "Coming soon." splash, and its files should be main's.
+    what went in last is how the Pad and Flip open, for everybody, so a red
+    there comes first. Look at blooby.app from outside
+    (`harness/tools/outside.py origin/main`): strangers should see only the
+    "Coming soon." splash, and its files should be main's.
 
-    THEN: what I say of the pen, of Blinks, of the papers' Flower, of the undo and
-    of Blur, on my phone or my computer: mend that first. Do not ask for it, just
-    listen.
+    THEN: what I say of drawing as soon as I see the paper, of the pen that writes
+    words, of Blinks, of the papers' Flower, of the undo and of Blur, on my phone or
+    my computer: mend that first. Do not ask for it, just listen.
 
-    THEN: words as their own art (13), TALKED THROUGH with me before anything is
-    drawn. The talk is begun: the handoff's 2 says what you asked me first and
-    what I said. One question at a time, in plain words, each with your own answer
-    to it and why.
+    THEN: words as their own art (13). We talked it through on Dec 31, and my
+    answers are in FUTURE.md 6az, as I typed them. NEXT ARE ITS PICTURES, if I have
+    said yes to them by then: the handoff says what they show, and what you asked me
+    last. If I haven't answered, ask me once more, on its own. Treat bloobs like
+    art.
 
-    THEN, my own order: a faster first open (30), and a line begun too soon is
-    kept (FUTURE.md 6bo, 5), which is part of it; the lamp; and what needs other
-    people last (29, 32, 22). Leave the pill alone. The touch is on the shelf.
+    THEN, my own order: the rest of a faster first open (30), which is how soon the
+    tools are there, now that drawing waits for nothing: measure an everyday open
+    first; then the lamp; and what needs other people last (29, 32, 22). Leave the
+    pill alone. The touch is on the shelf.
+
+    FILM IT BEFORE YOU CALL IT FINISHED, with what it was like before beside it.
+    The film is how you saw what was still missing, and how I see it at all.
 
     IF THE MAKING SHOWS YOU SOMETHING BETTER THAN WHAT YOU PROMISED, make it,
     say so, and show me. I like that.
 
-    THE FIRST OPEN HAS NO ROOM LEFT. Something new at the start moves
+    THE FIRST OPEN HAS ALMOST NO ROOM. Something new at the start moves
     something else out of it first. The line is never raised to earn a pass.
 
     SMALL QUESTIONS WAIT FOR ME in the handoff ("Asked of nobody yet"), each
@@ -101,4 +108,5 @@ list from the newest handoff:
     WITH ME, one thing at a time and only when it is mine to decide.
 
     At your end, write the next note in docs/NEXT-SESSION.md, and open the
-    next session yourself if you can (at max effort), or give me the note.
+    next session yourself (at max effort): you can again, this one being the
+    first of its row.

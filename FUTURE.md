@@ -3485,6 +3485,7 @@ WHICH SIDE IS IN FRONT: THE ONE YOU STARTED WITH, with a switch on the Post shee
 ON HOME, BEFORE A TAP: ALREADY WRITTEN WHERE THE BLOOB IS IN FRONT, whole and there to read, and it writes itself out at a tap, as a drawing rests finished and plays. Where the drawing is in front it is as it is today: the drawing rests, and its words come by the name in its corner. (Asked "On Home, should a Bloob already be written, there to read, and write itself out when you tap it?"; THE OWNER, about 5:20 PM: "Already written if bloob is in front".)
 DRAWING BACK ON A BLOOB: YES, the same way as on a drawing. Their words lie faint under your pen; when it plays, their words write themselves and then your drawing draws itself around them; and whoever wrote it still says who can draw back. (Asked "Should somebody be able to draw back on a Bloob, with its words faint under their pen?"; THE OWNER, about 5:26 PM: "Yes".)
 IN THE GALLERY, BESIDE THE DRAWINGS, and it is a rule for all of it: TREAT BLOOBS LIKE ART. (Asked "Should Bloobs be in the Gallery, beside the drawings?"; THE OWNER, about 5:33 PM: "Yes, treat bloobs like art".) Cal's reading, until the owner says otherwise: wherever a drawing is made, kept, shown, watched, hearted, answered, reposted or found, a Bloob is too, with the same care and by the same hands (the Studio, a profile, Home, the Gallery, BloobToob, a link's page); a place that says only "drawing" is asked what it does with words; and where the two differ it is by what they are (words can be read, searched and heard), never by one being the lesser.
+ITS PICTURES, YES: asked "Shall I draw the pictures of a Bloob on its own next?"; THE OWNER, about 7:09 PM: "Do mocks if it's not delaying new session."
 STILL TO TALK THROUGH, one at a time, each with Cal's own answer: how tall a paper of words alone is (with pictures); a drawing put behind one that is posted already; and lyrics in time with a replay (after the rest).
 KEPT FOR ANOTHER DAY, by the owner's word ("don't totally scuttle the rest - some decent ideas we may come back too"): the flipbook, the wash, the violet light, the leaf, the scroll, the label, the note, two panels, the door, the walk. Every one of them works, on "Yes or no" (https://claude.ai/artifact/LPJW8ASs1jrZcps3QeisXr), and their source is on the branch
 `cal/lab-iphone-engine`, under harness/lab/museum: yes (all of them), pad, signed, own, more. THAT BRANCH IS NOT TO BE DELETED while they are kept.
@@ -4622,6 +4623,23 @@ Each is shown before anything is built, as anything else is.
    drawn, from the first moment there is a paper. It was written here that the
    paper is there half a second before its pen; measured, it was one on a quick
    phone, two on an ordinary one, four and more on a slow line.
+
+## 6bp. Beside the drawing or underneath it, on a computer (the owner, Dec 31, evening)
+
+THE OWNER, Dec 31, about 7:09 PM (kept on one line, as typed):
+"Idea to add: shouldn't you be able to toggle between side menu or underneath menu on desktop."
+
+WHICH ONES: the tabs down a computer's side that open the drawers (Pen, Text,
+Photo and Music; on the words' side Style, Size and Ink; 6bl, the owner's own idea
+of Dec 28), or the same ones in the row under the drawing, as on a phone. CAL'S
+VIEW, yes. HALF OF IT IS THERE: where a computer's window has no room for a drawer
+beside the drawing, the row underneath has them already (`lib/chromefit.js`
+tabs, said on the page as `side-tabs-on` before anything paints), so what is
+missing is somebody's own pick, kept on that computer and asked in that same one
+place. TO SHOW FIRST, with pictures: where the switch stands (Cal's pick: in the
+⋯, beside what else is about the page's look, and nothing new on the bar); what
+it is called; where a drawer opens when it comes from underneath; and both
+editors, light and dark, on a wide window and one that is only just wide enough.
 
 ## 7. The honest state
 
