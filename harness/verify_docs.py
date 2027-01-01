@@ -555,9 +555,9 @@ if src:
         n_tables = len(re.findall(r"^\s*__tablename__\s*=", models_src, re.M))
         words = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5,
                  "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10,
-                 "eleven": 11, "twelve": 12}
+                 "eleven": 11, "twelve": 12, "thirteen": 13, "fourteen": 14}
         claimed = [words[w] for w in re.findall(
-            r"Skribl's (one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s*\n?\s*tables",
+            r"Skribl's (one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen)\s*\n?\s*tables",
             init.read_text(encoding="utf-8"))]
         # AND A CLAIM IS FOUND AT ALL: the words are read through the map
         # above, so a count the map has no word for ("nine", when the ninth
