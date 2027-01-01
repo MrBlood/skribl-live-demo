@@ -1678,7 +1678,7 @@ picture as a `data:` URL (a JPEG, PNG or WebP Skribl checked when it was
 saved) or `None`, `line` what Skribl read of the drawing when it was saved,
 `{"drawn"}` and, from the Pad's takes, `"sittings"` and `"over"` (each only
 when known; `None` for a draft saved before Dec 12, until it is saved again);
-a Flip's, from its own takes, `"sittings"`, `"over"` and `"pages"` (M4). No payload is read; it reads only, on your session, and
+a Flip's, from its own takes, `"sittings"`, `"over"` and `"pages"` (M4); and `"words": True` for one that is its words and nothing drawn (Jan 1), so that a list can call it what it is. No payload is read; it reads only, on your session, and
 flushes and commits nothing. Pass the id your `current_user_id` hands Skribl
 for that person, and show the list only on a page that is theirs alone: a
 draft is its author's and nobody else's. Asked for nobody (`None`) it

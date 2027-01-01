@@ -309,6 +309,12 @@ def _drawn(drawing):
     return any(isinstance(p, dict) and (p.get("strokes") or p.get("photo") or p.get("baseSnapshot")) for p in [drawing, *pages])
 
 
+def only_words(drawing):
+    """Whether a payload is its words and nothing else: a Bloob on its own, kept or about to be posted."""
+    b = drawing.get("bloob") if isinstance(drawing, dict) else None
+    return isinstance(b, dict) and bool(str(b.get("text") or "").strip()) and not _drawn(drawing)
+
+
 def front_of(said, who, drawing):
     """WHICH SIDE OF ITS PAPER A POST HAS IN FRONT, as it is kept (the header):
     "bloob", "alone", or None for the drawing. `drawing` is the post's payload."""

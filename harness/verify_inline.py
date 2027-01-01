@@ -2136,7 +2136,11 @@ with sync_playwright() as sp:
     #   drawing's data is; and a drawing not posted yet with its words in front
     #   plays as it will be met. What lays them, and turns the paper, is not
     #   here (lib/twosides.js, for such a box alone). 104,553 B measured.
-    EMBED_RATCHET = 104_553
+    # RAISED BY A MEND (Jan 1), +128 B: a drawing a host hands over before a
+    #   part it needs has come (a watercolor's, a grained paper's) is waited
+    #   for, where its composer had "This Skribl is not wired up." in the
+    #   drawing's place for good. 104,681 B measured.
+    EMBED_RATCHET = 104_681
     # THE RATCHET MEASURES DISPLAY, NOT COMPOSE, and the two are separate costs
     # paid by separate pages. Excluded here and measured on its own below:
     #   feed.js          the PREVIEW PAGE's own script (fetch the listing, clone

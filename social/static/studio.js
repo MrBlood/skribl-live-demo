@@ -211,6 +211,7 @@
     var keep = el.querySelector('[data-work-keep]'), rel = el.querySelector('[data-work-release]'), dots = el.querySelector('[data-work-menu]');
     keep.setAttribute('href', a.getAttribute('href'));
     keep.setAttribute('aria-label', a.getAttribute('data-keep-label') || title);
+    if (a.getAttribute('data-keep')) keep.querySelector('span').textContent = a.getAttribute('data-keep');
     rel.setAttribute('href', a.getAttribute('data-release') || a.getAttribute('href'));
     rel.setAttribute('aria-label', a.getAttribute('data-release-label') || title);
     dots.setAttribute('data-draft', a.getAttribute('data-draft'));

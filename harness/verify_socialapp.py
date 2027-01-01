@@ -4118,9 +4118,9 @@ with sync_playwright() as pw:
                         self.got.append(u)
             # (Asked by whoever has the app open below: a member's Pad asks for the files of their name, and a stranger's does not.)
             _st, h24, _b = get(LIST24)
-            _st, ph24, _p = get("/skribl-pad?compose=1&bloob=1")
+            _st, ph24, _p = get("/skribl-pad?compose=1&bloob=1&side=bloob")
             st24, _h, body24 = get(LIST24, olga)
-            pst24, _ph, page24 = get("/skribl-pad?compose=1&bloob=1", olga)
+            pst24, _ph, page24 = get("/skribl-pad?compose=1&bloob=1&side=bloob", olga)
             named24 = Names24(page24.decode("utf-8")).got
             files24 = body24.decode("utf-8").split("\n")
             whole24 = "\n".join(files24)
