@@ -20,6 +20,8 @@
  *     ed.drawers        the editor's drawers (lib/drawers.js): the words' own three join them;  ed.after  what they stand after
  *     ed.play           { wrap, button, face(on) }  the bar's Play, and how it is made to say Stop;  ed.rate(ms)  how fast to watch
  *     ed.size(), paper(), grain()   the drawing's size, its paper's colour, and its paper's grain (lib/grain.js), or ''
+ *     ed.tall()         { least, most, as } while the paper is the words' alone and its height is theirs (lib/bloob.js tallest), or null;  ed.grow(h, smooth, then)  makes it that tall;
+ *     ed.pull(h)        ...while a finger has its edge;  ed.grows(as)  which kind of height it is;  ed.sizing()  its edge is on its way;  ed.begins(b, anew)  words come to it
  *     ed.may(to)        whether it can be turned to 'bloob' or 'skribl' now (never from under a line being drawn); a replay ends here, so the drawing is whole
  *     ed.leaves(to)     it is about to go;  ed.turning(to)  it is going, and what the bar shows of a side is the other's from here;  ed.turned(to)  it has landed
  *     ed.ink(c), photo(c)   the drawing's lines and paint, and its photo, on a canvas in the drawing's own units
@@ -47,6 +49,9 @@
   var LINES = { left: 'M4 6h16M4 10.670h10M4 15.330h16M4 20h10', center: 'M4 6h16M7 10.670h10M4 15.330h16M7 20h10', right: 'M4 6h16M10 10.670h10M4 15.330h16M10 20h10' };
   var SIDES = { left: 'on the left', center: 'in the middle', right: 'on the right' };
   var UNDO = icon('<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-1"/>'), REDO = icon('<path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h1"/>');
+  // A paper of the words' own: as tall as they are, or one of the shapes the Pad has, each a share of its width.
+  var SHAPES = [['As you write', 0], ['16:9', 9 / 16, 32, 18], ['4:3', 3 / 4, 30, 22.5], ['1:1', 1, 26, 26], ['9:16', 16 / 9, 18, 32]];
+  var WRITES = '<svg aria-hidden="true" viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20V9a4 4 0 0 1 4-4h14a4 4 0 0 1 4 4v11M11 12h12M11 17h8M6 24.500h22M17 26v5.500M14.500 29.200 17 31.700l2.500-2.500"/></svg>';
   var GRIP = function (name) { return '<div class="drawer-detent-handle" role="button" tabindex="0" aria-label="Close ' + name + '"><div class="drawer-detent-pill"></div></div>'; };
   function dial(id, name, min, max, hint) {
     return '<div class="tx-dials"><div class="tx-row"><span class="tx-k tx-k2"><label for="' + id + '">' + name + '</label>' + (hint ? '<span class="tx-hint" id="' + id + 'Hint">' + hint + '</span>' : '') + '</span>' +
@@ -90,7 +95,8 @@
     }
     var inkBox = drawer('blInk', 'Ink', '<div class="tx-row"><span class="tx-k" id="blInkLabel">Ink</span><button type="button" class="tx-auto" id="blInkAuto">Auto</button></div>' +
       '<div class="color-group tx-inks" id="blInks" role="group" aria-labelledby="blInkLabel"><span class="color-custom-wrap" title="Custom color"><span class="color-dot color-custom" id="blInkDot"></span><input type="color" id="blInkPick" value="#1f1b2e" aria-label="Custom ink"></span></div>');
-    var sizeBox = drawer('blSize', 'Size', dial('blSizeBar', 'Size', 25, 200));
+    var sizeBox = drawer('blSize', 'Size', dial('blSizeBar', 'Size', 25, 200) + (ed.tall ? '<div class="bl-sizes" id="blSizes" hidden><span class="tx-k" id="blSizesLabel">Paper</span><div class="bl-shapes" role="group" aria-labelledby="blSizesLabel">' +
+      SHAPES.map(function (q) { return '<button type="button" class="bl-shape" data-tall="' + q[1] + '" aria-pressed="false">' + (q[1] ? '<i style="width:' + q[2] + 'px;height:' + q[3] + 'px"></i>' : WRITES) + '<span>' + q[0] + '</span></button>'; }).join('') + '</div></div>' : ''));
     var styleBox = drawer('blStyle', 'Style', '<span class="tx-k" id="blStyleLabel">Style</span><div class="tx-styles" id="blStyles" role="group" aria-labelledby="blStyleLabel">' +
       ['yours', 'skribl', 'blooby', 'print', 'script'].map(function (s) { return '<button type="button" class="tx-style" data-style="' + s + '">' + s.charAt(0).toUpperCase() + s.slice(1) + '</button>'; }).join('') + '</div>' +
       '<div class="tx-under" id="blUnder" hidden><span class="tx-note" id="blNote"></span><button type="button" class="tx-link" id="blEdit">Edit your hand</button></div>' +
@@ -110,12 +116,15 @@
     function changed(why) {
       var b = words.get(), any = !!b.text.trim();
       if (any) born = born || Date.now();
+      b.look.size = said(b.look.size, 1);
       ed.changed(any ? { v: 1, at: born, text: b.text, look: b.look } : null);
       if (why === 'look') keepLook();
       sync();
     }
+    // (A letter's size is a share of the paper's shorter side wherever it is kept. Where that is a height that moves, it is held here by the width's own measure: ed.size share.)
+    function said(size, out) { var s = ed.size(), by = s.share ? s.share / Math.min(s.width, s.height) : 1; return out ? +(size * by).toFixed(6) : size / by; }
     var words = B.mount(paper, {
-      size: ed.size, paper: ed.paper, load: load, rim: function () { return look.rim(); }, changed: changed, mist: ed.mist,
+      size: ed.size, tall: ed.tall, grow: function (h, smooth) { ed.grow(h, smooth, lay); }, sized: ed.tall && function (to) { return to ? resize(to.h, to.as) : { h: ed.size().height, as: ed.grows() }; }, paper: ed.paper, load: load, rim: function () { return look.rim(); }, changed: changed, mist: ed.mist,
       full: function (n) { if (ed.full) ed.full(n); },
       played: function (on) { ed.play.face(on); body.classList.toggle('bl-playing', on); }
     });
@@ -144,10 +153,11 @@
       ['his', 'rim'].forEach(function (k) { var q = o[k] || {}; o[k] = { line: q.line > 0 ? Math.min(60, +q.line) : null, edge: hex.test(q.edge) ? q.edge : null }; });
       return o;
     }
-    function put(b) {
+    function put(b, anew) {
+      if (ed.begins) ed.begins(b, anew);
       var soon = window.SkriblEarlyWords ? window.SkriblEarlyWords() : '', done;      // (typed before this was here: it is theirs, and is kept from now on)
       born = b && +b.at || 0;
-      done = words.put(b ? { text: String(b.text) + (soon && '\n' + soon), look: sound(b.look || {}) } : { text: soon, look: newLook() }).then(sync);
+      done = words.put(b ? { text: String(b.text) + (soon && '\n' + soon), look: sound(Object.assign({}, b.look, { size: said(b.look && b.look.size || .05) })) } : { text: soon, look: newLook() }).then(sync);
       if (soon) changed('words');
       return done;
     }
@@ -173,7 +183,7 @@
       SIZE_MIN: T.SIZE_RANGE[0], SIZE_MAX: T.SIZE_RANGE[1], SPEEDS: T.SPEEDS });
 
     function sync() {
-      var l = words.look(), can = words.can(), any = !!field.value.trim(), s = ed.size(), px = Math.round(l.size * Math.min(s.width, s.height)), w = thickness();
+      var l = words.look(), can = words.can(), any = !!field.value.trim(), s = ed.size(), px = Math.round(l.size * (s.share || Math.min(s.width, s.height))), w = thickness();
       $('blUndoBtn').disabled = !can.undo; $('blRedoBtn').disabled = !can.redo;
       $('blLines').setAttribute('d', LINES[l.align]);
       $('blLineBtn').setAttribute('aria-label', 'Line up, ' + SIDES[l.align]);
@@ -191,6 +201,7 @@
         $('blSpeedOut').textContent = T.SPEED_TEXT[l.speed] + (any ? ' · ' + T.seconds(words.length()) : '');
         look.sync(); look.paint();
       }
+      tallNow();
       if (!sizeBox.hidden) { $('blSizeBar').value = String(Math.round(l.size * 1000)); $('blSizeBar').setAttribute('aria-valuetext', px + ' pixels tall'); $('blSizeBarOut').textContent = px + 'px'; }
       if (!inkBox.hidden) {
         var ink = (l.ink || '').toLowerCase(), known = false;
@@ -232,6 +243,7 @@
         if (!b) return;
         if (press[b.id]) return press[b.id]();
         if (b.classList.contains('dp-tile')) { tiles.show(b.getAttribute('data-dp')); return look.paint(); }
+        if (b.hasAttribute('data-tall')) return shape(+b.getAttribute('data-tall'));
         if (b.hasAttribute('data-style')) { var st = b.getAttribute('data-style'); if (st === 'yours' && !T.handCount()) toHand(); else wear({ style: st }); }
       });
     });
@@ -242,6 +254,73 @@
     if (window.SkriblFlower) window.SkriblFlower.dress(inkBox.parentNode);      // (its rainbow opens as the pen's does; not here yet, that file sees to it as it comes)
     if (window.addSliderNudgers) [['blSizeBar', 5], ['blWeight', 1], ['blSpeed', 1]].forEach(function (q) { window.addSliderNudgers($(q[0]), { step: q[1] }); });
     if (window.SkriblPalette) window.SkriblPalette.mount($('blInks'), { onPick: function (hex) { wear({ ink: hex }); } });
+
+    /* ---- THE PAPER'S SIZE ---- (the owner's "canvas size should be pickable or expandable too", and their yes to how it was drawn, Dec 31; FUTURE.md 6az)
+     * While the paper is the words' alone (ed.tall) its lower edge has the grip the drawers have: pulled down it has more room, even while somebody writes, and it rests a
+     * moment at each shape the Pad has, whose name stands over the finger. The same shapes are in Size, with the paper that is as tall as its words, which is how it
+     * begins. Never pulled shorter than what is written on it. A height of no name is the least it is from then on, and it goes on growing; a shape is that shape, and
+     * more words than it holds scroll. Each is a step of Undo. */
+    var grip = null, name = null;
+    function resize(h, as) { ed.grows(as); ed.grow(h, true, lay); }
+    function shapeOf(h, w) { return SHAPES.filter(function (q) { return q[1] && Math.abs(Math.round(w * q[1]) - h) < 2; })[0]; }
+    // (As a step of its own, the paper before it and the paper after.)
+    function shape(by) { var w = ed.size().width; words.sized(function () { if (by) resize(Math.round(w * by), 0); else ed.grows(1); }).then(sync); }
+    function tallNow() {
+      var t = ed.tall && ed.tall(), s = ed.size(), at = t && ed.grows() !== 1 ? shapeOf(s.height, s.width) : null;
+      if (!ed.tall) return;
+      if (!grip && (t || paper.querySelector('.bl-edge'))) make();
+      if (grip) grip.hidden = !t;
+      $('blSizes').hidden = !t;
+      sizeBox.querySelector('label').textContent = t ? 'Letters' : 'Size';
+      if (!t) return;
+      [].forEach.call(sizeBox.querySelectorAll('.bl-shape'), function (b) { var on = b.getAttribute('data-tall') === '0' ? ed.grows() === 1 : !!at && +b.getAttribute('data-tall') === at[1]; b.setAttribute('aria-pressed', String(on)); });
+      grip.setAttribute('aria-valuemin', Math.round(100 * words.needs() / s.width)); grip.setAttribute('aria-valuemax', Math.round(100 * t.most / s.width)); grip.setAttribute('aria-valuenow', Math.round(100 * s.height / s.width));
+      grip.setAttribute('aria-valuetext', ed.grows() === 1 ? 'As tall as your words' : at ? at[0] : 'Taller than your words');
+    }
+    function make() {
+      var had = null, held = null;
+      // (In the page already, on a paper that opened on its words.)
+      grip = paper.querySelector('.bl-edge') || el('div', 'bl-edge', paper);
+      [['role', 'slider'], ['tabindex', '0'], ['aria-label', 'How tall the paper is'], ['aria-orientation', 'vertical']].forEach(function (a) { grip.setAttribute(a[0], a[1]); });
+      name = paper.querySelector('.bl-says') || el('span', 'bl-says', paper); name.setAttribute('aria-hidden', 'true');
+      grip.addEventListener('pointerdown', function (e) {
+        var t = ed.tall(), s = ed.size();
+        if (!t || !e.isPrimary || e.button) return;
+        e.preventDefault();
+        try { grip.setPointerCapture(e.pointerId); } catch (x) { /* it is followed all the same while it is on the edge */ }
+        // (A phone's keys go: what is pulled out is under them, and the paper stands where it did. With keys of its own somebody goes on writing.)
+        if (hands.matches) field.blur();
+        ed.drawers.open(null);
+        had = words.state(); held = { y: e.clientY, h: s.height, w: s.width, k: ed.frame.clientWidth / s.width, least: Math.min(words.needs(), t.most), most: t.most, to: s.height, at: null };
+        grip.classList.add('on');
+      });
+      grip.addEventListener('pointermove', function (e) {
+        if (!held || !e.isPrimary) return;
+        var h = Math.max(held.least, Math.min(held.most, held.h + (e.clientY - held.y) / held.k)), at = null;
+        SHAPES.forEach(function (q) { var to = Math.round(held.w * q[1]); if (q[1] && to >= held.least && to - held.most < 8 && Math.abs(to - h) * held.k < 10) at = q; });
+        held.at = at; held.to = at ? Math.round(held.w * at[1]) : Math.round(h);
+        ed.pull(held.to); words.fit();
+        if (at) name.textContent = at[0];
+        name.classList.toggle('on', !!at);
+      });
+      function done(e) {
+        if (!held) return;
+        var was = held; held = null;
+        grip.classList.remove('on'); name.classList.remove('on');
+        if (e.type === 'pointercancel' || was.to === was.h) { ed.grow(was.h, false, lay); return sync(); }
+        words.sized(function () { ed.grows(was.at ? 0 : was.to); ed.grow(was.to, false, lay); }, had).then(sync);
+      }
+      ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (k) { grip.addEventListener(k, done); });
+      // By its own keys: a step, a longer one, as tall as the words, and as tall as it goes.
+      grip.addEventListener('keydown', function (e) {
+        var t = ed.tall(), s = ed.size(), by = { ArrowDown: 12, ArrowUp: -12, PageDown: 80, PageUp: -80 }[e.key], h;
+        if (!t || !by && e.key !== 'Home' && e.key !== 'End') return;
+        e.preventDefault(); e.stopPropagation();
+        if (e.key === 'Home') return shape(0);
+        h = Math.min(t.most, Math.max(words.needs(), by ? s.height + by : t.most));
+        words.sized(function () { resize(Math.round(h), shapeOf(Math.round(h), s.width) ? 0 : Math.round(h)); }, null, 'paper').then(sync);
+      });
+    }
 
     /* ---- The drawers: among the editor's own, one open at a time. On a phone, in the keyboard's place ---- */
     var room = null;
@@ -353,6 +432,7 @@
     }
     function lay() {
       if (paper.hidden) return;
+      if (ed.sizing && ed.sizing()) return;      // (its edge alone is on its way: what is on it is where it will be, and this is asked again once it is there)
       stand();
       words.fit();
       paper.style.backgroundColor = ed.paper();
@@ -361,7 +441,10 @@
       if (under.lie !== [Math.round(ed.frame.clientWidth * d), Math.round(ed.frame.clientHeight * d)].join()) pale();
     }
     if (window.ResizeObserver) new ResizeObserver(lay).observe(paper);
-    if (window.MutationObserver) new MutationObserver(function () { if (side !== 1) return; words.refresh('paper').then(sync); paper.style.backgroundColor = ed.paper(); ground(grain); pale(); }).observe(ed.frame, { attributes: true, attributeFilter: ['class', 'style'] });
+    // (Its frame says when its colour is another; and when it is another size, which is lay's.)
+    var wore = '';
+    function worn() { return [ed.paper(), ed.grain ? ed.grain() : '', ed.frame.className].join('|'); }
+    if (window.MutationObserver) new MutationObserver(function () { if (side !== 1 || worn() === wore) return; wore = worn(); words.refresh('paper').then(sync); paper.style.backgroundColor = ed.paper(); ground(grain); pale(); }).observe(ed.frame, { attributes: true, attributeFilter: ['class', 'style'] });
 
     /* ---- Turned over ---- */
     var NAME = ['skribl', 'bloob'], aside = [ed.layer].concat(ed.along || []);      // the drawing's own, in its frame and out of it

@@ -95,7 +95,7 @@
 <script nonce="{{ csp_nonce }}">
 window.SkriblBloobKeep = function (ed) {
   var GOES = {{ (bloob_goes|default(false))|tojson }}, FIRST = {{ (words_first|default(false))|tojson }}, asked = FIRST;
-  var words = null, told = '', had = null, mine = false, comes = null, place = null, leans = null, up = false, due = 0, sent = true;
+  var words = null, told = '', had = null, grows = 0, door = false, mine = false, comes = null, place = null, leans = null, up = false, due = 0, sent = true;
   var way = null, making = null;      {# how they are written, and of which; and being made #}
   function real(b) { return b && typeof b === 'object' && typeof b.text === 'string' && b.text.trim() ? b : null; }
   function said(b) { return JSON.stringify([b.text, b.look]); }
@@ -112,7 +112,7 @@ window.SkriblBloobKeep = function (ed) {
   }
   {#- Which side its host wants up, of a paper that is here already (editor_compose.js): a door that draws never turns words
       alone to an empty drawing, which looked as if they had gone. #}
-  window.skriblSideFor = function (to) { if (window.skriblSide && (to === 'bloob' || !(words && ed.blank()))) skriblSide(to, true); };
+  window.skriblSideFor = function (to) { door = to === 'bloob' && !words && !up && ed.blank(); if (window.skriblSide && (to === 'bloob' || !(words && ed.blank()))) skriblSide(to, true); };
   {#- The words' side could not come (_skribl_sides.html). #}
   window.skriblSidesLate = function () { ed.say('Your Bloob didn\u2019t reach us. Check your connection and try again.'); };
   {#- (A save waits for a pause of a second or so, and somebody writing may not make one: so while they write there is
@@ -130,8 +130,9 @@ window.SkriblBloobKeep = function (ed) {
     side: function (on) { up = on; if (!on) { asked = false; rests(); } },
     {#- The drawing is the side it is met on. BUT ONE THAT IS ONLY WORDS OPENS ON THEM: a piece kept before a line was
         drawn came up as an empty drawing, its words a press away, and looked as if they had gone. #}
-    laid: function (b, open, says, was) {
+    laid: function (b, open, says, was, tall) {
       words = real(b);
+      grows = +tall > 0 ? +tall : 0;
       told = typeof says === 'string' ? says : '';
       if (typeof was === 'string') had = was;
       {#- (Whatever is not said to be for everybody is its maker's, as the server reads it. And back from a post, they
@@ -144,7 +145,7 @@ window.SkriblBloobKeep = function (ed) {
           theirs shows through, as it does when the pill turns it. And another begun there (New) is begun on the side that is up. #}
       if (FIRST && (asked || !open && up)) to = 'bloob';
       asked = false;
-      if (window.SkriblSides) { SkriblSides.put(words); SkriblSides.turn(to); } else if (window.skriblSide) skriblSide(to, true);
+      if (window.SkriblSides) { SkriblSides.put(words, to === 'bloob' && !words); SkriblSides.turn(to); } else if (window.skriblSide) skriblSide(to, true);
     },
     {#- (One from before copies said what it was, never touched, for all anybody knows.) #}
     over: function (d) {
@@ -152,7 +153,13 @@ window.SkriblBloobKeep = function (ed) {
       return { told: typeof d.toldWas === 'string' && (d.told || '') !== d.toldWas ? d.told : had, toldWas: had };
     },
     real: real,
-    said: function (slot) { return Object.assign(!words ? {} : slot && up ? { bloob: words, side: 'bloob' } : { bloob: words }, told ? { told: told } : {}, slot && had !== null ? { toldWas: had } : {}); },
+    {#- A PAPER THAT IS THE WORDS' ALONE (editor_bloob.js, THE PAPER'S SIZE) is as tall as they are: 1; or never less than a finger pulled it to: that
+        height; or a shape somebody picked: 0. Kept with them, and in a post with them. #}
+    {#- (A letter's size is kept as a share of the paper's shorter side, and that side is another: the letters are not.) #}
+    resized: function (by) { if (words && by !== 1) words = plus(words, { look: plus(words.look, { size: +(words.look.size * by).toFixed(6) }) }); },
+    door: function () { var was = door; door = false; return was; },
+    grows: function (to) { if (to !== undefined && to !== grows) { grows = to; if (words) stir(); } return grows; },
+    said: function (slot) { return Object.assign(words && grows ? { grows: grows } : {}, !words ? {} : slot && up ? { bloob: words, side: 'bloob' } : { bloob: words }, told ? { told: told } : {}, slot && had !== null ? { toldWas: had } : {}); },
     {#- A save that says nothing of them, from a page before there was a back, leaves a draft's as they are
         (skribl/drafts.py), where one that could not show them would lose them: so this page's own always says. #}
     always: function (d) { if (!d.bloob) d.bloob = null; if (!d.told) d.told = ''; return d; },
