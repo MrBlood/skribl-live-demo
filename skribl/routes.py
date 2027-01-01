@@ -35,6 +35,7 @@ from .moved import app_moving, send_on
 from .moving import MovingRefused
 from .moving import pack as moving_pack
 from .studiolink import page_studio
+from .describing import with_songs
 from .mediameta import STRIPPED, strip_payload
 from .storage import KEY_RE
 from .ratelimit import (_client_ip, _rate_commit_post, _rate_key, _rate_limited,
@@ -1508,12 +1509,33 @@ def register_routes(bp, *, index_route=False):
             # second one matters to a cache.
             resp.headers["Cache-Control"] = (
                 f"public, max-age={PUBLIC_MEDIA_MAX_AGE}")
+        elif content_type.startswith("audio/") and (viewer is None or _anybody_may(key)):
+            # A SONG ANYBODY MAY HEAR IS KEPT BY THE ONE WHO HEARD IT, AND ASKED
+            # ABOUT EVERY TIME: `no-cache` is "ask first", so what is above is
+            # asked again at every play, and a song taken back is a 404 as it
+            # always was; where the answer is still yes it is 304 and not three
+            # megabytes again. One only some may hear is kept by nobody.
+            resp.headers["Cache-Control"] = "private, no-cache"
         else:
             resp.headers["Cache-Control"] = "private, no-store"
         # Never let a stored blob be re-interpreted as something executable.
         resp.headers["X-Content-Type-Options"] = "nosniff"
         resp.headers["Content-Disposition"] = "inline"
-        return resp
+        # Named by what is in it, so the name is the ETag. AND A PIECE OF IT WHERE A
+        # PIECE IS ASKED FOR (206): an <audio> in Safari asks for the first two
+        # bytes before it asks for a song, and plays nothing from a server that
+        # answers with the whole.
+        resp.set_etag(key)
+        return resp.make_conditional(request, accept_ranges=True, complete_length=len(raw))
+
+    def _anybody_may(key):
+        """Whether somebody signed out may read any post with this in it, as a
+        picture is asked (PICTURE_KEPT): then its bytes are the whole world's already."""
+        refs = (session().query(SkriblPost)
+                .join(SkriblPostMedia, SkriblPost.id == SkriblPostMedia.post_id)
+                .filter(SkriblPostMedia.media_key == key)
+                .options(sa.orm.defer(SkriblPost.payload_json)).yield_per(100))
+        return any(ref.visible_to(None) for ref in refs)
 
     @bp.get("/api/skribls")
     def list_skribls():
@@ -1877,6 +1899,8 @@ def register_routes(bp, *, index_route=False):
         # Shallow-copy so we don't mutate the SQLAlchemy-tracked JSON column
         # (which could otherwise be flushed back to the DB on this GET).
         payload = dict(post.payload_json or {})
+        # ...its song in it, wherever that is kept (describing.with_songs).
+        payload = with_songs(payload)
         # A POST STORED BEFORE v321 still holds what strip_payload removes --
         # a photo's location, a file's name -- so it is removed on the way
         # out instead, with no migration to run and nothing for an operator to

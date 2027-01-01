@@ -21,6 +21,10 @@ carries a URL instead of a megabyte. Backends:
           into, not arrive by upgrade.
   local   Content-addressed files on disk, served by the blueprint. Right for a
           single-host deployment and for proving the path end to end.
+  database  SONGS IN A TABLE OF THEIR OWN, in the database that is there
+          (DatabaseStore): for a host with no folder that stays and no bucket to
+          pay for. Each song once, put away in the same transaction as its
+          drawing and gone with the last one it is in. What the Skribl site runs.
   s3      An S3-compatible bucket (S3Store, at the foot of this file). Objects
           are served through the app's own /media/<key>, NOT as bucket URLs, so
           the visibility check on that route still applies — see the note above
@@ -90,6 +94,13 @@ _TYPE_FOR_EXT = {
 }
 
 
+def said_type(data_url):
+    """What kind a data URL says it is ("audio/wav"), read EXACTLY as validation
+    reads it: stripped, and the MIME lowercased (F4, put_data_url)."""
+    header = data_url.strip().partition(",")[0]
+    return (header[5:].split(";")[0] or "application/octet-stream").strip().lower()
+
+
 _MEDIA_LABEL_RE = re.compile(
     r"^(?:frames\[(?P<frame>\d+)\]\.)?(?:(?P<slot>photo|music)\.data"
     r"|(?P<snap>baseSnapshot|thumbnailSmall|thumbnail))$")
@@ -110,6 +121,19 @@ class MediaStore:
 
     #: Set False by backends that leave the payload untouched.
     externalises = True
+    #: Set True by one whose bytes are kept in the host's own transaction
+    #: (DatabaseStore): they are there exactly when the post is, so there is
+    #: nothing to reserve and nothing for a sweep to find.
+    rides = False
+
+    def takes(self, content_type):
+        """Whether it keeps this kind ("audio/wav"). One it doesn't stays where
+        it is, in its drawing."""
+        return True
+
+    def let_go(self, keys):
+        """A post that held `keys` has let them go, in this transaction. Nothing to
+        do where a sweep collects what nobody holds."""
 
     def put_bytes(self, raw, content_type, key):        # pragma: no cover
         raise NotImplementedError
@@ -156,13 +180,15 @@ class MediaStore:
         # and served the validated bytes back as .bin/octet-stream, undoing
         # the MIME-parity fix one request at a time. The mapping key stays the
         # ORIGINAL string (externalise replaces by equality on it).
-        header, _, b64 = data_url.strip().partition(",")
-        content_type = (header[5:].split(";")[0] or "application/octet-stream")
-        content_type = content_type.strip().lower()
-        raw = base64.b64decode(b64, validate=False)
+        content_type = said_type(data_url)
+        raw = base64.b64decode(data_url.strip().partition(",")[2], validate=False)
         key = self.key_for(raw, content_type)
         self.put_bytes(raw, content_type, key)
         return self.url_for_key(key), key
+
+    def name_of(self, data_url):
+        """The key put_data_url would give it, with nothing put anywhere."""
+        return self.key_for(base64.b64decode(data_url.strip().partition(",")[2], validate=False), said_type(data_url))
 
 
 class InlineStore(MediaStore):
@@ -372,8 +398,13 @@ def externalise_payload(payload, store, iter_media):
 
     mapping = {}
     keys = set()
-    for value, _kind, _cap, _label in iter_media(payload):
-        if is_data_url(value) and value not in mapping:
+    wanted = list(dict.fromkeys(value for value, _kind, _cap, _label in iter_media(payload) if is_data_url(value) and store.takes(said_type(value))))
+    # IN THE ORDER OF THEIR NAMES where each is a row of this database, taken
+    # until the post is there (`rides`): two people posting the same two songs,
+    # one the other way round, would each have one and wait for the other's.
+    if getattr(store, "rides", False) and len(wanted) > 1:
+        wanted.sort(key=store.name_of)
+    for value in wanted:
             url, key = store.put_data_url(value)
             mapping[value] = url
             if key:
@@ -426,8 +457,179 @@ def externalise_payload(payload, store, iter_media):
 # Module level, not inside the function: models does not import storage, so
 # there is no cycle, and verify_seam.py's name resolution cannot see imports
 # hidden inside a function body — which is exactly what it is there to catch.
-from .models import SkriblPost, SkriblPostMedia, SkriblPendingMedia  # noqa: E402
+from .models import SkriblPost, SkriblPostMedia, SkriblPendingMedia, SkriblSong, session as _session  # noqa: E402
 import sqlalchemy as _sa  # noqa: E402
+from flask import current_app as _current_app, has_app_context as _has_app  # noqa: E402
+from sqlalchemy.dialects import postgresql as _postgresql, sqlite as _sqlite  # noqa: E402
+from sqlalchemy.orm import scoped_session as _scoped_session  # noqa: E402
+
+
+_songs_ready = weakref.WeakKeyDictionary()
+
+
+def songs_ready():
+    """Whether the songs' table is there (the revision after v331's c3e7b1a94d52),
+    cached per engine. Where it is not, every song stays in its drawing, as before."""
+    engine = _session().get_bind()
+    engine = getattr(engine, "engine", engine)
+    try:
+        hit = _songs_ready.get(engine)
+        if hit is None:
+            hit = _sa.inspect(engine).has_table(SkriblSong.__tablename__)
+            if hit:
+                _songs_ready[engine] = hit
+    except Exception:    # noqa: BLE001 -- a database that can't say is one that has not
+        return False
+    return bool(hit)
+
+
+class DatabaseStore(MediaStore):
+    """SONGS IN A TABLE OF THEIR OWN, EACH OF THEM ONCE (skribl_songs; the
+    owner's "Yes", Jan 1; FUTURE.md 6bq): for a host whose server has no folder
+    that stays, and that would rather not pay for a bucket.
+
+    IT IS THE SAME DATABASE, AND THAT IS WHAT IS DIFFERENT. The other two stores
+    are written to before a post's transaction ends and are not part of it, which
+    is why a post reserves what it is about to name (claim_media) and why a sweep
+    has to find what no post holds. Here the song is put away in the transaction
+    its drawing is (`rides`): both are there or neither is. And a song nobody
+    holds any longer goes as soon as the transaction that let it go is in (let_go),
+    so a host with no sweep keeps none, and what somebody takes back is taken back.
+
+    `takes`   the kinds it keeps: sound, unless it is told otherwise. A photo
+              stays in its drawing. () IS A SITE THAT READS AND PUTS NOTHING IN: what
+              is there is served, carried along by an edit and let go, and a new song
+              stays in its drawing. Run that first, for a while: then going back to
+              it from the one that keeps them loses nobody's song."""
+
+    rides = True
+
+    def __init__(self, url_builder, takes=("audio/",)):
+        self._url_builder = url_builder
+        self._kinds = tuple(takes)
+
+    def takes(self, content_type):
+        return content_type.startswith(self._kinds) and songs_ready()
+
+    def put_bytes(self, raw, content_type, key):
+        """One that is there already is only said to be wanted again, its bytes
+        not sent a second time. Either way its row is this transaction's until it
+        ends, which is how collect knows that somebody wants it."""
+        s, now = _session(), datetime.datetime.now(datetime.timezone.utc)
+        if s.execute(_sa.update(SkriblSong).where(SkriblSong.key == key).values(kept_at=now)
+                     .execution_options(synchronize_session=False)).rowcount:
+            return
+        make = {"postgresql": _postgresql, "sqlite": _sqlite}[s.get_bind().dialect.name].insert(SkriblSong)
+        s.execute(make.values(key=key, data=raw, size=len(raw), kept_at=now)
+                  .on_conflict_do_update(index_elements=[SkriblSong.key], set_={"kept_at": now}))
+
+    def url_for_key(self, key):
+        return self._url_builder(key)
+
+    def read(self, key):
+        """-> (bytes, content_type), or None. Key is validated by the caller."""
+        if not songs_ready():
+            return None
+        raw = _session().execute(_sa.select(SkriblSong.data).where(SkriblSong.key == key)).scalar_one_or_none()
+        return None if raw is None else (bytes(raw), _TYPE_FOR_EXT.get(os.path.splitext(key)[1].lower(), "application/octet-stream"))
+
+    def let_go(self, keys):
+        """A post that held `keys` has let them go, in the host's transaction. Each that no
+        post holds any longer goes AS SOON AS THAT IS IN (collect), in a moment of its own:
+        nothing of it where the host goes back on it after all.
+
+        NOT IN THE TRANSACTION ITSELF, which has a post's row and a drawing's in hand.
+        Asked there, two people taking back the last two drawings with one song each saw
+        the other's, and it stayed; made to wait for each other there, over two songs the
+        one and the other way round, one of them was refused (the cold reads, Jan 1)."""
+        s, keys = _session(), {k for k in keys or () if k}
+        if not keys or not songs_ready():
+            return
+        s = s.registry() if isinstance(s, _scoped_session) else s      # (the session itself: what is said on it is said of its own transactions)
+        if "skribl_let_go" not in s.info:
+            _sa.event.listen(s, "after_commit", self._it_is_in)
+            _sa.event.listen(s, "after_transaction_end", self._let_go_is_in)
+        s.info.setdefault("skribl_let_go", set()).update(keys)
+
+    def _it_is_in(self, s):
+        if not s.in_nested_transaction():      # (a savepoint's is not yet the whole)
+            s.info["skribl_gone"], s.info["skribl_let_go"] = s.info["skribl_let_go"], set()
+
+    def _let_go_is_in(self, s, _ended):
+        """ONCE THAT TRANSACTION HAS GIVEN ITS CONNECTION BACK, and not as it is committed: a
+        moment of its own wants one of its own, and where a host has no more of them than it
+        has threads, eight people each waited half a minute for another's (the cold read)."""
+        keys = s.info.pop("skribl_gone", None)
+        if not keys:
+            return
+        engine = s.get_bind()
+        try:
+            with getattr(engine, "engine", engine).begin() as its_own:
+                self.collect(its_own, keys)
+        except _sa.exc.SQLAlchemyError:      # (what was asked for is done, and is answered so: these go with the next)
+            if _has_app():
+                _current_app.logger.warning("skribl: %d song(s) nobody holds could not be let go; the next will take them", len(keys))
+
+    def collect(self, on, keys=(), stale=3600, dry_run=False):
+        """The songs that no post holds are gone, and their names: each of `keys`, and any
+        that nobody has put away again for `stale` seconds, which is one whose own moment
+        never came (the server stopped just then, or its post came to nothing). `on`: what
+        to ask, a connection or a session whose transaction is this one's alone.
+
+        ITS ROW IS TAKEN FIRST, AND THE QUESTION ASKED AGAIN SECOND, in a statement of its
+        own: asked once, PostgreSQL would answer from before a post somebody else has just
+        made, and delete the song under it. AND NOBODY IS WAITED FOR (SKIP LOCKED): a song
+        whose row somebody has is one they are posting in this very moment."""
+        unheld = ~_sa.exists().where(SkriblPostMedia.media_key == SkriblSong.key)
+        old = SkriblSong.kept_at < datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(seconds=max(0, stale))
+        q = _sa.select(SkriblSong.key).where(_sa.or_(SkriblSong.key.in_(sorted(keys)), old), unheld).order_by(SkriblSong.key)
+        if dry_run:
+            return on.execute(q).scalars().all()
+        there = on.execute(q.with_for_update(skip_locked=True)).scalars().all()
+        return sorted(on.execute(_sa.delete(SkriblSong).where(SkriblSong.key.in_(there), unheld).returning(SkriblSong.key)
+                                 .execution_options(synchronize_session=False)).scalars().all()) if there else []
+
+    def iter_keys(self):
+        for key, at in _session().execute(_sa.select(SkriblSong.key, SkriblSong.kept_at)) if songs_ready() else ():
+            yield key, _when(at)
+
+    def stat_key(self, key):
+        at = _session().execute(_sa.select(SkriblSong.kept_at).where(SkriblSong.key == key)).scalar_one_or_none() if songs_ready() else None
+        return None if at is None else _when(at)
+
+    def delete_key(self, key):
+        if songs_ready():
+            _session().execute(_sa.delete(SkriblSong).where(SkriblSong.key == key).execution_options(synchronize_session=False))
+
+
+def installed_store():
+    """The media store of the Skribl blueprint this app has registered, or None.
+
+    Found by ATTRIBUTE, not by the name "skribl", because a host may register
+    the blueprint under another name (`skribl/sweep.py` learned that already)."""
+    app = _current_app._get_current_object()
+    bp = app.blueprints.get("skribl") or next((b for b in app.blueprints.values() if hasattr(b, "skribl_media_store")), None)
+    return getattr(bp, "skribl_media_store", None)
+
+
+def drop_media(post_id):
+    """What a post holds of its media, let go: the rows that say so, and, where a
+    store keeps its bytes in this database, each song no other post has.
+
+    THE ROWS ARE DELETED HERE AND NOT LEFT TO THE CASCADE: deletion.py _drop_row
+    says why."""
+    s = _session()
+    store = installed_store() if _has_app() else None
+    keys = (s.execute(_sa.select(SkriblPostMedia.media_key).where(SkriblPostMedia.post_id == post_id)).scalars().all()
+            if getattr(store, "rides", False) else ())
+    s.query(SkriblPostMedia).filter(SkriblPostMedia.post_id == post_id).delete(synchronize_session=False)
+    if keys:
+        store.let_go(keys)
+
+
+def _when(at):
+    """A kept_at as a store's own clock says a time (SQLite hands it back with no zone)."""
+    return (at if at.tzinfo else at.replace(tzinfo=datetime.timezone.utc)).timestamp()
 
 
 class MediaClaimError(RuntimeError):
@@ -629,7 +831,7 @@ def backfill_media(store, session, iter_media, batch=100, after_id=0,
             payload = post.payload_json or {}
 
             pending = [v for v, _k, _c, _l in iter_media(payload)
-                       if is_data_url(v)]
+                       if is_data_url(v) and store.takes(said_type(v))]
             if not pending:
                 continue
             converted += 1
@@ -744,6 +946,21 @@ def sweep_orphans_report(store, session, older_than_seconds=86400, dry_run=True)
     list, which reported a deletion that did not happen. Failures are collected
     per key and the sweep continues; `removed` now means removed.
     """
+    if getattr(store, "rides", False):
+        # ITS OBJECTS ARE ROWS OF THE DATABASE THE POSTS ARE IN, AND THE STORE COLLECTS
+        # THEM ITSELF. There is no window between an object and its post to be
+        # old enough for: a song somebody is posting has its row taken, and is
+        # passed by. (Asked for its age as another store's is, one was deleted under
+        # the post that was putting it away again: the cold read, Jan 1.)
+        began = time.time()
+        listed = sum(1 for _ in store.iter_keys())
+        went = store.collect(session, stale=older_than_seconds, dry_run=dry_run)
+        if went and not dry_run:
+            session.commit()      # (its rows are this session's: a sweep is a job of its own, and nobody else ends its transaction)
+        return {"dry_run": bool(dry_run), "older_than_seconds": max(0, older_than_seconds), "removed": list(went), "removed_count": len(went),
+                "delete_errors": [], "delete_error_count": 0, "claims_pruned": 0, "duration_seconds": round(time.time() - began, 3),
+                "listed": listed, "skipped_foreign": 0, "skipped_young": 0, "skipped_referenced": listed - len(went), "skipped_reused": 0,
+                "skipped_claimed": 0, "skipped_unverified": 0, "chunks": 0}
     started = time.time()
     cutoff = started - max(0, older_than_seconds)
     removed = []

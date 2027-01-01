@@ -454,12 +454,24 @@ def create_app():
             "the site signs people in, but SKRIBL_CSRF_PROTECT is off, so Skribl "
             "is not told who they are: the Pad and Flip post as nobody until it is 1.")
 
-    # Media backend. 'inline' (default) is v131: base64 data URLs stay inside
-    # payload_json. 'local' externalises them to content-addressed files served
-    # by the blueprint. An S3 deployment subclasses MediaStore and passes it in.
+    # Media backend. 'database' (what this site runs) is each song once, in a
+    # table of its own, and everything else in its drawing (the owner's "Yes",
+    # Jan 1; storage.DatabaseStore). 'inline' is v131: base64 data URLs stay
+    # inside payload_json. 'local' externalises them to content-addressed files
+    # served by the blueprint. An S3 deployment subclasses MediaStore and passes it in.
+    #
+    # SONGS ARE PUT THERE ONCE SKRIBL_SONGS_ONCE IS 1. Until then what is in the
+    # table is read, carried along and let go, and a new song stays in its
+    # drawing: so the version before that is one this can go back to, and nobody's
+    # song is lost by it (FUTURE.md 6bq).
     media_store = None
-    _backend = os.environ.get("SKRIBL_MEDIA_BACKEND", "inline")
-    if _backend == "local":
+    _backend = os.environ.get("SKRIBL_MEDIA_BACKEND", "database")
+    if _backend == "database":
+        from flask import url_for
+        media_store = skribl.storage.DatabaseStore(
+            lambda key: url_for("skribl.media", key=key),
+            takes=("audio/",) if os.environ.get("SKRIBL_SONGS_ONCE", "0") == "1" else ())
+    elif _backend == "local":
         from flask import url_for
         media_store = skribl.storage.LocalDiskStore(
             os.environ.get("SKRIBL_MEDIA_ROOT",
@@ -487,7 +499,7 @@ def create_app():
         # Fail fast on an unknown value. (Outside review of v263, M3.)
         raise RuntimeError(
             f"Unknown SKRIBL_MEDIA_BACKEND {_backend!r}; expected one of "
-            f"'inline', 'local', 's3'.")
+            f"'database', 'inline', 'local', 's3'.")
 
     skribl.init_skribl(app, session=lambda: db.session,
                        url_prefix=url_prefix, static_url_path=static_url_path,

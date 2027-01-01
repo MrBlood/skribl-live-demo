@@ -104,11 +104,12 @@ import hmac
 
 import sqlalchemy as sa
 
-from .models import (SkriblPost, SkriblPostMedia, SkriblReport, normalise_user_id,
+from .models import (SkriblPost, SkriblReport, normalise_user_id,
                      session, visibility_held, visibility_values)
 from .bloobs import drop_bloob
 from .papers import drop_paper
 from .pictures import drop_pictures
+from .storage import drop_media
 
 
 def hash_delete_token(token):
@@ -277,10 +278,11 @@ def hold_newest(post, leaving=False, itself=False):
     THE NEWEST VERSION'S ROW COMES BEFORE THE EARLIER ONES', everywhere. So one that was
     waited for and found changed is let go of again before the newest is asked for:
     somebody changing that one, or taking it back, wants this one next, and each
-    would wait for the other.
+    would wait for the other. (And a drawing's row before its songs': storage.DatabaseStore.)
 
     `leaving`: the drawing is being taken back, so nothing may even be being written down
-    about it (FOR UPDATE). Else FOR NO KEY UPDATE, which a row that only names it does
+    about it (FOR UPDATE), and a song on its way out of it is waited for and seen, or it
+    would be there with no drawing holding it. Else FOR NO KEY UPDATE, which a row that only names it does
     not have to wait for."""
     s, how = session(), {} if leaving else {"key_share": True}
     post_id, newer = post.id, post.replaced_by
@@ -332,7 +334,8 @@ def delete_post(public_id, *, author_id=None, require_author=True,
     # SkriblPost.replaced_by): the same drawing, as it was before it was
     # changed. Each names the newest, so one indexed read finds them all.
     for earlier in (session().query(SkriblPost)
-                    .filter(SkriblPost.replaced_by == post.public_id).all()):
+                    .filter(SkriblPost.replaced_by == post.public_id)
+                    .order_by(SkriblPost.id).with_for_update().all()):
         _drop_row(earlier)
     _drop_row(post)
     return public_id
@@ -367,9 +370,7 @@ def _drop_row(post):
     # every mounting path, which is worth more than being clever about which
     # configurations need it. verify_deletion.py section 3 runs it with the
     # pragma explicitly OFF.
-    (s.query(SkriblPostMedia)
-     .filter(SkriblPostMedia.post_id == post.id)
-     .delete(synchronize_session=False))
+    drop_media(post.id)
     # The reports on it go too (v304): the FK says CASCADE, and the note above
     # says why that is not relied on -- verify_deletion.py section 3 runs this
     # with the pragma OFF and pins a report row gone with its post.

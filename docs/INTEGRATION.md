@@ -2907,6 +2907,45 @@ mechanism differs because the failure mode does.
   small, single-file deployments; it is not the recommended shape for scale,
   but it is correct.
 
+### Songs in your own database, each once
+
+A drawing's music is most of what it weighs, and by default it is inside it, so a
+song under five drawings is there five times. `DatabaseStore` keeps the sound in a
+table of Skribl's own (`skribl_songs`), a row a song, named by what is in it: for a
+host with no folder that stays (a container) and no bucket.
+
+```python
+from flask import url_for
+from skribl.storage import DatabaseStore
+init_skribl(app, ..., media_store=DatabaseStore(lambda key: url_for("skribl.media", key=key)))
+```
+
+In the database a drawing then names its song. **Whoever is handed the drawing is
+handed it as ever, with the sound in it** (Skribl's own addresses, `read_payload`,
+`bloob_drawing`), so no player, no editor and nothing of yours has to know. (By
+itself it is at `/media/<key>`, for whoever may see a drawing it is in.) It differs
+from a folder and a bucket in one more thing, and you gain by it: **the song is written in your transaction,
+with its post.** Both are there or neither is, nothing has to be reserved, and a song
+goes with the last drawing it is in: as soon as your transaction is in, in a moment of its
+own (your session's `after_commit`), and never where you roll back. Nobody is waited for: a
+song somebody else is posting just then is passed by, and if their post comes to
+nothing it goes with the next one let go, an hour on (or with `skribl.sweep --delete`,
+if you run it). Photos stay in their drawings;
+`takes=("audio/", "image/")` would keep both.
+
+**Skribl takes its rows in one order: a drawing first, its newest version before the
+earlier ones, and then its songs, by their names.** If you hold a lock on a
+`skribl_posts` row of your own accord, take it before you call anything of Skribl's.
+
+**Going over to it, in two steps**, so that you can go back. Run it first with
+`takes=()`: it puts nothing in the table, and reads, carries along and lets go of
+what is there. Then with sound. Should you have to go back from the second to the
+first, every song posted meanwhile still plays. **Never go back past the first, to a
+Skribl that has no such table, once there is a song in it**: a drawing whose song is
+there is silent in it, and a change saved there loses the song. Drawings from before
+keep their songs inside them until `skribl.backfill_media` moves them out. The
+standalone app does this by `SKRIBL_SONGS_ONCE=1`. (`harness/verify_songsonce.py`.)
+
 ### LocalDiskStore temp files
 
 Writes go to a unique `*.part` and rename into place; ordinary write failures
@@ -2925,7 +2964,7 @@ All are arguments to `create_blueprint()` / `init_skribl()` unless noted.
 | `static_url_path` | `/static/skribl` | Where Skribl's own JS/CSS is served. |
 | `current_user_id` | anonymous (`None`) | Callable returning your user id, or None. **Any type** — integers, UUIDs, ULIDs, OAuth subjects and emails all work; Skribl stores the `str()` of it, up to 255 characters, and only ever compares it for equality. Decides post authorship and who a visibility policy is asked about. |
 | `csrf` | `None` | Your CSRF triple, if you use one. |
-| `media_store` | inline | An object storing media out of the payload. See `skribl/storage.py`. |
+| `media_store` | inline | An object storing media out of the payload: your database (`DatabaseStore`, above), a folder, a bucket. See `skribl/storage.py`. |
 | `index_route` | `False` | Register `GET /`. Standalone sites only. |
 | `player_target` | `_blank` | Where the three "watch it" paths send the viewer. See below. |
 | `home_url` | `None` | Your site, for "Back to …" once a drawing has posted. See below. |
@@ -3883,8 +3922,8 @@ is refused.
 
 ## Database and migrations
 
-Skribl ships Alembic migrations for its own twelve tables (`skribl_posts`,
-`skribl_post_media`, `skribl_post_pictures`, `skribl_post_papers`, `skribl_post_bloobs`, `skribl_rate_events`, `skribl_idempotency`,
+Skribl ships Alembic migrations for its own thirteen tables (`skribl_posts`,
+`skribl_post_media`, `skribl_songs`, `skribl_post_pictures`, `skribl_post_papers`, `skribl_post_bloobs`, `skribl_rate_events`, `skribl_idempotency`,
 `skribl_pending_media`, `skribl_reports`, `skribl_views`, `skribl_drafts`, `skribl_papers`). Two supported
 approaches:
 

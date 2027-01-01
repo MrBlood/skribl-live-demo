@@ -60,14 +60,14 @@ import json
 import re
 import secrets
 
-from flask import current_app
+from flask import current_app, has_app_context
 from sqlalchemy.exc import IntegrityError
 
-from .core import MAX_CAPTION_CHARS, MAX_TITLE_CHARS, MEDIA_CLAIM_TTL
+from .core import MAX_CAPTION_CHARS, MAX_TITLE_CHARS, MEDIA_CLAIM_TTL, resolve_request_limit
 from .bloobs import BloobRefused, check_bloob, drop_bloob, keep_bloob, kept_for, move_bloob
 from .models import (SkriblIdempotency, SkriblPost, SkriblPostMedia,
                      SkriblPendingMedia, SkriblReport, SkriblView,
-                     normalise_user_id, session, visibility_values)
+                     normalise_user_id, session, visibility_values, SkriblSong)
 from .deletion import SkriblNotFound, hash_delete_token, in_hand
 from .mediameta import STRIPPED, strip_payload
 from .deletion import SkriblRefused
@@ -75,7 +75,7 @@ from .papers import drop_paper, keep_paper, paper_draws_ready, paper_tune_ready
 from .wrapping import check_paper, check_tune, paper_recording, without_fade
 from .pictures import clean_sharp, drop_pictures, keep_pictures
 from .telling import ToldRefused, check_told, inks_of
-from .storage import _MEDIA_LABEL_RE, claim_media, externalise_payload, pending_media_ready
+from .storage import _MEDIA_LABEL_RE, claim_media, drop_media, externalise_payload, installed_store, pending_media_ready
 from .validation import (_iter_media_items, _payload_has_audio,
                          _payload_canvas, _payload_kind, _payload_pages,
                          _payload_line, _payload_sittings, _payload_ground, _payload_on_photo,
@@ -85,22 +85,14 @@ from .validation import (_iter_media_items, _payload_has_audio,
 
 
 def _installed_media_store():
-    """The media store of the registered Skribl blueprint.
-
-    Found by ATTRIBUTE, not by the name "skribl", because a host may register
-    the blueprint under another name — `skribl/sweep.py` learned that already
-    and this is the same lookup, deliberately. The alternative (defaulting to a
+    """The media store of the registered Skribl blueprint (storage.installed_store),
+    and an error where there is none. The alternative (defaulting to a
     fresh InlineStore) is worse than failing: photos and audio would be inlined
     into the JSON column on the host's path while the endpoint externalised
     them to disk, so two posts made the same afternoon would be stored two
     different ways and only one of them sweepable.
     """
-    app = current_app._get_current_object()
-    bp = app.blueprints.get("skribl")
-    if bp is None:
-        bp = next((b for b in app.blueprints.values()
-                   if hasattr(b, "skribl_media_store")), None)
-    store = getattr(bp, "skribl_media_store", None) if bp is not None else None
+    store = installed_store()
     if store is None:
         raise RuntimeError(
             "skribl.create_post: no Skribl blueprint is registered on this "
@@ -493,7 +485,10 @@ def create_post(payload, *, author_id=None, media_store=None,
     # to the store.
     if media_store is None:
         media_store = _installed_media_store()
-    stored_payload, media_keys = externalise_payload(
+    # (Songs kept in this database are put there WITH the post, in the savepoint it
+    # is made in, below: one that comes to nothing leaves none, whatever stopped it.)
+    rides = getattr(media_store, "rides", False)
+    stored_payload, media_keys = (payload, []) if rides else externalise_payload(
         payload, media_store, _iter_media_items)
 
     # Reserve the objects we just wrote BEFORE the association commits (H3).
@@ -528,7 +523,10 @@ def create_post(payload, *, author_id=None, media_store=None,
     # helper's failure mode: claim_media raises on a real failure, returns 0
     # only for its designed no-ops, and a short count is refused here whatever
     # the reason for it.
-    if media_keys:
+    # (One that rides in this very transaction needs none: it is there when the
+    # post is. And SQLite, whose one writer this transaction now is, would keep
+    # the claim's own connection waiting: storage.DatabaseStore.)
+    if media_keys and not rides:
         bind = session().get_bind()
         wanted = len(dict.fromkeys(k for k in media_keys if k))
         try:
@@ -594,6 +592,8 @@ def create_post(payload, *, author_id=None, media_store=None,
             # rolling back to the savepoint discards only this attempt's rows,
             # never whatever the host has pending on the same session.
             with session().begin_nested():
+                if rides:
+                    stored_payload, media_keys = externalise_payload(payload, media_store, _iter_media_items)
                 post = SkriblPost(
                     public_id=candidate,
                     # ANONYMOUS (None) when the caller has no author — not 1,
@@ -762,14 +762,29 @@ def _carried_media(old, payload, media_store):
     return payload, carried
 
 
+def _weigh_carried(carried, payload, media_store):
+    """A CHANGE MAY NAME A SONG IT HAS IN NO MORE PLACES THAN IT COULD HAVE SENT IT.
+    Where songs are kept once, whoever is handed the drawing is handed the song in
+    every place that names it (describing.with_songs): a hundred pages that name one
+    of three megabytes, in a change of two hundred kilobytes, were four hundred
+    megabytes for anybody who asked for it (the cold read, Jan 1). So it is weighed
+    as it will be handed out, against what a request may be: a drawing that could
+    never have been posted is not made by changing one."""
+    if not carried or not getattr(media_store, "rides", False):
+        return
+    sizes = dict(session().query(SkriblSong.key, SkriblSong.size).filter(SkriblSong.key.in_({k for _l, _a, k in carried})).all())
+    weight = sum(-(-sizes.get(key, 0) // 3) * 4 for _label, _address, key in carried)
+    limit = resolve_request_limit(current_app.config.get("MAX_CONTENT_LENGTH") if has_app_context() else None)
+    if weight and weight + len(json.dumps(payload)) > limit:
+        raise SkriblRejected("This drawing is too big with its music on so many pages. Put it on fewer of them, and try again.")
+
+
 def _empty_version(row):
     """An earlier version nobody's row names: its drawing, pictures, paper
     and media let go (the sweeper collects bytes nothing else holds), the
     row kept so its old link still finds the newest. (Its words have gone to
     the newest already, or gone: replace_post.)"""
-    (session().query(SkriblPostMedia)
-     .filter(SkriblPostMedia.post_id == row.id)
-     .delete(synchronize_session=False))
+    drop_media(row.id)
     drop_pictures(row.id)
     drop_paper(row.id)
     row.payload_json = {}
@@ -813,8 +828,8 @@ def replace_post(public_id, payload, *, author_id=None, delete_token=None,
                    answered); else it is emptied (_empty_version).
 
     Flushes; never commits. Returns ReplacedPost."""
-    # (In hand before anything of it is copied. Where two change it at once it is the one
-    # somebody has just made of it: the last one kept is what it is.)
+    # (In hand before anything of it is copied, its row before its songs. Where two change it at once
+    # it is the one somebody has just made of it: the last one kept is what it is.)
     old = in_hand(public_id, author_id=author_id, require_author=require_author, delete_token=delete_token)
     if old.visibility == SkriblPost.WITHHELD:
         raise SkriblRefused("This drawing was taken down, so it can't be changed.")
@@ -833,6 +848,7 @@ def replace_post(public_id, payload, *, author_id=None, delete_token=None,
         payload["caption"] = old.caption
     said = bloob and "bloob" in payload
     described = bloob and "told" in payload and not ("toldWas" in payload and (payload["told"] or "") == (payload["toldWas"] or ""))
+    _weigh_carried(carried, payload, media_store)
     made = create_post(payload, author_id=old.user_id, media_store=media_store, bloob=bloob)
     new = made.post
     # WHAT IT SHOWS, by the same rule: a change that says nothing of it leaves

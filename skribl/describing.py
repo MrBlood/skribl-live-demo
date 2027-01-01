@@ -48,7 +48,7 @@ import sqlalchemy as sa
 from .core import HOT_DAYS
 from .creation import _installed_media_store
 from .mediameta import STRIPPED, strip_payload
-from .storage import _MEDIA_LABEL_RE, KEY_RE, is_data_url
+from .storage import _MEDIA_LABEL_RE, KEY_RE, installed_store, is_data_url
 from .validation import _iter_media_items
 from .bloobs import GROUNDS, bloob_shown, bloobs_ready, columns as bloob_columns, in_front, place_of, says
 from .models import (SkriblPost, SkriblPostBloob, SkriblPostPaper, SkriblPostPicture, SkriblView, apply_feed_filter,
@@ -287,7 +287,8 @@ def read_payload(public_id, *, viewer_id=None, inline_media=False):
                   The store keeps content once, so posting them again costs no
                   more room. The picture of the paper a take began on
                   (baseSnapshot) is left as it is. One that cannot be read is
-                  left as its address."""
+                  left as its address. (A song kept in this database comes as
+                  data either way: with_songs.)"""
     if not isinstance(public_id, str) or not public_id or len(public_id) > 32:
         return None
     post = session().query(SkriblPost).filter_by(public_id=public_id).first()
@@ -302,7 +303,8 @@ def read_payload(public_id, *, viewer_id=None, inline_media=False):
     payload.pop("thumbnailSmall", None)
     if inline_media:
         _inline_media(payload)
-    return payload
+        return payload
+    return with_songs(payload)
 
 
 def line_of(payload):
@@ -319,15 +321,36 @@ def line_of(payload):
     return _payload_line(payload) if isinstance(payload, dict) else None
 
 
-def _inline_media(payload):
+def with_songs(payload):
+    """`payload` with its song in it, where the song is kept in a table of this
+    database (storage.DatabaseStore): WHOEVER IS HANDED A DRAWING IS HANDED IT AS
+    IT ALWAYS WAS, the sound inside, so that a player, an editor, a file somebody
+    keeps and a page with no signal never have to know that it is kept once. What
+    this changes it copies on its way down: the rest is the caller's own (a row's
+    drawing, which must not be written back)."""
+    if not getattr(installed_store(), "rides", False):
+        return payload
+    def sung(part):
+        return dict(part, music=dict(part["music"])) if isinstance(part, dict) and isinstance(part.get("music"), dict) else part
+    payload = dict(sung(payload))
+    if isinstance(payload.get("frames"), list):
+        payload["frames"] = [sung(f) for f in payload["frames"]]
+    _inline_media(payload, "music")
+    return payload
+
+
+def _inline_media(payload, only=None):
     """Each photo's and song's address in Skribl's store, in `payload`, back
-    as a data URL (read_payload's inline_media), in place."""
+    as a data URL (read_payload's inline_media), in place. `only`, one of them
+    ("music")."""
     store = _installed_media_store()
     if not callable(getattr(store, "read", None)):
         return
     for value, _kind, _cap, label in list(_iter_media_items(payload)):
         pm = _MEDIA_LABEL_RE.match(label)
         if pm is None or pm.group("snap") or not isinstance(value, str) or not value or is_data_url(value):
+            continue
+        if only and pm.group("slot") != only:
             continue
         key = value.split("?", 1)[0].rstrip("/").rsplit("/", 1)[-1]
         if not KEY_RE.match(key):

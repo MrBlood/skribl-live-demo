@@ -83016,3 +83016,33 @@ THE CHECK'S "HAS IT STOPPED?" ADDED THE SCROLL TO WHERE THE DRAWER STANDS ON THE
 AND AGAIN after #1677 (53185192393, the other lane: 107, and 116 at rest), before the mend was in. `--glide 160` brings those very numbers out of the old check, and none out of the mended one.
 
 LEARNED: OF TWO NUMBERS THAT SHOULD BE ONE, ASK WHICH IS THE ODD ONE before saying which was to blame.
+
+## After v331 -- Each song kept once: somewhere to keep it (Jan 1, 9 to about 11 AM; THE OWNER: "Yes", about 8:55, to "Shall I make Blooby keep each song once, right after drawing back on a Bloob?")
+
+THE FIRST OF TWO HALVES, AND NOBODY SEES IT. A song can have a row of its own now, named by what is in it, and a drawing names its song instead of holding it (`skribl/storage.py` DatabaseStore, `skribl_songs`). Nothing is put there yet: this is the version the second half can go back to. FUTURE.md 6bq has the whole of it, with what is left.
+
+WHY TWO. Once a drawing only names its song, a version of Blooby that doesn't know the songs' table plays it silent. So the one that knows the table goes in first and stands a while, and the one that fills it after.
+
+WHOEVER IS HANDED A DRAWING IS HANDED IT AS EVER, ITS SONG IN IT. The plan had been to hand out the song's address, which Skribl does for a folder or a bucket. Followed through every place that carries a song from one drawing to the next, it would have been silent in three of them (a link's page played before its song had come, a Flip changed, a file somebody saved), and each of those would have had to learn. So the song is put back as the drawing leaves the server: the answer is today's to the byte, and nothing outside the server knows. Handing out the address is quicker to watch, and is its own step, with the owner's say (6bq, 3).
+
+CAL'S PICKS, none of them anything they would see:
+- IN THE DATABASE AND NOT IN A FOLDER OR A BUCKET. Skribl could do the other two already, for other sites. Blooby's server has no folder that stays, and a bucket is a bill. AND IT IS BETTER FOR BEING THERE: a song is written in the very moment its drawing is, so neither is ever there without the other; the other two need a reservation before and a sweep after.
+- A SONG GOES WITH THE LAST DRAWING IT IS IN, at once. What somebody takes back is taken back.
+- SONGS AND NOTHING ELSE. A photo stays in its drawing.
+- WHO MAY HEAR ONE: whoever may see a drawing it is in. The same question a drawing's own address asks, and it was there already.
+- (For that later step, a song asked for by itself is kept by the phone that heard it and asked about at every play; one only its maker may hear is kept by nobody, as a picture is.)
+
+WHAT WAS FOUND: SOMEBODY TAKING BACK THE LAST DRAWING WITH A SONG, IN THE VERY MOMENT SOMEBODY ELSE POSTS IT. Asked in one question, "delete it if nobody has it", PostgreSQL answers from before the other's post and the song is gone under it. So its row is taken first, which waits for them, and only then is it asked. Made to happen both ways round on a PostgreSQL 16 here (`verify_songsonce` 4), and red with the one question.
+
+READ COLD, AND HELD FOR IT (10:04 to 10:46 AM; a helper given the code and what it is for, and none of Cal's reasons). It made nine things happen that no row had asked about; whole, with its scripts, in `harness/lab/songs-coldread` on `cal/lab-iphone-engine`. Nothing was lost in any. What was in this half is mended here, before it goes in:
+- ONE ORDER: a drawing's row first, its newest version before the earlier ones, and then its songs, by their names. A change took the song and then the drawing, and a play (in the second half) the drawing and then the song, so each could have what the other wanted and the database refused one of them: with six people at it, 16 of 668 saves. A person leaving, eight times in sixteen.
+- NOTHING STAYS THAT NOBODY HOLDS: a post that comes to nothing puts its song in the savepoint it is made in; a drawing taken back is taken first, so a song being moved out of it that moment is seen; a sweep asks the store.
+- A CHANGE IS WEIGHED AS IT WILL BE HANDED OUT: a hundred pages naming one song, in 200 KB, were a 400 MB answer.
+
+AND READ COLD AGAIN (11:19 to 11:57 AM), since the mends of a cold read are read cold: eight of the nine were gone, and the mends had brought in five of their own. Half of them had nothing to do with songs and were live: they went in first, by themselves ("Two tabs, one post"). The rest was ONE QUESTION ASKED TOO EARLY, AND THREE WAYS IN ONE DAY. Who still has this song? At 9 AM it waited for whoever had it, and two people over two songs stopped each other. At 11 it passed by whoever had it, and the last two drawings with one song, taken back at once, each saw the other's: it stayed, 12 times in 41. Both asked in the middle of taking a drawing back, with a post and a drawing in hand, when nobody can know. IT IS ASKED ONCE THAT IS IN, on a connection of its own, with nothing in hand (`let_go`, `collect`). Nobody waits, nobody is refused, and whoever is last sees that they are: 0 in 110. And it took a mend of the morning's out again: a person leaving no longer needs all their drawings in hand first (`hold_author`, which was never in), 29 of 29 under a crowd without it.
+
+AND A THIRD TIME (2:52 to 3:04 PM; `harness/lab/songs-coldread`, THIRD.md, on `cal/lab-iphone-engine`), the place being new: NO WAY TO LOSE A SONG, TO PLAY A DRAWING SILENT, OR TO HEAR ONE THAT ISN'T YOURS, as it runs or with songs in the table; the minute of a deploy and the way back with them. One thing to mend, and not on Blooby: the moment of its own wanted a second connection while the request still had its first, so where a host has no more of them than it has threads, eight Deletes at once waited thirty seconds each. It is asked once that one is back. And five things no row had asked: that a song that can't be let go just then is nobody's trouble; an iPhone's own recording, which is no WAV, as every song in the suite had been; a song that is the whole drawing's and not a page's; one sent back to the Studio; and that connection.
+
+CHECKED. `verify_songsonce`: 47 rows on PostgreSQL, 37 of them on SQLite too; eighteen breaks, each red. One got past at first: two songs let go in one go, where the row about a person leaving had given them one that was only theirs.
+
+LEARNED: WHEN A THIRD MEND OF ONE LINE IS WANTED, IT IS THE PLACE THAT IS WRONG, and not the line. And CAL'S OWN ROWS WERE ALL FROM ONE ADDRESS, so no play was ever counted beside a save, and the worst of them could not show. And each of them asked whether the song was safe; none had asked whether anybody was REFUSED.
