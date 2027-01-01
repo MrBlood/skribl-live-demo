@@ -1,7 +1,7 @@
 import XCTest
 
 struct PaperSaid: Decodable {
-  var here = false, side = "", grows = -1, text = "", tall = -1.0, wide = -1.0, top = -1.0, tops: [Double] = [], name = "", view = 0, slip = -1.0, edge: [Double] = [], lines: [Double] = [], scroll = -1, focus = false, over = 99, errs: [String] = ["nothing said"]
+  var here = false, side = "", grows = -1, text = "", tall = -1.0, wide = -1.0, top = -1.0, tops: [Double] = [], name = "", view = 0, slip = -1.0, edge: [Double] = [], lines: [Double] = [], scroll = -1, tools = -1.0, focus = false, over = 99, errs: [String] = ["nothing said"]
 }
 
 /// A Bloob's paper, as tall as its words (Dec 31), on Apple's own iPhone: written on with its own keys, and its lower edge pulled by a finger while they are up.
@@ -23,7 +23,17 @@ final class Paper: XCTestCase {
     tell("NOT  waited for " + what + ": " + raw().prefix(900)); return says()
   }
   func expect(_ ok: Bool, _ w: String) { tell((ok ? "ok   " : "NOT  ") + w) }
-  func open(_ path: String) { app.terminate(); app.launchEnvironment["LAB_URL"] = site + path; app.launchEnvironment["LAB_SCRIPT"] = script; app.launch(); until("the words' side", 90) { $0.here && $0.side == "bloob" }; rest(0.8) }
+  func open(_ path: String) { app.terminate(); app.launchEnvironment["LAB_URL"] = site + path; app.launchEnvironment["LAB_SCRIPT"] = script; app.launch(); let s = until("the words' side", 90) { $0.here && $0.side == "bloob" }
+    // (And on the glass: the page says it is there while Blooby's opening is still over it, and a finger then touches that.)
+    let t = Date(); while Date().timeIntervalSince(t) < 40 { if cream(s.top) { break }; rest(0.2) }
+    tell("on the glass \(String(format: "%.1f", Date().timeIntervalSince(t))) s after the page said so"); rest(0.6) }
+  /// The paper's own color, near its top edge, on the glass itself.
+  func cream(_ top: Double) -> Bool {
+    guard let g = XCUIScreen.main.screenshot().image.cgImage else { return false }
+    let k = Double(g.width) / 402, x = Int(201 * k), y = Int((top + 14 + bar) * k); guard let cut = g.cropping(to: CGRect(x: x, y: y, width: 1, height: 1)) else { return false }
+    var d = [UInt8](repeating: 0, count: 4); let c = CGContext(data: &d, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+    c.draw(cut, in: CGRect(x: 0, y: 0, width: 1, height: 1)); let r = abs(Int(d[0]) - 246), e = abs(Int(d[1]) - 242), u = abs(Int(d[2]) - 234); return r < 9 && e < 9 && u < 9
+  }
   func at(_ x: Double, _ y: Double) -> XCUICoordinate { app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: x, dy: y + bar)) }
   func pull(_ by: Double, _ v: CGFloat = 150, hold: Double = 0.5) { let e = says().edge; if e.count != 2 { tell("NOT  no edge to pull"); return }; at(e[0], e[1]).press(forDuration: 0.1, thenDragTo: at(e[0], e[1] + by), withVelocity: XCUIGestureVelocity(v), thenHoldForDuration: hold) }
   func near(_ a: Double, _ b: Double, _ by: Double) -> Bool { let d: Double = a - b; return abs(d) <= by }
@@ -38,6 +48,10 @@ final class Paper: XCTestCase {
     app.typeText("\nIt keeps the grass down\nwhere they were.\nLeave a light on."); rest(0.9); s = says(); shot("a4-six")
     let grew: Bool = s.tall > a.tall + 40, same: Bool = s.top == a.top
     expect(grew && same, "six make it taller, and its top has not moved: \(s.tall), \(s.top), every top it has had \(s.tops)")
+    // The line being written is over the tools, and its caret is there (it comes and goes: four looks at it).
+    for n in 1...4 { shot("a5-caret\(n)"); rest(0.17) }
+    app.typeText("\nI am nearly home.\nThe kettle is on\nand so is the moon."); rest(0.9); s = says(); shot("a6-nine"); let low: Double = s.lines.last ?? 999, over: Bool = low < s.tools && s.tools < 420
+    expect(over, "nine lines: the last stands at \(low), over the tools at \(s.tools), the paper \(s.tall) tall"); expect(s.top == a.top && s.scroll == 0 && s.slip == 0, "...and nothing has slid: \(s.top), \(s.scroll), \(s.slip)")
   }
   func test2Pulled() {
     open("/skribl-pad?side=bloob&fresh"); at(201, 190).tap(); until("its keys") { $0.focus && $0.view < 620 }; rest(0.8); app.typeText("The hill remembers\neveryone who sat on it\nand watched the moon."); rest(0.8); let a = says(); shot("b1-before")
