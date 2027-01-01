@@ -1195,13 +1195,15 @@ function wordsWaiting(){
    copy brought is said again.) */
 const bloob = ((ed, b = null) => Object.assign({ goes: false, kept: () => b, laid: (x) => { b = x || null; }, typed: (x) => { b = x; ed.save(); }, real: (x) => x || null,
   said: () => (b ? { bloob: b } : {}), always: (d) => d, small: () => null, rests() {}, side() {}, again() {}, ready: () => Promise.resolve(), into: (p) => p,
-  told: () => '', tell() {}, over: (d) => ({ told: d.told }),
+  told: () => '', tell() {}, over: (d) => ({ told: d.told }), front: () => 'skribl', alone: () => false,
   stays() { return !!this.kept(); } }, window.SkriblBloobKeep && window.SkriblBloobKeep(ed)))({
   // (New's way back would write over them, and has no end: a line drawn ends it too.)
   save: () => { if(clearFramesBackup && clearFramesBackup.media) invalidateClearUndo(); scheduleSave(); },
   soon: () => { if(_flipDirty) saveWhenLifted(); },
   // (No line, no photo, no song, nor one still on its way back.)
   blank: () => !frames.some(f => f.strokes.length) && !flipHasMedia(),
+  bare: () => !frames.some(f => f.strokes.length) && !bgImage && !pendingPhotoMeta,
+  began: () => (flipTakes[0] || {}).at,
   say: (words) => chip(words)
 });
 // Their side is the one that is up: the pages are out of sight, so no key is theirs, and Play is not.

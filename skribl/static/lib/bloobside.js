@@ -572,13 +572,12 @@
       return words.refresh('post').then(function () { var w = words.writing(); back(); return w; }, function (e) { back(); throw e; });
     }
 
-    // This side as it stands, w px wide: its paper, its grain and the first of its words.
+    // This side as it is posted, w px wide: its paper, its grain and the first of its words.
     function picture(w) {
-      var o = ed.size(), c = document.createElement('canvas'), g = document.createElement('canvas'), x = c.getContext('2d');
-      c.width = w; c.height = Math.round(w * o.height / o.width);
+      var o = ed.size(), c = document.createElement('canvas'), key = ed.grain && window.SkriblGrain ? ed.grain() : '', x = c.getContext('2d');
+      c.width = w; c.height = Math.round(w * words.posted().tall / o.width);
       x.fillStyle = ed.paper(); x.fillRect(0, 0, c.width, c.height);
-      ground(g);
-      if (!g.hidden && g.width) x.drawImage(g, 0, 0, c.width, c.height);
+      if (key) ['under', 'over'].forEach(function (k) { x.save(); x.scale(w / o.width, w / o.width); window.SkriblGrain.draw(x, key, k, o.width, c.height * o.width / w, ed.paper()); x.restore(); });
       x.scale(w / o.width, w / o.width);
       words.picture(x);
       return c;

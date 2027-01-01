@@ -574,26 +574,22 @@
    * read keeps its meaning; only the attribute that greys and deafens the
    * button is never set. The capture listener on the window runs before either
    * editor's own click handler. A host's face (?face=1, after v330) has its
-   * own words on the button (data-waiting-words), as its Use says Use. */
-  var WAIT_MSG = 'Draw something first, then Add';
+   * own words on the button (data-waiting-words), as its Use says Use.
+   * Where a post takes a drawing's own words, the button knows of them by now
+   * (_skribl_bloob_keep.html: words alone are something to add), and is asked. */
   function addAlwaysReady() {
     var btn = doc.getElementById('postBtn');
     if (!btn) return;
-    var said = btn.getAttribute('data-waiting-words') || WAIT_MSG;
+    var words = btn.getAttribute('data-waiting-words');
     var native = Object.getOwnPropertyDescriptor(HTMLButtonElement.prototype, 'disabled');
-    var waiting = native.get.call(btn);
-    function show(v) {
-      waiting = !!v;
+    var waiting = native.get.call(btn), its = Object.getOwnPropertyDescriptor(btn, 'disabled')
+      || { get: function () { return waiting; }, set: function (v) { waiting = !!v; } };
+    function show() {
       native.set.call(btn, false);
-      if (waiting) btn.setAttribute('data-waiting', '');
-      else btn.removeAttribute('data-waiting');
+      btn.toggleAttribute('data-waiting', its.get());
     }
-    Object.defineProperty(btn, 'disabled', {
-      configurable: true,
-      get: function () { return waiting; },
-      set: show
-    });
-    show(waiting);
+    Object.defineProperty(btn, 'disabled', { configurable: true, get: its.get, set: function (v) { its.set(v); show(); } });
+    show();
     /* A GIFT'S TUNE (?tune=1) waits for a song, not a line: nothing is drawn
        in that layer (editor_post.js useTune). A WRAPPING PAPER (?paper=1)
        waits for a line OR a photo: a picture alone is a paper, with no mark
@@ -605,12 +601,13 @@
     }
     function wait() {
       if (global.SKRIBL_TUNE) return !(typeof audioEl !== 'undefined' && audioEl);
-      return waiting && !(global.SKRIBL_PAPER && photoIn());
+      return its.get() && !(global.SKRIBL_PAPER && photoIn());
     }
     global.addEventListener('click', function (e) {
       if (!wait() || !e.target || !e.target.closest || e.target.closest('#postBtn') !== btn) return;
       e.preventDefault();
       e.stopImmediatePropagation();
+      var said = words || (doc.body.classList.contains('on-bloob') ? 'Write' : 'Draw') + ' something first, then Add';
       if (typeof global.showToast === 'function') global.showToast(said, btn);
       else if (typeof global.chip === 'function') global.chip(said);
     }, true);

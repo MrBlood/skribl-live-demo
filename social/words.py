@@ -84,8 +84,12 @@ def heard(name, sk, what=None, mine=False):
     says it the one way. `name` is its maker's, `sk` Skribl's description of it
     or None, `what` a word for it that is not a drawing or a Flip, `mine` where
     it is said to its maker ("your letter")."""
-    from skribl import heard as say
+    from skribl import heard as say, heard_words
     from .models import first_name
     sk = _theirs(sk)
     what = what or ("Flip" if sk and sk.get("kind") == "flip" else "drawing")
-    return say(sk, f"your {what}" if mine else f"{first_name(name)}’s {what}")
+    said = say(sk, f"your {what}" if mine else f"{first_name(name)}’s {what}")
+    # ITS WORDS IN FRONT (Skribl's describe_posts `front`): they are what is seen, so they are what is said; the drawing behind them is said once it is turned to.
+    if sk and sk.get("front"):
+        return dict(heard_words(sk, "your Bloob" if mine else f"{first_name(name)}’s Bloob"), behind=said)
+    return said

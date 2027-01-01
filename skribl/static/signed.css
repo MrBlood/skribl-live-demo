@@ -28,6 +28,9 @@ body.has-name .canvas-wrap.is-worded:not(:fullscreen, .is-immersive-page)::after
 .skribl-inline.is-signed.name-left:not(.is-immersive) .db-end { justify-content: flex-end; right: 12px; left: calc(var(--name-room, 0px) + 4px); }
 .skribl-inline.is-signed.name-crowds.is-says .skribl-inline-veil { left: var(--sx, 0px); right: var(--sx, 0px); bottom: calc(var(--sy, 0px) + var(--name-high, 44px) - 6px); }
 .skribl-inline.is-signed:not(.is-immersive) .db-end:has(.db-go), .skribl-inline.is-signed.name-crowds:not(.is-immersive) .db-end { justify-content: center; left: 0; right: 0; margin-bottom: calc(var(--name-high, 44px) - 10px); }
+/* (Words with nothing behind them have no name on them, and what says that they write themselves is in the middle of their foot, as a drawing's is.) */
+.skribl-inline.is-signed.is-alone.is-says .skribl-inline-veil { place-items: end center; right: var(--sx, 0px); }
+.skribl-inline.is-signed.is-alone:not(.is-immersive) .db-end { justify-content: center; left: 0; right: 0; }
 .skribl-inline.is-signed :is(.skribl-inline-veil, .db-end) { z-index: 14; transition: opacity .2s ease; }
 .skribl-inline.is-worded :is(.skribl-inline-veil, .db-end.db-end) { opacity: 0; pointer-events: none; }
 /* IN FULL SCREEN its box is the drawing and no more, in the middle, so its words and its name lie on it and not on the screen; its ground runs out to the
@@ -40,6 +43,19 @@ body.has-name .canvas-wrap.is-worded:not(:fullscreen, .is-immersive-page)::after
 #postName > svg { transition: transform .16s ease; }
 #postName.is-held > svg { transform: scale(1.09); }
 #postName.is-going { transition: left .38s cubic-bezier(.4, 0, .2, 1), top .38s cubic-bezier(.4, 0, .2, 1), color .3s ease; }
+/* WHICH SIDE IS IN FRONT: a round button beside the picture, in the room there is at its side; where there is too little of it, the picture stands a little
+   over, and a wide one is no wider than what is left. */
+.post-look.has-over { display: grid; grid-template-columns: minmax(84px, 1fr) auto minmax(0, 1fr); align-items: center; }
+.post-look.has-over > .post-preview { grid-column: 2; width: min(calc(100cqw - 86px), calc((var(--post-cap) - 2px) * var(--post-ratio, 1.6))); }
+#postBody:has(.post-look.has-over) { container-type: inline-size; }
+.post-over { grid-column: 1; grid-row: 1; justify-self: center; display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 0 6px; border: 0; background: none; color: var(--text-secondary); font: 500 13px/1.25 inherit; font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.post-over[hidden] { display: none; }
+.post-over > span:first-child { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--seg-on-fill); color: var(--seg-on-ink); transition: transform .16s ease; }
+.post-over svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.post-over b { display: block; font-size: 15px; font-weight: 700; color: var(--text-primary); }
+.post-over:active > span:first-child { transform: scale(.94); }
+.post-over:focus-visible { outline: none; }
+.post-over:focus-visible > span:first-child { outline: 2px solid var(--focus-ring, currentColor); outline-offset: 3px; }
 /* (What says that it slides is a tip of the sheet's own, over the sheet's words: the tips' glass, laid on the sheet's paper so that nothing shows through
    it, and its arrow the same.) */
 #postSheet > .skribl-hint, #postSheet > .skribl-hint::after { background: linear-gradient(var(--chip-glass), var(--chip-glass)), var(--menu-paper); }

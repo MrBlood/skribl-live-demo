@@ -192,17 +192,20 @@ class CreatedPost:
 
     `bloob` is who the drawing's own words are for, "all" or "me", ONCE THEY
     ARE KEPT with it (bloobs.py); None where it has none and where they were
-    not kept, so whoever has them goes on having them. Tell the editor.
+    not kept, so whoever has them goes on having them. Tell the editor. And
+    `front`, where they are the side people meet first: "bloob", or "alone" with
+    nothing drawn behind them; None for a drawing in front.
     """
 
-    __slots__ = ("public_id", "post", "media_keys", "delete_token", "bloob")
+    __slots__ = ("public_id", "post", "media_keys", "delete_token", "bloob", "front")
 
-    def __init__(self, public_id, post, media_keys, delete_token=None, bloob=None):
+    def __init__(self, public_id, post, media_keys, delete_token=None, bloob=None, front=None):
         self.public_id = public_id
         self.post = post
         self.media_keys = media_keys
         self.delete_token = delete_token
         self.bloob = bloob
+        self.front = front
 
 
 # A capability the CLIENT minted and holds: 32-128 urlsafe-base64 characters,
@@ -305,7 +308,7 @@ def _take_bloob(payload, takes, author_id):
     if not takes:
         return payload, None
     try:
-        got = check_bloob(said)
+        got = check_bloob(said, payload)
     except BloobRefused as exc:
         raise SkriblRejected(exc.message)
     # JUST FOR WHOM? With nobody signed in there is nobody to show them to ever
@@ -673,7 +676,7 @@ def create_post(payload, *, author_id=None, media_store=None,
                 # caller's generic handler report THIS error.
                 raise
             continue
-        return CreatedPost(candidate, post, media_keys, delete_token, kept_words)
+        return CreatedPost(candidate, post, media_keys, delete_token, kept_words, words["front"] if kept_words else None)
 
     raise SkriblUnavailable()
 

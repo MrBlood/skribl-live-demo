@@ -4,11 +4,17 @@
  * pressed is shown on the big one. AND WHERE THE NAME STANDS (the owner's "All yes", Dec 29): it starts at the bottom right, or, where something is drawn
  * or written there, in the quietest corner; a finger slides it anywhere on the paper, and it stands there on the post.
  *
- *   SkriblPostName.on(o) -> { show(on) }
+ * AND WHICH SIDE IS IN FRONT, where there are both (the owner's yes to its picture, Dec 31): a round button beside the picture turns the paper over, and the side
+ * that is up then is the one people will meet first. It begins as the side that was begun first (the keeper's front). The words' side is the picture a post
+ * rests on, where it is in front: what is under them, and they, as they will be.
+ *
+ *   SkriblPostName.on(o) -> { show(on), again(), front(w) }
  *       o.frame, o.img   the picture's frame, and it;  o.name   the name's own button (_skribl_post.html postNameTpl)
  *       o.keep()    the page's keeper of the words (_skribl_bloob_keep.html);  o.page()   the drawing as a post has it, its first page the one in the picture
- *       o.field     the row that asks how they come (#postComes)
+ *       o.field     the row that asks how they come (#postComes);  o.over   the round button (#postOver), or none;  o.turned()  it has been pressed
  *   show(on)       the sheet is open, or something on it has changed: with words, and its picture there to put a name on
+ *   again()        another side may be in front now (who the words are for has changed): the paper turns to it
+ *   front(w)       the words as they stand in front, a canvas w px wide; null where they are not, or not here yet
  */
 (function (global) {
   'use strict';
@@ -43,7 +49,7 @@
         var as = K.written(), L = as && W ? W.lay(as, 0.11) : null, hue = N.laid(L), paper = N.dress();
         if (B && B.on) B.on.off();
         box.hidden = false; box.textContent = ''; box.style.background = 'rgb(' + (hue ? global.SkriblWays[K.comes()].over(1) : paper).join() + ')';
-        B = { of: of, box: box, laid: L, as: as, text: d.text, player: { state: me.state }, on: W ? W.on(box, { text: d.text, as: as }, { ink: global.SkriblPaperTabs && global.SkriblPaperTabs.ink(paper), wears: hue }) : null };
+        B = { of: of, box: box, laid: L, as: as, text: d.text, player: { state: me.state }, on: W ? W.on(box, { text: d.text, as: as }, { ink: paper[0] * 0.3 + paper[1] * 0.59 + paper[2] * 0.11 < 110 ? '#f6f2ea' : '#1f1b2e', wears: hue }) : null };
         B.view = box.querySelector('.bw-view');
         if (!W) { box.textContent = d.text; }
         box.hidden = !up;
@@ -69,6 +75,65 @@
     function next() { if (want !== up) turn(want); else if (!up && again) { again = false; if (!name.hidden) turn(1); } }
     // Back to the drawing at once: it is another, or the sheet has been opened again.
     function reset() { want = 0; page = null; again = false; if (going) return; up = 0; box.hidden = true; N.say(0); N.reset(); }
+
+    /* ---- Which side is in front ---- */
+    var over = o.over, still = global.matchMedia('(prefers-reduced-motion: reduce)');
+    function fronts() { var K = o.keep(); return K.front && K.front() === 'bloob' ? 1 : 0; }      // (a page opened before an update asks nothing of it)
+    function asks() { var K = o.keep(); return !!over && !!K.kept() && !K.alone() && K.who() === 'all'; }
+    function said() {
+      var on = asks(), k = fronts();
+      if (!over) return;
+      over.hidden = !on; over.parentNode.classList.toggle('has-over', on);
+      if (!on) return;
+      over.querySelector('b').textContent = over.getAttribute(k ? 'data-words' : 'data-drawing');
+      over.setAttribute('aria-label', over.getAttribute(k ? 'data-say-words' : 'data-say-drawing'));
+    }
+    // That side is up, and nothing is seen to go.
+    function face(k) {
+      up = want = k; going = false;
+      box.hidden = !k;
+      if (k && B.view) B.view.scrollTop = 0;
+      N.put(k); N.say(k); N.place();
+    }
+    // (As the sheet opens on words in front, their picture is the drawing's for as long as they take to be laid: a moment, and they fade in over it.)
+    function begin() {
+      if (!fronts() || up || going) return;
+      going = true;
+      lay().then(function () {
+        if (name.hidden || !fronts() || !frame.isConnected) { going = false; return; }
+        face(1);
+        if (!still.matches && box.animate) box.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: 'ease-out' });
+      });
+    }
+    /* THE PAPER TURNED OVER: round to its edge, where the other side is laid on it, and round again. Nothing on it is ever seen from behind. */
+    function turnOver() {
+      var k = fronts(), half = function (a, b, ms, ease, then) { var m = frame.animate([{ transform: 'perspective(1100px) rotateY(' + a + 'deg)' }, { transform: 'perspective(1100px) rotateY(' + b + 'deg)' }], { duration: ms, easing: ease, fill: 'forwards' }); m.onfinish = function () { then(); m.cancel(); }; };
+      if (going || up === k) return;
+      going = true; want = k;
+      over.setAttribute('aria-busy', 'true');
+      (k ? lay() : Promise.resolve()).then(function () {
+        over.removeAttribute('aria-busy');
+        if (still.matches || !frame.animate) { face(k); return next(); }
+        name.classList.add('is-away');
+        half(0, 90, 170, 'cubic-bezier(.5, 0, .9, .6)', function () {
+          face(k); going = true;
+          half(-90, 0, 260, 'cubic-bezier(.1, .6, .3, 1)', function () { going = false; name.classList.remove('is-away'); if (fronts() !== up) turnOver(); });
+        });
+      });
+    }
+    function anew() { said(); if (o.turned) o.turned(); turnOver(); }
+    if (over) over.addEventListener('click', function () { o.keep().face(fronts() ? 'skribl' : 'bloob'); anew(); });
+    function front(w) {
+      var L = B && B.laid, c, x, t;
+      if (!L || !W || !fronts()) return null;
+      c = doc.createElement('canvas'); c.width = w; c.height = Math.round(w * L.page[1] / L.page[0]); x = c.getContext('2d');
+      x.fillStyle = box.style.backgroundColor; x.fillRect(0, 0, c.width, c.height);
+      t = N.rest(w);
+      if (t) { x.globalAlpha = t.alpha || 1; x.drawImage(t, 0, 0, c.width, c.height); x.globalAlpha = 1; }
+      x.scale(w / L.page[0], w / L.page[0]);
+      W.paint(x, L, 0, Infinity, 0, L.page[1]);
+      return c;
+    }
     // (A touch is answered as the finger comes up, below: a tap that follows a slide by less than a quarter of a second is one a browser keeps to itself, as
     //  the stopping of a scroll, and there is no click. One that does come after is the same touch's, whatever it was; a key's has no pointer: `detail` 0.)
     var answered = -1e9;
@@ -217,7 +282,7 @@
       b.addEventListener('click', function () { var w = tiles[0].offsetWidth + GAP; along.scrollBy({ left: d * Math.max(1, Math.floor(along.clientWidth / w) - 1) * w, behavior: still.matches ? 'auto' : 'smooth' }); });
       along.parentNode.insertBefore(b, d < 0 ? along : along.nextSibling);
       return b;
-    }) : [], still = global.matchMedia('(prefers-reduced-motion: reduce)');
+    }) : [];
     function ends() {
       if (!along) return;
       var x = along.scrollLeft, far = along.scrollWidth - along.clientWidth, pic = tiles[0].firstElementChild;
@@ -264,19 +329,20 @@
       reset();
       if (name.hidden || !any) sought = false;
       name.hidden = !any;
+      said();
       if (!any) untell();
       if (field) field.hidden = !any;
       if (!any) return;
       N.dress(); N.place(); N.shade();
-      if (img.complete) stand();
+      if (img.complete) { stand(); begin(); }
       if (field) { pressed(); if (img.complete) pictures(); }
     }
-    img.addEventListener('load', function () { page = null; if (!name.hidden) { stand(); N.shade(); if (field) pictures(); } });
+    img.addEventListener('load', function () { page = null; if (!name.hidden) { stand(); begin(); N.shade(); if (field) pictures(); } });
     if (global.ResizeObserver) new global.ResizeObserver(function () { if (!name.hidden) N.place(); }).observe(frame);
     // (And to the last px once the sheet has risen: the end of a scale is no size of anything's.)
     var up_ = frame.closest('.menu-sheet');
     if (up_) up_.addEventListener('transitionend', function (e) { if (e.target === up_ && !name.hidden) N.place(); });
-    return { show: show };
+    return { show: show, again: anew, front: front };
   }
   global.SkriblPostName = { on: on };
 })(window);

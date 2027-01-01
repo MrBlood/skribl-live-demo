@@ -36,6 +36,7 @@ is a surprise to whoever sees it, and so to whoever hears it.
                            line that tells a maker what is heard if they write
                            nothing (verify_told holds the two together)
   * heard(item, whose)     what a player says at rest, and what a press does
+  * heard_words(item, whose)  the same where a post's own words are in front
   * heard_as(name, item)   a tile's name, or a link's, with what it shows
   * knows(item)            ", in black and pink, drawn in 32 seconds", for a
                            name that says whose it is already
@@ -309,6 +310,13 @@ def heard_as(name, item):
         return (name[:-1] if more and name.endswith(".") and not name.endswith("..") else name) + more
     took = _took(item, hands=True)
     return f"{_sentence(name)} {told}" + (f" {took[:1].upper()}{took[1:]}" if took else "")
+
+
+def heard_words(item, whose="this Bloob"):
+    """The same two for a post whose own words are in front (describe_posts'
+    `front`): what they say, as anybody who sees them reads them, and then the
+    press, which writes them out. `whose` is "Theo's Bloob"."""
+    return {"told": _sentence(item["says"]) if item.get("says") else None, "label": f"Play {whose}"}
 
 
 def heard(item, whose="this Skribl"):

@@ -747,11 +747,13 @@ function wordsWaiting() {
    brought is said again.) */
 const bloob = ((ed, b = null) => Object.assign({ goes: false, kept: () => b, laid: (x) => { b = x || null; }, typed: (x) => { b = x; ed.save(); }, real: (x) => x || null,
   said: () => (b ? { bloob: b } : {}), always: (d) => d, small: () => null, rests() {}, side() {}, again() {}, ready: () => Promise.resolve(), into: (p) => p,
-  told: () => '', tell() {}, over: (d) => ({ told: d.told }),
+  told: () => '', tell() {}, over: (d) => ({ told: d.told }), front: () => 'skribl', alone: () => false,
   stays() { return !!this.kept(); } }, window.SkriblBloobKeep && window.SkriblBloobKeep(ed)))({
   save: () => scheduleAutosave(),
   soon: () => { if (durableRev !== draftRev) autosaveWhenLifted(); },
   blank: () => !hasContent && !strokes.length && !_mediaPresent(),
+  bare: () => !hasContent && !strokes.length && !photoAttached(),
+  began: () => (liveTakes()[0] || {}).at,
   busy: () => recording,
   say: (words) => showToast(words, null)
 });

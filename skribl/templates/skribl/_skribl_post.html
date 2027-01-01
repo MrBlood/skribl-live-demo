@@ -106,12 +106,18 @@
             there are some: nothing of the page's own stands on a paper
             (lib/postsheet.js, ITS BLOOB). OR ITS MAKER'S NAME, where a host
             gives it (`signed`: models.signed_for), in the corner it will have
-            on the post (lib/postname.js). #}
+            on the post (lib/postname.js). AND WHICH SIDE IS IN FRONT, where there
+            are both (the owner's yes to its picture, Dec 31): a round button beside
+            it, which turns the paper over. #}
         {% if bloob_goes|default(false) and signed|default(none) %}<template id="postNameTpl" data-files="{{ skribl_asset('lib/bloobwatch.js') }} {{ skribl_asset('lib/inklift.js') }} {{ skribl_asset('lib/signedname.js') }} {{ skribl_asset('lib/postname.js') }}">{% call skribl_name(signed, '', ' id="postName"') %}{% endcall %}</template>
-        {%- elif bloob_goes|default(false) %}<template id="postTabsTpl">{{ paper_tabs('Skribl', 'postTabs') }}</template>{% endif %}
+        {%- elif bloob_goes|default(false) %}<template id="postTabsTpl" data-files="{{ skribl_asset('lib/papertabs.js') }}">{{ paper_tabs('Skribl', 'postTabs') }}</template>{% endif %}
+        <div class="post-look">
+        {%- if bloob_goes|default(false) and signed|default(none) %}{% set _it = 'Flip' if plays_row|default('') == 'flip' else 'Drawing' %}
+          <button type="button" class="post-over" id="postOver" hidden data-words="Bloob" data-drawing="{{ _it }}" data-say-words="In front: your Bloob. Put your {{ _it|lower if _it == 'Drawing' else _it }} in front." data-say-drawing="In front: your {{ _it|lower if _it == 'Drawing' else _it }}. Put your Bloob in front."><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 11.5C4.5 7.5 7.8 5 12 5c3 0 5.400 1.200 7 3.300"/><path d="M19.500 4v4.600h-4.600"/><path d="M20 12.500c-.5 4-3.800 6.500-8 6.500-3 0-5.400-1.200-7-3.300"/><path d="M4.500 20v-4.600h4.600"/></svg></span><span aria-hidden="true">In front<b></b></span></button>
+        {%- endif %}
         <div class="post-preview" id="postPreview">
           <img id="postPreviewImg" class="post-preview-img" alt="Preview of your {{ W.piece }}">
-        </div>
+        </div></div>
         {#- WHERE THE POSTS MADE HERE TAKE NO WORDS (`bloob_goes`: the host has not
             said they do), the ones on the back of its paper stay, and it is said
             where somebody is about to post, never found out after. Shown only

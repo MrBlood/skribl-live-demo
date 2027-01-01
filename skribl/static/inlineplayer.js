@@ -1139,7 +1139,11 @@
       ground: function () { return under ? under.color : null; },
       /* FOR ITS LINES TO BE LIFTED OFF IT (lib/signedname.js): `load` brings the drawing and plays nothing, one at rest keeping its picture; `parts`,
        * what there is of it now, whoever asks putting it together. */
-      load: function () { return (loading ? arriving : load()).then(function () { if (state === 'idle' && hasPoster) canvas.hidden = true; }); },
+      load: function () { return (loading ? arriving : load()).then(function () { if (state === 'idle' && hasPoster) canvas.hidden = true; return payload; }); },
+      /* ITS WORDS IN FRONT (lib/twosides.js): its picture was of them, and they are here; what is under them is the drawing, finished, and what its button
+       * says is the drawing's again. `lost`: they did not come. */
+      bare: function () { if (poster) poster.remove(); poster = null; hasPoster = canvas.hidden = false; renderIdle(); tell(); },
+      lost: function () { fail('retry'); },
       parts: function () {
         var at = lastShown || 0;
         return { rest: state === 'idle', still: hasPoster && poster, ink: canvas, size: size, next: timeline && timeline[drawn], flip: flipFrames && at, page: flipFrames ? flipFrames[at.index || 0] : payload && framesOf(payload)[0] };
@@ -2475,6 +2479,10 @@
     var bare = brief || says;
     var made = says && !info.by && RL.madeOver ? RL.madeOver(info.over) : '';
     if (made) says += ', ' + made;
+    // (Words in front say what a press does with them, until they are here: bare.)
+    var its = [says, bare], first = info && playEl && info.says;
+    if (first) says = bare = first;
+    function tell() { if (first) { says = its[0]; bare = its[1]; me.says = says && its; if (!says) mark('is-says', false); fitSays(); } }
     /* ...and a wrapped box's Open tag says them too (W7: lib/wrapopen.js
      * card()), or the time alone where they do not fit. */
     me.says = says && [says, bare];
@@ -2651,7 +2659,7 @@
     }
 
     var two = el.previousElementSibling;
-    var ways = !two ? null : two.hasAttribute('data-skribl-two') ? TWO_SRC : two.hasAttribute('data-skribl-name') ? TWO_SRC + ' ' + NAME_SRC : null;
+    var ways = !two ? null : two.matches('[data-skribl-two], [data-skribl-words]') ? TWO_SRC : two.hasAttribute('data-skribl-name') ? TWO_SRC + ' ' + NAME_SRC : null;
     if (ways) Promise.all(ways.split(' ').map(need)).then(function () { if (global.SkriblTwoSides) global.SkriblTwoSides.card(el, me, two, line); });
     applySound();
     applyLoop();
