@@ -1162,7 +1162,7 @@ the row under the drawing.
 - [ ] The pen is in its button from the first moment, and nothing in the bar changes as the rest comes. In Flip, the third one is the little arrow from the start.
 - [ ] Right after an update, press the papers, the ⋯ or Photo and music the moment you see them → the button stays pressed, and what it opens is up as soon as it can be. Press one and then draw → your line, and nothing opens over it.
 
-## A Bloob's own door (Dec 31; yours alone for now)
+## A Bloob's own door (Dec 31)
 
 - [ ] Make: three doors in a row, each its mark over its name: Draw, Flip, Bloob. A Bloob's mark writes its three lines as the sheet rises.
 - [ ] Press Bloob → the paper comes up with the pill at Bloob, saying "Write anything". A moment later the words go to mist and a small caret stays at the left, where the writing begins. No keyboard until you touch the paper.
@@ -1173,12 +1173,32 @@ the row under the drawing.
 - [ ] New, on the words' side → "Write anything" again.
 - [ ] The Studio has the same three.
 - [ ] The paper is as tall as a few lines. Write a fifth line, and a sixth → its lower edge comes down for each, and nothing else moves. All of it is over the keyboard until it is longer than that.
-- [ ] Put a finger on the grip at its lower edge and pull → the keyboard goes, the edge is under your finger, and it rests at 4:3, 1:1 and 9:16 with the name over your finger. Let go → the words are in its middle.
+- [ ] Put a finger on the grip at its lower edge and pull → the keyboard goes, the edge is under your finger, and it rests at 4:3, 1:1 and 9:16 with the name over your finger. Let go → the words are in its middle, or a little over it where that leaves the paper a foot.
 - [ ] Undo → the height it was. Push the edge up → it stops at your words.
 - [ ] Keep writing with the keys up, eight lines or ten → the line you're on is always over the tools, and the paper goes on under them.
 - [ ] Size → Letters, and under it Paper: As you write, 16:9, 4:3, 1:1, 9:16. Each of them, and back.
 - [ ] ×, and Bloob again → the same height.
 - [ ] Turn to Pad and draw a line, and back → the same paper, and no grip any more.
+
+## A Bloob posted (Jan 1)
+
+- [ ] Write three lines and press Add → the sheet is short: the words in their picture, Title, Post as art. Nothing about speed, or who can read it.
+- [ ] Post it → its page writes it out. Home: it's there already written, with "writes itself" under it and not on a word. Tap it → it writes itself from the first letter.
+- [ ] Write again, turn to Pad and draw under it, Add → the picture has the words, the drawing faint behind them, your name in the corner, and a round button beside it: In front, Bloob.
+- [ ] Press the round button → the paper turns over, like a card in your hand, and the drawing is in front. Nothing is seen back to front on the way. Press it again.
+- [ ] Appear, with the words in front → "Your drawing appears". Pick Evening → the picture is a night sky.
+- [ ] Post that → Home has the words under a night sky. Tap your name → it gets light, and the drawing is there. Tap your name again → back. In dark, the night runs to the paper's own edge: no white line round it.
+- [ ] Draw first this time, then write on the other side → the drawing is in front, as before. Put the Bloob in front with the round button.
+- [ ] "Just for me" → the round button goes, and the drawing is in front.
+- [ ] A long one, twenty lines → on Home it fades out at its foot. Tap it → it goes up the paper as it is written, all of it.
+- [ ] Your own ⋯, Edit post, on each → it opens on the words. Change a line, Save.
+- [ ] Repost, Post again, on each → Make says Edit Bloob, and the little one writes itself.
+- [ ] The Gallery → each one you posted as art hangs among the drawings, with its title and your name. The Evening one is night to its very edge. Tap one → it opens and writes itself.
+- [ ] The Gallery, on a tall plain drawing posted before today: play it, go back and reload → its own paper at its sides, no haze.
+- [ ] The Studio: write one and close the app → it's there as its words, called Bloob, and its button says Keep writing. Release it from there.
+- [ ] Send yourself the link of one → the picture in the message is the words, and the page has them written. Play writes them out.
+- [ ] Flip: write on its Bloob with no page drawn → Post is there.
+- [ ] Signed out, Make a drawing → Bloob. Write, Add to a post, Post → "Post your Bloob?". Sign in → it's there.
 
 ## A draw-back rests sharp (Dec 31)
 

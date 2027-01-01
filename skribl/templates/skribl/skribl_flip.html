@@ -593,7 +593,7 @@
      colour (lib/modetab.js: it only watches). lib/papertabs.js: that word's ink, and the two tabs a post's picture has on the Post sheet. #}
   {% if two_sides %}<script src="{{ skribl_asset('lib/sidepill.js') }}" defer></script>{% endif %}
   <script src="{{ skribl_asset('lib/sidetabs.js') }}" defer></script>
-  {% if bloob_goes or not two_sides %}<script src="{{ skribl_asset('lib/papertabs.js') }}" defer></script>{% endif %}
+  {% if not two_sides %}<script src="{{ skribl_asset('lib/papertabs.js') }}" defer></script>{% endif %}
   {% if not two_sides %}<script src="{{ skribl_asset('lib/modetab.js') }}" defer></script>{% endif %}
   <script src="{{ skribl_asset('lib/autosavepill.js') }}" defer></script>
   <script src="{{ skribl_asset('lib/toolshelf.js') }}" defer></script>

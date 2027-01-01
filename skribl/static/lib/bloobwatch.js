@@ -6,6 +6,12 @@
  *                                                                              and its lines, each with where it stands, how wide its ink is, and when. `far`: how
  *                                                                              far apart two points of a line may be, in capitals, and then no more of them
  *                                                                              than its shape asks for (0.035, and all there are, where none is said)
+ *   SkriblBloobWatch.played(laid, size, more) -> those words as a drawing a player plays (skribl/static/inlineplayer.js), on a paper `size` [w, h]; `more`, what
+ *                                                                else its page has: its ground, its song
+ *   SkriblBloobWatch.front(as) -> as            the words as they stand where they are in front: as far up as leaves the foot of their paper free, where there is room
+ *                                                                over them, for a card's own button and their maker's name stand there (their own paper leaves it: lib/bloob.js)
+ *   SkriblBloobWatch.picture(page, wide, draw) -> a canvas, `wide` px, of what `draw(context)` puts down in the paper's own units, which answers how far down the last of it
+ *                                                                goes. What goes on into the foot fades as it does: what a card says is on no word of it, and it is plain there is more
  *   SkriblBloobWatch.spot(as, text, from, to) -> [{ x, y, wide }, ...]   where the ink of some of the words' letters is, a piece for each line it is on, in
  *                                                                the paper's own units, y its baseline
  *   SkriblBloobWatch.paint(context, laid, from, to, top, foot)   what is written between two moments, in ms (to: Infinity, all of it), of what lies
@@ -18,7 +24,7 @@
 (function () {
   'use strict';
   var doc = document, FACE = 'system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif', CAP = 0.7, BREATH = 320, TILE = 340;
-  var UP = 1.48, DOWN = 0.77;      // (a line's room over its baseline and under it, in capitals: lib/bloob.js's own)
+  var UP = 1.48, DOWN = 0.77, EDGE = 0.08, FOOT = 0.18;      // (a line's room over its baseline and under it, in capitals; and a paper's margin and its foot, shares of its width: lib/bloob.js's own)
   // Points no further apart than `step`, the time and the pressure shared out along the way, so the pen moves smoothly and a line swells evenly.
   function closer(pts, step) {
     var out = [pts[0]];
@@ -88,6 +94,23 @@
     // (The room over the first line is the room under the last.)
     var first = lines[0], last = lines[lines.length - 1];
     return { page: as.page, cap: cap, ink: as.pens[0] && as.pens[0][0], strokes: all, lines: lines, ms: T0, tall: Math.max(H, last.y + DOWN * cap + Math.max(0, first.y - UP * cap)) };
+  }
+  function front(as) {
+    var cap = as.cap, n = as.lines.length, up = n ? Math.min(as.lines[0].y - UP * cap - EDGE * as.page[0], as.lines[n - 1].y + DOWN * cap + FOOT * as.page[0] - as.page[1]) : 0;
+    return up > 0 ? Object.assign({}, as, { lines: as.lines.map(function (r) { return Object.assign({}, r, { y: r.y - up }); }) }) : as;
+  }
+  function picture(page, wide, draw) {
+    var c = doc.createElement('canvas'), x = c.getContext('2d'), w = page[0], h = page[1], g;
+    c.width = wide; c.height = Math.round(wide * h / w); x.scale(wide / w, wide / w);
+    if (draw(x) <= h - FOOT * w + 2) return c;
+    g = x.createLinearGradient(0, h - (FOOT + .12) * w, 0, h - (FOOT - .02) * w); g.addColorStop(0, 'rgba(0, 0, 0, 0)'); g.addColorStop(1, 'rgb(0, 0, 0)');
+    x.globalCompositeOperation = 'destination-out'; x.fillStyle = g; x.fillRect(0, h - (FOOT + .12) * w, w, (FOOT + .12) * w);
+    return c;
+  }
+  function played(L, size, more) {
+    var S = [];
+    L.strokes.forEach(function (s) { s.pts.forEach(function (p, i) { S.push({ x: p.x, y: p.y, t: p.t, color: s.color, size: p.size, start: !i }); }); });
+    return { version: 2, playbackMode: 'replay', pauseMode: 'keep', playSpeed: 1, canvasSize: { cssWidth: size[0], cssHeight: size[1] }, frames: [Object.assign({ strokes: S }, more)] };
   }
   // (A line's letters are kept in the order of its text, a space none of them, and what no style has a letter for a run of its own: told apart by where each stands.)
   function spot(as, text, from, to) {
@@ -172,5 +195,5 @@
     fit();
     return { fit: fit, off: function () { if (watch) watch.disconnect(); box.textContent = ''; } };
   }
-  window.SkriblBloobWatch = { lay: lay, spot: spot, paint: paint, on: on };
+  window.SkriblBloobWatch = { lay: lay, front: front, picture: picture, played: played, spot: spot, paint: paint, on: on };
 })();

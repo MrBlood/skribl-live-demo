@@ -56,7 +56,7 @@ from .describing import author_skribls
 from .moderation import close_reports, list_reports
 from .models import (NO_SESSION, SkriblBase, bind_session, create_all,
                      session, set_card_url, set_gallery_source, set_signature_resolver, set_visibility_policy, visibility_held)
-from .telling import MAX_TOLD, ToldRefused, describe_drawing, heard, heard_as, knows, said_inks, told_in
+from .telling import MAX_TOLD, ToldRefused, describe_drawing, heard, heard_as, heard_words, knows, said_inks, told_in
 from .posttarget import problem_url, set_post_target, set_problem_url
 from .moved import set_moved
 from .moving import claim as moving_claim
@@ -121,7 +121,7 @@ __all__ = ["create_blueprint", "init_skribl", "SKRIBL_VERSION",
            # few words put on one that is posted (skribl/telling.py;
            # docs/INTEGRATION.md, "What it shows, for somebody who can't see
            # it").
-           "heard", "heard_as", "told_in", "said_inks", "knows", "describe_drawing", "ToldRefused", "MAX_TOLD",
+           "heard", "heard_as", "heard_words", "told_in", "said_inks", "knows", "describe_drawing", "ToldRefused", "MAX_TOLD",
            # ...and the line of a drawing a host builds and serves itself
            # (skribl/describing.py line_of; docs/INTEGRATION.md, "A drawing
            # of several hands").

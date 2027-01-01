@@ -52,7 +52,7 @@
     what you went to, so it stays as it is. Somebody you muted has their
     comments folded to one line with Show (_comments.html). #}
 {% extends 'social/base.html' %}
-{% from 'social/_post.html' import post_sheets, post_words, face, player, post_row, rp_data, pin_data, drawn_on, hands_note, hands_views, art_pill, edited, answers_line with context %}
+{% from 'social/_post.html' import post_sheets, post_words, face, player, post_row, rp_data, pin_data, drawn_on, hands_note, hands_views, art_pill, edited, answers_line, own_ground with context %}
 {% from 'social/_likes.html' import liked_by, like_sheets with context %}
 {% from 'social/_safety.html' import safety_sheets with context %}
 {% from 'social/_comments.html' import answer_bar, comments_section, comment_sheets with context %}
@@ -73,7 +73,7 @@
     drawing's link has), its title, or its words, and who made it on Blooby;
     a post of words alone, Blooby's own picture. Read by whatever draws the
     preview; nothing on the page. -#}
-{% block head %}{% set _said = card.title if card.art else ((p.words|truncate(90, true, '…', 0)) if p.words else 'A drawing') %}
+{% block head %}{% set _said = card.title if card.art else ((p.words|truncate(90, true, '…', 0)) if p.words else 'A Bloob' if card.sk and card.sk.front else 'A drawing') %}
 {#- (...and what that picture shows, for whoever is sent the link and can't see it: Skribl's telling.py; the link page has the same.) #}
 {%- set _shows = (told_in(card.sk) or heard_as(card.title if card.art else who.display_name|first_name ~ '’s ' ~ ('Flip' if card.sk and card.sk.kind == 'flip' else 'drawing'), card.sk)) if p.skribl_id else brand.app_name %}
 <meta property="og:type" content="website">
@@ -149,7 +149,7 @@
   {% if card.drawn_on %}<p class="post-on-page">{{ drawn_on(card, start) }}</p>{% endif %}
   {% if card.down and card.mine %}<p class="post-down" role="note">Taken down: it broke the rules. Only you can see it.</p>{% endif %}
   {% if p.words %}<p class="post-words is-big">{{ said(p.words, card.mentions) }}</p>{% endif %}
-  {% if p.skribl_id %}<div class="post-art"{{ plate_ground(card.sk) }}>{% if card.hands and card.hands.view == 'both' and card.sk and card.sk.canvas_w %}{% call hands_views(card) %}{{ hands_pill(card.hands.first, card.who.display_name|first_name, card.hands.own) }}{% endcall %}{% else %}{{ player(card, waits=false, bloob_at=bloob_at) }}{% endif %}
+  {% if p.skribl_id %}<div class="post-art"{{ own_ground(card.sk) }}>{% if card.hands and card.hands.view == 'both' and card.sk and card.sk.canvas_w %}{% call hands_views(card) %}{{ hands_pill(card.hands.first, card.who.display_name|first_name, card.hands.own) }}{% endcall %}{% else %}{{ player(card, waits=false, bloob_at=bloob_at) }}{% endif %}
     {% if card.sk and card.sk.caption %}<p class="post-caption">{{ card.sk.caption }}</p>{% endif %}
     {{ hands_note(card) }}
   </div>{% endif %}

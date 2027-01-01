@@ -36,6 +36,7 @@ is a surprise to whoever sees it, and so to whoever hears it.
                            line that tells a maker what is heard if they write
                            nothing (verify_told holds the two together)
   * heard(item, whose)     what a player says at rest, and what a press does
+  * heard_words(item, whose)  the same where a post's own words are in front
   * heard_as(name, item)   a tile's name, or a link's, with what it shows
   * knows(item)            ", in black and pink, drawn in 32 seconds", for a
                            name that says whose it is already
@@ -272,17 +273,24 @@ def _took(item, hands=False):
 def _sentence(words):
     """What somebody wrote, ending as a sentence does, so a voice draws breath
     before it says what a press does."""
-    return words if any(c in ".!?\u2026" for c in words[-2:]) else words + "."
+    return words if any(c in ".!?\u2026" for c in words[-2:]) else words.rstrip(" ,;:-\u2013\u2014") + "."
 
 
 def _wrapped(item):
     return isinstance(item.get("wrap"), dict)
 
 
+def _in_front(item):
+    """WHERE A POST'S OWN WORDS ARE IN FRONT (describe_posts' `front`) they are
+    what a picture of it shows, so they are all that is said of one: nothing of
+    the drawing behind them, which nobody has been shown."""
+    return bool((item or {}).get("front"))
+
+
 def told_in(item):
-    """The words of a drawing somebody may be told of, as a sentence; None for
-    one with none, and for a wrapped one."""
-    told = (item or {}).get("told")
+    """The words of a drawing somebody may be told of, as a sentence (its own,
+    where they are in front); None for one with none, and for a wrapped one."""
+    told = (item or {}).get("says" if _in_front(item) else "told")
     return _sentence(told) if told and not _wrapped(item) else None
 
 
@@ -295,7 +303,7 @@ def knows(item):
     """What a drawing knows by itself, to go on from a name that has said whose
     it is: ", in black, pink and purple, drawn in 32 seconds", or part of that,
     or "". Of a wrapped one the time alone, as its tag says."""
-    return _known(item, hands=True) if item else ""
+    return _known(item, hands=True) if item and not _in_front(item) else ""
 
 
 def heard_as(name, item):
@@ -307,8 +315,15 @@ def heard_as(name, item):
     if not told:
         more = knows(item)
         return (name[:-1] if more and name.endswith(".") and not name.endswith("..") else name) + more
-    took = _took(item, hands=True)
+    took = "" if _in_front(item) else _took(item, hands=True)
     return f"{_sentence(name)} {told}" + (f" {took[:1].upper()}{took[1:]}" if took else "")
+
+
+def heard_words(item, whose="this Bloob"):
+    """The same two for a post whose own words are in front (describe_posts'
+    `front`): what they say, as anybody who sees them reads them, and then the
+    press, which writes them out. `whose` is "Theo's Bloob"."""
+    return {"told": _sentence(item["says"]) if item.get("says") else None, "label": f"Play {whose}"}
 
 
 def heard(item, whose="this Skribl"):

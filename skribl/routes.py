@@ -837,7 +837,8 @@ def register_routes(bp, *, index_route=False):
                                # four's A), the breaks in its strip from its first paint.
                                "line": {k: line[k] for k in ("drawn", "play", "speed", "intime", "over", "begins") if k in line}
                                        if "drawn" in line else None}
-                    signed = signed_for(post.public_id) if bloob else None
+                    # (With nothing behind its words there is nothing for a name to turn to, and none stands there.)
+                    signed = signed_for(post.public_id) if bloob and bloob.get("bloob_front") != "alone" else None
                     if signed and bloob.get("name_at"):
                         signed = dict(signed, at=bloob["name_at"])
         except Exception:

@@ -4042,7 +4042,7 @@ with sync_playwright() as pw:
             # WHAT THE SERVER WAS ASKED FOR says what came from the phone's own copy and what did not: nothing here is
             # timed, and nothing is routed but where a row says so (a routed page keeps no copies at all). THAT AN iPHONE
             # KEEPS ITS COPIES APART (lib/bringpad.js) no Chromium can say: webkit_smoke asks its engine.
-            LIST24 = "/skribl-pad/files?compose=1&bloob=1"      # (a post here takes a drawing's own words: the Pad that will be opened)
+            LIST24 = "/skribl-pad/files?compose=1&bloob=1&side=bloob"      # (a post here takes a drawing's own words, and can begin with them: the Pad that will be opened)
             NOTED24 = "() => localStorage.getItem('blooby.pad')"
             APP24 = (STANDALONE,)
             FINGER24 = ("() => document.querySelector('nav.nav .tab-make').dispatchEvent(new PointerEvent('pointerdown',"
@@ -4118,9 +4118,9 @@ with sync_playwright() as pw:
                         self.got.append(u)
             # (Asked by whoever has the app open below: a member's Pad asks for the files of their name, and a stranger's does not.)
             _st, h24, _b = get(LIST24)
-            _st, ph24, _p = get("/skribl-pad?compose=1&bloob=1")
+            _st, ph24, _p = get("/skribl-pad?compose=1&bloob=1&side=bloob")
             st24, _h, body24 = get(LIST24, olga)
-            pst24, _ph, page24 = get("/skribl-pad?compose=1&bloob=1", olga)
+            pst24, _ph, page24 = get("/skribl-pad?compose=1&bloob=1&side=bloob", olga)
             named24 = Names24(page24.decode("utf-8")).got
             files24 = body24.decode("utf-8").split("\n")
             whole24 = "\n".join(files24)

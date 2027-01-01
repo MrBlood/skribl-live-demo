@@ -158,7 +158,8 @@ def draft_tiles(me, skribl_blueprint="skribl"):
     at its address with ?draft=<id>, where it opens as the editors' own Your
     drafts opens one. That address is the tile's link, for a new tab; a tap
     on the tile opens the draft inside a post instead (compose.js, draft:
-    the owner's "All yes", Nov 19), where "Keep drawing" is still true."""
+    the owner's "All yes", Nov 19), where "Keep drawing" is still true ("Keep
+    writing", of one that is words and nothing else: `keep`)."""
     from skribl import list_drafts
     out = []
     for d in list_drafts(me.public_id):
@@ -168,8 +169,10 @@ def draft_tiles(me, skribl_blueprint="skribl"):
         # and Blooby says "Untitled drawing" ("Untitled flip" for a Flip), as
         # the Pad and Flip say here (skribl/brand.py page_words).
         title = str(d.get("title") or "").strip()
+        words = bool((d.get("line") or {}).get("words"))      # (a Bloob on its own: nothing of it is drawn)
         if not title or title == "Untitled Skribl":
-            title = "Untitled flip" if flip else "Untitled drawing"
+            title = "Untitled flip" if flip else "Untitled Bloob" if words else "Untitled drawing"
+        keep = "Keep writing" if words else "Keep drawing"
         when = _iso(d.get("updatedAt") or d.get("createdAt"))
         ago = saved_ago(when) if when else None
         editor, where = ("Flip", "Flip") if flip else ("Pad", "the Pad")
@@ -178,7 +181,7 @@ def draft_tiles(me, skribl_blueprint="skribl"):
                     "thumbnail": thumb if isinstance(thumb, str) and thumb.startswith(_THUMB_KINDS) else None,
                     "url": url_for(skribl_blueprint + (".skribl_flip" if flip else ".skribl_editor"), draft=d["id"]),
                     "line": f"{editor} · saved {ago}" if ago else editor,
-                    "label": f"Keep drawing {title} in {where}" + (f", saved {ago}" if ago else ""),
+                    "keep": keep, "label": f"{keep} {title} in {where}" + (f", saved {ago}" if ago else ""),
                     # The composer's picker (compose.py): a tap opens it over
                     # the composer, to add to the post.
                     "pick_label": f"Use {title}, from {where}" + (f", saved {ago}" if ago else "")})

@@ -82,10 +82,11 @@
     rewrapClosed: () => { if (window.SkriblRewrap) SkriblRewrap.back(); },
     // Mirror the pad's shape so the snapshot shows whole (no crop), and match
     // the frame background to the canvas color so there are never odd bars.
+    // (Words alone are their own picture, in the shape they are posted in; words in front of a drawing are laid on its, lib/postname.js, and it is
+    // whole there: nothing wraps it.)
     preview: () => {
-      const src = buildPreviewDataURL();
-      return src ? { src, bg: bgColor || '#0d0f14',
-                     ratio: (canvas.width && canvas.height) ? (canvas.width / canvas.height) : 1.6 } : null;
+      const it = bloob.alone() ? wordsFlat() : buildPreviewCanvas(false, bloob.front() === 'bloob');
+      return it ? { src: it.toDataURL('image/png'), bg: bgColor || '#0d0f14', ratio: it.width / it.height, late: it.plain } : null;
     },
     // WRAP, A MOMENT (DECISIONS.md, "Wrap, mocked", answer 1): a step is one
     // line; line k shows the drawing as it stood when its k-th line ended, the
@@ -514,9 +515,11 @@
   // Saved drafts' list picture (lib/savedrafts.js) is the same flattening.
   window.skriblPreviewCanvas = function () { return buildPreviewCanvas(false, true); };
   function buildPreviewDataURL() {
-    const out = buildPreviewCanvas();
+    const out = wordsFlat() || buildPreviewCanvas();
     return out ? out.toDataURL('image/png') : null;
   }
+  // ...or its words, where they are the side in front (_skribl_bloob_keep.html seen).
+  function wordsFlat() { return bloob.seen(drawingPixels().width); }
 
   // The card itself is composited by lib/postedcard.js — editors only, beside
   // lib/postedaudio.js, because a host's feed never posts. It moved out of here
@@ -543,7 +546,7 @@
       var only = buildShareCardDataURL();
       return only ? { full: only, small: null } : null;
     }
-    var flat = buildPreviewCanvas(), pair = PC.buildPair(flat);
+    var flat = wordsFlat() || buildPreviewCanvas(), pair = PC.buildPair(flat);
     if (pair && PC.sharp && !window.SKRIBL_FACE) pair.large = PC.sharp(flat);
     return pair;
   }
@@ -551,7 +554,7 @@
   function buildShareCardDataURL() {
     var PC = window.SkriblPostedCard;
     if (!PC || !PC.build) return null;
-    return PC.build(buildPreviewCanvas());
+    return PC.build(wordsFlat() || buildPreviewCanvas());
   }
 
   // The song as a post would carry it: its stretch, its restart, its own file.
@@ -615,6 +618,7 @@
     // server serves it at /s/<id>/poster?w=s, and the card where there is
     // none.
     await baseDecoded();   // a moment's card is laid on the base (baseDecoded, above)
+    await bloob.shown();   // ...and its words' on how they are written, and, in front, on how they are seen
     const cards = buildShareCardPair();
     if (cards && cards.full) payload.thumbnail = cards.full;
     if (cards && cards.full && cards.small) payload.thumbnailSmall = cards.small;
@@ -626,7 +630,7 @@
     // server keeps beside the post and never in the drawing; one that draws
     // itself (step 3), its recording beside it (`wrapPaperDrawing`); and the
     // gift's tune (step 4), its stretch beside it (`wrapPaperTune`).
-    const paper = wrapPaperOut();
+    const paper = bloob.front() === 'bloob' ? null : wrapPaperOut();
     if (paper) { payload.wrap = Object.assign({}, payload.wrap || {}, { paper: paper.json }); payload.wrapPaper = paper.picture; }
     if (paper && paper.drawing) payload.wrapPaperDrawing = paper.drawing;
     if (paper && paper.tune) payload.wrapPaperTune = paper.tune;
@@ -703,8 +707,7 @@
       if (cropped && follow && follow.at && musicTempo) music.tempo = Object.assign({}, musicTempo, { phase: musicTempo.phase - by });
       media.setMusic(music);
     }
-    // ITS OWN WORDS, on the back of its paper (FUTURE.md 6az), where a post made here takes them: how they are written, and who they are for.
-    await bloob.ready();
+    // ITS OWN WORDS (FUTURE.md 6az), where a post made here takes them: how they are written, who they are for, and whether they are in front.
     return bloob.into(payload);
   }
 

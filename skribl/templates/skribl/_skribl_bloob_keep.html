@@ -15,7 +15,10 @@
                                 `comes`, how they come to whoever touches their
                                 maker's name, where another way was picked;
                                 `place`, where that name stands, once somebody
-                                has slid it: [across, down], of its room.
+                                has slid it: [across, down], of its room;
+                                `front`, which side of the paper people meet
+                                first ("bloob" or "skribl"), once somebody has
+                                said so on the Post sheet.
                                 The strokes are made from these, and are never kept.
 
    IN THE PAGE ITSELF, never in a file of its own: a file may not come, and words
@@ -23,6 +26,16 @@
    editor_draft.js and the same again in flip.js, and posting them would have
    added to both.) A page from just before there was one, its files the new ones
    already, has a plain one from each editor: it says again what a copy brought.
+
+   WHICH SIDE IS IN FRONT (the owner, Dec 31: "a bloob should post without art
+   behind it. Also, you should be able to post bloob first, with art behind it.
+   Either way."): THE ONE THAT WAS BEGUN FIRST, by the moment each was (`at`; the
+   drawing's first take), until it is said on the sheet. Words with nothing drawn
+   beside them are in front, since they are all there is, and words just for their
+   maker never are. AND WORDS ALONE ARE SOMETHING TO POST, as a drawing is: so the
+   editor's Post button, which an editor turns off where nothing is drawn, is on
+   for them (`post`, below; its `disabled` is heard on that one element, so every
+   place that says it or asks it goes on as it was).
 
    ONE FOR THE WHOLE of a drawing or a flip, never one a page.
    WHERE THEY GO: this device's copy, the person's drafts, their files, New's
@@ -75,6 +88,21 @@
        comes(), come(way)   how they come (skribl/bloobs.py COMES); "ink", the
                        drawing's own, where nobody has picked another
        place(), put(at)     where their maker slid their name to, or null
+       front(), face(to)    which side is in front, "bloob" or "skribl"; and put
+                       there by somebody
+       alone()         words, and nothing drawn beside them, where a post takes them;
+                       mine(), whether they were said to be just for their maker
+                       while there was (the sheet says what a post makes of that)
+       seen(w)         WHAT A POST SENDS IS A PICTURE OF WHAT IS IN FRONT: where that
+                       is its words, they, as they are read, a canvas w px wide, for
+                       its card, its small one and its sharp one. So they are there
+                       wherever a post rests, is quoted or its link unfurls, and
+                       nothing that shows a picture has to know what a Bloob is. Over
+                       a drawing they are as the sheet has them, what is left of it
+                       under them (lib/postname.js front); alone, or where no name
+                       stands on them, on their own paper (lib/bloobside.js), or in
+                       plain letters where that did not come. Null where the
+                       drawing is in front
        lean(at)        where it stands until they do (lib/postname.js: the
                        quietest corner): sent with a post, and never kept, for
                        the drawing may have changed by the next
@@ -90,17 +118,23 @@
      ed.save()    it changed: the editor's own save, after its pause
      ed.soon()    ...a save now, if one is owed and no line is under a finger
      ed.blank()   nothing is drawn: no line, no photo, no song
+     ed.bare()    ...no line and no photo: a song there goes with the words
+     ed.began()   when the drawing was begun, where that is known
      ed.busy()    a take is going on (the Pad's alone)
      ed.say(w)    said where the person who pressed is looking #}
 <script nonce="{{ csp_nonce }}">
 window.SkriblBloobKeep = function (ed) {
   var GOES = {{ (bloob_goes|default(false))|tojson }}, FIRST = {{ (words_first|default(false))|tojson }}, asked = FIRST;
-  var words = null, told = '', had = null, grows = null, door = false, mine = false, comes = null, place = null, leans = null, up = false, due = 0, sent = true;
+  var words = null, told = '', had = null, grows = null, door = false, mine = false, comes = null, place = null, front = null, leans = null, up = false, due = 0, sent = true;
   var way = null, making = null;      {# how they are written, and of which; and being made #}
   function real(b) { return b && typeof b === 'object' && typeof b.text === 'string' && b.text.trim() ? b : null; }
   function said(b) { return JSON.stringify([b.text, b.look]); }
   function plus(b, more) { b = Object.assign({}, b, more); Object.keys(more).forEach(function (k) { if (more[k] === undefined) delete b[k]; }); return b; }
   function drafts() { return window.SkriblSavedDrafts; }
+  function alone() { return GOES && !!words && ed.bare(); }
+  var btn = GOES && document.getElementById('postBtn'), own = Object.getOwnPropertyDescriptor(HTMLButtonElement.prototype, 'disabled'), off = btn && btn.disabled;
+  function post() { if (btn) btn.disabled = off; }
+  if (btn) Object.defineProperty(btn, 'disabled', { configurable: true, get: function () { return off && !alone(); }, set: function (v) { off = !!v; own.set.call(btn, off && !alone()); } });
   {#- WHAT IS WRITTEN GOES TO THE STUDIO AS A DRAWING DOES AT DONE (lib/savedrafts.js keepSelf), and has no Done: so it
       goes when the writing stops (the field is left, a sheet opens over it: New is in one) and when the paper is turned
       back. Until it has gone the piece is owed (typed), so words typed as the app was swiped away are sent the next
@@ -117,7 +151,7 @@ window.SkriblBloobKeep = function (ed) {
   window.skriblSidesLate = function () { ed.say('Your Bloob didn\u2019t reach us. Check your connection and try again.'); };
   {#- (A save waits for a pause of a second or so, and somebody writing may not make one: so while they write there is
       one every few seconds all the same.) #}
-  function changed(b) { words = b; stir(); }
+  function changed(b) { words = b; post(); stir(); }
   function stir() {
     ed.save();
     if (sent) { sent = false; if (drafts()) drafts().owe(); }
@@ -125,11 +159,12 @@ window.SkriblBloobKeep = function (ed) {
   }
   return {
     kept: function () { return words; },
-    typed: function (b) { changed(b && (mine || comes || place) ? plus(b, { for: mine ? 'me' : undefined, comes: comes || undefined, place: place || undefined }) : b); },
+    typed: function (b) { changed(b && (mine || comes || place || front) ? plus(b, { for: mine ? 'me' : undefined, comes: comes || undefined, place: place || undefined, front: front || undefined }) : b); },
     rests: rests,
     side: function (on) { up = on; if (!on) { asked = false; rests(); } },
     {#- The drawing is the side it is met on. BUT ONE THAT IS ONLY WORDS OPENS ON THEM: a piece kept before a line was
-        drawn came up as an empty drawing, its words a press away, and looked as if they had gone. #}
+        drawn came up as an empty drawing, its words a press away, and looked as if they had gone. And so does one whose
+        words somebody put in front (a post being changed): it is met here as it is there. #}
     laid: function (b, open, says, was, tall) {
       words = real(b);
       grows = tall == null ? null : +tall > 0 ? +tall : 0;
@@ -137,10 +172,11 @@ window.SkriblBloobKeep = function (ed) {
       if (typeof was === 'string') had = was;
       {#- (Whatever is not said to be for everybody is its maker's, as the server reads it. And back from a post, they
           bring how they were written: it is a post's, and is not kept here.) #}
-      mine = !!words && !!words.for && words.for !== 'all'; comes = words && words.comes || null; place = words && words.place || null; leans = null;
+      mine = !!words && !!words.for && words.for !== 'all'; comes = words && words.comes || null; place = words && words.place || null; front = words && words.front || null; leans = null;
+      post();
       way = words && words.as ? { of: said(words), as: words.as } : null;
       if (words && words.as) words = plus(words, { as: undefined });
-      var to = words && open && ed.blank() ? 'bloob' : 'skribl';
+      var to = words && open && (front === 'bloob' || ed.blank()) ? 'bloob' : 'skribl';
       {#- A PAPER OPENED TO BE WRITTEN ON (routes.py _words_first) comes up on its words, whatever was kept for it: a drawing of
           theirs shows through, as it does when the pill turns it. And another begun there (New) is begun on the side that is up. #}
       if (FIRST && (asked || !open && up)) to = 'bloob';
@@ -164,8 +200,8 @@ window.SkriblBloobKeep = function (ed) {
     {#- A save that says nothing of them, from a page before there was a back, leaves a draft's as they are
         (skribl/drafts.py), where one that could not show them would lose them: so this page's own always says. #}
     always: function (d) { if (!d.bloob) d.bloob = null; if (!d.told) d.told = ''; return d; },
-    {#- (The drawing's own is a blank paper then.) #}
-    small: function () { return words && ed.blank() && window.SkriblSides ? SkriblSides.picture(640) : null; },
+    {#- (The drawing's own is a blank paper then. Finer than a drawing's: words are read off it, where a host shows it large and a drawing plays.) #}
+    small: function () { var c = words && ed.blank() && window.SkriblSides ? SkriblSides.picture(800) : null; if (c) c.fine = 800; return c; },
     {#- LEFT ON ITS WORDS, IT IS COME BACK TO THERE: a phone puts an app away in the middle of a poem, and a blank
         drawing is not where it was left. The paper turns over, which says so. Not where the page was opened for
         something else (a draft, a post, Text: their own addresses say), and where the words' side cannot come the
@@ -181,7 +217,19 @@ window.SkriblBloobKeep = function (ed) {
       to = String(to || '').replace(/\s+/g, ' ').trim();
       if (to !== told) { told = to; stir(); }
     },
-    who: function () { return mine ? 'me' : 'all'; },
+    who: function () { return mine && !ed.bare() ? 'me' : 'all'; },
+    mine: function () { return mine; },
+    alone: alone,
+    front: function () {
+      if (!words || mine && !ed.bare()) return 'skribl';
+      var began = ed.began();
+      return ed.bare() ? 'bloob' : front || ((began ? words.at < began : FIRST) ? 'bloob' : 'skribl');
+    },
+    seen: function (w) {
+      var S = window.SkriblPostSheet && SkriblPostSheet.current, c = document.getElementById('canvas') || document.getElementById('pad');
+      return this.front() !== 'bloob' ? null : !alone() && S && S.front(w) || window.SkriblSides && SkriblSides.picture(w) || SkriblPostedCard.plain(words.text, w, Math.round(w * c.height / c.width), bgColor || '#0d0f14');
+    },
+    face: function (to) { front = to; if (words) { changed(plus(words, { front: to })); rests(); } },
     {#- Kept with the piece, wherever it is: said to be just for them on one device, they are not everybody's on the next. #}
     choose: function (to) {
       mine = to === 'me';
@@ -207,10 +255,18 @@ window.SkriblBloobKeep = function (ed) {
         .then(function () { making = null; });
       return making;
     },
+    {#- ...and, where they are in front, their picture on the sheet with them, which is what the post rests on. #}
+    shown: function () {
+      var S = window.SkriblPostSheet && SkriblPostSheet.current;
+      return this.ready().then(function () { return S && S.laid ? Promise.race([S.laid(), new Promise(function (ok) { setTimeout(ok, 5000); })]) : null; });
+    },
     written: function () { return words && way && way.of === said(words) ? way.as : null; },
     into: function (p) {
       if (GOES) { p.told = told; if (had !== null) p.toldWas = had; }
-      if (GOES) p.bloob = words ? Object.assign({ v: 1, text: words.text, look: words.look, for: this.who() }, comes ? { comes: comes } : {}, place || leans ? { place: place || leans } : {}, this.written() ? { as: way.as } : {}) : null;
+      if (GOES) p.bloob = words ? Object.assign({ v: 1, text: words.text, look: words.look, for: this.who() }, comes ? { comes: comes } : {}, place || leans ? { place: place || leans } : {}, this.front() === 'bloob' ? { front: 'bloob' } : {}, this.written() ? { as: way.as } : {}) : null;
+      {#- (A paper that is the words' own goes out as tall as they are, whatever the window it was written in had room for: lib/bloob.js writing.) #}
+      if (alone() && this.written() && p.canvasSize) p.canvasSize = Object.assign({}, p.canvasSize, { cssHeight: way.as.page[1] });
+      if (alone() && grows !== null) p.grows = grows;      {#- (and is theirs again where the post is changed) #}
       return p;
     },
     stays: function () { return !!words && !GOES; }
