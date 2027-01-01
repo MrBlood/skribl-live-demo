@@ -578,6 +578,23 @@ with sync_playwright() as p:
                                               "A phone’s own count, from a tap to its page showing, is kept for an hour, and nothing of who tapped."],
               f"{empty}")
 
+        # WHAT TAKES UP THE ROOM (the owner, Jan 1, of a card that had only its total: "How can I tell what takes up most of the room?").
+        ROOM = """() => { const c = document.querySelector('[aria-labelledby=runRoom]'), box = (e) => e.getBoundingClientRect();
+          return { total: c.querySelector('.key-name').textContent, over: document.documentElement.scrollWidth - innerWidth,
+                   rows: [...c.querySelectorAll('.room li')].map((li) => { const t = li.querySelector('i'), f = parseFloat(getComputedStyle(t, '::before').width);
+                     return { what: li.querySelector('b').textContent, mb: li.querySelector('span').textContent, share: f / box(t).width, px: f,
+                              said: parseFloat(t.style.getPropertyValue('--w')), apart: box(li.querySelector('span')).left - box(li.querySelector('b')).right,
+                              left: box(t).left - box(li).left }; }) }; }"""
+        rooms = pg.evaluate(ROOM)
+        rs = rooms["rows"]
+        shares = [r["said"] for r in rs]
+        check("Running Blooby says what takes up the room under how much there is: each kind of thing, the most of it first and"
+              " everything else last, all of it the whole, each with how much and a bar that is its share",
+              len(rs) >= 2 and rs[-1]["what"] == "Everything else" and shares[:-1] == sorted(shares[:-1], reverse=True)
+              and abs(sum(shares) - 100) < 0.6 and all(re.match(r"^\d+(\.\d)? MB$", r["mb"]) for r in rs)
+              and any("rawings" in r["what"] for r in rs) and all(r["px"] <= 4.5 or abs(100 * r["share"] - r["said"]) < 0.6 for r in rs)
+              and rooms["over"] <= 0 and all(r["apart"] >= 8 and abs(r["left"]) < 0.6 for r in rs), json.dumps(rooms))
+
         # THREE COUNTS, as a phone's page sends them.
         c = mira.client()
         c.get("/")

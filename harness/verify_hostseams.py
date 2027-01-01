@@ -37,6 +37,7 @@ verify_privacy.py. No server, no browser.
 """
 import json
 import os
+import re
 import sys
 import tempfile
 
@@ -2167,6 +2168,50 @@ check("...and a row with its columns never reads its drawing: its payload made u
 check("...and one that says it is on a photo and isn't, as the canvas a take began on had it say until Jan 1, is put right the"
       " next time it is played; one that is on a photo stays so",
       _gp_plays == [200, 200, 200] and _gp_played == {"photo": True, "plain": False, "snap": False}, f"{_gp_plays}; {_gp_played}")
+
+print("\nWHAT TAKES UP THE ROOM — room_taken(): what each kind of thing Skribl keeps takes of the database (skribl/room.py)")
+# The owner, Jan 1, of a page that said only how much the database holds: "How can I tell what takes up most of the room?"
+from skribl.models import SkriblBase as _rm_base, SkriblPost as _rm_post  # noqa: E402
+import skribl.room as _rm  # noqa: E402
+with _gp_app.app_context():
+    _s = _gp_db.session
+    for _i, _song in enumerate((False, False, True)):
+        _s.add(_rm_post(public_id=f"room{_i}", title="t", has_audio=_song, visibility="public",
+                        payload_json={"frames": [{"strokes": [], "music": {"data": "x" * 400_000} if _song else None}]}))
+    _s.commit()
+    _rm_said = []
+
+    def _rm_note(conn, cursor, statement, *rest):
+        _rm_said.append(" ".join(statement.split()))
+    sa.event.listen(_s.get_bind(), "before_cursor_execute", _rm_note)
+    _rm_got = skribl.room_taken()
+    sa.event.remove(_s.get_bind(), "before_cursor_execute", _rm_note)
+    try:
+        _rm_all = _s.execute(sa.text("SELECT sum(d.pgsize) FROM dbstat d JOIN sqlite_master m ON m.name = d.name WHERE m.tbl_name IN ("
+                                     + ", ".join(f"'{t}'" for t in _rm_base.metadata.tables) + ")")).scalar()
+    except Exception:  # noqa: BLE001 -- a SQLite built without it says nothing of its tables, and room_taken says so
+        _s.rollback()
+        _rm_all = None
+    _rm_n = _s.query(_rm_post).filter(sa.func.coalesce(_rm_post.has_audio, sa.false()).is_(sa.false())).count()
+    _rm_was = _rm._tables
+    _rm._tables = lambda *a: 1 / 0
+    _rm_cannot = skribl.room_taken()
+    _rm._tables = lambda *a: {}
+    _rm_cannot = [_rm_cannot, skribl.room_taken()]
+    _rm._tables = _rm_was
+_rm_by = {p["what"]: p for p in _rm_got}
+check("it is a documented name, in INTEGRATION.md too: room_taken, by kind, naming no drawing and nobody",
+      "room_taken" in skribl.__all__ and "`skribl.room_taken()`" in open(os.path.join(ROOT, "docs", "INTEGRATION.md"), encoding="utf-8").read() and "names no drawing and no person" in (_rm.__doc__ or ""))
+check("every byte of Skribl's own tables is in one kind, the most of it first; a drawing with a song in it is apart from the rest,"
+      " and counted", _rm_got == [] if _rm_all is None else
+      sum(p["bytes"] for p in _rm_got) == _rm_all and [p["bytes"] for p in _rm_got] == sorted((p["bytes"] for p in _rm_got), reverse=True)
+      and _rm_got[0]["what"] == "music" and _rm_by["music"]["count"] == 1 and _rm_by["music"]["bytes"] >= 400_000
+      and _rm_by["drawings"]["count"] == _rm_n >= 2 and set(_rm_by) <= {"music", "drawings", "pictures", "drafts", "papers", "bloobs", "rest"},
+      f"{_rm_got}; {_rm_all} in all")
+check("...and no drawing is opened for it: the only look at one is at how long it is",
+      bool(_rm_said) and all("payload_json" not in re.sub(r"(length|pg_column_size)\(skribl_posts\.payload_json\)", "", q) for q in _rm_said),
+      " | ".join(_rm_said)[:400])
+check("...and where the database can't say, it says nothing, and nothing breaks", _rm_cannot == [[], []], str(_rm_cannot))
 
 print("\nA DRAWING A HOST BUILDS — line_of(): its line, as Skribl says a stored drawing's (line_of)")
 # The Skribl site's two-hands draw-back (social/drawback.py) plays a drawing it

@@ -7802,7 +7802,18 @@ Blooby, built").
     (`social.ready()`, as `/healthz` asks), and how quickly pages answer.
   - **Room:** what the database holds (PostgreSQL's own count, or the SQLite
     file's size). Not against the plan: the page cannot read the host's
-    limit (the owner's third pick).
+    limit (the owner's third pick). AND WHAT TAKES IT UP, SINCE JAN 1 (the
+    owner: "How can I tell what takes up most of the room?", and "Yes, put
+    the list on the Room card"): each kind of thing, the most of it first,
+    how much it takes, and a bar that is its share of the whole, in one
+    color, since the longest is the answer. Drawings that have music with
+    them are a line of their own, and how many there are; the others, with
+    their photos; the pictures Home and the Gallery show; drafts; wrapping
+    papers; Bloobs; and everything else last, with whatever is under a
+    hundredth of the whole in it. Skribl says what its own things take
+    (`skribl.room_taken`, docs/INTEGRATION.md): the database's count of its
+    tables, with no drawing opened. Where a database can't say, the card is
+    its one line.
   - **Totals:** people, drawings posted (from the site's own posts: the
     site never reads Skribl's rows, and no seam counts them all), posts
     this week, invites used of made. Nothing about any one person.
@@ -7817,8 +7828,8 @@ Blooby, built").
   phone's own count stands under it (section 152).
 
 Checks: `verify_socialsafety.py` (Settings' panel and the page's first row,
-the 404s, a figure for how quickly pages answer, every word at 4.5:1 and
-every control 44px on the page), `verify_socialauth.py` (the site names
+the 404s, a figure for how quickly pages answer, what takes up the room,
+every word at 4.5:1 and every control 44px on the page), `verify_socialauth.py` (the site names
 itself in the panel and the Invites row; the asks counted in the panel).
 
 ## 144. Your signed-in devices (Dec 20)
