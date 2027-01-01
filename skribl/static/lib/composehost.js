@@ -148,8 +148,9 @@
  * and the same paper comes up with its words' side up, ready to write, from its
  * first frame (&side=bloob); side('skribl'), its drawing's, for the door that
  * draws. One paper either way, and the pill turns it over. An editor that is
- * up already turns to it (skribl:compose:side). Nothing said, it is as it was
- * left, as ever. Only for a host that says `bloob`.
+ * up already turns to it (skribl:compose:side). It is said for that one opening:
+ * with nothing said, it is as it was left, as ever, and a draft is on the side
+ * it was kept on. Only for a host that says `bloob`.
  *
  * NO ROUTE LITERALS. `src` is passed in, because only the server knows where
  * the blueprint is mounted (verify_seam.py SECTION 1 enforces this).
@@ -206,9 +207,8 @@
        when the payload was handed over; and the wait for what was kept (four
        and a half seconds at the most, then the editor is shown anyway). */
       door = '', inside = '', payloadAt = 0, wait = 0, NOTE = 'skribl_kept:',
-    /* Which side of the paper is asked for (side), and what the editor in the
-       frame was last told. */
-      wanted = '', told = '';
+    /* Which side of the paper is asked for (side), until the editor has it. */
+      wanted = '';
     function noted(ed) {
       try { return door && JSON.parse(global.localStorage.getItem(NOTE + door + '/' + ed)); } catch (e) { return null; }
     }
@@ -217,7 +217,7 @@
        host's drawing, the one it will be drawn back on, else what was kept. */
     function coming() {
       var ed = opts.editor || 'pad', it = payload && payloadEditor === ed ? payload : under && under.payload, c = it && it.canvasSize, n = noted(ed);
-      return c ? [c.cssWidth, c.cssHeight, (it.frames || []).length].join('x') : n ? n.shape : '';
+      return c ? [c.cssWidth, c.cssHeight, (it.frames || []).length].join('x') : n && n.shape || '';
     }
     /* The editor can be shown: at once, or once what was kept is on its canvas
        (said by the editor, or given up on). */
@@ -249,7 +249,7 @@
         if (under) post('underlay', under);
         if (words) post('say', words);
         if (offer) post('art', offer);
-        turned();
+        turn();      // (another door was pressed while it was still coming)
         /* Re-editing: hand back what the draft is holding. A first open has no
            payload and sends nothing, which is what leaves the canvas blank. */
         var mine = payload && payloadEditor === frameEditor;
@@ -293,21 +293,21 @@
            drawing or the author reopens an empty canvas over their own work. */
         post('load', { payload: payload, again: true });
       }
-      if (frame.getAttribute('src') === current) turned(true);
+      /* One that is there already is turned over every time its door is pressed: whoever drew there may have
+         turned it since. */
+      if (loaded) turn();
       shown();
     }
+    function plus(at, more) { return at + (at.indexOf('?') >= 0 ? '&' : '?') + more; }
     /* The editor's address for what it is about to be opened for (A DRAWING'S OWN WORDS, the header). */
     function home() {
-      told = opts.bloob && !under ? wanted : '';
-      return opts.bloob && !under ? src + (src.indexOf('?') >= 0 ? '&' : '?') + 'bloob=1' + (told === 'bloob' ? '&side=bloob' : '') : src;
+      var to = wanted;
+      wanted = '';
+      return opts.bloob && !under ? plus(src, 'bloob=1' + (to === 'bloob' ? '&side=bloob' : '')) : src;
     }
-    /* ...and one that is there already is turned to it: every time its door is pressed, since whoever
-       drew there may have turned the paper since; and as it says it is ready, if another door was pressed
-       while it was still coming. */
-    function turned(again) {
-      if (!loaded || !wanted || under || (!again && wanted === told)) return;
-      told = wanted;
-      post('side', { side: wanted });
+    function turn() {
+      if (wanted && !under) post('side', { side: wanted });
+      wanted = '';
     }
     /* A fresh editor in the frame, for what keep() last said (`loads` counts
        them: a host with a veil of its own over the frame asks, fresh). */
@@ -317,7 +317,8 @@
       loaded = false;
       inside = door;
       /* ...and what it is for, for a line drawn before the editor's own files have come and the page then gone. */
-      [['coming', coming()], ['for', door]].forEach(function (q) { var k = 'data-skribl-' + q[0]; if (q[1]) frame.setAttribute(k, q[1]); else frame.removeAttribute(k); });
+      frame.setAttribute('data-skribl-coming', coming());      // ("" for nothing, as both their readers take it)
+      frame.setAttribute('data-skribl-for', door);
       current = at;
       frame.setAttribute('src', at);
     }
@@ -367,7 +368,7 @@
     /* DRAW BACK (lib/drawback.js): a fresh editor with `o.payload` faint under
        the pen. Whatever the frame held goes, as openDraft's does. */
     function underlay(o) {
-      under = o && o.payload ? { payload: o.payload, first: o.first || '', own: !!o.own, paper: !!o.paper, lines: !!o.lines } : null;
+      under = o && o.payload ? o : null;      // (as the host gives it: the editor checks every word, as it does of what is said and offered)
       payload = guideFile = null;
       payloadEditor = frameEditor = 'pad';
       load(home());
@@ -377,7 +378,7 @@
     /* What the host is making (the header's WHAT THE HOST IS MAKING): kept
        for every `ready`, and said at once to an editor already up. */
     function say(o) {
-      words = o ? { button: o.button || '', lead: o.lead || '', rest: o.rest || '', aside: o.aside || null } : null;
+      words = o || null;
       if (loaded && words) post('say', words);
     }
     /* Post as art, offered (the header's POST AS ART): kept for every
@@ -400,8 +401,7 @@
     function openDraft(id) {
       if (!id) return;
       payload = guideFile = null;
-      var at = home();
-      load(at + (at.indexOf('?') >= 0 ? '&' : '?') + 'draft=' + encodeURIComponent(String(id)));
+      load(plus(home(), 'draft=' + encodeURIComponent(String(id))));
       shown();
     }
 
@@ -423,11 +423,11 @@
       say: say,
       art: art,
       /* The art could not be posted: the editor's sheet says why. */
-      refuse: function (w) { post('refused', { words: String(w || '') }); },
+      refuse: function (w) { post('refused', { words: w }); },
       /* The art was kept, not posted: the editor's sheet goes away. */
-      kept: function () { post('kept', {}); },
+      kept: function () { post('kept'); },
       /* Which side of the paper it comes up on, said before open(). */
-      side: function (to) { wanted = opts.bloob && (to === 'bloob' || to === 'skribl') ? to : ''; },
+      side: function (to) { wanted = opts.bloob && to; },
       close: close,
       clear: clear,
       keep: keep,

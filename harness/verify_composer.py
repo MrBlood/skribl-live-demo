@@ -19,8 +19,9 @@ Skribl's real Pad.
      view fading out before the other fades in.
   3. THE SHEET, as the mock drew it: Cancel at the top left and Post at the
      top right, dim until a drawing is attached (a press says what is
-     missing and sends nothing); Draw and Flip as two equal cards under its
-     top and over the words (the owner's 1A, Dec 11); your face beside "Say
+     missing and sends nothing); Draw, Flip and a Bloob as equal cards under
+     its top and over the words (the owner's 1A, Dec 11; the third, Dec 31,
+     verify_bloobdoor.py says for whom); your face beside "Say
      something…" at 18px; Yours along the bottom and the characters left at
      its end, 500, counting down as words are typed. On a phone's keyboard
      (stood in) its tools ride above it and ITS PAPER RUNS DOWN BEHIND IT
@@ -910,9 +911,9 @@ with sync_playwright() as p:
                       and v["face"] and v["face"]["w"] == 40 and v["words"] and v["words"]["x"] == v["face"]["x"] + 52
                       and v["field"] == {"size": "18px", "placeholder": "Say something…", "max": "500"}
                       and v["tools"] == ["Yours", "500 characters left"] and v["toolsBox"]["bottom"] <= 32
-                      and [(d["name"], d["kind"]) for d in v["doors"]] == [("Draw", "pad"), ("Flip", "flip")]
-                      and abs(v["doors"][0]["w"] - v["doors"][1]["w"]) <= 1 and v["doors"][0]["y"] == v["doors"][1]["y"]
-                      and v["doors"][1]["x"] >= v["doors"][0]["x"] + v["doors"][0]["w"]
+                      and [(d["name"], d["kind"]) for d in v["doors"]] == [("Draw", "pad"), ("Flip", "flip"), ("Bloob", "bloob")]
+                      and all(abs(d["w"] - v["doors"][0]["w"]) <= 1 and d["y"] == v["doors"][0]["y"] and abs(d["h"] - v["doors"][0]["h"]) <= 1 for d in v["doors"])
+                      and all(z["x"] >= a["x"] + a["w"] for a, z in zip(v["doors"], v["doors"][1:]))
                       and v["doors"][0]["y"] >= c["y"] + c["h"] and v["doors"][0]["y"] + v["doors"][0]["h"] < v["words"]["y"]
                       and v["left"]["right"] <= 16 and v["pressed"] == "Say something or draw something first, then Post."
                       and v["typed"] == "467 characters left" and v["lit"] == "false" and v["sent"] == 0)
@@ -921,8 +922,8 @@ with sync_playwright() as p:
             check("as the mock drew it: Cancel at the top left and Post at the top right on its line, waiting on the"
                   " second button's lilac in the chosen violet at full strength (No dinge) with nothing said or drawn, a press saying what is missing and sending nothing, and lit once there are words"
                   " (words alone are a post: the owner's \"I like your pick\", Nov 16); your face (40) beside \"Say"
-                  " something…\" (18px, 500 at most); Draw and Flip as two equal cards side by side under the top and over"
-                  " the words (the owner's 1A, Dec 11), Yours along the bottom, the characters left at its end, 500, then 467"
+                  " something…\" (18px, 500 at most); Draw, Flip and a Bloob as equal cards side by side under the top and over"
+                  " the words (the owner's 1A, Dec 11, and their third door, Dec 31: this site's first person is its admin, who has it), Yours along the bottom, the characters left at its end, 500, then 467"
                   " after 33 typed; phone and desk, light and dark",
                   not bad, json.dumps(bad)[:1200])
             ringed = {k: v["ring"] for k, v in looks.items() if v["ring"] != {"focused": True, "visible": True, "outline": "none", "shadow": "none"}}

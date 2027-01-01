@@ -15,6 +15,8 @@ owner's "Yes, a third door in Make", Dec 31, and their yes to its pictures).
    8. THE DOORS IN EVERY ORDER: one paper, turned to the side whose door was pressed; words alone are never turned to an empty drawing; a reload loses nothing.
    9. Which door is open, and what the editor is called, is said for somebody who can't see it.
   10. NOWHERE ELSE: not a byte of it on the Pad's own page, nor on one with no other side.
+  11. A SIDE IS FOR THE ONE PRESS THAT ASKED FOR IT: a saved drawing opened after is on its drawing; and a door pressed while the other's paper is still coming is the
+      one that is answered.
 
 A site of its own (harness/namesite.py). BLOOBDOOR_ONLY=<n>[,<m>] runs those parts; BLOOBDOOR_ENGINE=webkit asks another engine.
 """
@@ -126,6 +128,15 @@ with sync_playwright() as p:
             check(f"{where}: three doors of one size in one row, each its mark over its name and what it does",
                   [x["name"] for x in d] == ["Draw", "Flip", "Bloob"] and [x["says"] for x in d] == ["It plays back.", "It moves.", "It writes itself."] and same(1) and same(2) and same(3)
                   and all(x["fits"] and x["under"] and x["mark"] == 1 and x["box"][3] >= 100 for x in d) and (where == "a narrow phone" or all(x["lines"] == 1 for x in d)), json.dumps(d))
+            s.ctx.close()
+        for where, kw in (("a phone", PHONE), ("a computer", DESK2)):
+            s = See(b, who=juno, **kw)
+            s.pg.goto(BASE + "/")
+            make(s)
+            d = s.pg.evaluate(DOORS)
+            check(f"{where}: a member's two are as they were, side by side, one size, with what they said",
+                  [x["name"] for x in d] == ["Draw", "Flip"] and [x["says"] for x in d] == ["It plays back the way you drew it.", "A flip book: draw page by page, and it moves."]
+                  and all(abs(d[0]["box"][i] - d[1]["box"][i]) <= 1 for i in (1, 2, 3)) and d[1]["box"][0] >= d[0]["box"][0] + d[0]["box"][2] and all(x["fits"] for x in d), json.dumps(d))
             s.ctx.close()
         pid, _sid = post("A house", who=juno)
         s = See(b, **PHONE)
@@ -278,6 +289,27 @@ with sync_playwright() as p:
         check("with no motion wanted they fade, and no mist is made", s.pg.evaluate("() => !document.querySelector('.canvas-empty-mist') && document.querySelector('.bl-caret').classList.contains('on')"))
         s.ctx.close()
 
+    def frame(s):
+        return next(f for f in s.pg.frames if "compose=1" in f.url)
+
+    def settled(s):
+        s.pg.wait_for_function("() => document.querySelector('#composePad.is-open.is-ready')", timeout=30000)
+        f = frame(s)
+        f.wait_for_function("() => !!(window.__skriblBoot && window.__skriblBoot.pad) && !(window.SkriblSides && SkriblSides.moving())")
+        f.wait_for_timeout(450)
+        return f
+
+    def press_(s, which):
+        s.pg.evaluate("(k) => document.querySelector('[data-compose-open=' + k + ']').click()", which)
+
+    def door_(s, which):
+        press_(s, which)
+        return settled(s)
+
+    def shut_(s):
+        frame(s).evaluate("() => document.getElementById('composeCloseBtn').click()")
+        s.pg.wait_for_function("() => document.getElementById('composePad').hidden")
+
     @part(8)
     def _():
         for where, kw in (("a phone", PHONE), ("a desk", DESK2)):
@@ -285,20 +317,7 @@ with sync_playwright() as p:
             s.pg.goto(BASE + "/")
             make(s)
 
-            def frame():
-                return next(f for f in s.pg.frames if "compose=1" in f.url)
-
-            def door(which):
-                s.pg.evaluate("(k) => document.querySelector('[data-compose-open=' + k + ']').click()", which)
-                s.pg.wait_for_function("() => document.querySelector('#composePad.is-open.is-ready')", timeout=30000)
-                f = frame()
-                f.wait_for_function("() => !!(window.__skriblBoot && window.__skriblBoot.pad) && !(window.SkriblSides && SkriblSides.moving())")
-                f.wait_for_timeout(450)
-                return f
-
-            def shut():
-                frame().evaluate("() => document.getElementById('composeCloseBtn').click()")
-                s.pg.wait_for_function("() => document.getElementById('composePad').hidden")
+            door, shut = (lambda which: door_(s, which)), (lambda: shut_(s))      # noqa: E731
 
             def at(f):
                 return [*f.evaluate(STATE).values()][:3]
@@ -337,6 +356,53 @@ with sync_playwright() as p:
             check(f"{where}: ...the page gone and come back to, both are there, by either door", back == [["bloob", "One two", 1], [False, "One two", 1]], json.dumps(back))
             s.ctx.close()
 
+    @part(11)
+    def _():
+        # A side is for the one press that asked for it: a saved drawing opened after the Bloob's door is on its drawing, and is not called a paper to write on.
+        s = See(b, **PHONE)
+        s.pg.goto(BASE + "/skribl-pad")
+        s.pg.wait_for_timeout(300)
+        kept = s.pg.evaluate("""async (payload) => { await fetch('/api/drafts', { credentials: 'same-origin' });
+          const tok = (document.cookie.match(/(?:^|; )skribl_csrf=([^;]+)/) || [])[1] || '';
+          const r = await fetch('/api/drafts', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-Skribl-CSRF': decodeURIComponent(tok) }, body: JSON.stringify({ kind: 'pad', title: 'A hill', payload }) });
+          return (await r.json()).id; }""", drawing())
+        s.pg.goto(BASE + "/")
+        make(s)
+        said = s.pg.evaluate("""() => ['bloob', ''].map((has) => { const f = document.createElement('iframe'), h = SkriblComposeHost.create({ frame: f, src: '/pad?compose=1', bloob: !!has }), at = () => f.getAttribute('src'), out = [];
+          h.side('bloob'); h.open(); out.push(at()); h.openDraft('d1'); out.push(at()); h.clear(); h.open(); out.push(at()); h.destroy(); return out; })""")
+        check("to any host: a side is for the one opening it was said before, never for a draft's after it; and a host that takes no words has no side to ask for",
+              said == [["/pad?compose=1&bloob=1&side=bloob", "/pad?compose=1&bloob=1&draft=d1", "/pad?compose=1&bloob=1"], ["/pad?compose=1", "/pad?compose=1&draft=d1", "/pad?compose=1"]], json.dumps(said))
+        door_(s, "bloob")
+        shut_(s)
+        s.pg.evaluate("() => document.querySelector('#composeSheet [data-compose-yours]').click()")
+        s.pg.wait_for_selector(f"#composeSheet [data-pick-draft='{kept}']")
+        s.pg.evaluate("(id) => document.querySelector(`#composeSheet [data-pick-draft='${id}']`).click()", kept)
+        f = settled(s)
+        f.wait_for_function("() => strokeGroups.length > 0", timeout=30000)
+        f.wait_for_timeout(300)
+        got = [*f.evaluate("() => [document.body.classList.contains('on-bloob'), (bloob.kept() || {}).text || '']"), "side=" in f.url, s.pg.evaluate("() => document.querySelector('#composePad .facepad-sheet').getAttribute('aria-label')")]
+        check("a saved drawing opened after the Bloob's door is on its drawing, and the editor is called what it always was", got == [False, "", False, "Draw for your post"], json.dumps(got))
+        s.ctx.close()
+        # One door pressed, put away before it has come, and the other pressed: the last one is the one that is answered.
+        got = {}
+        for first, then in (("bloob", "pad"), ("pad", "bloob")):
+            s = See(b, **PHONE)
+            s.pg.goto(BASE + "/")
+            make(s)
+            held = Held(s.pg, lambda u: ".js" in u)
+            press_(s, first)
+            s.pg.wait_for_function("() => document.querySelector('#composePad.is-open')")
+            s.pg.wait_for_timeout(400)
+            soon = s.pg.evaluate("() => document.querySelector('#composePad').classList.contains('is-ready')")
+            s.pg.evaluate("() => document.querySelector('#composePad .facepad-scrim').click()")
+            s.pg.wait_for_function("() => document.getElementById('composePad').hidden")
+            press_(s, then)
+            held.go()
+            f = settled(s)
+            got[first + ", then " + then] = [soon, len(held.asked), f.evaluate("() => document.body.classList.contains('on-bloob')")]
+            s.ctx.close()
+        check("one door pressed, put away before its paper has come, and the other pressed: it comes up on the side of the last one", got == {"bloob, then pad": [False, 0, False], "pad, then bloob": [False, 0, True]}, json.dumps(got))
+
     @part(9)
     def _():
         s = See(b, **PHONE)
@@ -365,4 +431,4 @@ with sync_playwright() as p:
         one = {u: ask.page(u) for u in ("/skribl-pad?compose=1&side=bloob", "/skribl-pad?compose=1&bloob=1&side=bloob&lines=1", "/skribl-pad?compose=1&face=1&bloob=1&side=bloob", "/skribl-pad?letters=1&side=bloob", "/skribl-pad?compose=1&paper=1&bloob=1&side=bloob")}
         check("...nor where the paper has no other side: a host that takes no words, a comment, a face, Your hand, a wrapping paper", not any('id="bloobPaper"' in t or "on-bloob" in t.split("<body", 1)[1][:200] for t in one.values()), json.dumps({k: 'id="bloobPaper"' in t for k, t in one.items()}))
 
-    R.end(11)
+    R.end(12)

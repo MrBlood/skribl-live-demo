@@ -1377,23 +1377,24 @@
       });
     }
 
+    /* One opening of it: what takes the focus after, no help asked for, and the side of the paper it is for, if it is for one. */
+    function begins(back, side) { from = back || null; wantHelp = false; pad.side(side); saysFor(side); }
+
     return {
       pad: pad,
       open: function (back, side) {
-        from = back || null; wantHelp = false;
-        pad.side(side);
-        saysFor(side);
+        begins(back, side);
         moved(function () { pad.open(); });
       },
-      guide: function (file, back) { from = back || null; wantHelp = false; moved(function () { pad.guide(file); }); },
+      guide: function (file, back) { begins(back); moved(function () { pad.guide(file); }); },
       openDraft: function (id, back) {
-        from = back || null; wantHelp = false; heard = false;
+        begins(back); heard = false;
         wrap.classList.remove('is-ready');
         paceFrom();
         pad.openDraft(id);
       },
       underlay: function (o, back) {
-        from = back || null; wantHelp = false; heard = false;
+        begins(back); heard = false;
         wrap.classList.remove('is-ready');
         paceFrom();
         pad.underlay(o);
@@ -1401,7 +1402,7 @@
       /* The editor, with its own How it works showing: asked at once when
          the editor in the frame can hear already, else at its ready. */
       help: function (back) {
-        from = back || null;
+        begins(back);
         wantHelp = true;
         moved(function () { pad.open(); });
         if (heard) askHelp();
@@ -1410,8 +1411,7 @@
          under a draw-back (compose.js WHAT IT SHOWS): the editor with its
          own Post sheet open on the drawing, the Wrap row first. */
       sheet: function (back, on) {
-        from = back || null;
-        wantHelp = false;
+        begins(back);
         wantSheet = true;
         /* `on`: 'paper' opens it on its papers (a drawing's "Wrapping paper"
            line, the owner's C, Dec 12), 'words' at who its words are for
