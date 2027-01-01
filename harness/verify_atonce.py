@@ -12,7 +12,7 @@ in neither the draft nor the post; a post taken back left the changed drawing up
       An older drawing posted as it is deleted; and a change on its way from a slow phone, which holds nobody up.
    2. A HOST WITH NO ROW OF ITS OWN: a change beside another, a delete, Back to the Studio, a link made private, a wrap, a description, a play
       and a report.
-   3. TWO CHANGES, ONE AFTER THE OTHER, as somebody presses Play: nobody waits for each other in a ring.
+   3. TWO CHANGES, ONE AFTER THE OTHER, as somebody presses Play: nobody waits for each other in a ring. And the minute of a deploy, with the version before this one counting plays.
    4. A CHANGE THAT IS REFUSED CHANGES NOTHING; and a page that was open from before one is told so.
 
 ON POSTGRESQL, where DATABASE_URL names one: SQLite has one writer, so 1 to 3 never happen there, and say so. Each is made to happen, not
@@ -465,6 +465,32 @@ def _():
     clear()
     check("one change just in, the next being saved, and somebody pressing Play in between: all three are done, and the play is counted", out["a play"] == [{"first": True, "second": True, "third": True}, [1], [1]], json.dumps(out["a play"]))
     check("...and the same with a Delete in between: nobody is refused because each had the row the other wanted", all(v in (True, "gone") for v in out["a delete"][0].values()) and out["a delete"][1] in ([0], [1]), json.dumps(out["a delete"]))
+
+
+    def as_before(sid):
+        """A play written down as the version before this one does it, in the minute of a deploy: the row that names the drawing, and then the count on the drawing."""
+        post = db.session.execute(sa.select(SkriblPost.id).where(SkriblPost.public_id == sid)).scalar()
+        db.session.execute(sa.text("insert into skribl_views (post_id, viewer_hash, day, created_at) values (:p, 'an old one', '2027-01-01', now())"), {"p": post})
+        time.sleep(.4)
+        db.session.execute(sa.text("update skribl_posts set views_total = views_total + 1 where id = :p"), {"p": post})
+    out = {}
+    for name, call in (("a delete", lambda sid: delete_post(sid, **MINE)), ("a change", lambda sid: replace_post(sid, drawing(lines=CHANGED), **MINE))):
+        clear()
+        sid, _key = loose()
+        got = [None, None]
+
+        def go(i, what, sid=sid, got=got):
+            time.sleep(i * .15)
+            try:
+                got[i] = host(lambda: what(sid))
+            except Exception as e:  # noqa: BLE001
+                got[i] = type(getattr(e, "orig", None) or e).__name__
+        ts = [threading.Thread(target=go, args=(i, w)) for i, w in enumerate((as_before, call))]
+        [x.start() for x in ts]
+        [x.join(15) for x in ts]
+        out[name] = got
+    clear()
+    check("in the minute of a deploy, a play being written down by the version before this one: a delete and a change are both done beside it", out == {"a delete": [True, True], "a change": [True, True]}, json.dumps(out))
 
 
 @part(4)
