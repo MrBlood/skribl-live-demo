@@ -830,8 +830,8 @@ def replace_post(public_id, payload, *, author_id=None, delete_token=None,
     old = _authorised_post(public_id, author_id, require_author, delete_token)
     if old.replaced_by:
         raise SkriblNotFound()
-    # Its row before its song, and the one somebody has just made of it where two
-    # change it at once (deletion.take_newest): the last one kept is what it is.
+    # In hand before anything of it is copied, its row before its song, and the one somebody has
+    # just made of it where two change it at once (deletion.hold_newest): the last one kept is what it is.
     old = take_newest(old)
     if old.visibility == SkriblPost.WITHHELD:
         raise SkriblRefused("This drawing was taken down, so it can't be changed.")

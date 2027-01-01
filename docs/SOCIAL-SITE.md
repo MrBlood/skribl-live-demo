@@ -9382,3 +9382,46 @@ is kept (`skribl_post_bloobs.lines`); one from before says the lines it was type
 
 Checks: `verify_bloobback.py`.
 
+## 180. When a Bloob finishes (Jan 1)
+
+The owner, Jan 1, about 10:10 AM: "Yes to both", the second of the two "the two buttons at a Bloob's end?", with its pictures (https://claude.ai/artifact/32U9SV6BKkoo9u16otyyZy).
+
+**As at a drawing's end**, Watch again and Draw back come up once its words have written themselves out, where they are in front (`posts.js` `ended`, told by Skribl's `skribl:written`): on a card on Home and a
+profile, and in BloobToob. Watch again writes them out from their first line; Draw back takes the words. Both go as it plays.
+
+**In the foot of its paper, and never on a word.** A Bloob's paper has always had a margin there. One longer than its paper goes up it as it is written, and leaves that much free all the way now
+(`lib/bloobwatch.js` `front`, `free`; `lib/twosides.js` `follow`), so its last line ends over the two. Pushed back up to be read again, it has words there: they step aside, where nobody can press them by
+eye or by key, and are back at its foot.
+
+**Beside its maker's name there is room for one**: Draw back on a card, at the left, and the name where it was. On the post's own page it is Watch again alone, as for a drawing (section 23: the bar has Draw
+back, and lights up).
+
+**On a paper narrower than the two** (most phones under 390px) there is a little less air in each, and where that is not enough there is one, Draw back, since a tap on the paper watches it again. Over a
+Bloob's foot, which goes with its width, they stand as low as it takes. A drawing's end is the same there: the two had been cut off at the paper's edges since November (`posts.js` `place`).
+
+**Where nothing rises**: on words on a drawing's back, which are there to be read; where its maker keeps drawing back to people they follow, for anybody else; and in full screen, whose band has Play and
+Restart.
+
+**The strip of draw-backs holds what is its own** (`.db-row`, `position: relative`). What stands over a tile, and the words only a screen reader says, had been held by the page: four draw-backs made it wider than
+a phone, and the bar with Draw back in it was under the screen. Anything here that slides sideways wants the same.
+
+Checks: `verify_bloobback.py` 11.
+
+## 181. Two tabs, one post (Jan 1)
+
+**Whichever is pressed first is done before the next one looks.** A change to a posted drawing gives the post another drawing and empties the one before it. A change, Delete, Back to your Studio, Describe it
+and an admin's Take it down each read which drawing the post has and then did something to that drawing, so one that had read it a moment before another was done was working on a drawing that had gone. They
+take the post's own row first now (`posts.hold_post`), and read it after.
+
+**What a person sees** is the same buttons, doing what they say. Deleted in one tab as a change is saved in another: all of it is gone, or the change is told that the post has gone. Sent back to the Studio:
+what was just saved is in the draft. Taken down: it is the drawing the post has by then that nobody sees.
+
+**Somebody drawing back** holds the post as it is until theirs is posted, so the drawing they answered can't be emptied from under it. Any number of people at once; a change waits for them, and they for it.
+
+**Nobody else waits**: a heart, a comment, a repost and a play of anything else go on as they did. And nobody waits for a slow phone: a change is here whole before the post is taken.
+
+**All of a change, or none of it.** One that is refused (a song that can't be read) had kept its new words, and told the people they named, while its maker read that nothing was saved.
+
+**An older drawing posted as it is deleted in another tab**: one of the two is done. It could leave a post with no drawing in it.
+
+Checks: `verify_atonce.py` (on PostgreSQL; SQLite writes one at a time, so there is no such moment).

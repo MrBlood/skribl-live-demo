@@ -157,6 +157,12 @@ stale the same way (the paragraph under the list says so too):
                          fit on a phone in this box's face and CI's
     verify_socialinput.py  every malformed value at every place of a drawing,
                          through the site's real routes: a no, never a 500
+    verify_atonce.py     two tabs, one post: a change, Delete, Back to your
+                         Studio, Describe it, Take it down, a play and a
+                         draw-back, every two of them made to happen in one
+                         moment on PostgreSQL where named; a refused change
+                         changes nothing, anywhere (ATONCE_ONLY=1, ATONCE_OF=
+                         save,studio)
     verify_letterrace.py  a letter's open, take back and delete: the lock as
                          sent, anywhere; made to race on PostgreSQL where named
     verify_previewcache.py  a drawing's preview reads the picture alone, and is
@@ -2388,7 +2394,8 @@ stays a sleep.
   under the pen; the answer, hers and then theirs, and what becomes of it when
   she changes her words or takes them back; words no pen can write; somebody
   doing it on a phone, from Home and back to it; the pill and its button off the
-  words; what every place calls it; and how many lines a tile says.
+  words; what every place calls it; how many lines a tile says; and what comes up
+  at its own end, never on a word, its ink counted with the buttons put by.
   BLOOBBACK_ONLY=<n>[,<m>]; BLOOBBACK_ENGINE.
   AND READING THEM, `verify_bloobread.py`: on a post, Home, BloobToob, in full
   screen and on the page a link opens: who has the second tab at all, the ink

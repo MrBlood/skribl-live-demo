@@ -132,8 +132,8 @@ class MediaStore:
         return True
 
     def let_go(self, keys):
-        """A post that held `keys` let them go, just now, in this transaction.
-        Nothing to do where a sweep collects what nobody holds."""
+        """A post that held `keys` has let them go, in this transaction. Nothing to
+        do where a sweep collects what nobody holds."""
 
     def put_bytes(self, raw, content_type, key):        # pragma: no cover
         raise NotImplementedError
@@ -463,6 +463,7 @@ from .validation import _iter_media_items  # noqa: E402
 import sqlalchemy as _sa  # noqa: E402
 from flask import current_app as _current_app, has_app_context as _has_app  # noqa: E402
 from sqlalchemy.dialects import postgresql as _postgresql, sqlite as _sqlite  # noqa: E402
+from sqlalchemy.orm import scoped_session as _scoped_session  # noqa: E402
 
 
 _songs_ready = weakref.WeakKeyDictionary()
@@ -494,8 +495,8 @@ class DatabaseStore(MediaStore):
     is why a post reserves what it is about to name (claim_media) and why a sweep
     has to find what no post holds. Here the song is put away in the transaction
     its drawing is (`rides`): both are there or neither is. And a song nobody
-    holds any longer goes in the transaction that let it go (let_go), so a host
-    with no sweep keeps none, and what somebody takes back is taken back.
+    holds any longer goes as soon as the transaction that let it go is in (let_go),
+    so a host with no sweep keeps none, and what somebody takes back is taken back.
 
     `takes`   the kinds it keeps: sound, unless it is told otherwise. A photo
               stays in its drawing. () IS A SITE THAT READS AND PUTS NOTHING IN: what
@@ -517,7 +518,7 @@ class DatabaseStore(MediaStore):
     def put_bytes(self, raw, content_type, key):
         """One that is there already is only said to be wanted again, its bytes
         not sent a second time. Either way its row is this transaction's until it
-        ends, which is what let_go waits for."""
+        ends, which is how collect knows that somebody wants it."""
         s, now = _session(), datetime.datetime.now(datetime.timezone.utc)
         if s.execute(_sa.update(SkriblSong).where(SkriblSong.key == key).values(kept_at=now)
                      .execution_options(synchronize_session=False)).rowcount:
@@ -536,38 +537,55 @@ class DatabaseStore(MediaStore):
         raw = _session().execute(_sa.select(SkriblSong.data).where(SkriblSong.key == key)).scalar_one_or_none()
         return None if raw is None else (bytes(raw), _TYPE_FOR_EXT.get(os.path.splitext(key)[1].lower(), "application/octet-stream"))
 
-    def let_go(self, keys=(), stale=3600, dry_run=False):
-        """Each of `keys` that no post holds any longer is gone; the names of those
-        that went. Called where a post's own rows have just been deleted, in that
-        transaction.
+    def let_go(self, keys):
+        """A post that held `keys` has let them go, in the host's transaction. Each that no
+        post holds any longer goes AS SOON AS THAT IS IN (collect), in a moment of its own:
+        nothing of it where the host goes back on it after all.
 
-        ITS ROW IS TAKEN FIRST, AND THE QUESTION ASKED SECOND, in a statement of
-        its own: asked in one, PostgreSQL would answer from before a post somebody
-        else has just made, and delete the song under it.
+        NOT IN THE TRANSACTION ITSELF, which has a post's row and a drawing's in hand.
+        Asked there, two people taking back the last two drawings with one song each saw
+        the other's, and it stayed; made to wait for each other there, over two songs the
+        one and the other way round, one of them was refused (the cold reads, Jan 1)."""
+        s, keys = _session(), {k for k in keys or () if k}
+        if not keys or not songs_ready():
+            return
+        s = s.registry() if isinstance(s, _scoped_session) else s      # (the session itself: what is said on it is said of its own transactions)
+        if "skribl_let_go" not in s.info:
+            _sa.event.listen(s, "after_commit", self._let_go_is_in)
+        s.info.setdefault("skribl_let_go", set()).update(keys)
 
-        AND NOBODY IS EVER WAITED FOR (SKIP LOCKED). A song whose row somebody has
-        is one they are posting in this very moment, so it is wanted; and waiting for
-        it here, with a drawing's row in hand, is how two people came to stop each
-        other (the cold read, Jan 1). WHAT THAT CAN LEAVE BEHIND, where their post
-        comes to nothing after all, goes with whatever is let go next: any song that
-        nobody holds and nobody has put away again for `stale` seconds. (None: only
-        `keys`.)"""
-        if not songs_ready():
-            return []
-        s = _session()
-        s.flush()      # (a change's own row for the song it keeps may not be written yet, and a host's session need not write it by itself)
-        mine, unheld = SkriblSong.key.in_(sorted({k for k in keys or () if k})), ~_sa.exists().where(SkriblPostMedia.media_key == SkriblSong.key)
-        if stale is not None:
-            mine = _sa.or_(mine, SkriblSong.kept_at < datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(seconds=max(0, stale)))
-        q = _sa.select(SkriblSong.key).where(mine, unheld).order_by(SkriblSong.key)
+    def _let_go_is_in(self, s):
+        if s.in_nested_transaction():      # (a savepoint's, and not yet the whole)
+            return
+        keys, s.info["skribl_let_go"] = s.info["skribl_let_go"], set()
+        if not keys:
+            return
+        engine = s.get_bind()
+        try:
+            with getattr(engine, "engine", engine).begin() as its_own:
+                self.collect(its_own, keys)
+        except _sa.exc.SQLAlchemyError:      # (what was asked for is done, and is answered so: these go with the next)
+            if _has_app():
+                _current_app.logger.warning("skribl: %d song(s) nobody holds could not be let go; the next will take them", len(keys))
+
+    def collect(self, on, keys=(), stale=3600, dry_run=False):
+        """The songs that no post holds are gone, and their names: each of `keys`, and any
+        that nobody has put away again for `stale` seconds, which is one whose own moment
+        never came (the server stopped just then, or its post came to nothing). `on`: what
+        to ask, a connection or a session whose transaction is this one's alone.
+
+        ITS ROW IS TAKEN FIRST, AND THE QUESTION ASKED AGAIN SECOND, in a statement of its
+        own: asked once, PostgreSQL would answer from before a post somebody else has just
+        made, and delete the song under it. AND NOBODY IS WAITED FOR (SKIP LOCKED): a song
+        whose row somebody has is one they are posting in this very moment."""
+        unheld = ~_sa.exists().where(SkriblPostMedia.media_key == SkriblSong.key)
+        old = SkriblSong.kept_at < datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(seconds=max(0, stale))
+        q = _sa.select(SkriblSong.key).where(_sa.or_(SkriblSong.key.in_(sorted(keys)), old), unheld).order_by(SkriblSong.key)
         if dry_run:
-            return s.execute(q).scalars().all()
-        there = s.execute(q.with_for_update(skip_locked=True)).scalars().all()
-        if there:
-            gone = s.execute(_sa.delete(SkriblSong).where(SkriblSong.key.in_(there), unheld).returning(SkriblSong.key)
-                             .execution_options(synchronize_session=False)).scalars().all()
-            return sorted(gone)
-        return []
+            return on.execute(q).scalars().all()
+        there = on.execute(q.with_for_update(skip_locked=True)).scalars().all()
+        return sorted(on.execute(_sa.delete(SkriblSong).where(SkriblSong.key.in_(there), unheld).returning(SkriblSong.key)
+                                 .execution_options(synchronize_session=False)).scalars().all()) if there else []
 
     def iter_keys(self):
         for key, at in _session().execute(_sa.select(SkriblSong.key, SkriblSong.kept_at)) if songs_ready() else ():
@@ -600,11 +618,8 @@ def drop_media(post_id):
     says why."""
     s = _session()
     store = installed_store() if _has_app() else None
-    keys = ()
-    if getattr(store, "rides", False):
-        # ITS ROW FIRST: somebody may be playing it in this very moment, and its song on its way out of it (put_away). Waited for, it is one of these.
-        s.execute(_sa.select(SkriblPost.id).where(SkriblPost.id == post_id).with_for_update())
-        keys = s.execute(_sa.select(SkriblPostMedia.media_key).where(SkriblPostMedia.post_id == post_id)).scalars().all()
+    keys = (s.execute(_sa.select(SkriblPostMedia.media_key).where(SkriblPostMedia.post_id == post_id)).scalars().all()
+            if getattr(store, "rides", False) else ())
     s.query(SkriblPostMedia).filter(SkriblPostMedia.post_id == post_id).delete(synchronize_session=False)
     if keys:
         store.let_go(keys)
@@ -1028,14 +1043,14 @@ def sweep_orphans_report(store, session, older_than_seconds=86400, dry_run=True)
     per key and the sweep continues; `removed` now means removed.
     """
     if getattr(store, "rides", False):
-        # ITS OBJECTS ARE ROWS OF THE DATABASE THE POSTS ARE IN, AND THE STORE LETS
-        # THEM GO ITSELF. There is no window between an object and its post to be
+        # ITS OBJECTS ARE ROWS OF THE DATABASE THE POSTS ARE IN, AND THE STORE COLLECTS
+        # THEM ITSELF. There is no window between an object and its post to be
         # old enough for: a song somebody is posting has its row taken, and is
         # passed by. (Asked for its age as another store's is, one was deleted under
         # the post that was putting it away again: the cold read, Jan 1.)
         began = time.time()
         listed = sum(1 for _ in store.iter_keys())
-        went = store.let_go((), stale=older_than_seconds, dry_run=dry_run)
+        went = store.collect(session, stale=older_than_seconds, dry_run=dry_run)
         if went and not dry_run:
             session.commit()      # (its rows are this session's: a sweep is a job of its own, and nobody else ends its transaction)
         return {"dry_run": bool(dry_run), "older_than_seconds": max(0, older_than_seconds), "removed": list(went), "removed_count": len(went),

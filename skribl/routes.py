@@ -49,7 +49,7 @@ from .drafts import (DraftBusy, DraftConflict, DraftNotFound, DraftRejected, del
 from .drafts import max_drafts as _max_drafts
 from .yourpapers import (PaperNotFound, PaperRejected, delete_paper, get_paper, list_papers,
                          max_papers, save_paper)
-from .deletion import (SkriblNotFound, SkriblRefused, _token_matches, delete_post,
+from .deletion import (SkriblNotFound, SkriblRefused, _token_matches, delete_post, hold_newest,
                        set_post_visibility)
 from .papers import GROUND_RE, paper_draws_ready, paper_for, paper_recording_for, paper_tune_for
 from .wrapping import set_post_wrap
@@ -2028,15 +2028,21 @@ def register_routes(bp, *, index_route=False):
         # cannot poison the host's transaction).
         who = _rate_key(client_ip)
         s = session()
+        # On the drawing as it is now (deletion.hold_newest), though it was changed while
+        # the page was open, or is being changed this moment: a report that stayed with
+        # the old version had an operator take down what nobody was shown any more.
+        about = hold_newest(post)
+        if about is None:
+            return jsonify({"error": "Skribl not found."}), 404
         existing = (s.query(SkriblReport)
-                    .filter(SkriblReport.post_id == post.id,
+                    .filter(SkriblReport.post_id == about,
                             SkriblReport.reporter_hash == who)
                     .first())
         created = False
         if existing is None:
             try:
                 with s.begin_nested():
-                    s.add(SkriblReport(post_id=post.id, reason=reason, note=note,
+                    s.add(SkriblReport(post_id=about, reason=reason, note=note,
                                        reporter_hash=who, state="open"))
                     s.flush()
                 created = True

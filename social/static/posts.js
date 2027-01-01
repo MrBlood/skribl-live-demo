@@ -990,14 +990,20 @@
      finished drawing is still seen whole, and a tap brings both back
      (social.css). Its tap leaves the full screen first, then opens the
      editor over the page. */
-  doc.addEventListener('skribl:ended', function (e) {
-    var box = e.target, art = box && box.closest ? box.closest('.post-art') : null;
+  /* AND WHEN A BLOOB HAS WRITTEN ITSELF OUT (its words in front; FUTURE.md 6az), the same, in the foot its paper leaves free, so nothing lies on a word.
+     Where its maker's name stands there too there is room for one: Draw back on a card, Watch again on its own page, whose bar has the other. In full
+     screen they are put by (social.css): the band is there, and they are once it is closed. */
+  doc.addEventListener('skribl:ended', function (e) { ended(e.target); });
+  doc.addEventListener('skribl:written', function (e) { ended(e.detail.box, true); });
+  function ended(box, words) {
+    var art = box && box.closest ? box.closest('.post-art') : null;
     var root = art && art.closest('[data-post], .post-page');
     var pen = root && root.querySelector('.post-row .db-pen');
-    if (!art || !pen || box.querySelector('.db-end')) return;
+    var kind = words ? 'wd-end' : 'db-end';
+    if (!art || !pen || box.querySelector(':scope > .' + kind)) return;
     var lit = root.querySelector('.ans-bar .ans-draw');
     var end = doc.createElement('div');
-    end.className = 'db-end';
+    end.className = kind;
     var again = doc.createElement('button');
     again.type = 'button';
     again.className = 'db-again';
@@ -1023,6 +1029,7 @@
     }
     if (lit) goWhere();
     else end.appendChild(go);
+    if (words && art.querySelector('[data-skribl-name]')) { end.classList.add('has-name'); if (!lit) again.remove(); }
     /* Its own click, so the box's tap (play or pause) never takes it first.
        In a full screen the editor would open under it: the full screen is
        asked to leave (lib/postfull.js, `skribl:leavefull`), and the editor
@@ -1065,10 +1072,17 @@
        FULL SCREEN Draw back stands 12px above the band's scrubber, the
        topmost of its controls (the whole band where it has none), measured
        as the box or the band changes size (going full screen and coming
-       back are both a new size); a band not yet shown is not measured. */
+       back are both a new size); a band not yet shown is not measured.
+       A PAPER NARROWER THAN THE TWO ARE (most phones under 390px; they were cut off at its edges): a little less air in each, and where that is not enough there is one, Draw back,
+       as beside a name, since a tap on the paper watches it again. (A tall drawing in BloobToob stands one over the other.) And over a Bloob's foot, which goes with its width, no
+       higher than that leaves. */
     var band = null;
+    function wide() { return (again.offsetParent ? again.offsetWidth + 8 : 0) + (go.offsetParent ? go.offsetWidth : 0) > box.clientWidth - 8; }
     function place() {
       var br = box.getBoundingClientRect();
+      end.classList.remove('is-snug', 'is-one');
+      if (wide()) end.classList.add('is-snug');
+      if (go.parentNode && (words || !box.closest('.wt-slide')) && wide()) end.classList.replace('is-snug', 'is-one');
       if (box.classList.contains('is-immersive')) {
         var st = box.closest('.skribl-post-stage'), bar = st && st.querySelector('.player-bar');
         if (bar && bar !== band) { band = bar; if (fit) fit.observe(bar); }
@@ -1077,7 +1091,7 @@
         return;
       }
       var cv = box.querySelector('canvas, img'), cr = cv ? cv.getBoundingClientRect() : br;
-      end.style.bottom = Math.max(12, br.bottom - cr.bottom + 12) + 'px';
+      end.style.bottom = words ? Math.max(4, Math.min(12, 0.18 * br.width - 44)) + 'px' : Math.max(12, br.bottom - cr.bottom + 12) + 'px';
     }
     var fit = window.ResizeObserver ? new ResizeObserver(place) : null;
     if (fit) fit.observe(box);
@@ -1085,10 +1099,15 @@
     box.classList.add('db-ended');
     void end.offsetHeight;
     end.classList.add('is-up');
+    /* A long one pushed back up to be read again, or held by a hand as its last line was written, has words where they stand: they step aside, and are there at its foot. */
+    var view = words && box.querySelector('.skribl-words-view');
+    function aside() { var up = view.scrollTop < view.scrollHeight - view.clientHeight - 4; end.classList.toggle('is-up', !up); end.inert = up; }
+    if (view) { view.addEventListener('scroll', aside, { passive: true }); aside(); }
     function away() {
       if (!end.parentNode) return;
       watch.disconnect();
       if (fit) fit.disconnect();
+      if (view) view.removeEventListener('scroll', aside);
       end.remove();
       box.classList.remove('db-ended');
       if (lit) lit.classList.remove('is-go');
@@ -1105,7 +1124,7 @@
       if (lit) goWhere();
     });
     watch.observe(box, { attributes: true, attributeFilter: ['class'] });
-  });
+  }
 
   /* HER SAY, ON HER OWN STRIP (the owner's "All yes to everything", Nov 20):
      as an eye hides a draw-back from her post or brings it back (eye.js says
