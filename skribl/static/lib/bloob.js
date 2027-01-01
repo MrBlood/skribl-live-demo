@@ -216,7 +216,7 @@
      * 0 is a shape somebody picked, and that is the height it is. Only its lower edge moves: what is written over it stays where it was. */
     function tallest(own, words, was) {
       var to = Math.ceil(own.as > 1 ? Math.max(own.as, Math.min(own.most, words)) : Math.max(own.least, Math.min(own.most, words)));
-      if (to !== H) { H = to; hooks.grow(H, was); }
+      if (Math.abs(to - H) > .5) { H = to; hooks.grow(H, was); }
     }
     var laidKey = '';
     function lay() {
