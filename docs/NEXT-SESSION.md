@@ -51,12 +51,12 @@ its shape and take its list from the newest handoff:
     - Live for everybody: when a Bloob finishes, Watch again and Draw back come up under its words, never on one.
     - Live for everybody: the small PAD or FLIP tab is off the paper, everywhere.
     - Live for everybody: three older faults put right. The color flower opens whole however soon you press the rainbow. What comes up at a drawing's end isn't cut off on a narrow phone. A post with many draw-backs is as wide as the phone again.
-    - Not live yet: keeping each song once. I said yes to it, and to its button. You had it read cold before it went in, that found faults, and they're mended.
+    - Not live yet: keeping each song once. I said yes to it, and to its button. You had it read cold before it went in, and that found faults, so it waits for its mends.
     - Not sealed since v331, and that's fine.
 
     DO THESE FIRST
     1. Read main's newest run, every job. If something is red, show whether it's the check's or real, then mend it. If it's real, it comes before everything else.
-    2. Finish keeping each song once, as in the pictures I said yes to: https://claude.ai/artifact/ChgQRmYF8idPs8fVdHvgq2. Both halves are written and mended, and the handoff says what is left before each goes in. I won't see any change from the first. The second, with the button, goes in when the first has been live a whole day. Then tell me it's there, and I press it.
+    2. Finish keeping each song once, as in the pictures I said yes to: https://claude.ai/artifact/ChgQRmYF8idPs8fVdHvgq2. Both halves are written. A reader went through them twice, and the second time found a way a change could be lost, so neither goes in until what it found is mended and looked at again. The handoff has the order. I won't see any change from the first half. The second, with the button, goes in when the first has been live a whole day. Then tell me it's there, and I press it. Take the time it needs.
 
     THEN LISTEN
     Anything I say about Bloobs (drawing back on one, what comes up when one finishes, writing and posting one, the Gallery), songs, the Room card, the paper's edge, the color flower, how draw-backs look at rest, the pen that writes words, Blinks, the undo or Blur, on my phone or my computer, comes before new work. Don't ask me for it.

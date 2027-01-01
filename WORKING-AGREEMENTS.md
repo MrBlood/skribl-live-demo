@@ -685,6 +685,12 @@ that local run is what justifies CI's PR-side trim.
   `verify_plays`, forty seconds: it has a page with no time line under its
   player, as Flip's own card has. (Jan 1: a line said "in fewer letters", and
   nine of GitHub's jobs red.)
+- **WHATEVER TAKES A DRAWING'S ROW, OR LETS GO OF WHAT IT HOLDS, IS ASKED WITH TWO
+  PEOPLE, OR TWO TABS, IN THE SAME MOMENT**, on a database with two writers:
+  save, delete, Back to your Studio, play and the admin's buttons, each beside
+  each of the others, from addresses of their own. And what a cold read had
+  mended is read cold again before it goes in. (Jan 1, each song kept once:
+  green, its breaks red, and a saved change could be lost; it never went in.)
 - **A ROW THAT SLIDES SIDEWAYS IS `position: relative`**, and a page is asked how
   wide it is with that row FULL: what stands over a tile, and the words only
   heard, are otherwise held by the page and stretch it past the phone. (Live

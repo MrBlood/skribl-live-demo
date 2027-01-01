@@ -82908,15 +82908,15 @@ AND THE FLOWER, WHICH THE BLOOB'S RUN FOUND (#1675). One row of `verify_flower` 
 
 LEARNED: A ROW THAT GOES RED ONE RUN IN A HUNDRED IS SOMEBODY WHO IS QUICK. The runner had only pressed sooner than the check meant to. Ask what a hurried person would have met there before asking what was wrong with the machine.
 
-## After v331 -- Handoff, Jan 1, noon: drawing back on a Bloob is in, and each song kept once is ready to be
+## After v331 -- Handoff, Jan 1, noon: drawing back on a Bloob is in, and each song kept once waits on its mends
 
 WHERE THINGS STAND. One session, opened by Cal at 7:14 AM (the second of this row of them: lineage 2), at max by `get_session`.
 - LIVE FOR EVERYBODY:
   NOTHING STANDS ON THE PAPER (#1672, 8:48 AM; on blooby.app at 8:50): the small PAD or FLIP tab is off it everywhere it was left.
   DRAWING BACK ON A BLOOB, AND HOW MANY LINES ITS TILE SAYS (#1673, 10:21; on blooby.app at 10:22). All five of the Bloob's pieces are in with it.
   THE COLOR FLOWER OPENS WHOLE HOWEVER SOON THE RAINBOW IS PRESSED (#1675, 10:36; 10:37).
-  WHEN A BLOOB FINISHES, WATCH AGAIN AND DRAW BACK (#1676, @END@), and with it two faults that were older and live: the two at a drawing's end were cut off on any phone narrower than about 390px, and a post with four or more draw-backs had a page wider than the phone, its bars under the screen.
-- NOT IN YET, AND THE FIRST THING TO DO: EACH SONG KEPT ONCE (below).
+  WHEN A BLOOB FINISHES, WATCH AGAIN AND DRAW BACK (#1676, 11:59; on blooby.app at noon), and with it two faults that were older and live: the two at a drawing's end were cut off on any phone narrower than about 390px, and a post with four or more draw-backs had a page wider than the phone, its bars under the screen.
+- HELD, AND THE FIRST THING TO DO: EACH SONG KEPT ONCE (below).
 - MAIN'S RUNS. Read, every job green: 53145395015 (a8952da0), 53150243431 (084baffd), the last handoff's two, 53161193790 (9a5352e3, the tab) and 53172428225 (faad9a3a, drawing back on a Bloob). NOT READ: the one on #1676's merge, which holds the flower's mend and the Bloob's end with it. READ THE NEWEST FIRST: it holds all of it.
 - NOT SEALED since v331.
 
@@ -82925,10 +82925,12 @@ WHAT THE OWNER SAID, as typed: a picture of their Room card, and no words (7:16 
 EACH SONG KEPT ONCE (FUTURE.md 6bq, on the branch `cal/each-song-once` until it is in). They have said yes to it and to its button, with the pictures (https://claude.ai/artifact/ChgQRmYF8idPs8fVdHvgq2), and were told "tomorrow at the earliest".
 - TWO HALVES, so there is always a way back. THE FIRST is the table, with nothing put in it: nobody sees any change (`cal/each-song-once`, #1674, a draft). THE SECOND puts new songs there, an older drawing's the first time it is played, and the rest by the button (`cal/songs-in`; its own pull request not opened).
 - READ COLD BEFORE EITHER WENT IN, by a helper (10:04 to 10:46 AM). It made nine things happen; whole, with its scripts, in `harness/lab/songs-coldread` on `cal/lab-iphone-engine`. Nothing was lost in any. The worst: with the second half on, somebody's save could be refused because somebody else pressed play. IT WAS ALL ONE THING UNDERNEATH: a drawing's row and a song's were taken in different orders in different places. 6bq says the one order.
-- MENDED THE SAME MORNING, BOTH HALVES, each with its row and its break (`verify_songsonce` 10 to 14, on PostgreSQL where it takes two writers): nineteen breaks, each red; six people at it with the button pressed, 93 saves and not one refused.
-- @READ2@
-- THE RUNS. The first half as it was, 53168882487, every job green (and the faults were in it all the same). As it is now, 53178507251 on 9f6a89bf. The second as it is now, with songs put away for the whole battery, 53179501627 on 930cf8e1. @SONGRUNS@
-- WHAT IS LEFT, in this order: the second reading's findings, if any; main merged in; the first half's run green; in, with its pull request out of draft. It stands a whole day. Then the second: main merged in, its run green, `wayback.py` again on both kinds of database (`harness/lab/bloob-back`), its pull request, in. Then tell the owner the button is there, and that the room takes a moment in which nobody can open a drawing; they press it.
+- THE NINE WERE MENDED THE SAME MORNING, in both halves, each with its row and its break (`verify_songsonce` 10 to 14, on PostgreSQL where it takes two writers).
+- AND THE MENDS LOOKED AT, by the same reader (11:19 to 11:57 AM; `SECOND.md` beside the first report): eight of the nine are gone and the worst is half gone, and the mends had brought in faults of their own, each made to happen. THE WORST OF THESE IS A REAL LOSS: a change is being saved, its maker presses Back to your Studio in another tab, and the change is in no draft and no drawing. None of it is on Blooby.
+- HOW EACH IS TO BE MENDED is 6bq, l to q, read off the code at noon and not built: THE HOST'S ROW COMES BEFORE THE DRAWING'S (`social/posts.py` `_editable` takes it), and most of the rest falls to that; one line comes out of the second half's `drop_media`; and `let_go` waits for its song again, as it did this morning.
+- THE RUNS SO FAR are of code that will change: the first half, 53178507251 on 9f6a89bf; the second, with songs put away for the whole battery, 53179501627 on 930cf8e1. Read them for what ELSE looks for a song where it used to be. Two such were mended (`verify_socialdrawback`, `verify_postgres`).
+- THE ORDER OF WORK: the first half's mends (l, m, n, p), a row and a break each; its own crowds again (`harness/lab/songs-coldread`: studio.py, editdel.py, lasttwo.py, whole.py); the SAME READER'S QUESTION asked once more of what changed, and nothing new before it goes in; main merged in, its whole run, in, its pull request out of draft. It stands a whole day. Then the second half's (o, q), its run, `wayback.py` on both kinds of database (`harness/lab/bloob-back`), in. Then tell the owner the button is there, and that the room takes a moment in which nobody can open a drawing; they press it.
+- SAID TO THE OWNER: "tomorrow at the earliest, maybe late in the day" (11:21 AM), and at noon that the second look found a way to lose a change, that it isn't on Blooby, and that it waits. THERE IS NO HURRY IN IT.
 - NEVER BACK PAST THE FIRST HALF once a song is in the table: an older version plays it silent.
 
 THE LIST THEY HAVE, as it was given them at 8:51 AM, and where each thing is now:
@@ -82945,13 +82947,14 @@ ASKED OF NOBODY YET, each with its default, one at a time in a quiet moment (wri
 - A COLD READ BY A HELPER for what everybody opens on, and for nothing else. Default: none until they answer.
 - HOW IT WORKS says "Draw your face. On your profile." and nothing of blinking. Default: "On your profile. It can blink, too".
 
-WHAT THIS SESSION TAUGHT (and two rules, in WORKING-AGREEMENTS).
+WHAT THIS SESSION TAUGHT (and three rules, in WORKING-AGREEMENTS).
 - READ YOUR OWN CHANGE ONCE MORE WHEN IT IS GREEN. It found two more ways a made-up post could have taken all the server's memory; and in the Bloob's end, three: a last line of one letter, a hand on the paper, and full screen.
 - "IN FEWER LETTERS" IS A CHANGE. A line of the in-post player, shortened to stay under its ceiling, asked its time line for its words before asking whether it had one, and nine of GitHub's jobs went red. `verify_plays` has a page with none (40 seconds), and it is a rule now.
 - A RED NOBODY'S CHANGE EXPLAINS IS ASKED FOR ITS CAUSE, NOT CALLED LOAD. Three today were real and older: the flower, the two cut off on a narrow phone, and the page wider than the phone. Each came out of a row about something else, in other letters or on a slower machine.
 - MEASURE WITH THE PAGE'S OWN WIDTH IN HAND. `innerWidth` was 593 on a phone of 402, and that was the finding, not a fault of the measuring.
 - A CHECK THAT SAYS "ON NO WORD" COUNTS THE INK OVER IT TOO, or a blank picture passes.
 - A BREAK THAT TAKES A BOUND OUT WANTS A BOUND OF ITS OWN: one took nine of this box's sixteen gigabytes. Ask it with no browser, under `ulimit -v`.
+- THE MENDS OF A COLD READ ARE READ COLD. Cal's were green with nineteen breaks red, and had two ways to lose or keep what nobody meant to. Two at once is asked of every pair of buttons that touch one thing (save, delete, back to the Studio, play, the admin's), not of the pair the fault was found in.
 - WHAT HAPPENS TWICE IN ONE MOMENT IS MADE TO HAPPEN, AND BY PEOPLE AT DIFFERENT ADDRESSES: every one of Cal's own was 127.0.0.1, so no play was ever counted beside a save, and the worst of the nine could not show.
 
 TOOLS KEPT on `cal/lab-iphone-engine`: harness/lab/bloob-back, with a README: the film and the pictures, the breaks (each made in a tree of its own, `breaks.py`), `wayback.py`; harness/lab/songs-coldread; and the job `[webkit-back]`, which asks any suite's parts of the iPhone's engine.
