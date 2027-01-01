@@ -82917,7 +82917,7 @@ WHERE THINGS STAND. One session, opened by Cal at 7:14 AM (the second of this ro
   THE COLOR FLOWER OPENS WHOLE HOWEVER SOON THE RAINBOW IS PRESSED (#1675, 10:36; 10:37).
   WHEN A BLOOB FINISHES, WATCH AGAIN AND DRAW BACK (#1676, @END@), and with it two faults that were older and live: the two at a drawing's end were cut off on any phone narrower than about 390px, and a post with four or more draw-backs had a page wider than the phone, its bars under the screen.
 - NOT IN YET, AND THE FIRST THING TO DO: EACH SONG KEPT ONCE (below).
-- MAIN'S RUNS. Read, every job green: 53145395015 (a8952da0), 53150243431 (084baffd), the last handoff's two, and 53161193790 (9a5352e3, the tab). @MAINRUNS@ READ THE NEWEST FIRST: it holds all of it.
+- MAIN'S RUNS. Read, every job green: 53145395015 (a8952da0), 53150243431 (084baffd), the last handoff's two, 53161193790 (9a5352e3, the tab) and 53172428225 (faad9a3a, drawing back on a Bloob). NOT READ: the one on #1676's merge, which holds the flower's mend and the Bloob's end with it. READ THE NEWEST FIRST: it holds all of it.
 - NOT SEALED since v331.
 
 WHAT THE OWNER SAID, as typed: a picture of their Room card, and no words (7:16 AM); "Why is there a folder tab on the canvas?" (7:34, of Cal's own working picture), then "Yes" to taking it off; "Yes" (about 7:57) to drawing back on a Bloob, for everybody; "What does this mean:" with somebody's post on Bluesky, and "Nevermind, wrong chat" (about 8:29); "Where are we?  What is next?  List in order" (8:49); "Yes" (about 8:55) to each song being kept once; "Decisions for me?" (10:08), and "Yes to both" (about 10:10) to "Shall I put the songs' button on your Room card, and the two buttons at a Bloob's end?".
