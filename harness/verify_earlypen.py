@@ -683,6 +683,28 @@ with sync_playwright() as p:
       const name = e => (e.id || e.getAttribute('data-side') || e.getAttribute('data-tool') || e.className || e.tagName) + '';
       return [...document.querySelectorAll('[aria-expanded="true"], [aria-pressed="true"], [aria-checked="true"], [aria-selected="true"], [role="dialog"], [role="menu"], .drawer.open, .pop')].filter(on).map(name).concat(
         'class ' + [...document.body.classList].filter(k => !/hello|tip|first|settl/.test(k)).sort().join(' '), 'pages ' + (typeof frames !== 'undefined' && frames.length || 0)).sort(); }"""
+    if part("bar"):
+        # THE BRUSH HELD LAST: the nib is dipped in it from the first frame; and watercolor, whose paint is not known yet, has none of the pen's violet.
+        for name, bar, size in (("the Pad", ".toolbar", 5), ("Flip", ".flip-tools", 7)):
+            apart, dry = {}, None
+            for brush in ("marker", "pencil", "airbrush", "watercolor"):
+                c, pg, held, f, errs = opened(b, name, kept=[["skribl_brush", brush]])
+                pg.wait_for_timeout(350)
+                clip = pg.evaluate("() => { const r = document.getElementById('penToolBtn').getBoundingClientRect(); return { x: r.left, y: r.top, width: r.width, height: r.height }; }")
+                was = Image.open(io.BytesIO(pg.screenshot(clip=clip))).convert("RGB")
+                held.go()
+                pen_here(pg, name)
+                waited(pg, "() => !document.querySelector('.pen-first')")
+                pg.wait_for_timeout(350)
+                now = Image.open(io.BytesIO(pg.screenshot(clip=clip))).convert("RGB")
+                if brush == "watercolor":
+                    dry = [sum(1 for k in range(0, len(im) - 2, 3) if sum(abs(im[k + j] - PEN[j]) for j in range(3)) < 60) for im in (was.tobytes(), now.tobytes())]
+                else:
+                    apart[brush] = ImageChops.difference(was, now).convert("L").point(lambda v: 255 if v > 40 else 0).histogram()[255]
+                c.close()
+            check(f"{name}: a brush held from last time, and the nib is dipped in it from the first frame; watercolor's is dry until its paint is known, and never violet",
+                  apart["marker"] <= 30 and apart["pencil"] <= 40 and apart["airbrush"] <= 260 and dry == [0, 0], f"{apart} dots apart; violet in watercolor's: {dry}")
+
     if part("press"):
         BUTTONS = """(bars) => { const out = []; for (const e of document.querySelectorAll(bars)) { const r = e.getBoundingClientRect();
           if (e.disabled || r.width < 12 || r.top < 0 || r.bottom > innerHeight) continue; const x = r.left + r.width / 2, y = r.top + r.height / 2, t = document.elementFromPoint(x, y);
