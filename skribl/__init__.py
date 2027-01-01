@@ -48,7 +48,8 @@ from .creation import (CreatedPost, ReplacedPost, SkriblIdempotencyRace, SkriblR
 from .deletion import (SkriblNotFound, SkriblRefused, delete_post,
                        set_post_visibility)
 from .describing import describe_posts, list_public_posts, recent_plays, shared_skribls
-from .room import room_taken
+from .room import give_room_back, room_taken
+from .storage import put_songs_away, songs_inside
 from .describing import line_of, read_payload
 from .drafts import list_drafts, max_drafts, search_drafts
 from .drafts import drop_draft
@@ -132,6 +133,12 @@ __all__ = ["create_blueprint", "init_skribl", "SKRIBL_VERSION",
            # for whoever runs it (skribl/room.py; docs/INTEGRATION.md, "What
            # takes up the room").
            "room_taken",
+           # ...and the songs of drawings from before each was kept once, moved
+           # where songs are (skribl/storage.py DatabaseStore;
+           # docs/INTEGRATION.md, "Songs in your own database, each once").
+           "songs_inside", "put_songs_away",
+           # ...and the room that leaves given back to the disk (skribl/room.py).
+           "give_room_back",
            # ...and the line of a drawing a host builds and serves itself
            # (skribl/describing.py line_of; docs/INTEGRATION.md, "A drawing
            # of several hands").

@@ -13,6 +13,9 @@ the whole of it).
 
 Totals, and nobody's in particular: it names no drawing and no person.
 """
+import contextlib
+import sqlite3
+
 import sqlalchemy as sa
 
 from .models import SkriblBase, SkriblPost, SkriblPostMedia, SkriblSong, session
@@ -39,6 +42,42 @@ def _tables(sess, dialect):
     return {}
 
 
+def _empty(sess, dialect, whole, held):
+    """What the drawings' table holds that is no drawing's, near enough: PostgreSQL's, less its indexes, what its rows say they are and a
+    fifteenth of that (the wrapping of each piece, and what else a row has); SQLite's, the pages it has free."""
+    if dialect == "postgresql":
+        return max(0, int(whole - (sess.execute(sa.text("SELECT pg_indexes_size('skribl_posts')")).scalar() or 0) - held * 16 / 15))
+    return int((sess.execute(sa.text("PRAGMA freelist_count")).scalar() or 0) * (sess.execute(sa.text("PRAGMA page_size")).scalar() or 0))
+
+
+def give_room_back(wait=3):
+    """A HOST'S SEAM: the room no drawing needs any longer, given back. A
+    database keeps the room it was given and fills it again, so one that was full of
+    songs is as large without them. This writes the drawings' table anew, and NOBODY
+    CAN READ A DRAWING WHILE IT DOES: a moment for a small site, and so for a page
+    that whoever runs it presses, never for a job. Whether it was done: False where
+    the table was busy for `wait` seconds, and then nothing is changed.
+
+    Outside any transaction, on a connection of its own: end yours first, or it
+    waits for it."""
+    engine = session().get_bind()
+    engine = getattr(engine, "engine", engine)
+    try:
+        if engine.dialect.name == "sqlite":      # (a file of its own, and a hand of its own on it: a host may begin every transaction itself)
+            with contextlib.closing(sqlite3.connect(engine.url.database, timeout=wait, isolation_level=None)) as conn:
+                conn.execute("VACUUM")
+            return True
+        with engine.connect().execution_options(isolation_level="AUTOCOMMIT") as conn:
+            conn.execute(sa.text(f"SET lock_timeout = '{int(wait)}s'"))
+            try:
+                conn.execute(sa.text("VACUUM (FULL) skribl_posts"))
+            finally:
+                conn.execute(sa.text("RESET lock_timeout"))
+        return True
+    except (sa.exc.DBAPIError, sqlite3.Error):
+        return False
+
+
 def room_taken():
     """What Skribl keeps takes this much of the database, by kind, the most of it
     first: [{"what": "drawings", "bytes": 98_000_000, "count": 310}, ...], or []
@@ -48,7 +87,9 @@ def room_taken():
             most of what such a drawing weighs); "drawings", the others, with their
             photos; "pictures", the pictures of drawings that a feed shows;
             "drafts"; "papers", wrapping papers; "bloobs", the words on a
-            drawing's other side; "rest", everything else Skribl keeps
+            drawing's other side; "empty", what was a drawing's and is nobody's
+            now: the database keeps it and fills it again before it grows
+            (give_room_back); "rest", everything else Skribl keeps
     count   how many drawings, for "music" and "drawings"; None for the rest
     """
     sess = session()
@@ -65,6 +106,7 @@ def room_taken():
         rows = sess.execute(sa.select(inside, has, sa.func.count(), sa.func.sum(size(SkriblPost.payload_json))).group_by(inside, has)).all()
         weight, songs = sum(int(b or 0) for i, _, _, b in rows if i), sum(int(n) for _, a, n, _ in rows if a)
         every = sum(int(n) for _, _, n, _ in rows)
+        empty = _empty(sess, dialect, taken.get("skribl_posts", 0), sum(int(b or 0) for *_, b in rows))
     except Exception:                                            # noqa: BLE001 -- a count it cannot read is said as none
         sess.rollback()
         return []
@@ -73,5 +115,9 @@ def room_taken():
     heavy = min(weight, of["drawings"])
     of["music"] += heavy
     of["drawings"] -= heavy
+    if dialect == "postgresql":      # (SQLite's is in no table: beside these)
+        empty = min(empty, of["drawings"])
+        of["drawings"] -= empty
+    of["empty"] = empty
     many = {"music": songs, "drawings": every - songs}
     return sorted(({"what": k, "bytes": b, "count": many.get(k)} for k, b in of.items() if b), key=lambda p: -p["bytes"])

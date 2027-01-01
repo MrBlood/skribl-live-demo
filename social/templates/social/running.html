@@ -17,7 +17,7 @@
 {% import 'social/_icons.html' as ic %}
 
 {% block title %}{{ brand.page_title('Running ' ~ brand.app_name) }}{% endblock %}
-{% block scripts %}<script src="{{ social_asset('you.js') }}" defer></script>{% endblock %}
+{% block scripts %}<script src="{{ social_asset('you.js') }}" defer></script>{% if s.songs %}<script src="{{ social_asset('running.js') }}" defer></script>{% endif %}{% endblock %}
 {% block head %}<style>
 /* What takes up the room: a name, how much, and under both a bar that is its share of the whole, on one line down their left. This page's alone. */
 .room { display: grid; gap: 14px; margin: 2px 0 4px; padding: 0; list-style: none; }
@@ -26,6 +26,7 @@
 .room span { font-variant-numeric: tabular-nums; }
 .room i { grid-column: 1 / -1; height: 8px; border-radius: 4px; background: var(--tint); overflow: hidden; }
 .room i::before { content: ''; display: block; width: max(4px, var(--w)); height: 100%; border-radius: 0 4px 4px 0; background: var(--brand); }
+.run-songs { margin-top: 18px; }
 </style>{% endblock %}
 
 {% block top %}
@@ -95,7 +96,7 @@
 
   <section class="panel" aria-labelledby="runRoom">
     <h2 class="panel-title" id="runRoom">Room</h2>
-    <ul class="keys">
+    <ul class="keys" data-room-whole>
       {{ row(ic.db(), 'The database holds ' ~ mbs(s.db_bytes),
              'Everything is in it: people, drawings, their photos and their music.') }}
     </ul>
@@ -104,6 +105,20 @@
       {% for what, bytes, share in s.room %}
       <li><b>{{ what }}</b><span>{{ mbs(bytes) }}</span><i style="--w: {{ '%.1f'|format(100 * share) }}%" aria-hidden="true"></i></li>
       {% endfor %}
+    </ul>
+    {% endif %}
+    {#- THE SONGS OF DRAWINGS FROM BEFORE EACH WAS KEPT ONCE (the owner's "Yes", Jan 1; running.js, running.py running_songs): how many there still are, and a
+        button that moves them. Gone for good once there are none. #}
+    {% if s.songs %}
+    <ul class="keys run-songs">
+      <li class="key" data-songs="{{ s.songs }}" data-songs-url="{{ url_for('social.running_songs') }}">
+        <span class="key-ic">{{ ic.sound() }}</span>
+        <div class="key-body" role="status">
+          <p class="key-name" data-songs-name>Older songs</p>
+          <p class="key-meta" data-songs-meta>{{ s.songs }} {{ 'drawing holds a copy of its' if s.songs == 1 else 'drawings each hold a copy of their' }} own.</p>
+        </div>
+        <button class="btn btn-small" type="button" data-songs-go>Keep once</button>
+      </li>
     </ul>
     {% endif %}
   </section>

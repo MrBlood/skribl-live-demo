@@ -19,7 +19,7 @@ from collections import deque
 from datetime import datetime, timedelta, timezone
 
 import sqlalchemy as sa
-from flask import g, request
+from flask import g, jsonify, request
 
 from .accounts import _json_error, _page, _rests, way_back_asks
 from .models import Invite, Person, Post, utcnow
@@ -169,7 +169,7 @@ def _db_bytes(sess):
 #: holds: "How can I tell what takes up most of the room?"). Skribl says what its own things take (skribl.room_taken), and what is
 #: left of the whole is people, their posts and what is said of them, and the database's own.
 ROOM = {"drawings": "Other drawings and photos", "pictures": "Pictures for Home and the Gallery", "drafts": "Drafts in the Studio",
-        "papers": "Wrapping papers", "bloobs": "Bloobs"}
+        "papers": "Wrapping papers", "bloobs": "Bloobs", "empty": "Empty, and used again before it grows"}
 
 
 def room(total):
@@ -193,7 +193,7 @@ def stats():
     """Everything the page says, read once per visit."""
     sess = site().session()
     week = utcnow() - timedelta(days=7)
-    from skribl import SKRIBL_VERSION   # a documented name (skribl.__all__)
+    from skribl import SKRIBL_VERSION, songs_inside   # documented names (skribl.__all__)
     import social
     ready, why = social.ready()
     # DRAWINGS POSTED, from the site's own posts (a post that carries one):
@@ -213,6 +213,7 @@ def stats():
         "phone_names": PAGES,
         "db_bytes": held,
         "room": room(held or 0),
+        "songs": songs_inside(),
         "people": _count(sess, sa.select(sa.func.count()).select_from(Person)),
         "drawings": drawings,
         "posts_week": _count(sess, sa.select(sa.func.count()).select_from(Post).where(Post.created_at >= week)),
@@ -260,5 +261,29 @@ def register(bp):
         """How Blooby is running, for its admin."""
         me = _admin()
         return _page("running.html", here="running", me=me, token=csrf_token(), s=stats())
+
+    @bp.post("/running/songs")
+    @_rests(json_answer=True)
+    def running_songs():
+        """EACH SONG KEPT ONCE, for the drawings from before they were (the
+        owner's "Yes", Jan 1; the Room card's own button, running.js): some of
+        them, for a couple of seconds, from the one after `after`, and how many
+        are left (skribl.put_songs_away). The page asks again until there is no
+        more. THEN THE ROOM THEY LEFT IS GIVEN BACK ({"tidy": true}), and what the
+        database holds now is said, so that the number the page is about is the
+        one that went down. The admin's alone, as the page is."""
+        if not origin_ok() or not token_ok():
+            return _json_error("stale", 403)
+        _admin()
+        body = request.get_json(silent=True)
+        if isinstance(body, dict) and body.get("tidy") is True:
+            from skribl import give_room_back   # a documented name (skribl.__all__)
+            site().session().commit()      # (nothing of this request's in its way)
+            return jsonify(ok=give_room_back(), held=_db_bytes(site().session()) or 0)
+        after = body.get("after") if isinstance(body, dict) else 0
+        if not isinstance(after, int) or isinstance(after, bool) or not 0 <= after < 2 ** 31:
+            return _json_error("bad", 400)
+        from skribl import put_songs_away   # a documented name (skribl.__all__)
+        return jsonify(dict(put_songs_away(after=after), ok=True))
 
     return bp

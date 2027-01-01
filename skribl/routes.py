@@ -37,7 +37,7 @@ from .moving import pack as moving_pack
 from .studiolink import page_studio
 from .describing import with_songs
 from .mediameta import STRIPPED, strip_payload
-from .storage import KEY_RE
+from .storage import KEY_RE, put_away
 from .ratelimit import (_client_ip, _rate_commit_post, _rate_key, _rate_limited,
                         _rate_release_post, _rate_reserve_post)
 from .telling import heard, inks_of, knows, told_in
@@ -1980,6 +1980,11 @@ def register_routes(bp, *, index_route=False):
         # behind an authorisation check, and what this one did not send
         # (v321 preflight, PF-017).
         resp.headers["Cache-Control"] = "private, no-store"
+        # AND ITS SONG, where songs are kept once and this is from before they
+        # were (storage.put_away), is moved now that the answer is made: nothing
+        # of the answer waits on it, nor is changed if its maker took the
+        # drawing back in the meantime. Once.
+        put_away(post)
         return resp
 
     @bp.post("/api/skribls/<public_id>/report")

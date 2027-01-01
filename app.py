@@ -460,17 +460,16 @@ def create_app():
     # inside payload_json. 'local' externalises them to content-addressed files
     # served by the blueprint. An S3 deployment subclasses MediaStore and passes it in.
     #
-    # SONGS ARE PUT THERE ONCE SKRIBL_SONGS_ONCE IS 1. Until then what is in the
-    # table is read, carried along and let go, and a new song stays in its
-    # drawing: so the version before that is one this can go back to, and nobody's
-    # song is lost by it (FUTURE.md 6bq).
+    # SKRIBL_SONGS_ONCE=0 puts none there: what is in the table is read, carried
+    # along and let go, and a new song stays in its drawing. It is the way back
+    # from this, and nobody's song is lost by it (FUTURE.md 6bq).
     media_store = None
     _backend = os.environ.get("SKRIBL_MEDIA_BACKEND", "database")
     if _backend == "database":
         from flask import url_for
         media_store = skribl.storage.DatabaseStore(
             lambda key: url_for("skribl.media", key=key),
-            takes=("audio/",) if os.environ.get("SKRIBL_SONGS_ONCE", "0") == "1" else ())
+            takes=("audio/",) if os.environ.get("SKRIBL_SONGS_ONCE", "1") == "1" else ())
     elif _backend == "local":
         from flask import url_for
         media_store = skribl.storage.LocalDiskStore(

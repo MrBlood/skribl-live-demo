@@ -2900,9 +2900,26 @@ nothing for `skribl.sweep` to find. Photos stay in their drawings; `takes=("audi
 **Going over to it, in two steps**, so that you can go back. Run it first with
 `takes=()`: it puts nothing in the table, and reads, carries along and lets go of
 what is there. Then with sound. Should you have to go back from the second to the
-first, every song posted meanwhile still plays. Drawings from before keep their songs
-inside them until `skribl.backfill_media` moves them out. The standalone app does
-this by `SKRIBL_SONGS_ONCE=1`. (`harness/verify_songsonce.py`.)
+first (the standalone app's `SKRIBL_SONGS_ONCE=0`), every song posted meanwhile
+still plays.
+
+**Drawings from before** have their song moved the first time somebody plays them;
+nothing about them changes. For the rest, on a page for whoever runs your site:
+
+```python
+skribl.songs_inside()                          # 41: drawings that still have theirs inside
+skribl.put_songs_away(after=0, seconds=2.0)    # {"moved": 12, "after": 88, "left": 29, "more": True}
+db.session.commit()                            # ...and again from "after", until there is no "more"
+skribl.give_room_back()                        # True: the room they left, given back to the disk
+```
+
+Each is moved by itself, and one that can't be stays as it is, plays as it did and
+is in `left`. A database keeps the room it was given and fills it again, so it is as
+large after as before until `give_room_back()` writes the drawings' table anew.
+NOBODY CAN READ A DRAWING WHILE IT DOES (a moment for a small site), so it is for
+somebody to press and never for a job; it gives up after `wait=3` seconds of a busy
+table, and False is then nothing changed. End your own transaction first.
+(`harness/verify_songsonce.py`.)
 
 ### LocalDiskStore temp files
 

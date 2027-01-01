@@ -449,6 +449,7 @@ def externalise_payload(payload, store, iter_media):
 # there is no cycle, and verify_seam.py's name resolution cannot see imports
 # hidden inside a function body — which is exactly what it is there to catch.
 from .models import SkriblPost, SkriblPostMedia, SkriblPendingMedia, SkriblSong, session as _session  # noqa: E402
+from .validation import _iter_media_items  # noqa: E402
 import sqlalchemy as _sa  # noqa: E402
 from flask import current_app as _current_app, has_app_context as _has_app  # noqa: E402
 from sqlalchemy.dialects import postgresql as _postgresql, sqlite as _sqlite  # noqa: E402
@@ -573,11 +574,88 @@ def drop_media(post_id):
     says why."""
     s = _session()
     store = installed_store() if _has_app() else None
-    keys = (s.execute(_sa.select(SkriblPostMedia.media_key).where(SkriblPostMedia.post_id == post_id)).scalars().all()
-            if getattr(store, "rides", False) else ())
+    keys = ()
+    if getattr(store, "rides", False):
+        # ITS ROW FIRST: somebody may be playing it in this very moment, and its song on its way out of it (put_away). Waited for, it is one of these.
+        s.execute(_sa.select(SkriblPost.id).where(SkriblPost.id == post_id).with_for_update())
+        keys = s.execute(_sa.select(SkriblPostMedia.media_key).where(SkriblPostMedia.post_id == post_id)).scalars().all()
     s.query(SkriblPostMedia).filter(SkriblPostMedia.post_id == post_id).delete(synchronize_session=False)
     if keys:
         store.let_go(keys)
+
+
+def put_away(post):
+    """A DRAWING FROM BEFORE SONGS WERE KEPT ONCE has its song moved where songs
+    are (DatabaseStore): whether it was, just now. Called where the drawing is in
+    hand already (routes.py, as it is played), and by put_songs_away.
+
+    ITS ROW IS TAKEN, AND READ AGAIN, BEFORE ANYTHING IS WRITTEN. Somebody may be
+    changing it in this very moment, or taking it back, and what was read a moment
+    ago would be written over what they did. And two people may play it at once: the
+    second finds it done. In a savepoint of its own, so that whatever goes wrong the
+    drawing is where it was, and is played as it is: it is asked again next time."""
+    store = installed_store() if _has_app() else None
+    if not getattr(store, "rides", False) or not store.takes("audio/wav") or not _song_inside(post.payload_json, store):
+        return False
+    s = _session()
+    try:
+        with s.begin_nested():
+            s.refresh(post, ["payload_json"], with_for_update=True)
+            if not _song_inside(post.payload_json, store):
+                return False
+            had = set(s.execute(_sa.select(SkriblPostMedia.media_key).where(SkriblPostMedia.post_id == post.id)).scalars())
+            stored, keys = externalise_payload(post.payload_json, store, _iter_media_items)
+            post.payload_json = stored
+            s.add_all([SkriblPostMedia(post_id=post.id, media_key=k) for k in keys if k not in had])
+            s.flush()
+        return True
+    except (_sa.exc.DBAPIError, _sa.exc.InvalidRequestError):      # (the second: the drawing was taken back meanwhile, and there is no row to read)
+        return False
+
+
+def _song_inside(payload, store):
+    return isinstance(payload, dict) and any(is_data_url(v) and store.takes(said_type(v)) for v, _k, _c, _l in _iter_media_items(payload))
+
+
+def _with_one_inside():
+    """The drawings that have their song in them, as the database can say it without opening one."""
+    return (_sa.select(SkriblPost.id).where(SkriblPost.has_audio.is_(True),
+                                            ~_sa.exists().where(SkriblPostMedia.post_id == SkriblPost.id, SkriblPostMedia.media_key == SkriblSong.key)))
+
+
+def songs_inside():
+    """A HOST'S SEAM: how many drawings still have their song inside them, from
+    before songs were kept once (DatabaseStore); 0 where a store keeps none."""
+    store = installed_store()
+    if not getattr(store, "rides", False) or not store.takes("audio/wav"):
+        return 0
+    return _session().execute(_sa.select(_sa.func.count()).select_from(_with_one_inside().subquery())).scalar() or 0
+
+
+def put_songs_away(after=0, seconds=2.0):
+    """A HOST'S SEAM: the songs of older drawings moved where songs are kept,
+    oldest drawing first from the one after `after`, one at the least and for about
+    so long: {"moved": how many, "after": where to go on from, "left": how many there still
+    are, "more": whether there is anything after that}. A page for whoever runs a
+    site asks it again until there is no more. Each is its own (put_away): one that
+    can't be moved stays as it is, plays as it did, and is in `left`. In your
+    transaction; commit as you would."""
+    began, moved, more = time.monotonic(), 0, False
+    store = installed_store()
+    if not getattr(store, "rides", False) or not store.takes("audio/wav"):
+        return {"moved": 0, "after": after, "left": 0, "more": False}
+    s = _session()
+    for n, i in enumerate(s.execute(_with_one_inside().where(SkriblPost.id > after).order_by(SkriblPost.id)).scalars().all()):
+        if n and time.monotonic() - began > seconds:
+            more = True
+            break
+        post = s.get(SkriblPost, i)
+        moved += bool(post is not None and put_away(post))
+        if post is not None:
+            s.flush()
+            s.expunge(post)      # (its drawing and its song are megabytes, and the next one's are too)
+        after = i
+    return {"moved": moved, "after": after, "left": songs_inside(), "more": more}
 
 
 def _when(at):
