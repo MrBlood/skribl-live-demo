@@ -9236,3 +9236,27 @@ Your face's sheet stands 84px taller, and is held inside the window now, scrolli
 been above the screen since it was made).
 
 Checks: `verify_blink.py`.
+
+## 175. A Bloob's own door (Dec 31)
+
+The owner's "Yes, a third door in Make", and "Yes to all" to its film: the first of five pieces of a Bloob as its own art (FUTURE.md 6az).
+
+**Who has it.** The site's admin alone, until a Bloob can be posted with nothing behind it (the second piece); then everybody, and the switch goes (`compose.py` `bloob_door`). Everybody else's
+Make is as it was, with the longer lines two doors have room for. `SKRIBL_SOCIAL_BLOOB_DOOR=1` in the app's config or its environment is everybody (a practice site, a check) and 0 is nobody; never
+where a post takes no words.
+
+**Three doors of one size**, in Make (the composer, and the sheet somebody signed out has) and in the Studio: each its mark over its name, and what it does in three words. "It plays back." "It
+moves." "It writes itself." A Bloob's mark is three lines of a hand, the last one violet with the pen's dot at its end (`_skribl_nib.html` `verse`).
+
+**One paper, two doors onto it.** It is the Pad's, kept under the same name as Draw's, so what is drawn and what is written there are two sides of one thing. Draw opens it on the drawing and a Bloob on
+the words (`composehost.js` `side`), whichever it was left on; but Draw never turns words alone to an empty drawing, which would look as if they had gone. New begins another on the side that is up.
+
+**Ready from its first frame.** The pill at Bloob, the words' tools, and a field that can be typed in before any file of ours has come (`_skribl_words_first.html`); what is typed by then goes on
+in ink under the same finger, and is kept if the page goes first. "Write anything", in the hand that says "Draw anything" on the other side, goes to mist after a moment; a small caret stays where the
+writing begins. On a phone no keyboard is asked for until the paper is touched.
+
+**The words' files come ahead** with the Pad's, for whoever has the door (`data-files`: the app's splash, a finger on Make).
+
+Until the next piece, Add on words alone says to draw something first, as it always has.
+
+Checks: `verify_bloobdoor.py`.

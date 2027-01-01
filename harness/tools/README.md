@@ -47,7 +47,10 @@ colour, then its dot bouncing in, saved as the payload the app plays
 (`skribl/static/brand/hello.json`).
 
 `make_handwords.py` writes the empty canvas's words in the owner's hand
-(lib/handwords.js: "Draw anything", "Draw page 1") with the real Text tool in
+(lib/handwords.js: "Draw anything", "Draw page 1"; and "Write anything", for a
+paper that opens on its words, kept on the server in `skribl/handwords.json`
+so that nobody's first open carries it: `make_handwords.py server` writes that
+one alone) with the real Text tool in
 Skribl's style, and writes what the Pad recorded into that file's MARK block,
 timed to about two seconds. It also trims How it works' snail to its strokes
 for a post box's first look (`skribl/static/brand/hint-snail.json`), and draws

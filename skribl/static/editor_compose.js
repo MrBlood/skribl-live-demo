@@ -95,6 +95,9 @@
  *                                            post: Wrap it again, inside it;
  *                                            a Change under a draw-back, or
  *                                            of who its words are for)
+ *   host   -> editor skribl:compose:side     {side} which side of the paper
+ *                                            is up: 'bloob', its words', or
+ *                                            'skribl', the drawing's
  *   host   -> editor skribl:compose:keep     {key, since} what this editor is
  *                                            for: what was drawn for it and
  *                                            never handed over is laid in
@@ -505,6 +508,12 @@
       if (global.skriblLoadHelp && !global.SkriblHelpReady) global.skriblLoadHelp().then(askIt, askIt);
       else askIt();
       errand = true;   // closed as it is read, the editor goes back (below)
+      return;
+    }
+    /* WHICH SIDE OF THE PAPER IS UP, asked of an editor that is here already
+       (lib/composehost.js side; _skribl_bloob_keep.html answers). */
+    if (d && d.type === 'skribl:compose:side') {
+      if (global.skriblSideFor) global.skriblSideFor(d.side);
       return;
     }
     /* WHAT IT IS FOR, KEPT AS IT IS DRAWN (lib/composekeep.js). Said after a

@@ -340,6 +340,7 @@ BATCHES = [
     ["verify_padbloob.py"],                # measures -- a glide filmed by its frames' own clock, a take's clock held, a keyboard stood in
     ["verify_flipbloob.py"],               # measures -- the same on Flip: its glide held and filmed, its pages with it, a phone's keyboard stood in
     ["verify_postbloob.py"],               # in process, a database of its own
+    ["verify_bloobdoor.py"],               # measures -- a first frame against the last, dot for dot; words going to mist, read at every frame; files held back
     ["verify_bloobpost.py"],               # measures -- the site in a browser: a glide's own clock, painted ink, a keyboard stood in on the page over a frame
     ["verify_bloobread.py"],               # measures -- the same, where a post is watched: ink against what was typed, a tab's edge at three densities, a page held up
     ["verify_findbloob.py"],               # in process, a database of its own

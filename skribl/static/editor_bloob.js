@@ -24,6 +24,7 @@
   window.SkriblSides = window.SkriblBloobSide({
     frame: canvasWrap, layer: layer,
     bar: document.querySelector('.header'), stage: canvasArea, dock: document.getElementById('toolBar'),
+    mist: document.getElementById('canvasEmptyHint').getAttribute('data-mist'),
     places: () => ['penToolBtn', 'eraserToolBtn', 'shapeToolBtn', 'undoBtn', 'redoBtn', 'mediaOpenBtn'].map((id) => document.getElementById(id)),
     drawers: _padDrawerCtl, after: document.getElementById('txSheet'),
     play: { wrap: playWrap, button: playBtn, face: (on) => setPlayBtn(on) },

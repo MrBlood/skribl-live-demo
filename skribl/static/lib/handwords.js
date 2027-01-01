@@ -341,9 +341,10 @@
    * something, and keep theirs (no `is-start`: skribl_editor.html). */
   var READ = 1150, starts = hint.classList.contains('is-start'), turn = 0, mist = null, cloud = null;
   function wait(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
+  // (And with their side of the paper up: on one that opened on its words' they wait to be turned to.)
   function inView() {
     return new Promise(function (ok) {
-      (function look() { if (document.visibilityState === 'visible') ok(); else document.addEventListener('visibilitychange', look, { once: true }); })();
+      (function look() { if (document.visibilityState === 'visible' && !document.body.classList.contains('on-bloob')) ok(); else setTimeout(look, 200); })();
     });
   }
   function bring() {

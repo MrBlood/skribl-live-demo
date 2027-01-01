@@ -20,7 +20,8 @@
   if (!el) return;
   var card = el.querySelector('.sp-card'), said = el.querySelector('.sp-said'), sides = [].slice.call(el.querySelectorAll('.sp-side'));
   var still = global.matchMedia ? global.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
-  var MS = 340, STEPS = 24, at = 0, side = 0, run = null;
+  // (At its words already, on a paper that opens on them: the page says so, _skribl_side_pill.html.)
+  var MS = 340, STEPS = 24, side = +(sides[1].getAttribute('aria-pressed') === 'true'), at = side, run = null;
 
   // As a thing let go on a smooth table comes to rest: off at once, a long soft landing, no bounce.
   function settle(x) { return (1 - (1 + 7.5 * x) * Math.exp(-7.5 * x)) / (1 - 8.5 * Math.exp(-7.5)); }

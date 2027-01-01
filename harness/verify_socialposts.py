@@ -1023,6 +1023,7 @@ with sync_playwright() as p:
         # asked. (Not by the word: the gallery caption's field is in every
         # sheet, hidden, and its label says "Gallery". This row's first
         # version asked for no label with that word and failed on it.)
+        # (The doors: three for her, who came first and has the site to run. verify_bloobdoor.py says for whom.)
         check("Home's Draw opens Skribl's Pad over the composer in compose mode, asking for no gallery tick (compose=1,"
               " no gallery=1): its sheet says Add to post, holds no gallery checkbox and still asks Viewers start at;"
               " Add hands the drawing back into the composer's own in-post player, Draw and Flip stepping aside while it"
@@ -1030,13 +1031,13 @@ with sync_playwright() as p:
               bool(fr) and "compose=1" in (src or "") and "gallery=1" not in (src or "")
               and sheet.get("label") == "Add to post" and sheet.get("box") is False
               and sheet.get("speed") is True
-              and drafted["shown"] and drafted["attached"] and drafted["chips"] == [True, True] and drafted["overlay"]
+              and drafted["shown"] and drafted["attached"] and drafted["chips"] == [True] * 3 and drafted["overlay"]
               and drafted["focus"] == "Edit drawing",
               f"src {src}; sheet {sheet}; drafted {drafted}")
         check("Edit drawing reopens the Pad with the drawing put back in it (a load message); Remove takes the"
               " drawing away, Draw and Flip back, painted, and the frame is let go (about:blank)",
               reopened["open"] and reopened["loads"] >= 1
-              and removed["draft"] and removed["chips"] == [False, False] and removed["frame"] == "about:blank",
+              and removed["draft"] and removed["chips"] == [False] * 3 and removed["frame"] == "about:blank",
               f"reopened {reopened}; removed {removed}")
         pg.click("#composeSheet [data-compose-open=flip]")
         ffr = editor_frame(pg, "/flip?")

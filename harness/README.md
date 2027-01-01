@@ -2353,6 +2353,12 @@ stays a sleep.
   and nothing let go of here until the answer says they are kept; and Make's own
   line for them (part 13).
   BLOOBPOST_ONLY=<n>[,<m>]; BLOOBPOST_ENGINE=webkit where there is one.
+  AND A DOOR OF ITS OWN, `verify_bloobdoor.py`: who has Make's third door, and
+  its size beside the two; the paper that opens ready to write, its first frame
+  laid on its last; typed on before any file has come, kept if the page goes,
+  and asked for again where one does not come; "Write anything" and the caret
+  it leaves; the doors in every order, and a saved drawing opened after one.
+  BLOOBDOOR_ONLY=<n>[,<m>], its parts side by side in a minute; BLOOBDOOR_ENGINE.
   AND READING THEM, `verify_bloobread.py`: on a post, Home, BloobToob, in full
   screen and on the page a link opens: who has the second tab at all, the ink
   against what was typed, letter for letter, a song longer than its paper, what

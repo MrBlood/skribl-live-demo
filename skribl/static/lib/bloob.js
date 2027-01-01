@@ -17,6 +17,8 @@
  *     hooks.caret(top, bottom)  where the line being written is, in the paper's own px, once it is laid out
  *     hooks.load(style)   a style's lettering, where the editor has its own of one (Blooby's, with the words' own outline round him)
  *     hooks.rim()         the outline round the words, as lib/textlook.js makes one, or null
+ *     hooks.mist          where lib/inkmist.js is, for a paper that was opened to be written on (below, AN EMPTY ONE'S WORDS)
+ * A paper that opens on its words has its field and the rest of this in the page (_skribl_words_first.html), and each is found there and gone on with.
  */
 (function () {
   'use strict';
@@ -132,11 +134,13 @@
     }
     wear();
     function el(tag, cls, into) { var e = doc.createElement(tag); e.className = cls; if (into) into.appendChild(e); return e; }
-    var view = el('div', 'bl-view', paper), page = el('div', 'bl-page', view), ink = el('div', 'bl-ink', page), caret = el('i', 'bl-caret', page), set = el('div', 'bl-set', page);
-    var mirror = el('div', 'bl-mirror', set), field = el('textarea', 'bl-field', set), quiet = el('p', 'bl-quiet', paper);
+    function part(tag, cls, into) { return into.querySelector(':scope > .' + cls) || el(tag, cls, into); }
+    var early = paper.classList.contains('bl-early');
+    var view = part('div', 'bl-view', paper), page = part('div', 'bl-page', view), ink = part('div', 'bl-ink', page), caret = part('i', 'bl-caret', page), set = part('div', 'bl-set', page);
+    var mirror = part('div', 'bl-mirror', set), field = part('textarea', 'bl-field', set), quiet = part('p', 'bl-quiet', paper), hand = quiet.querySelector('path');
     caret.setAttribute('aria-hidden', 'true'); mirror.setAttribute('aria-hidden', 'true'); quiet.setAttribute('aria-hidden', 'true');
-    quiet.textContent = hooks.quiet || 'Write what it means to you';
-    field.setAttribute('aria-label', hooks.label || 'Bloob, the words on the back of your drawing');
+    if (!quiet.firstChild) quiet.textContent = hooks.quiet || 'Write what it means to you';
+    if (!field.hasAttribute('aria-label')) field.setAttribute('aria-label', hooks.label || 'Bloob, the words on the back of your drawing');
     field.maxLength = MOST; field.rows = 1; field.spellcheck = true;
     [['autocapitalize', 'sentences'], ['autocorrect', 'on'], ['autocomplete', 'off'], ['writingsuggestions', 'false'], ['enterkeyhint', 'enter'], ['data-gramm', 'false']].forEach(function (a) { field.setAttribute(a[0], a[1]); });
 
@@ -255,7 +259,8 @@
       field.style.paddingTop = padTop * f + 'px'; field.style.height = foot / k * f + 'px';
       mirror.style.top = padTop * f + 'px'; mirror.style.left = edge * f + 'px';
       page.style.height = foot + 'px';
-      quiet.style.opacity = text ? '0' : '';
+      if (text && said) hush();
+      quiet.style.opacity = text || bare ? '0' : '';
       return { from: was.length ? (wasTop - padTop) * k : 0, taller: tall !== wasTall };
     }
 
@@ -319,9 +324,9 @@
       if (!r) return null;
       return { x: Math.min(W - 2, r.x + r.one.at[Math.min(i - r.a, r.one.at.length - 1)] * cap), y: r.y, row: j };
     }
-    var said = '';
+    var spot = '';
     function point() {
-      var on = doc.activeElement === field, a = field.selectionStart, b = field.selectionEnd, p = on && a === b ? place(a) : null;
+      var on = doc.activeElement === field, a = field.selectionStart, b = field.selectionEnd, p = on && a === b ? place(a) : bare && !field.value ? place(0) : null;
       caret.style.opacity = p ? '' : '0';
       // (An iPhone colours a chosen word and its two handles as it would the caret, and draws none for one that cannot be seen.)
       field.classList.toggle('bl-range', on && a !== b);
@@ -332,9 +337,56 @@
         caret.style.height = 1.5 * cap * k + 'px';
         caret.style.transform = 'translate(' + (p.x * k - 1).toFixed(2) + 'px,' + ((p.y - 1.24 * cap) * k).toFixed(2) + 'px)';
         // It stands still while it is moving on, and begins to come and go once it rests.
-        if (key !== said) { said = key; if (caret.getAnimations) caret.getAnimations().forEach(function (q) { q.currentTime = 0; }); }
+        if (key !== spot) { spot = key; if (caret.getAnimations) caret.getAnimations().forEach(function (q) { q.currentTime = 0; }); }
       }
       return now;
+    }
+    /* AN EMPTY ONE'S WORDS. On the back of a drawing it says "Write what it means to you", until somebody taps it. ON A PAPER THAT WAS OPENED TO BE WRITTEN ON
+     * (_skribl_words_first.html) it says "Write anything", in the hand that says "Draw anything" on its other side, and that goes as those words do (the
+     * owner's pick, Dec 30; lib/handwords.js leave): there to be read, and then to mist. WHAT IS LEFT IS THE PLACE THE WRITING BEGINS, coming and going by
+     * itself, on a phone too, where nobody's finger is in the field yet: a paper with nothing on it is for drawing on, and this one says it is for words.
+     * A letter typed takes them at once. Another paper begun says it again; words rubbed out again do not. */
+    var said = 0, bare = false, cloud = null, whole = hand && hand.getAttribute('d'), READ = 1150;
+    function unmist() { if (cloud) { cloud.end(); hand.setAttribute('d', whole); } cloud = null; }
+    function hush() { said = 0; bare = true; setTimeout(unmist, 320); }      // (what is left of them goes in the one fade)
+    function say() {
+      if (!hand) return;
+      unmist(); bare = false; quiet.style.opacity = ''; quiet.classList.remove('is-gone');
+      var me = said = ++say.n;
+      function mine() { return said === me && !field.value; }
+      // (Gone to mist, there is nothing left to fade: whole again for a moment, they came back to go a second time.)
+      function gone() { quiet.classList.toggle('is-gone', !!cloud); unmist(); said = 0; bare = true; quiet.style.opacity = '0'; point(); }
+      (function look() {
+        if (said !== me) return;
+        if (doc.visibilityState !== 'visible' || !paper.clientWidth || doc.body.classList.contains('bl-turning')) return setTimeout(look, 200);
+        setTimeout(function () {
+          if (!mine()) return;
+          misted().then(function (here) {
+            if (!mine()) return;
+            if (!here || still.matches || !quiet.clientWidth) return gone();      // (they fade, as everything of an empty one does)
+            var box = hand.ownerSVGElement.viewBox.baseVal, t0 = 0;
+            cloud = window.SkriblInkMist.over(hand.ownerSVGElement.parentNode, hand, { box: [box.width, box.height], size: +hand.getAttribute('stroke-width'),
+              strokes: whole.split('M').slice(1).map(function (s) { var n = s.split(/[ L]/).map(Number), o = []; for (var i = 0; i < n.length; i += 2) o.push(n[i], n[i + 1], 0); return n.length === 4 && n[0] === n[2] && n[1] === n[3] ? o.slice(0, 3) : o; }) });
+            requestAnimationFrame(function step(t) {
+              if (!mine() || !cloud) return;
+              t0 = t0 || t;
+              if (t - t0 >= cloud.long) return gone();
+              cloud.at(t - t0);
+              requestAnimationFrame(step);
+            });
+          });
+        }, READ);
+      })();
+    }
+    say.n = 0;
+    function misted() {
+      if (window.SkriblInkMist || !hooks.mist) return Promise.resolve(!!window.SkriblInkMist);
+      return new Promise(function (ok) {
+        var s = doc.createElement('script');
+        s.src = hooks.mist; s.onload = function () { ok(!!window.SkriblInkMist); }; s.onerror = function () { ok(false); };
+        doc.head.appendChild(s);
+        setTimeout(function () { ok(!!window.SkriblInkMist); }, 4000);
+      });
     }
     // The words glide from where they were seen to where they are now.
     function glide(by, ms) {
@@ -396,9 +448,21 @@
     }
     window.addEventListener('online', function () { if (late) refresh('late'); });
     function draw(why) {
-      var y = view.scrollTop, move = lay();
+      var y = view.scrollTop, was = early && field.value ? field.cloneNode() : null, move = lay();
       if (!move) return;
       paint(); point(); follow();
+      if (early) {      // (what was typed before the ink was here gives way to it, where it stands)
+        early = false;
+        paper.classList.remove('bl-early');
+        field.style.color = field.style.webkitTextFillColor = '';
+        if (was) {
+          was.value = field.value; was.className = 'bl-was'; was.tabIndex = -1; was.inert = true; was.removeAttribute('aria-label'); was.setAttribute('aria-hidden', 'true');
+          paper.appendChild(was);
+          var ms = still.matches || !was.animate ? 0 : 220;
+          if (ms) { ink.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms, easing: 'ease-out' }); was.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms, easing: 'ease-out', fill: 'forwards' }); }
+          setTimeout(function () { was.remove(); }, ms);
+        }
+      }
       // The words stand in the paper's middle while they fit it, so another line moves them all up half a line: they glide there.
       var by = move.from + (view.scrollTop - y);
       if (why === 'typed') glide(by, 200);
@@ -585,7 +649,14 @@
     return {
       field: field, view: view, fit: fit, play: play, stop: stop, start: start, isPlaying: function () { return !!job; }, length: length, ink: inkNow,
       get: function () { return { text: field.value, look: JSON.parse(JSON.stringify(look)) }; }, writing: writing,
-      put: function (b) { stop(); wear(b && b.look); field.value = b && b.text || ''; past = []; ahead = []; lastWhy = ''; last = state(); if (view.scrollTop) view.scrollTop = 0; return refresh('put'); },
+      put: function (b) {
+        var text = b && b.text || '';
+        stop(); wear(b && b.look);
+        if (field.value !== text) field.value = text;      // (the same words are left as they are: a finger may be in them)
+        past = []; ahead = []; lastWhy = ''; last = state(); if (view.scrollTop) view.scrollTop = 0;
+        if (!text) say();
+        return refresh('put');
+      },
       look: function (more, run) { if (!more) return look; var was = state(); Object.assign(look, more); return looked(was, run); },
       // The same for a change made on the look itself (an outline's colour or its width: lib/textlook.js).
       touched: function (run) { return looked(last || state(), run); }, refresh: refresh,

@@ -94,7 +94,7 @@
      ed.say(w)    said where the person who pressed is looking #}
 <script nonce="{{ csp_nonce }}">
 window.SkriblBloobKeep = function (ed) {
-  var GOES = {{ (bloob_goes|default(false))|tojson }};
+  var GOES = {{ (bloob_goes|default(false))|tojson }}, FIRST = {{ (words_first|default(false))|tojson }}, asked = FIRST;
   var words = null, told = '', had = null, mine = false, comes = null, place = null, leans = null, up = false, due = 0, sent = true;
   var way = null, making = null;      {# how they are written, and of which; and being made #}
   function real(b) { return b && typeof b === 'object' && typeof b.text === 'string' && b.text.trim() ? b : null; }
@@ -110,6 +110,9 @@ window.SkriblBloobKeep = function (ed) {
     sent = true;
     drafts().keepSelf(true);
   }
+  {#- Which side its host wants up, of a paper that is here already (editor_compose.js): a door that draws never turns words
+      alone to an empty drawing, which looked as if they had gone. #}
+  window.skriblSideFor = function (to) { if (window.skriblSide && (to === 'bloob' || !(words && ed.blank()))) skriblSide(to, true); };
   {#- The words' side could not come (_skribl_sides.html). #}
   window.skriblSidesLate = function () { ed.say('Your Bloob didn\u2019t reach us. Check your connection and try again.'); };
   {#- (A save waits for a pause of a second or so, and somebody writing may not make one: so while they write there is
@@ -124,7 +127,7 @@ window.SkriblBloobKeep = function (ed) {
     kept: function () { return words; },
     typed: function (b) { changed(b && (mine || comes || place) ? plus(b, { for: mine ? 'me' : undefined, comes: comes || undefined, place: place || undefined }) : b); },
     rests: rests,
-    side: function (on) { up = on; if (!on) rests(); },
+    side: function (on) { up = on; if (!on) { asked = false; rests(); } },
     {#- The drawing is the side it is met on. BUT ONE THAT IS ONLY WORDS OPENS ON THEM: a piece kept before a line was
         drawn came up as an empty drawing, its words a press away, and looked as if they had gone. #}
     laid: function (b, open, says, was) {
@@ -137,6 +140,10 @@ window.SkriblBloobKeep = function (ed) {
       way = words && words.as ? { of: said(words), as: words.as } : null;
       if (words && words.as) words = plus(words, { as: undefined });
       var to = words && open && ed.blank() ? 'bloob' : 'skribl';
+      {#- A PAPER OPENED TO BE WRITTEN ON (routes.py _words_first) comes up on its words, whatever was kept for it: a drawing of
+          theirs shows through, as it does when the pill turns it. And another begun there (New) is begun on the side that is up. #}
+      if (FIRST && (asked || !open && up)) to = 'bloob';
+      asked = false;
       if (window.SkriblSides) { SkriblSides.put(words); SkriblSides.turn(to); } else if (window.skriblSide) skriblSide(to, true);
     },
     {#- (One from before copies said what it was, never touched, for all anybody knows.) #}

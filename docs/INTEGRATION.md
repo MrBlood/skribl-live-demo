@@ -1017,16 +1017,19 @@ The Pad's own nib and Flip's book, for where your page offers the two
 editors (the owner's "Yes, the nib with the words beside", Dec 12):
 
 ```jinja
-{% from 'skribl/_skribl_nib.html' import nib, book %}
+{% from 'skribl/_skribl_nib.html' import nib, book, verse %}
 <a href="/skribl-pad">{{ nib() }}<span>Draw</span></a>
 <a href="/flip">{{ book() }}<span>Flip</span></a>
+<a href="/skribl-pad?side=bloob">{{ verse() }}<span>Bloob</span></a>
 ```
 
 `nib()` draws the fountain-pen nib the Pad's pen button paints
 (`skribl/static/lib/penswoosh.js`), its tip dipped in Skribl purple, trailing
 the line it has just drawn; `book()` an open book of paper pages with a
-purple ball and its trail on them. Each is an inline SVG (`nib-ic`,
-`book-ic`), wider than tall: give it a width in your CSS and its height
+purple ball and its trail on them; `verse()` three lines of a hand, the last
+in purple with the pen's dot at its end, for a door onto a paper that opens
+ready to write ("A drawing's own words: its Bloob", below). Each is an inline SVG (`nib-ic`,
+`book-ic`, `verse-ic`), wider than tall: give it a width in your CSS and its height
 follows. The nib's body and the book's edge are `currentColor`, the ink of
 the word beside them; the purple stays the Pad's. Each is hidden from a
 screen reader, beside a word that says the same. To draw the nib in, draw
@@ -2048,6 +2051,16 @@ face's editor, which you open without it. From Skribl's own pages,
 `"bloob": True` in what your `post_target` answers (below). Say neither, and
 an editor keeps them with the drawing on its maker's own device and tells them
 so on the sheet.
+
+**Open it on them**, where a door of yours begins with words and not with a
+drawing: `pad.side('bloob')`, then `pad.open()`. The same paper comes up with
+its words' side up, ready to write from its first frame, and whoever is writing
+turns it over whenever they like. `pad.side('skribl')` is the drawing's side,
+for the door beside it, so that two doors of yours open one paper, each on its
+own side. It is said for the one opening after it; with nothing said the paper
+is as it was left. Only where you say `bloob`. (At an editor's own address it is
+`?side=bloob`, and `/skribl-pad/files` takes it too, below. The Skribl site's
+Make: `harness/verify_bloobdoor.py`.)
 
 Tell your composer what `made.bloob` says. Until it hears that they were kept
 an editor goes on keeping them itself, and where you say nothing (`bloob` is

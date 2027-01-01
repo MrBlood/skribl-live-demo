@@ -529,11 +529,17 @@
 
   /* ---- the tools: Draw and Flip, each its editor over the sheet -------------- */
   var overs = {};
+  /* A BLOOB (the third door; the owner's "Yes, a third door in Make", Dec 31)
+     IS THE PAD'S OWN PAPER, OPENED ON ITS WORDS' SIDE: the same editor, the
+     same frame and the same piece, kept under the same name ('post'), so
+     whatever is drawn and whatever is written there are two sides of one
+     thing. Draw opens it on the drawing's side; a Bloob, on the words'. */
   tools.forEach(function (chip) {
-    var kind = chip.getAttribute('data-compose-open');
-    var over = window.SocialPadOverlay ? window.SocialPadOverlay(doc.getElementById(kind === 'flip' ? 'composeFlip' : 'composePad'), {
+    var kind = chip.getAttribute('data-compose-open'), side = kind === 'bloob' ? 'bloob' : kind === 'pad' ? 'skribl' : '';
+    if (side === 'bloob') kind = 'pad';
+    var over = overs[kind] || (window.SocialPadOverlay ? window.SocialPadOverlay(doc.getElementById(kind === 'flip' ? 'composeFlip' : 'composePad'), {
       editor: kind,
-      openers: [chip],
+      openers: tools.filter(function (c) { var k = c.getAttribute('data-compose-open'); return k === kind || kind === 'pad' && k === 'bloob'; }), apart: true,
       onDone: function (payload, preview, hasAudio, lines) {
         /* EDITING: the drawing is changed (Save sends it). */
         if (editing) editing.changed = true;
@@ -565,7 +571,7 @@
         if (editing && editing.art && editing.over === over) saveArt(payload, title, over);
         else postArt(payload, title, over, made);
       }
-    }) : null;
+    }) : null);
     overs[kind] = over;
     chip.addEventListener('click', function () {
       if (!over || sending) return;
@@ -576,7 +582,7 @@
       into(over, back ? 'back:' + back.id : 'post');
       if (back && back.payload && kind === (back.kind || 'pad')) { over.art(null); over.underlay(theirs(), chip); return; }
       over.art(artOffer());
-      over.open(chip);
+      over.open(chip, side);
     });
   });
 
