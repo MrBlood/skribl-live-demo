@@ -1161,3 +1161,14 @@ the row under the drawing.
 - [ ] Draw back on somebody, on a weak signal → the paper is their shape from the start, and nothing jumps as their drawing comes.
 - [ ] The pen is in its button from the first moment, and nothing in the bar changes as the rest comes. In Flip, the third one is the little arrow from the start.
 - [ ] Right after an update, press the papers, the ⋯ or Photo and music the moment you see them → the button stays pressed, and what it opens is up as soon as it can be. Press one and then draw → your line, and nothing opens over it.
+
+## A Bloob's own door (Dec 31; yours alone for now)
+
+- [ ] Make: three doors in a row, each its mark over its name: Draw, Flip, Bloob. A Bloob's mark writes its three lines as the sheet rises.
+- [ ] Press Bloob → the paper comes up with the pill at Bloob, saying "Write anything". A moment later the words go to mist and a small caret stays at the left, where the writing begins. No keyboard until you touch the paper.
+- [ ] Touch the paper and type → the caret is where the small one stood, and nothing jumps as the keyboard rises.
+- [ ] Right after an update, press Bloob and type the moment you can → every letter is there, in ink, and still there after × and Bloob again.
+- [ ] Write something, ×, then press Draw → your words are still up (there is no drawing yet). Turn to Pad, draw a line, ×, Draw → the drawing. ×, Bloob → the words.
+- [ ] Make → Yours → a saved drawing, right after the Bloob's door → it opens on its drawing.
+- [ ] New, on the words' side → "Write anything" again.
+- [ ] The Studio has the same three.
