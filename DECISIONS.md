@@ -83046,3 +83046,49 @@ AND A THIRD TIME (2:52 to 3:04 PM; `harness/lab/songs-coldread`, THIRD.md, on `c
 CHECKED. `verify_songsonce`: 47 rows on PostgreSQL, 37 of them on SQLite too; eighteen breaks, each red. One got past at first: two songs let go in one go, where the row about a person leaving had given them one that was only theirs.
 
 LEARNED: WHEN A THIRD MEND OF ONE LINE IS WANTED, IT IS THE PLACE THAT IS WRONG, and not the line. And CAL'S OWN ROWS WERE ALL FROM ONE ADDRESS, so no play was ever counted beside a save, and the worst of them could not show. And each of them asked whether the song was safe; none had asked whether anybody was REFUSED.
+
+## After v331 -- Handoff, Jan 1, afternoon: two things at once to one post are safe, and each song kept once has its first half in
+
+WHERE THINGS STAND. One session, opened by Cal at 12:06 PM (the third of this row of them: lineage 3), at max by `get_session`. Its conversation was shortened once, at about 1:15 PM.
+- LIVE FOR EVERYBODY, and nobody sees either of them:
+  TWO TABS, ONE POST (#1679, 3:45 PM; on blooby.app at 3:46): whichever of two buttons is pressed first is done before the other one looks ("Two tabs, one post", above).
+  EACH SONG KEPT ONCE, ITS FIRST HALF (#1674, 3:52 PM): the table, with nothing put in it ("Each song kept once: somewhere to keep it"). Nothing of it can be seen from outside; blooby.app's own health check has answered well since.
+- WAITING ON THE OWNER'S YES: where the tabs stand on a computer (below).
+- MAIN'S RUNS. Read, every job: 53184354278 (#1676) and 53185192393 (#1677, this morning's handoff): each green but one row of one job, `verify_flower`, and that row the check's own ("One red row on main after #1676"); its mend is in with #1679. NOT READ: 53211391337 (#1679) and 53212199089 (#1674), and the one on this page's own merge. READ THE NEWEST FIRST: it holds both. (The whole battery ran on the two together before they went in: 53204890027, 29 jobs, every one green. And the deploy of both was rehearsed from the version before, and back: 50 of 50.)
+- NOT SEALED since v331.
+
+WHAT THE OWNER SAID, as typed: "Where are we?  What's next?" (about 12:15 PM); "We've already compacted this session" (about 1:22 PM, when Cal had said that the fresh one would be at 7: so it was moved up to the next merge); "Is there a way to make sure the phone doesn't dim while it's drawing?" (3:39 PM). Nothing yet to the pictures of the tabs, asked at 1:09 PM and again at 1:29.
+
+TWO QUESTIONS ARE OPEN, each in the words it was asked in.
+1. THE SCREEN (FUTURE.md 6br has all of it: what an iPhone allows, where, Cal's pick, how it is checked): "Shall I keep the screen on while a drawing plays, and let go the moment it ends or is paused?" (3:45 PM). THEIR YES MAKES IT THE FIRST THING BUILT: it is something they said of their own phone.
+2. THE TABS: "Shall I build that choice the way it is on that page, for the Pad and Flip on a computer, with the drawers opening beside the drawing either way?" The page: https://claude.ai/artifact/3gCGuY8rXd8g5gvuxs7ius. Cal's answer is yes. What it holds, and every pick in it, is FUTURE.md 6bp; how it was made, `harness/lab/side-or-under` on `cal/lab-iphone-engine`. NOT BUILT UNTIL THEY SAY SO, and not asked of them a third time today.
+
+EACH SONG KEPT ONCE, WHAT IS LEFT (FUTURE.md 6bq). They have said yes to it and to its button (https://claude.ai/artifact/ChgQRmYF8idPs8fVdHvgq2).
+- THE FIRST HALF STANDS A WHOLE DAY, live, with nothing in the table: until about 3:52 PM on Jan 2.
+- THE SECOND HALF (`cal/songs-in`, pushed, the first half merged into it; its own pull request not opened): mended (o and q; and a play counted beside a change that brings another song, which was red until #1679 was under it). Its suite is green on PostgreSQL, 66 rows, parts 1 to 13. WHAT IT WANTS, in order: main merged in; part 14, the browser's; its whole run with songs on, which is its check; `wayback.py` on both kinds of database (`harness/lab/bloob-back`); what changed in it since its last reading read cold (`put_away`, `social/running.py`; the reader's crowds are in `harness/lab/songs-coldread`), since where what people made is kept is what changes; its pull request; in. Then tell the owner that the button is on the Room card, and that the room takes a moment in which nobody can open a drawing. They press it.
+- NEVER BACK PAST THE FIRST HALF once a song is in the table: an older version plays it silent.
+- SAID TO THE OWNER: the second half tomorrow evening at the earliest.
+
+THE LIST THEY HAVE, and where each thing is: 1. songs, above. 2. Their idea for the computer, 6bp: pictures made, their yes awaited. 3. A faster open (18b, with the blank picture that goes with every drawing: it wants a quiet box to measure on). 4. The lamp. 5. Being first to draw back (29), Two hands finished (32), the rest of Watercolor (22). Then the three to talk through (a drawing's paper stretching as a Bloob's does; words keeping time with the drawing; a song's drawing showing its lines at once), one at a time.
+
+ASKED OF NOBODY YET, each with its default, one at a time in a quiet moment:
+- HIS TRADING CARD STILL SAYS "skribl" across its top (Blooby's front page, Sign in, a newcomer's first post, How it works). Default: drawn again with Blooby's own word, shown first.
+- AFTER DONE, THREE THINGS LIE OVER THE DRAWING AT ONCE: "Saved. Play to watch it, or Keep drawing to add more", a "Saved" chip, and Keep drawing. Default: one of them, mocked.
+- IN FLIP, NEW WITH ONLY ANOTHER PAPER PICKED says "Already a fresh one" and leaves the paper; the Pad begins again. Default: as the Pad.
+- A COLD READ BY A HELPER for what everybody opens on, and for nothing else. Default: none until they answer.
+- HOW IT WORKS says "Draw your face. On your profile." and nothing of blinking. Default: "On your profile. It can blink, too".
+
+WHAT THIS SESSION TAUGHT.
+- THE MENDS OF A COLD READ ARE READ COLD, UNTIL ONE FINDS NOTHING. Five readings of one fix, 12:39 to 2:53 PM. The first three each found a fault the mend before had brought, with every row green and every break red; the fifth found none. The same helper each time, a few minutes each, while the long run ran: it knew the ground, and had no reason to like my reasons.
+- THREE MENDS OF ONE KIND ARE A RULE THAT HASN'T BEEN SAID. Posts, then comments, then what hangs on them, then drawings: written down once and put through everything, it closed two more that nobody had met.
+- PRESS EVERY TWO OF THE BUTTONS, and then every two that hang together on two posts, by two people.
+- ALL THE BREAKS AGAIN AT THE END. Three of sixty-seven had gone green on the way, and each was a check that had stopped checking.
+- OF TWO NUMBERS THAT SHOULD BE ONE, ASK WHICH IS THE ODD ONE before saying which was to blame (the flower); and a red is understood when its very numbers come out of the thing that is said to cause it.
+- ONE LONG RUN CAN ANSWER FOR TWO PIECES, where the second stands on the first: run the upper one, and both go in, one after the other.
+- A MOCK'S SWITCH IS READ WITH ITS LABEL: "Drawers: Beside, Below" became "Tabs: Side, Underneath" when it was looked at as a person would.
+- SAY THE HOUR, AND MAKE IT THE NEXT MERGE. The first message after the conversation was shortened did say one this time, 7 PM, two merges off; the owner's answer was that it had been shortened already.
+
+TOOLS KEPT on `cal/lab-iphone-engine`: `harness/lab/two-at-once` (every break of both fixes, how the parts are run side by side, and how a PostgreSQL is made for them), `harness/lab/two-tabs-coldread` (the five readings and every crowd), `harness/lab/songs-coldread` (three), `harness/lab/side-or-under` (the tabs' pictures), and what the last handoff names.
+
+STALENESS, CHECKED: START-HERE's row (two tabs) and the songs' rows; INTEGRATION ("Asked for by an earlier version's id", "Two things at once", a person who leaves, a song's row); SOCIAL-SITE 181; harness/README; FUTURE 6bp and 6bq; NEXT-SESSION.md; MISSION (247 quotes: nothing new was said of the mission).
+BRANCHES. Merged, and the owner's to delete: `cal/two-tabs`, `cal/each-song-once`, and those the handoffs before this one name. KEPT: `cal/songs-in`, `cal/lab-iphone-engine`, `cal/the-pen`, `cal/blooby-blank`, `cal/speed-rigs`, `cal/lab-names`.
