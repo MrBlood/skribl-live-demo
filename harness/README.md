@@ -304,6 +304,12 @@ stays a sleep.
   fell back to browser defaults.
 - `verify_externalised.py` — the externalised media path driven through a
   BROWSER rather than urllib, which was the half nothing had ever asked about.
+- `verify_songsonce.py` — each song kept once, in a table of its own
+  (`storage.DatabaseStore`): one song under three drawings, a draw-back and a
+  change; no song without its post; gone with the last drawing it is in, and
+  not under somebody who is posting it that very moment (PostgreSQL); who may
+  hear it; a piece of it for an iPhone; and the version to go back to, which
+  puts none there. SONGSONCE_ONLY=<n>[,<m>].
 - `verify_flipmotion.py` — scrub and playback must not go through `go()`,
   which rebuilds every strip tile; fine for a click, ruinous sixteen times a
   second.

@@ -2874,6 +2874,34 @@ mechanism differs because the failure mode does.
   small, single-file deployments; it is not the recommended shape for scale,
   but it is correct.
 
+### Songs in your own database, each once
+
+A drawing's music is most of what it weighs, and by default it is inside it, so a
+song under five drawings is there five times. `DatabaseStore` keeps the sound in a
+table of Skribl's own (`skribl_songs`), a row a song, named by what is in it: for a
+host with no folder that stays (a container) and no bucket.
+
+```python
+from flask import url_for
+from skribl.storage import DatabaseStore
+init_skribl(app, ..., media_store=DatabaseStore(lambda key: url_for("skribl.media", key=key)))
+```
+
+A drawing then names its song, `/media/<key>`, and Skribl hands it to whoever may
+see a drawing it is in; its players ask for it there. It differs from a folder and a
+bucket in one thing, and you gain by it: **the song is written in your transaction,
+with its post.** Both are there or neither is, nothing has to be reserved, and a song
+goes in the transaction that lets go of the last drawing it is in, so there is
+nothing for `skribl.sweep` to find. Photos stay in their drawings; `takes=("audio/",
+"image/")` would keep both.
+
+**Going over to it, in two steps**, so that you can go back. Run it first with
+`takes=()`: it puts nothing in the table, and reads, carries along and lets go of
+what is there. Then with sound. Should you have to go back from the second to the
+first, every song posted meanwhile still plays. Drawings from before keep their songs
+inside them until `skribl.backfill_media` moves them out. The standalone app does
+this by `SKRIBL_SONGS_ONCE=1`. (`harness/verify_songsonce.py`.)
+
 ### LocalDiskStore temp files
 
 Writes go to a unique `*.part` and rename into place; ordinary write failures
@@ -2892,7 +2920,7 @@ All are arguments to `create_blueprint()` / `init_skribl()` unless noted.
 | `static_url_path` | `/static/skribl` | Where Skribl's own JS/CSS is served. |
 | `current_user_id` | anonymous (`None`) | Callable returning your user id, or None. **Any type** — integers, UUIDs, ULIDs, OAuth subjects and emails all work; Skribl stores the `str()` of it, up to 255 characters, and only ever compares it for equality. Decides post authorship and who a visibility policy is asked about. |
 | `csrf` | `None` | Your CSRF triple, if you use one. |
-| `media_store` | inline | An object storing media out of the payload. See `skribl/storage.py`. |
+| `media_store` | inline | An object storing media out of the payload: your database (`DatabaseStore`, above), a folder, a bucket. See `skribl/storage.py`. |
 | `index_route` | `False` | Register `GET /`. Standalone sites only. |
 | `player_target` | `_blank` | Where the three "watch it" paths send the viewer. See below. |
 | `home_url` | `None` | Your site, for "Back to …" once a drawing has posted. See below. |
@@ -3851,7 +3879,7 @@ is refused.
 ## Database and migrations
 
 Skribl ships Alembic migrations for its own twelve tables (`skribl_posts`,
-`skribl_post_media`, `skribl_post_pictures`, `skribl_post_papers`, `skribl_post_bloobs`, `skribl_rate_events`, `skribl_idempotency`,
+`skribl_post_media`, `skribl_songs`, `skribl_post_pictures`, `skribl_post_papers`, `skribl_post_bloobs`, `skribl_rate_events`, `skribl_idempotency`,
 `skribl_pending_media`, `skribl_reports`, `skribl_views`, `skribl_drafts`, `skribl_papers`). Two supported
 approaches:
 
