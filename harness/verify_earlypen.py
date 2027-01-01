@@ -28,7 +28,9 @@ another length on every machine), a finger draws on the paper there is, and the 
 THE FINGER is a real one (touch input through the browser's own protocol), and what shows is read off the screen's pixels, never off a
 rect. Pad, Flip and the Pad in a host's page alike.
 
-EARLYPEN_PART=shows,time,held,... runs only those parts (for its breaks).
+EARLYPEN_PART=shows,ground,time,under,drawing,gone,doors,pinch,coming,brushes runs only those parts (for its breaks).
+EARLYPEN_ENGINE=webkit asks the iPhone's engine (on GitHub's machines: this box has none), where the hand is a mouse's: two fingers and a
+stylus are Chromium's protocol's to make, and those rows are left out and said so.
 """
 import io
 import json
@@ -52,6 +54,7 @@ BASE = os.environ.get("SKRIBL_BASE", "http://127.0.0.1:5001")
 results = []
 check = make_check(results, with_detail=True)
 PART = [p for p in (os.environ.get("EARLYPEN_PART") or "").split(",") if p]
+ENGINE = os.environ.get("EARLYPEN_ENGINE", "chromium")
 PEN = (124, 92, 255)       # the pen's own violet, #7c5cff
 PHONE = dict(viewport={"width": 402, "height": 812}, device_scale_factor=2, is_mobile=True, has_touch=True)
 # name, address, the paper, the file that brings its pen, the words on the empty paper, its boot mark, what holds its lines
@@ -86,11 +89,21 @@ class Held:
 
 
 class Finger:
-    def __init__(self, cdp, pid=1):
-        self.cdp, self.id = cdp, pid
+    """A hand on the paper: a real finger, or in another engine than Chromium its mouse."""
+
+    def __init__(self, page, pid=1):
+        self.pg, self.id = page, pid
+        self.cdp = page.context.new_cdp_session(page) if ENGINE == "chromium" else None
 
     def say(self, kind, pts):
-        self.cdp.send("Input.dispatchTouchEvent", {"type": kind, "touchPoints": [{"x": x, "y": y, "id": i, "force": .5} for x, y, i in pts]})
+        if self.cdp:
+            self.cdp.send("Input.dispatchTouchEvent", {"type": kind, "touchPoints": [{"x": x, "y": y, "id": i, "force": .5} for x, y, i in pts]})
+        elif kind == "touchEnd":
+            self.pg.mouse.up()
+        else:
+            self.pg.mouse.move(pts[0][0], pts[0][1])
+            if kind == "touchStart":
+                self.pg.mouse.down()
 
     def line(self, pts, gap=.016, lift=True):
         self.say("touchStart", [(*pts[0], self.id)])
@@ -158,7 +171,7 @@ def opened(br, place, hold=True, ctx=None, view=None, path=None, kept=None, quer
     held = Held(pg, f"**/{js}*") if hold else None
     pg.goto(BASE + (path or at) + query, wait_until="commit")
     waited(pg, PAPER, cid)
-    return c, pg, held, Finger(c.new_cdp_session(pg)), errs
+    return c, pg, held, Finger(pg), errs
 
 
 def pen_here(pg, place):
@@ -173,7 +186,7 @@ def summarise_and_exit():
 
 
 with sync_playwright() as p:
-    b = p.chromium.launch()
+    b = getattr(p, ENGINE).launch()
 
     if part("shows"):
         for name, (_at, cid, _js, hint, key) in PLACES.items():
@@ -263,7 +276,7 @@ with sync_playwright() as p:
                 pointerType: 'touch', isPrimary: true, button: t === 'pointermove' ? -1 : 0, buttons: t === 'pointerup' ? 0 : 1, pressure: .5, clientX: q[0], clientY: q[1], ...more });
               cv.dispatchEvent(P('pointerdown', pts[0])); const t0 = performance.now(), late = [];
               for (const q of pts.slice(1)) { await new Promise(ok => setTimeout(ok, 14)); late.push(P('pointermove', q)); }
-              const end = pts[pts.length - 1]; cv.dispatchEvent(P('pointermove', end, { coalescedEvents: late })); cv.dispatchEvent(P('pointerup', end)); return performance.now() - t0; }""", [cid, three])
+              const end = pts[pts.length - 1], all = P('pointermove', end); all.getCoalescedEvents = () => late; cv.dispatchEvent(all); cv.dispatchEvent(P('pointerup', end)); return performance.now() - t0; }""", [cid, three])
             seen = pg.evaluate("() => window.__seen")
             held.go()
             pen_here(pg, name)
@@ -413,7 +426,7 @@ with sync_playwright() as p:
             waited(pg, "() => { const d = document.getElementById('f').contentDocument; return !!d && /skribl-pad/.test(d.URL) && d.documentElement.classList.contains('skribl-fit'); }")
             fr = pg.query_selector("#f").content_frame()
             waited(fr, "() => performance.getEntriesByName('first-contentful-paint').length > 0")
-            return pg, fr, held, Finger(ctx.new_cdp_session(pg)), errs
+            return pg, fr, held, Finger(pg), errs
 
         INK = "() => { const i = document.querySelector('.early-ink'); if (!i) return 0; const d = i.getContext('2d').getImageData(0, 0, i.width, i.height).data; let n = 0; for (let k = 3; k < d.length; k += 4) if (d[k]) n++; return n; }"
         c = b.new_context(**PHONE)
@@ -466,7 +479,9 @@ with sync_playwright() as p:
               f"{[round(x) for x in r]} then {[round(x) for x in r2]}; the words at {words}; {drew} dots, {len(lines['pts'])} points; {errs[:2]}")
         c.close()
 
-    if part("pinch"):
+    if part("pinch") and ENGINE != "chromium":
+        print("\nNOT ASKED OF THIS ENGINE: two fingers, and a stylus")
+    elif part("pinch"):
         for name in ("the Pad", "Flip"):
             _at, cid, _js, hint, key = PLACES[name]
             print(f"\n{name}: two fingers before its pen has come")
@@ -551,29 +566,30 @@ with sync_playwright() as p:
         c.close()
 
         # A stylus: lighter and harder, its line thinner and thicker, before and after.
-        c, pg, held, f, errs = opened(b, "the Pad")
-        r = box(pg, "canvas")
-        cdp = f.cdp
-        y = r[1] + r[3] * .4
-        xs = [r[0] + r[2] * (.15 + .7 * i / 59) for i in range(60)]
-        press = [.1 + .9 * i / 59 for i in range(60)]
-        cdp.send("Input.dispatchMouseEvent", {"type": "mousePressed", "x": xs[0], "y": y, "button": "left", "buttons": 1, "clickCount": 1, "pointerType": "pen", "force": press[0]})
-        for x, fo in zip(xs[1:], press[1:]):
-            time.sleep(.012)
-            cdp.send("Input.dispatchMouseEvent", {"type": "mouseMoved", "x": x, "y": y, "button": "left", "buttons": 1, "pointerType": "pen", "force": fo})
-        cdp.send("Input.dispatchMouseEvent", {"type": "mouseReleased", "x": xs[-1], "y": y, "button": "left", "buttons": 0, "clickCount": 1, "pointerType": "pen", "force": 0})
-        pg.wait_for_timeout(60)
-        WIDE = """(at) => { const i = document.querySelector('.early-ink'), d = window.devicePixelRatio, x = i.getContext('2d'); return at.map(u => { const col = x.getImageData(Math.round(i.width * u), 0, 1, i.height).data;
-          let n = 0; for (let k = 3; k < col.length; k += 4) n += col[k] / 255; return n / d; }); }"""
-        early = pg.evaluate(WIDE, [.2, .5, .8])
-        held.go()
-        pen_here(pg, "the Pad")
-        got = pg.evaluate(LINES, "pad")
-        k = r[2] / got["w"]
-        final = [min(got["pts"], key=lambda q: abs(q[0] - u * got["w"]))[3] * k for u in (.2, .5, .8)]
-        check("a stylus's press is in it: thin where it was light and thick where it was hard, as the pen has it after",
-              early[0] < early[1] < early[2] and max(abs(a - z) for a, z in zip(early, final)) < .4 and not errs, f"{[round(v, 2) for v in early]}px before, {[round(v, 2) for v in final]} after; {errs[:2]}")
-        c.close()
+        if ENGINE == "chromium":
+            c, pg, held, f, errs = opened(b, "the Pad")
+            r = box(pg, "canvas")
+            cdp = f.cdp
+            y = r[1] + r[3] * .4
+            xs = [r[0] + r[2] * (.15 + .7 * i / 59) for i in range(60)]
+            press = [.1 + .9 * i / 59 for i in range(60)]
+            cdp.send("Input.dispatchMouseEvent", {"type": "mousePressed", "x": xs[0], "y": y, "button": "left", "buttons": 1, "clickCount": 1, "pointerType": "pen", "force": press[0]})
+            for x, fo in zip(xs[1:], press[1:]):
+                time.sleep(.012)
+                cdp.send("Input.dispatchMouseEvent", {"type": "mouseMoved", "x": x, "y": y, "button": "left", "buttons": 1, "pointerType": "pen", "force": fo})
+            cdp.send("Input.dispatchMouseEvent", {"type": "mouseReleased", "x": xs[-1], "y": y, "button": "left", "buttons": 0, "clickCount": 1, "pointerType": "pen", "force": 0})
+            pg.wait_for_timeout(60)
+            WIDE = """(at) => { const i = document.querySelector('.early-ink'), d = window.devicePixelRatio, x = i.getContext('2d'); return at.map(u => { const col = x.getImageData(Math.round(i.width * u), 0, 1, i.height).data;
+              let n = 0; for (let k = 3; k < col.length; k += 4) n += col[k] / 255; return n / d; }); }"""
+            early = pg.evaluate(WIDE, [.2, .5, .8])
+            held.go()
+            pen_here(pg, "the Pad")
+            got = pg.evaluate(LINES, "pad")
+            k = r[2] / got["w"]
+            final = [min(got["pts"], key=lambda q: abs(q[0] - u * got["w"]))[3] * k for u in (.2, .5, .8)]
+            check("a stylus's press is in it: thin where it was light and thick where it was hard, as the pen has it after",
+                  early[0] < early[1] < early[2] and max(abs(a - z) for a, z in zip(early, final)) < .4 and not errs, f"{[round(v, 2) for v in early]}px before, {[round(v, 2) for v in final]} after; {errs[:2]}")
+            c.close()
 
         c, pg, held, f, errs = opened(b, "the Pad", view=dict(viewport={"width": 1280, "height": 820}, device_scale_factor=2))
         r = box(pg, "canvas")
