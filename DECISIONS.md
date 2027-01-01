@@ -82721,6 +82721,12 @@ So one that is handed over is on its way, as one that is fetched is, and Play wa
 
 CHECKED. Two rows in verify_inline, the part held back by a switch: both red on the player as it was, in those very words. Seen on a practice site, signed out, with a watercolor and with a grained paper, before and after. What a post's own player costs a host goes up by 128 bytes, its reason beside the number.
 
+## A name pressed with a key stays turned (Jan 1)
+
+The first name anybody meets on Home turns by itself, once, to show what touching one does (nametip.js, Dec 28), and it lets go as soon as somebody touches one first. Touching meant a finger or a mouse: a key's press, and a screen reader's, is a click with nothing pointing, and went unheard. So whoever pressed their first name with Enter had the tip come all the same; and where the words take longer than it waits (Evening takes three seconds) its own press landed on the paper while it was still turning, and took it back again. On blooby.app since Dec 28. Any press of a name that is a person's is theirs now. A row in verify_signing 11, red without it.
+
+Found by pressing a name from a script, to look at the corners of a paper: a press with no finger in it is how a keyboard presses.
+
 ## After v331 -- A Bloob posted: on its own, or in front of a drawing (Jan 1, 2027, midnight to about 4 AM; FUTURE.md 6az, the second of the five pieces; THE OWNER, Dec 31: "a bloob should post without art behind it. Also, you should be able to post bloob first, with art behind it. Either way.")
 
 WHAT IT IS FOR: somebody with something to say and nothing to draw has a place here that is not a caption. And where the words are the thing, they are what people meet, with the drawing behind them to be found.
@@ -82752,7 +82758,7 @@ FOUND WHILE MAKING IT, and none of it ever on Blooby but where it says so:
 - "WRITE SOMETHING FIRST", TO SOMEBODY WHO HAD: with the words' files still on their way the page has not heard of what was typed. The press waits for them, and is pressed.
 - THE STUDIO SHOWS A PIECE THAT IS ONLY WORDS AS AN EMPTY PAPER WITH A BUTTON TO PLAY IT, under "Drawing" and "Keep drawing". This one is live (asked of that day's own code), and goes with the rest.
 - A LIGHT FRAME ROUND THE NIGHT. A post's box keeps a pixel round its picture in the paper's own color, so in Evening there was a cream line round the sky, white as paint on a dark page. It is the owner's "Look at the canvas border" (Nov 21) again, and live as well, wherever a drawing is turned to its words in Evening. Found in a picture made for the film, by looking. Chrome was put right in one go; the iPhone's engine still had a hair of it, where two edges meet, and was asked again.
-- THE ANSWER TO THAT, MADE WITH A CLOCK OF ITS OWN, WAS WRONG TOO. The edge faded to the night in .4 s, beside a sky that takes its own three, and the suite that watches the evening land went red for it, on GitHub and not here. It is the sky now: the same hours, asked at every frame, within two parts in 255 of what is painted beside it.
+- THE ANSWER TO THAT WAS WRONG THREE TIMES. An edge that faded to the night in .4 s, beside a sky that takes its own three: the suite that watches the evening land went red for it, on GitHub and not here. An edge of three flat colors beside a sky that is none of them for long. And a light hair round the sheet's corners, where the day's picture was still under the night's. So the box HAS the sky now: it is its ground, hour by hour, to its edge and round its corners, within two parts in 255 of what is painted beside it, and the day's picture is put away while it is night.
 - A PICTURE IN MAKE THAT SAID "THIS SKRIBL IS NOT WIRED UP." It was no Bloob's fault, and has its own entry.
 - A SAID THING READ AS A YES: the site answers a maker which side is in front, "bloob" or "skribl", and three places asked only whether something had been said. An old post being changed would have been taken for one with its words in front.
 - A box put round the sheet's picture, for the button to stand beside, moved the two tabs of a host that gives no names by 11px. It takes no part in the layout now until there is a button.
