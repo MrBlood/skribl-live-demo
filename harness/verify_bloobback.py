@@ -643,6 +643,17 @@ with sync_playwright() as pw:
             g = s.ends()
             up.append([g["up"], g["inert"], [x["hit"] for x in g["all"]]])
         check("...pushed back up to be read again they step aside, where there are words again, and at its foot they are back", up == [[False, True, [False, False]], [True, False, [True, True]]], json.dumps(up))
+        s.pg.evaluate("([q, n]) => { const P = (" + SIDE + ")(q); P.seek(P.state().totalMs - n); P.play(); }", [s.q, 1200])
+        s.pg.wait_for_timeout(200)
+        s.pg.evaluate("(q) => { const v = document.querySelector(q + ' .skribl-words-view'); v.dispatchEvent(new Event('wheel', { bubbles: true })); v.scrollTop -= 300; }", s.q)
+        s.pg.wait_for_function("(q) => (" + SIDE + ")(q).state().state !== 'playing'", arg=s.q)
+        held = []
+        for to in (0, 1e6):
+            s.pg.evaluate("([q, to]) => { document.querySelector(q + ' .skribl-words-view').scrollTop += to; }", [s.q, to])
+            s.pg.wait_for_timeout(450)
+            g = s.ends()
+            held.append([g["ends"], g["up"], [x["hit"] for x in g["all"]]])
+        check("...and one a hand was holding as its last line was written has nothing come up over what is being read: they are there once it is at its foot", held == [[["wd-end"], False, [False, False]], [["wd-end"], True, [True, True]]], json.dumps(held))
         s.close()
 
         two = {"playbackMode": "flip", "fps": 6, "frames": [dict(drawing(lines=i)["frames"][0]) for i in (MINE, MINE)]}

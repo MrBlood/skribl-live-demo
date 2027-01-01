@@ -1099,10 +1099,10 @@
     box.classList.add('db-ended');
     void end.offsetHeight;
     end.classList.add('is-up');
-    /* A long one pushed back up to be read again has words where they stand: they step aside, and are there once more at its foot. */
+    /* A long one pushed back up to be read again, or held by a hand as its last line was written, has words where they stand: they step aside, and are there at its foot. */
     var view = words && box.querySelector('.skribl-words-view');
     function aside() { var up = view.scrollTop < view.scrollHeight - view.clientHeight - 4; end.classList.toggle('is-up', !up); end.inert = up; }
-    if (view) view.addEventListener('scroll', aside, { passive: true });
+    if (view) { view.addEventListener('scroll', aside, { passive: true }); aside(); }
     function away() {
       if (!end.parentNode) return;
       watch.disconnect();
