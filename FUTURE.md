@@ -3218,7 +3218,13 @@ Later, when it's calm
     `lib/segslider.js` 58 (109 in Flip), `editor_music.js` 56, beside app.js's own
     140 and flip.js's 622. SO THERE ARE TWO LISTS, and this one comes first, since it
     is every open of every day: those four, and where flip.js's own half second
-    goes. The order above, by what they weigh, is for the first open after an
+    goes. WHO ASKS (`harness/tools/relaid.py`, the same evening): as it opens the
+    Pad's page is laid out again 63 times, 213 ms in all at that speed, and Flip's
+    138 times, 533 ms. In Flip the dearest are paperpick.js `place`, wetsign.js
+    `fold`, musictimeline.js `base` (seven times, for a drawer that is shut) and
+    segslider.js `words` and `place` (thirty-odd times, one pill after another); on
+    the Pad grain.js `lay` and labels.js `plan`. The mend is labels.js's own of Dec
+    29: read all of them, then write; or ask nothing for what is not showing yet. The order above, by what they weigh, is for the first open after an
     update.
 34. X6 Blooby peeking from the empty places. GROWN INTO SIX MOMENTS, Dec 30,
     each the owner's Yes on "Where Blooby turns up"

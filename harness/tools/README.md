@@ -221,7 +221,8 @@ opens an issue on red. `firstopen.py` times a first open of each editor at a
 slow phone's speed (files, bytes, first paint, ready to draw, the phone's busy
 time; FUTURE.md 6af), or a mid or quick one (`PROFILE`). `startcost.py` is
 every open after that one, the files already on the phone: how long each of them
-runs as an editor opens, the dearest first. `firstink.py` times
+runs as an editor opens, the dearest first; and `relaid.py` says which function
+makes the page lay itself out again meanwhile, and how often. `firstink.py` times
 what a hand feels and `firstopen.py` cannot see: from the tap to the first ink
 that shows under an impatient finger, read off Chrome's own film of the screen
 with nothing asked of the page (Home to Draw, the Studio to Draw, Flip, a draft
