@@ -473,12 +473,14 @@ def delete_person(sess, person_id):
     owner's "All yes", Dec 16; the confirm page counts them and offers a
     copy first). Flushes; the request commits."""
     row = sess.execute(sa.select(Person.public_id, Person.face_id).where(Person.id == person_id)).first()
-    # EVERY POST THAT NAMES THEM IN HAND FIRST, the oldest first, as everywhere a second post's row is wanted
-    # (what hangs on a post is younger than it): theirs, and the quotes of theirs and the draw-backs on theirs
-    # by people who stay, which the going of their own row writes to, at the very end. Somebody taking one of
-    # those back this moment has it, and wants the heart this person once gave it.
-    sess.execute(sa.select(Post.id).where(sa.or_(Post.person_id == person_id, Post.quoted_owner_id == person_id, Post.drawn_on_owner_id == person_id))
-                 .order_by(Post.id).with_for_update(key_share=True)).all()
+    # EVERY POST THAT NAMES THEM IN HAND FIRST: theirs, and the quotes of theirs, or of what was said on theirs,
+    # and the draw-backs on theirs, by people who stay. Theirs going writes to those, and the going of their own
+    # row does, at the very end. Somebody taking one of them back this moment has it, and wants the heart this
+    # person once gave it.
+    from .models import Comment
+    from .posts import hold_posts
+    hold_posts(sa.or_(Post.person_id == person_id, Post.quoted_owner_id == person_id, Post.drawn_on_owner_id == person_id,
+                      Post.quoted_comment_id.in_(sa.select(Comment.id).where(Comment.owner_id == person_id))))
     if row is not None:
         drop_face(row.public_id, row.face_id)
         from .posts import drop_post

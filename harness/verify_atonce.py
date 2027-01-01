@@ -48,9 +48,9 @@ CHANGED = [line(MARK, (.1, .5), (.9, .5)), line(VIOLET, (.1, .9), (.9, .9))]
 
 class Stop:
     """Where a request stops: `reads`, as soon as it has read `of` (a table) for the first time; `holds`, as soon as it has a row of it in hand;
-    or `done`, as it is about to commit."""
+    `writes`, as soon as it has written to one; or `done`, as it is about to commit."""
     def __init__(self, when, of="social_posts"):
-        self.when, self.look = when, re.compile(r"\bFROM " + of + r"\b" + (r"(.|\n)*\bFOR (NO KEY )?UPDATE" if when == "holds" else ""))
+        self.when, self.of, self.look = when, of, re.compile(r"\bFROM " + of + r"\b" + (r"(.|\n)*\bFOR (NO KEY )?UPDATE" if when == "holds" else ""))
         self.there, self.go, self.hit = threading.Event(), threading.Event(), 0
 
     def here(self):
@@ -64,7 +64,7 @@ HELD = threading.local()
 
 def _read(conn, cur, statement, *_):
     at = getattr(HELD, "at", None)
-    if at and at.when in ("reads", "holds") and statement.startswith("SELECT") and at.look.search(statement):
+    if at and (at.when in ("reads", "holds") and statement.startswith("SELECT") and at.look.search(statement) or at.when == "writes" and statement.startswith("UPDATE " + at.of + " ")):
         at.here()
 
 
@@ -155,11 +155,11 @@ def plays(sid):
     return app.test_client().get(f"/api/skribls/{sid}", base_url=BASE, environ_base={"REMOTE_ADDR": f"10.{n // 62500}.{n // 250 % 250}.{n % 250 + 1}"}).status_code
 
 
-def takes_down(pid):
+def takes_down(pid, kind="post"):
     a = Asks(owner)
     with app.test_request_context("/"):
         token = next(iter(a.h.values()))
-    r = a.c.post("/reports/down", data={"kind": "post", "target": pid, "csrf": token, "csrf_token": token}, headers=a.h, base_url=BASE)
+    r = a.c.post("/reports/down", data={"kind": kind, "target": pid, "csrf": token, "csrf_token": token}, headers=a.h, base_url=BASE)
     return {"down": 200, "gone": 404}.get((r.headers.get("Location") or "").rpartition("note=")[2], r.status_code)
 
 
@@ -249,7 +249,7 @@ def loose(**who):
     """A drawing of Juno's in no post, or of nobody's (with its key)."""
     from skribl import create_post
     got = []
-    host(lambda: got.append(create_post(drawing(), author_id=who.get("by", juno[1]))))
+    host(lambda: got.append(create_post({**drawing(), "visibility": who.get("seen", "unlisted")}, author_id=who.get("by", juno[1]))))
     return got[0].public_id, got[0].delete_token
 
 
@@ -742,6 +742,42 @@ def _():
                 return type(getattr(e, "orig", None) or e).__name__
     n = iter(range(1000))
 
+    # A comment with everything on it, as it is taken back and its post goes; and two at once in one conversation.
+    def carried():
+        k = next(n)
+        w = person(f"goes{k}", f"Goes {k}")
+        pid = posted(w, {"words": "A house", "payload": drawing()})
+        press(kit, f"/p/{pid}/comments", {"words": "Hm @juno", "payload": ROSE})
+        c = rows("select public_id from social_comments")[0][0]
+        for path, body in (("like", {"liked": True}), ("bookmark", {"bookmarked": True}), ("repost", {"reposted": True})):
+            assert press(zoe, f"/c/{c}/{path}", body) == 200, path
+        posted(zoe, {"words": "Look", "quote_comment": c})
+        return w, pid, c
+    nothing = lambda: strays() and "a drawing left up" or rows("select 1 from social_comments") and "a comment left" or rows("select 1 from social_likes union all select 1 from social_mentions") and "something of it left"      # noqa: E731
+    bad, met = {}, 0
+    for name, goes in (("by Delete", lambda m: press(m[0], f"/p/{m[1]}/delete", {})), ("to the Studio", lambda m: press(m[0], f"/p/{m[1]}/studio", {})), ("with its maker's account", lambda m: leaves(m[0]))):
+        for by, back in (("its author", lambda m: press(kit, f"/c/{m[2]}/delete", {})), ("the post's maker", lambda m: press(m[0], f"/c/{m[2]}/delete", {})), ("nobody, and it is hidden", lambda m: press(m[0], f"/c/{m[2]}/hide", {"hidden": True})),
+                         ("nobody, and an admin takes it down", lambda m: takes_down(m[2], "comment"))):
+            b_, m = pairs(f"taken back by {by}, as the post goes {name}", carried, back, goes, lambda said, m: said[1] != 200 and "refused" or said[0] not in (200, 404) and "not a true answer" or nothing(), whens=("holds", "done"), of="social_comments")
+            bad.update(b_)
+            met += m
+    check("a comment with a heart, a drawing, a name, a bookmark, a repost and a quote on it is taken back, by its author or from the post, or hidden, or taken down, as its post goes, or its maker's account: nobody is refused, and nothing of it is left", not bad and met >= 24, say([met, bad]))
+
+    def under(a_place):
+        """Kit's comment, and two answers of Zoe's under it; or the one he took back, its place there for the two of them."""
+        pid = posted(juno, {"words": "A house", "payload": drawing()})
+        press(kit, f"/p/{pid}/comments", {"words": "Hm."})
+        top = rows("select public_id from social_comments")[0][0]
+        two_ = [press(zoe, f"/p/{pid}/comments", {"words": w_, "answer_to": top}) and w_ for w_ in ("One", "Two")]
+        a_place and press(kit, f"/c/{top}/delete", {})
+        return pid, *[rows("select public_id from social_comments where words = ?", w_)[0][0] for w_ in two_]
+    both_back = lambda said, m: said != [200, 200] and "refused" or rows("select 1 from social_comments") and "a place with nothing under it"      # noqa: E731
+    bad, met = pairs("the two under a place", lambda: under(True), lambda m: press(zoe, f"/c/{m[1]}/delete", {}), lambda m: press(juno, f"/c/{m[2]}/delete", {}), both_back, of="social_comments")
+    b_, m = pairs("one of the two under a place, and the post", lambda: under(True), lambda m: press(zoe, f"/c/{m[2]}/delete", {}), lambda m: press(juno, f"/p/{m[0]}/delete", {}),
+                  lambda said, m: said[1] != 200 and "refused" or said[0] not in (200, 404) and "not a true answer" or nothing(), of="social_comments")
+    bad.update(b_)
+    check("the last two answers under a place are taken back at once, and one as the post goes: both, and the place with them", not bad and met + m >= 9, say([met + m, bad]))
+
     def somebody(posts=True):
         k = next(n)
         w = person(f"goes{k}", f"Goes {k}")
@@ -756,6 +792,18 @@ def _():
             ("a drawn comment of theirs", lambda m: press(m[0], f"/p/{m[3]}/comments", {"words": "Oh!", "payload": ROSE}), (200, 404, 503))):
         b_, both[name] = pairs(name, somebody, act, lambda m: leaves(m[0]), lambda said, m: left_of(said, m) or (said[0] not in refused and "not an answer"), whens=("reads", "done"))
         bad.update(b_)
+    def talked_on():
+        """A drawing of theirs in no post, with a drawn comment of Zoe's on it, a quote of it and one of what she said."""
+        k = next(n)
+        w = person(f"goes{k}", f"Goes {k}")
+        sid, _key = loose(by=w[1], seen="public")
+        assert press(zoe, f"/b/{sid}/comments", {"words": "Oh!", "payload": ROSE}) == 200
+        posted(zoe, {"words": "Look", "quote_drawing": sid})
+        posted(kit, {"words": "Hm", "quote_comment": rows("select public_id from social_comments")[0][0]})
+        return w, sid
+    b_, both["one in no post, talked on and quoted"] = pairs("one in no post, talked on and quoted", talked_on, lambda m: press(m[0], f"/b/{m[1]}/delete", {}), lambda m: leaves(m[0]),
+                                                             lambda said, m: left_of(said, m) or said[0] not in (200, 404) and "refused" or strays() and "left up in no place")
+    bad.update(b_)
     b_, both["a change to one in no post"] = pairs("a change to one in no post", lambda: somebody(posts=False), lambda m: 200 if host(lambda: replace_post(m[1], drawing(lines=CHANGED), author_id=m[0][1])) is True else 404,
                                                    lambda m: leaves(m[0]), left_of, whens=("reads", "done"), of="skribl_posts")      # (the account's has read which drawings are theirs, and one of them is changed)
     bad.update(b_)
@@ -781,6 +829,19 @@ def _():
     for stays in (True, False):
         b_, both[f"a draw-back on theirs ({stays})"] = pairs(f"a draw-back on something of theirs, {'there still' if stays else 'gone'}", lambda: hers_once(stays), lambda m: press(kit, f"/p/{m[1]}/delete", {}), lambda m: leaves(m[0]),
                                                             lambda said, m: left_of(said, m) or (said[0] != 200 and "refused"))
+        bad.update(b_)
+    def twice_on(quoting):
+        """Somebody quotes a post of Juno's, or what was said on it, and then draws back on it: the older of their two is not the one a post lets go of first."""
+        k = next(n)
+        w = person(f"goes{k}", f"Goes {k}")
+        pid = posted(juno, {"words": "A house", "payload": drawing()})
+        press(kit, f"/p/{pid}/comments", {"words": "Hm."})
+        posted(w, {"words": "Look", **({"quote": pid} if quoting == "it" else {"quote_comment": rows("select public_id from social_comments")[0][0]})})
+        posted(w, {"words": "", "draw_back": pid, "payload": ROSE})
+        return w, pid
+    for quoting in ("it", "what was said on it"):
+        b_, both[f"a post they quoted ({quoting}) and drew back on"] = pairs(f"a post they quoted ({quoting}) and drew back on", lambda: twice_on(quoting), lambda m: press(juno, f"/p/{m[1]}/delete", {}), lambda m: leaves(m[0]),
+                                                                       lambda said, m: left_of(said, m) or (said[0] != 200 and "refused"), whens=("holds", "writes"))
         bad.update(b_)
     b_, both["a post between two of theirs"] = pairs("a post between two of theirs", chain, lambda m: press(zoe, f"/p/{m[1]}/delete", {}), lambda m: leaves(m[0]), lambda said, m: left_of(said, m) or (said[0] != 200 and "refused"))
     bad.update(b_)
