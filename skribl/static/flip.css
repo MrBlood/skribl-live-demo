@@ -267,6 +267,9 @@
   #pad { display: block; border-radius: var(--r-frame); background: var(--surface-raised);
     border: 2px solid transparent;
     touch-action: none; cursor: none; }
+  /* A new flip starts on Paper in the light theme (lib/canvasground.js), so its page wears it before the script that paints it there has
+     come, as the Pad's does (styles.css): it was the page's own pale lilac until then, and turned. */
+  :root[data-theme="light"] #pad { background-color: #f6f2ea; }
   /* The ring, the Pad's: over the frame's own edge, above the drawing (Flip
      paints its ground into the drawing's own pixels, so a ring under them
      would never show), never in a finger's way. Its colours are the Pad's:

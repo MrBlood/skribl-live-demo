@@ -92,7 +92,7 @@
     (got.length ? got : [e]).forEach(function (o) {
       var at = o.timeStamp;
       if (!(at <= now && at > now - 5000)) at = now;      {#- (a clock of another beginning, on an old browser) #}
-      if (!last || at - last.p > 15) q.push(last = { t: t, p: at, d: Date.now() - now + at, i: e.pointerId, y: e.pointerType, h: e.shiftKey, s: [] });
+      if (!last || at - last.p > 15) q.push(last = { t: t, p: at, d: Math.round(Date.now() - now + at), i: e.pointerId, y: e.pointerType, h: e.shiftKey, s: [] });
       last.s.push([(o.clientX - r.left - cv.clientLeft) / cv.clientWidth, (o.clientY - r.top - cv.clientTop) / cv.clientHeight, o.pressure]);
     });
     q.slice(from).forEach(lay);
