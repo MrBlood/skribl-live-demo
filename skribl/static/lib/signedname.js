@@ -60,8 +60,11 @@
       if (!paper) return;      // (a wrapped one's still can come before anybody has opened it: dress asks again)
       // (Its box's own edge, all round, and the ground under what is up there, of which an iPhone shows a hair where a picture stands at half a pixel: lib/evening.js.)
       var n = way && way.over(1), on = n && lies === n, B = o.words();
-      if (el.style) { el.style.borderColor = on && way.edge || ''; if (!me.now) el.style.backgroundColor = on ? css(n) : ''; }
-      if (B && B.box) { if (!B.day) B.day = B.box.style.backgroundColor; B.box.style.backgroundColor = on ? css(n) : B.day; }
+      if (el.style) el.style.borderColor = on && way.edge || '';
+      if (!me.now) {      // (a post's: the sheet and a link's page see to their own, below)
+        el.style.backgroundColor = on ? css(n) : '';
+        if (B && B.box) { if (!B.day) B.day = B.box.style.backgroundColor; B.box.style.backgroundColor = on ? css(n) : B.day; }
+      }
       // (On a photo as light as it is dark either would do: the one it has is the one it keeps, until the other is plainly the better.)
       var g = lies || under() || paper, dark = ratio(PALE, g) > ratio(VIOLET, g) * (lies || had === null ? 1 : had ? 0.84 : 1.19), ink = dark ? PALE : VIOLET, to = dark ? [18, 14, 32] : ratio(VIOLET, paper) > READS ? paper : [255, 255, 255], s = 0, c = g;
       while (s < 1 && ratio(ink, c) < READS) c = mix(g, to, s += 0.1);
