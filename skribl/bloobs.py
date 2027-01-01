@@ -29,7 +29,24 @@ of a drawing, and a page can show one with no player beside it.
                of the room it has: [0, 1] is the bottom left; nothing said,
                where nobody put it, the bottom right. It is a card's to know before anybody touches
                the name, so it is kept beside `who`, in a column of its own
+      "front": "bloob" where the words are the side of the paper people meet
+               first, as their maker said on the Post sheet; nothing said, the
+               drawing is
       "for":   "all" or "me" }
+
+WHICH SIDE IS IN FRONT (the owner, Dec 31: "a bloob should post without art
+behind it.  Also, you should be able to post bloob first, with art behind it.
+Either way."). A card has to know it before anybody touches it, so it is kept
+as `place` is (fronts_ready), and says one thing more: whether there is a
+drawing behind them at all.
+
+    "bloob"   the words are in front, and the drawing is on their back
+    "alone"   they are all there is: nothing is drawn. Kept so whatever was
+              said, since an empty drawing in front of somebody's words is
+              never what was meant (front_of)
+    nothing   the drawing is in front, as it is in every post from before; and
+              wherever the words are just for their maker, since nobody else is
+              told that there are any
 
 NOT WHEN THEY WERE WRITTEN: a draft's says the moment of the first word (`at`,
 which tells one piece from another on its maker's own devices), and a post
@@ -55,6 +72,8 @@ taken it back.
   * bloob_for(public_id, v)    (post, words) for the person looking; read_bloob
                                is the same for a host (skribl.read_bloob)
   * place_of(kept)             where their maker's name stands, as a page is told
+  * columns()                  what a card reads of them, for whoever joins them to
+                               its posts: in_front(...) and says(...) tell a page
   * said_for_all(post_ids)     the words everybody can read, for a report
   * search_bloobs(q, v)        the drawings whose words say it, to join to a
                                host's own posts (skribl.search_bloobs), and
@@ -98,7 +117,9 @@ _HEX = re.compile(r"#[0-9a-fA-F]{6}")
 #: screen can show.
 _CONTROL = re.compile("[\x00-\x08\x0b-\x1f\x7f-\x9f]")
 _ready = weakref.WeakKeyDictionary()
-_places = weakref.WeakKeyDictionary()
+_columns = {"place": weakref.WeakKeyDictionary(), "front": weakref.WeakKeyDictionary()}
+#: How much of a Bloob in front a card is told, to say it to somebody who can't see it (describing.py `says`): a few lines, and "\u2026".
+SAID = 280
 
 
 class BloobRefused(ValueError):
@@ -135,20 +156,30 @@ def bloobs_ready():
     return bool(hit)
 
 
-def places_ready():
-    """Whether that table keeps where a name stands (the revision after its
-    own), asked the same way. Where it does not, every name stands at the
-    bottom right."""
+def _keeps(column):
+    """Whether that table has a column a later revision gave it, asked the same way."""
     if not bloobs_ready():
         return False
     try:
-        conn = session().connection()
-        hit = _places.get(conn.engine)
+        conn, had = session().connection(), _columns[column]
+        hit = had.get(conn.engine)
         if hit is None:
-            hit = _places[conn.engine] = any(c["name"] == "place" for c in sa.inspect(conn).get_columns(SkriblPostBloob.__tablename__))
+            hit = had[conn.engine] = any(c["name"] == column for c in sa.inspect(conn).get_columns(SkriblPostBloob.__tablename__))
         return hit
     except Exception:
         return False
+
+
+def places_ready():
+    """Whether that table keeps where a name stands (the revision after its
+    own). Where it does not, every name stands at the bottom right."""
+    return _keeps("place")
+
+
+def fronts_ready():
+    """Whether it keeps which side is in front (the revision after that). Where
+    it does not, every post has its drawing in front."""
+    return _keeps("front")
 
 
 # ---- What it is -------------------------------------------------------------
@@ -272,9 +303,24 @@ def place_of(kept):
     return [int(v) if v in (0, 1) else v for v in (x, y)] if 0 <= x <= 1 and 0 <= y <= 1 else None
 
 
-def check_bloob(said):
+def _drawn(drawing):
+    """Whether there is anything on the drawn side of a paper: a line on any page of it, or a picture under them."""
+    pages = drawing.get("frames") if isinstance(drawing.get("frames"), list) else []
+    return any(isinstance(p, dict) and (p.get("strokes") or p.get("photo") or p.get("baseSnapshot")) for p in [drawing, *pages])
+
+
+def front_of(said, who, drawing):
+    """WHICH SIDE OF ITS PAPER A POST HAS IN FRONT, as it is kept (the header):
+    "bloob", "alone", or None for the drawing. `drawing` is the post's payload."""
+    if who != "all":
+        return None
+    return "alone" if not _drawn(drawing) else "bloob" if said == "bloob" else None
+
+
+def check_bloob(said, drawing=None):
     """What a post was handed for its words, as it will be kept: {"text",
-    "for", "place", "doc"}, or None where there are no words in it. BloobRefused, in
+    "for", "place", "front", "doc"}, or None where there are no words in it. `drawing`, the
+    payload they came with, says whether there is anything behind them. BloobRefused, in
     words for the person, for something that is not one, or is too long; and
     for a `for` that is neither: whoever asked for something is never read as
     having asked for everybody."""
@@ -301,7 +347,8 @@ def check_bloob(said):
                 doc["as"] = way
         except (TypeError, ValueError):
             pass
-    return {"text": text, "for": who, "place": _place(said.get("place")), "doc": doc}
+    return {"text": text, "for": who, "place": _place(said.get("place")), "doc": doc,
+            "front": front_of(said.get("front"), who, drawing) if isinstance(drawing, dict) else None}
 
 
 # ---- Kept, moved, let go ----------------------------------------------------
@@ -313,7 +360,7 @@ def keep_bloob(post_id, got):
     if not got or not bloobs_ready():
         return None
     # (A statement names only the columns this site keeps; the clock is the model's own default.)
-    where = {"place": got.get("place")} if places_ready() else {}
+    where = {k: got.get(k) for k, here in (("place", places_ready), ("front", fronts_ready)) if here()}
     session().execute(sa.insert(SkriblPostBloob.__table__).values(
         post_id=post_id, text=got["text"], doc_json=got["doc"], who=got["for"], **where))
     return got["for"]
@@ -359,21 +406,44 @@ def bloob_shown(post, who, viewer_id):
     return "all" if who == "all" else "me" if _owns(post, viewer_id) else None
 
 
+def columns():
+    """A card's columns of a post's words, for a query that has joined them: who they are for, where a name stands on them, which side is in front, and
+    of those in front how they begin. Never the words of any that are not in front: nobody is shown those before they turn the paper over."""
+    b, fronts = SkriblPostBloob, fronts_ready()
+    return (b.who.label("who"), (b.place if places_ready() else sa.null()).label("place"), (b.front if fronts else sa.null()).label("front"),
+            (sa.case((b.front.is_not(None), sa.func.substr(b.text, 1, 2 * SAID)), else_=None) if fronts else sa.null()).label("begins"))
+
+
+def in_front(who, front):
+    """What is kept of which side is in front, as a page is told: "bloob", "alone" or None. (Words that are just for their maker are in front of nobody.)"""
+    return front if who == "all" and front in ("bloob", "alone") else None
+
+
+def says(begins):
+    """How a Bloob in front begins, on one line, for somebody who can't see it; None for nothing said."""
+    text = " ".join((begins or "").split())
+    if len(text) > SAID:
+        cut = text[:SAID]
+        text = (cut[:cut.rindex(" ")] if " " in cut else cut).rstrip(",;:- ") + "\u2026"
+    return text or None
+
+
 def bloob_told(post, viewer_id):
     """What the link page is told of a post's words (skribl_player.html):
     `bloob`, as bloob_shown says it, whether the drawing is wrapped in paper,
-    its ground where it is a plain colour, and where its maker's name stands.
-    Empty where there is nothing for this viewer to be told."""
+    its ground where it is a plain colour, where its maker's name stands, which side is in front and how that
+    begins. Empty where there is nothing for this viewer to be told."""
     if not bloobs_ready():
         return {}
-    row = session().query(SkriblPostBloob.who, SkriblPostBloob.place if places_ready() else sa.null().label("place")).filter(
-        SkriblPostBloob.post_id == post.id).first()
+    row = session().query(*columns()).filter(SkriblPostBloob.post_id == post.id).first()
     shown = row and bloob_shown(post, row.who, viewer_id)
     if not shown:
         return {}
     wrapped = papers_ready() and session().query(SkriblPostPaper.post_id).filter_by(post_id=post.id).first() is not None
     ground = post.ground if isinstance(post.ground, str) and _HEX.fullmatch(post.ground) else None
-    return {"bloob": shown, "bloob_wrapped": wrapped, "bloob_ground": ground, "name_at": place_of(row.place)}
+    front = in_front(row.who, row.front)
+    return {"bloob": shown, "bloob_wrapped": wrapped, "bloob_ground": ground, "name_at": place_of(row.place),
+            "bloob_front": front, "bloob_says": says(row.begins) if front else None}
 
 
 def bloob_for(public_id, viewer_id):
@@ -383,17 +453,16 @@ def bloob_for(public_id, viewer_id):
     just for its maker, to anybody who is not: the same answer, so nobody is
     told there is one.
 
-    Its maker is handed all of it, who it is for, where their name stands and
-    the look to open it again with; anybody else, the words and how they were
-    written."""
+    Its maker is handed all of it, who it is for, where their name stands, which
+    side is in front and the look to open it again with; anybody else, the words
+    and how they were written."""
     if not isinstance(public_id, str) or not public_id or len(public_id) > 32:
         return None, None
     q = session().query(SkriblPost)
     ready = bloobs_ready()
     if ready:
         q = q.add_entity(SkriblPostBloob).outerjoin(SkriblPostBloob, SkriblPostBloob.post_id == SkriblPost.id)
-        if not places_ready():
-            q = q.options(defer(SkriblPostBloob.place))
+        q = q.options(*(defer(c) for c, here in ((SkriblPostBloob.place, places_ready), (SkriblPostBloob.front, fronts_ready)) if not here()))
     got = q.options(defer(SkriblPost.payload_json)).filter(SkriblPost.public_id == public_id).first()
     post, row = (got if ready else (got, None)) if got is not None else (None, None)
     if post is None or not post.visible_to(viewer_id):
@@ -413,6 +482,8 @@ def bloob_for(public_id, viewer_id):
         place = place_of(row.place) if places_ready() else None
         if place:
             words["place"] = place
+        # (Which side is in front, as it is said to a post and as the sheet asks it: "bloob", or "skribl", the drawing, picked as it was by being left so.)
+        words["front"] = "bloob" if fronts_ready() and in_front(row.who, row.front) else "skribl"
     return post, words
 
 

@@ -26,6 +26,15 @@
   ('pen', 'Pen', [['M4.2 19.8c.9-3.4 1.9-6.2 3.9-8.5l3.1-3.1 4.6 4.6-3.1 3.1c-2.3 2-5.1 3-8.5 3.9z'], ['M12.7 6.7l4.6 4.6'], ['M4.2 19.8l5-5'], ['M15.2 4.2l4.6 4.6']],
    'A pen comes down on the paper and writes your words, a letter at a time.'),
 ] %}
+{#- ...and where the words are the side in front, it is the drawing that appears: the same way, gone the other way. #}
+{% set _ways_back = {
+  'ink': 'Your words get up and become the lines you drew.',
+  'evening': 'Your words are written in stars. It gets light, and your drawing is there.',
+  'tide': 'The water comes in over your words, and goes out from your drawing.',
+  'still': 'Rings go out from your name. When the water’s calm again, it’s your drawing.',
+  'wind': 'The wind takes your words, and lays them down as your drawing.',
+  'pen': 'The pen takes your words back, and your drawing is there.',
+} %}
 {#- One of the sheet's five buttons: its mark, its name, and what is picked (lib/postchoices.js writes it, off the row itself). #}
 {% macro post_choice(key, name) -%}
           <button type="button" class="post-choice" role="tab" id="postChoice-{{ key }}" data-post-choice="{{ key }}" aria-controls="postRoom-{{ key }}" aria-selected="false" tabindex="-1"><svg aria-hidden="true" viewBox="0 0 24 24">
@@ -106,17 +115,25 @@
             there are some: nothing of the page's own stands on a paper
             (lib/postsheet.js, ITS BLOOB). OR ITS MAKER'S NAME, where a host
             gives it (`signed`: models.signed_for), in the corner it will have
-            on the post (lib/postname.js). #}
+            on the post (lib/postname.js). AND WHICH SIDE IS IN FRONT, where there
+            are both (the owner's yes to its picture, Dec 31): a round button beside
+            it, which turns the paper over. #}
         {% if bloob_goes|default(false) and signed|default(none) %}<template id="postNameTpl" data-files="{{ skribl_asset('lib/bloobwatch.js') }} {{ skribl_asset('lib/inklift.js') }} {{ skribl_asset('lib/signedname.js') }} {{ skribl_asset('lib/postname.js') }}">{% call skribl_name(signed, '', ' id="postName"') %}{% endcall %}</template>
-        {%- elif bloob_goes|default(false) %}<template id="postTabsTpl">{{ paper_tabs('Skribl', 'postTabs') }}</template>{% endif %}
+        {%- elif bloob_goes|default(false) %}<template id="postTabsTpl" data-files="{{ skribl_asset('lib/papertabs.js') }}">{{ paper_tabs('Skribl', 'postTabs') }}</template>{% endif %}
+        <div class="post-look">
+        {%- if bloob_goes|default(false) and signed|default(none) %}{% set _it = 'Flip' if plays_row|default('') == 'flip' else 'Drawing' %}
+          <button type="button" class="post-over" id="postOver" hidden data-words="Bloob" data-drawing="{{ _it }}" data-say-words="In front: your Bloob. Put your {{ _it|lower if _it == 'Drawing' else _it }} in front." data-say-drawing="In front: your {{ _it|lower if _it == 'Drawing' else _it }}. Put your Bloob in front."><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 11.5C4.5 7.5 7.8 5 12 5c3 0 5.400 1.200 7 3.300"/><path d="M19.500 4v4.600h-4.600"/><path d="M20 12.500c-.5 4-3.800 6.500-8 6.500-3 0-5.400-1.200-7-3.300"/><path d="M4.500 20v-4.600h4.600"/></svg></span><span aria-hidden="true">In front<b></b></span></button>
+        {%- endif %}
         <div class="post-preview" id="postPreview">
           <img id="postPreviewImg" class="post-preview-img" alt="Preview of your {{ W.piece }}">
-        </div>
+        </div></div>
         {#- WHERE THE POSTS MADE HERE TAKE NO WORDS (`bloob_goes`: the host has not
             said they do), the ones on the back of its paper stay, and it is said
             where somebody is about to post, never found out after. Shown only
             where there are some (lib/postsheet.js). #}
         {% if two_sides|default(false) and not bloob_goes|default(false) %}<p class="post-bloob" id="postBloob" hidden>Your Bloob stays with you. It can&rsquo;t go in a post yet.</p>{% endif %}
+        {#- ...AND WORDS THAT WERE JUST FOR THEIR MAKER ON THE BACK OF A DRAWING, WITH THE DRAWING GONE: alone, they are all there is to post, and for everybody. Said, never done unsaid. #}
+        {% if bloob_goes|default(false) %}<p class="post-bloob" id="postBloobWas" hidden>You kept these just for you. In a post, anyone can read them.</p>{% endif %}
         {# ADDED TO A POST (compose mode), the host's composer already has the
            words for the post, so the sheet asks no title: the field stays in
            the page, hidden, because both editors read it, and the host titles
@@ -152,7 +169,7 @@
           <div class="post-field post-its-bloob" id="postItsBloob" hidden>
             <span class="post-field-label" id="postItsBloobLabel">Bloob <span class="post-field-optional">its words</span></span>
             <span class="seg" id="postItsBloobSeg" role="group" aria-labelledby="postItsBloobLabel"><span class="seg-slider"></span><button type="button" data-who="all" class="on">Goes with it</button><button type="button" data-who="me">Just for me</button></span>
-            <span class="post-speed-hint" id="postItsBloobHint" data-all="Anyone who can see the drawing can read it." data-me="Only you can read it. Nobody else is told it&rsquo;s there.">Anyone who can see the drawing can read it.</span>
+            <span class="post-speed-hint" id="postItsBloobHint" data-all="Anyone who can see the drawing can read it." data-front="People read it first. Your drawing is behind it." data-me="Only you can read it. Nobody else is told it&rsquo;s there.">Anyone who can see the drawing can read it.</span>
           </div>
           {#- WHAT IT SHOWS, FOR SOMEBODY WHO CAN'T SEE IT (skribl/telling.py; the owner's Yes to A of "Describe a drawing", Dec 30): always there, whatever
               is or is not on its back. One line that looks like the field it opens (lib/describe.js, the one small place), with the first of the words in it;
@@ -168,13 +185,13 @@
 {% if signed|default(none) %}
           <div class="post-room" role="tabpanel" id="postRoom-comes" aria-labelledby="postChoice-comes">
           <div class="post-field post-comes" id="postComes" hidden>
-            <span class="post-field-label" id="postComesLabel">Words appear <span class="post-field-optional">when your name is touched</span></span>
+            <span class="post-field-label" id="postComesLabel"><span data-words="Words appear" data-back="Your drawing appears">Words appear</span> <span class="post-field-optional">when your name is touched</span></span>
             <span class="post-comes-row" role="group" aria-labelledby="postComesLabel">
               {%- for w in _ways %}{% set way, called = w[0], w[1] %}
               <button type="button" data-comes="{{ way }}"{% if w[4] is defined %} data-says="{{ w[4] }}"{% endif %} aria-pressed="{{ 'true' if loop.first else 'false' }}"><span class="post-comes-pic" aria-hidden="true"></span>{{ called }}</button>
               {%- endfor %}
             </span>
-            <span class="post-speed-hint" role="status" data-hint{% for w in _ways %} data-{{ w[0] }}="{{ w[3] }}"{% endfor %}></span>
+            <span class="post-speed-hint" role="status" data-hint{% for w in _ways %} data-{{ w[0] }}="{{ w[3] }}" data-back-{{ w[0] }}="{{ _ways_back[w[0]] }}"{% endfor %}></span>
           </div>
           </div>
           {% endif %}

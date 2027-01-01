@@ -573,10 +573,11 @@
   <script src="{{ skribl_asset('lib/drawers.js') }}" defer></script>
   <script src="{{ skribl_asset('lib/headerglass.js') }}" defer></script>
   {# The pill in the bar, where the paper has two sides (lib/sidepill.js); where it has one, the mode's word on its tab, where it stands on the paper and its
-     colour (lib/modetab.js: it only watches). lib/papertabs.js: that word's ink, and the two tabs a post's picture has on the Post sheet. #}
+     colour (lib/modetab.js: it only watches), in lib/papertabs.js's ink (the two tabs a post's picture has on the Post sheet, where a host gives no
+     name, come with the sheet: _skribl_post.html). #}
   {% if two_sides %}<script src="{{ skribl_asset('lib/sidepill.js') }}" defer></script>{% endif %}
   {% if not (letters or tune) %}<script src="{{ skribl_asset('lib/sidetabs.js') }}" defer></script>{% endif %}
-  {% if bloob_goes or not two_sides %}<script src="{{ skribl_asset('lib/papertabs.js') }}" defer></script>{% endif %}
+  {% if not two_sides %}<script src="{{ skribl_asset('lib/papertabs.js') }}" defer></script>{% endif %}
   {% if not two_sides %}<script src="{{ skribl_asset('lib/modetab.js') }}" defer></script>{% endif %}
   <script src="{{ skribl_asset('lib/autosavepill.js') }}" defer></script>
   <script src="{{ skribl_asset('lib/toolshelf.js') }}" defer></script>

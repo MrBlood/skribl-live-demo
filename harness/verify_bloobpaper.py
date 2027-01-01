@@ -3,8 +3,8 @@ pickable or expandable too", and their yes to how it was drawn, Dec 31). Only wh
 
    1. IT BEGINS SHORT, from its first frame: right under the bar, as wide as a 4:3 paper there, 256px tall on a phone and about 320 on a computer, and as wide
       in the drawing's own units whatever shape the window would begin a drawing in.
-   2. IT GROWS AS IT IS WRITTEN ON: its top never moves, its letters are never another size, its lower edge glides (read at every frame), and past the window's foot it
-      scrolls.
+   2. IT GROWS AS IT IS WRITTEN ON: its top never moves, its letters are never another size, its lower edge glides (read at every frame), its words are in its middle, or as
+      high as leaves their paper a foot (where a card's button stands: verify_bloobfront.py), and past the window's foot it scrolls.
    3. PULLED: it goes with the finger, the words in its middle; rests at each shape the Pad has, its name over the finger; is never shorter than its words; and goes on
       growing after. Undo takes it back.
    4. PICKED, in Size: each shape is that shape; more words than it holds scroll; and As you write.
@@ -15,6 +15,8 @@ pickable or expandable too", and their yes to how it was drawn, Dec 31). Only wh
    8. WITHOUT A MOUSE: the edge is a slider, with a name, a value in words, and keys.
    9. ON A PHONE WITH ITS KEYS UP: the line being written is over the tools, however long the poem; the tools stand on the page, with none of the paper in among
       them; and a shape picked in Size's drawer is stood by its own height.
+  10. WHOSE PAPER IT IS IS SAID WITH IT: an older drawing in a shape of its own, with words on its back, stands as it did on both its sides; and a page opened
+      before an update, its files the new ones, goes on as it was.
 
 A site of its own (harness/namesite.py). BLOOBPAPER_ONLY=<n>[,<m>] runs those parts; BLOOBPAPER_ENGINE asks another engine.
 """
@@ -34,8 +36,8 @@ HERE = "() => !!window.SkriblSides && !!(window.__skriblBoot && window.__skriblB
 SCRIPTS = lambda u: ".js" in u and not any(k in u for k in ("chromefit", "canvassizes"))      # noqa: E731
 # Where it stands and how tall it is; its own units; what kind of height; a capital on the screen; what there is to scroll; the words' middle, off the paper's.
 AT = """() => { const r = canvasWrap.getBoundingClientRect(), b = document.querySelector('.header').getBoundingClientRect(), n = SkriblSides.words.now(), v = document.querySelector('.bl-view'), t = n.rows, g = document.querySelector('.bl-edge'), k = (bloob.kept() || {}).look;
-  return { top: +(r.top - b.bottom).toFixed(1), y: +r.top.toFixed(1), wide: +r.width.toFixed(1), tall: canvasWrap.offsetHeight, units: [authoredW, authoredH], grows: bloob.grows(), cap: +(n.cap * n.k).toFixed(2), scroll: v.scrollHeight - v.clientHeight,
-    mid: t.length ? +((t[0].y - 1.48 * n.cap + t[t.length - 1].y + .77 * n.cap) / 2 * n.k - canvasWrap.offsetHeight / 2).toFixed(1) : null, edge: !!g && !g.hidden && g.getClientRects().length > 0, side: SkriblSides.side(),
+  return { top: +(r.top - b.bottom).toFixed(1), y: +r.top.toFixed(1), wide: +r.width.toFixed(1), tall: canvasWrap.offsetHeight, units: [authoredW, authoredH], grows: bloob.grows(), cap: +(n.cap * n.k).toFixed(2), scroll: v.scrollHeight - v.clientHeight, over: v.scrollHeight - canvasWrap.clientHeight,
+    mid: t.length ? (() => { const c = n.cap * n.k, up = (t[0].y - 1.48 * n.cap) * n.k, left = up + canvasWrap.offsetHeight - (t[t.length - 1].y + .77 * n.cap) * n.k; return +(up - Math.max(1.7 * c, Math.min(left / 2, left - .18 * canvasWrap.offsetWidth))).toFixed(1); })() : null, edge: !!g && !g.hidden && g.getClientRects().length > 0, side: SkriblSides.side(),
     kept: k ? +(k.size * Math.min(authoredW, authoredH)).toFixed(2) : null, text: (bloob.kept() || {}).text || '' }; }"""
 # At every frame, by its own clock: the paper's top, its height, and where its first line stands.
 FILM = """() => { window.FILM = []; const r = canvasWrap, go = (t) => { const b = r.getBoundingClientRect(); FILM.push([t, b.top, b.height]); if (!window.CUT) requestAnimationFrame(go); }; window.CUT = false; requestAnimationFrame(go); }"""
@@ -143,7 +145,7 @@ with sync_playwright() as p:
             s, _h = opened(b, **kw)
             seen = []
             s.pg.evaluate(FILM)
-            for n in range(1, 8):
+            for n in range(1, 8 if where == "a phone" else 7):      # (a seventh there is as far as the window goes: below)
                 s.pg.evaluate("() => SkriblSides.words.start()")
                 if n > 1:
                     s.pg.keyboard.press("Enter")
@@ -153,9 +155,9 @@ with sync_playwright() as p:
             s.pg.evaluate("() => { CUT = true; }")
             film = s.pg.evaluate("() => FILM")
             tops, talls = {x["y"] for x in seen}, [x["tall"] for x in seen]
-            check(f"{where}: seven lines written one by one: its top never moves, no letter is ever another size, and it is taller only as it needs to be",
+            check(f"{where}: {len(seen)} lines written one by one: its top never moves, no letter is ever another size, and it is taller only as it needs to be",
                   len(tops) == 1 and max(x["cap"] for x in seen) - min(x["cap"] for x in seen) <= .03 and all(z >= a - 1 for a, z in zip(talls, talls[1:])) and abs(talls[0] - tall) <= 1 and talls[-1] > tall + 80 and all(x["scroll"] <= 1 for x in seen), json.dumps([sorted(tops), talls, sorted({x["cap"] for x in seen}), [x["scroll"] for x in seen]]))
-            check(f"{where}: ...the words in its middle, and kept as the size they are", all(abs(x["mid"]) <= 2 for x in seen) and all(abs(x["kept"] - seen[0]["kept"]) <= .02 for x in seen), json.dumps([[x["mid"], x["kept"]] for x in seen]))
+            check(f"{where}: ...the words in its middle, or as high as leaves it its foot, and kept as the size they are", all(abs(x["mid"]) <= 2 for x in seen) and all(abs(x["kept"] - seen[0]["kept"]) <= .02 for x in seen), json.dumps([[x["mid"], x["kept"]] for x in seen]))
             steps = [(b_[2] - a[2]) / max(1, (b_[0] - a[0]) / 16.7) for a, b_ in zip(film, film[1:])]
             way = talls[-1] - talls[-2]
             check(f"{where}: ...its lower edge glides there: no step of a frame is half a line's, and its top is still at every one", max(steps) < way * .5 and sum(1 for x in steps if x > .5) > 12 and max(x[1] for x in film) - min(x[1] for x in film) < .6, json.dumps([round(max(steps), 1), way, sum(1 for x in steps if x > .5)]))
@@ -207,7 +209,7 @@ with sync_playwright() as p:
             held = s.pg.evaluate(AT)
             write(s, "\n" + LINES[3])
             four = s.pg.evaluate(AT)
-            write(s, "\n" + "\n".join(LINES[4:] + (LINES[:2] if where == "a phone" else [])))
+            write(s, "\n" + "\n".join(LINES[4:] + LINES[:2] if where == "a phone" else LINES[4:5]))      # (as many as the window leaves room to pull past)
             more = s.pg.evaluate(AT)
             check(f"{where}: pulled to no shape, that is the least it is, and it goes on growing after", abs(held["tall"] - was["tall"] - 96) <= 2 and held["grows"] == held["units"][1] and abs(four["tall"] - held["tall"]) <= 1 and more["tall"] > held["tall"] + 20 and more["grows"] == held["grows"] and more["scroll"] <= 1, json.dumps([x["tall"] for x in (was, held, four, more)] + [more["scroll"], held["grows"]]))
             pull(s, 20)
@@ -229,7 +231,7 @@ with sync_playwright() as p:
             got = {}
             for name, by in (("16:9", 9 / 16), ("4:3", 3 / 4), ("1:1", 1), ("9:16", 16 / 9)):
                 row, at = size(s, name), s.pg.evaluate(AT)
-                got[name] = [row[2] == name, abs(at["units"][1] - units * by) <= 1, abs(at["tall"] / at["wide"] - by) < .006, at["units"][0] == units, abs(at["kept"] - was["kept"]) <= .02, at["scroll"] == 0]
+                got[name] = [row[2] == name, abs(at["units"][1] - units * by) <= 1, abs(at["tall"] / at["wide"] - by) < .006, at["units"][0] == units, abs(at["kept"] - was["kept"]) <= .02, at["over"] <= 1]      # (a tall one goes on under the drawer, and can be moved there)
             back, at = size(s, "As you write"), s.pg.evaluate(AT)
             check(f"{where}: Size has the letters' own and the paper's five, the one it is pressed; each shape is that shape, as wide as it was, and no letter kept as another size",
                   first == ["Letters", True, "As you write"] and all(all(v) for v in got.values()), json.dumps([first, got]))
@@ -386,4 +388,69 @@ with sync_playwright() as p:
               json.dumps([{n: [x["bar"], x["top"], x["foot"], x["tools"][0], x["under"], x["among"]] for n, x in got.items()}, fits]))
         s.ctx.close()
 
-    R.end(10)
+    @part(10)
+    def _():
+        BOX = "() => { const r = document.querySelector('.canvas-wrap').getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map((v) => +v.toFixed(1)); }"
+        LINE = [{"x": 100 + i * 20, "y": 200 + i * 5, "color": "#7c5cff", "size": 9, "t": i * 16} for i in range(20)]
+        WORDS_ = {"v": 1, "at": 5, "text": "Kept all the same", "look": {"style": "print", "size": .06, "align": "center"}}
+        for where, kw in (("a phone", PHONE), ("a computer", DESK2)):
+            got = {}
+            for name, more in (("bare", {}), ("words", {"bloob": WORDS_})):
+                # (900 by 500, and 816 by 540: no shape the Pad has, and the second as wide as one a Bloob's paper is)
+                for size_ in ((900, 500), (816, 540)):
+                    said = json.dumps({"version": 1, "savedAt": "2026-12-01T00:00:00.000Z", "strokes": LINE, "strokeGroups": [20], "canvasSize": {"cssWidth": size_[0], "cssHeight": size_[1], "pixelRatio": 1, "backingWidth": size_[0], "backingHeight": size_[1]}, **more})
+                    s = See(b, before=lambda q: q.ctx.add_init_script("if (!localStorage.getItem('put')) { localStorage.setItem('put', '1'); localStorage.setItem('skribl_autosave_v1', " + json.dumps(said) + "); }"), **kw)
+                    s.pg.goto(BASE + DRAWN)
+                    ready(s, DRAWN)
+                    got[name, size_] = [s.pg.evaluate(BOX)]
+                    if more:
+                        s.pg.click('.sp-side[data-side="bloob"]')
+                        s.pg.wait_for_function("() => window.SkriblSides && !SkriblSides.moving() && SkriblSides.side() === 'bloob'", timeout=20000)
+                        s.pg.wait_for_timeout(350)
+                        at = s.pg.evaluate(AT)
+                        got[name, size_] += [s.pg.evaluate(BOX), at["edge"], at["kept"] / min(size_), s.pg.evaluate("() => 'grows' in JSON.parse(localStorage.getItem('skribl_autosave_v1'))")]
+                    s.ctx.close()
+            ok = all(got["words", z][:2] == [got["bare", z][0]] * 2 and got["words", z][2] is False and abs(got["words", z][3] - .06) < .0005 and got["words", z][4] is False for z in ((900, 500), (816, 540)))
+            check(f"{where}: an older drawing in a shape of its own, words on its back: it stands where it does without them, on both its sides, has no edge to pull, and its letters are the size they were", ok, json.dumps({f"{k[0]} {k[1]}": v for k, v in got.items()}))
+
+        # By the Bloob's own door: a drawing like that one, from its first frame; and words alone, kept before they had a paper of their own.
+        seen = {}
+        for name, size_, lines, groups in (("a drawing", (900, 500), LINE, [20]), ("words alone", (531, 944), [], [])):
+            said = json.dumps({"version": 1, "savedAt": "2026-12-01T00:00:00.000Z", "strokes": lines, "strokeGroups": groups, "canvasSize": {"cssWidth": size_[0], "cssHeight": size_[1], "pixelRatio": 1, "backingWidth": size_[0], "backingHeight": size_[1]}, "bloob": WORDS_})
+            s = See(b, before=lambda q: q.ctx.add_init_script("if (!localStorage.getItem('put')) { localStorage.setItem('put', '1'); localStorage.setItem('skribl_autosave_v1', " + json.dumps(said) + "); localStorage.setItem('skribl.shape.v1.pad', '" + json.dumps({"w": size_[0], "h": size_[1], "ink": bool(lines)}) + "'); }"), **PHONE)
+            held = Held(s.pg, SCRIPTS)
+            s.pg.goto(BASE + WORDS, wait_until="commit")
+            s.pg.wait_for_function("() => document.documentElement.classList.contains('skribl-fit') && performance.getEntriesByName('first-contentful-paint').length > 0", polling=30)
+            first = s.pg.evaluate(BOX)
+            held.go()
+            ready(s)
+            at = s.pg.evaluate(AT)
+            seen[name] = [first, s.pg.evaluate(BOX), at["edge"], at["units"], at["grows"], round(at["kept"] / min(size_), 4)]
+            s.ctx.close()
+        check("come back to by the Bloob's own door, a drawing like that stands where it will from its first frame; and words alone, kept before they had a paper of their own, have one now, in the shape it was", seen["a drawing"][0] == seen["a drawing"][1] and seen["a drawing"][2] is False
+              and seen["words alone"][0] == seen["words alone"][1] and seen["words alone"][2] and seen["words alone"][3] == [531, 944] and seen["words alone"][4] == 0 and all(v[5] == .06 for v in seen.values()), json.dumps(seen))
+
+        def older(route):
+            """The page as it was the day before its paper had a size of its own: its keeper knows nothing of one."""
+            a = route.fetch()
+            text, n = a.text(), 0
+            for name in ("resized", "door", "grows", "own"):
+                i = text.index(f"    {name}: function")
+                text, n = text[:i] + text[text.index("\n", i) + 1:], n + 1
+            i = text.index("if (sizes && (fresh || ")      # (...nor its first frame)
+            text = text[:i] + "if (0) " + text[text.index("{", text.index("p.h === H", i)):]
+            route.fulfill(status=a.status, headers={k: v for k, v in a.headers.items() if k.lower() not in ("content-encoding", "content-length")}, body=text)
+        was = len(ERRS)
+        s = See(b, before=lambda q: q.ctx.route("**/skribl-pad*", older), **PHONE)
+        s.pg.goto(BASE + WORDS, wait_until="commit")
+        ready(s)
+        write(s, "Nobody asked the heron")
+        s.pg.wait_for_timeout(1500)
+        kept = s.pg.evaluate("() => [typeof bloob.own, (bloob.kept() || {}).text, JSON.parse(localStorage.getItem('skribl_autosave_v1') || '{}').bloob, SkriblSides.side(), SkriblSides.words.can().undo]")
+        s.pg.evaluate("() => document.getElementById('blUndoBtn').click()")
+        s.pg.wait_for_timeout(200)
+        undone = s.pg.evaluate("() => SkriblSides.words.field.value")
+        check("a page opened before an update, its files the new ones: words are written on it, kept, and taken back, as they were", kept[:2] == ["undefined", "Nobody asked the heron"] and (kept[2] or {}).get("text") == "Nobody asked the heron" and kept[3:] == ["bloob", True] and undone != "Nobody asked the heron" and len(ERRS) == was, json.dumps([kept, undone, ERRS[was:]]))
+        s.ctx.close()
+
+    R.end(11)

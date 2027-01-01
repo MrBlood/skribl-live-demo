@@ -1562,28 +1562,6 @@ check("`credit` (I28): where the host gives one, the Pad's and Flip's Export hol
                         "signed out": ["Video and GIF end with <b>drawn on Example</b>, after the drawing."]}
       and _cr_none == {"no credit": False, "alone": False, "no brand": False} and not _cr_refused,
       json.dumps({"got": _cr_got, "words": _cr_words, "none": _cr_none, "taken": _cr_refused}, ensure_ascii=False))
-# WHAT A HOST HAS ABOUT A BLANK PAPER (brand.py `blank`; Dec 30): its scripts, named in the page and never as scripts
-# of the page (what brings them, and when, is verify_blank's), on a new drawing's and a new flip's paper alone; without
-# one, and at any other address, not a word of it; a wrong one is refused at once.
-_BL = ["/static/example/a.js?v=1", "/static/example/b.js?v=2&him=%2Fc.webp"]
-_bl_host = _brand_host(_for_host(dict(_BRAND, blank=_BL)))
-_bl_say = lambda html: [json.loads(m) for m in _re.findall(r"(\[[^\]]*\])\.forEach\(function \(src\)", html)]  # noqa: E731
-_bl_at = {r: _bl_say(_page(_bl_host, r)[1]) for r in ("/skribl-pad", "/flip", "/skribl-pad?compose=1", "/flip?compose=1", "/skribl-pad?compose=1&face=1",
-                                                      "/skribl-pad?compose=1&paper=1", "/skribl-pad?compose=1&tune=1", "/skribl-pad?letters=1")}
-_bl_none = {"no blank": _bl_say(_page(_brand, "/skribl-pad")[1]), "alone": _bl_say(_page(_bl_host, "/skribl-pad", host="other.example")[1]),
-            "a script of the page's own": 'src="/static/example/' in _page(_bl_host, "/skribl-pad")[1]}
-_bl_refused = []
-for _what, _ans in (("one address, not a list", "/static/example/a.js"), ("an empty list", []), ("five", ["/a.js"] * 5),
-                    ("one off this site", ["/a.js", "https://x.example/b.js"]), ("one with no scheme off this site", ["//x.example/b.js"]), ("not an address", [3])):
-    _code, _html = _page(_brand_host(_for_host(dict(_BRAND, blank=_ans))), "/skribl-pad")
-    if _code != 500:
-        _bl_refused.append(_what)
-check("`blank`: where the host has scripts about a blank paper, a new drawing's and a new flip's page names them, in their order, by itself and in a"
-      " composer, and has none of them as its own; not a face's, a paper's, a tune's or a letter's; without one, and at any other address, not a word;"
-      " one that is not a list, is empty, has five, or names anything but a path on this site is refused",
-      {k: v == [_BL] for k, v in _bl_at.items()} == {k: not any(w in k for w in ("face=", "paper=", "tune=", "letters=")) for k in _bl_at}
-      and _bl_none == {"no blank": [], "alone": [], "a script of the page's own": False} and not _bl_refused,
-      json.dumps({"at": _bl_at, "none": _bl_none, "taken": _bl_refused}))
 # SKRIBL NAMES NO HOST. The seam's own code and markup name nobody, and
 # nothing under skribl/ names the site's address, mark, hello or blush: the
 # site reaches Skribl through the seam, never the other way (verify_social

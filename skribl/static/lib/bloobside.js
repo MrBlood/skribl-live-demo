@@ -572,15 +572,15 @@
       return words.refresh('post').then(function () { var w = words.writing(); back(); return w; }, function (e) { back(); throw e; });
     }
 
-    // This side as it stands, w px wide: its paper, its grain and the first of its words.
+    // This side as it is posted, w px wide: its paper, its grain and the first of its words; null until they are laid out.
     function picture(w) {
-      var o = ed.size(), c = document.createElement('canvas'), g = document.createElement('canvas'), x = c.getContext('2d');
-      c.width = w; c.height = Math.round(w * o.height / o.width);
+      if (!words.now().rows.length) return null;
+      var o = ed.size(), c = document.createElement('canvas'), key = ed.grain && window.SkriblGrain ? ed.grain() : '', x = c.getContext('2d'), P = [o.width, words.posted().tall];
+      c.width = w; c.height = Math.round(w * P[1] / o.width);
       x.fillStyle = ed.paper(); x.fillRect(0, 0, c.width, c.height);
-      ground(g);
-      if (!g.hidden && g.width) x.drawImage(g, 0, 0, c.width, c.height);
-      x.scale(w / o.width, w / o.width);
-      words.picture(x);
+      if (key) ['under', 'over'].forEach(function (k) { x.save(); x.scale(w / o.width, w / o.width); window.SkriblGrain.draw(x, key, k, o.width, c.height * o.width / w, ed.paper()); x.restore(); });
+      // (A page opened before an update may have the one file from before it: its words all the same, for a copy is being kept.)
+      if (window.SkriblBloobWatch.picture) x.drawImage(window.SkriblBloobWatch.picture(P, w, words.picture), 0, 0); else { x.scale(w / o.width, w / o.width); words.picture(x); }
       return c;
     }
 

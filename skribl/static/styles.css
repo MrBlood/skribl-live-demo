@@ -4875,6 +4875,9 @@ body.player-mode #canvasEmptyHint { display: none !important; }
   gap: 4px;
   position: relative;
 }
+.post-field[hidden] { display: none; }
+/* (Round its picture and what stands on it: nothing by itself, until a round button stands beside them, signed.css.) */
+.post-look { display: contents; }
 
 /* THE SHEET'S WORDS AT THE MENU'S SIZES (item 4 of the polish list; the
    owner's yes on the mock): labels 13 bold, the lines under a choice 13, the
@@ -5429,8 +5432,10 @@ body.tune-mode .media-card { margin-top: 12px; }
   #postSheet.is-held.is-settling .post-body { flex: 1 0 auto; }
 }
 @media (max-width: 640px) {
-  #postSheet:not(.is-posted):not(.is-signin):has(#postAs:not([hidden]), #postWrap:not([hidden]), #postSpeedSeg) { height: calc(100dvh - 12px); }
+  #postSheet:not(.is-posted):not(.is-signin):not(.is-words):has(#postAs:not([hidden]), #postWrap:not([hidden]), #postSpeedSeg) { height: calc(100dvh - 12px); }
   #postSheet:not(.is-posted):not(.is-signin):has(#postAs:not([hidden]), #postWrap:not([hidden]), #postSpeedSeg) .post-body { flex: 1 0 auto; }
+  /* (Words alone have nothing that opens and shuts but the title: as tall as that leaves it, and no taller: lib/postsheet.js holdTop.) */
+  #postSheet.is-words:not(.is-posted) { min-height: var(--post-tall, 0px); }
 }
 
 /* POSTED!, THE MOMENT (_skribl_post.html; the owner's A from the mock). Once a

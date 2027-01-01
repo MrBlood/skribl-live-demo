@@ -1089,7 +1089,8 @@ def cards(entries, viewer, words=True, aligned=False):
             url = url_for("social.bloob_page", skribl_id=sid)
             gone = url_for("social.bloob_delete", skribl_id=sid)
         # WORDS ON ITS BACK have its maker's name in the corner of it, and touched, its lines become them (signature.py).
-        if sk is not None and sk.get("bloob"):
+        # (With nothing behind them there is nothing for it to turn to, and no name stands there.)
+        if sk is not None and sk.get("bloob") and sk.get("front") != "alone":
             sig = signature_of(who)
             sk = dict(sk, signed=dict(sig, at=sk["name_at"]) if sig and sk.get("name_at") else sig)      # (where they slid it, as they posted)
         # TAKEN DOWN (piece 5): only its maker is ever shown it, with the note.
@@ -1114,7 +1115,10 @@ def cards(entries, viewer, words=True, aligned=False):
         # for a morning and is drawn back on now (hers, then his): its pen too.
         und = getattr(p, "undrawable", None)
         kind = (sk or {}).get("kind")
-        can_back = (e["kind"] == "p" and not down and sk is not None and not getattr(p, "two_hands", False)
+        # NOT YET ON A BLOOB WITH NOTHING DRAWN BEHIND IT: its words faint
+        # under the pen are a piece of their own (FUTURE.md 6az), and until then
+        # the pen would open on an empty paper.
+        can_back = (e["kind"] == "p" and not down and sk is not None and not getattr(p, "two_hands", False) and sk.get("front") != "alone"
                     and ((kind == "pad" and und not in ("pages", "hands"))
                          or (kind == "flip" and und in (None, "pages", "draw", "recolors"))))
         # AN ART POST (the map, part three): its head says its title where a
@@ -1705,7 +1709,7 @@ def register(bp, skribl_blueprint="skribl"):
         # few that say what it shows, for somebody who can't see it.)
         # THEIR FIRST WITH WORDS: its page asks them to sign it (sign.js), once. The post is up either way, and nothing waits on their name.
         from .signature import asks
-        sign = {"_anchor": "sign"} if made.bloob == "all" and asks(me) else {}
+        sign = {"_anchor": "sign"} if made.bloob == "all" and made.front != "alone" and asks(me) else {}
         return jsonify({"ok": True, "post": row.public_id, **({"bloob": made.bloob} if made.bloob else {}), **({"told": True} if made.post.told else {}),
                         "go": url_for("social.post_page", public_id=row.public_id, note=up, **sign)})
 
@@ -2066,7 +2070,7 @@ def register(bp, skribl_blueprint="skribl"):
         return _page("post.html", here="post", card=card, backs=backs, backs_shown=shown, backs_hidden=hidden,
                      backs_every=every, start=start, share_url=public_origin() + card["url"], token=csrf_token(), cm=cm,
                      lk=lk, signin_here=url_for("social.signin", next=card["url"]), share_pic=share_pic,
-                     bloob_at=letters_at(), leap=leaps(card, me) if card["kind"] == "p" else None, sign=standing(me) if card["mine"] and (card["sk"] or {}).get("bloob") and asks(me) else None)
+                     bloob_at=letters_at(), leap=leaps(card, me) if card["kind"] == "p" else None, sign=standing(me) if card["mine"] and (card["sk"] or {}).get("signed") and asks(me) else None)
 
     def _seen_post(public_id):
         """(its card, me) for a post this viewer may see, or None: as gone to

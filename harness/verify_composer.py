@@ -20,8 +20,8 @@ Skribl's real Pad.
   3. THE SHEET, as the mock drew it: Cancel at the top left and Post at the
      top right, dim until a drawing is attached (a press says what is
      missing and sends nothing); Draw, Flip and a Bloob as equal cards under
-     its top and over the words (the owner's 1A, Dec 11; the third, Dec 31,
-     verify_bloobdoor.py says for whom); your face beside "Say
+     its top and over the words (the owner's 1A, Dec 11; the third, Dec 31:
+     verify_bloobdoor.py); your face beside "Say
      something…" at 18px; Yours along the bottom and the characters left at
      its end, 500, counting down as words are typed. On a phone's keyboard
      (stood in) its tools ride above it and ITS PAPER RUNS DOWN BEHIND IT

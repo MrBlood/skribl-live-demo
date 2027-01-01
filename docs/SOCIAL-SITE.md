@@ -9241,9 +9241,8 @@ Checks: `verify_blink.py`.
 
 The owner's "Yes, a third door in Make", and "Yes to all" to its film: the first of five pieces of a Bloob as its own art (FUTURE.md 6az).
 
-**Who has it.** The site's admin alone, until a Bloob can be posted with nothing behind it (the second piece); then everybody, and the switch goes (`compose.py` `bloob_door`). Everybody else's
-Make is as it was, with the longer lines two doors have room for. `SKRIBL_SOCIAL_BLOOB_DOOR=1` in the app's config or its environment is everybody (a practice site, a check) and 0 is nobody; never
-where a post takes no words.
+**Who has it.** Everybody, since a Bloob can be posted with nothing behind it (section 178), signed in or not; the site's admin had it alone for its first night. Nobody where a post takes no words
+(`compose.py` `takes_bloobs`): two doors, that say what they do as they say it beside a third.
 
 **Three doors of one size**, in Make (the composer, and the sheet somebody signed out has) and in the Studio: each its mark over its name, and what it does in three words. "It plays back." "It
 moves." "It writes itself." A Bloob's mark is three lines of a hand, the last one violet with the pen's dot at its end (`_skribl_nib.html` `verse`).
@@ -9255,9 +9254,7 @@ the words (`composehost.js` `side`), whichever it was left on; but Draw never tu
 in ink under the same finger, and is kept if the page goes first. "Write anything", in the hand that says "Draw anything" on the other side, goes to mist after a moment; a small caret stays where the
 writing begins. On a phone no keyboard is asked for until the paper is touched.
 
-**The words' files come ahead** with the Pad's, for whoever has the door (`data-files`: the app's splash, a finger on Make).
-
-Until the next piece, Add on words alone says to draw something first, as it always has.
+**The words' files come ahead** with the Pad's (`data-files`: the app's splash, a finger on Make).
 
 Checks: `verify_bloobdoor.py`.
 
@@ -9287,7 +9284,33 @@ own: opened by a Bloob's door, with nothing drawn on it. It is Skribl's (`editor
 - Each is a step of Undo. The edge is a slider to a screen reader, its height said in words, with keys.
 - Turned over with nothing written it is a paper to draw on, in the shape a drawing begins in. Turned over with words it stays as it is; drawn on, it keeps its size, and the edge and the shapes go.
 
-What is kept and posted is the drawing's own `canvasSize`, and `grows` beside it (1, or the height it was pulled to), so every page that shows a drawing shows this one at its own height.
+What is kept is the drawing's own `canvasSize`, which a post carries as it does any drawing's, so every page that shows a drawing shows this one at its own height; and `grows` beside it (1; the height it was pulled to; or 0, a shape that was picked), which is said of no other paper, and is how one is known when it is come back to, a post of it that is changed too (section 178).
 
 Checks: `verify_bloobpaper.py`.
+
+## 178. A Bloob posted: on its own, or in front of a drawing (Jan 1)
+
+The owner, Dec 31: "a bloob should post without art behind it. Also, you should be able to post bloob first, with art behind it. Either way.", and their yes to its pictures (FUTURE.md 6az): the
+second of the five pieces. It is Skribl's (`skribl/bloobs.py`, `docs/INTEGRATION.md` "Its words in front, or nothing but them"), and a host's as much as ours.
+
+**On its own.** Write, and Post is there. The sheet has its picture, a title and Post, and asks nothing of a drawing that isn't there: no speed, no wrap, nobody to keep it from, nothing to describe. It is
+only as tall as that. The paper is posted as tall as its words need, whatever the window they were written in, with its foot left free for what a card says there.
+
+**Which side is in front**, where there are both: the one that was begun first, until the round button beside the sheet's picture turns the paper over. It says what is in front ("In front / Bloob"), and
+what is up in the picture is what people will meet. Kept with the piece. Just for me, the words are in front of nobody, and nothing asks. With the words in front "Words appear" is "Your drawing
+appears", each way told the other way round; and nothing wraps them, since they are what shows before Play.
+
+**Met** (Home, a profile, its own page, BloobToob, a shared link): already written. A card rests on a picture of the words, what is left of the drawing under them, or the night of Evening, and says
+"writes itself"; a tap writes them out; their maker's name is written last, and takes them to the drawing. Where a post plays by itself, they do. Opened from a search, what was found is lit. Alone, no name
+stands on them, for there is nothing to turn to, and their maker is not asked to sign. One longer than its paper goes to nothing at its foot, under the button, and is all there once it is written.
+
+**Everywhere else its picture goes** it is the words already: a quote ("writes itself"), a tile, Activity, a link's picture. To a screen reader a Bloob in front is what it says, then "Play Juno's Bloob", and
+the drawing is described once it is turned to. A tile of one doesn't say how long the drawing behind it took.
+
+**Changed, or posted again**, it opens on the side that is in front. In Make its button is "Edit Bloob", and under it "Its words are in front". In the Studio a piece that is only words so far stands as its
+words, and is released from there.
+
+**Drawing back** is on the drawing behind, where there is one, as on any; there is no pen on a Bloob alone until its own piece (the fifth).
+
+Checks: `verify_bloobfront.py`, `verify_bloobdoor.py`.
 

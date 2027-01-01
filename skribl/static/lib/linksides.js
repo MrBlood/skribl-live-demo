@@ -6,6 +6,9 @@
  * times and line; and Restart, Play and Loop, pressed with the words up, are pressed for them, before app.js hears of it. The drawing is held and
  * let go by its own Play, as a finger would, so there is one way it plays.
  *
+ * ITS WORDS IN FRONT (skribl/bloobs.py front): this page rests on what it is about, so they are laid as soon as they have come, and until then their picture is on the
+ * paper (playerFront), never the drawing behind them. Play writes them out, and a name goes to the drawing.
+ *
  * In full screen this page's drawing is the whole screen, its ground run out to the edge, and so are its words: the side that was up, with no tabs to
  * stand anywhere. They are there again as it is left.
  *
@@ -15,7 +18,7 @@
 (function () {
   'use strict';
   var doc = document, at = function (q) { return doc.querySelector(q); }, id = function (n) { return doc.getElementById('player' + n); };
-  var tabs = at('[data-skribl-two], [data-skribl-name]'), wrap = at('.canvas-wrap'), bar = id('Bar'), S = window.SkriblTwoSides;
+  var tabs = at('[data-skribl-two], [data-skribl-name], [data-skribl-words]'), wrap = at('.canvas-wrap'), bar = id('Bar'), S = window.SkriblTwoSides;
   var play = id('PlayBtn'), again = id('RestartBtn'), loop = id('LoopBtn'), mute = id('MuteBtn'), leave = id('FullExit');
   if (!tabs || !wrap || !bar || !S || !play) return;
 
@@ -45,8 +48,14 @@
     },
     pause: function () { if (plays()) press(); },
     play: function () { if (!plays()) press(); },
-    open: function () {}
+    open: function () {},
+    // (For words in front: the drawing is in once its controls can be seen, app.js's own word for it, which comes after this.)
+    load: function () { return new Promise(function (ok) { (function look() { if (typeof strokes === 'undefined' || !play.getClientRects().length || window.getComputedStyle(play).visibility === 'hidden' || doc.body.classList.contains('player-pending')) setTimeout(look, 60); else ok(true); })(); }); },
+    bare: function () { var p = doc.getElementById('playerFront'); if (p) p.remove(); },
+    lost: function () {},
+    marks: function () { return []; }
   };
+  me.ours = { play: me.play, toggle: press };
   // (The page's photo is a picture of its own: the name on it is told as it comes, as a post's player tells one.)
   var photo = doc.getElementById('photoBgImg');
   if (photo) photo.addEventListener('load', function () { if (me.onphoto) me.onphoto(); });
@@ -90,9 +99,11 @@
     }
   }).observe(line, { attributes: true, attributeFilter: ['hidden'] });
   bar.addEventListener('click', function (e) {
-    var b = up && e.target.closest && e.target.closest('button'), P = words();
-    if (!b || !P) return;
-    if (b === play) P.toggle();
+    var b = e.target.closest && e.target.closest('button'), P = words(), T = tabs._two;
+    // (Words in front that are still on their way: the press is theirs, kept until they are here, and the drawing under their picture does not stir.)
+    if (b && !P && T && T.begin && T.side() === 'bloob' && (b === play || b === again)) T.begin().then(function (q) { if (q) q.play(); });
+    else if (!up || !b || !P) return;
+    else if (b === play) P.toggle();
     else if (b === again) { P.seek(0); P.play(); }
     else if (b === loop) P.setLoop(!P.looping());
     else return;
@@ -107,4 +118,8 @@
   }).observe(play, { attributes: true, attributeFilter: ['aria-label'] });
 
   S.card(wrap, me, tabs, line, { need: need, stays: leave ? [leave] : [], inside: true });
+  (function front(n) {
+    if (!tabs._two || !tabs._two.begin) return;
+    tabs._two.begin().then(function (p) { if (!p && n < 5) setTimeout(front, 1500 * n, n + 1); });      // (not to be had just now: their picture stands, and they are asked for again)
+  })(1);
 })();

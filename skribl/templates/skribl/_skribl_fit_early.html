@@ -176,7 +176,7 @@
     var ah = Math.max(1, r.height - num(acs.paddingTop) - num(acs.paddingBottom));
     {% if words_first|default(false) %}{#- A PAPER OF THE WORDS' OWN stands at the top of its room, as wide as a 4:3 one would be there, and a new one is as tall as a few
         lines (editor_bloob.js, THE PAPER'S SIZE: keep the two in step). #}
-    if (sizes && (fresh || !sizes.SIZES.some(function (p) { return p.w === W && p.h === H; }))) {
+    if (sizes && (fresh || sizes.SIZES.some(function (p) { return p.w === W; }) && !sizes.SIZES.some(function (p) { return p.w === W && p.h === H; }))) {
       area.classList.add('words-paper');
       if (fresh) W = sizes.byId(aw < 500 ? 'tall' : 'classic').w;
       window.skriblLeastTall = W * .75;

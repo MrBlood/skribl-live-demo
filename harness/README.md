@@ -2369,6 +2369,14 @@ stays a sleep.
   first frame, its lower edge gliding as a line is written and its top still at
   every frame; pulled, picked, taken back, kept and come back to; turned over,
   drawn on, and begun again. BLOOBPAPER_ONLY=<n>[,<m>]; BLOOBPAPER_ENGINE.
+  AND POSTING ONE, `verify_bloobfront.py`: on its own, or in front of a drawing.
+  What the site keeps; the sheet that asks nothing of a drawing that isn't
+  there; the round button, its paper turning over, read at every frame; and the
+  posts the editors themselves made, met on Home, on their own page, in
+  BloobToob, by a link, from a search, quoted, in the Studio, changed and posted
+  again, on a weak signal, and with no motion wanted. Ink is counted where it is
+  painted: none under the button, every dot of it back once it is written.
+  BLOOBFRONT_ONLY=<n>[,<m>], a part makes the posts it wants; BLOOBFRONT_ENGINE.
   AND READING THEM, `verify_bloobread.py`: on a post, Home, BloobToob, in full
   screen and on the page a link opens: who has the second tab at all, the ink
   against what was typed, letter for letter, a song longer than its paper, what
