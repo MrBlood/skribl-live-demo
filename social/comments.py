@@ -667,14 +667,42 @@ def _drop(where):
     from .likes import drop_comment_likes
     from .mentions import drop_comment_mentions
     from .reposts import drop_comment_reposts
+    # THE POSTS THAT QUOTE THEM, THEN THEIR OWN ROWS, each the oldest first, and then what hangs on them (retire the
+    # same): somebody taking one of them back this moment has it, and wants its hearts and its drawing next.
+    from .posts import hold_posts
+    hold_posts(Post.quoted_comment_id.in_(sa.select(Comment.id).where(where)))
+    ids = [c.id for c in hold_comments([r[0] for r in site().session().execute(sa.select(Comment.id).where(where))], to="take")]
     _drop_drawings(where)
     drop_comment_mentions(where)
-    ids = [r[0] for r in site().session().execute(sa.select(Comment.id).where(where))]
     drop_comment_likes(ids)
     # Its reposts and bookmarks go, its quotes let go of it (the comment thread, step 3).
     drop_comment_reposts(ids)
     drop_comment_bookmarks(ids)
     site().session().execute(sa.delete(Comment).where(where).execution_options(synchronize_session=False))
+
+
+def hold_comments(ids, to="change"):
+    """COMMENTS' OWN ROWS, IN HAND UNTIL THIS REQUEST ENDS, the oldest first, and read again as they are now; those
+    that are there. To `answer` one (any number at once; whoever is taking one back in that conversation waits, and
+    they for that), to `change` it, or to `take` it away (posts.hold_post, which says how each is held).
+    AFTER ANY POST'S ROW, always: the one it is on, and the ones that quote it."""
+    from .posts import _HOLDS
+    return site().session().execute(
+        sa.select(Comment).where(Comment.id.in_(sorted(ids))).order_by(Comment.id).with_for_update(**_HOLDS[to])
+        .execution_options(populate_existing=True)).scalars().all()
+
+
+def _in_hand(where):
+    """Every comment `where` names, in hand to be changed, the oldest first, in one go."""
+    from .posts import _HOLDS
+    site().session().execute(sa.select(Comment.id).where(where).order_by(Comment.id).with_for_update(**_HOLDS["change"])).all()
+
+
+def hold_said(person_id):
+    """EVERY COMMENT THAT NAMES SOMEBODY, in hand in one go, before any of them goes (accounts.delete_person): what they
+    said, with the whole conversations it is in (retire), what was said on what they showed, and the answers to them."""
+    theirs = sa.select(sa.func.coalesce(Comment.parent_id, Comment.id)).where(Comment.person_id == person_id)
+    _in_hand(sa.or_(Comment.owner_id == person_id, Comment.to_person_id == person_id, Comment.id.in_(theirs), Comment.parent_id.in_(theirs)))
 
 
 def retire(ids, how="deleted"):
@@ -696,8 +724,17 @@ def retire(ids, how="deleted"):
     if not ids:
         return out
     sess = site().session()
+    # The posts that quote them, before any comment's row: as everybody takes the two (posts.drop_post).
+    from .posts import hold_posts
+    hold_posts(Post.quoted_comment_id.in_(sorted(ids)))
     roots = {r[0] if r[0] is not None else r[1] for r in sess.execute(
         sa.select(Comment.parent_id, Comment.id).where(Comment.id.in_(sorted(ids)))).all()}
+    # THE WHOLE CONVERSATION IN HAND, the oldest first, as everybody takes comments: a place above one of them may
+    # go too (UP THE WAY, below), and somebody may be taking back the other one under it, or the post.
+    _in_hand(sa.or_(Comment.id.in_(sorted(roots)), Comment.parent_id.in_(sorted(roots))))
+    # AND THEN NOBODY NEAR THESE, so an answer somebody is writing to one of them this moment is there to be seen, and
+    # keeps its place: it was told it was up, and went with what it answered (until Jan 1).
+    hold_comments(ids, to="take")
     rows = {r[0]: r for r in sess.execute(
         sa.select(Comment.id, Comment.public_id, Comment.answers_id, Comment.parent_id, Comment.gone)
         .where(sa.or_(Comment.id.in_(sorted(roots)), Comment.parent_id.in_(sorted(roots))))).all()}
@@ -1172,8 +1209,11 @@ def register(bp, skribl_blueprint="skribl"):
             # A comment says something, or draws it.
             return _json_error("empty", 400)
         on = find(me)
-        if on is None or not on.open_to(me):
+        from .posts import hold_post
+        if on is None or not on.open_to(me) or (on.post is not None and hold_post(on.post.id, to="on") is None):
             # Not there, taken down, or a block either way: gone, as its page is.
+            # (Or gone this moment: its row is in hand before anything is made for
+            # it, so a drawing is not left behind on a post that is not there.)
             return _json_error("gone", 404)
         if on.quiet:
             # AN ART POST TAKES NO WORDS (On.quiet): said kindly, from a page
@@ -1186,7 +1226,10 @@ def register(bp, skribl_blueprint="skribl"):
         parent = answers = to = None
         if body.get("answer_to") is not None:
             got = seen(body.get("answer_to"), me)
-            if (got is None or got["on"].key != on.key or got["c"].taken_down_at is not None
+            asked = {got["top"].id, got["c"].id} if got is not None else ()
+            # (Both in hand before anything is made for it: they may be being taken back this moment, and the place
+            # above them with the last of them.)
+            if (got is None or len(hold_comments(asked, to="answer")) < len(asked) or got["on"].key != on.key or got["c"].taken_down_at is not None
                     or got["c"].gone is not None or any(c.taken_down_at is not None for c, _ in got["chain"])):
                 # Not there, hidden, taken down, or a place (nothing to reply to).
                 return _json_error("gone", 404)
@@ -1312,7 +1355,7 @@ def register(bp, skribl_blueprint="skribl"):
             return _json_error("bad", 400)
         sess = site().session()
         c = sess.execute(sa.select(Comment).where(Comment.public_id == str(public_id or ""))).scalar_one_or_none()
-        if c is None or c.gone is not None or c.owner_id != me.id or c.person_id == me.id:
+        if c is None or not hold_comments([c.id], to="change") or c.gone is not None or c.owner_id != me.id or c.person_id == me.id:
             # Not on yours, or your own: as gone as one not there.
             return _json_error("gone", 404)
         c.owner_hidden_at = (c.owner_hidden_at or utcnow()) if want else None

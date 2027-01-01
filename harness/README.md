@@ -157,6 +157,15 @@ stale the same way (the paragraph under the list says so too):
                          fit on a phone in this box's face and CI's
     verify_socialinput.py  every malformed value at every place of a drawing,
                          through the site's real routes: a no, never a 500
+    verify_atonce.py     two tabs, one post: a change, Delete, Back to your
+                         Studio, Describe it, Take it down, a play and a
+                         draw-back, every two of them made to happen in one
+                         moment on PostgreSQL where named; a comment, a quote
+                         and each small switch as the post goes, an account
+                         beside another tab, and who waits for nobody; a
+                         refused change changes nothing, and an old page's is
+                         told so, anywhere (ATONCE_ONLY=1, ATONCE_OF=
+                         save,studio)
     verify_letterrace.py  a letter's open, take back and delete: the lock as
                          sent, anywhere; made to race on PostgreSQL where named
     verify_previewcache.py  a drawing's preview reads the picture alone, and is

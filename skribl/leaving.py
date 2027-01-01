@@ -28,7 +28,7 @@ delete one (skribl/deletion.py, "WHAT THIS IS NOT"): its media rows, its
 reports, its pictures and its paper go as they do for one taken back alone;
 the bytes are the sweeper's. docs/INTEGRATION.md, "A person who leaves".
 """
-from .deletion import _drop_row, delete_post
+from .deletion import SkriblNotFound, _drop_row, delete_post
 from .models import SkriblDraft, SkriblPaper, SkriblPost, normalise_user_id, session
 from .yourpapers import your_papers_ready
 
@@ -52,11 +52,14 @@ def delete_author(author_id):
     # The newest of each: delete_post takes the versions before it along.
     for (public_id,) in (s.query(SkriblPost.public_id)
                          .filter(SkriblPost.user_id == owner, SkriblPost.replaced_by.is_(None)).all()):
-        delete_post(public_id, author_id=author_id)
-        gone["skribls"] += 1
+        try:
+            delete_post(public_id, author_id=author_id)
+            gone["skribls"] += 1
+        except SkriblNotFound:
+            pass      # (deleted this moment from another tab; or changed, and what it is now goes with the rest, below)
     # One still standing (a version whose newest went some other way) is
     # theirs all the same.
-    for post in s.query(SkriblPost).filter(SkriblPost.user_id == owner).all():
+    for post in s.query(SkriblPost).filter(SkriblPost.user_id == owner).order_by(SkriblPost.id).with_for_update().all():
         _drop_row(post)
     for draft in s.query(SkriblDraft).filter(SkriblDraft.user_id == owner).all():
         s.delete(draft)

@@ -48,7 +48,7 @@ from .drafts import (DraftBusy, DraftConflict, DraftNotFound, DraftRejected, del
 from .drafts import max_drafts as _max_drafts
 from .yourpapers import (PaperNotFound, PaperRejected, delete_paper, get_paper, list_papers,
                          max_papers, save_paper)
-from .deletion import (SkriblNotFound, SkriblRefused, _token_matches, delete_post,
+from .deletion import (SkriblNotFound, SkriblRefused, _token_matches, delete_post, hold_newest,
                        set_post_visibility)
 from .papers import GROUND_RE, paper_draws_ready, paper_for, paper_recording_for, paper_tune_for
 from .wrapping import set_post_wrap
@@ -1868,23 +1868,11 @@ def register_routes(bp, *, index_route=False):
         # AN EMPTIED EARLIER VERSION (creation.replace_post) is the newest's
         # to answer; one kept whole is answered as it is (a draw-back plays
         # the drawing it answered).
-        onward = _onward(post)
+        # (TO BE CHANGED, it is the newest's whatever the earlier one keeps: an editor that was
+        # handed the old one had its save refused, and would have been handed it again.)
+        onward = _onward(post, always=request.args.get("for") in ("wrap", "edit"))
         if onward is not None:
             return onward
-
-        # A PLAY, COUNTED (v304). This is the fetch every player makes to
-        # play a post -- the in-post player on a tap, the /s/<id> page on
-        # load -- so it is where a view is honest. One row per (post, client
-        # hash, UTC day), unique, inside a savepoint so a lost race is a
-        # duplicate and not a poisoned transaction; the post's running total
-        # moves only when a row is new. No address is stored. The host owns
-        # the commit, as on every write here; a host that does not commit on
-        # GET simply does not count plays.
-        # NOT A PLAY: the editor fetching its author's drawing to wrap it again
-        # (lib/rewrap.js, ?for=wrap). Only what is fetched to be watched counts.
-        # Nor its author fetching it to change it (Edit post, ?for=edit).
-        if request.args.get("for") not in ("wrap", "edit"):
-            count_view(post)
 
         # Shallow-copy so we don't mutate the SQLAlchemy-tracked JSON column
         # (which could otherwise be flushed back to the DB on this GET).
@@ -1956,6 +1944,24 @@ def register_routes(bp, *, index_route=False):
         # behind an authorisation check, and what this one did not send
         # (v321 preflight, PF-017).
         resp.headers["Cache-Control"] = "private, no-store"
+        # A PLAY, COUNTED (v304). This is the fetch every player makes to
+        # play a post -- the in-post player on a tap, the /s/<id> page on
+        # load -- so it is where a view is honest. One row per (post, client
+        # hash, UTC day), unique, inside a savepoint so a lost race is a
+        # duplicate and not a poisoned transaction; the post's running total
+        # moves only when a row is new. No address is stored. The host owns
+        # the commit, as on every write here; a host that does not commit on
+        # GET simply does not count plays.
+        # NOT A PLAY: the editor fetching its author's drawing to wrap it again
+        # (lib/rewrap.js, ?for=wrap). Only what is fetched to be watched counts.
+        # Nor its author fetching it to change it (Edit post, ?for=edit).
+        # LAST, NOW THAT THE ANSWER IS MADE (Jan 1). Counting takes the drawing's
+        # row (views.py), so it waits for a change being saved that moment, and
+        # whoever wants the row next waits for this: with the answer still to be
+        # made, for as long as three megabytes take; and what the answer was to be
+        # made of could have gone meanwhile.
+        if request.args.get("for") not in ("wrap", "edit"):
+            count_view(post)
         return resp
 
     @bp.post("/api/skribls/<public_id>/report")
@@ -1999,15 +2005,21 @@ def register_routes(bp, *, index_route=False):
         # cannot poison the host's transaction).
         who = _rate_key(client_ip)
         s = session()
+        # On the drawing as it is now (deletion.hold_newest), though it was changed while
+        # the page was open, or is being changed this moment: a report that stayed with
+        # the old version had an operator take down what nobody was shown any more.
+        about = hold_newest(post)
+        if about is None:
+            return jsonify({"error": "Skribl not found."}), 404
         existing = (s.query(SkriblReport)
-                    .filter(SkriblReport.post_id == post.id,
+                    .filter(SkriblReport.post_id == about,
                             SkriblReport.reporter_hash == who)
                     .first())
         created = False
         if existing is None:
             try:
                 with s.begin_nested():
-                    s.add(SkriblReport(post_id=post.id, reason=reason, note=note,
+                    s.add(SkriblReport(post_id=about, reason=reason, note=note,
                                        reporter_hash=who, state="open"))
                     s.flush()
                 created = True

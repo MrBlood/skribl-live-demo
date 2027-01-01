@@ -45,7 +45,7 @@ from .brand import page_words, set_brand_resolver
 from .core import SKRIBL_VERSION
 from .creation import (CreatedPost, ReplacedPost, SkriblIdempotencyRace, SkriblRejected,
                        SkriblUnavailable, create_post, replace_post)
-from .deletion import (SkriblNotFound, SkriblRefused, delete_post,
+from .deletion import (SkriblChanged, SkriblNotFound, SkriblRefused, delete_post,
                        set_post_visibility)
 from .describing import describe_posts, list_public_posts, recent_plays, shared_skribls
 from .room import room_taken
@@ -96,7 +96,7 @@ __all__ = ["create_blueprint", "init_skribl", "SKRIBL_VERSION",
            # for why an unauthenticated DELETE route would be a mistake, and
            # docs/INTEGRATION.md for wiring them up.
            "delete_post", "set_post_visibility",
-           "SkriblNotFound", "SkriblRefused",
+           "SkriblNotFound", "SkriblChanged", "SkriblRefused",
            # The visibility states this application's host HOLDS
            # (set_visibility_values' `held`): made by the host's own code
            # alone, never set or left by an author. A host asks before

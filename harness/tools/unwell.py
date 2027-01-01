@@ -9,6 +9,7 @@
   --fades R      every fade and glide at R of its pace (0.7: a fifth of a second lasts 0.29)
   --stall MS     the page stops for about MS at a time, over and over
   --graph MS     the page is joining and letting go of sound nodes for MS of every ten or so, in every sound it has
+  --glide MS     a glide the page is asked to make (a smooth scroll) begins that much later, its frames going on meanwhile
 
 ONE AT A TIME, so what makes it red says what it was; and the mended check is asked the same again (WORKING-AGREEMENTS.md, "A GUESS AT A RED IS MADE TO
 HAPPEN BEFORE ITS MEND"). The suite's own variables (its _ONLY or _PART, SKRIBL_BASE) go before the command, as ever. Where a wait runs out it says what was
@@ -18,6 +19,8 @@ WHY (Dec 31). Two reds of one morning came once each on GitHub's machines. Every
 slower neither came. One was the network (a Pad drawn on before the pen's own file had come), the other a fade (a drawer read a hair before it was whole), and
 each came the first time its own thing was done. And --graph, that evening: three takes of a fade that was right, each called a recording with two holes in it. Busy
 processors did nothing; a page at its sound's wiring holds the browser's frame clock back a block, which the recorder had taken for sound it never heard.
+And --glide (Jan 1): a page "still for twelve frames" that had not set out yet, twice in one day, each called something else first. Neither --stall nor --cpu brought it: they
+hold the frames back as well.
 """
 import argparse
 import os
@@ -28,7 +31,7 @@ from pathlib import Path
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    for name in ("latency", "cpu", "fades", "stall", "graph"):
+    for name in ("latency", "cpu", "fades", "stall", "graph", "glide"):
         ap.add_argument("--" + name, type=float)
     ap.add_argument("--kb", type=float, default=400)
     ap.add_argument("suite")
@@ -58,6 +61,9 @@ def main():
   const At = function (...x) { const c = new Was(...x), z = c.createGain();
     (function go() { if (c.state === 'closed') return; const till = performance.now() + %g; while (performance.now() < till) { const g = c.createGain(); g.connect(z); g.disconnect(); } setTimeout(go, 6); })();
     return c; }; At.prototype = Was.prototype; window.AudioContext = At; if (window.webkitAudioContext) window.webkitAudioContext = At; })();""" % a.graph)
+        if a.glide:
+            page.add_init_script("for (const [on, n] of [[window, 'scrollTo'], [window, 'scrollBy'], [Element.prototype, 'scrollIntoView']]) { const was = on[n]; on[n] = function (...x) { const go = () => was.apply(this, x);"
+                                 " return x[0] && x[0].behavior === 'smooth' ? void setTimeout(go, %g) : go(); }; }" % a.glide)
         return page
 
     def told(name):
