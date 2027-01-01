@@ -184,7 +184,7 @@
     takes_bloobs), so the paper in both of Make's editors has its back
     (Skribl's lib/composehost.js; never drawing back on somebody). #}
 <div class="facepad" id="composePad" hidden data-lost="{{ site_words.network }}" data-back="Back"{% if bloob_door %} data-name-bloob="Write for your post" data-wait-bloob="Opening your paper…"{% endif %} data-compose="{{ url_for(skribl_bp ~ '.skribl_editor', compose=1) }}"{{ ' data-bloob' if post_bloobs }}
-     data-files="{{ url_for(skribl_bp ~ '.skribl_pad_files', compose=1, bloob=1 if post_bloobs else None) }}" data-bring="{{ skribl_asset('lib/bringpad.js') }}" data-sw="{{ url_for(skribl_bp ~ '.skribl_sw') }}" data-scope="{{ pad_scope }}">
+     data-files="{{ url_for(skribl_bp ~ '.skribl_pad_files', compose=1, bloob=1 if post_bloobs else None, side='bloob' if bloob_door else None) }}" data-bring="{{ skribl_asset('lib/bringpad.js') }}" data-sw="{{ url_for(skribl_bp ~ '.skribl_sw') }}" data-scope="{{ pad_scope }}">
   <div class="facepad-scrim"></div>
   <div class="facepad-sheet" role="dialog" aria-modal="true" aria-label="Draw for your post">
     <p class="facepad-wait">Opening the Pad…</p>

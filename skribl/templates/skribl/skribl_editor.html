@@ -49,7 +49,7 @@
   {% include 'skribl/_skribl_fit_boot.html' %}
   {# Not on the letter sheet: a page with a job of its own, opened on purpose. #}
   {% if not letters %}{% include 'skribl/_skribl_hello_boot.html' %}{% endif %}
-  {% if words_first %}<link rel="stylesheet" id="bloobCss" href="{{ skribl_asset('bloob.css') }}">{% endif %}
+  {% if words_first %}<link rel="stylesheet" href="{{ skribl_asset('bloob.css') }}" id="bloobCss">{% endif %}
 </head>
 {# paper-mode: the Draw on it layer (?paper=1, lib/drawpaper.js), for the few
    rules that are its own (styles.css, THE PAPER'S TAKE); tune-mode, Add a

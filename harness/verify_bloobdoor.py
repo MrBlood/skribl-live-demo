@@ -108,6 +108,11 @@ with sync_playwright() as p:
             got["no words in a post"] = [has(w)[0] for w in (owner, juno, None)]
         finally:
             app.config.pop("SKRIBL_SOCIAL_BLOOB_DOOR"), app.config.pop("SKRIBL_SOCIAL_BLOOBS", None)
+        ahead = {n: re.search(r'data-files="([^"]+)"', Asks(w).page("/")).group(1).replace("&amp;", "&") for n, w in (("the admin", owner), ("a member", juno))}
+        lists = {n: {u.split("?")[0] for u in Asks(owner).page(a).split("\n")} for n, a in ahead.items()}
+        words = {"/static/skribl/" + f for f in ("bloob.css", "editor_bloob.js", "lib/bloob.js", "lib/bloobside.js", "lib/bloobwatch.js", "lib/textlook.js")}
+        check("...the words' files come ahead with the Pad's, for whoever has the door (the app's splash, a finger on Make), beside every one that Draw asks for; nobody else is sent them",
+              "side=bloob" in ahead["the admin"] and "side=" not in ahead["a member"] and lists["the admin"] - lists["a member"] == words and lists["a member"] < lists["the admin"], json.dumps([ahead, sorted(lists["the admin"] - lists["a member"])]))
         check("...everybody's once it is said so, nobody's once it is said not, and nobody's where a post takes no words", got == {"1": [True] * 3, "0": [False] * 3, "no words in a post": [False] * 3}, json.dumps(got))
 
     DOORS = """() => [...document.querySelectorAll('.cmp-doors .make-door')].filter(e => e.getClientRects().length).map(e => { const r = e.getBoundingClientRect(), q = e.querySelector('.make-words > span'), n = e.querySelector('b'), i = e.querySelector('.make-ic').getBoundingClientRect(), R = document.createRange(); R.selectNodeContents(q);
@@ -166,9 +171,11 @@ with sync_playwright() as p:
                     s.pg.wait_for_timeout(350)
                     now, moved = {k: shot(s, c) for k, c in clips.items()}, s.pg.evaluate(CLIPS) != clips
                     off = {k: apart(was[k], now[k]) for k in clips}
-                    ink = sum(1 for v in was["paper"].convert("L").resize((400, 400)).tobytes() if abs(v - was["paper"].convert("L").getpixel((40, 200))) > 40)
+                    gray = was["paper"].convert("L").resize((400, 400))
+                    ground = gray.getpixel((20, 120))
+                    ink = sum(gray.histogram()[v] for v in range(256) if abs(v - ground) > 40)
                     check(f"{which}, {theme}, {where}: the first frame is the words' side itself, dot for dot: its paper saying Write anything, the pill at Bloob, its tools",
-                          not moved and all(n <= 24 for n, _ in off.values()) and ink > 60, json.dumps({k: v for k, v in off.items()}) + f"; {ink} dots of writing")
+                          not moved and all(n <= 4 for n, _ in off.values()) and ink > 60, json.dumps({k: v for k, v in off.items()}) + f"; {ink} dots of writing")
                     s.ctx.close()
 
     @part(4)
