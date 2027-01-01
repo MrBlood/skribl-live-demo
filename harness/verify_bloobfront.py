@@ -704,6 +704,42 @@ with sync_playwright() as pw:
             now = kept(made(kind))
             check(f"{kind}: ...saved, it is as it was, with what was written, its paper as tall as that asks", now["front"] == was["front"] and "so did we" in now["says"] and ((now["size"][1] > was["size"][1]) == (kind == "alone")), json.dumps([was["size"], now["size"], now["front"], now["says"]]))
             s.close()
+        # WHAT IT IS MADE OF, CHANGED: one that was alone, drawn behind, has a drawing behind it; the drawing taken away again, it is alone.
+        pid, seen = made("alone"), []
+        for what, to in (("drawn", "bloob"), ("taken away", "alone")):
+            s = See(b, juno, **PHONE)
+            s.pg.goto(BASE + "/p/" + pid)
+            menu(s, ".post-page button[aria-controls=postSheet]", "[data-act=edit]")
+            fr = frame(s)
+            fr.evaluate("() => skriblSide('skribl')")
+            fr.wait_for_function("() => SkriblSides.side() === 'skribl' && !SkriblSides.moving()")
+            if what == "drawn":
+                r = fr.evaluate("() => { const r = document.getElementById('canvas').getBoundingClientRect(), f = frameElement.getBoundingClientRect(); return [f.left + r.left, f.top + r.top, r.width, r.height]; }")
+                s.pg.mouse.move(r[0] + .1 * r[2], r[1] + .7 * r[3])
+                s.pg.mouse.down()
+                for i in range(1, 15):
+                    s.pg.mouse.move(r[0] + (.1 + .056 * i) * r[2], r[1] + (.7 - .2 * math.sin(i / 14 * math.pi)) * r[3], steps=2)
+                s.pg.mouse.up()
+                fr.wait_for_function("() => strokes.length > 4")
+                fr.evaluate("() => { const d = document.getElementById('recordBtn'); if (d && document.body.classList.contains('recording')) d.click(); }")
+            else:
+                for _i in range(20):
+                    if not fr.evaluate("() => strokes.length"):
+                        break
+                    fr.evaluate("() => document.getElementById('undoBtn').click()")
+                    s.pg.wait_for_timeout(150)
+                fr.wait_for_function("() => bloob.alone()")
+            fr.evaluate("() => document.getElementById('postBtn').click()")
+            fr.wait_for_function("() => !document.getElementById('postOverlay').hidden && !document.getElementById('postSheet').getAnimations().length")
+            s.pg.wait_for_timeout(500)
+            fr.evaluate("() => document.getElementById('postSubmitBtn').click()")
+            for _i in range(40):      # (it has been changed before, and says so: what is kept is asked)
+                if kept(pid)["front"] == to:
+                    break
+                s.pg.wait_for_timeout(200)
+            seen.append(kept(pid)["front"])
+            s.close()
+        check("drawn behind, one that was on its own is in front of a drawing; its drawing taken away, it is on its own again", seen == ["bloob", "alone"], json.dumps(seen))
         for kind in ("front", "alone"):
             s = See(b, juno, **PHONE)
             s.pg.goto(BASE + "/p/" + made(kind))
