@@ -12,7 +12,7 @@
   if (!tip) return;
   try { if (window.localStorage.getItem(KEY) === '1') return; } catch (e) { return; }
   var REST = 1500, READ = 4000, HOLD = 4200, STILL = 6000;      // (a page's rest before it; how long the words stand; the line after them, and by itself)
-  var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches, HANDS = ['pointerdown', 'keydown', 'wheel', 'touchmove', 'scroll'];
+  var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches, HANDS = ['pointerdown', 'keydown', 'click', 'wheel', 'touchmove', 'scroll'];
   var on = null, over = false, t = 0;
   function later(f, ms) { clearTimeout(t); t = setTimeout(f, ms); }
   function known() { try { window.localStorage.setItem(KEY, '1'); return true; } catch (e) { return false; } }
@@ -24,7 +24,9 @@
   }
   function hand(e) {
     if (e.type === 'scroll' && e.target !== doc && e.target !== doc.body) return;      // (words brought to their first line are no hand of anybody's)
-    if (e.type === 'pointerdown' && e.target.closest && e.target.closest('.skribl-name')) { known(); return end(); }
+    var name = e.target.closest && e.target.closest('.skribl-name');
+    if (e.type === 'click' && !(name && e.isTrusted)) return;      // (a key's press of one, or a screen reader's, is a click with no finger in it; this file's own is nobody's)
+    if (name && /^(pointerdown|click)$/.test(e.type)) { known(); return end(); }
     if (on) return end();
     later(look, REST);
   }

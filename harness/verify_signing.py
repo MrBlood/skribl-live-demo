@@ -756,6 +756,17 @@ with sync_playwright() as pw:
         s.close()
         check("not while a hand is moving; and somebody who touches one first has found it, and is told nothing", z == [False, None, False, "1", 1], json.dumps(z))
 
+        # A KEY'S PRESS, AND A SCREEN READER'S, is a click with no finger in it, and theirs as much: until Jan 1 the line came all the same, and its own press
+        # took a paper that was still turning back again.
+        s = home()
+        s.pg.evaluate("() => document.querySelector('.post-card .skribl-name').focus({ preventScroll: true })")
+        s.pg.keyboard.press("Enter")
+        s.pg.wait_for_function("() => [...document.querySelectorAll('.skribl-name')].some((n) => n._two.side() === 'bloob')")
+        s.pg.wait_for_timeout(5200)
+        z = [s.pg.evaluate(TIP)[k] for k in ("up", "kept", "sides")]
+        s.close()
+        check("...nor somebody who finds one with a key: it turns, and stays", z == [False, "1", 1], json.dumps(z))
+
         # Nothing over it, and the TV's own tip first.
         s = home()
         s.pg.evaluate("() => { const t = document.createElement('span'); t.className = 'tv-tip is-up'; t.id = 'tv'; document.body.appendChild(t); }")

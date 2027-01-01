@@ -82720,3 +82720,9 @@ Found walking a signed-out person's Bloob through Make, and no fault of the Bloo
 So one that is handed over is on its way, as one that is fetched is, and Play waits for it (`handed`, skribl/static/inlineplayer.js). If another is handed over meanwhile, that one stays.
 
 CHECKED. Two rows in verify_inline, the part held back by a switch: both red on the player as it was, in those very words. Seen on a practice site, signed out, with a watercolor and with a grained paper, before and after. What a post's own player costs a host goes up by 128 bytes, its reason beside the number.
+
+## A name pressed with a key stays turned (Jan 1)
+
+The first name anybody meets on Home turns by itself, once, to show what touching one does (nametip.js, Dec 28), and it lets go as soon as somebody touches one first. Touching meant a finger or a mouse: a key's press, and a screen reader's, is a click with nothing pointing, and went unheard. So whoever pressed their first name with Enter had the tip come all the same; and where the words take longer than it waits (Evening takes three seconds) its own press landed on the paper while it was still turning, and took it back again. On blooby.app since Dec 28. Any press of a name that is a person's is theirs now. A row in verify_signing 11, red without it.
+
+Found by pressing a name from a script, to look at the corners of a paper: a press with no finger in it is how a keyboard presses.
