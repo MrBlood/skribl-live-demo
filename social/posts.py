@@ -1160,9 +1160,10 @@ def cards(entries, viewer, words=True, aligned=False):
                        "pin": ((my_pin is not None and p.id == my_pin) if e["kind"] == "p" and mine and not down else None),
                        "quiet": e["kind"] == "p" and p.id in hushed,
                        # DESCRIBE IT (post_told): on her own drawing, where her
-                       # few words for somebody who can't see it are sent.
+                       # few words for somebody who can't see it are sent. (Words
+                       # on their own are heard as they are: nothing to describe.)
                        "tell": ((url_for("social.post_told", public_id=p.public_id) if e["kind"] == "p" else url_for("social.bloob_told", skribl_id=p.skribl_id))
-                                if mine and sk is not None and not down else None),
+                                if mine and sk is not None and sk.get("front") != "alone" and not down else None),
                        # WHO CAN QUOTE (Talking, mocked): on her own post, for
                        # the ⋯'s pill; and on a quote of a post of the
                        # viewer's, whether their drawing is in it ("in") or

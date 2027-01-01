@@ -715,13 +715,28 @@ with sync_playwright() as pw:
             fr.wait_for_function("() => !document.getElementById('postOverlay').hidden && !document.getElementById('postSheet').getAnimations().length")
             s.pg.wait_for_timeout(500)
             fr.evaluate("() => document.getElementById('postSubmitBtn').click()")
-            s.pg.wait_for_function("() => !document.querySelector('#composePad') || document.querySelector('.post-edited, .edited-note')")
+            s.pg.wait_for_function("() => document.getElementById('composePad').hidden")
             now = kept(made(kind))
             check(f"{kind}: ...saved, it is as it was, with what was written, its paper as tall as that asks", now["front"] == was["front"] and "so did we" in now["says"] and ((now["size"][1] > was["size"][1]) == (kind == "alone")), json.dumps([was["size"], now["size"], now["front"], now["says"]]))
             s.close()
+        # ITS MENU CALLS IT WHAT IT IS, and offers nothing of a drawing that is not there.
+        rows = {}
+        for kind in ("alone", "front", "back"):
+            s = See(b, juno, **PHONE)
+            s.pg.goto(BASE + "/p/" + made(kind))
+            s.pg.evaluate("() => document.querySelector('.post-page button[aria-controls=postSheet]').click()")
+            s.pg.wait_for_function("() => { const e = document.querySelector('#postSheet [data-act=copy-art]'); return !!e && e.getClientRects().length > 0; }")
+            rows[kind] = s.pg.evaluate("() => { const t = (q) => { const e = document.querySelector('#postSheet [data-act=' + q + ']'); return e && e.getClientRects().length ? e.querySelector('.mu-words').innerText.replace(/\\s+/g, ' ').trim() : null; }; return [t('edit'), !!t('describe'), t('copy-art')]; }")
+            s.pg.evaluate("() => document.querySelector('#postSheet [data-act=copy-art]').click()")
+            s.pg.wait_for_function("() => /copied|copy/i.test((document.querySelector('#postSheet [data-post-say]') || {}).textContent || '') || /Copied/.test(document.querySelector('#postSheet [data-act=copy-art]').textContent)")
+            s.close()
+        ALL = "Edit post Change the drawing, words or wrap. Hearts and comments stay."
+        check("its menu calls it a Bloob, and offers nothing of a drawing that is not there; one with its drawing in front is a drawing's, as ever",
+              rows == {"alone": ["Edit post Change your words. Hearts and comments stay.", False, "Copy Bloob link Just the Bloob, writing itself full screen."],
+                       "front": [ALL, True, "Copy Bloob link Just the Bloob, writing itself full screen."], "back": [ALL, True, "Copy drawing link Just the drawing, playing full screen."]}, json.dumps(rows))
         # WHAT IT IS MADE OF, CHANGED: one that was alone, drawn behind, has a drawing behind it; the drawing taken away again, it is alone.
         pid, seen = made("alone"), []
-        for what, to in (("drawn", "bloob"), ("taken away", "alone")):
+        for what in ("drawn", "taken away"):
             s = See(b, juno, **PHONE)
             s.pg.goto(BASE + "/p/" + pid)
             menu(s, ".post-page button[aria-controls=postSheet]", "[data-act=edit]")
@@ -748,10 +763,7 @@ with sync_playwright() as pw:
             fr.wait_for_function("() => !document.getElementById('postOverlay').hidden && !document.getElementById('postSheet').getAnimations().length")
             s.pg.wait_for_timeout(500)
             fr.evaluate("() => document.getElementById('postSubmitBtn').click()")
-            for _i in range(40):      # (it has been changed before, and says so: what is kept is asked)
-                if kept(pid)["front"] == to:
-                    break
-                s.pg.wait_for_timeout(200)
+            s.pg.wait_for_function("() => document.getElementById('composePad').hidden")      # (saved, the Pad is put away; asking the database meanwhile kept it from being written to)
             seen.append(kept(pid)["front"])
             s.close()
         check("drawn behind, one that was on its own is in front of a drawing; its drawing taken away, it is on its own again", seen == ["bloob", "alone"], json.dumps(seen))
@@ -800,7 +812,7 @@ with sync_playwright() as pw:
         # ...finished, its button is under the words, in the room their paper leaves there.
         s.pg.evaluate("() => document.querySelector('#composeDraft')._skriblInline.seek(1e9)")
         s.pg.wait_for_function("() => { const P = document.querySelector('#composeDraft')._skriblInline.state(); return P.state !== 'playing' && !P.racing; }")
-        s.pg.wait_for_function("() => +getComputedStyle(document.querySelector('#composeDraft .skribl-inline-veil')).opacity > .99")
+        s.pg.wait_for_function("() => document.getElementById('composePad').hidden && +getComputedStyle(document.querySelector('#composeDraft .skribl-inline-veil')).opacity > .99")      # (and the Pad gone from over it)
         r = s.pg.evaluate("() => { const r = (q) => { const c = document.querySelector(q).getBoundingClientRect(); return [c.left, c.top, c.right, c.bottom]; }; return [r('#composeDraft'), r('#composeDraft .skribl-inline-play')]; }")
         s.pg.evaluate("() => { document.querySelector('#composeDraft .skribl-inline-veil').style.visibility = 'hidden'; }")
         im = Image.open(io.BytesIO(s.pg.screenshot(clip={"x": r[0][0], "y": r[0][1], "width": r[0][2] - r[0][0], "height": r[0][3] - r[0][1]}))).convert("L")
