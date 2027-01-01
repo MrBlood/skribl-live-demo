@@ -82857,3 +82857,28 @@ NOW: the paper starts right under the bar everywhere, with the room over it that
 CHECKED. `verify_hello`'s site part, 26 rows in CI's own face, one of them new: what is over the paper's edge is read as it is painted, along its whole straight, on the Pad's and Flip's own pages and in a post's, phone and desk, light and dark, and there is no step in it. On main's tree that row is red at every one-sided paper ("a step of 177, 22px over the paper"). `verify_padbloob` and `verify_flipbloob`, the parts that look where the Pad draws for something else (9 and 7). Looked at, before and after, on a phone by day and at night and on a computer. The whole battery on GitHub, on this branch, before it merged. NOT TESTED: an iPhone in a hand.
 
 LEARNED: WHEN SOMETHING TAKES ANOTHER THING'S PLACE, ASK WHERE THE OLD ONE IS STILL STANDING. The pill's entry named those places, as a fact and not as a question, and they stood four days.
+
+## After v331 -- Drawing back on a Bloob, and how many lines its tile says (Jan 1, 7:10 to about 9 AM; THE OWNER: "Yes", to "Shall I put drawing back on a Bloob on Blooby, for everybody, the way it is on that page?": https://claude.ai/artifact/93wgRZBaQuax5dThYDi85S)
+
+The last of the five pieces (FUTURE.md 6az), and with it what was left of the fourth. They had said "Yes" on Dec 31 to "Should somebody be able to draw back on a Bloob, with its words faint under their pen?". The page had its film (Mira wrote three lines, Theo drew the hill) in light and in dark, and its four pictures, each beside how it is now.
+
+WHAT CAL PICKED AND THEY SAW:
+- YOU DRAW ON THE SIDE YOU'RE LOOKING AT. Before, it was the drawing either way. The other answer, "what is in front", would have put the words under somebody who had just turned them away.
+- A LONG ONE IS AS YOU MET IT, its start, fading at the foot, and not made small to fit: letters shrunk to a paper are another Bloob than hers.
+- ONE THAT COMES IN THE EVENING IS DRAWN ON BY DAY, on its own paper, so any ink shows. The night is how it comes, not what it is.
+- HER WORDS COME AS FAST AS THEY ARE READ, three seconds at least and eight at most. A drawing's three seconds would have been a blur over a poem, and her own pace half a minute before the answer begins.
+- NOBODY IS TOLD A TIME FOR THE WORDS: "Drawn in 8 sec" is the drawing's. A post keeps none of when its words were written.
+- "3 LINES" under a Bloob in the Gallery, where a drawing has how long it took.
+- AN ANSWER KEEPS THE WORDS IT ANSWERED, said to them as one of two things to know. So does a draw-back on a drawing. Words just for their maker are in nobody's answer.
+
+HOW IT IS MADE: HER WORDS ARE WRITTEN OUT AS THE PEN'S OWN STROKES, ON THE SERVER (`skribl/bloobink.py`; the seam `bloob_drawing`), point for point what the page writes. FUTURE.md had said it would be written twice, for the server and for Make's preview. Given as a drawing from the start, it is written once: the pen's underlay, the preview, the join, a link's page, the video and the sharp picture all took it as it came. Three hundred lines, and no player was touched but for one word it says.
+
+WHAT WAS FOUND, AND MENDED BEFORE ANYBODY MET IT:
+- THE POST BUTTON HAD NOTHING ON IT, in the first picture they were shown at work: a number of Cal's had taken the name of the sheet's own list of words. They were told.
+- AN ANSWER COULD HAVE BEEN REFUSED ONCE IT WAS DRAWN, three ways. Words written on a computer are on a paper 816.3 wide there, and a size is whole numbers. A Bloob's paper is as tall as its words, so a line more of hers, written meanwhile, made it another paper: theirs is posted as it was drawn now, her words laid on that one. And words with no letter a pen can write, on a drawing's back, opened an empty paper: the pen takes the drawing there.
+- A POST MADE BY HAND COULD HAVE STOPPED THE SERVER. A record of 300 KB can ask for fifty million points, and this is the first place the server writes a Bloob's words out itself. They are counted as they are laid, up to half of what a post holds; with that taken out, as a break, one took nine gigabytes here. Read a second time, two more ways: one line a million capitals long (all the memory it was given, in sixteen seconds), and a pen held still for ten thousand points (minutes). And SINCE DEC 27 SUCH A RECORD COULD HAVE HELD UP THE PAGE OF WHOEVER OPENED IT, where the browser writes the words: so what no real letter could be is left out at the door now, and its words stay to be read (`skribl/bloobs.py` MAX_REACH and MAX_LAID; a real letter reaches one and a quarter capitals, and the door is at twenty). Nobody had met one: it takes somebody who is in, making a post by hand.
+- WHAT WAS BEGUN ON ONE SIDE CAME BACK ON THE OTHER: the sheet kept it by the post alone.
+
+NOT DONE, and for another day: what rises at a Bloob's end (Watch again, Draw back), as at a drawing's. Made and looked at: good over a short one, and over a long one it lies on the last line, which is what somebody has just been reading. Kept as a patch on `cal/lab-iphone-engine` (harness/lab/bloob-back).
+
+LEARNED: A THING THAT GIVES THE SERVER WORK IT NEVER HAD IS ASKED FOR ITS WORST CASE, not its usual one. The usual one is two thousand points.

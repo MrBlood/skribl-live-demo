@@ -260,7 +260,9 @@ def _():
            "a letter with a word in it": but(letters=[[["x", 0, 0, 0, 0]], PEN]), "a letter cut short": but(letters=[[[0, 1, 2, 3]], PEN]), "a pen not there": but(letters=[[[7, 0, 0, 0, 100]], PEN]), "true for a number": but(letters=[[[0, True, 0, 0, 100]], PEN]),
            "a line past the end": but(lines=line(at=[0, 400])[:1]), "a line backwards": but(lines=line(at=[22, 0])), "lines out of order": but(lines=list(reversed(copy.deepcopy(AS["lines"])))), "a letter not there": but(lines=line(put=[9, 0, 0], over=[0])), "a letter and a half": but(lines=line(put=[0, 0, 0, 1], over=[0])),
            "before it began": but(lines=line(put=[0, 0, -5], over=[0])), "an outline too few": but(lines=line(over=[0])), "words it does not say": but(lines=line(type=[["shouting", 0, 10]])), "no lines": but(lines=[]), "too many letters": but(letters=[PEN] * 2001),
-           "too heavy": but(letters=[[[0] + [123456, -123456, 1234, 1000] * 9000 for _ in range(3)] for _ in range(4)])}
+           "a letter that goes on for ever": but(letters=[[[0, 0, 0, 0, 100, 9_000_000, 0, 5, 0]], PEN]), "one that goes a little way for ever": but(letters=[[[0] + [900, 0, 5, 0] * 2000], PEN]),
+           "a letter of ten thousand points, a thousand times": but(letters=[[[0] + [0, 0, 0, 0] * 9000], PEN], lines=line(put=[0, 0, 0] * 1000, over=[0] * 1000)),
+           "too heavy": but(letters=[[[0] + [1234, -1234, 1234, 1000, -1234, 1234, 1234, 1000] * 4500 for _ in range(3)] for _ in range(4)])}
     left = {}
     for name, way in bad.items():
         _p, s, a = MIRA.share({"words": "x", "payload": pad(bloob=bloob(**{"as": way}))})

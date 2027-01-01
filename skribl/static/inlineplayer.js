@@ -2480,12 +2480,13 @@
      * carry `parts`, each hand's drawing time in the order they play, with
      * `drawn` their sum, `people` how many people they are, and `by`, who
      * they are. The line under it then says "Drawn in 15 sec + 5 sec" (past
-     * three parts, the sum and how many people) and the play button "Ana +
+     * three parts, the sum and how many people; of one alone, which answers
+     * somebody's words, its own time) and the play button "Ana +
      * Theo · 20 sec". Without them, everything as it was. `by` is a host's
      * words: text, never markup. */
     var brief = RL && info && !(info.pages > 1) && info.drawn > 0 ? RL.words(info.drawn) : '';
     var ps = brief && Array.isArray(info.parts) ? info.parts : [];
-    var hands = wrote ? brief : ps.length < 2 ? '' : ps.length > 3 ? brief + (info.people > 1 ? ' by ' + info.people + ' people' : '') : ps.map(RL.words).join(' + ');
+    var hands = wrote ? brief : ps.length > 3 ? brief + (info.people > 1 ? ' by ' + info.people + ' people' : '') : ps[0] ? ps.map(RL.words).join(' + ') : '';
     var says = (!line || waits) && RL && info && playEl && (info.pages > 1 ? info.pages + ' pages' : brief ? (info.by ? info.by + ' \u00b7 ' : 'drawn in ') + brief : '');
     /* OVER 3 WEEKS (the Studio's sittings, Dec 12): made across days, it
      * says so after its time, and a Flip after its pages (M4, Dec 19), which

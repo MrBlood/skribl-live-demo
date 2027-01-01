@@ -504,10 +504,12 @@ def says(sk):
     """What a tile's ▶ says, as the play button of the in-post player says it
     at rest (inlineplayer.js, the words of its .is-says pill) without "drawn
     in": a Flip its pages, a drawing how long it took; nothing for a drawing
-    whose line Skribl does not know, nor where its own words are in front of it
-    (Skribl's `front`): it is they that are seen. (words, pages or None)."""
+    whose line Skribl does not know. A Bloob in front (Skribl's `front`) says how
+    many lines it is, whatever is behind it: it is they that are seen (the
+    owner's yes to its picture, Dec 31). (words, pages or None)."""
     if (sk or {}).get("front"):
-        return "", None
+        n = sk.get("lines") or 0
+        return f"{n} {'line' if n == 1 else 'lines'}" if n else "", None
     line = (sk or {}).get("line") or {}
     pages = line.get("pages")
     if isinstance(pages, int) and pages > 1:
@@ -647,8 +649,7 @@ def tiles(entries, viewer, eye=False):
         # behind a block.
         on = c.get("drawn_on") if c["kind"] == "p" else None
         if on is not None:
-            whose = ("a drawing" if on.get("gone") else "their own drawing" if on.get("own")
-                     else f"{on.get('first')}\u2019s drawing")
+            whose = ("a" if on.get("gone") else "their own" if on.get("own") else f"{on.get('first')}\u2019s") + " " + on.get("what", "drawing")
             label = f"{name}: {words}, a draw-back on {whose}" if words else f"A draw-back by {name} on {whose}"
         else:
             label = f"{name}: {words}" if words else (f"A Bloob by {name}" if (sk or {}).get("front") else f"A Flip by {name}" if pages else f"A drawing by {name}")
@@ -664,6 +665,8 @@ def tiles(entries, viewer, eye=False):
         # telling.py; the owner's Yes, Dec 30): its maker's few words, or the
         # colors it is drawn in, and how long it took.
         label = heard_as(label, sk)
+        if sk.get("front") and said:      # (words in front: how many lines, as the tile says under them)
+            label += (" " if label[-1] in ".!?\u2026" else ", ") + said
         # Art's tile shows the pen and its count alone (round three's b, and
         # round seven's a), so its link says that and no other count: a screen
         # reader hears what the tile shows.

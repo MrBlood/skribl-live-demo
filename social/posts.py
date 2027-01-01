@@ -591,11 +591,13 @@ def drawbacks(posts, viewer):
     """DRAW BACK, for a page of posts (`posts`, the site's rows): {"n": {post
     id: how many draw-backs it has}, "on": {a draw-back's id: {"url", "first",
     "who"} of the post it answers, or {"gone": True} once that post is not
-    there for this viewer; with "own" when it is its maker's own}}. Counted
+    there for this viewer; with "own" when it is its maker's own, and "what"
+    it is, "drawing" or "Bloob" (drawback.on_words)}}. Counted
     as the comments are counted: nothing
     taken down, and nobody either side of a block with the viewer. AND
     NOTHING ITS MAKER HID FROM HER POST (Her say, Nov 20: drawn_on_hidden_at),
     for anybody, her too: the count is what everyone sees."""
+    from .drawback import on_words
     from .models import Block
     ids = [p.id for p in posts if getattr(p, "id", None) is not None]
     out = {"n": {}, "on": {}}
@@ -625,6 +627,7 @@ def drawbacks(posts, viewer):
         # ON YOUR OWN DRAWING (the owner's "All yes", Nov 19, after "it shows
         # me responding to me"): "Drew back on their own drawing", one face.
         out["on"][p.id] = dict(got, own=got["who"].id == p.person_id) if got else {"gone": True}
+        out["on"][p.id]["what"] = "Bloob" if on_words(p) else "drawing"
     return out
 
 
@@ -833,6 +836,41 @@ def open_to(posts, viewer, say=None):
     return out
 
 
+def on_it(words):
+    """Whether a pen has anything to be laid on in them (bloob_drawing's payload): a letter it can write, or their own picture."""
+    return any(words["frames"][0][k] for k in ("strokes", "photo"))
+
+
+def under_the_pen(post, me, side=None, answer=None):
+    """WHAT SOMEBODY DRAWS BACK ON, AS A DRAWING: (drawing, which side it is). A
+    paper has two sides, and it is the one they are LOOKING AT (`side`, as the
+    page they pressed on says it: "bloob" its words, "skribl" its drawing; nothing
+    said, the one in front). Words with nothing behind them are all there is,
+    whatever was said. Its words come as the pen's own lines (Skribl's
+    bloob_drawing), so nothing after this knows one from the other. (None, ...)
+    for what this person may not see, or that is not there.
+
+    WORDS THAT ARE JUST FOR THEIR MAKER are in no answer of anybody's: their
+    maker, looking at them, is given the drawing they are on. So is somebody
+    looking at words with not a letter a pen can write and no picture of them
+    (on_it): there is a drawing there to answer, and not an empty paper.
+
+    `answer`, what was drawn on it, as it is posted: then her song is data, to
+    post again with the two; and HER WORDS ARE LAID ON THE PAPER IT WAS DRAWN ON.
+    A Bloob's paper is as tall as its words, so a line more of hers, written while
+    somebody drew on them, made it another shape than theirs, and what they had
+    drawn could never be posted. Words taken back altogether are no longer there to
+    answer, as a drawing that is gone is not."""
+    from skribl import bloob_drawing, describe_posts, read_payload
+    sid, who = post.skribl_id, me.public_id
+    front = (describe_posts([sid], viewer_id=who).get(sid) or {}).get("front")
+    if front == "alone" or (side if side in ("bloob", "skribl") else "bloob" if front else "skribl") == "bloob":
+        got = bloob_drawing(sid, viewer_id=who, inline_media=answer is not None, on=(answer or {}).get("canvasSize"))
+        if answer is not None or front == "alone" or (got and on_it(got)):
+            return got, "bloob"
+    return read_payload(sid, viewer_id=who, inline_media=answer is not None), "skribl"
+
+
 def hands_said(posts, drawings, viewer):
     """WHAT A DRAW-BACK SAYS OF ITS HANDS (drawback.py; the walkthrough's
     mocks, choice 6, the owner's "all yes", Nov 19), for a page of posts:
@@ -888,7 +926,8 @@ def hands_said(posts, drawings, viewer):
             if pid not in seen:
                 seen.add(pid)
                 names.append(first_name(who.display_name))
-        out[p.id] = {"parts": [ms for _, ms in h], "total": sum(ms for _, ms in h),
+        # (Words drawn back on are a hand that says no time: a post keeps none.)
+        out[p.id] = {"parts": [ms for _, ms in h if ms], "total": sum(ms for _, ms in h),
                      # How many people the hands are, for a line with too many
                      # parts to say one by one (one gone counts as one more).
                      "people": len({pid for pid, _ in h if pid is not None}) + sum(1 for pid, _ in h if pid is None),
@@ -1115,11 +1154,10 @@ def cards(entries, viewer, words=True, aligned=False):
         # for a morning and is drawn back on now (hers, then his): its pen too.
         und = getattr(p, "undrawable", None)
         kind = (sk or {}).get("kind")
-        # NOT YET ON A BLOOB WITH NOTHING DRAWN BEHIND IT: its words faint
-        # under the pen are a piece of their own (FUTURE.md 6az), and until then
-        # the pen would open on an empty paper.
-        can_back = (e["kind"] == "p" and not down and sk is not None and not getattr(p, "two_hands", False) and sk.get("front") != "alone"
-                    and ((kind == "pad" and und not in ("pages", "hands"))
+        # AND A BLOOB, whatever is behind its words or is not (FUTURE.md 6az):
+        # they are faint under the pen as a drawing is (under_the_pen).
+        can_back = (e["kind"] == "p" and not down and sk is not None and not getattr(p, "two_hands", False)
+                    and (sk.get("front") is not None or (kind == "pad" and und not in ("pages", "hands"))
                          or (kind == "flip" and und in (None, "pages", "draw", "recolors"))))
         # AN ART POST (the map, part three): its head says its title where a
         # post's says its maker's name, with the gold Art pill beside it and
@@ -1336,21 +1374,21 @@ def register(bp, skribl_blueprint="skribl"):
     @bp.get("/p/<public_id>/drawback")
     @_rests(json_answer=True)
     def post_drawback(public_id):
-        """DRAW BACK, for the composer: the drawing to lay under the pen
-        ({payload, first}), open to the person signed in as a like asks
+        """DRAW BACK, for the composer: the drawing to lay under the pen, or the
+        words as one (under_the_pen; ?side= the side they are looking at, and
+        `side` the one it is), ({payload, first, side}), open to the person signed in as a like asks
         (reposts.quotable), one its maker lets them draw back on (Her say:
         open_to) and one that can be drawn back on (drawback.drawable);
         "drawback_gone", "drawback_closed" or "drawback_unsupported"
         otherwise. Only what Skribl would serve this viewer (read_payload)."""
-        from skribl import read_payload
         from .drawback import drawable
         from .reposts import quotable
         me = current_person()
         if me is None:
             return _json_error("signed_out", 401)
         on = quotable(me, "p", public_id) if 0 < len(public_id) <= 32 else None
-        original = (read_payload(on.post.skribl_id, viewer_id=me.public_id)
-                    if on is not None and on.post is not None and on.post.skribl_id else None)
+        original, side = (under_the_pen(on.post, me, request.args.get("side"))
+                          if on is not None and on.post is not None and on.post.skribl_id else (None, None))
         if original is None:
             return _json_error("drawback_gone", 404)
         # HER SAY: closed to them since the page they pressed was made (the
@@ -1359,10 +1397,10 @@ def register(bp, skribl_blueprint="skribl"):
             return _json_error("drawback_closed", 403)
         # TWO HANDS, THE FIRST STEP: one original and one answer (the
         # seventh answer), so a two-hands draw-back is not drawn back on yet.
-        why = "hands" if getattr(on.post, "two_hands", False) else drawable(original)
+        why = "hands" if getattr(on.post, "two_hands", False) else "words" if side == "bloob" and not on_it(original) else drawable(original)
         if why:
             return _json_error("drawback_unsupported", 400, why=why)
-        resp = jsonify({"payload": original, "first": first_name(on.owner.display_name), "own": on.owner.id == me.id})
+        resp = jsonify({"payload": original, "first": first_name(on.owner.display_name), "own": on.owner.id == me.id, "side": side})
         resp.headers["Cache-Control"] = "private, no-store"
         return resp
 
@@ -1600,7 +1638,7 @@ def register(bp, skribl_blueprint="skribl"):
             # never beside a quote or an older drawing.
             if quoting is not None or body.get("skribl") is not None:
                 return _json_error("one_drawing", 400)
-            joined, refusal = _drawing_back(me, body.get("draw_back"), body.get("payload"))
+            joined, refusal = _drawing_back(me, body.get("draw_back"), body.get("payload"), body.get("draw_back_side"))
             if refusal is not None:
                 return refusal
             body = dict(body, payload=joined["payload"])
@@ -1714,7 +1752,7 @@ def register(bp, skribl_blueprint="skribl"):
         return jsonify({"ok": True, "post": row.public_id, **({"bloob": made.bloob} if made.bloob else {}), **({"told": True} if made.post.told else {}),
                         "go": url_for("social.post_page", public_id=row.public_id, note=up, **sign)})
 
-    def _drawing_back(me, oid, payload):
+    def _drawing_back(me, oid, payload, side=None):
         """A draw-back's drawing and columns ({"payload", "columns"}), or a
         refusal: the post `oid` names, open to `me` as a like asks
         (reposts.quotable) and one its maker lets them draw back on (Her
@@ -1723,7 +1761,6 @@ def register(bp, skribl_blueprint="skribl"):
         they may see and one that can be drawn back on, and `payload` the
         strokes drawn on its shape."""
         import json
-        from skribl import read_payload
         from .drawback import all_points, drawable, hands, join, own, same_pages, same_shape, two_hands
         from .reposts import quotable
         if not isinstance(oid, str) or not (0 < len(oid) <= 32):
@@ -1735,11 +1772,14 @@ def register(bp, skribl_blueprint="skribl"):
             return None, _json_error("drawback_closed", 403)
         # Her photo and song as data, to post again with the two (the
         # author's background and music: the owner's yes, Nov 19).
-        original = read_payload(on.post.skribl_id, viewer_id=me.public_id, inline_media=True)
+        if not isinstance(payload, dict):
+            return None, _json_error("no_drawing", 400)
+        original, side = under_the_pen(on.post, me, side, payload)
+        words = side == "bloob"
         if original is None:
             return None, _json_error("drawback_gone", 404)
         # Something drawn, on any page (a Flip's answer may leave pages empty).
-        if not isinstance(payload, dict) or not all_points(payload):
+        if not all_points(payload):
             return None, _json_error("no_drawing", 400)
         # Whose drawing it is that can't be joined yet, so the composer can
         # say how to fix it (a picture of yours can come out; hers can't).
@@ -1763,14 +1803,15 @@ def register(bp, skribl_blueprint="skribl"):
         # WHOSE HANDS, AND HOW LONG EACH DREW (drawback.hands; the walkthrough's
         # mocks, choice 6): read from the two drawings before the join squeezes
         # hers, so the line can say "Drawn in 15 sec + 5 sec".
-        whose = hands(original, payload, getattr(on.post, "hands_json", None), on.owner.id, me.id)
+        # (Words say no time: a post keeps none of when they were written.)
+        whose = hands(original, payload, [[on.owner.id, 0]] if words else getattr(on.post, "hands_json", None), on.owner.id, me.id)
         columns = {"is_drawback": True, "drawn_on_id": on.post.id, "drawn_on_owner_id": on.owner.id,
                    "hands_json": json.dumps(whose)}
         joined = join(original, payload)
         # WHAT HE ADDED, CUT CLOSE (the answers line's tile: AnswerTile), kept
         # whichever way the draw-back is.
         tile = _tile_picture(payload.get("thumbnailTile"))
-        if not two_hands():
+        if words or not two_hands():
             return {"payload": joined, "columns": columns, "tile": tile}, None
         # TWO HANDS (the owner's switch is on: drawback.two_hands): his
         # strokes alone, on her paper, resting on a picture of his lines

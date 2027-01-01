@@ -1034,11 +1034,12 @@
     go.addEventListener('click', function (ev) {
       ev.preventDefault();
       ev.stopPropagation();
+      var up = sideUp(go);      // (before it goes: away)
       away();
       var open = function () {
         if (window.SocialComposer && window.SocialComposer.drawBack) {
           window.SocialComposer.drawBack({ id: go.getAttribute('data-drawback'), first: go.getAttribute('data-drawback-first'),
-                                           own: go.hasAttribute('data-drawback-own'), from: pen });
+                                           own: go.hasAttribute('data-drawback-own'), side: up, from: pen });
         }
       };
       if (!box.classList.contains('is-immersive')) { open(); return; }
@@ -1167,13 +1168,19 @@
 
   /* DRAW BACK (the owner's "All yes", Nov 19): the row's pen opens the
      composer, and the Pad over it with the drawing faint under the pen
-     (compose.js drawBack). */
+     (compose.js drawBack). WHAT SOMEBODY DRAWS ON IS WHAT THEY ARE LOOKING AT
+     (FUTURE.md 6az): a paper with two sides says which is up, "bloob" its words
+     or "skribl" its drawing; '' where it has the one. */
+  function sideUp(from) {
+    var root = from.closest('[data-post], .post-page'), n = root && root.querySelector('.post-art [data-skribl-name], .post-art [data-skribl-words]');
+    return !n ? '' : n._two ? n._two.side() : n.matches('[data-front], [data-skribl-words]') ? 'bloob' : 'skribl';
+  }
   doc.addEventListener('click', function (e) {
     var d = e.target.closest('[data-drawback]');
     if (!d || !window.SocialComposer || !window.SocialComposer.drawBack) return;
     e.preventDefault();
     window.SocialComposer.drawBack({ id: d.getAttribute('data-drawback'), first: d.getAttribute('data-drawback-first'),
-                                     own: d.hasAttribute('data-drawback-own'), from: d });
+                                     own: d.hasAttribute('data-drawback-own'), side: sideUp(d), from: d });
   });
   doc.addEventListener('click', function (e) {
     var b = e.target.closest('[data-repost-menu]');

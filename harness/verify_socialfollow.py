@@ -2462,9 +2462,9 @@ with sync_playwright() as p:
             st_new, text_new = c16._req("GET", "/home/new?show=moving&since=")
             new16 = json.loads(text_new) if st_new == 200 else {}
             check("on Home, Moving is the pill's third: a tap shows its drawings in its order, with its one quiet line over"
-                  " them (\"Drawings people drew back on most this week.\"), and keeps the pick, so Home opens on Moving",
+                  " them (\"What people drew back on most this week.\"), and keeps the pick, so Home opens on Moving",
                   [name16.get(x, "other") for x in shown["order"]] == ["big", "sams", "tie", "mid"]
-                  and shown["note"] == "Drawings people drew back on most this week." and not shown["noneShown"]
+                  and shown["note"] == "What people drew back on most this week." and not shown["noneShown"]
                   and kept16 == [("moving",)] and reopened and reopened["pressed"] == "Moving",
                   json.dumps({"shown": shown, "kept": kept16, "reopened": reopened and reopened["pressed"]}))
             check("Flows plays Moving, its chip saying so, in Moving's order; nothing comes in above Moving (it is an order,"

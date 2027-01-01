@@ -2377,6 +2377,13 @@ stays a sleep.
   again, on a weak signal, and with no motion wanted. Ink is counted where it is
   painted: none under the button, every dot of it back once it is written.
   BLOOBFRONT_ONLY=<n>[,<m>], a part makes the posts it wants; BLOOBFRONT_ENGINE.
+  AND DRAWING BACK ON ONE, `verify_bloobback.py`: her words written out on the
+  server against the page's own, point for point and as painted; which side is
+  under the pen; the answer, hers and then theirs, and what becomes of it when
+  she changes her words or takes them back; words no pen can write; somebody
+  doing it on a phone, from Home and back to it; the pill and its button off the
+  words; what every place calls it; and how many lines a tile says.
+  BLOOBBACK_ONLY=<n>[,<m>]; BLOOBBACK_ENGINE.
   AND READING THEM, `verify_bloobread.py`: on a post, Home, BloobToob, in full
   screen and on the page a link opens: who has the second tab at all, the ink
   against what was typed, letter for letter, a song longer than its paper, what

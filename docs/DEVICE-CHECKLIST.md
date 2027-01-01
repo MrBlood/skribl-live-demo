@@ -1200,6 +1200,17 @@ the row under the drawing.
 - [ ] Flip: write on its Bloob with no page drawn → Post is there.
 - [ ] Signed out, Make a drawing → Bloob. Write, Add to a post, Post → "Post your Bloob?". Sign in → it's there.
 
+## Drawing back on a Bloob (Jan 1)
+
+- [ ] Home, a Bloob that's only words: there is a pen under it now. Press it → the Pad opens with the words faint, where the card had them, and the top says whose they are.
+- [ ] Draw a line right over a letter, Undo → the letter is as it was. Draw again, Done → the little one writes the words out, about as fast as you read them, and then your line.
+- [ ] Post → its page plays the same, and its button has both names. Home: it rests with the words dark and your line.
+- [ ] One with words and a drawing: press the pen with the drawing up → the drawing is under it. ×. Touch the name, then the pen → the words are. Each keeps what you began on it.
+- [ ] A long one → you see the start of it, fading at the foot; the line at the top folds away by itself after a moment, and its round button is at the bottom left, not on a word.
+- [ ] One in the evening → day paper, the words on it, and any ink shows.
+- [ ] The Gallery: under a Bloob, your name and "3 lines". Under a drawing, how long it took, as before.
+- [ ] Have somebody draw back on yours → Activity says "drew back on your Bloob", and so does the nudge on your phone.
+
 ## A draw-back rests sharp (Dec 31)
 
 - [ ] Home: a draw-back at rest is as crisp as it is after you play it.

@@ -72,7 +72,7 @@
 {#- MOVING'S ONE QUIET LINE (Draw-backs on Home, the mock's 8): what Moving
     is, said once over its drawings, inside the swap so it fades with them;
     none over nothing (an empty Moving says its own words, below). #}
-<p class="db-mv-note" data-moving-note{% if show != 'moving' or not cards %} hidden{% endif %}>Drawings people drew back on most this week.</p>
+<p class="db-mv-note" data-moving-note{% if show != 'moving' or not cards %} hidden{% endif %}>What people drew back on most this week.</p>
 <div class="feed" data-feed data-more="{{ url_for('social.feed_more') }}" data-new="{{ url_for('social.home_new_route') }}" data-feed-top="{{ top or '' }}">
   {% for c in cards %}{% if c.extra %}{{ feed_extra(c.extra) }}{% else %}{{ post_card(c) }}{% endif %}{% endfor %}
 </div>

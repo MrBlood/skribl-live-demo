@@ -74,8 +74,9 @@ def describe_posts(public_ids, *, viewer_id=None):
     wrapping paper, for skribl_inline(wrap=...), `comes_off`: how that
     paper comes off, `sharp`: whether it has its sharp picture,
     `bloob`: whether there is something on its back for this viewer,
-    `name_at`: where its maker's name stands on it, `front` and `says`: whether
-    its words are the side people meet first, and how they begin, and `told` and
+    `name_at`: where its maker's name stands on it, `front`, `says` and `lines`:
+    whether its words are the side people meet first, how they begin, and how
+    many lines they are, and `told` and
     `inks`: what it shows, for somebody who can't see it.
 
     wrap        None where the drawing is wrapped in no paper (or the paper's
@@ -129,6 +130,10 @@ def describe_posts(public_ids, *, viewer_id=None):
     says        how the words of such a post begin, on one line, some 280
                 letters at most; None for any other. For somebody who can't see
                 its picture: skribl.heard says it.
+
+    lines       how many lines the words of such a post stand in, as its picture
+                shows them, for a tile to say where a drawing's says how long it
+                took ("3 lines"); None for any other.
 
     told, inks  what it shows, for somebody who can't see it (telling.py):
                 the few words its maker wrote, or None; and the colors it is
@@ -230,14 +235,14 @@ def describe_posts(public_ids, *, viewer_id=None):
         q = q.add_columns(*words).outerjoin(SkriblPostBloob, SkriblPostBloob.post_id == SkriblPost.id)
     rows = q.options(sa.orm.defer(SkriblPost.payload_json)).filter(SkriblPost.public_id.in_(ids)).all()
     def item(r):
-        who, place, front, begins, comes = r[-len(words):] if words else (None,) * 5
+        who, place, front, begins, comes, lines = r[-len(words):] if words else (None,) * 6
         shown, front = bloob_shown(r[0], who, viewer_id), in_front(who, front)
         return dict(r[0].feed_dict(), ground=_ground(r[1]), on_photo=bool(r[2]) and not front,      # (words in front stand on paper)
                     wrap=_wrap(r[3:8]) if paper else None,
                     comes_off=r[8] if paper and r[3] is not None and r[8] in PAPER_OFF else None,
                     sharp=bool(r[-1 - len(words)]) if sharp else False,
                     bloob=shown, name_at=place_of(place) if shown else None,
-                    front=front, says=says(begins) if front else None, picture_ground=GROUNDS.get(comes) if front == "bloob" else None,
+                    front=front, says=says(begins) if front else None, lines=lines if front else None, picture_ground=GROUNDS.get(comes) if front == "bloob" else None,
                     told=r[0].told or None, inks=r[0].inks)
     return {r[0].public_id: item(r) for r in rows if r[0].visible_to(viewer_id)}
 

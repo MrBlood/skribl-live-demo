@@ -343,6 +343,7 @@ BATCHES = [
     ["verify_bloobdoor.py"],               # measures -- a first frame against the last, dot for dot; words going to mist, read at every frame; files held back
     ["verify_sharpback.py"],               # measures -- a picture at rest laid on the end of its play; a page left still
     ["verify_bloobfront.py"],              # measures -- a paper turned over, read at every frame; ink counted as it is painted
+    ["verify_bloobback.py"],               # measures -- words faint under a pen, painted; a pill that folds; an editor's frame waited for
     ["verify_bloobpaper.py"],              # measures -- a lower edge under a finger, and gliding as a line is written, read at every frame
     ["verify_bloobpost.py"],               # measures -- the site in a browser: a glide's own clock, painted ink, a keyboard stood in on the page over a frame
     ["verify_bloobread.py"],               # measures -- the same, where a post is watched: ink against what was typed, a tab's edge at three densities, a page held up

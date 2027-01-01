@@ -361,7 +361,7 @@ Play {{ name|first_name }}’s {{ 'Flip' if sk and sk.kind == 'flip' and what ==
     answered first, then where it began; each name its own post, the
     family one step up at a time from there. Cards keep the short line. #}
 {% macro drawn_on(c, start=none) -%}
-<span class="post-on">{% if c.drawn_on.gone %}Drew back on a drawing{% elif c.drawn_on.own %}Drew back on <a class="post-on-who" href="{{ c.drawn_on.url }}">their own drawing</a>{% else %}Drew back on <a class="post-on-who" href="{{ c.drawn_on.url }}">{{ c.drawn_on.first }}’s</a>{% endif %}
+<span class="post-on">{% if c.drawn_on.gone %}Drew back on a {{ c.drawn_on.what }}{% elif c.drawn_on.own %}Drew back on <a class="post-on-who" href="{{ c.drawn_on.url }}">their own {{ c.drawn_on.what }}</a>{% else %}Drew back on <a class="post-on-who" href="{{ c.drawn_on.url }}">{{ c.drawn_on.first }}’s</a>{% endif %}
 {%- if start and not c.drawn_on.gone %}<span class="post-on-sep"> · </span>started with <a class="post-on-who" href="{{ start.url }}">{{ start.first }}’s</a>{% endif %}</span>
 {%- endmacro %}
 
