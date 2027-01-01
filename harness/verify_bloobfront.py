@@ -289,7 +289,7 @@ with sync_playwright() as pw:
         check("inside a post, Add with nothing there says what is missing, of the side that is up", a == ["Write something first, then Add", True] and c == ["Draw something first, then Add", True], json.dumps([a, c]))
         s.ctx.close()
 
-    SIDE = """() => { const q = (s) => document.querySelector(s), o = q('#postOver'), r = (e) => { const c = e.getBoundingClientRect(); return [c.left, c.top, c.right, c.bottom]; }, v = (e) => !!e && e.getClientRects().length > 0;
+    SIDE = """() => { const q = (s) => document.querySelector(s), o = q('#postOver'), r = (e) => { const c = e.getBoundingClientRect(); return [c.left, c.top, c.right, c.bottom]; }, v = (e) => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden';
       return { front: bloob.front(), button: v(o), says: v(o) ? o.querySelector('b').textContent : null, label: v(o) ? o.getAttribute('aria-label') : null, words: !!q('.post-words') && !q('.post-words').hidden, name: v(q('#postName')) ? q('#postName').getAttribute('aria-label') : null,
         at: v(o) ? r(o.firstElementChild) : null, pic: r(q('#postPreview')), wide: document.documentElement.clientWidth, appear: (q('#postComesLabel') || {}).textContent, hint: q('#postItsBloobHint').textContent, wrap: v(q('#postChoice-wrap')), kept: (bloob.kept() || {}).front || null }; }"""
 
@@ -333,13 +333,13 @@ with sync_playwright() as pw:
         s.over()
         y = s.pg.evaluate(SIDE)
         s.pg.evaluate("() => document.querySelector('#postItsBloobSeg [data-who=me]').click()")
-        s.pg.wait_for_function("() => document.querySelector('.post-words').hidden && !document.getElementById('postPreview').getAnimations().length")
+        s.pg.wait_for_function("() => document.querySelector('.post-words').hidden && !document.getElementById('postPreview').getAnimations().length && !document.getElementById('postOver').getAnimations().length")
         z = s.pg.evaluate(SIDE)
         s.pg.evaluate("() => document.querySelector('#postItsBloobSeg [data-who=all]').click()")
         s.pg.wait_for_function("() => !document.querySelector('.post-words').hidden && !document.getElementById('postPreview').getAnimations().length")
         w_ = s.pg.evaluate(SIDE)
         check("its words put in front, nothing wraps what shows before Play; the drawing in front again, it can be", y["front"] == "bloob" and y["words"] and was and not y["wrap"] and not w_["wrap"], json.dumps([was, y["wrap"], w_["wrap"]]))
-        check("just for its maker, they are in front of nobody: the paper is turned back, and nothing asks which side; for everybody again, they are where they were", z["front"] == "skribl" and not z["button"] and not z["words"] and w_["front"] == "bloob" and w_["button"] and w_["words"], json.dumps([z, w_]))
+        check("just for its maker, they are in front of nobody: the paper is turned back, and nothing asks which side, nor does the picture move for it; for everybody again, they are where they were", z["front"] == "skribl" and not z["button"] and not z["words"] and z["pic"] == y["pic"] and w_["front"] == "bloob" and w_["button"] and w_["words"], json.dumps([z, w_]))
         # JUST FOR THEIR MAKER, AND THEN THE DRAWING IS GONE: they are all there is to post, and that is said.
         s.pg.evaluate("() => { document.querySelector('#postItsBloobSeg [data-who=me]').click(); SkriblPostSheet.current.close(); }")
         s.pg.wait_for_timeout(700)
