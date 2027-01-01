@@ -94,11 +94,13 @@
     });
     // (The room over the first line is the room under the last.)
     var first = lines[0], last = lines[lines.length - 1];
-    return { page: as.page, cap: cap, ink: as.pens[0] && as.pens[0][0], strokes: all, lines: lines, ms: T0, tall: Math.max(H, last.y + DOWN * cap + Math.max(0, first.y - UP * cap)) };
+    return { page: as.page, cap: cap, ink: as.pens[0] && as.pens[0][0], strokes: all, lines: lines, ms: T0, free: as.free || 0, tall: Math.max(H, last.y + DOWN * cap + Math.max(as.free || 0, first.y - UP * cap)) };
   }
   function front(as) {
     var cap = as.cap, n = as.lines.length, up = n ? Math.min(as.lines[0].y - UP * cap - EDGE * as.page[0], as.lines[n - 1].y + DOWN * cap + FOOT * as.page[0] - as.page[1]) : 0;
-    return up > 0 ? Object.assign({}, as, { lines: as.lines.map(function (r) { return Object.assign({}, r, { y: r.y - up }); }) }) : as;
+    as = up > 0 ? Object.assign({}, as, { lines: as.lines.map(function (r) { return Object.assign({}, r, { y: r.y - up }); }) }) : as;
+    // (Longer than their paper, they go up it as they are written, and leave its foot free all the way: what rises there at their end is on no word.)
+    return n && as.lines[n - 1].y + DOWN * cap + FOOT * as.page[0] > as.page[1] + 1 ? Object.assign({}, as, { free: FOOT * as.page[0] }) : as;
   }
   function picture(page, wide, draw) {
     var c = doc.createElement('canvas'), x = c.getContext('2d'), w = page[0], h = page[1], g;

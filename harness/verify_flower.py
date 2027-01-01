@@ -200,8 +200,11 @@ with sync_playwright() as pw:
                 else:
                     R.append(e.open())
                     was = e.pg.evaluate("() => scrollY")
-                    e.pg.mouse.move(200, 200)
-                    e.pg.mouse.wheel(0, -140)
+                    if MINE:
+                        e.pg.mouse.move(200, 200)
+                        e.pg.mouse.wheel(0, -140)
+                    else:      # (another engine's phone has no wheel, and no finger that can be asked for: what one says as it moves, and the page moved)
+                        e.pg.evaluate("() => { document.body.dispatchEvent(new Event('touchmove', { bubbles: true })); window.scrollBy(0, -140); }")
                     e.pg.wait_for_function("(y) => scrollY < y - 100", arg=was)
                     e.still()
                     moved = [round(e.pg.evaluate(WHERE)["R"] - R[1]["R"], 1), round(e.pg.evaluate("() => scrollY") - was)]

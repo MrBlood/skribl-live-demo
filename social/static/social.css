@@ -3065,30 +3065,37 @@ a.post-face { text-decoration: none; }
    itself, and the pen's purple on it is 1.23:1 (dark 1.55), a wave nobody
    sees. */
 .ic .db-line { stroke: var(--brand); }
-.db-end .db-go .db-line { stroke: currentColor; }
+:is(.db-end, .wd-end) .db-go .db-line { stroke: currentColor; }
 /* WHEN A REPLAY ENDS (Draw back; posts.js): "Watch again" and Draw back at
    the drawing's foot, in its own box, the box's replay button aside, 44px each, rising 8px as
    they fade in (a fade alone under Reduce Motion). Watch again in the play
-   button's own dress; Draw back the action's fill, white on it (5.33:1). */
-.db-end {
+   button's own dress; Draw back the action's fill, white on it (5.33:1).
+   .wd-end, the same in the foot of a Bloob that has written itself out (its words in front), on its words' own paper: beside its maker's name there is
+   room for one (posts.js). */
+:is(.db-end, .wd-end) {
   position: absolute; left: 0; right: 0; bottom: 12px; z-index: 6; display: flex; justify-content: center; gap: 8px;
   opacity: 0; transform: translateY(8px); transition: opacity .22s ease, transform .22s ease; pointer-events: none;
 }
-.db-end.is-up { opacity: 1; transform: none; pointer-events: auto; }
-.db-end button {
+:is(.db-end, .wd-end).is-up { opacity: 1; transform: none; pointer-events: auto; }
+:is(.db-end, .wd-end) button {
   display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px;
   font: 650 15px/1.2 var(--font); cursor: pointer; white-space: nowrap;   /* the box's own face is the player's */
 }
-.db-end .db-again { background: var(--card); color: var(--accent-ink); box-shadow: 0 0 0 0.5px rgba(20, 23, 29, 0.14), 0 1px 2px rgba(10, 6, 30, 0.16); }
-.db-end .db-go { background: var(--fill); color: var(--on-fill); box-shadow: var(--fill-drop); }
-.db-end .ic { width: 18px; height: 18px; }
-.db-end button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+:is(.db-end, .wd-end) .db-again { background: var(--card); color: var(--accent-ink); box-shadow: 0 0 0 0.5px rgba(20, 23, 29, 0.14), 0 1px 2px rgba(10, 6, 30, 0.16); }
+:is(.db-end, .wd-end) .db-go { background: var(--fill); color: var(--on-fill); box-shadow: var(--fill-drop); }
+:is(.db-end, .wd-end) .ic { width: 18px; height: 18px; }
+:is(.db-end, .wd-end) button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .db-ended .skribl-inline-play { visibility: hidden; }
-@media (prefers-reduced-motion: reduce) { .db-end { transform: none; } }
+.wd-end.has-name { justify-content: flex-start; left: 12px; }
+@media (prefers-reduced-motion: reduce) { :is(.db-end, .wd-end) { transform: none; } }
 /* On a slide a tall drawing is narrower than the two pills are side by side (282px of it on the owner's phone, and 288 of them): a little less air in
    each and they stand in it whole; where it is narrower still, one stands over the other. */
 .wt-slide .db-end { flex-wrap: wrap; }
-.wt-slide .db-end button { padding: 0 13px; }
+.wt-slide :is(.db-end, .wd-end) button { padding: 0 13px; }
+/* On a paper narrower than the two (posts.js `place`): less air, and then the one. */
+:is(.db-end, .wd-end).is-snug { gap: 6px; }
+:is(.db-end, .wd-end).is-snug button { gap: 6px; padding: 0 10px; }
+:is(.db-end, .wd-end).is-one .db-again { display: none; }
 /* IN A POST'S FULL SCREEN DRAW BACK RISES ALONE (the W8 mock's A and its
    second pick; the owner's "All yes", Dec 18; lib/postfull.js puts the box in
    .is-immersive). The band's Restart and Play are the end's Watch again, so
@@ -3100,7 +3107,7 @@ a.post-face { text-decoration: none; }
    the tap or the key that brings the band back brings it too. On a post's
    own page the pill is there only while it is full screen (posts.js): the
    page says Draw back once, in the bar, lit. */
-.skribl-inline.is-immersive .db-end .db-again { display: none; }
+.skribl-inline.is-immersive .db-end .db-again, .skribl-inline.is-immersive .wd-end { display: none; }
 .skribl-inline.is-immersive .db-end { transition: opacity .35s cubic-bezier(0.4, 0, 0.2, 1), transform .22s ease; }
 .chrome-asleep .skribl-inline.is-immersive .db-end.is-up { opacity: 0; pointer-events: none; }
 
@@ -3147,6 +3154,9 @@ a.post-face { text-decoration: none; }
      came to rest with its first plate on the screen's edge (the walkthrough,
      Nov 19: at three draw-backs, 0 from the edge where the page keeps 16). */
   scroll-padding-inline: 16px;
+  /* And what stands over its tiles, and the words only heard, is held by the row: held by the page, four draw-backs made the page wider than the phone, and
+     everything that stands at its foot went with it (live until Jan 1). */
+  position: relative;
 }
 .db-row::-webkit-scrollbar { display: none; }
 .db-tile { flex: none; width: 132px; display: flex; flex-direction: column; gap: 4px; color: var(--ink);
