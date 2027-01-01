@@ -414,10 +414,17 @@ def bloob_shown(post, who, viewer_id):
 
 def columns():
     """A card's columns of a post's words, for a query that has joined them: who they are for, where a name stands on them, which side is in front, and
-    of those in front how they begin. Never the words of any that are not in front: nobody is shown those before they turn the paper over."""
+    of those in front how they begin and by what way they came. Never the words of any that are not in front: nobody is shown those before they turn the
+    paper over."""
     b, fronts = SkriblPostBloob, fronts_ready()
     return (b.who.label("who"), (b.place if places_ready() else sa.null()).label("place"), (b.front if fronts else sa.null()).label("front"),
-            (sa.case((b.front.is_not(None), sa.func.substr(b.text, 1, 2 * SAID)), else_=None) if fronts else sa.null()).label("begins"))
+            (sa.case((b.front.is_not(None), sa.func.substr(b.text, 1, 2 * SAID)), else_=None) if fronts else sa.null()).label("begins"),
+            (sa.case((b.front.is_not(None), b.doc_json["comes"].as_string()), else_=None) if fronts else sa.null()).label("comes"))
+
+
+#: WHAT A PICTURE OF WORDS IN FRONT STANDS ON, where that is not the drawing's own ground: the evening's sky, as it is once it is night
+#: (lib/evening.js `edge` at 1; verify_bloobfront holds the two together). A CSS background, for a host that puts a card in a box of another shape.
+GROUNDS = {"evening": "linear-gradient(rgb(21,15,62),rgb(36,24,100) 56%,rgb(59,38,150))"}
 
 
 def in_front(who, front):

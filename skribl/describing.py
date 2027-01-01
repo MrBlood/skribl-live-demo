@@ -50,7 +50,7 @@ from .creation import _installed_media_store
 from .mediameta import STRIPPED, strip_payload
 from .storage import _MEDIA_LABEL_RE, KEY_RE, is_data_url
 from .validation import _iter_media_items
-from .bloobs import bloob_shown, bloobs_ready, columns as bloob_columns, in_front, place_of, says
+from .bloobs import GROUNDS, bloob_shown, bloobs_ready, columns as bloob_columns, in_front, place_of, says
 from .models import (SkriblPost, SkriblPostBloob, SkriblPostPaper, SkriblPostPicture, SkriblView, apply_feed_filter,
                      normalise_user_id, session)
 from .papers import (GROUND_RE, PAPER_OFF, paper_draws_ready, paper_off_ready, paper_rest_ready, paper_tune_ready,
@@ -137,6 +137,10 @@ def describe_posts(public_ids, *, viewer_id=None):
                 play fills them in). Heard, never shown: skribl.heard(item,
                 "Theo's drawing") says them as a player does, for
                 skribl_inline(told=..., label=...).
+    picture_ground  what the picture of words in front stands on, where
+                that is not the drawing's own ground: a CSS background (the
+                evening's sky, a gradient), for a host's box of another
+                shape round it. None: `ground`, as ever
 
     ground      as the player paints a drawing's first page (inlineplayer.js:
                 frames[0]'s background colour, else the payload's own, the
@@ -226,14 +230,14 @@ def describe_posts(public_ids, *, viewer_id=None):
         q = q.add_columns(*words).outerjoin(SkriblPostBloob, SkriblPostBloob.post_id == SkriblPost.id)
     rows = q.options(sa.orm.defer(SkriblPost.payload_json)).filter(SkriblPost.public_id.in_(ids)).all()
     def item(r):
-        who, place, front, begins = r[-len(words):] if words else (None,) * 4
+        who, place, front, begins, comes = r[-len(words):] if words else (None,) * 5
         shown, front = bloob_shown(r[0], who, viewer_id), in_front(who, front)
         return dict(r[0].feed_dict(), ground=_ground(r[1]), on_photo=bool(r[2]),
                     wrap=_wrap(r[3:8]) if paper else None,
                     comes_off=r[8] if paper and r[3] is not None and r[8] in PAPER_OFF else None,
                     sharp=bool(r[-1 - len(words)]) if sharp else False,
                     bloob=shown, name_at=place_of(place) if shown else None,
-                    front=front, says=says(begins) if front else None,
+                    front=front, says=says(begins) if front else None, picture_ground=GROUNDS.get(comes) if front == "bloob" else None,
                     told=r[0].told or None, inks=r[0].inks)
     return {r[0].public_id: item(r) for r in rows if r[0].visible_to(viewer_id)}
 
