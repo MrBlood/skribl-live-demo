@@ -804,3 +804,13 @@ jobs:
         with: { python-version: "3.12" }
       - run: harness/lab/iphone/paper.sh
 
+  # The screen stays on while a drawing plays (Jan 1): what Apple's own iPhone answers to a page that asks, in a tap and with nobody's.
+  iphone-awake:
+    if: contains(github.event.head_commit.message, '[iphone-awake]')
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
+        with: { python-version: "3.12" }
+      - run: git fetch --depth=1 origin cal/screen-on && git worktree add /tmp/site FETCH_HEAD && harness/lab/iphone/awake.sh
