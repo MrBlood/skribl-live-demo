@@ -992,9 +992,9 @@
      editor over the page. */
   /* AND WHEN A BLOOB HAS WRITTEN ITSELF OUT (its words in front; FUTURE.md 6az), the same, in the foot its paper leaves free, so nothing lies on a word.
      Where its maker's name stands there too there is room for one: Draw back on a card, Watch again on its own page, whose bar has the other. In full
-     screen nothing rises: a tap writes them out again, and the band is there. */
+     screen they are put by (social.css): the band is there, and they are once it is closed. */
   doc.addEventListener('skribl:ended', function (e) { ended(e.target); });
-  doc.addEventListener('skribl:written', function (e) { if (!e.target.classList.contains('is-immersive')) ended(e.detail.box, true); });
+  doc.addEventListener('skribl:written', function (e) { ended(e.detail.box, true); });
   function ended(box, words) {
     var art = box && box.closest ? box.closest('.post-art') : null;
     var root = art && art.closest('[data-post], .post-page');
