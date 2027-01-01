@@ -9314,8 +9314,12 @@ the drawing is described once it is turned to. A tile of one doesn't say how lon
 room their paper leaves there. Written signed out, Make asks "Post your Bloob?", and it is there when they have come in. In the Studio a piece that is only words so far stands as its words, is called one
 ("Bloob", and when it was begun, until it is named), says Keep writing, and is released from there (`list_drafts`' `line.words`).
 
-**A paper's edge is what is on it.** A post's box keeps a pixel round its picture, in the paper's own color, so in Evening there was a light frame round the night, a white one on a dark page. The box wears
-the night there now (lib/evening.js `edge`), with a drawing in front as well; and one that rests with its words in front runs to its edge itself.
+**A paper's edge is what is on it.** A post's box keeps a pixel round its picture, in the paper's own color, so in Evening there was a light frame round the night, a white one on a dark page. Its ground is
+the sky itself there now, hour by hour (lib/evening.js `edge`), with a drawing in front as well; and one that rests with its words in front runs to its edge itself.
+
+**In the Gallery** one posted as art hangs among the drawings from the first day, with a title and its maker's name; a tap opens it, and it writes itself. A tile is another shape than its picture, and what
+shows over and under it is what the picture stands on: the paper, or in the evening its sky (Skribl's `picture_ground`; `_gallery.html` `plate_ground`), on a tile, a quote and a list's small picture alike.
+The box of one that plays is told of its drawing's own ground (`_post.html` `own_ground`), since a name can make it day.
 
 **Drawing back** is on the drawing behind, where there is one, as on any; there is no pen on a Bloob alone until its own piece (the fifth).
 
