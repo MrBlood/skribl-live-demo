@@ -304,17 +304,18 @@ with sync_playwright() as pw:
                   x["front"] == "bloob" and x["button"] and x["says"] == "Bloob" and x["words"] and x["name"] == "See what Juno drew" and x["kept"] is None, json.dumps(x))
             o, p = x["at"], x["pic"]
             check(f"{where}: ...the button is round, a finger's size, beside the picture and over none of it, and both are whole", abs((o[2] - o[0]) - (o[3] - o[1])) < 1 and o[2] - o[0] >= 44 and o[2] <= p[0] and o[0] >= 0 and p[2] <= x["wide"] and p[2] - p[0] > 150, json.dumps([o, p]))
-            # THE PAPER TURNED OVER, heard at every frame.
-            s.pg.evaluate("""() => { window.T3 = []; const f = document.getElementById('postPreview'), w = document.querySelector('.post-words'); let t0 = null; requestAnimationFrame(function go(t) { const a = f.getAnimations()[0], m = new DOMMatrix(getComputedStyle(f).transform); T3.push([m.m11, w.hidden, !!a]); if (T3.length < 90) requestAnimationFrame(go); });
-              document.getElementById('postOver').click(); }""")
-            s.pg.wait_for_function("() => T3.length >= 90")
-            t = s.pg.evaluate("() => T3")
+            # THE PAPER TURNED OVER, each half of it held, and looked at from its beginning to its end.
+            t = s.pg.evaluate("""async () => { const f = document.getElementById('postPreview'), w = document.querySelector('.post-words'), out = [], wait = (p) => new Promise((ok) => (function go() { const v = p(); if (v) ok(v); else setTimeout(go, 4); })());
+              document.getElementById('postOver').click();
+              for (let half = 0; half < 2; half++) { const a = await wait(() => f.getAnimations().find((x) => !x.__seen)); a.__seen = true; a.pause(); const end = a.effect.getComputedTiming().endTime;
+                for (let k = 0; k <= 10; k++) { a.currentTime = end * k / 10.01; out.push([half, new DOMMatrix(getComputedStyle(f).transform).m11, w.hidden]); }
+                a.finish(); }
+              await wait(() => !f.getAnimations().length); out.push([2, new DOMMatrix(getComputedStyle(f).transform).m11, w.hidden]); return out; }""")
             y = s.pg.evaluate(SIDE)
-            moving = [v for v in t if v[2]]
-            swap = next((i for i, v in enumerate(t) if v[1]), 0)
-            near = min(t[max(0, swap - 1)][0], t[swap][0])
+            m = [[v[1] for v in t if v[0] == h] for h in (0, 1)]
             check(f"{where}: pressed, the paper turns over: it is never seen from behind, and one side gives way to the other on its edge",
-                  len(moving) > 8 and min(v[0] for v in t) >= -.001 and min(v[0] for v in t) < .5 and near < .6 and abs(t[-1][0] - 1) < .001, json.dumps([len(moving), round(min(v[0] for v in t), 3), swap, round(near, 3), t[-1]]))
+                  min(m[0] + m[1]) >= -.001 and m[0] == sorted(m[0], reverse=True) and m[1] == sorted(m[1]) and m[0][0] > .99 and m[0][-1] < .05 and m[1][0] < .05 and m[1][-1] > .99 and abs(t[-1][1] - 1) < .001
+                  and [{v[2] for v in t if v[0] == h} for h in (0, 1, 2)] == [{False}, {True}, {True}], json.dumps([[round(v, 2) for v in x] for x in m] + [t[-1]]))
             check(f"{where}: ...and then the drawing is in front, and everything on the sheet says so", y["front"] == "skribl" and y["says"] == "Drawing" and not y["words"] and y["kept"] == "skribl" and y["name"] == "Read what Juno wrote" and x["label"] != y["label"]
                   and x["appear"].startswith("Your drawing appears") and y["appear"].startswith("Words appear") and "first" in x["hint"] and "first" not in y["hint"], json.dumps([y, x["appear"], x["hint"]]))
             if where == "a phone":
