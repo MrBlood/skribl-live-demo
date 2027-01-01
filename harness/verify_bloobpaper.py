@@ -116,10 +116,17 @@ with sync_playwright() as p:
             check(f"{where}: {tall}px tall from its first frame, right under the bar, {units} of the drawing's own across, and as tall as its words from here",
                   max(abs(x - y) for x, y in zip(first, last)) <= 1 and abs(last[3] - tall) <= 1 and 0 <= at["top"] <= 24 and at["units"][0] == units and at["grows"] == 1 and at["edge"] and at["scroll"] == 0, json.dumps([first, last, at]))
             s.ctx.close()
-        s, _h = opened(b, viewport={"width": 1280, "height": 620})      # (a low window, which would begin a drawing in another shape)
-        at = s.pg.evaluate(AT)
-        check("a low window's is as wide in its own units as any computer's, and all of it is in the window", at["units"][0] == 816 and at["y"] + at["tall"] < 620 - 60, json.dumps(at))
-        s.ctx.close()
+        # (Two low windows, which would each begin a drawing in another shape.)
+        for where, kw, units, high in (("a low phone", dict(PHONE, viewport={"width": 375, "height": 600}), 531, .678), ("a low window on a computer", {"viewport": {"width": 1280, "height": 620}}, 816, .35)):
+            s, held = opened(b, hold=True, **kw)
+            s.pg.wait_for_function("() => document.documentElement.classList.contains('skribl-fit') && performance.getEntriesByName('first-contentful-paint').length > 0", polling=30)
+            first = s.pg.evaluate(box)
+            held.go()
+            ready(s)
+            last, at = s.pg.evaluate(box), s.pg.evaluate(AT)
+            check(f"{where}: as wide in its own units as any other's, and as tall for its width, from its first frame, with all of it in the window",
+                  at["units"][0] == units and abs(first[3] / first[2] - high) < .01 and at["y"] + at["tall"] < kw["viewport"]["height"] - 60 and max(abs(x - y) for x, y in zip(first, last)) <= 1, json.dumps([first, last, at]))
+            s.ctx.close()
 
     @part(2)
     def _():
@@ -146,6 +153,12 @@ with sync_playwright() as p:
             write(s, "\n" + "\n".join(LINES * 3))
             long = s.pg.evaluate(AT)
             check(f"{where}: ...and a poem longer than the window scrolls, its paper no taller than the window has room for, or than 9:16", long["scroll"] > 40 and long["y"] + long["tall"] <= kw["viewport"]["height"] - 60 and long["units"][1] <= round(units * 16 / 9) and abs(long["cap"] - seen[0]["cap"]) <= .03, json.dumps(long))
+            if where == "a computer":      # (a narrower window has room for a taller paper, with nothing written: a letter's size, kept as a share of the paper's shorter side, goes with it)
+                s.pg.set_viewport_size({"width": 860, "height": kw["viewport"]["height"]})
+                waits.sized(s.pg, 860, kw["viewport"]["height"])
+                s.pg.wait_for_timeout(600)
+                thin = s.pg.evaluate(AT)
+                check(f"{where}: ...in a narrower window its paper has more room under it, and its words are kept as the size they are", thin["units"][1] > long["units"][1] + 40 and abs(thin["kept"] - seen[0]["kept"]) <= .02, json.dumps([[x["units"], x["kept"], x["wide"], x["tall"]] for x in (long, thin)]))
             s.ctx.close()
 
     @part(3)
@@ -190,9 +203,11 @@ with sync_playwright() as p:
             check(f"{where}: pulled to no shape, that is the least it is, and it goes on growing after", abs(held["tall"] - was["tall"] - 96) <= 2 and held["grows"] == held["units"][1] and abs(four["tall"] - held["tall"]) <= 1 and more["tall"] > held["tall"] + 20 and more["grows"] == held["grows"] and more["scroll"] <= 1, json.dumps([x["tall"] for x in (was, held, four, more)] + [more["scroll"], held["grows"]]))
             pull(s, 20)
             long = s.pg.evaluate(AT)
-            pull(s, -700)
+            low = min(h for _y, h, _t, _n in pull(s, -700, go=False, each=SAY))      # (...with the finger still on it, and let go of)
+            s.pg.mouse.up()
+            s.pg.wait_for_timeout(350)
             least = s.pg.evaluate(AT)
-            check(f"{where}: pushed up, it stops at its words", least["scroll"] <= 1 and long["tall"] > more["tall"] + 12 and abs(least["tall"] - more["tall"]) <= 2 and abs(least["cap"] - was["cap"]) <= .03, json.dumps([more["tall"], long["tall"], least]))
+            check(f"{where}: pushed up, it stops at its words", least["scroll"] <= 1 and long["tall"] > more["tall"] + 12 and abs(least["tall"] - more["tall"]) <= 2 and abs(low - more["tall"]) <= 2 and abs(least["cap"] - was["cap"]) <= .03, json.dumps([more["tall"], long["tall"], low, least]))
             s.ctx.close()
 
     @part(4)

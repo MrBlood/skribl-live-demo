@@ -70,7 +70,7 @@ body:not(.on-bloob) .bl-paper { touch-action: none; }      /* (going by, as the 
 .bl-edge.on::before { background: var(--bl-violet); transform: scaleX(1.27); }
 .bl-edge:focus-visible { outline: none; }
 .bl-edge:focus-visible::before { outline: 2px solid var(--bl-violet); outline-offset: 3px; }
-.bl-says { position: absolute; left: 50%; bottom: 44px; transform: translateX(-50%); padding: 5px 12px; border-radius: 999px; background: #6d4cf0; color: #fff; font: 650 14px/1.2 inherit; font-family: inherit; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .15s ease; }
+.bl-says { position: absolute; left: 50%; bottom: 44px; transform: translateX(-50%); padding: 5px 12px; border-radius: 999px; background: #6d4cf0; color: #fff; font: inherit; font-size: 14px; font-weight: 600; line-height: 1.2; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .15s ease; }
 .bl-says.on { opacity: 1; }
 body.bl-playing .bl-edge { opacity: 0; pointer-events: none; }
 /* (A phone's bar is two px shorter with a take going on and its buttons away: what stands right under it stays where it is.) */
