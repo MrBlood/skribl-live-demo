@@ -39,10 +39,11 @@ import argparse
 import json
 import sys
 
+from flask import has_app_context
 from sqlalchemy import text
 
 from .models import SkriblPost, session as resolve_session
-from .storage import is_data_url
+from .storage import installed_store, is_data_url
 from .sweep import _find_store, _load_app
 from .validation import _iter_media_items
 
@@ -136,6 +137,7 @@ def measure(sess):
         "inline_media_bytes": sum(b["bytes"] for b in inline.values()),
         "inline": inline,
         "externalised_items": external,
+        "songs_ride": bool(has_app_context() and getattr(installed_store(), "rides", False)),
         "by_month": dict(sorted(by_month.items())),
         "largest": [{"public_id": p, "media_bytes": n} for n, p in top[:TOP_N]],
     }
@@ -182,7 +184,7 @@ def _human(r, out):
           f"  {mb(b['bytes']):>14}")
     ext = sum(r["externalised_items"].values())
     if ext:
-        p(f"  already externalised: {ext} item(s), stored outside this database")
+        p(f"  already externalised: {ext} item(s), stored {'in a table of this database, each song once' if r.get('songs_ride') else 'outside this database'}")
     p("")
     p("by month (posts, inline media):")
     for month, m in r["by_month"].items():

@@ -17,7 +17,7 @@ from urllib.parse import urlsplit
 
 from flask import current_app, g, jsonify, request, url_for
 
-from .core import _env_int
+from .core import _env_int, resolve_request_limit   # noqa: F401 (there since Jan 1, where a change to a drawing can ask it too)
 from .drafts import max_drafts   # the one reading of SKRIBL_MAX_DRAFTS
 from .jsstrip import strip_bytes, strip_css_bytes
 from .ratelimit import _client_ip, _rate_over
@@ -195,28 +195,6 @@ def _validate_embed_origins(raw):
 
 
 # --- CSP + security headers, scoped to the blueprint ------------------------
-def resolve_request_limit(host_cap):
-    """The effective request-size cap: the LOWER of the two configured values.
-
-    Split out of register_security's closure so the rule is reachable from a
-    test without standing up a request (EXT-P1-5). Both callers -- the body
-    bound and the gzip expansion bound -- go through here, which is what keeps
-    a compressed body from being measured against a different number than the
-    bytes it expands to.
-
-    `host_cap` is the app's MAX_CONTENT_LENGTH, or a falsy value if unset.
-    SKRIBL_MAX_REQUEST_BYTES participates ONLY when it is present in the
-    environment: taking min() against this function's own default would make
-    Skribl's 25 MB a silent ceiling on every host that deliberately set a
-    larger one, which is breaking working deployments in order to honour a
-    variable nobody set.
-    """
-    env_set = os.environ.get("SKRIBL_MAX_REQUEST_BYTES") is not None
-    skribl_cap = _env_int("SKRIBL_MAX_REQUEST_BYTES", 25_000_000, minimum=1024)
-    caps = [c for c in (host_cap or None, skribl_cap if env_set else None) if c]
-    return min(caps) if caps else skribl_cap
-
-
 def _signed_in(bp):
     """Whether the host says someone is signed in. Never raises: a resolver
     that fails outside a user's request answers "no", which keeps drafts in

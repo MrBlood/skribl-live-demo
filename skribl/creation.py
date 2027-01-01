@@ -60,14 +60,15 @@ import json
 import re
 import secrets
 
+from flask import current_app, has_app_context
 from sqlalchemy.exc import IntegrityError
 
-from .core import MAX_CAPTION_CHARS, MAX_TITLE_CHARS, MEDIA_CLAIM_TTL
+from .core import MAX_CAPTION_CHARS, MAX_TITLE_CHARS, MEDIA_CLAIM_TTL, resolve_request_limit
 from .bloobs import BloobRefused, check_bloob, drop_bloob, keep_bloob, kept_for, move_bloob
 from .models import (SkriblIdempotency, SkriblPost, SkriblPostMedia,
                      SkriblPendingMedia, SkriblReport, SkriblView,
-                     normalise_user_id, session, visibility_values)
-from .deletion import SkriblNotFound, _authorised_post, hash_delete_token
+                     normalise_user_id, session, visibility_values, SkriblSong)
+from .deletion import SkriblNotFound, _authorised_post, hash_delete_token, take_newest
 from .mediameta import STRIPPED, strip_payload
 from .deletion import SkriblRefused
 from .papers import drop_paper, keep_paper, paper_draws_ready, paper_tune_ready
@@ -484,7 +485,10 @@ def create_post(payload, *, author_id=None, media_store=None,
     # to the store.
     if media_store is None:
         media_store = _installed_media_store()
-    stored_payload, media_keys = externalise_payload(
+    # (Songs kept in this database are put there WITH the post, in the savepoint it
+    # is made in, below: one that comes to nothing leaves none, whatever stopped it.)
+    rides = getattr(media_store, "rides", False)
+    stored_payload, media_keys = (payload, []) if rides else externalise_payload(
         payload, media_store, _iter_media_items)
 
     # Reserve the objects we just wrote BEFORE the association commits (H3).
@@ -522,7 +526,7 @@ def create_post(payload, *, author_id=None, media_store=None,
     # (One that rides in this very transaction needs none: it is there when the
     # post is. And SQLite, whose one writer this transaction now is, would keep
     # the claim's own connection waiting: storage.DatabaseStore.)
-    if media_keys and not getattr(media_store, "rides", False):
+    if media_keys and not rides:
         bind = session().get_bind()
         wanted = len(dict.fromkeys(k for k in media_keys if k))
         try:
@@ -588,6 +592,8 @@ def create_post(payload, *, author_id=None, media_store=None,
             # rolling back to the savepoint discards only this attempt's rows,
             # never whatever the host has pending on the same session.
             with session().begin_nested():
+                if rides:
+                    stored_payload, media_keys = externalise_payload(payload, media_store, _iter_media_items)
                 post = SkriblPost(
                     public_id=candidate,
                     # ANONYMOUS (None) when the caller has no author — not 1,
@@ -756,6 +762,23 @@ def _carried_media(old, payload, media_store):
     return payload, carried
 
 
+def _weigh_carried(carried, payload, media_store):
+    """A CHANGE MAY NAME A SONG IT HAS IN NO MORE PLACES THAN IT COULD HAVE SENT IT.
+    Where songs are kept once, whoever is handed the drawing is handed the song in
+    every place that names it (describing.with_songs): a hundred pages that name one
+    of three megabytes, in a change of two hundred kilobytes, were four hundred
+    megabytes for anybody who asked for it (the cold read, Jan 1). So it is weighed
+    as it will be handed out, against what a request may be: a drawing that could
+    never have been posted is not made by changing one."""
+    if not carried or not getattr(media_store, "rides", False):
+        return
+    sizes = dict(session().query(SkriblSong.key, SkriblSong.size).filter(SkriblSong.key.in_({k for _l, _a, k in carried})).all())
+    weight = sum(-(-sizes.get(key, 0) // 3) * 4 for _label, _address, key in carried)
+    limit = resolve_request_limit(current_app.config.get("MAX_CONTENT_LENGTH") if has_app_context() else None)
+    if weight and weight + len(json.dumps(payload)) > limit:
+        raise SkriblRejected("This drawing is too big with its music on so many pages. Put it on fewer of them, and try again.")
+
+
 def _empty_version(row):
     """An earlier version nobody's row names: its drawing, pictures, paper
     and media let go (the sweeper collects bytes nothing else holds), the
@@ -807,6 +830,9 @@ def replace_post(public_id, payload, *, author_id=None, delete_token=None,
     old = _authorised_post(public_id, author_id, require_author, delete_token)
     if old.replaced_by:
         raise SkriblNotFound()
+    # Its row before its song, and the one somebody has just made of it where two
+    # change it at once (deletion.take_newest): the last one kept is what it is.
+    old = take_newest(old)
     if old.visibility == SkriblPost.WITHHELD:
         raise SkriblRefused("This drawing was taken down, so it can't be changed.")
     if not isinstance(payload, dict):
@@ -824,6 +850,7 @@ def replace_post(public_id, payload, *, author_id=None, delete_token=None,
         payload["caption"] = old.caption
     said = bloob and "bloob" in payload
     described = bloob and "told" in payload and not ("toldWas" in payload and (payload["told"] or "") == (payload["toldWas"] or ""))
+    _weigh_carried(carried, payload, media_store)
     made = create_post(payload, author_id=old.user_id, media_store=media_store, bloob=bloob)
     new = made.post
     # WHAT IT SHOWS, by the same rule: a change that says nothing of it leaves
