@@ -24,7 +24,7 @@ carries a URL instead of a megabyte. Backends:
   database  SONGS IN A TABLE OF THEIR OWN, in the database that is there
           (DatabaseStore): for a host with no folder that stays and no bucket to
           pay for. Each song once, put away in the same transaction as its
-          drawing and gone with the last one it is in. What blooby.app runs.
+          drawing and gone with the last one it is in. What the Skribl site runs.
   s3      An S3-compatible bucket (S3Store, at the foot of this file). Objects
           are served through the app's own /media/<key>, NOT as bucket URLs, so
           the visibility check on that route still applies — see the note above
