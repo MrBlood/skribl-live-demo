@@ -51,11 +51,16 @@ list from the newest handoff:
     That is all; the rest is looked up.
 
     BEFORE ANYTHING: `git fetch origin main` (this box opens with an older
-    one). Read main's newest run, every job (`harness/tools/ghrun.py main`):
+    one). Read main's newest runs, every job (`harness/tools/ghrun.py main`):
     what went in last is how the Pad and Flip open, for everybody, so a red
     there comes first. Look at blooby.app from outside
     (`harness/tools/outside.py origin/main`): strangers should see only the
     "Coming soon." splash, and its files should be main's.
+
+    FIRST JOB: #1658, the small piece that was still in GitHub's checks when I
+    opened you: the pen in its button from the start, and a button pressed too soon
+    that answers. The handoff says which run to read. Green, it goes in, and you
+    tell me in a line. A red is yours to mend.
 
     THEN: what I say of drawing as soon as I see the paper, of the pen that writes
     words, of Blinks, of the papers' Flower, of the undo and of Blur, on my phone or
