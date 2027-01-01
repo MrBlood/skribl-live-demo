@@ -82810,7 +82810,7 @@ WHERE THINGS STAND. One session, opened by Cal at 11:52 PM (the first of this ro
   ITS PAPER IS AS TALL AS ITS WORDS (#1667, 6:31 AM), pulled by its lower edge or picked in Size.
   THREE SMALL THINGS PUT RIGHT (#1668, 6:39 AM): a watercolor in Make that said it was not wired up; a name pressed with a key that turned back; the haze at a plain drawing's sides in the Gallery. One already posted is put right the next time it is played.
   blooby.app read from outside at 6:45 AM: 266 of 266 scripts and styles are this tree's own, its front door answers, and the server came up, which it does only once the new revision has run (`Procfile`).
-- LIVE FOR THE OWNER: WHAT TAKES UP THE ROOM (PRNUM), on Running Blooby's Room card, biggest first. Its own entry is above. They see their own numbers there, and nobody else does.
+- LIVE FOR THE OWNER: WHAT TAKES UP THE ROOM (#1671), on Running Blooby's Room card, biggest first. Its own entry is above. They see their own numbers there, and nobody else does.
 - MAIN'S RUNS. 53102778193, on the last handoff: every job green. The paper's (53145395015 on a8952da0) was going at 6:45 AM; the fixes' was replaced before it began; posting's (53146841599 on 0def4050) waits behind the paper's, and this handoff's will take its place if it hasn't begun. READ THE NEWEST FIRST: it holds all of it. Before the merge GitHub's whole run of this very code had every job green but for one row of its own new suite, mended since (the piece's entry, above).
 - NOT SEALED since v331.
 
