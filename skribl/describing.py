@@ -153,7 +153,8 @@ def describe_posts(public_ids, *, viewer_id=None):
                 first page's photo, or the picture the Pad began on (its
                 base snapshot), a page's or the payload's own. A host shows
                 the drawing's own picture at its sides (the Skribl site's
-                tiles: a copy of the plate, blurred, behind it).
+                tiles: a copy of the plate, blurred, behind it). False where
+                its words are in front: the picture is of them, on paper.
 
     NO PAYLOAD CROSSES, AND FOR A POST MADE SINCE THE COLUMNS NONE IS READ.
     Both are columns, written at post time by the player's own rules
@@ -232,7 +233,7 @@ def describe_posts(public_ids, *, viewer_id=None):
     def item(r):
         who, place, front, begins, comes = r[-len(words):] if words else (None,) * 5
         shown, front = bloob_shown(r[0], who, viewer_id), in_front(who, front)
-        return dict(r[0].feed_dict(), ground=_ground(r[1]), on_photo=bool(r[2]),
+        return dict(r[0].feed_dict(), ground=_ground(r[1]), on_photo=bool(r[2]) and not front,      # (words in front stand on paper)
                     wrap=_wrap(r[3:8]) if paper else None,
                     comes_off=r[8] if paper and r[3] is not None and r[8] in PAPER_OFF else None,
                     sharp=bool(r[-1 - len(words)]) if sharp else False,

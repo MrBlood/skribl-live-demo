@@ -664,6 +664,10 @@ with sync_playwright() as pw:
         told = kept(made("evening"))["sk"]["picture_ground"]
         s.close()
         check("its tile in the Gallery is the night to the edge, over it and under it: what it stands on is the way's own last sky, to the color", max(strips) < 75 and told == sky.replace(", ", ",") and kept(front)["sk"]["picture_ground"] is None, json.dumps([strips, told, sky]))
+        # (Any other's is its paper: a blurred copy at a picture's sides is for a photo, and every take keeps the canvas it began on, blank or not.)
+        k = kept(front)
+        base = bool(OWN.connect().execute("select on_photo from skribl_posts where public_id = ?", (k["id"],)).fetchone()[0])
+        check("...and round any other in front it is its paper, never a blurred copy of its words", base and k["sk"]["on_photo"] is False and bool(k["sk"]["ground"]), json.dumps([base, k["sk"]["on_photo"], k["sk"]["ground"]]))
         # THE STUDIO: one that is only words, in progress, is its words; and is let out from there.
         s = At(b, owner, **PHONE).go()
         s.write("The kettle sings\nand nobody hurries it.")
