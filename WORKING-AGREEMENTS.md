@@ -689,8 +689,12 @@ that local run is what justifies CI's PR-side trim.
   PEOPLE, OR TWO TABS, IN THE SAME MOMENT**, on a database with two writers:
   save, delete, Back to your Studio, play and the admin's buttons, each beside
   each of the others, from addresses of their own. And what a cold read had
-  mended is read cold again before it goes in. (Jan 1, each song kept once:
-  green, its breaks red, and a saved change could be lost; it never went in.)
+  mended is read cold again before it goes in, UNTIL A READING FINDS NOTHING.
+  (Jan 1, each song kept once: green, its breaks red, and a saved change could
+  be lost; it never went in. That afternoon, two tabs on one post: five readings,
+  and each of the first three found a fault the mend before had brought.) What
+  takes more than one row takes them in the one order SOCIAL-SITE 181 says, and
+  all the breaks are made once more at the end.
   `verify_atonce` makes every two of them happen: A NEW BUTTON THAT DOES ANYTHING
   TO A POSTED DRAWING GOES IN ITS LIST, and the suite is run with `DATABASE_URL` at
   a PostgreSQL. (Asked of every pair, and not of the one the fault was found in,
