@@ -82690,3 +82690,10 @@ TOOLS KEPT on `cal/lab-iphone-engine`: harness/lab/words (`probe.py`, the paper'
 STALENESS, CHECKED: START-HERE's rows (the sharp picture's has draw-backs now), its opening block and "Known-open"; FUTURE 6az; MISSION (247 quotes, as WORKING-AGREEMENTS says too: nothing new was said of the mission); INTEGRATION; SOCIAL-SITE 175 and 176; harness/README; the device checklist; docs/COLOR-TOKENS.md (made again with the door); NEXT-SESSION.md.
 BRANCHES. Merged, and the owner's to delete: `cal/bar-from-the-first-moment`, `cal/handoff-dec31-night`, `cal/your-picks-and-the-paper`, `cal/the-whole-starter-message`, and those the handoffs before this one name. KEPT: `cal/the-pen`, `cal/blooby-blank`, `cal/lab-iphone-engine`, `cal/speed-rigs`, `cal/lab-names`. OPEN: `cal/wonderful-fermi-b0ov3b`.
 
+## A drawing added to a post shows itself in Make, whatever it is made of (Jan 1)
+
+Found walking a signed-out person's Bloob through Make, and no fault of the Bloob's: where the picture should be, Make said "This Skribl is not wired up." An ordinary drawing did the same on blooby.app, if playing it needs a part of the player's that comes for such drawings alone: a watercolor's water, a paper's grain, a softened photo, colors changed after. A composer hands a drawing over and asks for Play in the same breath. The player, still waiting for the part, looked for an address to fetch the drawing from, found none, and gave up for good. Whoever's page had met one like it already never saw it, which is why nobody had said so. Nothing was lost by it: the post went as it should.
+
+So one that is handed over is on its way, as one that is fetched is, and Play waits for it (`handed`, skribl/static/inlineplayer.js). If another is handed over meanwhile, that one stays.
+
+CHECKED. Two rows in verify_inline, the part held back by a switch: both red on the player as it was, in those very words. Seen on a practice site, signed out, with a watercolor and with a grained paper, before and after. What a post's own player costs a host goes up by 128 bytes, its reason beside the number.
