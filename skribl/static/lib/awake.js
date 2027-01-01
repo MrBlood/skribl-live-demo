@@ -11,7 +11,7 @@
  *
  * IN THE TAP. An iPhone gives a page the screen within five seconds of a tap, and from then on without one (WebKit, WakeLock.cpp). So it is asked for as Play is
  * pressed, before the drawing has even come, and this file may come with the first Play. WHERE ONE PLAYS BY ITSELF, a post's own page or BloobToob, an iPhone
- * says no until that page is touched: the tap that opened it was another page's (LocalDOMWindow.cpp carries over that there was one, and not its time).
+ * says no until that page is touched: the tap that opened it was another page's, and is not carried over (LocalDOMWindow.cpp).
  *
  * NEVER FOR NOBODY. A drawing that goes round has no end, and a phone left on a table with one would stay lit until it was flat. Ten minutes after the last
  * touch, whatever has come round lets the screen go. What is still on its first way through is not finished, however long it is, and keeps it.

@@ -4754,17 +4754,19 @@ THE QUESTION THEY SAID YES TO, as it was put at 8:51 AM: "Each song kept once, i
 
 WHAT IS LEFT TO ASK OF IT, each to be made to happen before it is believed: old code and new at once, for the minute of a deploy; a song over the size a statement may be; and photos, which are the next biggest (with the drawings they are on, 105 MB), and a question of their own.
 
-## 6br. The screen stays on while a drawing plays (the owner, Jan 1, 3:39 PM)
+## 6br. The screen stays on while a drawing plays (the owner, Jan 1, 3:39 PM) — BUILT Jan 1 (DECISIONS.md, "The screen stays on while a drawing plays")
 
 THEIR WORDS: "Is there a way to make sure the phone doesn't dim while it's drawing?"
 
-ANSWERED AT 3:45 PM: yes; and asked, in these words: "Shall I keep the screen on while a drawing plays, and let go the moment it ends or is paused?" WAITING FOR THEIR YES. It comes before other new work.
+ANSWERED AT 3:45 PM: yes; and asked, in these words: "Shall I keep the screen on while a drawing plays, and let go the moment it ends or is paused?" THEIR YES, 4:24 PM: "Yes (but what is the video you're talking about)".
 
 WHAT IS SO (looked up before it was said). A phone left alone dims in half a minute, unless it is asked not to: `navigator.wakeLock.request('screen')`. In Safari since iOS 16.4, and in an app on the Home Screen since 18.4 (read in a search's words of WebKit's ticket 254545; the ticket itself can't be reached from here). WebKit's own code (Modules/screen-wake-lock/WakeLock.cpp) gives it where the page has just been tapped, or has been given it once since it was opened; never to a page that is hidden; it says nothing of low power. Let go of by itself as the page is hidden, and asked for again by nobody. BLOOBY HAS IT ALREADY in one place: while a video is made (`lib/videopage.js`).
 
 CAL'S PICK. Wherever a drawing plays: a post on Home, its page, a profile, the full-screen feed, a drawing's own link, a draw-back playing both, and the Pad's and Flip's own replay. Asked for as it begins to play; let go of as it ends, is paused, goes out of sight or its page is left; asked again when the page is looked at again and it is still playing. Nothing said where a phone refuses. NOT WHILE SOMEBODY DRAWS: their finger keeps it awake, and a page left open on a table should go dark. One small thing both players ask, in a file that comes with the first Play and not with the first open, which has no room (`verify_player_isolation`, `verify_jsstrip`, `verify_seam`, `verify_inline`).
 
 CHECKED BY: a stand-in for the phone's own that counts what is asked and what is let go: one asked for at Play, none held at the end, at Pause, with the page hidden, after leaving, and with two drawings one after the other; and one that refuses. ONLY A PHONE SHOWS THAT IT DOESN'T DIM: theirs, with something longer than half a minute.
+
+WHAT THE BUILDING ADDED TO THE PICK. One that goes round lets go ten minutes after the last touch, or a phone on a table would stay lit until it was flat. Where a drawing plays by itself (a post's own page, BloobToob) an iPhone gives it at the page's first touch and not before: the tap that opened the page was another page's, and WebKit doesn't carry it over (only for a page opened again: LocalDOMWindow.cpp, `carryOverStickyActivationFromPreviousWindow`). IF THAT IS EVER FELT: nothing a page can do gets round it (a video keeps a phone awake only if it sounds, and one that sounds wants a touch too: HTMLMediaElement.cpp, MediaElementSession.cpp); an app of its own could (6bh).
 
 ## 7. The honest state
 
