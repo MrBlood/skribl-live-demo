@@ -15,6 +15,9 @@
 .skribl-inline.is-signed, body.has-name .canvas-wrap { isolation: isolate; }
 /* (On a link's page the paper cuts the corners of all that lies on it, and its words not again: cut twice, a computer's Chrome left them black as the ink flew.) */
 body.has-name .canvas-wrap > .skribl-inline.is-words.is-words { border-radius: 0; }
+/* (...and its line is its own all the while, round its corners too: over what flies, and over its words.) */
+body.has-name .canvas-wrap > .is-words::after { content: none; }
+body.has-name .canvas-wrap.is-worded:not(:fullscreen, .is-immersive-page)::after { content: ''; position: absolute; z-index: 12; inset: 0; border-radius: inherit; box-shadow: var(--canvas-ring); pointer-events: none; }
 .skribl-inline .skribl-words-trace { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; transform: none; pointer-events: none; }
 /* WHAT SAYS HOW LONG IT WAS DRAWN IN steps to the end the name is not at; what rises over a finished drawing (a host's own pills) leaves it its room; and
    where there is none, or there are two of those, they stand over it. All of it is the drawing's alone, and goes as its lines do: not at once, and over

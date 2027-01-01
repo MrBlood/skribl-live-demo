@@ -6,7 +6,7 @@ what it found, is `docs/COLOR-AUDIT.md`.
 **A snapshot, and nothing keeps it in step.** It is these stylesheets as they stood (a content stamp is
 the first eight of the file's SHA-256, the `?v=` its link carries):
 
-- `social/static/social.css`, content stamp `21c16c28`
+- `social/static/social.css`, content stamp `4a340518`
 - `skribl/static/styles.css`, content stamp `0fa3094e`
 
 `python3 harness/tools/coloraudit.py --check docs/COLOR-TOKENS.md` says in a second, with no browser,
@@ -39,7 +39,7 @@ which properties read the token, and how often.
 | `--on-fill` | `#ffffff` | `oklch(100.0% 0.000 none)` | `#ffffff` | `oklch(100.0% 0.000 none)` | text ×12 |
 | `--focus` | `#6d4cf0` | `oklch(55.2% 0.232 285)` | `#c1b2ff` | `oklch(80.4% 0.108 293)` | focus ×18; feeds `--ui-hi` |
 | `--btn2-bg` | `#e7e0ff` | `oklch(92.2% 0.042 296)` | `#332a58` | `oklch(32.0% 0.080 290)` | fill ×13; icon ×1; feeds `--surface-control-hover`, `--tint` |
-| `--btn2-line` | `rgb(124 92 255 / 0.34)` | `oklch(59.9% 0.230 286 / 0.34)` | `rgb(167 146 255 / 0.4)` | `oklch(72.4% 0.155 291 / 0.4)` | ring or shadow ×9; edge ×1; feeds `--hairline-strong`, `--line`, `--tile-hover` |
+| `--btn2-line` | `rgb(124 92 255 / 0.34)` | `oklch(59.9% 0.230 286 / 0.34)` | `rgb(167 146 255 / 0.4)` | `oklch(72.4% 0.155 291 / 0.4)` | ring or shadow ×10; edge ×1; feeds `--hairline-strong`, `--line`, `--tile-hover` |
 | `--btn2-ink` | `#14171d` | `oklch(20.4% 0.013 264)` | `#eef1f6` | `oklch(95.7% 0.007 261)` | text ×5; feeds `--text-primary` |
 | `--lit` | `#d5cafb` | `oklch(86.4% 0.068 295)` | `#3d3179` | `oklch(36.8% 0.118 287)` | fill ×1 |
 | `--nav-bg` | `rgb(251 252 253 / 0.94)` | `oklch(99.1% 0.002 248 / 0.94)` | `rgb(11 13 18 / 0.92)` | `oklch(15.9% 0.011 268 / 0.92)` | fill ×4 |

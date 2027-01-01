@@ -20,8 +20,11 @@ On the Pad and Flip, each part on both but where it says:
   12. LOST ON A WEAK SIGNAL, its file or its look, the rainbow is the device's own colours as it was; and neither is asked for before the editor can be drawn on.
   13. THE WORDS' OWN INK, on the words' side, and their outline in Text: their rainbows open it as the pen's does, and the words are what is picked; Undo there takes it back, in
       the flower too; and a drawer too low for it, as that one is on a desk, grows while it is up.
+  14. THE PAPERS' OWN RAINBOW, in the tray over an empty canvas: the tray grows to it, its foot over the bar and its little V at the fan, all of it on the screen at six sizes, and a third of the paper and more beside it; it
+      opens on the paper there is, and the paper turns under the hand; Done puts the tray away as a paper picked there does; Escape, or Done with nothing picked, gives the papers
+      back as they were; a line begun with it up is a line, and puts it away; and it grows, never hops.
 
-FLOWER_ONLY=2,3 runs those parts; FLOWER_ENGINE=webkit asks the iPhone's engine.
+FLOWER_ONLY=2,3 runs those parts; FLOWER_ED=pad or flip one editor (side by side, half the wait); FLOWER_ENGINE=webkit asks the iPhone's engine.
 """
 import io
 import json
@@ -48,14 +51,14 @@ ENGINE = os.environ.get("FLOWER_ENGINE", "chromium")
 MINE = ENGINE == "chromium"
 results, ERRS = [], []
 check = make_check(results, with_detail=True)
-EDITORS = (("the Pad", "/skribl-pad"), ("Flip", "/flip"))
+EDITORS = tuple(e for e in (("the Pad", "/skribl-pad"), ("Flip", "/flip")) if os.environ.get("FLOWER_ED", "") in e[1])
 PHONE = dict(viewport={"width": 402, "height": 812}, is_mobile=True, has_touch=True, device_scale_factor=2)
 DESK = dict(viewport={"width": 1440, "height": 900}, device_scale_factor=2)
 PEN, PAPER = ".color-custom-wrap .fl-door", ".bg-custom-wrap .fl-door"
 SEEN = "try { localStorage.setItem('skribl.hello.v1', '1'); localStorage.setItem('skribl.hello.v2', '1'); localStorage.setItem('blooby.hello.v1', '1'); } catch (e) {}"
 # Where it stands, read off its own sliders, which lie over what each is.
 WHERE = """() => { const w = [...document.querySelectorAll('.fl-way')].map((e) => e.getBoundingClientRect()), b = (q) => { const r = document.querySelector(q).getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; };
-  return { x: w[0].left + w[0].width / 2, y: w[0].bottom, R: w[0].width / 2, more: b('.fl-more'), done: b('.fl-done'), box: b('.fl'), panel: b('.tab-panel.fl-on'), view: [innerWidth, innerHeight], stroke: [w[2].left, w[2].top, w[2].right, w[2].bottom] }; }"""
+  return { x: w[0].left + w[0].width / 2, y: w[0].bottom, R: w[0].width / 2, more: b('.fl-more'), done: b('.fl-done'), box: b('.fl'), panel: b('.fl-on'), view: [innerWidth, innerHeight], stroke: [w[2].left, w[2].top, w[2].right, w[2].bottom] }; }"""
 
 
 def rgb(h):
@@ -85,7 +88,7 @@ with sync_playwright() as pw:
 
     class Ed:
         """An editor with its pen's drawer open."""
-        def __init__(self, path, lost=None, bar=True, js="", **kw):
+        def __init__(self, path, lost=None, bar=True, js="", drawer=True, **kw):
             self.ctx = b.new_context(**(kw or PHONE))
             self.ctx.add_init_script(SEEN + js)
             self.pg = self.ctx.new_page()
@@ -100,7 +103,8 @@ with sync_playwright() as pw:
                 self.pg.wait_for_function("() => !!window.SkriblFlower", polling=50, timeout=20000)
             if self.touch and bar:      # (a Home Screen app's page: the phone keeps 34px of its foot)
                 self.pg.evaluate("() => document.documentElement.style.setProperty('--home-bar', '34px')")
-            self.drawer()
+            if drawer:
+                self.drawer()
 
         def drawer(self):
             self.pg.evaluate("() => { const t = document.querySelector('#sideTabs [data-drawer=\"draw\"]'); (t && t.getClientRects().length ? t : document.getElementById('penToolBtn')).click(); }")
@@ -361,7 +365,8 @@ with sync_playwright() as pw:
             e.pg.wait_for_timeout(60)
             got["its drawer"] = e.pg.evaluate(left)
             e.drawer()
-            got["the drawer after"] = e.pg.evaluate("() => [...document.getElementById('drawPanel').children].every((e) => !e.getClientRects().length || getComputedStyle(e).opacity === '1')")
+            # (Its controls come with a fade of a fifth of a second, as long as the dozen frames it is looked at for before this: waited for by name.)
+            got["the drawer after"] = waits.until(e.pg, "() => [...document.getElementById('drawPanel').children].every((e) => !e.getClientRects().length || getComputedStyle(e).opacity === '1')", "every control of the drawer's to be there", 4000)
             e.open()
             r = e.pg.evaluate("() => { const c = document.querySelector('#canvas, #pad').getBoundingClientRect(); return [c.left, Math.max(c.top, 90), c.width, c.bottom - Math.max(c.top, 90)]; }")
             e.pg.mouse.move(r[0] + 60, r[1] + 60)
@@ -544,10 +549,158 @@ with sync_playwright() as pw:
         e.end()
         check("the Pad, Text's drawer: the outline of Blooby's letters has it too, and the pen keeps its ink", got[0] == got[1] != got[2], json.dumps(got))
 
+    @part(14)
+    def the_tray():
+        LAID = """() => { const t = document.getElementById('paperTray'), r = t.getBoundingClientRect(), f = document.getElementById('paperBtn').getBoundingClientRect(), v = getComputedStyle(t, '::after'), b = document.querySelector('.fl');
+          return { tray: [r.left, r.top, r.right, r.bottom].map(Math.round), hidden: t.hidden, v: Math.round(r.left + 1 + parseFloat(v.left) + parseFloat(v.width) / 2 - f.left - f.width / 2), over: Math.round(f.top - r.bottom), view: [innerWidth, innerHeight],
+            up: SkriblFlower.up(), flowers: document.querySelectorAll('.fl').length, tall: t.style.minHeight, on: t.classList.contains('fl-on'), inert: [...t.children].some((e) => e.inert), bg: String(bgColor).toLowerCase(),
+            wide: Math.max(0, document.documentElement.scrollWidth - innerWidth), lit: [...t.querySelectorAll('[aria-pressed=true]')].map((e) => e.dataset.paper), seen: b ? [...b.children].filter((e) => /fl-(more|done)/.test(e.className)).every((e) => { const q = e.getBoundingClientRect(), m = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2); return !!m && e.contains(m) && q.left >= r.left && q.right <= r.right && q.top >= r.top && q.bottom <= r.bottom; }) : null }; }"""
+        def rests(pg):
+            """The papers' tray is up, and has come to rest."""
+            pg.wait_for_function("() => { const t = document.getElementById('paperTray'), c = getComputedStyle(t), r = t.getBoundingClientRect(), k = [r.left, r.top, r.width, r.height].join(); window.STILL = !t.hidden && c.opacity === '1' && /^(none|0px)/.test(c.translate) && k === window.WAS ? (window.STILL || 0) + 1 : 0; window.WAS = k; return window.STILL > 6; }", polling=40, timeout=10000)
+        SIZES = (("a phone", PHONE), ("the smallest phone", dict(PHONE, viewport={"width": 320, "height": 568})), ("a phone on its side", dict(PHONE, viewport={"width": 844, "height": 390})),
+                 ("a tablet", dict(PHONE, viewport={"width": 820, "height": 1180})), ("a small window", dict(viewport={"width": 700, "height": 620})), ("a desk", DESK))
+        for name, path in EDITORS:
+            for what, kw in SIZES:
+                e = Ed(path, drawer=False, **kw)
+                pg = e.pg
+                e.press("#paperBtn")
+                rests(pg)
+                papers = pg.evaluate(LAID)
+                w = e.open(".paper-any .fl-door")
+                pg.wait_for_timeout(150)
+                there = pg.evaluate(LAID)
+                # How much of the paper it leaves to be seen, as it turns.
+                bare = pg.evaluate("() => { const t = document.getElementById('paperTray').getBoundingClientRect(), c = document.querySelector('#canvas, #pad').getBoundingClientRect(); return 1 - Math.max(0, Math.min(t.right, c.right) - Math.max(t.left, c.left)) * Math.max(0, Math.min(t.bottom, c.bottom) - Math.max(t.top, c.top)) / (c.width * c.height); }")
+                hand = e.hand()
+                hand("s", *spot(w, 0, .37))
+                e.told()
+                turned = pg.evaluate("() => String(bgColor).toLowerCase()")
+                hand("m", *spot(w, 1.2, .8))
+                hand("e")
+                e.told()
+                kept = pg.evaluate("() => String(bgColor).toLowerCase()")
+                e.press(".fl-done")
+                pg.wait_for_function("() => document.getElementById('paperTray').matches('[hidden], .is-away') && !document.querySelector('.fl')", polling=30, timeout=5000)      # (in Safari it is out of sight, and hidden at the next press)
+                pg.wait_for_timeout(350)
+                away = pg.evaluate(LAID)
+                e.press("#paperBtn")
+                rests(pg)
+                again = pg.evaluate(LAID)
+                ok = (there["seen"] and there["up"] and abs(there["v"]) <= 1 and there["over"] == papers["over"] and there["tray"][0] >= 6 and there["tray"][1] >= 0 and there["tray"][2] <= there["view"][0] - 6 and there["wide"] == 0 and bare >= .3
+                      and turned != papers["bg"] and kept not in (turned, papers["bg"]) and away["bg"] == kept and away["flowers"] == 0 and away["tall"] == "" and not away["on"] and not away["inert"]
+                      and [round((x - y) / 2) for x, y in zip(again["tray"], papers["tray"])] == [0] * 4 and again["lit"] == [] and abs(again["v"]) <= 1)
+                e.end()
+                check(f"{name}, {what}: the papers' tray grows to it over the bar, its V at the fan, all of it on the screen; the paper turns as it is slid over; a third of it and more is seen beside it; Done puts it away, and the papers are as they were", ok, f"{bare:.0%} of the paper seen beside it" if ok else json.dumps([round(bare, 2), papers, there, turned, kept, away, again]))
+            # Escape, and Done with nothing picked: the papers again, as they were. Then a line begun with it up.
+            e = Ed(path, drawer=False, **DESK)
+            pg = e.pg
+            e.press("#paperBtn")
+            rests(pg)
+            papers = pg.evaluate(LAID)
+            back = []
+            for how in ("Escape", "Done", "the fan"):
+                e.open(".paper-any .fl-door")
+                on = pg.evaluate("() => document.querySelector('.fl-more input').value")
+                if how == "the fan":      # (pressed again it puts its tray away, whatever is in it; and pressed once more, the papers)
+                    e.press("#paperBtn")
+                    pg.wait_for_function("() => document.getElementById('paperTray').matches('[hidden], .is-away')", polling=30, timeout=5000)
+                    pg.wait_for_timeout(700)
+                    e.press("#paperBtn")
+                    rests(pg)
+                else:
+                    pg.keyboard.press("Escape") if how == "Escape" else e.press(".fl-done")
+                e.gone()
+                rests(pg)
+                now = pg.evaluate(LAID)
+                back.append([on == papers["bg"], now["bg"] == papers["bg"], not now["hidden"], [round((x - y) / 2) for x, y in zip(now["tray"], papers["tray"])] == [0] * 4, now["lit"] == papers["lit"], abs(now["v"]) <= 1, now["tall"] == "", not now["inert"]])
+            w = e.open(".paper-any .fl-door")
+            hand = e.hand()
+            hand("s", *spot(w, 0, .37))
+            hand("e")
+            e.told()
+            got = pg.evaluate("() => String(bgColor).toLowerCase()")
+            r = pg.evaluate("() => { const c = document.querySelector('#canvas, #pad').getBoundingClientRect(); return [c.left, Math.max(c.top, 90)]; }")
+            hand("s", r[0] + 60, r[1] + 60)
+            for k in range(8):
+                hand("m", r[0] + 60 + 12 * k, r[1] + 70)
+            hand("e")
+            pg.wait_for_timeout(600)
+            line = pg.evaluate("() => [(typeof undoStroke === 'function' ? frame() : { strokeGroups }).strokeGroups.length, document.getElementById('paperTray').hidden, document.querySelectorAll('.fl').length, String(bgColor).toLowerCase()]")
+            e.end()
+            check(f"{name}: Escape, Done with nothing picked, or the fan pressed twice, gives the papers back as they were; and a line begun with it up is a line, on the paper it was left on, and puts it away",
+                  all(all(q) for q in back) and line == [1, True, 0, got] and got != papers["bg"], json.dumps([back, line, got]))
+            # By the keys, in Apple's browsers as in the others (there the tray is put out of sight, and not away: lib/paperpick.js): the paper is what was picked, and the
+            # keys are the fan's again. And More: a device's own picker says "set" at every touch, and goes when what it belongs to does.
+            keys, own = {}, []
+            for who in ("Google Inc.", "Apple Computer, Inc."):
+                e = Ed(path, drawer=False, js="Object.defineProperty(Navigator.prototype, 'vendor', { get: () => '%s' });" % who, **DESK)
+                pg = e.pg
+                pg.locator("#paperBtn").focus()
+                pg.keyboard.press("Enter")
+                rests(pg)
+                pg.locator(".paper-any .fl-door").focus()
+                pg.keyboard.press("Enter")
+                e.up()
+                for _ in range(40):      # (how strong, from the paper's own hue)
+                    pg.locator(".fl-way").nth(1).press("ArrowRight")
+                e.told()
+                got = pg.evaluate("() => String(bgColor).toLowerCase()")
+                pg.locator(".fl-done").focus()
+                pg.keyboard.press("Enter")
+                pg.wait_for_function("() => document.getElementById('paperTray').matches('[hidden], .is-away')", polling=20, timeout=5000)
+                on = "() => document.activeElement.id || document.activeElement.className || document.activeElement.tagName"
+                now = pg.evaluate(on)
+                e.gone()
+                pg.wait_for_timeout(400)
+                then = pg.evaluate(on)
+                pg.keyboard.press("Enter")
+                rests(pg)
+                keys[who] = [got != "#f6f2ea", pg.evaluate("() => String(bgColor).toLowerCase()") == got, now, then, pg.evaluate("() => !document.getElementById('paperTray').matches('[hidden], .is-away')")]
+                if who.startswith("Apple"):
+                    e.open(".paper-any .fl-door")
+                    for c in ("#ffd9e8", "#d9ffe8"):
+                        pg.evaluate("(c) => { const i = document.querySelector('.fl-more input'); i.value = c; ['input', 'change'].forEach((k) => i.dispatchEvent(new Event(k, { bubbles: true }))); }", c)
+                        e.told()
+                        pg.wait_for_timeout(300)
+                        own.append(pg.evaluate("(c) => String(bgColor).toLowerCase() === c && !!document.querySelector('.fl-more input').getClientRects().length && !document.getElementById('paperTray').matches('[hidden], .is-away')", c))
+                e.end()
+            check(f"{name}: by the keys the paper is what was picked, and they are the fan's again, at once, in Apple's browsers too; and More, set at every touch, is on the paper each time, and stays what its picker belongs to",
+                  all(v == [True, True, "paperBtn", "paperBtn", True] for v in keys.values()) and own == [True, True], json.dumps([keys, own]))
+            # It grows: read by the frame's own clock, its edges go one way, and none goes further in a frame than an even growing does twice over.
+            e = Ed(path, drawer=False)
+            pg = e.pg
+            e.press("#paperBtn")
+            rests(pg)
+            way = pg.evaluate("""() => new Promise((ok) => { const t = document.getElementById('paperTray'), f = document.getElementById('paperBtn').getBoundingClientRect(), out = [], b4 = t.getBoundingClientRect(); let t0 = 0; out.push([-1, b4.left, b4.top, 0, true]); document.querySelector('.paper-any .fl-door').click();
+              requestAnimationFrame(function go(now) { t0 = t0 || now; const r = t.getBoundingClientRect(), v = getComputedStyle(t, '::after'); out.push([now - t0, r.left, r.top, r.left + 1 + parseFloat(v.left) + parseFloat(v.width) / 2 - f.left - f.width / 2, (() => { const b = document.querySelector('.fl'), q = b && b.getBoundingClientRect(); return !b || q.left >= r.left - 1 && q.right <= r.right + 1 && q.top >= r.top - 1 && q.bottom <= r.bottom + 1 && /clip|hidden/.test(getComputedStyle(b).overflowX); })()]); now - t0 < 600 ? requestAnimationFrame(go) : ok(out); }); })""")
+            e.end()
+            first, last, way = way[0], way[-1], way[1:]      # (from where it stood before the press: the first frame seen may come late)
+            between = [sum(1 for q in way if min(first[k], last[k]) + 4 < q[k] < max(first[k], last[k]) - 4) for k in (1, 2)]
+            need = 2 if way[-1][0] / len(way) < 34 else 1      # (a glide of a quarter of a second: a machine with ten frames in one of them shows two or three)
+            steps = [max(abs(q[k] - p_[k]) / max(1, abs(last[k] - first[k])) / max(1, (q[0] - p_[0]) / 16.7) for k in (1, 2)) for p_, q in zip(way, way[1:])]
+            check(f"{name}: it grows to it, and never hops, its V at the fan all the way, and nothing of the flower is seen past it", all(q[4] for q in way) and last[1] < first[1] - 20 and last[2] < first[2] - 60 and max(steps) < .3 and min(between) >= need and max(abs(q[3]) for q in way) <= 1.5 and all(q[1] <= p_[1] + 1 for p_, q in zip(way, way[1:])),
+                  json.dumps({"from": first, "to": last, "the furthest in a frame": round(max(steps), 2), "needed": need, "seen on its way": between, "its V off by": round(max(abs(q[3]) for q in way), 1), "frames": len(way)}))
+
+            # And back: once, and to where it was.
+            e = Ed(path, drawer=False)
+            pg = e.pg
+            e.press("#paperBtn")
+            rests(pg)
+            e.open(".paper-any .fl-door")
+            way = pg.evaluate("""() => new Promise((ok) => { const t = document.getElementById('paperTray'), out = []; let t0 = 0; document.querySelector('.fl-done').click();
+              requestAnimationFrame(function go(now) { t0 = t0 || now; const r = t.getBoundingClientRect(); out.push([now - t0, r.left, r.top, r.height]); now - t0 < 900 ? requestAnimationFrame(go) : ok(out); }); })""")
+            e.end()
+            moved = [i for i in range(1, len(way)) if max(abs(way[i][k] - way[i - 1][k]) for k in (1, 2, 3)) > .5]
+            took = way[moved[-1]][0] - way[moved[0] - 1][0] if moved else 0
+            frame = way[-1][0] / len(way)
+            check(f"{name}: and back it goes in one glide, to where it was", bool(moved) and took <= 265 + 2 * frame and [round((x - y) / 2) for x, y in zip(way[-1][1:], [first[1], first[2], way[-1][3]])] == [0] * 3
+                  and all(q[3] <= p_[3] + 1 for p_, q in zip(way, way[1:])), json.dumps({"from": way[0], "to": way[-1], "the papers were at": first[1:3], "it took, ms": round(took), "a frame": round(frame)}))
+
     b.close()
 
 if not ONLY:
-    print("\n14")
+    print("\n15")
     check("no page error, no error on the console, and nothing the page's own policy refused", not ERRS, "; ".join(ERRS)[:900])
 fails = [r for r in results if not r[0]]
 print("\n" + "=" * 62)

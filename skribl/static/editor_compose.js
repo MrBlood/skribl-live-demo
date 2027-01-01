@@ -491,6 +491,7 @@
          itself, and a draw-back goes straight back (api.straight). */
       linesAsked = !!d.lines;
       if (d.payload && global.SkriblDrawBack) global.SkriblDrawBack.take({ payload: d.payload, first: d.first, own: !!d.own, paper: !!(d.paper && global.SKRIBL_PAPER) });
+      arrived();
       return;
     }
     /* HOW IT WORKS, ASKED FOR BY THE HOST (the Skribl site's own How it

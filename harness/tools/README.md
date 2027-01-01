@@ -206,6 +206,12 @@ beside them, three at a time. Its docstring has the format. X3's breaks of
 verify_waterahead were run this way (DECISIONS.md, "Watercolor at 16x,
 built").
 
+`unwell.py` runs a suite, untouched, with one thing done to the browser it
+drives (a slow line, a slow processor, slow fades, a page that keeps stopping),
+and says what was being waited for where a wait runs out: how a red that came
+once on GitHub's machines is made to happen here before it is mended, and the
+mended check asked the same (WORKING-AGREEMENTS.md, "A GUESS AT A RED").
+
 ## Measurement
 
 `cssgraph.py` emits `player.css` (run it after any `styles.css` change — the

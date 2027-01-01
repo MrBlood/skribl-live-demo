@@ -2130,14 +2130,15 @@ With nothing set, and for None, the page has the two tabs.
 another way (`skribl/bloobs.py` COMES; so far `"evening"`, `lib/evening.js`: the sky
 goes dark over the drawing and each word is written from its own star; `"tide"`,
 `lib/tide.js`: the water comes in over the drawing, and goes out from the words;
-`"still"`, `lib/still.js`: rings go out from the name, and leave the words; and
-`"wind"`, `lib/wind.js`: the wind takes the drawing, and lays it down as the words). It is the
+`"still"`, `lib/still.js`: rings go out from the name, and leave the words;
+`"wind"`, `lib/wind.js`: the wind takes the drawing, and lays it down as the words; and
+`"pen"`, `lib/pen.js`: a pen comes down on the paper and writes them). It is the
 words' `comes`, told to whoever may read them, and its file is fetched for a
 drawing that has one and a paper that has a name. In the editors it is picked on the
 Post sheet, whose picture has the name of whoever is posting in the tabs' place:
 your `fn(None)`, asked as the editor's page is made, is that name
 (`lib/postname.js`). (`harness/verify_ways.py`, `harness/verify_tide.py`,
-`harness/verify_still.py`, `harness/verify_wind.py`.)
+`harness/verify_still.py`, `harness/verify_wind.py`, `harness/verify_pen.py`.)
 
 A name that changes while its page is up (somebody signs it there): dispatch
 `skribl:name` to its button (`[data-skribl-name]`), `detail` the same `name`, and it
@@ -2994,18 +2995,6 @@ Your own places, with or without a mark (places alone need no `label`):
   (`lib/exportcredit.js`). `"name"` beside `who` (1 to 40: "Ana") is the name
   they go by, which a video from the Pad offers to write at its start, in
   their hand, unless they type another (`lib/videopage.js`).
-- **`blank`**: a list of one to four paths on your site, scripts of your own
-  about a blank paper, run in that order. The Pad and Flip bring them only
-  once the page is up, no finger, pen or key has moved for two and a half
-  seconds, and there is still nothing on the paper: whoever opens one and
-  draws never waits for them, or has them. A new drawing's or a new flip's
-  paper alone, on its own page or in your composer: never a face's, a
-  wrapping paper's, a tune's or a letter's. The paper is the parent of
-  `#canvasEmptyHint` (the Pad) or `#flipEmptyHint` (Flip), which has the class
-  `hidden` from the moment there is something on it. What you put there is
-  yours to take away then: catch no touch with it, cover none of the words,
-  and it is no part of the drawing. (Blooby looks up over the foot of it:
-  `social/static/blank.js`.)
 
 Each `href` is a path on your site. In Skribl's own app (below) none of this
 counts unless you say `own_app`: its ☰, its Library and Gallery, and a

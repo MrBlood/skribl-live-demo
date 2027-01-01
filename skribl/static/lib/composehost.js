@@ -201,10 +201,10 @@
     }
     /* The shape of what is about to be laid in, said on the frame for the editor
        to start in, its empty words held back (lib/chromefit.js coming): the
-       host's drawing, else what was kept. */
+       host's drawing, the one it will be drawn back on, else what was kept. */
     function coming() {
-      var ed = opts.editor || 'pad', c = payload && payloadEditor === ed ? payload.canvasSize : null, n = noted(ed);
-      return c ? [c.cssWidth, c.cssHeight, (payload.frames || []).length].join('x') : n ? n.shape : '';
+      var ed = opts.editor || 'pad', it = payload && payloadEditor === ed ? payload : under && under.payload, c = it && it.canvasSize, n = noted(ed);
+      return c ? [c.cssWidth, c.cssHeight, (it.frames || []).length].join('x') : n ? n.shape : '';
     }
     /* The editor can be shown: at once, or once what was kept is on its canvas
        (said by the editor, or given up on). */
@@ -292,6 +292,8 @@
       inside = door;
       var shape = coming();
       if (shape) frame.setAttribute('data-skribl-coming', shape); else frame.removeAttribute('data-skribl-coming');
+      /* ...and what it is for, for a line drawn before the editor's own files have come and the page then gone (_skribl_early_pen.html). */
+      if (door) frame.setAttribute('data-skribl-for', door); else frame.removeAttribute('data-skribl-for');
       current = at;
       frame.setAttribute('src', at);
     }

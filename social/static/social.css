@@ -2076,7 +2076,7 @@ button.make-door { width: 100%; border: 0; font: inherit; text-align: left; curs
 .blink-inks { display: flex; align-items: center; justify-content: center; gap: 2px; margin: 10px auto 0; }
 .blink-dot { position: relative; flex: 0 1 40px; min-width: 30px; height: 44px; padding: 0; border: 0; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .blink-dot::before { content: ""; position: absolute; left: 50%; top: 50%; width: 24px; height: 24px; margin: -12px 0 0 -12px; border-radius: 50%; background: var(--dot); box-shadow: 0 0 0 1px var(--btn2-line); }
-.blink-dot[aria-pressed="true"]::before { box-shadow: 0 0 0 2.5px var(--sheet-paper), 0 0 0 4.5px var(--ink); }
+.blink-dot[aria-pressed="true"]::before { box-shadow: 0 0 0 1px var(--btn2-line), 0 0 0 3px var(--sheet-paper), 0 0 0 5px var(--ink); }      /* (its own edge stays: a dark ink on the dark sheet was an empty ring) */
 .blink-undo { color: var(--btn2-ink); } .blink-undo:disabled { opacity: 0.35; cursor: default; }
 .blink-stage ~ .face-size { margin: 0 auto 8px; }
 .blink-stop { margin-top: 8px; } .blink-stop[hidden] { display: none; }

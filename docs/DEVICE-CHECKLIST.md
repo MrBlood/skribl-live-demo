@@ -1119,6 +1119,9 @@ the row under the drawing.
 - [ ] More → your phone's own colors open. Pick one → the flower's middle is that color.
 - [ ] Draw while it is open → it steps back as you draw and is there after. Done → the drawer is as it was, and Recent has the one color.
 - [ ] Background → its rainbow → the paper changes as you slide. The Bloob side → the ink drop → the rainbow: the words do.
+- [ ] A new drawing: the fan of papers in the bar → Color → the little tray grows into the flower, and the whole paper turns as you slide. Done → the tray is gone and the paper stays. Draw a line on it.
+- [ ] The same, and Done with nothing picked → the papers are there as they were.
+- [ ] The same with the phone on its side → a smaller flower, and the paper seen beside it.
 - [ ] On the Windows machine: the same with a mouse; a petal swells a little under it.
 
 ## A photo's Blur on an iPhone (Dec 31)
@@ -1138,3 +1141,12 @@ the row under the drawing.
 - [ ] The same in Flip, and with the Mirror on: one press takes both halves.
 - [ ] Keep a finger on Redo while it is grey → its little card opens.
 - [ ] Phone settings → Reduce Motion on: the line is there, then it isn't; holding still goes on.
+
+## The pen (Dec 31)
+
+- [ ] A drawing with words, on the Post sheet: Appear → slide the row to its end → Pen. It writes them on the picture as you press it.
+- [ ] Post it, wait for your name, and touch it: the drawing steps back, and a small pen writes the words where they are. Touch it again: they go, all at once, and the drawing is there.
+- [ ] Touch the name while it is still writing: what it had written goes, and the drawing is there. Nothing writes itself backwards.
+- [ ] Watch a drawing to its end: the pen is seen for a second where the words would begin, and is gone.
+- [ ] In full screen, in BloobToob, and on the page a link opens.
+- [ ] While any words are still coming (Evening is the slowest), tap the drawing itself: nothing starts under them. On an iPhone the sound would have told you.

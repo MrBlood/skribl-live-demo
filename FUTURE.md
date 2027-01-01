@@ -3235,8 +3235,8 @@ Later, when it's calm
     FIRST BUILT Dec 31 (`lib/takeback.js`): a line taken back runs back the
     way it came, and a finger kept on Undo goes on. THE SECOND the same day
     (`lib/flower.js`): the rainbow opens into a flower of inks. The papers'
-    own rainbow, over an empty canvas, opens it on `cal/the-papers-flower`:
-    shown, and waiting for the owner's word.
+    own rainbow, over an empty canvas, opens it too, the same day: so every
+    rainbow there is does one thing.
 36. I10 Animated profile pictures. Three ways made and shown Dec 31: it
     blinks, it is a Flip of yours, its lines breathe. BLINKS IS BUILT ("Yes",
     Dec 31): your eyes drawn once more, closed, over the open ones
@@ -3465,12 +3465,21 @@ THE SIGNATURE, Dec 28 (DECISIONS.md, the entries from "Skribl and Bloob, eight m
 of any drawing that has words, turns its lines into them), to the first time somebody meets one, to evening, the tide, still water, the wind, the pen and the lamp as ways the words arrive once a name is touched, and to the small picture, the opera line and the seal, which open their own way. Nothing is built; what stands above the paper in the editors comes first ("The folder tab is best, but what other ways are there?": the owner's own pill, in Blooby's purple glass since they turned down its wood, six other ways and today's tabs, on "From Pad to Bloob", https://claude.ai/artifact/V18Dueuev5Rfpuyw7yz2Kv).
 THE PILL IS BUILT, the same day (their pick of the eight, "I like the pill (paper)"; DECISIONS.md, "The pill, built"): a slider in a groove (cream paper at first; violet enamel, level in its slot, since that evening: "The pill in violet enamel"), in the bar of the Pad and of Flip and of a post's own editor, pushed or pressed, the words coming over the drawing as far as it goes (`_skribl_side_pill.html`, `sidepill.css`, `lib/sidepill.js`, `lib/bloobside.js`);
 Tune is in the ⋯. A post, the link page and the Post sheet's little picture kept the two tabs until the signature took their place (Dec 29).
-THE SIGNATURE IS EVERYBODY'S (Dec 29, about 6:52 PM: "Yes, start with my name for everybody"; DECISIONS.md, "Your name on drawings, for everybody"), after a day for the owner alone. ITS FIRST PIECE (Dec 28, evening; DECISIONS.md, "The signature on posts, built: its first piece"): the name on a post, on Home, in BloobToob, in full screen and on the page a link opens, in the Skribl hand, for the owner alone at first, who picked it in Settings. AND THE SECOND AND THIRD (the same night; "Signing it, once, with a finger; and the first name anybody meets"): behind the same switch. EVENING, the first of the six ways, with the place a maker picks one, is live the same way ("Evening, the first of the ways the words can come"). THE TIDE, the second, since Dec 29 too ("The tide, the second of the ways the words can come"); STILL WATER, the third ("Still water, the third of the ways the words can come"); THE WIND, the fourth ("The wind, the fourth of the ways the words can come"), built Dec 30, and with it a mouse's way along the row of them; the pen and the lamp are to come, one at a time. AND SLIDING IT WHEN IT IS POSTED ("Your name, slid where you like as you post"). NEXT of them: the pen, and the lamp, one after each bigger piece (the owner's order of Dec 29).
+THE SIGNATURE IS EVERYBODY'S (Dec 29, about 6:52 PM: "Yes, start with my name for everybody"; DECISIONS.md, "Your name on drawings, for everybody"), after a day for the owner alone. ITS FIRST PIECE (Dec 28, evening; DECISIONS.md, "The signature on posts, built: its first piece"): the name on a post, on Home, in BloobToob, in full screen and on the page a link opens, in the Skribl hand, for the owner alone at first, who picked it in Settings. AND THE SECOND AND THIRD (the same night; "Signing it, once, with a finger; and the first name anybody meets"): behind the same switch. EVENING, the first of the six ways, with the place a maker picks one, is live the same way ("Evening, the first of the ways the words can come"). THE TIDE, the second, since Dec 29 too ("The tide, the second of the ways the words can come"); STILL WATER, the third ("Still water, the third of the ways the words can come"); THE WIND, the fourth ("The wind, the fourth of the ways the words can come"), built Dec 30, and with it a mouse's way along the row of them; THE PEN, the fifth ("The pen, the fifth of the ways the words can come"), Dec 31, a small one that goes nowhere but where it writes; the lamp is to come. AND SLIDING IT WHEN IT IS POSTED ("Your name, slid where you like as you post"). NEXT of them: the lamp, the last, after a bigger piece (the owner's order of Dec 29).
 LEFT IN THE ENGINE: Skribl's own two tabs, for a host that names nobody, which Blooby never is. They cost a stylesheet's half, `lib/papertabs.js`, their part of `lib/twosides.js` and `lib/linksides.js`, four rules of the site's sheet and the hundred rows of `verify_bloobread`, which serves this site with its names taken away. TO RETIRE THEM, a host with no name to give would get a word of Skribl's own in the corner instead, and one way would be left; best done when the words' side is opened up again for "words as their own art", and not for its own sake.
 THE CLIPS IN HOW IT WORKS ARE FILMED INSIDE BLOOBY, all of them, since Dec 30 (`CLIPS_SITE=<a practice Blooby's folder, started --dressed from the tree they
 are for> python3 harness/tools/make_help_clips.py <names>`, with nothing else running on the box, and each looked at before it goes in).
 THE COMES BUTTON, its word and its mark (the owner, Dec 29, 2:33 PM, with a close-up of it: "Next session, let's take a look at the  "comes" icon and text.  What does it do (text) and what icon would be better?"): it is Appear, and its mark is the way that is
 picked, since that evening ("A on the comes button"; DECISIONS.md, "The Comes button is Appear").
+WORDS AS THEIR OWN ART, TALKED THROUGH FIRST (the shelf's 13; one question at a time, from Dec 31). Asked "Should a Bloob be able to stand on its own, as a post with no drawing behind it?", with Cal's own answer, yes, and as easy to begin as a drawing is. THE OWNER, Dec 31, about 4:53 PM (kept on one line, as typed):
+"I like what you're doing and yes, a bloob should post without art behind it.  Also, you should be able to post bloob first, with art behind it.  Either way."
+SO: A POST HOLDS A DRAWING, A BLOOB, OR BOTH, AND WHERE IT HOLDS BOTH EITHER MAY BE THE SIDE PEOPLE MEET FIRST. It is what Dec 19 had put off ("right now .skribl has to exist before .bloob. Eventually maybe .bloobs would be first with .skribl not necessary"): the day has come. Cal's reading, until the owner says otherwise: "first" is which side is in front, the maker's pick; and a Bloob posted alone has a back like any paper's, which a drawing can be put on later.
+WHERE ONE IS BEGUN: A THIRD DOOR IN MAKE, beside Draw and Flip and the same size; it opens the paper on its words' side, ready to type, and the paper can be turned over and drawn on whenever its maker likes. (Asked "Shall a Bloob be a third door in Make, beside Draw and Flip?"; THE OWNER, about 4:57 PM: "Yes, a third door in Make".)
+WHICH SIDE IS IN FRONT: THE ONE YOU STARTED WITH, with a switch on the Post sheet, where its little picture shows what is in front, to change it. (Asked "When a post has both, shall the side you started with be in front, with a switch on the Post sheet to change it?"; THE OWNER, about 5:10 PM: "Yes".)
+ON HOME, BEFORE A TAP: ALREADY WRITTEN WHERE THE BLOOB IS IN FRONT, whole and there to read, and it writes itself out at a tap, as a drawing rests finished and plays. Where the drawing is in front it is as it is today: the drawing rests, and its words come by the name in its corner. (Asked "On Home, should a Bloob already be written, there to read, and write itself out when you tap it?"; THE OWNER, about 5:20 PM: "Already written if bloob is in front".)
+DRAWING BACK ON A BLOOB: YES, the same way as on a drawing. Their words lie faint under your pen; when it plays, their words write themselves and then your drawing draws itself around them; and whoever wrote it still says who can draw back. (Asked "Should somebody be able to draw back on a Bloob, with its words faint under their pen?"; THE OWNER, about 5:26 PM: "Yes".)
+IN THE GALLERY, BESIDE THE DRAWINGS, and it is a rule for all of it: TREAT BLOOBS LIKE ART. (Asked "Should Bloobs be in the Gallery, beside the drawings?"; THE OWNER, about 5:33 PM: "Yes, treat bloobs like art".) Cal's reading, until the owner says otherwise: wherever a drawing is made, kept, shown, watched, hearted, answered, reposted or found, a Bloob is too, with the same care and by the same hands (the Studio, a profile, Home, the Gallery, BloobToob, a link's page); a place that says only "drawing" is asked what it does with words; and where the two differ it is by what they are (words can be read, searched and heard), never by one being the lesser.
+STILL TO TALK THROUGH, one at a time, each with Cal's own answer: how tall a paper of words alone is (with pictures); a drawing put behind one that is posted already; and lyrics in time with a replay (after the rest).
 KEPT FOR ANOTHER DAY, by the owner's word ("don't totally scuttle the rest - some decent ideas we may come back too"): the flipbook, the wash, the violet light, the leaf, the scroll, the label, the note, two panels, the door, the walk. Every one of them works, on "Yes or no" (https://claude.ai/artifact/LPJW8ASs1jrZcps3QeisXr), and their source is on the branch
 `cal/lab-iphone-engine`, under harness/lab/museum: yes (all of them), pad, signed, own, more. THAT BRANCH IS NOT TO BE DELETED while they are kept.
 
@@ -4566,6 +4575,45 @@ B. THE POST SHEET WITH ITS CHOICES FOLDED TO A LINE EACH, saying what is chosen 
 C. Headings over groups, nothing hidden: the least change, and still as long.
 
 WHAT IT MUST KEEP (the owner's words, docs/MISSION.md): "exact control, not buttons that decide for me": a control is never taken away, only put where it belongs; "never stranded": every page of a menu has its arrow; "never busy"; words that follow what the person does; and what somebody changes often is not put a tap further away without saying so (count the taps, now and then, for the five things done most).
+
+## 6bo. A drawing that does something when it is touched, and four smaller ideas (Cal, Dec 31; asked for by the owner)
+
+The owner, Dec 31, 1:00 PM: "When you are done, if you're not working on anything, we should clean and tidy and start a fresh session with the shelf, or any creative ideas you had while looking over the app"
+
+Cal's, from the day Blinks was made. The first was shown on Dec 31 and is on the
+shelf; none of the others is drawn yet, and none is promised.
+Each is shown before anything is built, as anything else is.
+
+1. ON THE SHELF (the owner, Dec 31, about 4:03 PM: "leave the touch on the
+   shelf"; DECISIONS.md, "A drawing that does something while it is touched"),
+   whole, and not to be offered again unless they bring it up.
+   A DRAWING THAT DOES SOMETHING WHEN IT IS TOUCHED (Cal's pick of the five).
+   You finish a drawing, and then draw once more, right over it, what it does
+   under a finger: the cat opens its eyes, a light comes on in the window, the
+   balloon goes. Whoever is watching keeps a finger on it and it happens; they
+   lift it, and it goes back. FOUND MAKING BLINKS, whose snail pulls in its
+   horns: the whole of the making is there (`lib/faceframe.js` `under()` finds
+   what goes under a new line, `lib/faceblink.js` shows the other drawing for a
+   moment and puts the first back dot for dot), and it asks nobody to learn to
+   animate. A tap on a drawing pauses it, and a finger kept on one does nothing
+   today, so the way in is free. IT COULD BE A DRAW-BACK TOO: what somebody
+   answers you with is what your own drawing does when it is touched.
+   TO THINK THROUGH: how anybody knows it can be touched (it might do it once
+   by itself as its replay ends, as a face blinks); a mouse, which has no
+   finger to keep there; small pictures, which stay still; a screen reader, to
+   whom it has to be said in words.
+2. THEIR FACE LISTENS. While a drawing's own song plays, its maker's face
+   beside their name shuts its eyes, and opens them as the song ends: their own
+   drawn eyes, for whoever has let their face blink. (Small faces keep still
+   everywhere, by rule; this would be the one that does not.)
+3. DRAW THEM A HELLO. A new person's page has two thirds of a phone's screen
+   with one line on it ("No posts from Theo yet."). The one quiet thing to do
+   there could be a letter: draw them a hello, which only they see.
+4. THE BLINK, SHOWN AS IT IS FINISHED. In Let it blink, once your lines are
+   drawn, the face opens and shuts its eyes once by itself, before you keep it.
+5. A LINE BEGUN TOO SOON IS KEPT. On a weak signal the paper is there half a
+   second before its pen is, and a line drawn then is no line. It could wait,
+   and be drawn as the pen comes. (30's own work: a faster first open.)
 
 ## 7. The honest state
 

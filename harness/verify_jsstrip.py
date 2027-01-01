@@ -661,13 +661,13 @@ with sync_playwright() as sp:
     # is measured once for each, and where the screen is from the paper. 28,557 measured. And by still water, +77 B:
     # a way may say it is the drawing that a name lies on there (its water is clear), and gives back what it had of the screen's chip. 28,634 measured. AND BY A MEND (Dec 30), +55 B: only a line
     # that flies is cut out of the picture, so a dot the pen tapped, and a line worth next to no writing, no longer goes out at once. 28,689 measured. And by another, +20 B: a name hears that the photo under it has come, late or not. 28,709 measured. AND BY THE WIND (Dec 30), +326 B: the threads, and the taking of a line that
-    # flies out of the picture, are handed to a way of its own that asks for them (`flock`, `cut`), and the ink's own way asks the same. 29,035 measured. A way itself is a file of its own, for a drawing whose words come so, each under a ceiling of its own.
+    # flies out of the picture, are handed to a way of its own that asks for them (`flock`, `cut`), and the ink's own way asks the same. 29,035 measured. (The pen, Dec 31, whose time is as long as its words are, asks 30 B more of the clock, and what was said twice there pays for it: 29,001.) A way itself is a file of its own, for a drawing whose words come so, each under a ceiling of its own.
     _nm = re.findall(r"skribl_asset\([\"']([^\"']+\.js)[\"']\)", _named)
     _nmb = sum(len(strip_bytes((STATIC / f).read_bytes(), f)) for f in _nm)
     check("the modules a maker's name brings stay under their own ratchet",
           sorted(_nm) == ["lib/inklift.js", "lib/signedname.js"] and _nmb <= 29_035,
           f"{_nmb:,} B parsed: {', '.join(_nm)}")
-    _ways = {"evening": 7_497, "tide": 4_415, "still": 8_885, "wind": 12_598}
+    _ways = {"evening": 7_497, "tide": 4_415, "still": 8_885, "wind": 12_598, "pen": 6_640}
     _wb = {w: len(strip_bytes((STATIC / "lib" / f"{w}.js").read_bytes(), f"lib/{w}.js")) for w in _ways}
     check("...and each way the words can come stays under its own", all(_wb[w] <= _ways[w] for w in _ways), json.dumps(_wb))
     # START-HERE concluded from a function count that reaching 153,600 needs a
@@ -879,7 +879,12 @@ with sync_playwright() as sp:
     # The other editor's page, fetched ahead (lib/editorswitch.js), is a
     # <link> added to the head when the page is idle: in one load and not yet
     # in the other, it shifts every element after it. It carries no style.
-    SIG = """() => [...document.querySelectorAll('*')].filter(el => !el.matches('link[data-editor-ahead]')).map(el => {
+    # NOR HAS ANYTHING ELSE THAT IS NEVER DRAWN, and their order is the
+    # network's: a file that comes once the page is idle adds itself to the
+    # head, and may add a sheet of its own (lib/flower.js), before or after the
+    # next one does (red once, one lane of the two, after #1644: a SCRIPT and a
+    # LINK the other way about, in both pairs). What is compared is what is drawn.
+    SIG = """() => [...document.querySelectorAll('*')].filter(el => !el.matches('link, script, style, meta, title, base, template')).map(el => {
         const cs = getComputedStyle(el), kv = [];
         for (let i = 0; i < cs.length; i++) kv.push(cs[i] + ':' + cs.getPropertyValue(cs[i]));
         // SORTED: Chromium enumerates custom properties in a different order on
