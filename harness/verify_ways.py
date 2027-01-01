@@ -124,7 +124,13 @@ with sync_playwright() as pw:
         gone = s.run("""() => { const o = LIFTS[LIFTS.length - 1], d = document.createElement('div'), w = 736, h = 552, n = SkriblWays.evening.dress(o, d, w, h), read = (c) => c.getContext('2d').getImageData(0, 0, w, h).data;
           for (const s of [.2, .6, .8, .95, 1]) n.put(s); const a = read(d.firstElementChild), u = n.rest(), g = u.getContext('2d'); g.setTransform(w / o.size[0], 0, 0, w / o.size[0], 0, 0); SkriblBloobWatch.paint(g, o.words, 0, Infinity);
           const b = read(u); let m = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) > 60) m++; return m; }""")
+        # ITS BOX KEEPS A PIXEL ROUND IT, which is the sky too, hour by hour (Jan 1: a light frame stood round the night): beside what is painted just inside, at its head, its side and its foot.
+        edge = s.run("""() => { const o = LIFTS[LIFTS.length - 1], d = document.createElement('div'), w = 736, h = 552, n = SkriblWays.evening.dress(o, d, w, h), p = SkriblInkLift.own.rgba(o.ground), out = {};
+          for (const s of [.08, .2, .3, .4, .5, .7, 1]) { n.put(s); const x = d.firstElementChild.getContext('2d'), at = (X, Y) => [...x.getImageData(X, Y, 1, 1).data].slice(0, 3), e = SkriblWays.evening.edge(s, p).match(/\\d+/g).map(Number);
+            out[s] = [at(w * .31, 1), at(1, h * .56), at(w * .31, h - 2)].map((c, i) => Math.max(...c.map((v, j) => Math.abs(v - e[i * 3 + j])))); }
+          return out; }""")
         s.press("skribl")
+        check("...and its box's own edge is the sky beside it at every hour", all(max(v) <= 12 for v in edge.values()) and s.run("() => E.style.borderColor") == "", json.dumps(edge))
         check("...a star comes out for each line of the writing, and goes out as it is written: none is left at the end", lit > .6 and gone < 60, json.dumps([lit, gone]))
         s.close()
         fine, own = at_scale(pw, 2, rows.engine)

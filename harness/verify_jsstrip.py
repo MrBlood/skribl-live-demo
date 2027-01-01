@@ -666,13 +666,13 @@ with sync_playwright() as sp:
     # a way may say it is the drawing that a name lies on there (its water is clear), and gives back what it had of the screen's chip. 28,634 measured. AND BY A MEND (Dec 30), +55 B: only a line
     # that flies is cut out of the picture, so a dot the pen tapped, and a line worth next to no writing, no longer goes out at once. 28,689 measured. And by another, +20 B: a name hears that the photo under it has come, late or not. 28,709 measured. AND BY THE WIND (Dec 30), +326 B: the threads, and the taking of a line that
     # flies out of the picture, are handed to a way of its own that asks for them (`flock`, `cut`), and the ink's own way asks the same. 29,035 measured. (The pen, Dec 31, whose time is as long as its words are, asks 30 B more of the clock, and what was said twice there pays for it: 29,001.) RAISED by words in front (Jan 1), +766 B: a paper may begin on them, with nothing seen to go; what lies under them can be had as
-    # a picture, for the one a post rests on; they are signed as they end, as a drawing is; and a name that takes them to a drawing nobody has seen says so; and at night its box's edge is the night's, and so is what may show under it. 30,107 measured. A way itself is a file of its own, for a drawing whose words come so, each under a ceiling of its own (the evening's raised by 91 B on Jan 1: it says what its night is at a paper's edge).
+    # a picture, for the one a post rests on; they are signed as they end, as a drawing is; and a name that takes them to a drawing nobody has seen says so; and in the evening its box's edge is the sky's, and so is what may show under it. 30,197 measured. A way itself is a file of its own, for a drawing whose words come so, each under a ceiling of its own (the evening's raised by 440 B on Jan 1: it says what its sky is at a paper's edge).
     _nm = re.findall(r"skribl_asset\([\"']([^\"']+\.js)[\"']\)", _named)
     _nmb = sum(len(strip_bytes((STATIC / f).read_bytes(), f)) for f in _nm)
     check("the modules a maker's name brings stay under their own ratchet",
-          sorted(_nm) == ["lib/inklift.js", "lib/signedname.js"] and _nmb <= 30_107,
+          sorted(_nm) == ["lib/inklift.js", "lib/signedname.js"] and _nmb <= 30_197,
           f"{_nmb:,} B parsed: {', '.join(_nm)}")
-    _ways = {"evening": 7_588, "tide": 4_415, "still": 8_885, "wind": 12_598, "pen": 6_640}
+    _ways = {"evening": 7_937, "tide": 4_415, "still": 8_885, "wind": 12_598, "pen": 6_640}
     _wb = {w: len(strip_bytes((STATIC / "lib" / f"{w}.js").read_bytes(), f"lib/{w}.js")) for w in _ways}
     check("...and each way the words can come stays under its own", all(_wb[w] <= _ways[w] for w in _ways), json.dumps(_wb))
     # START-HERE concluded from a function count that reaching 153,600 needs a

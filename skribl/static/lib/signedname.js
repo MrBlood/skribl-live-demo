@@ -58,10 +58,9 @@
        only as far from its ink as it needs to read, so grass or a table's grain stops short of it, as it does of a painter's. On bare paper nobody sees it. */
     function shade() {
       if (!paper) return;      // (a wrapped one's still can come before anybody has opened it: dress asks again)
-      // (Its box's own edge, all round, and the ground under what is up there, of which an iPhone shows a hair where a picture stands at half a pixel: lib/evening.js.)
       var n = way && way.over(1), on = n && lies === n, B = o.words();
-      if (el.style) el.style.borderColor = on && way.edge || '';
-      if (!me.now) {      // (a post's: the sheet and a link's page see to their own, below)
+      // (The ground under what is up there, of which an iPhone shows a hair where a picture stands at half a pixel: a post's. The sheet and a link's page see to their own, below.)
+      if (!me.now) {
         el.style.backgroundColor = on ? css(n) : '';
         if (B && B.box) { if (!B.day) B.day = B.box.style.backgroundColor; B.box.style.backgroundColor = on ? css(n) : B.day; }
       }
@@ -238,6 +237,8 @@
     // (Asked at every frame, and where it stands is measured once for each.)
     var stands = [0, 1];
     function over(s) { var g = way && way.over(s, stands[0], stands[1], paper); return g === false ? null : way ? g || (s > 0.5 ? paper : null) : s > 0.14 ? paper : null; }
+    // Its box's own edge, all round, is what is on it: the sky's, hour by hour (lib/evening.js).
+    function rim(s) { if (el.style) el.style.borderColor = way && way.edge && paper ? way.edge(s, paper) : ''; }
     function measured() { var f = (full() || el).getBoundingClientRect(), a = svg.getBoundingClientRect(); stands = [(a.top + a.bottom) / 2 - f.top, f.height]; }
     function lifter(B, q) {
       // (Held on their way to being written out, there are only so many words to fly, or to come back to.)
@@ -246,7 +247,7 @@
       if (way && st) sky = st;
       measured();
       return I.make({ way: way, beyond: way && st, span: st && [(a.top - b.top) / b.height, (a.bottom - b.top) / b.height], glass: st && [a.left - b.left, a.top - b.top, a.width, a.height], box: el, size: L.page, ground: css(paper), picture: q.picture, lines: lines(q, L.page[0]), source: own, words: L, wrote: at.elapsedMs > 0 && at.elapsedMs < at.totalMs ? at.elapsedMs : 1 / 0, top: page.clientWidth ? B.view.scrollTop * L.page[0] / page.clientWidth : 0, pace: B.as.pace,
-        on: function (s) { var g = over(s); if (g !== lies) { lies = g; shade(); } } });
+        on: function (s) { var g = over(s); rim(s); if (g !== lies) { lies = g; shade(); } } });
     }
     // THE DRAWING STAYS UNDER ITS WORDS, a breath of itself; none is kept once it is back.
     function trace(B, picture, L) {
@@ -268,11 +269,11 @@
       worded = k; lies = over(k); wide = sized(full());
       el.classList.toggle('is-worded', !!k);
       if (way) nights(k);
-      shade();
+      rim(k); shade();
     }
     function turn(k, landed) {
       var B = o.words(), q;
-      function there(s) { if (way && s && lift) trace(B, null, lift); if (way) { wide = sized(full()); if (sky && (!s || !way.over(1))) { way.beyond(sky, css(paper), 0); sky = null; } nights(s); } going = false; lift = null; worded = s; lies = over(s); shade(); if (!s) { trace(B); el.classList.remove('is-worded'); } landed(s); }
+      function there(s) { if (way && s && lift) trace(B, null, lift); if (way) { wide = sized(full()); if (sky && (!s || !way.over(1))) { way.beyond(sky, css(paper), 0); sky = null; } nights(s); } going = false; lift = null; worded = s; lies = over(s); rim(s); shade(); if (!s) { trace(B); el.classList.remove('is-worded'); } landed(s); }
       if (going) { if (lift) lift.to(k, there); return; }
       going = true;
       el.classList.add('is-worded');      // (what stands on the drawing alone, its play button, steps aside as they set out and is back once they are: signed.css)
@@ -284,7 +285,7 @@
       }
       // No motion wanted, or words whose writing was not kept: one gives way to the other where it stands.
       if (k && way && I && B.laid) trace(B, null, lifter(B, q));
-      worded = k; lies = over(k); shade();
+      worded = k; lies = over(k); rim(k); shade();
       if (!B.box.animate) return there(k);
       var a = B.box.animate([{ opacity: 1 - k }, { opacity: k }], { duration: 260, easing: 'ease', fill: 'forwards' });
       a.onfinish = function () { there(k); a.cancel(); };
@@ -313,7 +314,7 @@
     name.addEventListener('transitionend', function (e) { if (e.propertyName === 'transform') shade(); });      // (...and so is what is over the controls)
 
     // The drawing's side at once, and nothing flies: it is another drawing, or somebody has come back to it.
-    function reset() { if (going) return; worded = 0; lies = null; if (o.words()) trace(o.words()); el.classList.remove('is-worded'); shade(); }
+    function reset() { if (going) return; worded = 0; lies = null; if (o.words()) trace(o.words()); el.classList.remove('is-worded'); rim(0); shade(); }
     // The ground of what is up, for whatever stands round it (lib/fullbar.js): the night's, from when it is one, on the way to it too.
     function ground(was) { return function () { var g = way && way.over(1); return g && lies === g ? css(g) : was.call(me); }; }
     return { dress: dress, place: place, free: free, ground: ground, ready: ready, comes: comes, laid: laid, small: small, shade: shade, reset: reset, turn: turn, put: put, rest: rest, watch: watch, flying: function () { return !!lift; },
