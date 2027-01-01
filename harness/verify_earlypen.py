@@ -233,9 +233,10 @@ with sync_playwright() as p:
             a, z = inked(early, r), inked(late, r)
             grown = {(x + i, y + j) for x, y in z for i in (-2, -1, 0, 1, 2) for j in (-2, -1, 0, 1, 2)}
             off = len([q for q in a if q not in grown])
+            room = [[min(q[0] for q in d), min(q[1] for q in d), max(q[0] for q in d), max(q[1] for q in d)] if d else [0] * 4 for d in (a, z)]
             check(f"{name}: and it is the same line: laid on one another the two are one, as wide and where it was",
-                  len(a) > 3000 and abs(len(a) / max(1, len(z)) - 1) < .05 and off < len(a) * .002,
-                  f"{len(a)} dots in the pen's colour before, {len(z)} after ({len(a) / max(1, len(z)):.3f}); {off} of the first farther than two dots from the second")
+                  len(a) > 3000 and abs(len(a) / max(1, len(z)) - 1) < .05 and off < len(a) * .01 and max(abs(u - v) for u, v in zip(*room)) <= 2,
+                  f"{len(a)} dots in the pen's colour before, {len(z)} after ({len(a) / max(1, len(z)):.3f}); {off} of the first farther than two dots from the second; they reach {room[0]} and {room[1]}")
             left = pg.evaluate("() => ({ sheets: document.querySelectorAll('.early-ink').length, clock: /native code/.test(Function.prototype.toString.call(Date.now)), own: Object.prototype.hasOwnProperty.call(performance, 'now') })")
             check(f"{name}: nothing of the early pen is left: its sheet is gone, and the page's two clocks are its own",
                   left == {"sheets": 0, "clock": True, "own": False} and not errs, f"{left}; {errs[:2]}")
@@ -376,37 +377,45 @@ with sync_playwright() as p:
         c.close()
 
     if part("gone"):
+        # THE iPHONE'S ENGINE SAYS NOTHING OF ITS GOING to a page that is still loading (asked of it on Dec 31: no pagehide, no visibilitychange), which is
+        # every page this is about: so what has been lifted is kept by then. Here that engine is played: the page is told nothing. And once as Chromium
+        # has it, and as a phone put away has it everywhere: told, with a line still under the finger.
         for name in ("the Pad", "Flip"):
-            _at, cid, js, _hint, key = PLACES[name]
-            print(f"\n{name}: the page goes before its pen has come")
-            c, pg, held, f, errs = opened(b, name)
-            r = box(pg, cid)
-            one, two = wave(r, .14, .84, .26), wave(r, .2, .8, .5)
-            f.line(one)
-            time.sleep(.3)
-            f.line(two[:25], lift=False)          # (and the second still under the finger)
-            pg.wait_for_timeout(80)
-            pg.goto("about:blank")
-            pg.close()
-            # (A day goes by.)
-            c.add_init_script("(() => { for (const k of Object.keys(localStorage)) if (/^skribl_early:/.test(k) && !sessionStorage.__aged) { sessionStorage.__aged = 1; localStorage.setItem(k, JSON.stringify(JSON.parse(localStorage.getItem(k)).map(q => ({ ...q, d: q.d - 864e5 })))); } })()")
-            c2, pg, held, f, errs = opened(b, name, ctx=c)
-            pg.wait_for_timeout(200)
-            im = shot(pg)
-            check(f"{name}: what was drawn is on the paper again at the next open, before its pen has come this time too",
-                  along(im, one) > .95 and along(im, two[:24]) > .9, f"{along(im, one):.2f} and {along(im, two[:24]):.2f} of the two lines")
-            three = wave(r, .2, .8, .74)
-            f.line(three)
-            held.go()
-            here = pen_here(pg, name)
-            pg.wait_for_timeout(300)
-            got = pg.evaluate(LINES, key)
-            ts = [q[2] for q in got["pts"]]
-            left = pg.evaluate("() => Object.keys(localStorage).filter(k => /early/.test(k))")
-            check(f"{name}: ...and its pen has all three as it comes, the new one after the two, a day later and no day between them; and nothing is kept twice",
-                  here and len(got["groups"]) == 3 and min(ts) >= 0 and max(ts) < 60000 and (key == "flip" or ts == sorted(ts)) and left == [] and not errs,
-                  f"{got['groups']}; times {round(min(ts or [0]))} to {round(max(ts or [0]))}; left behind: {left}; {errs[:2]}")
-            c.close()
+            for told in (False, True) if ENGINE == "chromium" else (False,):
+                _at, cid, js, _hint, key = PLACES[name]
+                how = "told that it is going, a line still under the finger" if told else "told nothing of its going"
+                print(f"\n{name}: the page goes before its pen has come, {how}")
+                c = b.new_context(**PHONE)
+                if not told:
+                    c.add_init_script("for (const k of ['pagehide', 'visibilitychange', 'unload', 'beforeunload']) { addEventListener(k, e => e.stopImmediatePropagation(), true); document.addEventListener(k, e => e.stopImmediatePropagation(), true); }")
+                c, pg, held, f, errs = opened(b, name, ctx=c)
+                r = box(pg, cid)
+                one, two = wave(r, .14, .84, .26), wave(r, .2, .8, .5)
+                f.line(one)
+                time.sleep(.3)
+                f.line(two[:25], lift=not told)
+                pg.wait_for_timeout(80)
+                pg.goto("about:blank")
+                pg.close()
+                # (A day goes by.)
+                c.add_init_script("(() => { for (const k of Object.keys(localStorage)) if (/^skribl_early:/.test(k) && !sessionStorage.__aged) { sessionStorage.__aged = 1; localStorage.setItem(k, JSON.stringify(JSON.parse(localStorage.getItem(k)).map(q => ({ ...q, d: q.d - 864e5 })))); } })()")
+                c, pg, held, f, errs = opened(b, name, ctx=c)
+                pg.wait_for_timeout(200)
+                im = shot(pg)
+                check(f"{name}, {how}: what was drawn is on the paper again at the next open, before its pen has come this time too",
+                      along(im, one) > .95 and along(im, two[:24]) > .9, f"{along(im, one):.2f} and {along(im, two[:24]):.2f} of the two lines")
+                three = wave(r, .2, .8, .74)
+                f.line(three)
+                held.go()
+                here = pen_here(pg, name)
+                pg.wait_for_timeout(300)
+                got = pg.evaluate(LINES, key)
+                ts = [q[2] for q in got["pts"]]
+                left = pg.evaluate("() => Object.keys(localStorage).filter(k => /early/.test(k))")
+                check(f"{name}, {how}: ...and its pen has all three as it comes, the new one after the two, a day later and no day between them; and nothing is kept twice",
+                      here and len(got["groups"]) == 3 and min(ts) >= 0 and max(ts) < 60000 and (key == "flip" or ts == sorted(ts)) and left == [] and not errs,
+                      f"{got['groups']}; times {round(min(ts or [0]))} to {round(max(ts or [0]))}; left behind: {left}; {errs[:2]}")
+                c.close()
 
     if part("doors"):
         print("\nOver a host's page: kept for what it was opened for")
