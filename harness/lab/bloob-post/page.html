@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Posting a Bloob</title>
+<meta name="claude:search" content="Films of posting a Bloob on Blooby: words posted on their own, and words in front of a drawing, on a phone and on a computer, by day and at night. Shows the short Post sheet, the round button that turns the paper over, how it looks on Home at rest and as it writes itself, and Bloobs among the drawings in the Gallery, beside how it is now.">
+<style>
+:root { color-scheme: light; --bg: #ece6fd; --card: #ffffff; --ink: #1f1b2e; --soft: #4b4560; --line: #cfc3f6; --violet: #5b3fd6; --on: #ffffff; }
+:root.night { color-scheme: dark; --bg: #17131f; --card: #221c30; --ink: #f6f2ea; --soft: #c9c1dd; --line: #433763; --violet: #b9a5ff; --on: #17131f; }
+* { box-sizing: border-box; min-width: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.5 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; overflow-x: clip; transition: background .25s ease, color .25s ease; }
+main { max-width: 1080px; margin: 0 auto; padding: 36px 18px 72px; }
+h1 { margin: 0 0 8px; font-size: clamp(34px, 6vw, 50px); line-height: 1.05; letter-spacing: -.02em; }
+h2 { margin: 0 0 14px; font-size: clamp(24px, 3.4vw, 32px); line-height: 1.15; letter-spacing: -.01em; }
+p { margin: 0 0 12px; max-width: 58ch; }
+.lead { font-size: 19px; }
+.sky { position: sticky; top: 10px; z-index: 5; display: inline-flex; margin: 14px 0 22px; padding: 4px; border-radius: 999px; background: var(--card); box-shadow: 0 0 0 1px var(--line); }
+.sky button { min-height: 44px; padding: 0 20px; border: 0; border-radius: 999px; background: none; color: var(--ink); font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; }
+.sky button[aria-pressed=true] { background: var(--violet); color: var(--on); }
+.sky button:focus-visible { outline: 2px solid var(--violet); outline-offset: 3px; }
+section { padding: 40px 0; border-top: 1px solid var(--line); }
+.two { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 24px 48px; align-items: center; }
+video, .still { display: block; width: 100%; height: auto; background: var(--card); box-shadow: 0 0 0 1px var(--line); }
+.two video { border-radius: 34px; }
+.wide video { border-radius: 16px; }
+.still { border-radius: 20px; }
+.still.tall { border-radius: 34px; }
+.still.flat { border-radius: 16px; }
+.after { margin-top: 36px; }
+ul { margin: 0 0 26px; padding: 0; list-style: none; display: grid; gap: 14px; max-width: 54ch; }
+li b { display: block; font-size: 18px; }
+figure { margin: 0; }
+figcaption { margin-top: 10px; color: var(--soft); font-size: 16px; line-height: 1.4; max-width: 44ch; }
+.now { display: grid; grid-template-columns: minmax(0, 190px) minmax(0, 1fr); gap: 16px; align-items: center; }
+.now figcaption { margin: 0; }
+.now figcaption b { display: block; color: var(--ink); }
+.row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 320px)); gap: 28px 36px; align-items: start; }
+.night .day, :root:not(.night) .dark { display: none; }
+small { display: block; color: var(--soft); font-size: 15px; padding-top: 26px; border-top: 1px solid var(--line); max-width: none; }
+@media (max-width: 760px) { .two { grid-template-columns: minmax(0, 1fr); } .two .film { max-width: 340px; width: 100%; margin: 0 auto; } .row { justify-content: center; } }
+</style>
+</head>
+<body>
+<main>
+<h1>Posting a Bloob</h1>
+<p class="lead">Words can be a post now: on their own, or in front of a drawing. These are films of the real thing, on a practice Blooby.</p>
+<div class="sky" role="group" aria-label="Light or dark"><button type="button" data-sky="day">By day</button><button type="button" data-sky="night">At night</button></div>
+
+<section class="two">
+  <div class="film"><video class="day" src="alone-light.mp4" poster="alone-light.jpg" controls muted loop playsinline preload="metadata" aria-label="A Bloob written and posted on its own, by day"></video><video class="dark" src="alone-dark.mp4" poster="alone-dark.jpg" controls muted loop playsinline preload="metadata" aria-label="A Bloob written and posted on its own, at night"></video></div>
+  <div><h2>On its own</h2>
+  <ul>
+    <li><b>Write, and press Add.</b> That&rsquo;s all it needs.</li>
+    <li><b>The sheet is short.</b> Your words, a title, and Post. It asks nothing about a drawing that isn&rsquo;t there.</li>
+    <li><b>On Home it&rsquo;s already written.</b> Tap &ldquo;writes itself&rdquo; and it is, letter by letter.</li>
+  </ul>
+  <figure class="now"><div><img class="still day" src="now-add-light.jpg" alt="Words on the Pad's paper, and a note over them: Draw something first, then Add"><img class="still dark" src="now-add-dark.jpg" alt="Words on the Pad's paper, and a note over them: Draw something first, then Add"></div><figcaption><b>How it is now</b>Add asks you to draw first.</figcaption></figure></div>
+</section>
+
+<section class="two">
+  <div class="film"><video class="day" src="front-light.mp4" poster="front-light.jpg" controls muted loop playsinline preload="metadata" aria-label="A Bloob in front of a drawing, by day"></video><video class="dark" src="front-dark.mp4" poster="front-dark.jpg" controls muted loop playsinline preload="metadata" aria-label="A Bloob in front of a drawing, at night"></video></div>
+  <div><h2>In front of a drawing</h2>
+  <ul>
+    <li><b>What you began with is in front.</b> Here the words came first, then the hill.</li>
+    <li><b>The round button turns the paper over.</b> Press it and the drawing is in front. Press it again and the words are back.</li>
+    <li><b>The maker&rsquo;s name takes you to the drawing.</b> The hill waits behind the words. Touch the name, and the words turn into the lines Juno drew.</li>
+  </ul>
+  <figure class="now"><div><img class="still day" src="now-home-light.jpg" alt="A post on Home whose drawing is in front, signed Juno"><img class="still dark" src="now-home-dark.jpg" alt="A post on Home whose drawing is in front, signed Juno"></div><figcaption><b>How it is now</b>The drawing is always in front, and its words are behind the name.</figcaption></figure></div>
+</section>
+
+<section class="wide">
+  <h2>On a computer</h2>
+  <div class="film"><video class="day" src="desk-light.mp4" poster="desk-light.jpg" controls muted loop playsinline preload="metadata" aria-label="The same on a computer, by day"></video><video class="dark" src="desk-dark.mp4" poster="desk-dark.jpg" controls muted loop playsinline preload="metadata" aria-label="The same on a computer, at night"></video></div>
+</section>
+
+<section>
+  <div class="two"><div class="film"><img class="still tall day" src="gal-phone-light.jpg" alt="The Gallery on a phone, with two Bloobs among the drawings"><img class="still tall dark" src="gal-phone-dark.jpg" alt="The Gallery on a phone, with two Bloobs among the drawings"></div>
+  <div><h2>In the Gallery</h2>
+  <ul>
+    <li><b>They hang among the drawings.</b> With a title and a name under them, like any art.</li>
+    <li><b>Tap one and it opens, writing itself.</b></li>
+  </ul>
+  <figure class="now"><div><img class="still day" src="now-gal-phone-light.jpg" alt="The Gallery with drawings only"><img class="still dark" src="now-gal-phone-dark.jpg" alt="The Gallery with drawings only"></div><figcaption><b>How it is now</b>Drawings only.</figcaption></figure></div></div>
+  <figure class="after"><img class="still flat day" src="gal-desk-light.jpg" alt="The Gallery on a computer, with three Bloobs among the drawings"><img class="still flat dark" src="gal-desk-dark.jpg" alt="The Gallery on a computer, with three Bloobs among the drawings"><figcaption>On a computer.</figcaption></figure>
+</section>
+
+<section>
+  <h2>Two more, as they wait on Home</h2>
+  <div class="row">
+    <figure><img class="still day" src="rest-evening-light.jpg" alt="Words in white under a night sky, the hill faint behind them"><img class="still dark" src="rest-evening-dark.jpg" alt="Words in white under a night sky, the hill faint behind them"><figcaption>Juno picked Evening, so it waits at night. Touch the name and it gets light.</figcaption></figure>
+    <figure><img class="still day" src="rest-long-light.jpg" alt="A long Bloob whose last lines fade out at the foot of its paper"><img class="still dark" src="rest-long-dark.jpg" alt="A long Bloob whose last lines fade out at the foot of its paper"><figcaption>A long one fades at its foot. Tap it and all of it is written, the paper going up as it goes.</figcaption></figure>
+  </div>
+</section>
+
+<small>The phone is the size of an iPhone 17, drawn by a computer&rsquo;s browser. Its keyboard and the finger are drawn on.</small>
+</main>
+<script>
+{
+  const root = document.documentElement, all = [...document.querySelectorAll('video')], still = matchMedia('(prefers-reduced-motion: reduce)').matches, seen = new Set();
+  const play = () => all.forEach((v) => { const on = seen.has(v.parentNode) && v.getClientRects().length > 0; if (on && !still) v.play().catch(() => {}); else if (!on) v.pause(); });
+  const sky = (night) => { root.classList.toggle('night', night); document.querySelectorAll('[data-sky]').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.sky === 'night') === night))); play(); };
+  const theirs = () => { const t = root.getAttribute('data-theme'); sky(t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches); };
+  theirs(); new MutationObserver(theirs).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+  document.querySelectorAll('[data-sky]').forEach((b) => b.addEventListener('click', () => {
+    const was = all.filter((v) => v.getClientRects().length).map((v) => [v.parentNode, v.currentTime]);
+    sky(b.dataset.sky === 'night');
+    was.forEach(([box, at]) => { const v = [...box.querySelectorAll('video')].find((x) => x.getClientRects().length); if (v) v.currentTime = at; });
+  }));
+  const watch = new IntersectionObserver((es) => { es.forEach((e) => { if (e.intersectionRatio > .45) seen.add(e.target); else seen.delete(e.target); }); play(); }, { threshold: [0, .45, .6] });
+  document.querySelectorAll('.film').forEach((f) => watch.observe(f));
+}
+</script>
+</body>
+</html>
