@@ -1,5 +1,7 @@
 # Each song kept once: the cold read, whole (Jan 1, 10:04 to 10:46 AM)
 
+(This is the first reading, Jan 1, 10:04 to 10:46 AM. SECOND.md: of its mends, 11:19 to 11:57. THIRD.md: 2:52 to 3:04 PM, of where "who still has this song?" is asked now: no way to lose one. Its scripts, songpool, songcrowd, unread, deploy2 and cost, run on `../two-tabs-coldread/kit.py`.)
+
 A helper was given the two branches (`cal/each-song-once` at 7d69775d, the first step; `cal/songs-in` at c9bf8de4, the second), what the
 change is for, and none of Cal's reasons for how it was made. What follows is its report as it sent it. Its lines are `songsin`'s (the
 second step's tree), unless it says `songs/`. Its scripts are here: `lab.py` is what the others stand on (`TREE` names the tree, `DATABASE_URL`
