@@ -647,6 +647,27 @@ with sync_playwright() as pw:
         IN = {"": (.25, .08, .75, .7), "?w=s": (.25, .08, .75, .7), "?w=l": (.05, .08, .95, .8)}
         ink = {w: round(1000 * dark(i, IN[w], 75) / (i.width * i.height * (IN[w][2] - IN[w][0]) * (IN[w][3] - IN[w][1])), 1) for w, i in ims.items()}
         check("every picture of it, the card, the small one and the sharp one, is of its words", all(30 < v < 250 for v in ink.values()), json.dumps([ink, {w: i.size for w, i in ims.items()}]))
+        # A TILE IS ANOTHER SHAPE THAN ITS PICTURE, and what shows round one in the evening is its sky, not the day's paper (and its blur, smoke): the page's own, as the way paints it.
+        tile = f'.gal-tile[data-post="{made("evening")}"]'
+        s = See(b, owner, **PHONE)
+        s.pg.goto(BASE + "/explore")
+        s.pg.wait_for_selector(tile + " img")
+        s.pg.evaluate("(q) => document.querySelector(q).scrollIntoView({ block: 'center' })", tile)
+        s.pg.wait_for_function("(q) => [...document.querySelectorAll(q)].every((i) => i.complete && i.naturalWidth)", arg=tile + " img")
+        s.pg.wait_for_timeout(300)
+        r = s.pg.evaluate("(q) => { const c = document.querySelector(q).getBoundingClientRect(); return [c.left, c.top, c.width, c.height]; }", tile + " .gal-pic")
+        im = Image.open(io.BytesIO(s.pg.screenshot(clip={"x": r[0], "y": r[1], "width": r[2], "height": r[3]}))).convert("L")
+        strips = [round(sum(k * n for k, n in enumerate(im.crop((round(im.width * .2), y, round(im.width * .8), y + 3)).histogram())) / (round(im.width * .8) - round(im.width * .2)) / 3) for y in (1, im.height - 4)]
+        s.home(made("evening"))
+        s.press("skribl")      # (its way's file is here then)
+        sky = s.pg.evaluate("() => SkriblWays.evening.edge(1, [246, 242, 234])")
+        told = kept(made("evening"))["sk"]["picture_ground"]
+        s.close()
+        check("its tile in the Gallery is the night to the edge, over it and under it: what it stands on is the way's own last sky, to the color", max(strips) < 75 and told == sky.replace(", ", ",") and kept(front)["sk"]["picture_ground"] is None, json.dumps([strips, told, sky]))
+        # (Any other's is its paper: a blurred copy at a picture's sides is for a photo, and every take keeps the canvas it began on, blank or not.)
+        k = kept(front)
+        base = bool(OWN.connect().execute("select on_photo from skribl_posts where public_id = ?", (k["id"],)).fetchone()[0])
+        check("...and round any other in front it is its paper, never a blurred copy of its words", base and k["sk"]["on_photo"] is False and bool(k["sk"]["ground"]), json.dumps([base, k["sk"]["on_photo"], k["sk"]["ground"]]))
         # THE STUDIO: one that is only words, in progress, is its words; and is let out from there.
         s = At(b, owner, **PHONE).go()
         s.write("The kettle sings\nand nobody hurries it.")

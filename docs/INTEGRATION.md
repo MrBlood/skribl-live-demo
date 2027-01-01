@@ -365,8 +365,9 @@ viewer_id=...)` hands back, by public id, the listing's own item for each
 `views`, `user_id`, `visibility`, `created_at`), its `ground`, its
 `on_photo`, its `wrap`, its `comes_off`, its `sharp` and its `bloob`
 (whether there are words on its back for this viewer, below; `name_at`,
-where their maker's name stands on it; and `front` and `says`, whether they are
-the side people meet first, and how they begin), its `told` and its `inks` (what it
+where their maker's name stands on it; `front` and `says`, whether they are
+the side people meet first, and how they begin; and `picture_ground`, what such a
+picture stands on where it is not the drawing's `ground`), its `told` and its `inks` (what it
 shows, for somebody who can't see it, below), so a page of
 your feed reads its drawings' sizes, lines, plays, grounds, pictures and
 papers in one query without importing Skribl's models:
@@ -2129,7 +2130,9 @@ there (`front`), with the first 280 letters or so of the words, on one line
 **It rests on a picture of its words, already written**, and nothing of them has to
 be fetched for that: every picture such a post has (its card, the small one, the
 sharp one) is of them, so your tiles, your quotes and a shared link show them with
-nothing to do. Its button says "writes itself"; a tap writes them out, the first one
+nothing to do. (A box of another shape round one is filled with `picture_ground` or
+`ground`, whichever there is first: in the evening it stands on a night sky, a CSS
+gradient, and not on the day's paper.) Its button says "writes itself"; a tap writes them out, the first one
 fetching them; and its maker's name goes to the drawing, the way its maker picked,
 gone the other way. Alone, there is nothing to turn to, so give no name: none stands
 there. `behind` is what the box is called once its drawing is up. A page that plays
