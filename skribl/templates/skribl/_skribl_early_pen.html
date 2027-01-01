@@ -39,7 +39,9 @@
    paper alone: the Pad's own, Flip's own, or over a host's page the door it
    was opened for (lib/composehost.js says which on the frame; with none said
    nothing is kept, as lib/composekeep.js has it). The next open draws it
-   again as the paper shows, and hands it on in its turn.
+   again as the paper shows, and hands it on in its turn. KEPT AS EACH LINE IS
+   LIFTED, and not as the page goes: the iPhone's engine says nothing of its
+   going to a page that is still loading, which is every page this is for.
 
    WHAT IT LOOKS LIKE MEANWHILE: the brush held last (lib/brushes.js keeps it),
    its width and how see-through it is, and a stylus's press (lib/pressure.js);
@@ -97,6 +99,7 @@
     });
     q.slice(from).forEach(lay);
     if (!t) words();
+    if (t > 1) keep();
   }
   {#- And a phone's own scroll and zoom are held off the paper, as the editors hold them (editor_draw.js, the touchstart there says why). #}
   function fingers(e) {
@@ -143,8 +146,7 @@
 
   KINDS.forEach(function (k) { cv.addEventListener(k, hear); });
   ['touchstart', 'touchmove'].forEach(function (k) { cv.addEventListener(k, fingers, { passive: false }); });
-  addEventListener('pagehide', keep);
-  D.addEventListener('visibilitychange', function () { if (D.hidden) keep(); });
+  D.addEventListener('visibilitychange', function () { if (D.hidden) keep(); });      {#- (and a line still under the finger as a phone is put away) #}
   {#- What an open before this one kept: drawn again, its last moment now. #}
   if (q.length) { var on = Date.now() - q[q.length - 1].d; q.forEach(function (k) { k.d += on; lay(k); }); words(); }
 })();
