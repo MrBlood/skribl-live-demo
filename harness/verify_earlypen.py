@@ -378,6 +378,30 @@ with sync_playwright() as p:
         check("...and after a reload it is there, once", there and len(again["groups"]) == 3 and not errs, f"{again['groups']}; {errs[:2]}")
         c.close()
 
+        print("\nFlip: a page like any other")
+        c, pg, held, f, errs = opened(b, "Flip")
+        r = box(pg, "pad")
+        f.line(wave(r, .14, .84, .26))
+        f.line(wave(r, .2, .8, .5))
+        held.go()
+        pen_here(pg, "Flip")
+        kept = waited(pg, "() => /\"strokes\":\\[\\{/.test(localStorage.getItem('skribl_flip_autosave_v1') || '')", timeout=8000)
+        check("Flip: it is saved by itself, nothing pressed after", kept and len(pg.evaluate(LINES, "flip")["groups"]) == 2, str(kept))
+        undone = []
+        for _ in range(2):
+            pg.evaluate("() => document.getElementById('undo').click()")
+            undone.append(len(pg.evaluate(LINES, "flip")["groups"]))
+        for _ in range(2):
+            pg.evaluate("() => document.getElementById('redo').click()")
+        back = pg.evaluate(LINES, "flip")
+        check("Flip: Undo takes back one line at a time, and Redo brings them back", undone == [1, 0] and len(back["groups"]) == 2, f"{undone} lines left, then {back['groups']}")
+        pg.wait_for_timeout(2600)
+        pg.reload(wait_until="commit")
+        there = waited(pg, "() => !!(window.__skriblBoot && window.__skriblBoot.flip) && typeof frames !== 'undefined' && frames[idx].strokes.length > 0")
+        again = pg.evaluate(LINES, "flip")
+        check("Flip: ...and after a reload it is there, once", there and len(again["groups"]) == 2 and not errs, f"{again['groups']}; {errs[:2]}")
+        c.close()
+
     if part("gone"):
         # THE iPHONE'S ENGINE SAYS NOTHING OF ITS GOING to a page that is still loading (asked of it on Dec 31: no pagehide, no visibilitychange), which is
         # every page this is about: so what has been lifted is kept by then. Here that engine is played: the page is told nothing. And once as Chromium
