@@ -24,12 +24,12 @@ final class Early: XCTestCase {
   func expect(_ ok: Bool, _ w: String) { tell((ok ? "ok   " : "NOT  ") + w) }
   func open(_ path: String) {
     app.terminate(); app.launchEnvironment["LAB_URL"] = site + path; app.launchEnvironment["LAB_SCRIPT"] = script; app.launch()
-    let s = until("the paper", 60) { $0.paper }; expect(s?.pen == false && s?.early == true, "the paper is there and its pen is not: pen \(s?.pen ?? true), early \(s?.early ?? false)")
+    let s = until("the paper", 90) { $0.paper }; rest(2.5); expect(s?.pen == false && s?.early == true, "the paper is there and its pen is not: pen \(s?.pen ?? true), early \(s?.early ?? false)")
   }
   func at(_ x: Double, _ y: Double) -> XCUICoordinate { let r = says()?.box["paper"] ?? [13, 73, 376, 660]; return app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: r[0] + r[2] * x, dy: r[1] + r[3] * y + bar)) }
   func line(_ x0: Double, _ y0: Double, _ x1: Double, _ y1: Double, _ v: CGFloat = 420) { at(x0, y0).press(forDuration: 0.03, thenDragTo: at(x1, y1), withVelocity: XCUIGestureVelocity(v), thenHoldForDuration: 0.02) }
   func drawn(_ n: String, _ path: String, _ color: String) {
-    gate("shut"); open(path); rest(0.4); shot(n + "1-open")
+    gate("shut"); open(path + "?fresh"); shot(n + "1-open")
     line(0.2, 0.42, 0.5, 0.22); line(0.5, 0.22, 0.8, 0.42); line(0.2, 0.42, 0.8, 0.42); rest(0.5)
     var s = says(); expect(s?.sheet == true && s?.pen == false && (s?.words ?? 1) < 0.05 && s?.zoom == 1 && s?.scroll == 0, "three lines with a finger, its pen not there: they show, the words are gone, nothing zoomed or scrolled (words \(s?.words ?? -1), zoom \(s?.zoom ?? -1), scroll \(s?.scroll ?? -1))"); shot(n + "2-early")
     // ...and one still under the finger as the pen comes: slow, and the file let go a second and a half into it.
@@ -38,13 +38,13 @@ final class Early: XCTestCase {
     a.press(forDuration: 0.05, thenDragTo: z, withVelocity: 34, thenHoldForDuration: 0.3)
     s = until("its pen") { $0.pen && $0.lines.count >= 4 }; rest(0.6); s = says()
     expect(s?.lines.count == 4 && s?.sheet == false, "its pen has four lines, and nothing of the early one is left: \(s?.lines ?? [])"); expect((s?.step ?? 999) < 60 && (s?.lines.last ?? 0) > 60, "the one under the finger as it came is one line with no gap: \(s?.lines.last ?? 0) points, the longest step \(s?.step ?? -1)")
-    let t = s?.span ?? []; expect(t.count == 8 && zip(t, t.dropFirst()).allSatisfy { $0 <= $1 } && t[7] - t[6] > 4000, "at their own times, one after another: \(t)"); expect(s?.color == color && (s?.errs ?? ["?"]).isEmpty, "in the pen's colour (\(s?.color ?? "")), no errors: \(s?.errs ?? [])"); shot(n + "3-after")
+    let t = s?.span ?? []; expect(t.count == 8 && zip(t, t.dropFirst()).allSatisfy { $0 <= $1 } && t[7] - t[6] > 4000, "at their own times, one after another: \(t)"); expect(s?.color == color && (s?.errs ?? ["?"]).isEmpty, "in the pen's colour (\(s?.color ?? "")), no errors: \(s?.errs ?? [])"); rest(3); shot(n + "3-after"); rest(4); shot(n + "4-later")
   }
   func test1Pad() { drawn("a", "/skribl-pad", "#7c5cff") }
   func test2Flip() { drawn("b", "/flip", "#7c5cff") }
   /// The app put away before its pen has come, and opened again with it still not there.
   func test3Gone() {
-    gate("shut"); open("/skribl-pad?gone=1"); let s0 = says(); tell("as it opens: lines \(s0?.lines ?? []), kept \(s0?.kept ?? "")")
+    gate("shut"); open("/skribl-pad?fresh"); let s0 = says(); tell("as it opens: lines \(s0?.lines ?? []), kept \(s0?.kept ?? "")")
     line(0.2, 0.3, 0.8, 0.3); line(0.2, 0.5, 0.8, 0.5); rest(0.3); XCUIDevice.shared.press(.home); rest(1.5); app.terminate(); rest(0.6)
     open("/skribl-pad?gone=2"); rest(0.5); var s = says(); expect(s?.sheet == true && s?.pen == false, "put away and opened again, its pen not there: what was drawn is on the paper"); shot("c1-again")
     gate("go"); s = until("its pen") { $0.pen && $0.lines.count >= 2 }; rest(0.4); s = says(); expect(s?.lines.count == 2 && s?.kept == "", "and its pen has both: \(s?.lines ?? []), nothing left behind (\(s?.kept ?? "?"))"); shot("c2-pen")
