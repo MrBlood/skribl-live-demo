@@ -2040,7 +2040,9 @@ with sync_playwright() as p:
     cdp.send("Network.emulateNetworkConditions", {"offline": False, "latency": 300,
                                                   "downloadThroughput": 0.78e6 / 8, "uploadThroughput": 0.33e6 / 8})
     q.goto(BASE + "/skribl-pad", wait_until="commit", timeout=60000)
-    q.wait_for_function("() => !!document.body", timeout=30000)
+    # (The hello's own element, and not the body it is in: on this line the two came up to 30 ms apart, and asked in between it was "not here",
+    # which is how _until knows one that has gone.)
+    q.wait_for_function("() => !!document.getElementById('skriblHello') || document.readyState !== 'loading'", timeout=30000)
     s3, ms3 = _until(q, lambda s: (s["painted"] and s["on"]) or not s["here"], 15000)
     q.wait_for_load_state("domcontentloaded", timeout=60000)
     tm = q.evaluate("""() => { const ends = n => performance.getEntriesByType('resource').filter(e => e.name.includes(n)).map(e => e.responseEnd);
