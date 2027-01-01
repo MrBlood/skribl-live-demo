@@ -255,6 +255,7 @@ BATCHES = [
      "verify_offline.py"],
     ["verify_version.py", "verify_migrations.py", "verify_postgres.py", "verify_health.py",
      "verify_letterrace.py",                 # the races on PostgreSQL where one is named (verify_draftrace's way)
+     "verify_atonce.py",                     # the same, of a post: a site of its own, in process
      "verify_brand.py"],                     # the names from social/brand.py: the app in-process, both chains
     # store: externalised and backfill each boot TWO instances and post through
     # them, so they are kept out of verify_deletion_foundation's batch.

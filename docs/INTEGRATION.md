@@ -1895,7 +1895,7 @@ drawing of theirs have let go of it each its own way, as the Skribl site's
 `accounts.delete_person` does.
 
 ```python
-from skribl import author_skribls, delete_author, hold_author
+from skribl import author_skribls, delete_author
 
 mine = author_skribls(user.id)
 in_no_post = db.session.execute(
@@ -1903,7 +1903,6 @@ in_no_post = db.session.execute(
     .where(~sa.exists().where(MyPost.skribl_id == mine.c.skribl_id))).scalar()
 
 # ...and once they have said yes:
-hold_author(user.id)             # all their drawings in hand, before the first goes
 for post in user.posts:
     db.session.delete(post)
 delete_author(user.id)           # the posts' drawings too: every one is theirs
@@ -2021,6 +2020,22 @@ answer), else it is emptied and every request for it, its drawing and pictures
 too, goes on to the newest. Only the newest can be changed; an earlier one
 raises `SkriblNotFound`, as somebody else's drawing does. `delete_post` on the
 newest deletes every version, and `set_post_visibility` on it sets them all.
+
+**Asked for by an earlier version's id**, from a page that was open since before the
+change: where that one was emptied there is nothing of it left to do anything to, so
+`delete_post`, `set_post_visibility` and a report mean the newest. One kept whole is
+itself. A wrap is refused (`SkriblRefused`, its words safe to show): its picture is of
+the drawing as it was.
+
+**Two things at once to one drawing go one after the other.** Whatever writes to a posted
+drawing (a change, a delete, who may see it, its description, its wrap, a play being
+counted, a report) takes the drawing's row first and reads it after, and does it to the
+newest version (`deletion.hold_newest`). **Where a row of yours names the drawing, take
+yours first, and read the id from it then**: between your reading of it and your call,
+somebody's other tab may have saved a change, and the drawing has a new id. On the Skribl
+site that is one `SELECT … FOR NO KEY UPDATE` in front of each of its buttons
+(`social/posts.py` `hold_post`), and `harness/verify_atonce.py` presses every two of them
+at once, on PostgreSQL. (SQLite has one writer, and needs none of it.)
 
 **Media it already has come back by their address.** An editor that opened a
 posted drawing (fetch it with `?for=edit`, which is not counted as a play)
@@ -2259,6 +2274,14 @@ that is up, for a page with a transport of its own (null where the words are
 there only to read). What the words' own player says (`skribl:ended`) stays with
 them: listen on the way in (`addEventListener(..., true)`) if you want it.
 (`harness/verify_bloobread.py`.)
+
+Words IN FRONT, once they have written themselves to their end, say so in a word
+of their own: `skribl:written` from the box, bubbling, `detail.box` the box they
+are in. Put there what you offer then (the site's Watch again and Draw back), in
+their foot: it is free, .18 of their paper's width, and a long Bloob keeps it free
+all the way up its paper. Where its maker's name stands there too (a
+`[data-skribl-name]` in the box), leave it its corner. Words on a drawing's back end
+and say nothing. (`harness/verify_bloobback.py`.)
 
 ### Finding what a Bloob says
 
@@ -2894,18 +2917,16 @@ handed it as ever, with the sound in it** (Skribl's own addresses, `read_payload
 itself it is at `/media/<key>`, for whoever may see a drawing it is in.) It differs
 from a folder and a bucket in one more thing, and you gain by it: **the song is written in your transaction,
 with its post.** Both are there or neither is, nothing has to be reserved, and a song
-goes in the transaction that lets go of the last drawing it is in. Nobody is waited
-for there: a song somebody else is posting in that moment is passed by, and if their
-post comes to nothing it goes with the next one let go, an hour on (or with
-`skribl.sweep --delete`, if you run it). Photos stay in their drawings;
+goes with the last drawing it is in: as soon as your transaction is in, in a moment of its
+own (your session's `after_commit`), and never where you roll back. Nobody is waited for: a
+song somebody else is posting just then is passed by, and if their post comes to
+nothing it goes with the next one let go, an hour on (or with `skribl.sweep --delete`,
+if you run it). Photos stay in their drawings;
 `takes=("audio/", "image/")` would keep both.
 
 **Skribl takes its rows in one order: a drawing first, its newest version before the
 earlier ones, and then its songs, by their names.** If you hold a lock on a
 `skribl_posts` row of your own accord, take it before you call anything of Skribl's.
-And **where a person leaves**, and you take their drawings back here and there before
-`delete_author`, call **`skribl.hold_author(author_id)`** first: it takes all of them
-at once, so nobody playing one can be waited for in the middle of it.
 
 **Going over to it, in two steps**, so that you can go back. Run it first with
 `takes=()`: it puts nothing in the table, and reads, carries along and lets go of

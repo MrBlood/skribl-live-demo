@@ -650,10 +650,12 @@ with sync_playwright() as sp:
     # Play, its full screen, its hearts and its line are theirs from then on; what a name is asked where nobody's stands (words with nothing behind them); words in front stood as high
     # as leaves their paper a foot, and a long one let go to nothing there; the same words made a drawing a player plays, which Make's preview wants too; and this page's own, which
     # has them written before anybody presses, and keeps a Play pressed before they have come. 36,888 measured.
+    # RAISED by a Bloob's end (Jan 1), +508 B: words in front say that they have come to it; a long one keeps the foot of its paper free all the way up, for what a site offers
+    # then; and it comes to its rest, written or held, a px at a time at least, however short its last word. 37,396 measured.
     _tw = re.findall(r"skribl_asset\([\"']([^\"']+\.js)[\"']\)", _two)
     _twb = sum(len(strip_bytes((STATIC / f).read_bytes(), f)) for f in _tw if f != "inlineplayer.js")
     check("the modules a drawing with words on its back loads stay under their own ratchet",
-          sorted(_tw) == ["inlineplayer.js", "lib/bloobwatch.js", "lib/linksides.js", "lib/papertabs.js", "lib/twosides.js"] and _twb <= 36_888,
+          sorted(_tw) == ["inlineplayer.js", "lib/bloobwatch.js", "lib/linksides.js", "lib/papertabs.js", "lib/twosides.js"] and _twb <= 37_396,
           f"{_twb:,} B parsed: {', '.join(_tw)}")
     # ...AND ONE WITH ITS MAKER'S NAME ON IT (the signature, Dec 28): where the name stands and its ink, and the drawing's own
     # lines become its words; and, +426 B, that it is another one from the moment somebody signs it, its page still up. Loaded for

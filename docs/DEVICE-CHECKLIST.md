@@ -1211,6 +1211,13 @@ the row under the drawing.
 - [ ] The Gallery: under a Bloob, your name and "3 lines". Under a drawing, how long it took, as before.
 - [ ] Have somebody draw back on yours → Activity says "drew back on your Bloob", and so does the nudge on your phone.
 
+## When a Bloob finishes (Jan 1)
+
+- [ ] Home, a short one: Play it to its end → Watch again and Draw back come up under its words, not on them. Watch again: they go, and it writes itself out.
+- [ ] A long one: its last line ends above the two. Push it back up with a finger: they go, and no word has a button on it. Down again: they're back.
+- [ ] One with a name on it: Draw back at the left, the name where it was; the name still turns it over.
+- [ ] Its own page: Watch again on it, and Draw back in the bar lights up.
+
 ## A draw-back rests sharp (Dec 31)
 
 - [ ] Home: a draw-back at rest is as crisp as it is after you play it.

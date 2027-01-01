@@ -53,7 +53,7 @@ from .describing import line_of, read_payload
 from .drafts import list_drafts, max_drafts, search_drafts
 from .drafts import drop_draft
 from .drafts import draft_from_post
-from .leaving import delete_author, hold_author
+from .leaving import delete_author
 from .describing import author_skribls
 from .moderation import close_reports, list_reports
 from .models import (NO_SESSION, SkriblBase, bind_session, create_all,
@@ -177,7 +177,7 @@ __all__ = ["create_blueprint", "init_skribl", "SKRIBL_VERSION",
            # all of it taken away with their drafts and kept papers, in the
            # host's own transaction (delete_author; skribl/leaving.py,
            # docs/INTEGRATION.md "A person who leaves").
-           "author_skribls", "delete_author", "hold_author",
+           "author_skribls", "delete_author",
            # Speed: do every file's strip-and-compress before the first
            # visitor (gunicorn.conf.py calls it in each worker); and give a
            # host's own scripts and styles the same treatment

@@ -10,8 +10,9 @@
    7. THE VERSION TO GO BACK TO puts nothing in: a new song stays in its drawing; one that is there is played, carried along by a change, drawn back on and let go.
    8. A SITE WHOSE TABLE IS NOT THERE YET is as it was.
    9. THE ROOM CARD counts songs where they are, and a drawing as a drawing.
-  10. NOBODY IS EVER IN SOMEBODY ELSE'S WAY, AND NO SONG IS LEFT THAT NOBODY HOLDS (the cold read, Jan 1): the drawing's row first and then its songs, by their names, everywhere; a song let go
-      with nobody waited for; a post that comes to nothing, a drawing taken back as its song is moved, a person leaving, two changes at once, a sweep; and a change that names its song on a hundred pages.
+  10. NOBODY IS EVER IN SOMEBODY ELSE'S WAY, AND NO SONG IS LEFT THAT NOBODY HOLDS (the two cold reads, Jan 1): the drawing's row first and then its songs, by their names, everywhere; a song let go
+      once the deletion is in, with nobody waited for; a host that goes back on it, or says it a piece at a time; a post that comes to nothing, a drawing taken back as its song is moved, a person
+      leaving, two changes at once, two songs changed for each other, the last two drawings that have one, a sweep; and a change that names its song on a hundred pages.
 
 A site of its own (harness/namesite.py). SONGSONCE_ONLY=<n>[,<m>] runs those parts.
 """
@@ -163,15 +164,16 @@ def _():
     Asks(juno).post(f"/p/{z}/edit", {"payload": {**drawing(), "frames": [dict(drawing()["frames"][0], music=tune(b))]}})
     check("...and where another was put in its place, that one is there and the first is not", name(b) in songs() and name(a) not in songs(), json.dumps([name(a) in songs(), name(b) in songs()]))
     gone = person("gone", "Gone Soon")
-    c, d = wav("five"), wav("six")
+    c, c2, d = wav("five"), wav("five and a half"), wav("six")
     with_song(c, who=gone)
+    with_song(c2, who=gone)
     with_song(d, who=gone)
     with_song(d)
     from skribl import delete_author
     with app.test_request_context("/", base_url=BASE):
         delete_author(gone[1])
         db.session.commit()
-    check("somebody who goes takes the songs that were only theirs, and leaves the one somebody else has", name(c) not in songs() and name(d) in songs(), json.dumps([name(c) in songs(), name(d) in songs()]))
+    check("somebody who goes takes the songs that were only theirs, and leaves the one somebody else has", not {name(c), name(c2)} & set(songs()) and name(d) in songs(), json.dumps([x in songs() for x in (name(c), name(c2), name(d))]))
 
 
 @part(4)
@@ -434,15 +436,61 @@ def _():
     with app.app_context():
         db.session.execute(sa.delete(SkriblSong).where(SkriblSong.key == name(e)))
         db.session.commit()
+    q = wav("gone back on")
+    sid = sid_of(with_song(q))
+    with app.test_request_context("/", base_url=BASE):
+        delete_post(sid, author_id=juno[1])
+        db.session.rollback()
+        back = name(q) in songs()
+        with db.session.begin_nested():      # (a host that says a piece of it at a time)
+            delete_post(sid, author_id=juno[1])
+        during = db.session.execute(sa.select(SkriblSong.key).where(SkriblSong.key == name(q))).first() is not None
+        db.session.commit()
+    check("a host that goes back on a delete has the song still; and one that made it in a savepoint has let it go once all of it is in, and not before", back and during and name(q) not in songs() and left() == [], json.dumps([back, during, name(q) in songs(), len(left())]))
     if not PG:
         check("the rest is for a database with two writers (the postgresql lane asks it)", True)
         return
+
+    r1, r2 = wav("the last two"), wav("for each other")
+    one_, two_ = sid_of(with_song(r1)), sid_of(with_song(r1, who=owner))
+    out = at_once(lambda: (delete_post(one_, author_id=juno[1]), time.sleep(.5)) and "gone", lambda: delete_post(two_, author_id=owner[1]) and "gone", apart=.2)
+    check("the last two drawings with one song are taken back at once: the song goes too", out == ["gone", "gone"] and name(r1) not in songs() and left() == [], json.dumps([out, name(r1) in songs()]))
+    one_, two_ = sid_of(with_song(r1)), sid_of(with_song(r2, who=owner))
+    out = at_once(lambda: (replace_post(one_, sung(r2), author_id=juno[1]), time.sleep(.6)) and "changed", lambda: (replace_post(two_, sung(r1), author_id=owner[1]), time.sleep(.6)) and "changed", apart=.15)
+    check("two people change their songs, each for the one the other has, at once: neither is refused, and both songs are there", out == ["changed", "changed"] and {name(r1), name(r2)} <= set(songs()) and left() == [], json.dumps([out, [name(x) in songs() for x in (r1, r2)], len(left())]))
+
+    r3 = wav("posted in between")
+    one_ = sid_of(with_song(r3))
+    napped = []
+
+    def nap(conn, cur, statement, params, *_):
+        """Half a second between the moment its answer is from and the moment it takes the row."""
+        if "FOR UPDATE SKIP LOCKED" in statement and not napped:
+            napped.append(1)
+            statement = statement.replace(" ORDER BY", " AND (SELECT pg_sleep(0.6)) IS NOT NULL ORDER BY", 1)
+        return statement, params
+    with app.app_context():
+        sa.event.listen(db.engine, "before_cursor_execute", nap, retval=True)
+    try:
+        out = at_once(lambda: delete_post(one_, author_id=juno[1]) and "gone", lambda: bool(create_post(sung(r3), author_id=owner[1])), apart=.25)
+    finally:
+        with app.app_context():
+            sa.event.remove(db.engine, "before_cursor_execute", nap)
+    check("its last drawing gone, and a song posted again between the asking and the letting go: it is there for them", out == ["gone", True] and napped and name(r3) in songs() and left() == [], json.dumps([out, napped, name(r3) in songs()]))
 
     f = wav("moved as it goes")
     pid = older(f)
     sid = sid_of(pid)
     out = at_once(lambda: moves(sid, .6), lambda: delete_post(sid, author_id=juno[1]) and "gone", apart=.25)
     check("a drawing taken back in the moment its song is being moved out of it, as it is for the minute of a deploy: the one waits for the other, and nothing stays", out == [1, "gone"] and left() == [], json.dumps([out, len(left())]))
+
+    f2 = wav("moved out of the one that was kept")
+    was = sid_of(older(f2))
+    with app.test_request_context("/", base_url=BASE):
+        now_ = replace_post(was, drawing(lines=MINE), author_id=juno[1], keep_previous=True).public_id
+        db.session.commit()
+    out = at_once(lambda: moves(was, .6), lambda: delete_post(now_, author_id=juno[1]) and "gone", apart=.25)
+    check("...and the same of an earlier version, kept because a draw-back answers it, as the drawing is taken back", out == [1, "gone"] and left() == [], json.dumps([out, len(left())]))
 
     g = wav("the leaver's")
     x = person("leaver", "Leaver")

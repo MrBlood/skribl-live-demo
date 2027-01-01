@@ -1766,7 +1766,9 @@ def register(bp, skribl_blueprint="skribl"):
         if not isinstance(oid, str) or not (0 < len(oid) <= 32):
             return None, _json_error("drawback_gone", 404)
         on = quotable(me, "p", oid)
-        if on is None or on.post is None or not on.post.skribl_id:
+        # (Its row in hand, so the drawing this answers is not emptied by a change to it
+        # before this is posted: post_edit keeps the one a draw-back names.)
+        if on is None or on.post is None or hold_post(on.post.id, read=True) is None or not on.post.skribl_id:
             return None, _json_error("drawback_gone", 404)
         if on.post.id not in open_to([on.post], me):
             return None, _json_error("drawback_closed", 403)
@@ -1929,11 +1931,14 @@ def register(bp, skribl_blueprint="skribl"):
         from skribl import read_payload
         from .drawback import drawable
         kept = read_payload(sid, viewer_id=me.public_id)
+        if kept is None:
+            # Deleted in another tab while this one waited for it (bloob_delete).
+            return _json_error("drawing_gone", 404)
         row = Post(public_id=new_public_id(8), person_id=me.id, words=words or "", skribl_id=sid, client_key=key,
                    # Hidden from the Gallery by its maker (link-only): the
                    # post's drawing stays out of it, as the eye said.
                    gallery_hidden_at=None if sk.get("visibility") == "public" else utcnow(),
-                   undrawable=drawable(kept) if kept is not None else None, drawback_by=by,
+                   undrawable=drawable(kept), drawback_by=by,
                    quote_by=getattr(me, "new_quote_by", None), comment_by=getattr(me, "new_comment_by", None), **(quoting or {}))
         sess.add(row)
         sess.flush()
@@ -2186,9 +2191,8 @@ def register(bp, skribl_blueprint="skribl"):
             return _json_error("signed_out", 401)
         sess = site().session()
         row = sess.execute(sa.select(Post).where(Post.public_id == public_id)).scalar_one_or_none()
-        if row is None or row.person_id != me.id:
+        if row is None or row.person_id != me.id or not drop_post(me.public_id, row):
             return _json_error("gone", 404)
-        drop_post(me.public_id, row)
         sess.flush()
         return jsonify({"ok": True, "go": url_for("social.home", note="deleted")})
 
@@ -2213,7 +2217,7 @@ def register(bp, skribl_blueprint="skribl"):
         # The limit first, before anything is read (post_edit's order).
         if over("post", "person|" + me.public_id):
             return _json_error("limited", 429)
-        got, refusal = _editable(public_id, me)
+        got, refusal = _editable(public_id, me, take=True)
         if refusal is not None:
             return refusal
         me, row = got
@@ -2241,17 +2245,18 @@ def register(bp, skribl_blueprint="skribl"):
     # comments, reposts and bookmarks, and says "edited" by its time; nobody is
     # told, but somebody its words newly name (mentions.rewrite_post).
 
-    def _editable(public_id, me=None):
+    def _editable(public_id, me=None, take=False):
         """(me, your own post that can be edited) or (None, refusal): the
         guards every change has, a post of your own, not taken down, and an
         account not taken down. Somebody else's is as gone as one never
-        made."""
+        made. (`take`: for whoever is about to change it, its row in hand:
+        hold_post.)"""
         me = me or current_person()
         if me is None:
             return None, _json_error("signed_out", 401)
         sess = site().session()
         row = sess.execute(sa.select(Post).where(Post.public_id == public_id)).scalar_one_or_none()
-        if row is None or row.person_id != me.id:
+        if row is None or row.person_id != me.id or (take and hold_post(row.id) is None):
             return None, _json_error("gone", 404)
         if row.taken_down_at is not None or sess.execute(
                 sa.select(Person.taken_down_at).where(Person.id == me.id)).scalar() is not None:
@@ -2341,16 +2346,18 @@ def register(bp, skribl_blueprint="skribl"):
         # kept on a connection of its own, which a read held open would lock).
         if over("post", "person|" + me.public_id):
             return _json_error("limited", 429)
-        got, refusal = _editable(public_id, me)
+        # ...and all of the request, before the post's row is taken: a slow phone's three
+        # megabytes would hold it, and whoever wants it next, for as long as they take.
+        body = request.get_json(silent=True)
+        got, refusal = _editable(public_id, me, take=True)
         if refusal is not None:
             return refusal
         me, row = got
-        body = request.get_json(silent=True)
         if not isinstance(body, dict):
             return _json_error("bad", 400)
         sess = site().session()
         changed = False
-        title = row.title
+        title, words = row.title, row.words or ""
         if row.is_art:
             # AN ART POST is its drawing and its title, never words.
             if body.get("words"):
@@ -2367,12 +2374,7 @@ def register(bp, skribl_blueprint="skribl"):
             # keeps its words: with none it would be a repost).
             if not words and not row.skribl_id:
                 return _json_error("quote_empty" if row.is_quote else "empty", 400)
-            if words != (row.words or ""):
-                row.words = words
-                changed = True
-                from .mentions import rewrite_post
-                sess.flush()
-                rewrite_post(row)
+            words = words or ""
         payload, kept_words = body.get("payload"), None
         if payload is not None:
             if not isinstance(payload, dict) or not row.skribl_id:
@@ -2383,7 +2385,7 @@ def register(bp, skribl_blueprint="skribl"):
             from skribl import SkriblNotFound, SkriblRefused, SkriblRejected, SkriblUnavailable, replace_post
             from .drawback import drawable
             drawing = dict(payload)
-            drawing["title"] = (title or UNTITLED) if row.is_art else title_from(row.words or "")
+            drawing["title"] = (title or UNTITLED) if row.is_art else title_from(words)
             drawing.pop("caption", None)
             drawing.pop("thumbnailOwn", None)
             drawing.pop("thumbnailOwnLarge", None)
@@ -2411,6 +2413,15 @@ def register(bp, skribl_blueprint="skribl"):
         if row.is_art and title != row.title:
             row.title = title
             changed = True
+        # ALL OF A CHANGE, OR NONE OF IT: its words once its drawing is in, which is the
+        # part that can be refused (a song that can't be read). Written first, they stayed
+        # on the post while its maker was told that nothing had been saved.
+        if words != (row.words or ""):
+            row.words = words
+            changed = True
+            from .mentions import rewrite_post
+            sess.flush()
+            rewrite_post(row)
         if changed:
             row.edited_at = utcnow()
         sess.flush()
@@ -2451,7 +2462,8 @@ def register(bp, skribl_blueprint="skribl"):
         me, refusal = _teller()
         if refusal is not None:
             return refusal
-        got, refusal = _editable(public_id, me)
+        request.get_json(silent=True)      # (here before the post's row is taken, as post_edit's is)
+        got, refusal = _editable(public_id, me, take=True)
         if refusal is not None:
             return refusal
         if not got[1].skribl_id:
@@ -2778,6 +2790,7 @@ def register(bp, skribl_blueprint="skribl"):
             return _json_error("signed_out", 401)
         from skribl import SkriblNotFound, delete_post
         sess = site().session()
+        drawing_lock(skribl_id)      # (it may be being posted this moment: _post_older)
         if sess.execute(sa.select(Post.id).where(Post.skribl_id == skribl_id)).first() is not None:
             return _json_error("gone", 404)
         try:
@@ -2821,6 +2834,29 @@ def drawing_lock(skribl_id):
     s.execute(sa.text("SELECT pg_advisory_xact_lock(:n)"), {"n": n})
 
 
+def hold_post(post_id, read=False):
+    """A POST'S OWN ROW, IN HAND UNTIL THIS REQUEST ENDS, and read again as it is now;
+    None where it has gone.
+
+    TWO TABS, ONE POST (Jan 1; harness/verify_atonce.py makes each two of them happen):
+    a change, Delete, Back to your Studio, Describe it and an admin's Take it down each
+    read which drawing the post has, and then did something to that drawing. A change
+    saved in the moment between gave it another one. So the draft was the drawing as it
+    had been, and the change was nowhere; or the post went, and the changed drawing
+    stayed up with nothing holding it. Whoever takes this first is done before the next
+    one looks.
+
+    THE POST'S ROW BEFORE ITS DRAWING'S (skribl.replace_post and the rest take that), so
+    nobody has one and waits for the other. A heart, a comment or a repost waits for
+    nobody here (FOR NO KEY UPDATE). `read`: for somebody drawing back on it, who changes
+    nothing of it and needs the drawing they answer to be there when they are done: any
+    number at once, and a change waits for them (FOR SHARE). SQLite writes one at a
+    time, and leaves all of it out."""
+    return site().session().execute(
+        sa.select(Post).where(Post.id == post_id).with_for_update(**({"read": True} if read else {"key_share": True}))
+        .execution_options(populate_existing=True)).scalar_one_or_none()
+
+
 def drop_post_hands(post_id):
     """DRAW BACK, in code (posts.drop_post): what a two-hands draw-back keeps
     beside it goes with it; and the draw-backs on this post let go of it,
@@ -2849,7 +2885,9 @@ def drop_post(author_public_id, row):
     and not left to a cascade), its drawing (Skribl's delete_post, as its
     author; a quote of words alone has none) and its row. A drawing already
     gone is no reason to keep the words. Flushes nothing: the caller does,
-    with whatever else goes in the same transaction."""
+    with whatever else goes in the same transaction. ITS ROW FIRST (hold_post), so
+    the drawing that goes is the one it has by then. False where it has gone
+    already."""
     from skribl import SkriblNotFound, delete_post
     from .bookmarks import drop_post_bookmarks
     from .comments import drop_post_comments
@@ -2858,6 +2896,8 @@ def drop_post(author_public_id, row):
     from .pins import drop_post_pin
     from .quiet import drop_post_quiet
     from .reposts import drop_post_reposts
+    if hold_post(row.id) is None:
+        return False
     drop_post_comments(row.id)
     drop_post_likes(row.id)
     drop_post_bookmarks(row.id)
@@ -2872,3 +2912,4 @@ def drop_post(author_public_id, row):
         except SkriblNotFound:
             pass
     site().session().delete(row)
+    return True

@@ -474,10 +474,6 @@ def delete_person(sess, person_id):
     copy first). Flushes; the request commits."""
     row = sess.execute(sa.select(Person.public_id, Person.face_id).where(Person.id == person_id)).first()
     if row is not None:
-        # Every drawing of theirs in hand before the first goes (Skribl's
-        # hold_author says why): somebody may be playing one this moment.
-        from skribl import hold_author
-        hold_author(row.public_id)
         drop_face(row.public_id, row.face_id)
         from .posts import drop_post
         for post in sess.execute(sa.select(Post).where(Post.person_id == person_id)).scalars().all():
