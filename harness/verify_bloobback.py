@@ -6,7 +6,7 @@ and Jan 1, to its film: "Yes").
    3. THE ANSWER: her words first, as long as they take to read, and then what was drawn; it keeps them; it is posted though she has written more since; drawn back on, it is a drawing.
    4. WORDS NO PEN CAN WRITE: their own picture, whole; on a drawing's back, what of them a pen wrote.
    5. SOMEBODY DOES IT, on a phone: the pen on Home, the words faint, a line, Done, Post; it plays both and rests on both.
-   6. WHICHEVER SIDE IS UP, on a card, a page and in BloobToob; and each side's unfinished answer waits by itself.
+   6. WHICHEVER SIDE IS UP, on a card, a page and in BloobToob, and posted on that one; and each side's unfinished answer waits by itself.
    7. NOTHING STAYS ON THE WORDS: the pill folds by itself where it lies on one, and its button stands where there is none.
    8. WHAT IT SAYS: a Bloob is called one, wherever a drawing was; and nobody is told a time for words.
    9. THE GALLERY SAYS HOW MANY LINES.
@@ -279,9 +279,15 @@ with sync_playwright() as pw:
             return self.editor()
 
         def editor(self):
-            sel = "#composePad iframe"
-            self.pg.wait_for_function("(s) => [...document.querySelectorAll(s)].some((f) => f.contentWindow && f.contentWindow.SkriblDrawBack && f.contentWindow.SkriblDrawBack.state() && f.contentWindow.document.fonts.status === 'loaded')", arg=sel)
-            self.fr = next(f for f in (h.content_frame() for h in self.pg.query_selector_all(sel)) if f and f.evaluate("() => !!(window.SkriblDrawBack && SkriblDrawBack.state())"))
+            on = "(window.SkriblDrawBack && SkriblDrawBack.state() && document.fonts.status === 'loaded')"
+            self.pg.wait_for_function("(s) => [...document.querySelectorAll(s)].some((f) => { const window = f.contentWindow, SkriblDrawBack = window && window.SkriblDrawBack, document = window && window.document; return !!" + on + "; })", arg="#composePad iframe")
+            self.fr = None
+            while not self.fr:      # (the other editor's frame may be on its way somewhere as it is asked)
+                for f in self.pg.frames[1:]:
+                    try:
+                        self.fr = f if f.evaluate("() => !!" + on) else self.fr
+                    except Exception:  # noqa: BLE001 -- that one; it is asked again
+                        pass
             self.pg.wait_for_timeout(500)
             return self
 
@@ -303,6 +309,12 @@ with sync_playwright() as pw:
                 self.fr.evaluate("() => document.getElementById('postBtn').click()")
             self.pg.wait_for_function("() => { const d = document.getElementById('composeDraft'); return !!d && d.getClientRects().length > 0 && !!d._skriblInline; }")
             return self
+
+        def posts(self, on):
+            """Post, and the address of what that made; `on`, what it answers."""
+            self.pg.evaluate("() => document.querySelector('[data-compose-post]').click()")
+            self.pg.wait_for_url(lambda u: "/p/" in u and on not in u)
+            return self.pg.url.split("/p/")[1].split("?")[0].split("#")[0]
 
         def off(self):
             """Put away: the editor's own close, then the sheet's."""
@@ -340,9 +352,7 @@ with sync_playwright() as pw:
         s.pg.wait_for_function("() => { const P = document.getElementById('composeDraft')._skriblInline; return P.state().totalMs > 3000; }")
         total = s.pg.evaluate("() => document.getElementById('composeDraft')._skriblInline.state().totalMs")
         check("...a line drawn, Done: the sheet says whose it is on, who can draw back on it in turn, and plays her words and then the line", said == ["Drawing back on Juno\u2019s", "Post draw-back", "Anyone can draw back"] and total > 3100, json.dumps([said, total]))
-        s.pg.evaluate("() => document.querySelector('[data-compose-post]').click()")
-        s.pg.wait_for_url(lambda u: "/p/" in u and pid not in u)
-        a = s.pg.url.split("/p/")[1].split("?")[0].split("#")[0]
+        a = s.posts(pid)
         s.q = ".post-page"
         s.pg.wait_for_function("() => { const E = document.querySelector('.post-page .skribl-inline'); return E && E._skriblInline && E._skriblInline.state().loaded; }")
         k = kept(a)
@@ -391,6 +401,10 @@ with sync_playwright() as pw:
         s.fr.wait_for_function("() => strokes.length > 4", timeout=6000)
         two = [s.said["side"], s.fr.evaluate("() => Math.max(...strokes.map((p) => p.y))")]
         check("each side's unfinished answer waits by itself: one begun on the drawing is not on the words, and both are there to go on with", fresh == 0 and one[0] == "skribl" and two[0] == "bloob" and one[1] > two[1] + 30, json.dumps([fresh, one, two]))
+        a = s.done().posts(made("back"))
+        said, k = s.said["payload"], kept(a)
+        n = len(strokes(said))
+        check("...and what was drawn on the words, its drawing in front of them, is posted on the words", s.said["side"] == "bloob" and len(strokes(k)) > n + 4 and [q["x"] for q in strokes(k)[:n]] == [q["x"] for q in strokes(said)], json.dumps([s.said["side"], len(strokes(k)), n]))
         s.close()
 
     PILL = """() => { const p = document.querySelector('.db-pill'), r = p.getBoundingClientRect(), f = document.querySelector('.canvas-wrap').getBoundingClientRect(), g = document.querySelector('.db-under'), d = g.getContext('2d'), k = g.width / f.width;
@@ -488,15 +502,19 @@ with sync_playwright() as pw:
             db.session.execute(sa.text("update skribl_post_bloobs set lines = null where post_id = (select id from skribl_posts where public_id = :s)"), {"s": sid})
             db.session.commit()
             old = describe_posts([sid], viewer_id=owner[1])[sid]["lines"]
-        was = bloobs._keeps
+        def table(change):
+            with app.app_context():
+                db.session.execute(sa.text("alter table skribl_post_bloobs " + change))
+                db.session.commit()
+            bloobs._columns["lines"].clear()      # (as a server that starts on that table)
+        table("drop column lines")
         try:
-            bloobs._keeps = lambda c: c != "lines" and was(c)
             pid2, sid2 = post("No column", HILL, **NONE)
             with app.app_context():
                 bare = describe_posts([sid2], viewer_id=owner[1])[sid2]["lines"]
                 read = bloobs.read_bloob(sid2, viewer_id=juno[1])
         finally:
-            bloobs._keeps = was
+            table("add column lines integer")
         check("one from before they were counted says the lines it was typed in, and so does a site whose table has no such column yet, where it is posted and read as ever", old == 2 and bare == 3 and read["text"] == POEM, json.dumps([old, bare]))
         a = Asks(juno).post("/posts", {"art": True, "title": "The hill", "payload": {**drawing(lines=[]), "bloob": {**HILL, "for": "all"}}})
         html = Asks(kit).page("/explore")

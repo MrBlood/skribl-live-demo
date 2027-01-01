@@ -32,8 +32,8 @@ work built over days, weeks or months, and a release when it's ready.
 Nobody sees anything until then. Fast fun art keeps its place too. On file
 since Dec 19: a drawing's own words, a story or lyrics, in a **.bloob**
 beside its .skribl. Since Dec 31 a **Bloob** is art of its own too: posted
-alone, or with a drawing, either in front (talked through, not built;
-FUTURE.md 6az).
+alone, or with a drawing, either in front, shown wherever a drawing is, and
+drawn back on as one is (FUTURE.md 6az).
 
 **Blooby** is the place people talk in drawings. It looks like a social site
 (cards, faces, a feed, Activity), but what is new in it is art answering art:
