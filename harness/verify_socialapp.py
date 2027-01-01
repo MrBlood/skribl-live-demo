@@ -1985,7 +1985,7 @@ with sync_playwright() as pw:
             note = pg.evaluate("() => { const n = document.querySelector('.how-out'), a = n && n.querySelector('a'); return n ? [n.querySelector('span').textContent.trim(),"
                                " a.getAttribute('href'), a.textContent.trim(), Math.round(a.getBoundingClientRect().height)] : null; }")
             close_ctx(ctx, pg)
-            ask = [["Post a drawing", "The pencil, then Draw"], ["Answer a drawing with a drawing", "Draw back: the pen under any drawing or Bloob"],
+            ask = [["Post a drawing", "The pencil, then Draw"], ["Answer a drawing with a drawing", "Draw back: the pen under any drawing"],
                    ["Comment with a drawing", "The speech bubble, then Draw"], ["Read a drawing’s words", "Touch the name in its corner, if it has one"],
                    ["Describe a drawing", "For somebody who can’t see it: in its ⋯, or as you post"],
                    ["Sign your drawings", "Once, with a finger, in Edit profile"], ["Draw your face", "On your profile"],
