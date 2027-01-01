@@ -82547,3 +82547,16 @@ FROM A TAP TO THE FIRST INK, read off the screen on a practice Blooby (`harness/
 The one left is drawn before there is a paper. The tools are ready when they were. A line of five seconds drawn before its pen came is handed over in 70 ms here, and in 0.4 with the processor slowed 4x; half a minute of it on a slow phone would hold the page a second, and five on Flip, whose page is painted once and not at every move of it (`e.more`).
 
 CHECKED. `verify_earlypen` (new): the editor's own file held back by a switch, a real finger on the paper, and the file let go; the Pad, Flip, and the Pad over a host's page. Thirty-five breaks of it, each on a server of its own, each red at its own row, the unbroken one green beside them.
+
+## After v331 -- The bar is whole from the first frame, and a button pressed too soon answers once it can (Dec 31, 6:17 PM on; the shelf's 30, its second piece; FUTURE.md 18b)
+
+SEEN IN A FILM OF THE FIRST PIECE: with a line on the paper from the first moment, the eye goes to what is not there. The pen's button was an empty lilac pill until its painter came, one or two seconds of every open on an ordinary phone; in Flip the third tool was Shape's picture, and turned into the little arrow; and a press on any of them in that time did nothing and said nothing, which 18b had planned for since Dec 20 ("a tap in the first second waits for it").
+
+NOW:
+- THE NIB IS IN THE PAGE (`_skribl_pen_first.html`), from its painter's own numbers, at the pen an editor opens with; the first painting takes it away in the same frame. The bar's first frame beside its finished one is at most 15 faint dots apart of some hundred thousand, both editors, light and dark, phone and desk. WHAT IT DOES NOT KNOW: a brush held from last time, whose line is a little wider or thinner there until the painter comes.
+- FLIP'S THREE TOOLS AT THE START ARE SAID IN ITS TEMPLATE as `lib/toolshelf.js` says them: the pen, the eraser, and the arrow.
+- A PRESS NOBODY ANSWERED IS PRESSED AGAIN ONCE THE LAST FILE HAS COME (`_skribl_early_press.html`), and the button looks pressed until then. The last thing touched wins, the paper too: a line begun after it is a line, and nothing opens over it.
+- NOBODY IS ANSWERED TWICE. The files come one behind the other, and some buttons are listened to before the rest. Whether a press was answered is asked of the page: did anything in it change while the press was going through? The first draft asked at the end of the press and was told "no" by a browser that hands each change over BETWEEN one listener and the next, so the papers opened and shut again. The check found it, pressing every button there is.
+- THE PAPERS' FAN HAD A WAY OF ITS OWN for this since Dec 30, and two ways answered it twice: there is one now, and a file that can answer its own button as it comes says so by taking the mark off it.
+
+CHECKED. `verify_earlypen` gained three parts: the bar dot for dot, every button of the bar and the header in both editors (eighteen), and what wins. @@BREAKS@@

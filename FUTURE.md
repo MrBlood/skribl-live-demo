@@ -3209,6 +3209,11 @@ Later, when it's calm
     how soon the TOOLS are there, and no longer how soon anybody can draw. It
     cost the page 1.5 KB, paid for by the input log (3.9 KB, one file), which
     everybody's first open had been asking for and nobody's uses.
+    AND THE BAR WITH IT, BUILT the same evening (DECISIONS.md, "The bar is
+    whole from the first frame"): the pen's picture in its button and Flip's
+    first three tools are in the page, and a button pressed before its files have
+    come answers once it can. So what is left here is only how long that is: the
+    files themselves, in the order above.
 34. X6 Blooby peeking from the empty places. GROWN INTO SIX MOMENTS, Dec 30,
     each the owner's Yes on "Where Blooby turns up"
     (https://claude.ai/artifact/U3qffSjvhAxGS4xF6KYBGE; DECISIONS.md, by that
