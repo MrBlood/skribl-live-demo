@@ -612,9 +612,9 @@ with sync_playwright() as pw:
         s.pg.wait_for_timeout(300)
         now = s.pg.evaluate("(q) => { const P = (" + SIDE + ")(q).state(); return [P.state, P.elapsedMs < P.totalMs / 2]; }", s.q)
         check("Watch again writes the words out from their first line, and both are gone", s.ends()["ends"] == [] and now == ["playing", True], json.dumps([s.ends()["ends"], now]))
-        s.written()
+        s.home(made("front"), ready=False).written()      # (in front of a drawing, so that it has the other side to open by mistake)
         s.press(s.q + " .wd-end")
-        check("...and Draw back opens the Pad on her words, and is gone from under it", s.said["side"] == "bloob" and s.guide()["n"] > 900 and s.ends()["ends"] == [], json.dumps([s.said["side"], s.ends()["ends"]]))
+        check("...and Draw back opens the Pad on the side that wrote itself out, her words and not the drawing behind them, and is gone from the card", s.said["side"] == "bloob" and s.guide()["n"] > 900 and s.ends()["ends"] == [], json.dumps([s.said["side"], s.ends()["ends"]]))
         s.close()
 
         # A long one goes up its paper as it is written.
