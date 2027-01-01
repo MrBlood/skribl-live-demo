@@ -35,7 +35,7 @@ AND THE BAR WITH IT (the same evening):
 THE FINGER is a real one (touch input through the browser's own protocol), and what shows is read off the screen's pixels, never off a
 rect. Pad, Flip and the Pad in a host's page alike.
 
-EARLYPEN_PART=shows,ground,time,under,drawing,gone,doors,pinch,coming,brushes,bar,press runs only those parts (for its breaks).
+EARLYPEN_PART=shows,ground,time,under,drawing,gone,doors,pinch,coming,brushes,bar,press,waits runs only those parts (for its breaks).
 EARLYPEN_ENGINE=webkit asks the iPhone's engine (on GitHub's machines: this box has none), where the hand is a mouse's: two fingers and a
 stylus are Chromium's protocol's to make, and those rows are left out and said so.
 """
@@ -678,12 +678,12 @@ with sync_playwright() as p:
                           here and was.size == now.size and n <= 24 and violet > 60 and not errs, f"{n} dots apart{f' within {[round(v / 2) for v in at]}' if at else ''}; {violet} in the pen's ink; {errs[:2]}")
                     c.close()
 
+    # Where a press ended: what is open, pressed, chosen or showing, by name. (A drawer that glides open is waited for.)
+    ENDS = """() => { const on = e => { const r = e.getClientRects(); return r.length > 0 && getComputedStyle(e).visibility !== 'hidden'; };
+      const name = e => (e.id || e.getAttribute('data-side') || e.getAttribute('data-tool') || e.className || e.tagName) + '';
+      return [...document.querySelectorAll('[aria-expanded="true"], [aria-pressed="true"], [aria-checked="true"], [aria-selected="true"], [role="dialog"], [role="menu"], .drawer.open, .pop')].filter(on).map(name).concat(
+        'class ' + [...document.body.classList].filter(k => !/hello|tip|first|settl/.test(k)).sort().join(' '), 'pages ' + (typeof frames !== 'undefined' && frames.length || 0)).sort(); }"""
     if part("press"):
-        # Where a press ended: what is open, pressed, chosen or showing, by name. (A drawer that glides open is waited for.)
-        ENDS = """() => { const on = e => { const r = e.getClientRects(); return r.length > 0 && getComputedStyle(e).visibility !== 'hidden'; };
-          const name = e => (e.id || e.getAttribute('data-side') || e.getAttribute('data-tool') || e.className || e.tagName) + '';
-          return [...document.querySelectorAll('[aria-expanded="true"], [aria-pressed="true"], [aria-checked="true"], [aria-selected="true"], [role="dialog"], [role="menu"], .drawer.open, .pop')].filter(on).map(name).concat(
-            'class ' + [...document.body.classList].filter(k => !/hello|tip|first|settl/.test(k)).sort().join(' '), 'pages ' + (typeof frames !== 'undefined' && frames.length || 0)).sort(); }"""
         BUTTONS = """(bars) => { const out = []; for (const e of document.querySelectorAll(bars)) { const r = e.getBoundingClientRect();
           if (e.disabled || r.width < 12 || r.top < 0 || r.bottom > innerHeight) continue; const x = r.left + r.width / 2, y = r.top + r.height / 2, t = document.elementFromPoint(x, y);
           if (t && (t === e || e.contains(t))) out.push([e.id || e.getAttribute('data-side') || e.getAttribute('aria-label') || e.textContent.trim(), x, y]); } return out; }"""
@@ -721,6 +721,7 @@ with sync_playwright() as p:
             check(f"{name}: each of its buttons, pressed as the paper shows, ends where the same press ends once everything is there", n >= 6 and not apart, f"{n} of them: {names}; {apart[:4]}")
             check(f"{name}: ...and those with nobody to answer yet look pressed until there is", n >= 6 and kept >= n - 2 and not flat, f"{kept} of {n}; {flat[:4]}")      # (the pill and the fan have files that come early)
 
+    if part("waits"):
         print("\nThe last thing touched wins, and nobody is answered twice")
         c, pg, held, f, errs = opened(b, "the Pad")
         r = box(pg, "canvas")
@@ -740,6 +741,23 @@ with sync_playwright() as p:
         pg.wait_for_timeout(700)
         got = pg.evaluate("() => [document.getElementById('menuBtn').getAttribute('aria-expanded'), document.getElementById('mediaOpenBtn').getAttribute('aria-expanded')]")
         check("one button and then another: the second", got == ["false", "true"] and not errs, str(got))
+        c.close()
+        c, errs = b.new_context(**PHONE), []
+        pg = c.new_page()
+        pg.on("pageerror", lambda e: errs.append(str(e)))
+        rest, own = Held(pg, "**/app.js*"), Held(pg, "**/lib/paperpick.js*")
+        pg.goto(BASE + "/skribl-pad", wait_until="commit")
+        waited(pg, PAPER, "canvas")
+        pg.tap("#paperBtn")
+        UP = "() => [!document.getElementById('paperTray').hidden, document.querySelectorAll('.kept-press').length]"
+        before = pg.evaluate(UP)
+        own.go()
+        waited(pg, "() => !document.getElementById('paperTray').hidden", timeout=4000)
+        mid = pg.evaluate(UP)
+        rest.go()
+        pen_here(pg, "the Pad")
+        pg.wait_for_timeout(600)
+        check("the papers' fan, pressed before its own file: it opens as that file comes, the rest still on its way, and stays", before == [False, 1] and mid == [True, 0] and pg.evaluate(UP) == [True, 0] and not errs, f"{before}, {mid}, {pg.evaluate(UP)}; {errs[:2]}")
         c.close()
         # The Pad's files come one behind the other: its menu answers before the last of them is there.
         c, errs = b.new_context(**PHONE), []
