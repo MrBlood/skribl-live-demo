@@ -8,7 +8,7 @@ pickable or expandable too", and their yes to how it was drawn, Dec 31). Only wh
    3. PULLED: it goes with the finger, the words in its middle; rests at each shape the Pad has, its name over the finger; is never shorter than its words; and goes on
       growing after. Undo takes it back.
    4. PICKED, in Size: each shape is that shape; more words than it holds scroll; and As you write.
-   5. KEPT: gone and come back to, it is the height it was and of the kind it was, from its first frame, and no letter is another size.
+   5. KEPT: gone and come back to, it is the height it was and of the kind it was, from its first frame, and no letter is another size; and by Draw's door too.
    6. ITS OTHER SIDE: turned to with nothing written it is a paper to draw on, in the shape a drawing begins in; with words it stays; drawn on, it keeps its size, and
       there is no edge to pull and no shape to pick. New begins another.
    7. THE DOOR PRESSED WHERE NOTHING WAS BEGUN, after Draw's, makes it one; the pill alone does not.
@@ -266,6 +266,14 @@ with sync_playwright() as p:
                 at = s.pg.evaluate(AT)
                 same = ("y", "units", "grows", "cap", "edge", "side", "text")
                 check(f"{where}, {kind}: gone and come back to, it is as it was, from its first frame, and no letter another size", [was[k] for k in same] == [at[k] for k in same] and abs(was["tall"] - at["tall"]) <= 1 and max(was["scroll"], at["scroll"]) <= 1 and abs(first[0] - at["y"]) <= 1 and abs(first[2] - at["tall"]) <= 1 and abs(at["kept"] - was["kept"]) <= .02, json.dumps([was, first, at]))
+                if kind == "picked":
+                    # (By Draw's door, which knows nothing of a Bloob: only what was kept with the words says whose paper it is.)
+                    s.pg.goto(BASE + DRAWN, wait_until="commit")
+                    ready(s, DRAWN)
+                    s.pg.wait_for_function("() => window.SkriblSides && !SkriblSides.moving() && SkriblSides.side() === 'bloob'", timeout=20000)
+                    s.pg.wait_for_timeout(350)
+                    at = s.pg.evaluate(AT)
+                    check(f"{where}, {kind}: ...and by Draw's door it is the words' own paper still, in that shape, with its edge to pull", [was[k] for k in same] == [at[k] for k in same] and abs(was["tall"] - at["tall"]) <= 1, json.dumps([was, at]))
                 s.ctx.close()
 
     @part(6)
