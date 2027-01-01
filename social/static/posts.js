@@ -1072,10 +1072,17 @@
        FULL SCREEN Draw back stands 12px above the band's scrubber, the
        topmost of its controls (the whole band where it has none), measured
        as the box or the band changes size (going full screen and coming
-       back are both a new size); a band not yet shown is not measured. */
+       back are both a new size); a band not yet shown is not measured.
+       A PAPER NARROWER THAN THE TWO ARE (most phones under 390px; they were cut off at its edges): a little less air in each, and where that is not enough there is one, Draw back,
+       as beside a name, since a tap on the paper watches it again. (A tall drawing in BloobToob stands one over the other.) And over a Bloob's foot, which goes with its width, no
+       higher than that leaves. */
     var band = null;
+    function wide() { return (again.offsetParent ? again.offsetWidth + 8 : 0) + (go.offsetParent ? go.offsetWidth : 0) > box.clientWidth - 8; }
     function place() {
       var br = box.getBoundingClientRect();
+      end.classList.remove('is-snug', 'is-one');
+      if (wide()) end.classList.add('is-snug');
+      if (go.parentNode && (words || !box.closest('.wt-slide')) && wide()) end.classList.replace('is-snug', 'is-one');
       if (box.classList.contains('is-immersive')) {
         var st = box.closest('.skribl-post-stage'), bar = st && st.querySelector('.player-bar');
         if (bar && bar !== band) { band = bar; if (fit) fit.observe(bar); }
@@ -1084,7 +1091,7 @@
         return;
       }
       var cv = box.querySelector('canvas, img'), cr = cv ? cv.getBoundingClientRect() : br;
-      end.style.bottom = Math.max(12, br.bottom - cr.bottom + 12) + 'px';
+      end.style.bottom = words ? Math.max(4, Math.min(12, 0.18 * br.width - 44)) + 'px' : Math.max(12, br.bottom - cr.bottom + 12) + 'px';
     }
     var fit = window.ResizeObserver ? new ResizeObserver(place) : null;
     if (fit) fit.observe(box);

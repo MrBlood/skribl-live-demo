@@ -561,8 +561,8 @@ with sync_playwright() as pw:
     # What stands at its end, as painted: each button's words, where it is, and whether it can be pressed there.
     ENDS = """(q) => { const A = document.querySelector(q + ' .post-art'), E = A.querySelector('.skribl-inline'), b = E.getBoundingClientRect(), all = [...A.querySelectorAll('.wd-end, .db-end')], e = all[0], n = A.querySelector('[data-skribl-name]'), r0 = n && n.getBoundingClientRect();
       const bar = document.querySelector(q + ' .ans-bar .ans-draw'), at = (r) => document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-      return { ends: all.map((x) => x.className.split(' ')[0]), up: !!e && e.classList.contains('is-up') && +getComputedStyle(e).opacity === 1, inert: !!e && !!e.inert, lit: !!bar && bar.classList.contains('is-go'), name: n ? !!at(r0) && n.contains(at(r0)) : null, gap: n && e ? Math.round(r0.left - Math.max(...[...e.querySelectorAll('button')].map((x) => x.getBoundingClientRect().right))) : null,
-        all: e ? [...e.querySelectorAll('button')].map((x) => { const r = x.getBoundingClientRect(), a = at(r); return { says: x.textContent.trim(), box: [r.left, r.top, r.right, r.bottom], in: r.left >= b.left + 8 && r.right <= b.right - 8 && r.bottom <= b.bottom - 8 && r.top >= b.top + 8, hit: !!a && x.contains(a) }; }) : [] }; }"""
+      return { wide: Math.round(b.width), ends: all.map((x) => x.className.split(' ')[0]), up: !!e && e.classList.contains('is-up') && +getComputedStyle(e).opacity === 1, inert: !!e && !!e.inert, lit: !!bar && bar.classList.contains('is-go'), name: n ? !!at(r0) && n.contains(at(r0)) : null, gap: n && e ? Math.round(r0.left - Math.max(...[...e.querySelectorAll('button')].map((x) => x.getBoundingClientRect().right))) : null,
+        all: e ? [...e.querySelectorAll('button')].map((x) => { const r = x.getBoundingClientRect(), a = at(r); return { says: x.textContent.trim(), box: [r.left, r.top, r.right, r.bottom], in: r.left >= b.left + 3 && r.right <= b.right - 3 && r.bottom <= b.bottom - 3 && r.top >= b.top + 3, hit: !!a && x.contains(a) }; }) : [] }; }"""
     SIDE = "(q) => { const E = document.querySelector(q + ' .skribl-inline'); return E._skriblInline.up ? E._skriblInline.up() : E._skriblInline; }"
 
     class Ends(At):
@@ -576,8 +576,22 @@ with sync_playwright() as pw:
             self.pg.wait_for_timeout(450)
             return self
 
+        def drawn(self):
+            """A drawing plays to its end, the same way."""
+            self.pg.evaluate("(q) => document.querySelector(q + ' .skribl-inline-play').click()", self.q)
+            self.pg.wait_for_function("(q) => { const P = document.querySelector(q + ' .skribl-inline')._skriblInline; return P.state().loaded && P.state().totalMs > 0; }", arg=self.q)
+            self.pg.evaluate("(q) => { const P = document.querySelector(q + ' .skribl-inline')._skriblInline; P.seek(P.state().totalMs - 300); P.play(); }", self.q)
+            self.pg.wait_for_selector(self.q + " .db-end.is-up")
+            self.pg.wait_for_timeout(450)
+            return self
+
         def ends(self):
             return self.pg.evaluate(ENDS, self.q)
+
+        def fits(self):
+            """Whether both would go on this paper with the least air in them, in whatever face this is."""
+            return self.pg.evaluate("""(q) => { const e = document.querySelector(q + ' .wd-end, ' + q + ' .db-end'), had = e.className, b = e.parentElement.clientWidth; e.classList.remove('is-one'); e.classList.add('is-snug');
+              const n = [...e.querySelectorAll('button')].reduce((m, x) => m + x.offsetWidth, 6); e.className = had; return n <= b - 10 ? true : n > b - 6 ? false : null; }""", self.q)
 
         def lies_on(self, g, ink):
             """How much of the words' own ink is under what rose, the buttons put by; and how much there is in the band over them, so that none is not a blank picture."""
@@ -587,7 +601,7 @@ with sync_playwright() as pw:
             k = im.width / self.pg.evaluate("() => innerWidth")
             dark = lambda b: sum(im.crop([round(v * k) for v in b]).histogram()[slice(*ink)])      # noqa: E731
             boxes = [x["box"] for x in g["all"]]
-            over = [min(x[0] for x in boxes), min(x[1] for x in boxes) - 60, max(x[2] for x in boxes), min(x[1] for x in boxes)]
+            over = [min(x[0] for x in boxes), min(x[1] for x in boxes) - .2 * g["wide"], max(x[2] for x in boxes), min(x[1] for x in boxes)]
             return [sum(dark(x) for x in boxes), dark(over)]
 
     DARK, PALE = (0, 90), (236, 256)
@@ -630,6 +644,26 @@ with sync_playwright() as pw:
             up.append([g["up"], g["inert"], [x["hit"] for x in g["all"]]])
         check("...pushed back up to be read again they step aside, where there are words again, and at its foot they are back", up == [[False, True, [False, False]], [True, False, [True, True]]], json.dumps(up))
         s.close()
+
+        two = {"playbackMode": "flip", "fps": 6, "frames": [dict(drawing(lines=i)["frames"][0]) for i in (MINE, MINE)]}
+        flip, _ = post("In front of a Flip", {**HILL, "front": "bloob"}, more=two)
+        s = Ends(b, kit, **DESK).home(flip, ready=False).written()
+        g = s.ends()
+        lies = s.lies_on(g, DARK)
+        check("in front of a Flip, on a computer, the same", "Draw back" in says(g) and good(g) and lies[0] == 0 and lies[1] > 200, json.dumps([g, lies]))
+        s.close()
+
+        # A PAPER NARROWER THAN THE TWO ARE: they were cut off at its edges, a drawing's since November.
+        sketch, _ = post("A line", lines=MINE)
+        for wide in (375, 360, 320):
+            s, got = Ends(b, owner, **{**PHONE, "viewport": {"width": wide, "height": 740}}), []
+            for pid in (sketch, made("alone")):
+                s.home(pid, ready=False)
+                s.drawn() if pid == sketch else s.written()
+                g, fits = s.ends(), s.fits()
+                got.append([good(g), says(g) in ((both, ["Draw back"]) if fits is None else (both,) if fits else (["Draw back"],)), 0 if pid == sketch else s.lies_on(g, DARK)[0], says(g), [[round(v) for v in x["box"]] for x in g["all"]], g["wide"]])
+            check(f"on a phone {wide} across, a drawing's end and a Bloob's are whole on their paper, both where there is room and else Draw back, and no word is under one", all(x[:3] == [True, True, 0] for x in got), json.dumps(got))
+            s.close()
 
         # Its maker's name in the corner, and a post's own page.
         s = Ends(b, owner, **PHONE).home(made("evening"), ready=False).written()

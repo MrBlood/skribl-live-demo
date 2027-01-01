@@ -3090,8 +3090,12 @@ a.post-face { text-decoration: none; }
 @media (prefers-reduced-motion: reduce) { :is(.db-end, .wd-end) { transform: none; } }
 /* On a slide a tall drawing is narrower than the two pills are side by side (282px of it on the owner's phone, and 288 of them): a little less air in
    each and they stand in it whole; where it is narrower still, one stands over the other. */
-.wt-slide :is(.db-end, .wd-end) { flex-wrap: wrap; }
+.wt-slide .db-end { flex-wrap: wrap; }
 .wt-slide :is(.db-end, .wd-end) button { padding: 0 13px; }
+/* On a paper narrower than the two (posts.js `place`): less air, and then the one. */
+:is(.db-end, .wd-end).is-snug { gap: 6px; }
+:is(.db-end, .wd-end).is-snug button { gap: 6px; padding: 0 10px; }
+:is(.db-end, .wd-end).is-one .db-again { display: none; }
 /* IN A POST'S FULL SCREEN DRAW BACK RISES ALONE (the W8 mock's A and its
    second pick; the owner's "All yes", Dec 18; lib/postfull.js puts the box in
    .is-immersive). The band's Restart and Play are the end's Watch again, so
