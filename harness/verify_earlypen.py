@@ -197,7 +197,9 @@ def summarise_and_exit():
 
 
 with sync_playwright() as p:
-    b = getattr(p, ENGINE).launch()
+    # (THE EDGES OF THE LETTERS ARE THE MACHINE'S. On an ordinary screen Chromium smooths them in color, and stops as the drawing's surface gets a layer of its
+    # own: the words under the Pad's tools were 971 dots apart on GitHub's machines, and had not moved. This asks what the page does, so that is off.)
+    b = getattr(p, ENGINE).launch(args=["--disable-lcd-text"] if ENGINE == "chromium" else [])
 
     if part("shows"):
         for name, (_at, cid, _js, hint, key) in PLACES.items():

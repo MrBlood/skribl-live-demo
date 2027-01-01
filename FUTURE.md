@@ -3214,6 +3214,11 @@ Later, when it's calm
     first three tools are in the page, and a button pressed before its files have
     come answers once it can. So what is left here is only how long that is: the
     files themselves, in the order above.
+    SEEN BESIDE IT, and left: on a computer with an ordinary screen (under half
+    again as fine) the letters in the Pad's bar are smoothed in color for the
+    first second and in gray after, as the drawing's surface gets a layer of its
+    own. Flip's are gray from the start. Nothing moves; whether anybody can see
+    it is for the owner's own screen to say.
 34. X6 Blooby peeking from the empty places. GROWN INTO SIX MOMENTS, Dec 30,
     each the owner's Yes on "Where Blooby turns up"
     (https://claude.ai/artifact/U3qffSjvhAxGS4xF6KYBGE; DECISIONS.md, by that
