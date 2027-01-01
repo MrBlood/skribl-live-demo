@@ -33,6 +33,7 @@ body.has-name .canvas-wrap.is-worded:not(:fullscreen, .is-immersive-page)::after
 /* A PAPER'S EDGE IS WHAT IS ON IT. Its box keeps a pixel round its picture, in the paper's own colour: at night that is the night's (lib/evening.js `edge`),
    and not a light frame round it. And what rests with its words in front runs to its edge itself, whatever they came in. */
 .skribl-inline.is-front { border: 0; }
+.is-night > :is(img, .skribl-inline-canvas) { visibility: hidden; }
 /* (Until words in front have come, the line under them is the drawing's, and says nothing: its room is kept. Waiting, it has none.) */
 .skribl-inline.is-front.is-says + .skribl-inline-line:not(.is-waiting) { visibility: hidden; }
 /* (Words with nothing behind them have no name on them, and what says that they write themselves is in the middle of their foot, as a drawing's is.) */

@@ -28,10 +28,10 @@
   }
   function rgb(c) { return 'rgb(' + c.join() + ')'; }
   function hour(k, moon) { return hues(k, moon).map(rgb); }
-  // The same sky at a paper's own edge, where nothing is drawn: at its head, down its sides and at its foot.
+  // The same sky as a ground, for what shows of a paper's box round its picture.
   function edge(s, paper) {
     var k = part(s, 0, DUSK), dark = I.night(paper), left = dark ? 1 - smooth(part(k, 0, 0.3)) : day(k);
-    return k ? hues(dark ? Math.max(k, 0.5) : k, 0).map(function (c) { return rgb(c.map(function (v, j) { return Math.round(dark ? mix(v, paper[j], left) : v * mix(1, paper[j] / 255, left)); })); }).join(' ') : '';
+    return k ? 'linear-gradient(' + hues(dark ? Math.max(k, 0.5) : k, 0).map(function (c, n) { return rgb(c.map(function (v, j) { return Math.round(dark ? mix(v, paper[j], left) : v * mix(1, paper[j] / 255, left)); })) + (n === 1 ? ' 56%' : ''); }).join() + ')' : '';
   }
   // (`moon`: how much lighter the night is. A photo takes most of the light there is, and is still to be seen in it. `span`: where the sky begins and ends,
   // in heights of what is painted: a paper that has the whole screen has some of it.)

@@ -42,7 +42,10 @@ final class Front: XCTestCase {
   func has(_ n: String) -> Bool { says().box?[n] != nil }
   /// From Home's own pencil: Make, its third door, and the words typed with the phone's keys.
   func begin() {
-    open("/?feed=everyone", "make"); press("make"); until("Make's doors") { $0.box?["door"] != nil }; rest(0.9); shot("a1-doors")
+    // (The first page an iPhone just switched on opens is not awake at the first tap.)
+    open("/?feed=everyone", "make"); var n = 0
+    while !has("door") && n < 5 { press("make"); n += 1; let t = Date(); while !has("door") && Date().timeIntervalSince(t) < 5 { rest(0.15) } }
+    tell("Make after \(n)"); until("Make's doors") { $0.box?["door"] != nil }; rest(0.9); shot("a1-doors")
     press("door"); until("the paper, on its words", 50) { $0.pad == true && $0.side == "bloob" && $0.moving == false && $0.box?["paper"] != nil }; rest(1.0)
     press("paper", 0.5, 0.4); until("its keys") { $0.keys > 200 }; rest(1.2)
     app.typeText(poem); rest(0.9); let s = says(); expect(s.text == poem, "typed: " + (s.text ?? "").replacingOccurrences(of: "\n", with: " / ")); expect(s.box?["add"] != nil, "Add is there over the keys: \(s.box?["add"] ?? [])")
@@ -65,6 +68,15 @@ final class Front: XCTestCase {
     expect(s.says == "writes itself" && s.words == "" && (s.ink ?? 0) > 20, "on Home it is written already: \(s.says ?? ""), \(s.ink ?? -9)"); expect(s.box?["name"] == nil && s.pen != true, "no name to turn it, and no pen")
     press("pill"); s = until("it, writing itself on Home", 12) { $0.words == "playing" && ($0.ms ?? 0) > 1200 }; shot("a8-writing"); expect(s.words == "playing" && s.at == "/", "a tap writes it out, where it is: \(s.ms ?? 0)")
     expect((says().errs ?? []).isEmpty, "no errors: \(says().errs ?? [])")
+  }
+  /// In the evening: the sheet's picture at night, Home's, and its edge; then the name, and it gets light.
+  func test3Evening() {
+    begin(); press("toPad"); until("the drawing's side") { $0.side == "skribl" && $0.moving == false }; rest(0.8)
+    if let r = says().box?["paper"] { at(r[0] + r[2] * 0.1, r[1] + r[3] * 0.75).press(forDuration: 0.05, thenDragTo: at(r[0] + r[2] * 0.9, r[1] + r[3] * 0.6)) }; rest(0.6)
+    if has("done") { press("done"); rest(0.9) }; sheet(); press("appear"); until("the ways") { $0.box?["evening"] != nil }; rest(0.7); press("evening"); rest(3.8); shot("c1-sheet")
+    posted(); rest(1.2); shot("c2-page"); open("/?feed=everyone", "name"); rest(0.6); shot("c3-home"); press("name"); rest(1.3); shot("c4-turning")
+    let s = until("the drawing", 12) { $0.words == "" && $0.lift == false }; rest(0.9); shot("c5-drawing"); expect((s.says ?? "").hasPrefix("drawn in"), "it got light: \(says().says ?? "")")
+    press("name"); rest(4.6); shot("c6-night"); expect(says().words != "", "and it is night again: \(says().words ?? "")"); expect((says().errs ?? []).isEmpty, "no errors: \(says().errs ?? [])")
   }
   func test2Front() {
     begin(); press("toPad"); until("the drawing's side") { $0.side == "skribl" && $0.moving == false }; rest(0.8)

@@ -58,12 +58,6 @@
        only as far from its ink as it needs to read, so grass or a table's grain stops short of it, as it does of a painter's. On bare paper nobody sees it. */
     function shade() {
       if (!paper) return;      // (a wrapped one's still can come before anybody has opened it: dress asks again)
-      var n = way && way.over(1), on = n && lies === n, B = o.words();
-      // (The ground under what is up there, of which an iPhone shows a hair where a picture stands at half a pixel: a post's. The sheet and a link's page see to their own, below.)
-      if (!me.now) {
-        el.style.backgroundColor = on ? css(n) : '';
-        if (B && B.box) { if (!B.day) B.day = B.box.style.backgroundColor; B.box.style.backgroundColor = on ? css(n) : B.day; }
-      }
       // (On a photo as light as it is dark either would do: the one it has is the one it keeps, until the other is plainly the better.)
       var g = lies || under() || paper, dark = ratio(PALE, g) > ratio(VIOLET, g) * (lies || had === null ? 1 : had ? 0.84 : 1.19), ink = dark ? PALE : VIOLET, to = dark ? [18, 14, 32] : ratio(VIOLET, paper) > READS ? paper : [255, 255, 255], s = 0, c = g;
       while (s < 1 && ratio(ink, c) < READS) c = mix(g, to, s += 0.1);
@@ -237,8 +231,17 @@
     // (Asked at every frame, and where it stands is measured once for each.)
     var stands = [0, 1];
     function over(s) { var g = way && way.over(s, stands[0], stands[1], paper); return g === false ? null : way ? g || (s > 0.5 ? paper : null) : s > 0.14 ? paper : null; }
-    // Its box's own edge, all round, is what is on it: the sky's, hour by hour (lib/evening.js).
-    function rim(s) { if (el.style) el.style.borderColor = way && way.edge && paper ? way.edge(s, paper) : ''; }
+    // The ground of its box is what is on it, out to its very edge and round its corners: the sky, hour by hour (lib/evening.js). And so is the words' own, of which an iPhone shows a
+    // hair where a picture stands at half a pixel.
+    // (A dozen times a second on the way: nobody sees more of an edge, and each is a box painted.)
+    var rimmed = 0;
+    function rim(s) {
+      if (!el.style || s > 0 && s < 1 && Math.abs(s - rimmed) < 0.025) return;
+      var e = way && way.edge && paper ? way.edge(rimmed = s, paper) : '', B = o.words();
+      el.style.borderColor = e && 'transparent'; el.style.backgroundOrigin = e && 'border-box'; el.style.backgroundImage = e;
+      if (!me.now && B && B.box) B.box.style.backgroundImage = e;
+      el.classList.toggle('is-night', !!e && s === 1);      // (its own picture is no longer under it: a light hair of it showed round the corners, signed.css)
+    }
     function measured() { var f = (full() || el).getBoundingClientRect(), a = svg.getBoundingClientRect(); stands = [(a.top + a.bottom) / 2 - f.top, f.height]; }
     function lifter(B, q) {
       // (Held on their way to being written out, there are only so many words to fly, or to come back to.)
