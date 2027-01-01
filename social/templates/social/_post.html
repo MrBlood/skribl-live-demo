@@ -150,7 +150,7 @@ Play {{ name|first_name }}’s {{ 'Flip' if sk and sk.kind == 'flip' and what ==
     for a drawing Skribl plays; one the site plays itself (`sk.api`, two
     hands) is the site's picture, with no paper of Skribl's to take off. #}
 {%- set wrap = sk.wrap if sk and not sk.api else none -%}
-{%- if sk and sk.canvas_w %}{{ skribl_inline(p.skribl_id, canvas_w=sk.canvas_w, canvas_h=sk.canvas_h, line_info=sk.line, bp=skribl_bp, line_waits=waits, marks=marks, full=true, full_meta=fm, api=sk.api, poster=sk.poster, label=say.label, told=say.told, wrap=wrap, sharp=sk.sharp, comes_off=sk.comes_off, ground=sk.ground, bloob=sk.bloob if not sk.api else none, bloob_at=bloob_at, signed=sk.signed) }}
+{%- if sk and sk.canvas_w %}{{ skribl_inline(p.skribl_id, canvas_w=sk.canvas_w, canvas_h=sk.canvas_h, line_info=sk.line, bp=skribl_bp, line_waits=waits, marks=marks, full=true, full_meta=fm, api=sk.api, poster=sk.poster_sharp or sk.poster, poster_whole=sk.poster_sharp, label=say.label, told=say.told, wrap=wrap, sharp=sk.sharp, comes_off=sk.comes_off, ground=sk.ground, bloob=sk.bloob if not sk.api else none, bloob_at=bloob_at, signed=sk.signed) }}
 {%- else %}{{ skribl_inline(p.skribl_id, bp=skribl_bp, line_waits=waits, marks=marks, full=true, full_meta=fm, api=sk.api if sk else none, poster=sk.poster if sk else none, label=say.label, told=say.told, wrap=wrap) }}{% endif %}
 {%- endmacro %}
 
@@ -174,9 +174,9 @@ Play {{ name|first_name }}’s {{ 'Flip' if sk and sk.kind == 'flip' and what ==
 <div class="hands-views" data-hands-box>
   <div class="hands-view" data-hands-view="both">{{ player(c, waits=false) }}</div>
   <div class="hands-view" data-hands-view="hers" hidden>{{ skribl_inline(p.skribl_id, canvas_w=sk.canvas_w, canvas_h=sk.canvas_h, line_info=h.line, bp=skribl_bp, line_waits=false, full=true,
-       full_meta={'title': h.name, 'name': '', 'handle': '@' ~ h.handle}, api=h.apis.hers, poster=url_for(skribl_bp ~ '.skribl_poster', public_id=h.hers), label=play_label(h.name, sk)|trim) }}</div>
+       full_meta={'title': h.name, 'name': '', 'handle': '@' ~ h.handle}, api=h.apis.hers, poster=url_for(skribl_bp ~ '.skribl_poster', public_id=h.hers, w='l' if h.sharp else none), poster_whole=h.sharp, label=play_label(h.name, sk)|trim) }}</div>
   <div class="hands-view" data-hands-view="his" hidden>{{ skribl_inline(p.skribl_id, canvas_w=sk.canvas_w, canvas_h=sk.canvas_h, line_info=h.his_line, bp=skribl_bp, line_waits=false, full=true,
-       full_meta={'title': p.words or c.who.display_name, 'name': c.who.display_name if p.words else '', 'handle': '@' ~ c.who.handle}, api=h.apis.his, label=play_label(c.who.display_name, sk)|trim) }}</div>
+       full_meta={'title': p.words or c.who.display_name, 'name': c.who.display_name if p.words else '', 'handle': '@' ~ c.who.handle}, api=h.apis.his, sharp=sk.sharp, label=play_label(c.who.display_name, sk)|trim) }}</div>
   {{ caller() if caller }}
 </div>
 {%- endmacro %}
@@ -425,7 +425,8 @@ Play {{ name|first_name }}’s {{ 'Flip' if sk and sk.kind == 'flip' and what ==
 {%- set p = c.post %}{% set who = c.who -%}
 <article class="post-card" data-post="{{ p.public_id }}" data-url="{{ c.url }}" data-skribl="{{ p.skribl_id or '' }}" data-kind="{{ c.kind }}"
          data-handle="{{ who.handle }}" data-first="{{ who.display_name|first_name }}"{% if c.mine %} data-mine data-del="{{ c.delete }}"{% endif %}
-         {%- if c.muted %} data-muted{% endif %}{% if c.markable %} data-markable{% endif %}{% if c.marked %} data-marked{% endif %}{% if c.who_draws %} data-who="{{ c.who_draws }}"{% endif %}{{ rp_data(c) }}{{ pin_data(c) }} aria-labelledby="pn-{{ p.public_id }}">
+         {%- if c.muted %} data-muted{% endif %}{% if c.markable %} data-markable{% endif %}{% if c.marked %} data-marked{% endif %}{% if c.who_draws %} data-who="{{ c.who_draws }}"{% endif %}{% if c.hands and c.hands.mend %} data-hands-mend="{{ c.hands.mend }}"{% endif %}{{ rp_data(c) }}{{ pin_data(c) }} aria-labelledby="pn-{{ p.public_id }}">
+  {%- if c.hands and c.hands.mend %}<script src="{{ social_asset('bothsharp.js') }}" defer></script>{% endif %}
   {% if c.pinned %}{{ pinned_line(c) }}{% elif c.by %}{{ reposted_by(c) }}{% endif %}
   <header class="post-head">
     <a class="post-face{% if c.drawn_on and not c.drawn_on.gone and not c.drawn_on.own %} has-back{% endif %}" href="{{ c.profile }}" tabindex="-1" aria-hidden="true">{{ face(who, initial=true) }}

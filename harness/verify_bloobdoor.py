@@ -184,7 +184,7 @@ with sync_playwright() as p:
             pap = s.pg.evaluate("() => { const c = document.querySelector('#bloobPaper').getBoundingClientRect(); return { x: c.left, y: c.top, width: c.width, height: c.height }; }")
             im = shot(s, pap).convert("L")
             g = im.getpixel((30, im.height // 2))
-            box = im.point(lambda v: 255 if abs(v - g) > 60 else 0).crop((8, 8, im.width - 8, im.height - 8)).getbbox()
+            box = im.point(lambda v: 255 if abs(v - g) > 60 else 0).crop((8, 8, im.width - 8, im.height - 44)).getbbox()      # (the paper's own edge is at its foot: verify_bloobpaper.py)
             mid = box and (box[1] + box[3]) / 2 + 8
             early = s.pg.evaluate("() => [document.activeElement.className, !!window.SkriblSides, getComputedStyle(document.querySelector('.bl-quiet')).opacity]")
             check(f"{where}: typed before any file has come, it shows at once, in the middle of the paper, and “Write anything” has stepped aside",

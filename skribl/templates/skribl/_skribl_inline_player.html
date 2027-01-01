@@ -223,7 +223,7 @@
 <button type="button" class="skribl-name" data-skribl-name="{{ words }}" data-say="{{ signed.say }}" data-wide="{{ signed.wide }}" data-high="{{ signed.high }}"{% if signed.at %} data-place="{{ signed.at[0] }} {{ signed.at[1] }}"{% endif %}{{ more|safe }} data-ways="{{ skribl_asset('lib/evening.js') }} {{ skribl_asset('lib/tide.js') }} {{ skribl_asset('lib/still.js') }} {{ skribl_asset('lib/wind.js') }} {{ skribl_asset('lib/pen.js') }}" aria-label="Read what {{ signed.say }} wrote" hidden>{{ name_paths(signed) }}{{ caller() }}</button>
 {%- endmacro %}
 
-{% macro skribl_inline(public_id, alt='', bp='skribl', canvas_w=None, canvas_h=None, progress=true, title=None, line=true, line_info=None, line_waits=false, marks=None, full=false, full_meta=None, api=None, poster=None, label=None, told=None, wrap=None, sharp=false, comes_off=None, ground=None, bloob=none, bloob_at=none, signed=none) -%}
+{% macro skribl_inline(public_id, alt='', bp='skribl', canvas_w=None, canvas_h=None, progress=true, title=None, line=true, line_info=None, line_waits=false, marks=None, full=false, full_meta=None, api=None, poster=None, poster_whole=false, label=None, told=None, wrap=None, sharp=false, comes_off=None, ground=None, bloob=none, bloob_at=none, signed=none) -%}
 {# is-muted and is-silent are the pre-script truth: sound is off by default, and
    nothing yet knows whether this Skribl has any. inlineplayer.js clears
    is-silent when the payload turns out to carry a loop.
@@ -296,7 +296,9 @@
    addresses for a drawing it builds and serves itself: `api` where the
    player asks for the drawing (it adds the id, as it does to Skribl's own
    listing endpoint, and reads Skribl's envelope, {"skribl": ...}), `poster`
-   the picture it rests on. Leave them out and both are Skribl's, as before.
+   the picture it rests on, framed as a card is; `poster_whole`, one that is
+   the drawing alone, in its own shape (a host's own sharp one, as `sharp`
+   below). Leave them out and both are Skribl's, as before.
    The player is the same player: nothing it runs or downloads changes. #}
 {#  `wrap` (Dec 4, Wrap, step 3: "On a card, the tag does what Play does
     today") is the drawing's wrapping paper as describe_posts says it: {}
@@ -347,7 +349,7 @@
     to play it. `signed` (skribl_name, above) is their maker's name, in the two
     tabs' place. #}
 {%- set shaped = line and canvas_w and canvas_h %}
-{%- set whole = sharp and shaped and not poster %}
+{%- set whole = (poster_whole if poster else sharp) and shaped %}
 {%- set wrapped = wrap is mapping %}
 {%- set said = label or 'Play this Skribl' %}
 {%- if wrapped %}{% if said.startswith('Play') %}{% set said = 'Open' ~ said[4:] %}{% endif %}

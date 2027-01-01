@@ -505,6 +505,7 @@ def register(bp, skribl_blueprint="skribl"):
         sess = site().session()
         drawing = dict(payload)
         drawing.pop("thumbnailOwn", None)
+        drawing.pop("thumbnailOwnLarge", None)
         drawing.pop("thumbnailTile", None)
         written_on = None
         hand_ms = None

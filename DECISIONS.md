@@ -82642,3 +82642,36 @@ CHECKED: `verify_bloobdoor.py`, twelve parts. Thirty-two breaks, each red at its
 
 WHO COUNTS THE DOORS: four suites' rows had two, and the first person on a site is the one who runs it, so there they are three now (`verify_composer`, `verify_studio`, `verify_editpost`, `verify_socialposts`); everybody else's two are held in `verify_bloobdoor` and `verify_studio` 4.
 
+## After v331 -- A draw-back rests as sharp as a drawing (Dec 31, 10:53 PM to about midnight; a fault, since Dec 13; THE OWNER, with two pictures of their own draw-back on Home, before play and after: "First is on home timeline.  Second is after play.  First looks low res?")
+
+IT WAS. Their picture had steps three dots long: the small share card, 1200 by 630 with a tall drawing 277 dots wide in the middle of it, drawn up to the 942 their phone gives it. Made to happen here the same minute: the draw-back at 277, an ordinary drawing beside it at 900.
+- SINCE DEC 13, when "The resolution on the feed images is poor" was mended for every drawing: the editor makes a sharp picture, and Skribl keeps it beside the post. A DRAW-BACK OF TWO HANDS RESTS ON THE SITE'S OWN PICTURE OF BOTH, which that mend did not know of; its editor had sent the sharp one with every draw-back for eighteen days, and the site let it go. WHAT A MEND COVERS IS EVERY PLACE THE SAME THING IS SHOWN, and where a second picture is kept is looked for by who draws it, not by its name.
+- KEPT NOW (`social_two_hands.large`, revision 7b2e9d41c6a3; `posts.hands_picture` ?w=l), and the player in a post rests on it whole; `skribl_inline(poster_whole=True)` is the seam. His lines alone are sent sharp too (`thumbnailOwnLarge`, the Pad's and Flip's), for where hers is gone, and for the three views on its own page: all three had rested on cards.
+- NOT EVERYWHERE THE SMALL ONE WAS: a quote, a tile and the answers frame it as a card, and given the sharp one they would have shown a third of it. Caught before it ran, by looking for who else reads the same word: it has a name of its own (`poster_sharp`).
+
+THE ONES ALREADY POSTED had no sharp picture to go back to. A page of whoever posted one makes it again from its own lines, once, a while after the page is still (`bothsharp.js`, which only such a page asks for); the site keeps it, and everybody has it from then on. No play is counted for it. AND ONLY WHERE IT IS THE SAME PICTURE: what a drawing rests on may be a moment its maker picked, or its wrapping paper, so what was made is laid beside the small one that is there, and where the two are not alike it stays as it was.
+
+LEFT: a drawing of one pair of hands from before Dec 13 rests on its card still, as it was decided then. The same way would do for those, if they are ever missed.
+
+CHECKED: `verify_sharpback.py`, seven parts, nineteen rows, the first through the real Pad and the real Flip.
+
+## After v331 -- A Bloob's paper is as tall as its words, pulled longer by its lower edge, or picked in Size (Dec 31, 9:45 to about 11:45 PM; FUTURE.md 6az, "THE PAPER'S SIZE"; THE OWNER: "canvas size should be pickable or expandable too", and "Yes to all" to how it was drawn)
+
+WHAT IT IS FOR: what is seen while writing is what people will see. A few words are a small paper on Home and not a tall one with a few words on it, and a poem has the room it needs.
+
+NOW, ONLY WHERE THE PAPER IS THE WORDS' OWN (a Bloob's door, with nothing drawn):
+- IT BEGINS AS TALL AS A FEW LINES and grows a line at a time, its lower edge gliding there. Its top never moves, no letter is ever another size, and no line breaks anywhere else. Past the window's foot, or 9:16, it scrolls.
+- ITS LOWER EDGE IS PULLED by the grip the drawers have, even while writing. It rests at 16:9, 4:3, 1:1 and 9:16, the name over the finger, and stops at its words. Left between two of them, that is the least it is, and it goes on growing.
+- OR IT IS PICKED, in Size, under the letters' own. Each of these is a step of Undo; the edge is a slider to a screen reader, and has keys.
+
+WHAT WAS ASKED, TWICE. The picks were theirs at 9:42 PM. Whether to put it on Blooby beside the door was asked with its film (10:46 PM, "A Bloob's paper", https://claude.ai/artifact/AoSEu9apMYD29keSNaE8Up), and again at 11:16 PM: "Shall I put the paper from the film on blooby.app too, for you alone for now?" Their next words, at 11:22 PM, were "Then new session", which is not a yes to it, and is not taken for one. "WHAT FILM OF PAPER?" (10:57 PM) was Cal's doing: a page was named in a question without saying what it was. A THING IS SAID BEFORE IT IS NAMED.
+
+FOUND WHILE MAKING IT:
+- A LETTER'S SIZE IS KEPT AS A SHARE OF THE PAPER'S SHORTER SIDE, and that side moves now. So it is held by the width while it is written, and said as a share only as it is kept. A narrower window makes the paper taller with nothing written, and the letters would have come back larger: found by a break that stayed green, and a row asks it.
+- A PULL WAS HEAVY ON A SLOW PHONE (83 ms a frame at its worst tenth, on a processor slowed six times): every move wrote the words out again. Their ink goes along as it is now, and nothing is written again until the edge is let go of: 16.7.
+- TWO LOOPS WITH NO END in one evening, both from a height that was not a whole number: the paper asked for a size, was given one a hair off, and asked again. It is said in whole units, and a hair is not a change.
+- THE iPHONE'S ENGINE HANDS OVER A NEW SIZE A FRAME LATE, so the words stood off the middle for a frame as the paper grew under them. They are laid out by whoever moves the edge, at once.
+- THE NAME OVER THE FINGER WAS IN THE WRONG WEIGHT: a browser throws away the whole of `font: 650 14px/1.2 inherit`, and says nothing. Two more lines of ours say it that way (`signed.css`, the Appear row's buttons; one in `styles.css`): left as they are, since everybody has seen them so.
+
+CHECKED: `verify_bloobpaper.py`, eight parts. Twenty-five breaks, each red at its own row; three had stayed green at first, and each is a row now: a low phone, which would begin a drawing in another shape; the window made narrower; and the edge read while the finger is still on it, since letting go puts it right.
+

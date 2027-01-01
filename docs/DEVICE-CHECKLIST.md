@@ -1178,3 +1178,9 @@ the row under the drawing.
 - [ ] Size → Letters, and under it Paper: As you write, 16:9, 4:3, 1:1, 9:16. Each of them, and back.
 - [ ] ×, and Bloob again → the same height.
 - [ ] Turn to Pad and draw a line, and back → the same paper, and no grip any more.
+
+## A draw-back rests sharp (Dec 31)
+
+- [ ] Home: a draw-back at rest is as crisp as it is after you play it.
+- [ ] One of yours from before, the first time you come to it: soft for a second or two, then crisp. Come back: crisp from the start.
+- [ ] Draw back on somebody, Done, Post → crisp on Home at once.

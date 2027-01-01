@@ -509,6 +509,7 @@ LIMITS = {
     "push": (600, 3600),           # nudges (push): a device turned on or off, its switches, its state asked by Activity and Settings, per person
     "letter": (60, 3600),          # letters sent and written back, per person (letters): each one is a skribl, as a post
     "letter-act": (240, 3600),     # letters opened, taken back and deleted, per person (letters)
+    "mend": (240, 3600),           # sharp pictures made for draw-backs from before one was kept, per person (posts.hands_mend): a page of them, once
     "way-back": (3, 3600),         # asks for a way back in, per address (B02): a lost passkey's, three an hour
     "push-test": (20, 3600),       # test nudges (push), per person: each one asks Apple, Google or whoever is the device's push service
 }

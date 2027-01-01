@@ -640,6 +640,8 @@
       const ownFlat = PC ? buildPreviewCanvas(true) : null;
       const ownCard = PC && PC.build ? PC.build(ownFlat) : null;
       if (ownCard) payload.thumbnailOwn = ownCard;
+      const ownSharp = ownCard && PC.sharp ? PC.sharp(ownFlat) : null;      // (...and sharp, as the two together are)
+      if (ownSharp) payload.thumbnailOwnLarge = ownSharp;
       /* ...and the TILE: his lines cut close (lib/postedcard.js tile), what a
          host's card shows among the newest answers to her drawing (the
          Skribl site's answers line, social/posts.py). Flip sends the same. */
