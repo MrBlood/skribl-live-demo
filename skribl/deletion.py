@@ -102,6 +102,8 @@ shape as the two byte ratchets that disagreed about `audiosession.js`.
 import hashlib
 import hmac
 
+from sqlalchemy.exc import InvalidRequestError
+
 from .models import (SkriblPost, SkriblReport, normalise_user_id,
                      session, visibility_held, visibility_values)
 from .bloobs import drop_bloob
@@ -215,6 +217,35 @@ def _authorised_post(public_id, author_id, require_author, delete_token=None):
     return post
 
 
+def take_newest(post, leaving=False):
+    """`post`'S ROW TAKEN UNTIL THIS TRANSACTION ENDS, and given back; or, where it
+    was changed while this waited for it, its newest version's. SkriblNotFound
+    where it has been taken back meanwhile.
+
+    ONE ORDER, EVERYWHERE: THE DRAWING'S ROW FIRST, its newest version before the
+    earlier ones, AND THEN ITS SONGS (storage.DatabaseStore). A change took its
+    song and then the drawing, and a play that moves an older drawing's song takes
+    the drawing and then the song: each had what the other wanted, and the
+    database refused one of them (the cold read, Jan 1).
+
+    `leaving`: it is being taken back, so nobody may even be counting a play of it
+    (FOR UPDATE), and a song being moved out of it is waited for and seen, or it
+    would be there for ever with no drawing holding it. Else FOR NO KEY UPDATE,
+    which a play being counted does not wait for, or keep waiting."""
+    s = session()
+    while True:
+        was = post.replaced_by
+        try:
+            s.refresh(post, ["replaced_by", "visibility"], with_for_update=True if leaving else {"key_share": True})
+        except InvalidRequestError:
+            raise SkriblNotFound()
+        if was or not post.replaced_by:      # (an earlier version, asked for as one, is itself)
+            return post
+        post = s.query(SkriblPost).filter(SkriblPost.public_id == post.replaced_by).one_or_none()
+        if post is None:
+            raise SkriblNotFound()
+
+
 def delete_post(public_id, *, author_id=None, require_author=True,
                 delete_token=None):
     """Delete a Skribl. Returns the deleted post's public_id.
@@ -226,12 +257,13 @@ def delete_post(public_id, *, author_id=None, require_author=True,
     Raises SkriblNotFound if there is no such post OR the caller does not own
     it — the two are deliberately indistinguishable.
     """
-    post = _authorised_post(public_id, author_id, require_author, delete_token)
+    post = take_newest(_authorised_post(public_id, author_id, require_author, delete_token), leaving=True)
     # ITS EARLIER VERSIONS GO WITH IT (creation.replace_post; models.py,
     # SkriblPost.replaced_by): the same drawing, as it was before it was
     # changed. Each names the newest, so one indexed read finds them all.
     for earlier in (session().query(SkriblPost)
-                    .filter(SkriblPost.replaced_by == post.public_id).all()):
+                    .filter(SkriblPost.replaced_by == post.public_id)
+                    .order_by(SkriblPost.id).with_for_update().all()):
         _drop_row(earlier)
     _drop_row(post)
     return public_id

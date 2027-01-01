@@ -82900,3 +82900,10 @@ CAL'S PICKS, none of them anything they would see:
 
 WHAT WAS FOUND: SOMEBODY TAKING BACK THE LAST DRAWING WITH A SONG, IN THE VERY MOMENT SOMEBODY ELSE POSTS IT. Asked in one question, "delete it if nobody has it", PostgreSQL answers from before the other's post and the song is gone under it. So its row is taken first, which waits for them, and only then is it asked. Made to happen both ways round on a PostgreSQL 16 here (`verify_songsonce` 4), and red with the one question.
 
+READ COLD, AND HELD FOR IT (10:04 to 10:46 AM; a helper given the code and what it is for, and none of Cal's reasons). It made nine things happen that no row had asked about; whole, with its scripts, in `harness/lab/songs-coldread` on `cal/lab-iphone-engine`. Nothing was lost in any. What was in this half is mended here, before it goes in:
+- ONE ORDER: a drawing's row first, its newest version before the earlier ones, and then its songs, by their names. A change took the song and then the drawing, and a play (in the second half) the drawing and then the song, so each could have what the other wanted and the database refused one of them: with six people at it, 16 of 668 saves. A person leaving, eight times in sixteen.
+- NOBODY IS WAITED FOR TO LET A SONG GO. The pick of this morning was the other way ("its row is taken, and the question asked once it is ours"); it was right about the song and wrong about the wait. One somebody has in hand is one they are posting, so it is wanted. What that can leave behind goes with the next let go, an hour on.
+- NOTHING STAYS THAT NOBODY HOLDS: a post that comes to nothing puts its song in the savepoint it is made in; a drawing taken back is taken first, so a song being moved out of it that moment is seen; a sweep asks the store.
+- A CHANGE IS WEIGHED AS IT WILL BE HANDED OUT: a hundred pages naming one song, in 200 KB, were a 400 MB answer.
+
+LEARNED: CAL'S OWN ROWS WERE ALL FROM ONE ADDRESS, so no play was ever counted beside a save, and the worst of them could not show. And each of them asked whether the song was safe; none had asked whether anybody was REFUSED.

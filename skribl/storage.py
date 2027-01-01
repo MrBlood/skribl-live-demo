@@ -186,6 +186,10 @@ class MediaStore:
         self.put_bytes(raw, content_type, key)
         return self.url_for_key(key), key
 
+    def name_of(self, data_url):
+        """The key put_data_url would give it, with nothing put anywhere."""
+        return self.key_for(base64.b64decode(data_url.strip().partition(",")[2], validate=False), said_type(data_url))
+
 
 class InlineStore(MediaStore):
     """v131: leave the data URL exactly where it is."""
@@ -394,8 +398,13 @@ def externalise_payload(payload, store, iter_media):
 
     mapping = {}
     keys = set()
-    for value, _kind, _cap, _label in iter_media(payload):
-        if is_data_url(value) and value not in mapping and store.takes(said_type(value)):
+    wanted = list(dict.fromkeys(value for value, _kind, _cap, _label in iter_media(payload) if is_data_url(value) and store.takes(said_type(value))))
+    # IN THE ORDER OF THEIR NAMES where each is a row of this database, taken
+    # until the post is there (`rides`): two people posting the same two songs,
+    # one the other way round, would each have one and wait for the other's.
+    if getattr(store, "rides", False) and len(wanted) > 1:
+        wanted.sort(key=store.name_of)
+    for value in wanted:
             url, key = store.put_data_url(value)
             mapping[value] = url
             if key:
@@ -524,24 +533,38 @@ class DatabaseStore(MediaStore):
         raw = _session().execute(_sa.select(SkriblSong.data).where(SkriblSong.key == key)).scalar_one_or_none()
         return None if raw is None else (bytes(raw), _TYPE_FOR_EXT.get(os.path.splitext(key)[1].lower(), "application/octet-stream"))
 
-    def let_go(self, keys):
-        """Each of `keys` that no post holds any longer is gone. Called where a
-        post's own rows have just been deleted, in that transaction.
+    def let_go(self, keys=(), stale=3600, dry_run=False):
+        """Each of `keys` that no post holds any longer is gone; the names of those
+        that went. Called where a post's own rows have just been deleted, in that
+        transaction.
 
         ITS ROW IS TAKEN FIRST, AND THE QUESTION ASKED SECOND, in a statement of
-        its own. Somebody may be posting the same song in this very moment: their
-        put_bytes has the row, this waits for their post to be there, and only then
-        is it asked whether anybody holds it. Asked in one statement, PostgreSQL
-        would answer from before that post, and delete the song under it."""
-        keys = sorted({k for k in keys or () if k})      # (in one order, so two of these never wait for each other)
-        if not keys or not songs_ready():
-            return
+        its own: asked in one, PostgreSQL would answer from before a post somebody
+        else has just made, and delete the song under it.
+
+        AND NOBODY IS EVER WAITED FOR (SKIP LOCKED). A song whose row somebody has
+        is one they are posting in this very moment, so it is wanted; and waiting for
+        it here, with a drawing's row in hand, is how two people came to stop each
+        other (the cold read, Jan 1). WHAT THAT CAN LEAVE BEHIND, where their post
+        comes to nothing after all, goes with whatever is let go next: any song that
+        nobody holds and nobody has put away again for `stale` seconds. (None: only
+        `keys`.)"""
+        if not songs_ready():
+            return []
         s = _session()
         s.flush()      # (a change's own row for the song it keeps may not be written yet, and a host's session need not write it by itself)
-        there = s.execute(_sa.select(SkriblSong.key).where(SkriblSong.key.in_(keys)).order_by(SkriblSong.key).with_for_update()).scalars().all()
+        mine, unheld = SkriblSong.key.in_(sorted({k for k in keys or () if k})), ~_sa.exists().where(SkriblPostMedia.media_key == SkriblSong.key)
+        if stale is not None:
+            mine = _sa.or_(mine, SkriblSong.kept_at < datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(seconds=max(0, stale)))
+        q = _sa.select(SkriblSong.key).where(mine, unheld).order_by(SkriblSong.key)
+        if dry_run:
+            return s.execute(q).scalars().all()
+        there = s.execute(q.with_for_update(skip_locked=True)).scalars().all()
         if there:
-            s.execute(_sa.delete(SkriblSong).where(SkriblSong.key.in_(there), ~_sa.exists().where(SkriblPostMedia.media_key == SkriblSong.key))
-                      .execution_options(synchronize_session=False))
+            gone = s.execute(_sa.delete(SkriblSong).where(SkriblSong.key.in_(there), unheld).returning(SkriblSong.key)
+                             .execution_options(synchronize_session=False)).scalars().all()
+            return sorted(gone)
+        return []
 
     def iter_keys(self):
         for key, at in _session().execute(_sa.select(SkriblSong.key, SkriblSong.kept_at)) if songs_ready() else ():
@@ -977,6 +1000,21 @@ def sweep_orphans_report(store, session, older_than_seconds=86400, dry_run=True)
     list, which reported a deletion that did not happen. Failures are collected
     per key and the sweep continues; `removed` now means removed.
     """
+    if getattr(store, "rides", False):
+        # ITS OBJECTS ARE ROWS OF THE DATABASE THE POSTS ARE IN, AND THE STORE LETS
+        # THEM GO ITSELF. There is no window between an object and its post to be
+        # old enough for: a song somebody is posting has its row taken, and is
+        # passed by. (Asked for its age as another store's is, one was deleted under
+        # the post that was putting it away again: the cold read, Jan 1.)
+        began = time.time()
+        listed = sum(1 for _ in store.iter_keys())
+        went = store.let_go((), stale=older_than_seconds, dry_run=dry_run)
+        if went and not dry_run:
+            session.commit()      # (its rows are this session's: a sweep is a job of its own, and nobody else ends its transaction)
+        return {"dry_run": bool(dry_run), "older_than_seconds": max(0, older_than_seconds), "removed": list(went), "removed_count": len(went),
+                "delete_errors": [], "delete_error_count": 0, "claims_pruned": 0, "duration_seconds": round(time.time() - began, 3),
+                "listed": listed, "skipped_foreign": 0, "skipped_young": 0, "skipped_referenced": listed - len(went), "skipped_reused": 0,
+                "skipped_claimed": 0, "skipped_unverified": 0, "chunks": 0}
     started = time.time()
     cutoff = started - max(0, older_than_seconds)
     removed = []
