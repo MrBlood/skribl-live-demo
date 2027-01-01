@@ -82889,12 +82889,14 @@ THE FIRST OF TWO HALVES, AND NOBODY SEES IT. A song can have a row of its own no
 
 WHY TWO. Once a drawing only names its song, a version of Blooby that doesn't know the songs' table plays it silent. So the one that knows the table goes in first and stands a while, and the one that fills it after.
 
+WHOEVER IS HANDED A DRAWING IS HANDED IT AS EVER, ITS SONG IN IT. The plan had been to hand out the song's address, which Skribl does for a folder or a bucket. Followed through every place that carries a song from one drawing to the next, it would have been silent in three of them (a link's page played before its song had come, a Flip changed, a file somebody saved), and each of those would have had to learn. So the song is put back as the drawing leaves the server: the answer is today's to the byte, and nothing outside the server knows. Handing out the address is quicker to watch, and is its own step, with the owner's say (6bq, 3).
+
 CAL'S PICKS, none of them anything they would see:
 - IN THE DATABASE AND NOT IN A FOLDER OR A BUCKET. Skribl could do the other two already, for other sites. Blooby's server has no folder that stays, and a bucket is a bill. AND IT IS BETTER FOR BEING THERE: a song is written in the very moment its drawing is, so neither is ever there without the other; the other two need a reservation before and a sweep after.
 - A SONG GOES WITH THE LAST DRAWING IT IS IN, at once. What somebody takes back is taken back.
 - SONGS AND NOTHING ELSE. A photo stays in its drawing.
 - WHO MAY HEAR ONE: whoever may see a drawing it is in. The same question a drawing's own address asks, and it was there already.
-- KEPT BY THE PHONE THAT HEARD IT, and asked about at every play; sent again only if it is no longer there to send. One only its maker may hear is kept by nobody, as a picture is.
+- (For that later step, a song asked for by itself is kept by the phone that heard it and asked about at every play; one only its maker may hear is kept by nobody, as a picture is.)
 
 WHAT WAS FOUND: SOMEBODY TAKING BACK THE LAST DRAWING WITH A SONG, IN THE VERY MOMENT SOMEBODY ELSE POSTS IT. Asked in one question, "delete it if nobody has it", PostgreSQL answers from before the other's post and the song is gone under it. So its row is taken first, which waits for them, and only then is it asked. Made to happen both ways round on a PostgreSQL 16 here (`verify_songsonce` 4), and red with the one question.
 
