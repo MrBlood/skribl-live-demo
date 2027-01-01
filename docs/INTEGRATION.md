@@ -1017,16 +1017,19 @@ The Pad's own nib and Flip's book, for where your page offers the two
 editors (the owner's "Yes, the nib with the words beside", Dec 12):
 
 ```jinja
-{% from 'skribl/_skribl_nib.html' import nib, book %}
+{% from 'skribl/_skribl_nib.html' import nib, book, verse %}
 <a href="/skribl-pad">{{ nib() }}<span>Draw</span></a>
 <a href="/flip">{{ book() }}<span>Flip</span></a>
+<a href="/skribl-pad?side=bloob">{{ verse() }}<span>Bloob</span></a>
 ```
 
 `nib()` draws the fountain-pen nib the Pad's pen button paints
 (`skribl/static/lib/penswoosh.js`), its tip dipped in Skribl purple, trailing
 the line it has just drawn; `book()` an open book of paper pages with a
-purple ball and its trail on them. Each is an inline SVG (`nib-ic`,
-`book-ic`), wider than tall: give it a width in your CSS and its height
+purple ball and its trail on them; `verse()` three lines of a hand, the last
+in purple with the pen's dot at its end, for a door onto a paper that opens
+ready to write ("A drawing's own words: its Bloob", below). Each is an inline SVG (`nib-ic`,
+`book-ic`, `verse-ic`), wider than tall: give it a width in your CSS and its height
 follows. The nib's body and the book's edge are `currentColor`, the ink of
 the word beside them; the purple stays the Pad's. Each is hidden from a
 screen reader, beside a word that says the same. To draw the nib in, draw
