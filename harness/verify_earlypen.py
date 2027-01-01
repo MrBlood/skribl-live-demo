@@ -704,6 +704,7 @@ with sync_playwright() as p:
                     it = next(q for q in pg.evaluate(BUTTONS, bars) if q[0] == what)
                     pg.touchscreen.tap(it[1], it[2])
                     if early:
+                        pg.wait_for_timeout(150)          # (past the look a finger's own press has)
                         look = pg.evaluate("() => { const t = document.querySelectorAll('.kept-press'); return [t.length, t[0] ? getComputedStyle(t[0]).filter : '', t[0] ? t[0].id || t[0].getAttribute('data-side') || t[0].getAttribute('aria-label') || t[0].textContent.trim() : '']; }")
                         kept += look[0] == 1 and "0.9" in look[1] and look[2] == what
                         if look[0] and look[2] != what:
