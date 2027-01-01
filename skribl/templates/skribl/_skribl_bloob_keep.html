@@ -98,8 +98,9 @@
                        nothing that shows a picture has to know what a Bloob is. Over
                        a drawing they are as the sheet has them, what is left of it
                        under them (lib/postname.js front); alone, or where no name
-                       stands on them, on their own paper (lib/bloobside.js). Null
-                       where the drawing is in front
+                       stands on them, on their own paper (lib/bloobside.js), or in
+                       plain letters where that did not come. Null where the
+                       drawing is in front
        lean(at)        where it stands until they do (lib/postname.js: the
                        quietest corner): sent with a post, and never kept, for
                        the drawing may have changed by the next
@@ -222,8 +223,8 @@ window.SkriblBloobKeep = function (ed) {
       return ed.bare() ? 'bloob' : front || ((began ? words.at < began : FIRST) ? 'bloob' : 'skribl');
     },
     seen: function (w) {
-      var S = window.SkriblPostSheet && SkriblPostSheet.current;
-      return this.front() !== 'bloob' ? null : !alone() && S && S.front(w) || (window.SkriblSides ? SkriblSides.picture(w) : null);
+      var S = window.SkriblPostSheet && SkriblPostSheet.current, c = document.getElementById('canvas') || document.getElementById('pad');
+      return this.front() !== 'bloob' ? null : !alone() && S && S.front(w) || window.SkriblSides && SkriblSides.picture(w) || SkriblPostedCard.plain(words.text, w, Math.round(w * c.height / c.width), bgColor || '#0d0f14');
     },
     face: function (to) { front = to; if (words) { changed(plus(words, { front: to })); rests(); } },
     {#- Kept with the piece, wherever it is: said to be just for them on one device, they are not everybody's on the next. #}
@@ -250,6 +251,11 @@ window.SkriblBloobKeep = function (ed) {
         .catch(function (e) { console.error('[skribl] how the words are written could not be made: ' + (e && e.message)); })
         .then(function () { making = null; });
       return making;
+    },
+    {#- ...and, where they are in front, their picture on the sheet with them, which is what the post rests on. #}
+    shown: function () {
+      var S = window.SkriblPostSheet && SkriblPostSheet.current;
+      return this.ready().then(function () { return S && S.laid ? Promise.race([S.laid(), new Promise(function (ok) { setTimeout(ok, 5000); })]) : null; });
     },
     written: function () { return words && way && way.of === said(words) ? way.as : null; },
     into: function (p) {

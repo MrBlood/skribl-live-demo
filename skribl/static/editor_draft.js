@@ -746,7 +746,7 @@ function wordsWaiting() {
    (A page from just before may have no keeper, or an older one, its files the new ones already: what it has not is said plainly here, and what a copy
    brought is said again.) */
 const bloob = ((ed, b = null) => Object.assign({ goes: false, kept: () => b, laid: (x) => { b = x || null; }, typed: (x) => { b = x; ed.save(); }, real: (x) => x || null,
-  said: () => (b ? { bloob: b } : {}), always: (d) => d, small: () => null, rests() {}, side() {}, again() {}, ready: () => Promise.resolve(), into: (p) => p,
+  said: () => (b ? { bloob: b } : {}), always: (d) => d, small: () => null, rests() {}, side() {}, again() {}, ready: () => Promise.resolve(), shown: () => Promise.resolve(), into: (p) => p,
   told: () => '', tell() {}, over: (d) => ({ told: d.told }), front: () => 'skribl', alone: () => false, seen: () => null,
   stays() { return !!this.kept(); } }, window.SkriblBloobKeep && window.SkriblBloobKeep(ed)))({
   save: () => scheduleAutosave(),

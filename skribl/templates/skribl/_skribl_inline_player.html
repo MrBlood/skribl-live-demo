@@ -367,7 +367,7 @@
 {%- if alone %}
 <link rel="stylesheet" href="{{ skribl_asset('papertabs.css') }}">
 <link rel="stylesheet" href="{{ skribl_asset('signed.css') }}">
-<span data-skribl-words="{{ url_for(bp ~ '.skribl_bloob', public_id=public_id) }}"{% if ground %} data-ground="{{ ground }}"{% endif %} hidden><template>
+<span data-skribl-words="{{ url_for(bp ~ '.skribl_bloob', public_id=public_id) }}"{% if bloob_at %} data-at="{{ bloob_at }}"{% endif %}{% if ground %} data-ground="{{ ground }}"{% endif %} hidden><template>
 {{ words_box(true) }}
 {{ _skribl_inline_line(line_waits, full) }}
 </template></span>

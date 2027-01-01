@@ -408,7 +408,24 @@
     }
   }
 
-  var api = { build: build, buildPair: buildPair, tile: tile, sharp: sharp, SMALL_W: SMALL_W, SMALL_H: SMALL_H,
+  /* A POST'S OWN WORDS ON THEIR PAPER, where what writes them did not come
+   * (_skribl_bloob_keep.html seen): in plain letters, as whoever reads them
+   * will have them, and never a picture of nothing. */
+  function plain(text, w, h, ground) {
+    var c = document.createElement('canvas'), x = c.getContext('2d'), px = w / 17, y = px * 2, line = '', p;
+    c.plain = true;
+    c.width = w; c.height = h; x.fillStyle = ground; x.fillRect(0, 0, w, h);
+    p = x.getImageData(0, 0, 1, 1).data;
+    x.fillStyle = p[0] * 0.3 + p[1] * 0.59 + p[2] * 0.11 < 110 ? '#f6f2ea' : '#1f1b2e'; x.font = px + 'px system-ui, sans-serif';
+    function put() { x.fillText(line, w * 0.08, y); line = ''; y += px * 1.5; }
+    text.split('\n').forEach(function (l) {
+      l.split(' ').forEach(function (s) { if (line && x.measureText(line + ' ' + s).width > w * 0.84) put(); line += (line ? ' ' : '') + s; });
+      put();
+    });
+    return c;
+  }
+
+  var api = { build: build, buildPair: buildPair, tile: tile, sharp: sharp, plain: plain, SMALL_W: SMALL_W, SMALL_H: SMALL_H,
               TILE_W: TILE_W, TILE_H: TILE_H, SHARP_MAX: SHARP_MAX };
   if (typeof window !== 'undefined') window.SkriblPostedCard = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

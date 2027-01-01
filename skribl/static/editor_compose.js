@@ -607,6 +607,9 @@
       if (!wait() || !e.target || !e.target.closest || e.target.closest('#postBtn') !== btn) return;
       e.preventDefault();
       e.stopImmediatePropagation();
+      // (Something is written, and what writes it is still on its way: pressed again by itself once it is here; and where it can't come, the page says so.)
+      var early = doc.querySelector('.bl-early .bl-field');
+      if (early && early.value.trim() && global.skriblSide) { global.skriblSide('bloob').then(function (ok) { if (ok && !btn.disabled) btn.click(); }); return; }
       var said = words || (doc.body.classList.contains('on-bloob') ? 'Write' : 'Draw') + ' something first, then Add';
       if (typeof global.showToast === 'function') global.showToast(said, btn);
       else if (typeof global.chip === 'function') global.chip(said);

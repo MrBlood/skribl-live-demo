@@ -46,7 +46,6 @@
     },
     onOpen: () => {
       pendingLocalId = null; openChips(false); renderSpeed();
-      if (bloob.alone() && !window.SkriblSides) bloob.ready().then(() => { if (ui.isOpen()) ui.repaint(); });
       baseDecoded().then((late) => { if (late && ui.isOpen()) ui.repaint(); });   // (baseDecoded, below)
       // A whole song is squeezed while its title is typed, once the sheet is
       // up (lib/postedaudio.js ready): Post then sends it at once.
@@ -87,7 +86,7 @@
     // whole there: nothing wraps it.)
     preview: () => {
       const it = bloob.alone() ? wordsFlat() : buildPreviewCanvas(false, bloob.front() === 'bloob');
-      return it ? { src: it.toDataURL('image/png'), bg: bgColor || '#0d0f14', ratio: it.width / it.height } : null;
+      return it ? { src: it.toDataURL('image/png'), bg: bgColor || '#0d0f14', ratio: it.width / it.height, late: it.plain } : null;
     },
     // WRAP, A MOMENT (DECISIONS.md, "Wrap, mocked", answer 1): a step is one
     // line; line k shows the drawing as it stood when its k-th line ended, the
@@ -619,7 +618,7 @@
     // server serves it at /s/<id>/poster?w=s, and the card where there is
     // none.
     await baseDecoded();   // a moment's card is laid on the base (baseDecoded, above)
-    await bloob.ready();   // ...and its words' on how they are written, where they are in front
+    await bloob.shown();   // ...and its words' on how they are written, and, in front, on how they are seen
     const cards = buildShareCardPair();
     if (cards && cards.full) payload.thumbnail = cards.full;
     if (cards && cards.full && cards.small) payload.thumbnailSmall = cards.small;

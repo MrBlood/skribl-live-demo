@@ -253,6 +253,7 @@
         if (behind) el.dispatchEvent(new CustomEvent('skribl:told', { detail: JSON.parse(behind) }));
         B.box.hidden = false; B.been = true; B.view.scrollTop = 0;
         if (fit) fit();
+        if (at) light(+at[1], +at[2]);
         if (N) N.put(1); else T.set(tabs, 1);
         lineTo(1); reach(1);
         if (had) B.box.querySelector('.skribl-words-play').focus({ preventScroll: true });
@@ -358,7 +359,7 @@
       global.setTimeout(function () { if (!B) ask(); }, 700);      // (once its drawing is well under way)
     }
     watched();
-    if (at && !tabs.hidden && !front) turn(1);
+    if (at && (alone || !tabs.hidden)) { if (front) begin(); else turn(1); }
     new global.MutationObserver(watched).observe(el, { attributes: true, attributeFilter: ['class'] });
     el.addEventListener('transitionend', function (e) { if (e.target === el) show(); });      // (its line may change as its drawing comes: the link page's)
     if (global.ResizeObserver) { var ro = new global.ResizeObserver(show); ro.observe(el); ro.observe(el.parentNode); }

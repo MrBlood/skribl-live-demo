@@ -8,13 +8,13 @@
  * that is up then is the one people will meet first. It begins as the side that was begun first (the keeper's front). The words' side is the picture a post
  * rests on, where it is in front: what is under them, and they, as they will be.
  *
- *   SkriblPostName.on(o) -> { show(on), again(), said(), front(w) }
+ *   SkriblPostName.on(o) -> { show(on), again(), said(), front(w), laid() }
  *       o.frame, o.img   the picture's frame, and it;  o.name   the name's own button (_skribl_post.html postNameTpl)
  *       o.keep()    the page's keeper of the words (_skribl_bloob_keep.html);  o.page()   the drawing as a post has it, its first page the one in the picture
  *       o.field     the row that asks how they come (#postComes);  o.over   the round button (#postOver), or none;  o.turned()  it has been pressed
  *   show(on)       the sheet is open, or something on it has changed: with words, and its picture there to put a name on
  *   again()        another side is in front now (who the words are for has changed): the paper turns to it;  said()  whether that can be asked has changed
- *   front(w)       the words as they stand in front, a canvas w px wide; null where they are not, or not here yet
+ *   front(w)       the words as they stand in front, a canvas w px wide; null where they are not, or not here yet;  laid()  a promise of that, where they are
  */
 (function (global) {
   'use strict';
@@ -343,7 +343,7 @@
     // (And to the last px once the sheet has risen: the end of a scale is no size of anything's.)
     var up_ = frame.closest('.menu-sheet');
     if (up_) up_.addEventListener('transitionend', function (e) { if (e.target === up_ && !name.hidden) N.place(); });
-    return { show: show, again: anew, said: said, front: front };
+    return { show: show, again: anew, said: said, front: front, laid: function () { return fronts() && !name.hidden ? lay().catch(function () {}) : Promise.resolve(); } };
   }
   global.SkriblPostName = { on: on };
 })(window);

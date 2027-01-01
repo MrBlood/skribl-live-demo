@@ -968,6 +968,8 @@
       // canvas, Flip its poster page. Shaped like the drawing so it shows whole
       // (no crop), on the drawing's own ground so there are never odd bars.
       var preview = shown = cfg.preview ? cfg.preview() : null;
+      // (`late`: words alone whose letters are still on their way are in plain ones until they come.)
+      if (preview && preview.late) keeper().ready().then(function () { if (!overlay.hidden) wrapRepaint(); });
       previewBg = preview ? preview.bg || null : null;
       previewRatio = (preview && preview.ratio) || 1.6;
       if (jumpImg && !jumpImg.getAttribute('src')) jumpImg.src = jumpImg.getAttribute('data-src');
@@ -1983,6 +1985,7 @@
       isPosting: function () { return posting; },
       // The words as they stand in front of their drawing, a canvas w px wide, or null (lib/postname.js).
       front: function (w) { return named ? named.front(w) : null; },
+      laid: function () { return named ? named.laid() : naming && naming.then ? naming.then(function () { return named && named.laid(); }) : Promise.resolve(); },
       // The editor's picture asked for again, a frame later: the Pad's,
       // once the drawing's base it lays a moment on has decoded (its
       // baseDecoded, editor_post.js).
