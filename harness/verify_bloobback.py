@@ -653,6 +653,18 @@ with sync_playwright() as pw:
         check("in front of a Flip, on a computer, the same", "Draw back" in says(g) and good(g) and lies[0] == 0 and lies[1] > 200, json.dumps([g, lies]))
         s.close()
 
+        # ONE WHOSE LAST LINE IS A SINGLE LETTER is done before the paper has gone up for it: it stood 19px short, and twice as fast 31.
+        short, _ = post("It ends in a letter", words("letter", LONG + "\nI", {"size": .08}), **NONE)
+        s, got = Ends(b, owner, **PHONE).home(short, ready=False).written(1400), []
+        for rate in (1, 2):
+            s.pg.evaluate("([q, r]) => (" + SIDE + ")(q).setRate(r)", [s.q, rate])
+            s.written(1400 * rate)
+            s.pg.wait_for_timeout(500)
+            g = s.ends()
+            got.append([good(g), s.lies_on(g, DARK)[0], s.pg.evaluate("(q) => { const v = document.querySelector(q + ' .skribl-words-view'); return Math.round(v.scrollHeight - v.clientHeight - v.scrollTop); }", s.q)])
+        check("...and where its last line is one letter the paper still comes all the way up for it, as fast as it is watched, and nothing lies on it", all(x[:2] == [True, 0] and x[2] <= 4 for x in got), json.dumps(got))
+        s.close()
+
         # A PAPER NARROWER THAN THE TWO ARE: they were cut off at its edges, a drawing's since November.
         sketch, _ = post("A line", lines=MINE)
         for wide in (375, 360, 320):
@@ -698,12 +710,18 @@ with sync_playwright() as pw:
         check("where its maker keeps drawing back to people they follow, nobody else is offered it, and nothing rises, as at a drawing's end", s.ends()["ends"] == [], json.dumps(s.ends()))
         s.close()
         s = Ends(b, owner, **PHONE).home(made("alone"), ready=False).written()
+        shown = lambda: s.pg.evaluate("() => [...document.querySelectorAll('.wd-end button')].filter((e) => e.getClientRects().length).length")      # noqa: E731
+        n = [shown()]
         s.pg.evaluate("(q) => [...document.querySelectorAll(q + ' .skribl-inline-full')].find((e) => e.getClientRects().length).click()", s.q)
         s.pg.wait_for_function("() => !!document.querySelector('.skribl-inline.is-immersive')")
-        s.pg.evaluate("(q) => document.querySelector(q + ' .wd-end') && document.querySelector(q + ' .wd-end').remove()", s.q)
+        n.append(shown())
         s.written()
-        n = s.pg.evaluate("() => document.querySelectorAll('.wd-end').length")
-        check("in full screen nothing new rises on the words: the band under them has Play and Restart", n == 0, str(n))
+        n.append(shown())
+        s.pg.evaluate("() => document.querySelector('.skribl-inline.is-immersive').dispatchEvent(new CustomEvent('skribl:leavefull', { bubbles: true }))")
+        s.pg.wait_for_function("() => !document.querySelector('.skribl-inline.is-immersive')")
+        s.pg.wait_for_timeout(450)
+        g = s.ends()
+        check("in full screen they are put by, risen before it or as the words end there, for the band has Play and Restart; and closed, they are there", n == [2, 0, 0] and says(g) == both and good(g), json.dumps([n, g]))
         s.close()
 
         # BloobToob.

@@ -224,7 +224,7 @@
     /* The line being written is in view, and the paper goes up under it as one thing: a little of the way at each frame, never a hop. Moved by a
        hand on the way, it is that hand's until they are written again. */
     function follow() {
-      var L = B.laid, v = B.view, types = B.box.querySelectorAll('.skribl-words-type');
+      var L = B.laid, v = B.view, types = B.box.querySelectorAll('.skribl-words-type'), was = null;
       B.hand = false;
       if (B.player.playhead().ms < 100 * B.player.rate()) v.scrollTop = 0;      // (from the first line, on a paper wiped clean: they began within the last tenth of a second)
       if (B.follow) return;
@@ -232,14 +232,17 @@
       global.requestAnimationFrame(function go() {
         var on = B.box.classList.contains('is-playing'), at = B.player.playhead().ms, k = v.firstElementChild.clientWidth / L.page[0], n = 0, i;
         for (i = 0; i < types.length; i++) types[i].style.visibility = on && types[i]._from > at ? 'hidden' : '';
-        if (!on) { B.follow = false; return; }
-        global.requestAnimationFrame(go);
-        if (B.hand) return;
         for (i = 0; i < L.lines.length && L.lines[i].from <= at; i++) n = i;
         var r = L.lines[n], room = v.clientHeight, foot = (r.y + Math.max(1.9 * L.cap, .77 * L.cap + L.free)) * k, top = (r.y - 1.9 * L.cap) * k, y = v.scrollTop, to = top < y ? top : foot > y + room ? foot - room : y;
         to = Math.max(0, Math.min(v.scrollHeight - room, to));
-        // (Sixteen times as fast, the paper goes up as much faster, or the pen would be under its foot.)
-        v.scrollTop = still.matches || Math.abs(to - y) < 1 ? to : y + (to - y) * (1 - Math.pow(.84, Math.max(1, B.player.rate())));
+        // (Written, or held, it still comes to rest where its line is whole: a last word of one letter is done before the paper has gone up for it.)
+        if (!on && (B.hand || y === was || Math.abs(to - y) < 1)) { B.follow = false; return; }
+        global.requestAnimationFrame(go);
+        if (B.hand) return;
+        // (Sixteen times as fast, the paper goes up as much faster, or the pen would be under its foot. And a px at a time at least: less is none, on a screen, and it never came.)
+        var by = (to - y) * (1 - Math.pow(.84, Math.max(1, B.player.rate()))), far = Math.abs(to - y) >= 1;
+        was = far ? y : null;
+        v.scrollTop = still.matches || !far ? to : y + (Math.abs(by) < 1 ? by < 0 ? -1 : 1 : by);
       });
     }
 
