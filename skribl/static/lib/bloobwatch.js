@@ -36,13 +36,12 @@
     return out;
   }
   // ...and none that says nothing: a hand's letter is some sixty points, and where the line runs straight on and as wide, a few say it all. `off`: how
-  // far from its line one that is left out may lie. RUN: no more in a row than that (each is asked about all between: a pen held still for ten thousand
-  // points would hold the page up with it). skribl/bloobink.py does all of this again on the server, point for point.
-  var RUN = 24;
+  // far from its line one that is left out may lie. NO MORE THAN 24 IN A ROW (each is asked about all between: a pen held still for ten thousand
+  // points would hold the page up with it). skribl/bloobink.py does all of this again on the server, point for point (its RUN).
   function fewer(pts, far, off) {
-    var out = [pts[0]], i = 0, n = pts.length;
-    while (i < n - 1) {
-      for (var j = i + 1; j < n - 1 && j - i < RUN && says(i, j + 1); j++);
+    var out = [pts[0]], i = 0, n = pts.length - 1;
+    while (i < n) {
+      for (var j = i + 1; j < n && j - i < 24 && says(i, j + 1); j++);
       out.push(pts[j]); i = j;
     }
     function says(i, j) {
@@ -57,14 +56,14 @@
     return out;
   }
   function lay(as, far) {
-    var cap = as.cap, step = Math.max(1.2, cap * (far || 0.035)), all = [], lines = [], T0 = 0, H = as.page[1];
+    var cap = as.cap, step = Math.max(1.2, cap * (far || .035)), all = [], lines = [], T0 = 0, H = as.page[1];
     // Each letter once: its lines, from its own start and its own baseline.
     var letters = as.letters.map(function (one) {
       var end = 0, made = one.map(function (l) {
         var x = 0, y = 0, t = 0, w = 0, pts = [];
         for (var i = 1; i + 3 < l.length; i += 4) { x += l[i]; y += l[i + 1]; t += l[i + 2]; w += l[i + 3]; pts.push({ x: x / 1000 * cap, y: -y / 1000 * cap, t: t, w: w / 100 }); end = Math.max(end, t); }
         if (far) pts = fewer(pts, far * cap, .002 * cap);
-        if (pts.length === 1) pts.push(pts[0]);
+        if (!pts[1]) pts.push(pts[0]);
         return { pen: l[0], pts: pts };
       });
       return { lines: made, took: end };
@@ -95,11 +94,13 @@
     });
     // (The room over the first line is the room under the last.)
     var first = lines[0], last = lines[lines.length - 1];
-    return { page: as.page, cap: cap, ink: as.pens[0] && as.pens[0][0], strokes: all, lines: lines, ms: T0, tall: Math.max(H, last.y + DOWN * cap + Math.max(0, first.y - UP * cap)) };
+    return { page: as.page, cap: cap, ink: as.pens[0] && as.pens[0][0], strokes: all, lines: lines, ms: T0, free: as.free || 0, tall: Math.max(H, last.y + DOWN * cap + Math.max(as.free || 0, first.y - UP * cap)) };
   }
   function front(as) {
     var cap = as.cap, n = as.lines.length, up = n ? Math.min(as.lines[0].y - UP * cap - EDGE * as.page[0], as.lines[n - 1].y + DOWN * cap + FOOT * as.page[0] - as.page[1]) : 0;
-    return up > 0 ? Object.assign({}, as, { lines: as.lines.map(function (r) { return Object.assign({}, r, { y: r.y - up }); }) }) : as;
+    as = up > 0 ? Object.assign({}, as, { lines: as.lines.map(function (r) { return Object.assign({}, r, { y: r.y - up }); }) }) : as;
+    // (Longer than their paper, they go up it as they are written, and leave its foot free all the way: what rises there at their end is on no word.)
+    return n && as.lines[n - 1].y + DOWN * cap + FOOT * as.page[0] > as.page[1] + 1 ? Object.assign({}, as, { free: FOOT * as.page[0] }) : as;
   }
   function picture(page, wide, draw) {
     var c = doc.createElement('canvas'), x = c.getContext('2d'), w = page[0], h = page[1], g;

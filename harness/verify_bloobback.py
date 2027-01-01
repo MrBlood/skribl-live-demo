@@ -11,7 +11,8 @@ and Jan 1, to its film: "Yes").
    8. WHAT IT SAYS: a Bloob is called one, wherever a drawing was; and nobody is told a time for words.
    9. THE GALLERY SAYS HOW MANY LINES.
   10. WHO CAN: as their maker says, asked where a Bloob is posted.
-  11. no page error, and nothing the page's own policy refused.
+  11. WHEN ITS WORDS ARE WRITTEN: Watch again and Draw back, in the foot of their own paper, and never on a word; one of them beside a name.
+  12. no page error, and nothing the page's own policy refused.
 
 A site of its own (harness/namesite.py). BLOOBBACK_ONLY=<n>[,<m>] runs those parts; BLOOBBACK_ENGINE=webkit asks another engine.
 """
@@ -557,6 +558,165 @@ with sync_playwright() as pw:
         menu = re.search(r'<article[^>]*data-who="(\w+)"', Asks(juno).page("/p/" + made("alone"))) or re.search(r'data-who="(\w+)"', Asks(juno).page("/p/" + made("alone")))
         check("...in its own \u22ef, as on a drawing", menu is not None and menu.group(1) == "everyone", str(menu and menu.group(0))[:200])
 
+    # What stands at its end, as painted: each button's words, where it is, and whether it can be pressed there.
+    ENDS = """(q) => { const A = document.querySelector(q + ' .post-art'), E = A.querySelector('.skribl-inline'), b = E.getBoundingClientRect(), all = [...A.querySelectorAll('.wd-end, .db-end')], e = all[0], n = A.querySelector('[data-skribl-name]'), r0 = n && n.getBoundingClientRect();
+      const bar = document.querySelector(q + ' .ans-bar .ans-draw'), at = (r) => document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return { wide: Math.round(b.width), ends: all.map((x) => x.className.split(' ')[0]), up: !!e && e.classList.contains('is-up') && +getComputedStyle(e).opacity === 1, inert: !!e && !!e.inert, lit: !!bar && bar.classList.contains('is-go'), name: n ? !!at(r0) && n.contains(at(r0)) : null, gap: n && e ? Math.round(r0.left - Math.max(...[...e.querySelectorAll('button')].map((x) => x.getBoundingClientRect().right))) : null,
+        all: e ? [...e.querySelectorAll('button')].filter((x) => x.getClientRects().length).map((x) => { const r = x.getBoundingClientRect(), a = at(r); return { says: x.textContent.trim(), box: [r.left, r.top, r.right, r.bottom], in: r.left >= b.left + 3 && r.right <= b.right - 3 && r.bottom <= b.bottom - 3 && r.top >= b.top + 3, hit: !!a && x.contains(a) }; }) : [] }; }"""
+    SIDE = "(q) => { const E = document.querySelector(q + ' .skribl-inline'); return E._skriblInline.up ? E._skriblInline.up() : E._skriblInline; }"
+
+    class Ends(At):
+        def written(self, ms=400):
+            """Its words write themselves to their end, from a moment before it. (A hand's press first, where nothing plays by itself.)"""
+            if self.pg.evaluate("(q) => !document.querySelector(q + ' .skribl-inline')._skriblInline.up || !document.querySelector(q + ' .skribl-inline.is-words')", self.q):
+                self.pg.evaluate("(q) => document.querySelector(q + ' .skribl-inline-play').click()", self.q)
+            self.pg.wait_for_function("(q) => { const P = (" + SIDE + ")(q); return P && P.state().loaded && P.state().totalMs > 0 && document.querySelector(q + ' .skribl-inline.is-words'); }", arg=self.q)
+            self.pg.evaluate("([q, n]) => { const P = (" + SIDE + ")(q); P.seek(P.state().totalMs - n); P.play(); }", [self.q, ms])
+            self.pg.wait_for_function("(q) => { const P = (" + SIDE + ")(q); return P.state().state !== 'playing' && P.state().elapsedMs >= P.state().totalMs - 5; }", arg=self.q)
+            self.pg.wait_for_timeout(450)
+            return self
+
+        def drawn(self):
+            """A drawing plays to its end, the same way."""
+            self.pg.evaluate("(q) => document.querySelector(q + ' .skribl-inline-play').click()", self.q)
+            self.pg.wait_for_function("(q) => { const P = document.querySelector(q + ' .skribl-inline')._skriblInline; return P.state().loaded && P.state().totalMs > 0; }", arg=self.q)
+            self.pg.evaluate("(q) => { const P = document.querySelector(q + ' .skribl-inline')._skriblInline; P.seek(P.state().totalMs - 300); P.play(); }", self.q)
+            self.pg.wait_for_selector(self.q + " .db-end.is-up")
+            self.pg.wait_for_timeout(450)
+            return self
+
+        def ends(self):
+            return self.pg.evaluate(ENDS, self.q)
+
+        def fits(self):
+            """Whether both would go on this paper with the least air in them, in whatever face this is."""
+            return self.pg.evaluate("""(q) => { const e = document.querySelector(q + ' .wd-end, ' + q + ' .db-end'), had = e.className, b = e.parentElement.clientWidth; e.classList.remove('is-one'); e.classList.add('is-snug');
+              const n = [...e.querySelectorAll('button')].reduce((m, x) => m + x.offsetWidth, 6); e.className = had; return n <= b - 10 ? true : n > b - 6 ? false : null; }""", self.q)
+
+        def lies_on(self, g, ink):
+            """How much of the words' own ink is under what rose, the buttons put by; and how much there is in the band over them, so that none is not a blank picture."""
+            self.pg.evaluate("() => { const e = document.createElement('style'); e.id = 'hid'; e.textContent = '.wd-end, .db-end { visibility: hidden !important; }'; document.head.appendChild(e); }")
+            im = Image.open(io.BytesIO(self.pg.screenshot())).convert("L")
+            self.pg.evaluate("() => document.getElementById('hid').remove()")
+            k = im.width / self.pg.evaluate("() => innerWidth")
+            dark = lambda b: sum(im.crop([round(v * k) for v in b]).histogram()[slice(*ink)])      # noqa: E731
+            boxes = [x["box"] for x in g["all"]]
+            over = [min(x[0] for x in boxes), min(x[1] for x in boxes) - .2 * g["wide"], max(x[2] for x in boxes), min(x[1] for x in boxes)]
+            return [sum(dark(x) for x in boxes), dark(over)]
+
+    DARK, PALE = (0, 90), (236, 256)
+
+    @part(11)
+    def _():
+        both, tall = ["Watch again", "Draw back"], lambda g: all(x["box"][3] - x["box"][1] >= 44 for x in g["all"])      # noqa: E731
+        says = lambda g: [x["says"] for x in g["all"]]      # noqa: E731
+        good = lambda g: g["up"] and not g["inert"] and tall(g) and all(x["in"] and x["hit"] for x in g["all"])      # noqa: E731
+        for sky in ("light", "dark"):
+            s = Ends(b, owner, **{**PHONE, "color_scheme": sky}).home(made("alone"), ready=False)
+            before = s.ends()
+            s.written()
+            g = s.ends()
+            lies = s.lies_on(g, DARK)
+            check(f"{'by day' if sky == 'light' else 'at night'}, a Bloob on Home that has written itself out offers Watch again and Draw back, a finger tall, in the foot of its paper, and neither lies on a word",
+                  before["ends"] == [] and g["ends"] == ["wd-end"] and says(g) == both and good(g) and lies[0] == 0 and lies[1] > 300, json.dumps([before["ends"], g, lies]))
+            if sky == "dark":
+                s.close()
+        s = Ends(b, owner, **PHONE).home(made("alone"), ready=False).written()
+        s.pg.tap(s.q + " .wd-end .db-again")
+        s.pg.wait_for_timeout(300)
+        now = s.pg.evaluate("(q) => { const P = (" + SIDE + ")(q).state(); return [P.state, P.elapsedMs < P.totalMs / 2]; }", s.q)
+        check("Watch again writes the words out from their first line, and both are gone", s.ends()["ends"] == [] and now == ["playing", True], json.dumps([s.ends()["ends"], now]))
+        s.home(made("front"), ready=False).written()      # (in front of a drawing, so that it has the other side to open by mistake)
+        s.press(s.q + " .wd-end")
+        check("...and Draw back opens the Pad on the side that wrote itself out, her words and not the drawing behind them, and is gone from the card", s.said["side"] == "bloob" and s.guide()["n"] > 900 and s.ends()["ends"] == [], json.dumps([s.said["side"], s.ends()["ends"]]))
+        s.close()
+
+        # A long one goes up its paper as it is written.
+        s = Ends(b, owner, **PHONE).home(made("long"), ready=False).written(2500)
+        g = s.ends()
+        lies = s.lies_on(g, DARK)
+        check("a long one leaves that foot free as it goes up its paper: both are there at its end, and its last line whole above them", says(g) == both and good(g) and lies[0] == 0 and lies[1] > 300, json.dumps([g, lies]))
+        up = []
+        for to in (-400, 1e6):
+            s.pg.evaluate("([q, to]) => { const v = document.querySelector(q + ' .skribl-words-view'); v.scrollTop += to; }", [s.q, to])
+            s.pg.wait_for_timeout(450)
+            g = s.ends()
+            up.append([g["up"], g["inert"], [x["hit"] for x in g["all"]]])
+        check("...pushed back up to be read again they step aside, where there are words again, and at its foot they are back", up == [[False, True, [False, False]], [True, False, [True, True]]], json.dumps(up))
+        s.close()
+
+        two = {"playbackMode": "flip", "fps": 6, "frames": [dict(drawing(lines=i)["frames"][0]) for i in (MINE, MINE)]}
+        flip, _ = post("In front of a Flip", {**HILL, "front": "bloob"}, more=two)
+        s = Ends(b, kit, **DESK).home(flip, ready=False).written()
+        g = s.ends()
+        lies = s.lies_on(g, DARK)
+        check("in front of a Flip, on a computer, the same", "Draw back" in says(g) and good(g) and lies[0] == 0 and lies[1] > 200, json.dumps([g, lies]))
+        s.close()
+
+        # A PAPER NARROWER THAN THE TWO ARE: they were cut off at its edges, a drawing's since November.
+        sketch, _ = post("A line", lines=MINE)
+        for wide in (375, 360, 320):
+            s, got = Ends(b, owner, **{**PHONE, "viewport": {"width": wide, "height": 740}}), []
+            for pid in (sketch, made("alone")):
+                s.home(pid, ready=False)
+                s.drawn() if pid == sketch else s.written()
+                g, fits = s.ends(), s.fits()
+                got.append([good(g), says(g) in ((both, ["Draw back"]) if fits is None else (both,) if fits else (["Draw back"],)), 0 if pid == sketch else s.lies_on(g, DARK)[0], says(g), [[round(v) for v in x["box"]] for x in g["all"]], g["wide"]])
+            check(f"on a phone {wide} across, a drawing's end and a Bloob's are whole on their paper, both where there is room and else Draw back, and no word is under one", all(x[:3] == [True, True, 0] for x in got), json.dumps(got))
+            s.close()
+
+        # Its maker's name in the corner, and a post's own page.
+        s = Ends(b, owner, **PHONE).home(made("evening"), ready=False).written()
+        g = s.ends()
+        lies = s.lies_on(g, PALE)
+        check("beside its maker's name on Home there is room for one, Draw back, and the name is where it was and can be pressed", says(g) == ["Draw back"] and good(g) and g["name"] is True and g["gap"] >= 40 and lies[0] < 12 and lies[1] > 200, json.dumps([g, lies]))
+        s.q = ".post-page"
+        for n in ("evening", "alone"):
+            s.pg.goto(BASE + "/p/" + made(n))
+            s.pg.wait_for_function("(q) => { const e = document.querySelector(q + ' .skribl-inline'); return !!(e && e._skriblInline); }", arg=s.q)
+            s.written()
+            g = s.ends()
+            check(f"on its own page{', its name on it,' if n == 'evening' else ''} it is Watch again alone, and the bar's Draw back lights up", says(g) == ["Watch again"] and good(g) and g["lit"] and g["name"] in (True, None) and s.lies_on(g, PALE if n == "evening" else DARK)[0] < 12, json.dumps(g))
+        s.pg.tap(".post-page .wd-end .db-again")
+        s.pg.wait_for_timeout(300)
+        check("...and goes dim again as the words are written again", not s.ends()["lit"] and s.ends()["ends"] == [], json.dumps(s.ends()))
+        s.close()
+
+        # Where nothing rises.
+        s = Ends(b, owner, **PHONE).page(made("back"))
+        See.press(s, "bloob")
+        s.written()
+        g = s.ends()      # (The drawing under them has played by then, and has its own end: put by, and nobody can press it.)
+        check("the words on a drawing's back end and say nothing, as they did: nothing rises on them", "wd-end" not in g["ends"] and not any(x["hit"] for x in g["all"]), json.dumps(g))
+        s.close()
+        with app.app_context():
+            db.session.query(Follow).filter_by(follower_id=juno[0], followed_id=owner[0]).delete()
+            db.session.commit()
+        pid, _ = post("For the people she follows", HILL, **NONE)
+        Asks(juno).post(f"/p/{pid}/drawback-by", {"by": "follow"})
+        s = Ends(b, owner, **PHONE).home(pid, ready=False).written()
+        check("where its maker keeps drawing back to people they follow, nobody else is offered it, and nothing rises, as at a drawing's end", s.ends()["ends"] == [], json.dumps(s.ends()))
+        s.close()
+        s = Ends(b, owner, **PHONE).home(made("alone"), ready=False).written()
+        s.pg.evaluate("(q) => [...document.querySelectorAll(q + ' .skribl-inline-full')].find((e) => e.getClientRects().length).click()", s.q)
+        s.pg.wait_for_function("() => !!document.querySelector('.skribl-inline.is-immersive')")
+        s.pg.evaluate("(q) => document.querySelector(q + ' .wd-end') && document.querySelector(q + ' .wd-end').remove()", s.q)
+        s.written()
+        n = s.pg.evaluate("() => document.querySelectorAll('.wd-end').length")
+        check("in full screen nothing new rises on the words: the band under them has Play and Restart", n == 0, str(n))
+        s.close()
+
+        # BloobToob.
+        s = Ends(b, owner, **PHONE)
+        s.pg.goto(BASE + "/watch?show=everyone&start=" + made("long"))
+        s.q = f'.wt-slide .post-card[data-post="{made("long")}"]'
+        s.pg.wait_for_function("(q) => { const e = document.querySelector(q + ' .skribl-inline'); return !!(e && e._skriblInline); }", arg=s.q)
+        s.written(2500)
+        g = s.ends()
+        lies = s.lies_on(g, DARK)
+        check("in BloobToob, the same, and none of it on a word", says(g) == both and good(g) and lies[0] == 0 and lies[1] > 200, json.dumps([g, lies]))
+        s.close()
+
     pen.close()
     b.close()
-R.end(11)
+R.end(12)

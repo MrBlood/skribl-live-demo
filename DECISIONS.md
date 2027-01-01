@@ -82879,6 +82879,29 @@ WHAT WAS FOUND, AND MENDED BEFORE ANYBODY MET IT:
 - A POST MADE BY HAND COULD HAVE STOPPED THE SERVER. A record of 300 KB can ask for fifty million points, and this is the first place the server writes a Bloob's words out itself. They are counted as they are laid, up to half of what a post holds; with that taken out, as a break, one took nine gigabytes here. Read a second time, two more ways: one line a million capitals long (all the memory it was given, in sixteen seconds), and a pen held still for ten thousand points (minutes). And SINCE DEC 27 SUCH A RECORD COULD HAVE HELD UP THE PAGE OF WHOEVER OPENED IT, where the browser writes the words: so what no real letter could be is left out at the door now, and its words stay to be read (`skribl/bloobs.py` MAX_REACH and MAX_LAID; a real letter reaches one and a quarter capitals, and the door is at twenty). Nobody had met one: it takes somebody who is in, making a post by hand.
 - WHAT WAS BEGUN ON ONE SIDE CAME BACK ON THE OTHER: the sheet kept it by the post alone.
 
+CHECKED. `verify_bloobback.py`, new: 51 rows in CI's own face, and in the iPhone's engine on GitHub, in four parts; fifty-one breaks, each red at a row of its own. Thirty-two suites it touches, here. The whole battery on its branch twice before it merged: the first went red in nine jobs (a line of the in-post player, said in fewer letters to stay under its ceiling, asked its time line for its words before asking whether it had one, and Flip's own card has none), the second in one row, of the color flower, which was older and its own (below). In at 10:21 AM (#1673), on blooby.app at 10:22, every file this tree's own. Not tested: a real iPhone in a hand.
+
 NOT DONE, and for another day: what rises at a Bloob's end (Watch again, Draw back), as at a drawing's. Made and looked at: good over a short one, and over a long one it lies on the last line, which is what somebody has just been reading. Kept as a patch on `cal/lab-iphone-engine` (harness/lab/bloob-back).
 
 LEARNED: A THING THAT GIVES THE SERVER WORK IT NEVER HAD IS ASKED FOR ITS WORST CASE, not its usual one. The usual one is two thousand points.
+
+## After v331 -- When a Bloob finishes: Watch again and Draw back (Jan 1, 9:59 to about 11:15 AM; THE OWNER: "Yes to both", about 10:10, to "Shall I put the songs' button on your Room card, and the two buttons at a Bloob's end?": https://claude.ai/artifact/32U9SV6BKkoo9u16otyyZy)
+
+A drawing ends by offering two things, and a Bloob only stopped. It had been made with the fifth piece and left out of it, since over a long one the two lay on its last line.
+
+CAL'S PICKS, in the pictures they said yes to:
+- IN THE ROOM THE PAPER HAS ALREADY. A Bloob's paper ends with a margin made for a button to stand in. A long one used it up as it was written; it keeps it free all the way up now, and its last line ends a little higher.
+- BESIDE ITS MAKER'S NAME, ONE: two and a name don't fit across a phone's paper. Draw back on a card. On the post's own page Draw back is in the bar already, so there it is Watch again, as for a drawing.
+AND TWO THAT WEREN'T IN THEM:
+- PUSHED BACK UP TO BE READ AGAIN, A LONG ONE PUTS THEM ASIDE. The page had told the owner that they never cover a word, and under a finger they would have. Found by reading that sentence again after their yes; told to them the same hour.
+- IN FULL SCREEN NOTHING RISES. A drawing has Draw back there, alone, over the band. A Bloob has the band's Play and Restart, and no more: left so for now.
+
+AND A FIX WITH IT, FOR A DRAWING'S END AS MUCH AS A BLOOB'S: on a phone narrower than about 390px the two were wider than the paper and cut off at its edges, 8px a side at 360, a drawing's since November. Nobody had said so, and no check had looked at a phone narrower than the owner's. Found by the row about the Bloob's going red in the wider letters GitHub draws in. A little less air in each now, and where that is not enough, the one. On the owner's own phone nothing moves.
+
+HOW: Skribl says `skribl:written` of words in front that have come to their end, and nothing of words on a drawing's back, which are there to be read. The site answers it with the same code as a drawing's end (`posts.js` `ended`), so the two can't come to look different.
+
+CHECKED. `verify_bloobback` 11, eighteen rows: the ink under the two is counted with the buttons put by, and the ink in the line over them, so that none is not a blank picture; day and night, a long one, a name, in front of a Flip, its own page, BloobToob, three narrower phones, and the three places nothing rises. Fourteen breaks, each red. One was green at first: Draw back had been pressed on a Bloob with nothing behind it, which has no other side to open by mistake.
+
+AND THE FLOWER, WHICH THE BLOOB'S RUN FOUND (#1675). One row of `verify_flower` was red in one lane of #1673's run and green in the other, and green twice here. Asked for its cause and not called load: THE RAINBOW PRESSED IN THE FIRST FIFTH OF A SECOND OF ITS DRAWER'S RISING opened a flower a size too small, for good, on every phone held upright, the owner's as well (93px for 116), since Dec 31. It took its size from what showed of the drawer that moment. It goes with its drawer now until the page is at rest, and a page that a hand moves is that hand's.
+
+LEARNED: A ROW THAT GOES RED ONE RUN IN A HUNDRED IS SOMEBODY WHO IS QUICK. The runner had only pressed sooner than the check meant to. Ask what a hurried person would have met there before asking what was wrong with the machine.

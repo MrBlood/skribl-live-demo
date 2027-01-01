@@ -17,7 +17,7 @@
  * (Undo on the words' side, a colour picked off the canvas) is the ink it is on. */
 (function () {
   'use strict';
-  var W = window, doc = document, root = doc.documentElement, V = W.SKRIBL_VENDOR || {}, TAU = Math.PI * 2;
+  var W = window, doc = document, root = doc.documentElement, V = W.SKRIBL_VENDOR || {}, TAU = Math.PI * 2, MOVES = ['scroll', 'wheel', 'touchmove'];
   var still = W.matchMedia ? W.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
   function mix(a, b, t) { return a + (b - a) * t; }
@@ -151,12 +151,14 @@
     var ways = box.querySelectorAll('.fl-way'), more = box.querySelector('.fl-more input'), dot = box.querySelector('.fl-more .color-custom');
     RINGS.forEach(function (r, i) { for (var j = 0; j < r.n; j++) petals.push({ i: i, j: j, r: r, h: (j + (i % 2 ? 0.5 : 0)) / r.n * TAU, k: (j * 5 + i * 3) % DABS.length, lean: Math.sin(j * 12.9 + i * 78.2) * 0.012, up: 0 }); });
 
-    /* Where it is: from under the drawer's grip to its foot, or as much of that as the screen shows over a phone's own bar. A drawer too low for it grows while it is up. */
-    function fit() {
+    /* Where it is: from under the drawer's grip to its foot, or as much of that as the screen shows over a phone's own bar. A drawer too low for it grows while it is up.
+       AND THE DRAWER MAY STILL BE ON ITS WAY UP THE PAGE (the rainbow pressed in its first fifth of a second), with other room once it is there: the flower goes with it, until a hand
+       moves the page, which is that hand's from then on. */
+    function fit(rising) {
       if (going) return;      // (folding, it wants no more room)
       var pr = panel.getBoundingClientRect(), grip = panel.querySelector('.drawer-detent-handle'), gr = grip && grip.getClientRects().length ? grip.getBoundingClientRect() : null, view = W.visualViewport ? W.visualViewport.height : W.innerHeight;
       var bar = parseFloat(getComputedStyle(box).paddingBottom) || 0, top = gr ? gr.bottom - pr.top - 2 : 6, w = pr.width, most = Math.min(118, (w - 146) / 2), h = Math.min(pr.height, view - bar - pr.top) - top - 6;
-      if (h < 2 * most * 0.8 + 8 && !panel.style.minHeight) {
+      if (rising !== true && h < 2 * most * 0.8 + 8 && !panel.style.minHeight) {
         panel.style.minHeight = Math.ceil(top + 2 * most + 16) + 'px';
         if (!tray && W.SkriblDrawerDetent) W.SkriblDrawerDetent.revealPanelEnd(panel, still.matches ? 'auto' : 'smooth');
         return fit();
@@ -172,6 +174,8 @@
       ways[2].style.cssText = 'left:' + (geo.x + R + 14) + 'px;top:' + (geo.y - R) + 'px;width:34px;height:' + 2 * R + 'px';
       dress();
     }
+    var theirs = 0;
+    function rise(e) { if (e.type !== 'scroll') theirs = 1; else if (!theirs && !at) fit(true); }
     function dress() { dark = root.getAttribute('data-theme') !== 'light'; ground = getComputedStyle(panel).backgroundColor; ask(); }
     /* An edge only where an ink would be lost in the ground: a very dark one in the dark, and by day the ink in hand and the light end of the stroke. */
     function edge(c, own) { var l = shine(c), a = dark ? clamp((0.05 - l) / 0.05, 0, 1) * 0.3 : own ? clamp((l - 0.7) / 0.2, 0, 1) * 0.3 : 0; return a > 0.01 ? 'rgba(' + (dark ? '255,255,255,' : '74,52,160,') + a.toFixed(3) + ')' : null; }
@@ -330,7 +334,7 @@
     function end() {
       if (up !== me) return;
       if (picked) { give(); hand('change'); }
-      up = null; W.removeEventListener('resize', fit); W.removeEventListener('keydown', escape_, true); back(); door.setAttribute('aria-expanded', 'false'); watch.disconnect(); heed.disconnect(); clearTimeout(soon);
+      up = null; W.removeEventListener('resize', fit); MOVES.forEach(function (k) { W.removeEventListener(k, rise); }); W.removeEventListener('keydown', escape_, true); back(); door.setAttribute('aria-expanded', 'false'); watch.disconnect(); heed.disconnect(); clearTimeout(soon);
       W.cancelAnimationFrame(raf); raf = 1; box.remove(); cv.width = cv.height = 0;
     }
     var me = up = { end: end, fold: fold, panel: panel };
@@ -344,7 +348,7 @@
     watch.observe(panel, { attributes: true, attributeFilter: ['hidden', 'class'] }); watch.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
     heed = new MutationObserver(function () { clearTimeout(soon); soon = setTimeout(follow, 120); });
     heed.observe(wrap.parentNode, { attributes: true, subtree: true, attributeFilter: ['class', 'style', 'aria-pressed'] });
-    W.addEventListener('resize', fit); W.addEventListener('keydown', escape_, true);
+    W.addEventListener('resize', fit); MOVES.forEach(function (k) { W.addEventListener(k, rise, { passive: true }); }); W.addEventListener('keydown', escape_, true);
     if (byKey) ways[0].focus();
   }
   /* The colour a rainbow is on: its own once it has one; before that the one in hand beside it, which is what the pen (or the paper) is. */

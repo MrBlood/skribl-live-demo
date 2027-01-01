@@ -187,6 +187,28 @@ with sync_playwright() as pw:
                 check(f"{name}, {what}: the rainbow's door is a finger wide, and opens a flower that is all in the drawer and on the screen",
                       d[0] >= 44 and d[1] >= 44 and d[2:] == [True, True, True, "false"] and inside and w["R"] >= 74 and under == {"gone": True, "one": 1, "said": True, "wide": 0}, json.dumps([d, {k: [round(v) for v in w[k]] if isinstance(w[k], list) else round(w[k]) for k in w}, under]))
                 check(f"{name}, {what}: folded, the drawer is what it was, and nothing is left", now == was, "" if now == was else json.dumps([was, now]))
+            # THE RAINBOW PRESSED AS ITS DRAWER OPENS, the page still bringing it up: the flower had the size of what showed of the drawer that moment, and kept it (93px
+            # from its heart where there were 116, on the owner's phone). Found by a runner too busy to have begun the page's move in the dozen still frames asked for.
+            R = []
+            for early in (True, False):
+                e = Ed(path, drawer=not early)
+                if early:
+                    e.pg.evaluate("(q) => { document.getElementById('penToolBtn').click(); document.querySelector(q).click(); }", PEN)
+                    e.still()
+                    e.up()
+                    R.append(e.pg.evaluate(WHERE))
+                else:
+                    R.append(e.open())
+                    was = e.pg.evaluate("() => scrollY")
+                    e.pg.mouse.move(200, 200)
+                    e.pg.mouse.wheel(0, -140)
+                    e.pg.wait_for_function("(y) => scrollY < y - 100", arg=was)
+                    e.still()
+                    moved = [round(e.pg.evaluate(WHERE)["R"] - R[1]["R"], 1), round(e.pg.evaluate("() => scrollY") - was)]
+                e.end()
+            check(f"{name}: the page moved by a hand afterwards, the flower stays the size it is, and goes with its drawer", moved[0] == 0 and moved[1] < -100, json.dumps(moved))
+            check(f"{name}: the rainbow pressed while its drawer is still on its way up the page opens as large a flower as one pressed at rest, and as well placed",
+                  all(abs(R[0][k] - R[1][k]) < 1.5 for k in ("x", "y", "R")), json.dumps([{k: round(r[k], 1) for k in ("x", "y", "R")} for r in R]))
 
     @part(2)
     def even():

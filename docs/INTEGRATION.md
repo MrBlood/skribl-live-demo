@@ -2259,6 +2259,14 @@ there only to read). What the words' own player says (`skribl:ended`) stays with
 them: listen on the way in (`addEventListener(..., true)`) if you want it.
 (`harness/verify_bloobread.py`.)
 
+Words IN FRONT, once they have written themselves to their end, say so in a word
+of their own: `skribl:written` from the box, bubbling, `detail.box` the box they
+are in. Put there what you offer then (the site's Watch again and Draw back), in
+their foot: it is free, .18 of their paper's width, and a long Bloob keeps it free
+all the way up its paper. Where its maker's name stands there too (a
+`[data-skribl-name]` in the box), leave it its corner. Words on a drawing's back end
+and say nothing. (`harness/verify_bloobback.py`.)
+
 ### Finding what a Bloob says
 
 Your search can look inside them. `skribl.search_bloobs(q, viewer_id=None,
