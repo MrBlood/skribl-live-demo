@@ -3878,7 +3878,7 @@ is refused.
 
 ## Database and migrations
 
-Skribl ships Alembic migrations for its own twelve tables (`skribl_posts`,
+Skribl ships Alembic migrations for its own thirteen tables (`skribl_posts`,
 `skribl_post_media`, `skribl_songs`, `skribl_post_pictures`, `skribl_post_papers`, `skribl_post_bloobs`, `skribl_rate_events`, `skribl_idempotency`,
 `skribl_pending_media`, `skribl_reports`, `skribl_views`, `skribl_drafts`, `skribl_papers`). Two supported
 approaches:
