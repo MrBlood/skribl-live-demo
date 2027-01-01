@@ -225,6 +225,27 @@ with sync_playwright() as p:
                   left == {"sheets": 0, "clock": True, "own": False} and not errs, f"{left}; {errs[:2]}")
             c.close()
 
+    if part("ground"):
+        print("\nThe paper's own colour, from the first frame")
+        for name in ("the Pad", "Flip"):
+            cid = PLACES[name][1]
+            for theme in ("light", "dark"):
+                c, pg, held, f, errs = opened(b, name, kept=[["skribl_theme_v1", theme]])
+                r = box(pg, cid)
+                spots = [(r[0] + r[2] * u, r[1] + r[3] * v) for u, v in ((.1, .06), (.3, .25), (.1, .94), (.9, .94), (.5, .8))]
+                was = shot(pg)
+                held.go()
+                pen_here(pg, name)
+                pg.wait_for_timeout(700)
+                now = shot(pg)
+                pair = [[im.getpixel((round(x * 2), round(y * 2))) for x, y in spots] for im in (was, now)]
+                far = max(sum(abs(a - z) for a, z in zip(p0, p1)) for p0, p1 in zip(*pair))
+                check(f"{name}, {theme}: the paper a line is begun on is the colour it will be when its pen comes", far <= 3 and not errs, f"{pair[0][0]} then {pair[1][0]}; {errs[:2]}")
+                px = was.load()
+                ink = max(sum(abs(a - z) for a, z in zip(px[x, y], pair[0][0])) for x in range(round((r[0] + r[2] * .25) * 2), round((r[0] + r[2] * .75) * 2)) for y in range(round((r[1] + r[3] * .42) * 2), round((r[1] + r[3] * .58) * 2)))
+                check(f"{name}, {theme}: ...and the words on it are in an ink that can be read on it, from the first frame", ink > 220, f"{ink} between its darkest and its paper")
+                c.close()
+
     if part("time"):
         for name, (_at, cid, _js, _hint, key) in PLACES.items():
             print(f"\n{name}: at its own time")
@@ -351,6 +372,8 @@ with sync_playwright() as p:
             pg.wait_for_timeout(80)
             pg.goto("about:blank")
             pg.close()
+            # (A day goes by.)
+            c.add_init_script("(() => { for (const k of Object.keys(localStorage)) if (/^skribl_early:/.test(k) && !sessionStorage.__aged) { sessionStorage.__aged = 1; localStorage.setItem(k, JSON.stringify(JSON.parse(localStorage.getItem(k)).map(q => ({ ...q, d: q.d - 864e5 })))); } })()")
             c2, pg, held, f, errs = opened(b, name, ctx=c)
             pg.wait_for_timeout(200)
             im = shot(pg)
@@ -364,8 +387,8 @@ with sync_playwright() as p:
             got = pg.evaluate(LINES, key)
             ts = [q[2] for q in got["pts"]]
             left = pg.evaluate("() => Object.keys(localStorage).filter(k => /early/.test(k))")
-            check(f"{name}: ...and its pen has all three as it comes, the new one after the two, every time a time; and nothing is kept twice",
-                  here and len(got["groups"]) == 3 and min(ts) >= 0 and (key == "flip" or ts == sorted(ts)) and left == [] and not errs,
+            check(f"{name}: ...and its pen has all three as it comes, the new one after the two, a day later and no day between them; and nothing is kept twice",
+                  here and len(got["groups"]) == 3 and min(ts) >= 0 and max(ts) < 60000 and (key == "flip" or ts == sorted(ts)) and left == [] and not errs,
                   f"{got['groups']}; times {round(min(ts or [0]))} to {round(max(ts or [0]))}; left behind: {left}; {errs[:2]}")
             c.close()
 
