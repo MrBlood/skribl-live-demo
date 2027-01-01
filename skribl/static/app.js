@@ -3809,7 +3809,7 @@ function showPlayerError(msg, canRetry) {
   // One way to fetch each module a drawing brings (settled, come or not); and
   // a drawing whose pens meet its paper waits for the paper's before its ink.
   const fetchJs = src => new Promise(r => { const s = document.createElement('script'); s.src = src; s.onload = s.onerror = r; document.head.appendChild(s); });
-  if (window.SKRIBL_AWAKE) window.addEventListener('click', () => fetchJs(window.SKRIBL_AWAKE), { once: true, capture: true });   // what keeps the screen on while it plays: at the first click here, which is Play
+  if (window.SKRIBL_AWAKE) addEventListener('click', () => fetchJs(window.SKRIBL_AWAKE), { once: true, capture: true });   // what keeps the screen on while it plays: at the first click here, which is Play
   if (!window.SkriblGrain && window.SKRIBL_GRAIN && grainOf(data.background)
       && [data].concat(data.frames || []).some(f => (f.strokes || []).some(q => q.pen))) await fetchJs(window.SKRIBL_GRAIN);
   // ...and a drawing with watercolor in it the module that paints its water

@@ -83106,7 +83106,7 @@ CAL'S PICKS, and why:
 
 WHERE IT CAN'T: a page where a drawing plays by itself (a post's own page, BloobToob), until that page is touched. The tap that opened it was another page's and isn't carried over. Told to the owner before it went in.
 
-IT MADE ROOM FOR ITSELF. The post's player had 8 bytes left, the link's page 124, its HTML none. The player read its own tag seven times the long way, and reads it the short way now; and the link's page brought what folds a long caption with every link there is, a caption or not (`lib/capmore.js`, 2,264 B). With none it doesn't come. So a link with no caption costs 16 bytes LESS than it did, this file and all, and no line was raised.
+IT MADE ROOM FOR ITSELF. The post's player had 8 bytes left, the link's page 124, its HTML none. The player read its own tag seven times the long way, and reads it the short way now; and the link's page brought what folds a long caption with every link there is, a caption or not (`lib/capmore.js`, 2,264 B). With none it doesn't come (`verify_linkpage`, its own row). So a link with no caption costs 116 bytes LESS than it did, this file and all; no line was raised, and one was lowered by 2,264.
 
 CHECKED. `verify_awake`, 30 rows, with a stand-in for the phone that says yes and no as WebKit's code does; seventeen breaks, each red. THE RIG GAVE ITSELF TAPS: what a check asks of a page by Playwright's `evaluate` counts as somebody's tap in Chromium (`navigator.userActivation`), so the stand-in had been generous, and a row that waited six seconds for it to be over said so. It keeps the time of a real touch itself now.
 

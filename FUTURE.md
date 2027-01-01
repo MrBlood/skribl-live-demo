@@ -4768,6 +4768,18 @@ CHECKED BY: a stand-in for the phone's own that counts what is asked and what is
 
 WHAT THE BUILDING ADDED TO THE PICK. One that goes round lets go ten minutes after the last touch, or a phone on a table would stay lit until it was flat. Where a drawing plays by itself (a post's own page, BloobToob) an iPhone gives it at the page's first touch and not before: the tap that opened the page was another page's, and WebKit doesn't carry it over (only for a page opened again: LocalDOMWindow.cpp, `carryOverStickyActivationFromPreviousWindow`). IF THAT IS EVER FELT: nothing a page can do gets round it (a video keeps a phone awake only if it sounds, and one that sounds wants a touch too: HTMLMediaElement.cpp, MediaElementSession.cpp); an app of its own could (6bh).
 
+## 6bs. People draw to one song, each their part of it (the owner, Jan 1, 4:43 PM)
+
+THE OWNER (kept on one line, as typed):
+"Idea: I want to do a thing where people draw to a beat, or loop, or song.  Like a video through each user drawing over the tunes.  Maybe a sync'd canvas/screen with music thing.  If I uploaded a song, could you make a vibe skribl in time with the beat and have the colors fit the tone?  As a sample?"
+
+CAL'S READING, until the owner says otherwise. One song and many hands: each hears their stretch of it and draws to it, and played one after the other it is one video by everybody, the song never stopping. TWO SHAPES OF IT, and the first is nearly here:
+1. PASSED ALONG. Somebody posts a song with the first stretch drawn; whoever is next hears theirs, draws to it, and hands it on. It stands on what there is: Draw back (answers that play one after the other), a whole song under a drawing (6bf), lines that land on the beat (`lib/musicfit.js`, `lib/musicears.js`), a video of it all (`lib/videopage.js`), and the songs kept once (6bq), so a song ten people draw to is in the database one time. It is also what 6bf left "for later", more than one drawing under one song; and it wants DRAW TO IT (6bf), which the owner liked and wanted to refine: the Pad remembering where in the song each line fell.
+2. ALL AT ONCE, one canvas on everybody's screen in time with the music. It wants what 6bg (Draw live) does: a connection that stays open.
+TO BE ASKED, one at a time, once the sample has been seen: how long a stretch is (bars, and who says); whether a stretch is drawn over the one before it or on a clean paper; what happens where nobody takes the next; who can join.
+
+THE SAMPLE THEY ASKED FOR comes first: a song of theirs, drawn in the real Pad (WORKING-AGREEMENTS, "What good looks like in a replay"), its lines on its beats, its colors from how it sounds (loud and quiet, bright and dark, its key). NOT MADE until the song is here.
+
 ## 7. The honest state
 
 The tool is good. It is better than it needs to be for a demo and not yet enough

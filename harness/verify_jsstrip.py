@@ -262,6 +262,9 @@ with sync_playwright() as sp:
     # (Nor what only one with its maker's name on it does, `{% if signed %}`: the same.)
     _named = "".join(re.findall(r"\{%-?\s*if signed\s*-?%\}(<script.*?)\{%-?\s*endif\s*-?%\}", _body, re.S))
     _body = re.sub(r"\{%-?\s*if signed\s*-?%\}<script.*?\{%-?\s*endif\s*-?%\}", "", _body, flags=re.S)
+    # (Nor what only one with a caption does, `{% if pre_caption %}`, since Jan 1: the same.)
+    _words = "".join(re.findall(r"\{%-?\s*if pre_caption\s*-?%\}\s*(<script.*?)\{%-?\s*endif\s*-?%\}", _body, re.S))
+    _body = re.sub(r"\{%-?\s*if pre_caption\s*-?%\}\s*<script.*?\{%-?\s*endif\s*-?%\}", "", _body, flags=re.S)
     _two = "".join(re.findall(r"\{%-?\s*if bloob\s*-?%\}(.*?)\{%-?\s*endif\s*-?%\}", _body, re.S))
     _body = re.sub(r"\{%-?\s*if bloob\s*-?%\}.*?\{%-?\s*endif\s*-?%\}", "", _body, flags=re.S)
     player_js = [a for a in re.findall(r"<script\b[^>]*\bsrc=\"\{\{\s*skribl_asset\('([^']+)'\)\s*\}\}\"", _body)
@@ -535,9 +538,17 @@ with sync_playwright() as sp:
     # page at the next Play (app.js play, seekTo; verify_loop has the rows).
     # Spent first: its last page said once for its end and for its bar's
     # (+201 B before). 177,152 measured.
+    # AND LOWERED, -2,264 B (Jan 1): what folds a long caption comes only with a
+    # caption, where every link had it. It pays for what keeps the phone's screen
+    # on while a drawing plays (lib/awake.js, at the first click; +119 B here, to ask for it).
     check("stripping keeps the player's JS under its ratchet",
-          lean_total <= 177_152,
+          lean_total <= 174_888,
           f"{src_total:,} B of source -> {lean_total:,} B parsed")
+    # ...AND THOSE TWO, each under its own: what a caption brings, and what the first press on a link does.
+    _cw = re.findall(r"skribl_asset\([\"']([^\"']+\.js)[\"']\)", _words)
+    _ck, _ak = (len(strip_bytes((STATIC / "lib" / f).read_bytes(), "lib/" + f)) for f in ("capmore.js", "awake.js"))
+    check("what a caption brings, and what the first press brings, each stays under its own ratchet",
+          _cw == ["lib/capmore.js"] and _ck <= 2_264 and _ak <= 2_029, f"{', '.join(_cw)} {_ck:,} B; lib/awake.js {_ak:,} B parsed")
     # THE MODULE ONLY A RECOLOURED DRAWING FETCHES (lib/recolorplay.js, by
     # app.js on the link page and inlineplayer.js in a post): its own pin, so
     # a download most viewers never make cannot grow unseen either.
@@ -859,7 +870,7 @@ with sync_playwright() as sp:
     #
     # AND 164 B MORE for a mend (Dec 27): a Flip goes on from the page it was
     # held on, or pointed at, on its link's page.
-    _target = 177_158
+    _target = 174_894
     _margin = _target - lean_total
     check(f"REACHES the {_target:,} target (strip + whitespace collapse; 153,800 once its debt is paid)",
           lean_total <= _target,
