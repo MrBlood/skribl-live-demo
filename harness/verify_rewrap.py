@@ -21,6 +21,9 @@ WHAT IS ASKED, AND HOW IT IS READ
   * WHO MAY, AND WHAT: without the key, "not found"; a moment cut through a
     line, a page on a Pad, a key the route does not take, a picture that is
     not a picture: refused, and nothing changed.
+  * CHANGED SINCE (Jan 1): opened by the address it had before a change, from a page that was open since
+    or a list that never heard of it, it is the drawing as it is now, and what is saved is that one's; the
+    Library's Edit the same.
   * FLIP, ?wrap=<id>: the strip, a page tapped, saved as `wrap: { page }`; the
     link page rests on it; the author's own Flip draft untouched.
   * THE SITE (a server of its own, the Skribl site on): since Edit post (Dec 9,
@@ -244,6 +247,40 @@ with sync_playwright() as p:
                   got == {"no key": 404, "mid-line": 400, "page on a Pad": 400, "extra key": 400,
                           "not a picture": 400, "no picture": 400} and now == was and tok,
                   {"answers": got, "wrap before": was, "after": now, "key": bool(tok)})
+        ctx.close()
+
+    if part("changed"):
+        print("\nCHANGED SINCE: opened by the address it had before")
+        ctx = b.new_context(**PHONE)
+        pg = ctx.new_page()
+        goto(pg, BASE, "/skribl-pad")
+        pg.evaluate("(d) => loadSkribl(d)", CAT)
+        pg.wait_for_timeout(1000)
+        was = post_from(pg, "Changed since")
+        tok = pg.evaluate("(id) => (SkriblPosted.list().find(e => e.id === id) || {}).tok", was)
+        st, text = http("PUT", f"{BASE}/api/skribls/{was}", {"payload": payload_of(BASE, was), "deleteToken": tok})
+        now = json.loads(text).get("id")
+        goto(pg, BASE, f"/skribl-pad?wrap={was}")
+        pg.wait_for_function("() => !postOverlay.hidden && postSheet.classList.contains('is-rewrap')", timeout=20000)
+        pg.wait_for_timeout(600)
+        k = pg.evaluate("() => Math.round(+postWrapRange.max * 0.5)")
+        pg.evaluate("(v) => { postWrapRange.value = String(v); postWrapRange.dispatchEvent(new Event('input')); }", k)
+        pg.wait_for_timeout(400)
+        saved = save_wrap(pg)
+        pg.wait_for_url(f"**/s/{now}", timeout=10000)
+        starts = [i for i, x in enumerate(CAT["frames"][0]["strokes"]) if i == 0 or x.get("start")]
+        kept = payload_of(BASE, now).get("wrap")
+        check("Wrap it again opened by an earlier address: the wrap is saved to the drawing as it is now, and the page goes to that one's",
+              st == 200 and now and now != was and saved == 200 and kept == {"at": starts[k]}, {"changed": st, "PUT": saved, "wrap": kept, "want": starts[k]})
+        # (The list still has it by its earlier address, as where the answer to a change never came.)
+        goto(pg, BASE, f"/skribl-pad?edit={was}")
+        pg.wait_for_function("() => window.SkriblReedit && typeof pointsFlat === 'function' ? pointsFlat().length > 50 : document.getElementById('postBtn')", timeout=20000)
+        pg.wait_for_timeout(1200)
+        said = pg.evaluate("(d) => SkriblReedit.save(d)", payload_of(BASE, now))
+        mine = pg.evaluate("() => SkriblPosted.list().map(e => e.id)")
+        newest = json.loads(http("GET", f"{BASE}/api/skribls/{was}?for=wrap")[1]).get("id")
+        check("...and Edit from a list that never heard of the change: it is saved, and the list has the drawing by its address as it is now",
+              said is None and newest not in (was, now) and mine.count(newest) == 1 and was not in mine, {"said": said, "the list": mine, "was": was, "then": now, "now": newest})
         ctx.close()
 
     if part("flip"):

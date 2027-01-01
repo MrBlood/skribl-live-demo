@@ -2217,7 +2217,7 @@ def register(bp, skribl_blueprint="skribl"):
         # The limit first, before anything is read (post_edit's order).
         if over("post", "person|" + me.public_id):
             return _json_error("limited", 429)
-        got, refusal = _editable(public_id, me, to="take")
+        got, refusal = _editable(public_id, me, to="change")
         if refusal is not None:
             return refusal
         me, row = got
@@ -2839,7 +2839,7 @@ def drawing_lock(skribl_id):
 #: What somebody is about to do with a post, and how much of its row that takes: PostgreSQL's own four,
 #: the least that will do (hold_post).
 _HOLDS = {"change": {"key_share": True},                 # change it, or what it has
-          "take": {},                                    # take it away: what is being put on it this moment is waited for, and goes too
+          "take": {},                                    # take it away: what is being put on it this moment is waited for, and goes too (only once nothing hangs on it: drop_post)
           "answer": {"read": True},                      # draw back on it: it stays as it is till that is posted, and any number may at once
           "on": {"read": True, "key_share": True}}       # put something on it: it is there till that is, changed or not
 
@@ -2909,16 +2909,20 @@ def drop_post(author_public_id, row):
     from .pins import drop_post_pin
     from .quiet import drop_post_quiet
     from .reposts import drop_post_reposts
-    if hold_post(row.id, to="take") is None:
+    if hold_post(row.id) is None:
         return False
+    # WHAT HANGS ON IT LETS GO FIRST, and only then is nobody let near it: somebody saving a
+    # quote of it, or a draw-back on it, has that one's row and may still ask for this one
+    # (PostgreSQL does, of a row written twice in one go: whether what it names is there).
+    drop_post_hands(row.id)
+    drop_post_reposts(row.id)
+    hold_post(row.id, to="take")
     drop_post_comments(row.id)
     drop_post_likes(row.id)
     drop_post_bookmarks(row.id)
-    drop_post_reposts(row.id)
     drop_post_mentions(row.id)
     drop_post_pin(row.id)
     drop_post_quiet(row.id)
-    drop_post_hands(row.id)
     if row.skribl_id:
         try:
             delete_post(row.skribl_id, author_id=author_public_id)

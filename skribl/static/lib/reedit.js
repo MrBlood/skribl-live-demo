@@ -34,7 +34,7 @@
   // Both handed to the page by the server (skribl/security.py), so a host
   // that mounts Skribl under a prefix gets its own (verify_seam).
   var base = global.SKRIBL_API_BASE, players = global.SKRIBL_PLAYER_BASE || '';
-  var now = id;   // the newest version's id, once saved
+  var now = id;   // the newest version's id: as it was handed over, and once saved
 
   function linkPage() { return players + '/' + encodeURIComponent(now); }
   function back() {
@@ -66,6 +66,7 @@
           return;
         }
         var d = env.skribl || {};
+        now = env.id || id;      // (changed since the page that led here was opened, or the answer to that change never came: what was handed over is what is changed)
         o.load(d);
         o.ready(env.title || '', env.caption || '');
       })
@@ -84,7 +85,7 @@
     if (k) body.deleteToken = k;
     var h = { 'Content-Type': 'application/json' };
     if (global.SKRIBL_CSRF_TOKEN) h['X-Skribl-CSRF'] = global.SKRIBL_CSRF_TOKEN;
-    return global.fetch(base + '/' + encodeURIComponent(id), {
+    return global.fetch(base + '/' + encodeURIComponent(now), {
       method: 'PUT', headers: h, credentials: 'same-origin', body: JSON.stringify(body)
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (d) {

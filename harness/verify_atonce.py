@@ -209,9 +209,9 @@ def untrue(names, said):
     (ok.get("delete") or ok.get("studio")) and hers and bad.append("gone, and the post is there")
     if ok.get("studio"):
         len(drafts) == 1 or bad.append(f"back in the Studio, and {len(drafts)} drafts")
-        len(ok["studio"]) + len(ok.get("delete", [])) == 1 or bad.append("gone twice")
     elif drafts:
         bad.append("a draft nobody was told of")
+    len(ok.get("studio", [])) + len(ok.get("delete", [])) > 1 and bad.append("gone twice")
     ok.get("take down") and hers and not (hers[0]["down"] and now and now["seen"] == "withheld") and bad.append("taken down, and its drawing is up")
     if ok.get("describe"):
         hers and now and now["told"] != "A small house" and bad.append("described, and it has no words")
@@ -615,6 +615,15 @@ def _():
     now = left()[0][new]
     check("one person who watches it, and again once it has been changed, is one play that day", (first, again, now["plays"], now["counted"]) == (200, (200, 200), 1, 1), json.dumps([first, again, now["plays"], now["counted"]]))
 
+    out = {}
+    for whole in (False, True):
+        sid, new, key = two(**({"keep_previous": True} if whole else {}))
+        for why in ("wrap", "edit", "watch"):
+            r_ = app.test_client().get(f"/api/skribls/{sid}?for={why}", base_url=BASE, headers={"X-Skribl-Delete-Token": key}, follow_redirects=True)
+            out[f"{why}{', kept whole' if whole else ''}"] = {sid: "as it was", new: "as it is"}.get((r_.get_json() or {}).get("id")), (r_.get_json() or {}).get("changeHere")
+    check("opened by an earlier address to be wrapped again or changed, it is the drawing as it is now, and can be changed; to be watched, one kept whole is itself",
+          out == {"wrap": ("as it is", None), "edit": ("as it is", True), "watch": ("as it is", None), "wrap, kept whole": ("as it is", None), "edit, kept whole": ("as it is", True), "watch, kept whole": ("as it was", None)}, json.dumps(out))
+
     asks = []
 
     def noting(conn, cur, statement, *_):
@@ -669,18 +678,20 @@ def _():
     def hung():
         pid = posted(juno, {"words": "A house", "payload": drawing()})
         return pid, posted(kit, {"words": "", "draw_back": pid, "payload": ROSE})
-    bad, met, t0 = {}, 0, time.time()
-    for does in ("delete", "studio"):
-        b_, m = pairs(f"Juno's {does}", hung, lambda m: press(juno, f"/p/{m[0]}/{does}", {}), lambda m: press(kit, f"/p/{m[1]}/delete", {}),
-                      lambda said, m: said != [200, 200] and "refused" or strays() and "a drawing left" or rows("select 1 from social_posts") and "a post left")
-        bad.update(b_)
-        met += m
-    check("somebody deletes their post, or sends it back to their Studio, as somebody else deletes their draw-back on it: both are done, whoever was first", not bad and met == 12, say(bad))
-
-    # The small switches, as the post they are on goes.
     def quoted():
         pid = posted(juno, {"words": "A house", "payload": drawing()})
         return pid, posted(zoe, {"words": "Look", "quote": pid, "payload": ROSE})
+    bad, met, t0 = {}, 0, time.time()
+    for does in ("delete", "studio"):
+        for name, make, who in (("draw-back", hung, kit), ("quote", quoted, zoe)):
+            for other, press_ in (("deleted", lambda m, who=who: press(who, f"/p/{m[1]}/delete", {})), ("its words changed", lambda m, who=who: press(who, f"/p/{m[1]}/edit", {"words": "Again"}))):
+                b_, m = pairs(f"Juno's {does}, the {name} {other}", make, lambda m: press(juno, f"/p/{m[0]}/{does}", {}), press_,
+                              lambda said, m: said != [200, 200] and "refused" or strays() and "a drawing left" or len(rows("select 1 from social_posts")) != (other != "deleted") and "a post left, or one too few")
+                bad.update(b_)
+                met += m
+    check("somebody deletes their post, or sends it back to their Studio, as somebody else deletes or changes what hangs on it, a draw-back or a quote: both are done, whoever was first", not bad and met == 48, say([met, bad]))
+
+    # The small switches, as the post they are on goes.
     alone = lambda: (posted(juno, {"words": "A house", "payload": drawing()}),)      # noqa: E731
     small = {
         "who can draw back": (alone, lambda m: press(juno, f"/p/{m[0]}/drawback-by", {"by": "nobody"}), lambda m: press(juno, f"/p/{m[0]}/delete", {})),
@@ -707,6 +718,17 @@ def _():
     b_, both["a quote"] = pairs("a quote", alone, lambda m: press(zoe, "/posts", {"words": "Look", "quote": m[0], "payload": ROSE}), lambda m: press(juno, f"/p/{m[0]}/delete", {}), taken)
     bad.update(b_)
     check("a comment, a drawn one and a quote, as the post they are on goes: each is there or told that it has gone, and no drawing is left up in no place", not bad and all(both.values()), say([bad, both]))
+
+    # An answer, as what it answers is taken back.
+    def talk():
+        pid = posted(juno, {"words": "A house", "payload": drawing()})
+        press(kit, f"/p/{pid}/comments", {"words": "Hm."})
+        return pid, rows("select public_id from social_comments")[0][0]
+    there = lambda: rows("select count(*) from social_comments where person_id = ? and skribl_id is not null", zoe[0])[0][0]      # noqa: E731
+    bad, met = pairs("an answer", talk, lambda m: press(zoe, f"/p/{m[0]}/comments", {"words": "Oh!", "payload": ROSE, "answer_to": m[1]}), lambda m: press(kit, f"/c/{m[1]}/delete", {}),
+                     lambda said, m: said[1] != 200 and "the comment is there" or said[0] not in (200, 404) and "not a true answer" or there() != (said[0] == 200) and "told it is up, and it is not" or strays() and "left up in no place",
+                     of="social_comments")
+    check("somebody answers a comment with a drawing as it is taken back: their answer is there, where that was, or they are told that it has gone", not bad and met >= 2, say([met, bad]))
 
     # Somebody's account, and what they do in another tab.
     def leaves(who):
@@ -747,6 +769,19 @@ def _():
         posted(w, {"words": "Three", "quote": b})
         press(w, f"/p/{a}/edit", {"words": "One, again"})
         return w, b
+    def hers_once(stays):
+        """Kit has drawn back on something of theirs (which is there still, or has gone), and they have hearted it and talked on it."""
+        k = next(n)
+        w = person(f"goes{k}", f"Goes {k}")
+        a = posted(w, {"words": "One", "payload": drawing()})
+        b = posted(kit, {"words": "", "draw_back": a, "payload": ROSE})
+        press(w, f"/p/{b}/like", {"liked": True}), press(w, f"/p/{b}/comments", {"words": "Oh!"})
+        stays or press(w, f"/p/{a}/delete", {})
+        return w, b
+    for stays in (True, False):
+        b_, both[f"a draw-back on theirs ({stays})"] = pairs(f"a draw-back on something of theirs, {'there still' if stays else 'gone'}", lambda: hers_once(stays), lambda m: press(kit, f"/p/{m[1]}/delete", {}), lambda m: leaves(m[0]),
+                                                            lambda said, m: left_of(said, m) or (said[0] != 200 and "refused"))
+        bad.update(b_)
     b_, both["a post between two of theirs"] = pairs("a post between two of theirs", chain, lambda m: press(zoe, f"/p/{m[1]}/delete", {}), lambda m: leaves(m[0]), lambda said, m: left_of(said, m) or (said[0] != 200 and "refused"))
     bad.update(b_)
     check("somebody deletes their account as, in another tab, they delete a drawing, or a post, save a change, post, or draw a comment: the account goes, and nothing of theirs is left up", not bad and all(both.values()), say([bad, both]))

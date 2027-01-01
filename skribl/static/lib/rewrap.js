@@ -25,8 +25,10 @@
   // Both handed to the page by the server (skribl/security.py), so a host
   // that mounts Skribl under a prefix gets its own (verify_seam).
   var base = global.SKRIBL_API_BASE, players = global.SKRIBL_PLAYER_BASE || '';
+  // The drawing as it was handed over: changed since the page that led here was opened, it has an id of its own.
+  var at = id;
 
-  function linkPage() { return players + '/' + encodeURIComponent(id); }
+  function linkPage() { return players + '/' + encodeURIComponent(at); }
   function back() {
     var r = document.referrer, same = false;
     try { same = !!r && new URL(r).origin === location.origin; } catch (e) {}
@@ -37,7 +39,7 @@
   function key() {
     try {
       var list = global.SkriblPosted ? global.SkriblPosted.list() : [];
-      for (var i = 0; i < list.length; i++) if (list[i] && list[i].id === id && list[i].tok) return list[i].tok;
+      for (var i = 0; i < list.length; i++) if (list[i] && (list[i].id === id || list[i].id === at) && list[i].tok) return list[i].tok;
     } catch (e) {}
     return null;
   }
@@ -47,6 +49,7 @@
       .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
       .then(function (env) {
         var d = env.skribl || {}, P = global.SkriblWrapPaper;
+        at = env.id || id;
         o.load(d);
         // Its wrapping paper (Wrap, step 2), from beside the drawing, so the
         // sheet opens on the wrap as it is.
@@ -81,7 +84,7 @@
     if (k) body.deleteToken = k;
     var h = { 'Content-Type': 'application/json' };
     if (global.SKRIBL_CSRF_TOKEN) h['X-Skribl-CSRF'] = global.SKRIBL_CSRF_TOKEN;
-    return global.fetch(base + '/' + encodeURIComponent(id) + '/wrap', {
+    return global.fetch(base + '/' + encodeURIComponent(at) + '/wrap', {
       method: 'PUT', headers: h, credentials: 'same-origin', body: JSON.stringify(body)
     }).then(function (r) {
       if (r.ok) return null;
