@@ -1352,7 +1352,8 @@ stays a sleep.
   owner: "All yes" to a 5 ms fade on Play, Stop and the sound switch).
   Asked of what reaches the speakers: before any page script, every
   connection to a context's output is led through a recorder (`soundtap.py`,
-  verify_follow's too) that passes the sound on and keeps a copy, so what is read is everything the page plays,
+  verify_follow's and verify_wholesong's too, and the part of it beside the
+  sound is verify_wrapopen's and verify_socialposts') that passes the sound on and keeps a copy, so what is read is everything the page plays,
   after every gain. The song is a steady level, half of full scale, no
   crossfade, so an unfaded edge steps the whole level in one sample. At each
   edge the biggest one-sample step is a fiftieth of the level at most, and
@@ -1366,9 +1367,12 @@ stays a sleep.
   sound wakes up, as every first Play's is, none jumps (just woken, the
   audio can be made ahead of the clock the page reads, and a start landing
   on audio already made is over before it begins: without the 30ms lead, 27
-  in 76 jumped the whole level). Recorded by an AudioWorklet with the audio
-  thread's own frame count, so no block goes missing unseen (the pages
-  bypass the CSP for its blob). Each row was shown red on main's files, and
+  in 76 jumped the whole level). Recorded by an AudioWorklet that counts its
+  own blocks, so none goes missing unseen (the pages bypass the CSP for its
+  blob), and the recorder is asked both ways itself: whole while the page
+  holds the audio graph, which leaves the browser's own frame count behind
+  (a row of verify_socialposts2 was red for it once), and a stretch it
+  was never asked for is a hole. Each row was shown red on main's files, and
   on each part broken alone, served in place of the branch's.
 - `verify_learncard.py` — the card on the button (lib/learncard.js), Pad and
   Flip: holding a button (real touch) opens its card with its example; a

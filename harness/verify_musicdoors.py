@@ -904,7 +904,7 @@ with sync_playwright() as pw:
         for _th in ("light", "dark"):
             pg.evaluate("(t) => document.documentElement.setAttribute('data-theme', t)", _th); pg.wait_for_timeout(250)
             _nd[_th] = pg.evaluate(WEARS, [_nb, "var(--btn2-bg)"])
-        pg.hover(_nb); pg.wait_for_timeout(300)
+        waits.hovered(pg, _nb)
         _nd["hover"] = pg.evaluate(WEARS, [_nb, "var(--btn2-hover)"])
         pg.mouse.move(2, 2); pg.wait_for_timeout(200)
         pg.evaluate("(t) => t ? document.documentElement.setAttribute('data-theme', t) : document.documentElement.removeAttribute('data-theme')", _th0)
