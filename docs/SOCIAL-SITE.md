@@ -9418,9 +9418,11 @@ and Edit open the drawing as it is now, and save to that. What an admin is asked
 
 **Somebody who deletes their account** takes along what they were making in another tab: their own row goes before their drawings do, and waits for whatever names them (`accounts.delete_person`).
 
-**The order, for whoever adds a button**: a post's row first, an older post's before that of what hangs on it (a quote, a draw-back), then what is kept beside it, then its drawing's. `hold_post(id, to=…)` says
-what for: to `change` it, to `take` it away, to `answer` it, or to put something `on` it, each as little as will do. A POST THAT GOES IS TAKEN IN TWO STEPS (`drop_post`): in hand, what hangs on it lets go of it,
-and only then is nobody let near it. Somebody saving a quote of it has that one's row, and PostgreSQL may ask for this one on their behalf, to see that it is there: of any row written twice in one request.
+**The order, for whoever adds a button**: POSTS, the oldest first, and all that hang on one (the quotes of it and of what was said on it, the draw-backs on it) in one go (`posts.hold_posts`); then COMMENTS, the
+oldest first, a whole conversation at a time where one is taken back (`comments.hold_comments`, `retire`); then what hangs on a comment, or is kept beside a post; then DRAWINGS. Two that take two of these the
+other way round stop each other, and one of two people is told that the site is resting. `hold_post(id, to=…)` says what for: to `change` it, to `take` it away, to `answer` it, or to put something `on` it, each
+as little as will do. A POST THAT GOES IS TAKEN IN TWO STEPS (`drop_post`): in hand, what hangs on it lets go of it, and only then is nobody let near it. Somebody saving a quote of it has that one's row, and
+PostgreSQL may ask for this one on their behalf, to see that it is there: of any row written twice in one request.
 
 **All of a change, or none of it.** One that is refused (a song that can't be read) had kept its new words, and told the people they named, while its maker read that nothing was saved.
 

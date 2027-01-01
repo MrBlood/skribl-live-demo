@@ -2795,6 +2795,13 @@ def register(bp, skribl_blueprint="skribl"):
         drawing_lock(skribl_id)      # (it may be being posted this moment: _post_older)
         if sess.execute(sa.select(Post.id).where(Post.skribl_id == skribl_id)).first() is not None:
             return _json_error("gone", 404)
+        # In the order everybody takes them (drop_post): the posts that quote it, or what was said
+        # on it; what was said on it; and then the drawing.
+        from .comments import hold_comments
+        from .models import Comment
+        said = sa.select(Comment.id).where(Comment.drawing_id == skribl_id)
+        hold_posts(sa.or_(Post.quoted_drawing_id == skribl_id, Post.quoted_comment_id.in_(said)))
+        hold_comments(sess.execute(said).scalars().all(), to="take")
         try:
             # Somebody else's is SkriblNotFound too, on purpose (docs/INTEGRATION.md).
             delete_post(skribl_id, author_id=me.public_id)
@@ -2866,6 +2873,14 @@ def hold_post(post_id, to="change"):
         .execution_options(populate_existing=True)).scalar_one_or_none()
 
 
+def hold_posts(where):
+    """EVERY POST `where` NAMES, in hand to be changed (hold_post), THE OLDEST FIRST, as
+    everybody takes more than one: what hangs on a post is younger than it, and so is
+    what hangs on that, so nobody has the younger and waits for the older. And before any
+    comment's row (comments.hold_comments)."""
+    site().session().execute(sa.select(Post.id).where(where).order_by(Post.id).with_for_update(**_HOLDS["change"])).all()
+
+
 def drop_post_hands(post_id):
     """DRAW BACK, in code (posts.drop_post): what a two-hands draw-back keeps
     beside it goes with it; and the draw-backs on this post let go of it,
@@ -2911,9 +2926,13 @@ def drop_post(author_public_id, row):
     from .reposts import drop_post_reposts
     if hold_post(row.id) is None:
         return False
-    # WHAT HANGS ON IT LETS GO FIRST, and only then is nobody let near it: somebody saving a
-    # quote of it, or a draw-back on it, has that one's row and may still ask for this one
-    # (PostgreSQL does, of a row written twice in one go: whether what it names is there).
+    # WHAT HANGS ON IT LETS GO FIRST (the draw-backs on it, the quotes of it and of what was said
+    # on it), and only then is nobody let near it: somebody saving one of those has that one's row
+    # and may still ask for this one (PostgreSQL does, of a row written twice in one go: whether
+    # what it names is there).
+    from .models import Comment
+    hold_posts(sa.or_(Post.quoted_post_id == row.id, Post.drawn_on_id == row.id,
+                      Post.quoted_comment_id.in_(sa.select(Comment.id).where(Comment.post_id == row.id))))
     drop_post_hands(row.id)
     drop_post_reposts(row.id)
     hold_post(row.id, to="take")
