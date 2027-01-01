@@ -554,9 +554,10 @@ with sync_playwright() as pw:
         check("...and the picture a link of it unfurls with is called its words", f'og:image:alt" content="{SAID.replace(chr(39), "&#39;")}' in head and SAID in page, json.dumps(re.findall(r'image:alt" content="([^"]*)"', head + page)))
         with app.test_client() as c:
             ims = {w: Image.open(io.BytesIO(c.get(f"/s/{k['id']}/poster" + w, base_url=BASE, follow_redirects=True).data)).convert("L") for w in ("", "?w=s", "?w=l")}
-        # (Their ink, and not the drawing's violet nor the mark at a card's foot: what is dark in the upper half of each, in thousandths of it.)
-        ink = {w: round(1000 * dark(i, (0, 0, 1, .55), 75) / (i.width * i.height * .55), 2) for w, i in ims.items()}
-        check("every picture of it, the card, the small one and the sharp one, is of its words", all(v > 4 for v in ink.values()), json.dumps([ink, {w: i.size for w, i in ims.items()}]))
+        # (Their ink, and not the drawing's violet: how much is dark of what lies well inside the paper, in thousandths; a card has it in its middle, on a ground of its own.)
+        IN = {"": (.25, .08, .75, .7), "?w=s": (.25, .08, .75, .7), "?w=l": (.05, .08, .95, .8)}
+        ink = {w: round(1000 * dark(i, IN[w], 75) / (i.width * i.height * (IN[w][2] - IN[w][0]) * (IN[w][3] - IN[w][1])), 1) for w, i in ims.items()}
+        check("every picture of it, the card, the small one and the sharp one, is of its words", all(30 < v < 250 for v in ink.values()), json.dumps([ink, {w: i.size for w, i in ims.items()}]))
         # THE STUDIO: one that is only words, in progress, is its words; and is let out from there.
         s = At(b, owner, **PHONE).go()
         s.write("The kettle sings\nand nobody hurries it.")
