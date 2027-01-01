@@ -502,8 +502,8 @@
     if (!canvas || !canvas.width) return null;
     try {
       var t = doc.createElement('canvas');
-      t.width = THUMB_W;
-      t.height = Math.max(1, Math.round(canvas.height * THUMB_W / canvas.width));
+      t.width = canvas.fine || THUMB_W;      // (words on their own are read off it: _skribl_bloob_keep.html `small`)
+      t.height = Math.max(1, Math.round(canvas.height * t.width / canvas.width));
       var x = t.getContext('2d');
       x.fillStyle = '#0d0f14';
       x.fillRect(0, 0, t.width, t.height);

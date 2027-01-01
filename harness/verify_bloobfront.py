@@ -17,6 +17,7 @@ to post bloob first, with art behind it. Either way.").
 
 A site of its own (harness/namesite.py), and nearly every post on it made by the editors themselves. BLOOBFRONT_ONLY=<n>[,<m>] runs those parts; BLOOBFRONT_ENGINE=webkit asks another engine.
 """
+import base64
 import io
 import json
 import math
@@ -651,6 +652,9 @@ with sync_playwright() as pw:
         s.pg.goto(BASE + "/studio")
         s.pg.wait_for_selector(".st-easel .st-board")
         lines = s.pg.evaluate("() => { const e = document.querySelector('.st-easel'), k = e.querySelector('.st-acts .btn-primary'); return [e.querySelector('.st-ttl').textContent, k.innerText.trim(), k.getAttribute('aria-label')]; }")
+        with app.app_context():
+            fine = {d["title"].split(" ")[0]: Image.open(io.BytesIO(base64.b64decode(d["thumbnail"].split(",")[1]))).size[0] for d in list_drafts(owner[1])[:2]}
+        check("...its picture fine enough to be read where it stands large, and a drawing's as small as ever, since a drawing plays there", fine == {"Bloob": 800, "Drawing": 240}, json.dumps(fine))
         tile = s.pg.evaluate("() => { const t = [...document.querySelectorAll('[data-keep-label]')].find((e) => /^Keep writing/.test(e.getAttribute('data-keep-label'))); if (t) t.click(); return !!t; }")
         s.pg.wait_for_function("() => [...document.querySelectorAll('[data-work-keep]')].some((e) => e.getClientRects().length)")
         sheet_ = s.pg.evaluate("() => [...document.querySelectorAll('[data-work-keep]')].find((e) => e.getClientRects().length).innerText.trim()")
