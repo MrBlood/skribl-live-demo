@@ -492,7 +492,7 @@ stays a sleep.
   the three listeners hung off a stroke that a prevented pointerdown would
   silence if they still waited for mouse events (eraser ring, photo drag,
   autosave). And the input log (lib/inputlog.js) on both editors: without
-  ?inputlog it adds no bar and records nothing; with it, its bar stays off the
+  ?inputlog its file is not asked for and there is no bar; with it, its bar stays off the
   drawing, a press the editor refused is marked NO STROKE with why, and Copy
   log puts the whole log on the clipboard under the editor's name and build.
   And nothing heavy while the pen is down, on both editors: a stroke begun
@@ -792,6 +792,18 @@ stays a sleep.
   Flip is kept as the draft, written in a task of its own after the file's.
   `FLIPOPEN_PART=slices,tap,short,draft` and `FLIPOPEN_VIEW=desk|phone` run
   only those parts.
+- `verify_earlypen.py` — the pen is there as soon as the paper is
+  (`_skribl_early_pen.html`). The editor's own file is held back by a switch, a
+  real finger draws on the paper there is, and the file is let go: the line
+  shows as it is drawn, read off the screen; the pen has it as it comes, every
+  point where the finger went and at the moment the screen gave it, the one
+  picture laid on the other; a line still under the finger goes on; it is
+  recorded from the first press, saved by itself, undone and there after a
+  reload; the page gone before its pen has come, it is on the paper at the next
+  open, over a host's page for the door it was opened for and no other; two
+  fingers leave no line; and nothing is drawn where a drawing is on its way.
+  Pad, Flip and the Pad over a host's page. `EARLYPEN_PART=` runs only some of
+  it, and `EARLYPEN_ENGINE=webkit` asks the iPhone's engine.
 - `verify_padopen.py` — a long drawing opens in the Pad without a freeze (the
   posting mock's 2b; editor_draft.js padPaint and growBeforePaint). A
   60,000-point file opened through the Pad's own input is painted once

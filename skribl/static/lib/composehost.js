@@ -35,6 +35,8 @@
  * handed over, comes back and what came before it does not. With no key nothing
  * is kept. The keeping is the editor's, in its own address's storage: on
  * another origin than yours forget() cannot reach it, and keep() does nothing.
+ * (A line drawn there before the editor's own files have come, and the page then
+ * gone, is kept for that key too: it is said on the frame, data-skribl-for.)
  *
  * DRAWING BACK IN THREE TAPS (the Skribl site's Draw back, Done, Post: its
  * owner's 2A, Dec 11). A host that says the Post sheet's choices under the
@@ -201,10 +203,10 @@
     }
     /* The shape of what is about to be laid in, said on the frame for the editor
        to start in, its empty words held back (lib/chromefit.js coming): the
-       host's drawing, else what was kept. */
+       host's drawing, the one it will be drawn back on, else what was kept. */
     function coming() {
-      var ed = opts.editor || 'pad', c = payload && payloadEditor === ed ? payload.canvasSize : null, n = noted(ed);
-      return c ? [c.cssWidth, c.cssHeight, (payload.frames || []).length].join('x') : n ? n.shape : '';
+      var ed = opts.editor || 'pad', it = payload && payloadEditor === ed ? payload : under && under.payload, c = it && it.canvasSize, n = noted(ed);
+      return c ? [c.cssWidth, c.cssHeight, (it.frames || []).length].join('x') : n ? n.shape : '';
     }
     /* The editor can be shown: at once, or once what was kept is on its canvas
        (said by the editor, or given up on). */
@@ -290,8 +292,8 @@
       loads++;
       loaded = false;
       inside = door;
-      var shape = coming();
-      if (shape) frame.setAttribute('data-skribl-coming', shape); else frame.removeAttribute('data-skribl-coming');
+      /* ...and what it is for, for a line drawn before the editor's own files have come and the page then gone. */
+      [['coming', coming()], ['for', door]].forEach(function (q) { var k = 'data-skribl-' + q[0]; if (q[1]) frame.setAttribute(k, q[1]); else frame.removeAttribute(k); });
       current = at;
       frame.setAttribute('src', at);
     }

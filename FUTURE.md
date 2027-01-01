@@ -3203,6 +3203,12 @@ Later, when it's calm
     an outside audit's measure of the editors' files sent as about eight
     (6bi, its speed notes; our own "eight files" of Dec 20), and asked
     whether to stay: "Yes, stay on drawing first".
+    THE PEN FIRST OF ALL, BUILT Dec 31 (`_skribl_early_pen.html`; DECISIONS.md,
+    "The pen is there as soon as the paper is"): a line can be drawn from the
+    moment the paper shows, whatever is still on its way, so what is left here is
+    how soon the TOOLS are there, and no longer how soon anybody can draw. It
+    cost the page 1.5 KB, paid for by the input log (3.9 KB, one file), which
+    everybody's first open had been asking for and nobody's uses.
 34. X6 Blooby peeking from the empty places. GROWN INTO SIX MOMENTS, Dec 30,
     each the owner's Yes on "Where Blooby turns up"
     (https://claude.ai/artifact/U3qffSjvhAxGS4xF6KYBGE; DECISIONS.md, by that
@@ -3471,6 +3477,15 @@ THE CLIPS IN HOW IT WORKS ARE FILMED INSIDE BLOOBY, all of them, since Dec 30 (`
 are for> python3 harness/tools/make_help_clips.py <names>`, with nothing else running on the box, and each looked at before it goes in).
 THE COMES BUTTON, its word and its mark (the owner, Dec 29, 2:33 PM, with a close-up of it: "Next session, let's take a look at the  "comes" icon and text.  What does it do (text) and what icon would be better?"): it is Appear, and its mark is the way that is
 picked, since that evening ("A on the comes button"; DECISIONS.md, "The Comes button is Appear").
+WORDS AS THEIR OWN ART, TALKED THROUGH FIRST (the shelf's 13; one question at a time, from Dec 31). Asked "Should a Bloob be able to stand on its own, as a post with no drawing behind it?", with Cal's own answer, yes, and as easy to begin as a drawing is. THE OWNER, Dec 31, about 4:53 PM (kept on one line, as typed):
+"I like what you're doing and yes, a bloob should post without art behind it.  Also, you should be able to post bloob first, with art behind it.  Either way."
+SO: A POST HOLDS A DRAWING, A BLOOB, OR BOTH, AND WHERE IT HOLDS BOTH EITHER MAY BE THE SIDE PEOPLE MEET FIRST. It is what Dec 19 had put off ("right now .skribl has to exist before .bloob. Eventually maybe .bloobs would be first with .skribl not necessary"): the day has come. Cal's reading, until the owner says otherwise: "first" is which side is in front, the maker's pick; and a Bloob posted alone has a back like any paper's, which a drawing can be put on later.
+WHERE ONE IS BEGUN: A THIRD DOOR IN MAKE, beside Draw and Flip and the same size; it opens the paper on its words' side, ready to type, and the paper can be turned over and drawn on whenever its maker likes. (Asked "Shall a Bloob be a third door in Make, beside Draw and Flip?"; THE OWNER, about 4:57 PM: "Yes, a third door in Make".)
+WHICH SIDE IS IN FRONT: THE ONE YOU STARTED WITH, with a switch on the Post sheet, where its little picture shows what is in front, to change it. (Asked "When a post has both, shall the side you started with be in front, with a switch on the Post sheet to change it?"; THE OWNER, about 5:10 PM: "Yes".)
+ON HOME, BEFORE A TAP: ALREADY WRITTEN WHERE THE BLOOB IS IN FRONT, whole and there to read, and it writes itself out at a tap, as a drawing rests finished and plays. Where the drawing is in front it is as it is today: the drawing rests, and its words come by the name in its corner. (Asked "On Home, should a Bloob already be written, there to read, and write itself out when you tap it?"; THE OWNER, about 5:20 PM: "Already written if bloob is in front".)
+DRAWING BACK ON A BLOOB: YES, the same way as on a drawing. Their words lie faint under your pen; when it plays, their words write themselves and then your drawing draws itself around them; and whoever wrote it still says who can draw back. (Asked "Should somebody be able to draw back on a Bloob, with its words faint under their pen?"; THE OWNER, about 5:26 PM: "Yes".)
+IN THE GALLERY, BESIDE THE DRAWINGS, and it is a rule for all of it: TREAT BLOOBS LIKE ART. (Asked "Should Bloobs be in the Gallery, beside the drawings?"; THE OWNER, about 5:33 PM: "Yes, treat bloobs like art".) Cal's reading, until the owner says otherwise: wherever a drawing is made, kept, shown, watched, hearted, answered, reposted or found, a Bloob is too, with the same care and by the same hands (the Studio, a profile, Home, the Gallery, BloobToob, a link's page); a place that says only "drawing" is asked what it does with words; and where the two differ it is by what they are (words can be read, searched and heard), never by one being the lesser.
+STILL TO TALK THROUGH, one at a time, each with Cal's own answer: how tall a paper of words alone is (with pictures); a drawing put behind one that is posted already; and lyrics in time with a replay (after the rest).
 KEPT FOR ANOTHER DAY, by the owner's word ("don't totally scuttle the rest - some decent ideas we may come back too"): the flipbook, the wash, the violet light, the leaf, the scroll, the label, the note, two panels, the door, the walk. Every one of them works, on "Yes or no" (https://claude.ai/artifact/LPJW8ASs1jrZcps3QeisXr), and their source is on the branch
 `cal/lab-iphone-engine`, under harness/lab/museum: yes (all of them), pad, signed, own, more. THAT BRANCH IS NOT TO BE DELETED while they are kept.
 
@@ -4602,9 +4617,11 @@ Each is shown before anything is built, as anything else is.
    there could be a letter: draw them a hello, which only they see.
 4. THE BLINK, SHOWN AS IT IS FINISHED. In Let it blink, once your lines are
    drawn, the face opens and shuts its eyes once by itself, before you keep it.
-5. A LINE BEGUN TOO SOON IS KEPT. On a weak signal the paper is there half a
-   second before its pen is, and a line drawn then is no line. It could wait,
-   and be drawn as the pen comes. (30's own work: a faster first open.)
+5. A LINE BEGUN TOO SOON IS KEPT. BUILT Dec 31 (DECISIONS.md, "The pen is
+   there as soon as the paper is"), and more than kept: it is drawn, as it is
+   drawn, from the first moment there is a paper. It was written here that the
+   paper is there half a second before its pen; measured, it was one on a quick
+   phone, two on an ordinary one, four and more on a slow line.
 
 ## 7. The honest state
 

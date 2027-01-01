@@ -3047,8 +3047,10 @@ pad.addEventListener('pointermove', e=>{
   }
   if(window.SkriblInkPool && _kept.length) window.SkriblInkPool.moved();   // the pen moved: no pool yet
   // ONE render for the whole batch, not one per sample: painting is the
-  // expensive half and the frame is only shown once anyway.
-  render(); });
+  // expensive half and the frame is only shown once anyway. (And none for a
+  // move with another right behind it: what was drawn before this file came is
+  // given to it all at once, _skribl_early_pen.html.)
+  if(!e.more) render(); });
 function endStroke(){
   if(reposActive){ reposActive=false; refreshAllThumbs(); scheduleSave(); return; }
   if(!drawing) return;
@@ -13916,6 +13918,10 @@ if (window.SkriblTooltip) window.SkriblTooltip.init();
 // The paint-target seg and the drawer's seg pills: lib/painttarget.js.
 
 
+
+// THE PEN IS HERE: what was drawn while the page was still bringing it is given to the page now, press by press and at its own
+// times (_skribl_early_pen.html, the Pad's and this one's).
+if (window.SkriblEarly) window.SkriblEarly();
 
 /* ---------- boot marker: the last statement in this file --------------------
    Its only job is to prove that this file reached its end. flip.js and app.js

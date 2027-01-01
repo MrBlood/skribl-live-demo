@@ -468,8 +468,8 @@
     {% with kind='pad' %}{% include 'skribl/_skribl_image_drawer.html' %}{% endwith %}
   </div>
 
-  {# The canvas laid out before anything paints (the calm open, part 2). #}
-  {% if not letters %}{% with kind='pad' %}{% include 'skribl/_skribl_fit_early.html' %}{% endwith %}{% endif %}
+  {# The canvas laid out before anything paints (the calm open, part 2), and a pen on it from then on. #}
+  {% if not letters %}{% with kind='pad' %}{% include 'skribl/_skribl_fit_early.html' %}{% if not (tune or rewrap or reedit) %}{% include 'skribl/_skribl_early_pen.html' %}{% endif %}{% endwith %}{% endif %}
 </div>
 
   <script nonce="{{ csp_nonce }}">
@@ -615,8 +615,8 @@
   <script src="{{ skribl_asset('lib/recoverykey.js') }}" defer></script>
   <script src="{{ skribl_asset('lib/pinchgesture.js') }}" defer></script>
   <script src="{{ skribl_asset('lib/lostlift.js') }}" defer></script>
-  {# lib/inputlog.js: what the screen said, only with ?inputlog in the address. #}
-  <script src="{{ skribl_asset('lib/inputlog.js') }}" defer></script>
+  {# lib/inputlog.js: what the screen said, for a bug only a phone shows. Asked for only with ?inputlog in the address: nobody else waits for it. #}
+  {% if 'inputlog' in request.args %}<script src="{{ skribl_asset('lib/inputlog.js') }}" defer></script>{% endif %}
   {# lib/canvaszoom.js: the magnifier, one implementation for both editors (v315). #}
   <script src="{{ skribl_asset('lib/canvaszoom.js') }}" defer></script>
   {# lib/dragtrack.js: the music trim drags' mouse/touch/touchcancel plumbing, once (v315). #}

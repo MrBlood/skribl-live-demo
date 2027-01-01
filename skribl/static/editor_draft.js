@@ -1939,6 +1939,8 @@ if (window.SkriblKeep) window.SkriblKeep.attach({
   // the switch) save themselves: lib/musicdrawer.js calls this when each lands.
   // The strip's own mouseup and touchend here missed a drag let go past it.
   document.querySelectorAll('.photo-fit-btn').forEach(b => b.addEventListener('click', scheduleAutosave));
+  // A line drawn before this file had come is kept as any other is: its lift was heard by nobody here.
+  if (!saved && strokes.length) scheduleAutosave();
 })();
 
 
