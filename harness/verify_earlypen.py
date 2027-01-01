@@ -35,7 +35,7 @@ AND THE BAR WITH IT (the same evening):
 THE FINGER is a real one (touch input through the browser's own protocol), and what shows is read off the screen's pixels, never off a
 rect. Pad, Flip and the Pad in a host's page alike.
 
-EARLYPEN_PART=shows,ground,time,under,drawing,gone,doors,pinch,coming,brushes,bar,press,waits runs only those parts (for its breaks).
+EARLYPEN_PART=shows,ground,time,under,drawing,gone,doors,pinch,coming,brushes,bar,press,deskpress,waits runs only those parts (for its breaks).
 EARLYPEN_ENGINE=webkit asks the iPhone's engine (on GitHub's machines: this box has none), where the hand is a mouse's: two fingers and a
 stylus are Chromium's protocol's to make, and those rows are left out and said so.
 """
@@ -705,26 +705,29 @@ with sync_playwright() as p:
             check(f"{name}: a brush held from last time, and the nib is dipped in it from the first frame; watercolor's is dry until its paint is known, and never violet",
                   apart["marker"] <= 30 and apart["pencil"] <= 40 and apart["airbrush"] <= 260 and dry == [0, 0], f"{apart} dots apart; violet in watercolor's: {dry}")
 
-    if part("press"):
+    if part("press") or part("deskpress"):
         BUTTONS = """(bars) => { const out = []; for (const e of document.querySelectorAll(bars)) { const r = e.getBoundingClientRect();
           if (e.disabled || r.width < 12 || r.top < 0 || r.bottom > innerHeight) continue; const x = r.left + r.width / 2, y = r.top + r.height / 2, t = document.elementFromPoint(x, y);
           if (t && (t === e || e.contains(t))) out.push([e.id || e.getAttribute('data-side') || e.getAttribute('aria-label') || e.textContent.trim(), x, y]); } return out; }"""
-        BARS = {"the Pad": ".header button, .toolbar button", "Flip": ".header button, .flip-tools button, .strip-wrap button"}
-        for name, bars in BARS.items():
-            print(f"\n{name}: a button pressed before it can answer")
-            c, pg, held, f, errs = opened(b, name)
+        # (On a computer, what a phone has not: the tabs down the side, and what the row has there alone.)
+        BARS = [("the Pad", "a phone", PHONE, ".header button, .toolbar button"), ("Flip", "a phone", PHONE, ".header button, .flip-tools button, .strip-wrap button"),
+                ("the Pad", "a desk", DESK, ".side-tabs button, #magnifyBtn, #drawFullBtn"), ("Flip", "a desk", DESK, ".side-tabs button, #magnifyBtn, #drawFullBtn")]
+        for name, where, view, bars in (q for q in BARS if part("press" if q[2] is PHONE else "deskpress")):
+            print(f"\n{name}, {where}: a button pressed before it can answer")
+            press = (lambda pg, x, y: pg.touchscreen.tap(x, y)) if view is PHONE else (lambda pg, x, y: pg.mouse.click(x, y))
+            c, pg, held, f, errs = opened(b, name, view=view)
             names = [n for n, _x, _y in pg.evaluate(BUTTONS, bars)]
             c.close()
             apart, flat, n, kept = [], [], 0, 0
             for what in names:
                 ends = []
                 for early in (True, False):
-                    c, pg, held, f, errs = opened(b, name, hold=early, kept=[["skribl_hints", "off"]])
+                    c, pg, held, f, errs = opened(b, name, hold=early, view=view, kept=[["skribl_hints", "off"]])
                     if not early:
                         pen_here(pg, name)
                         pg.wait_for_timeout(250)
                     it = next(q for q in pg.evaluate(BUTTONS, bars) if q[0] == what)
-                    pg.touchscreen.tap(it[1], it[2])
+                    press(pg, it[1], it[2])
                     if early:
                         pg.wait_for_timeout(150)          # (past the look a finger's own press has)
                         look = pg.evaluate("() => { const t = document.querySelectorAll('.kept-press'); return [t.length, t[0] ? getComputedStyle(t[0]).filter : '', t[0] ? t[0].id || t[0].getAttribute('data-side') || t[0].getAttribute('aria-label') || t[0].textContent.trim() : '']; }")
@@ -741,8 +744,8 @@ with sync_playwright() as p:
                 n += 1
                 if ends[0] != ends[1]:
                     apart.append([what, sorted(set(ends[0]) ^ set(ends[1]))[:6]])
-            check(f"{name}: each of its buttons, pressed as the paper shows, ends where the same press ends once everything is there", n >= 6 and not apart, f"{n} of them: {names}; {apart[:4]}")
-            check(f"{name}: ...and those with nobody to answer yet look pressed until there is", n >= 6 and kept >= n - 2 and not flat, f"{kept} of {n}; {flat[:4]}")      # (the pill and the fan have files that come early)
+            check(f"{name}, {where}: each of its buttons, pressed as the paper shows, ends where the same press ends once everything is there", n >= (8 if view is PHONE else 5) and not apart, f"{n} of them: {names}; {apart[:4]}")
+            check(f"{name}, {where}: ...and those with nobody to answer yet look pressed until there is", n >= 5 and kept >= n - 2 and not flat, f"{kept} of {n}; {flat[:4]}")      # (the pill and the fan have files that come early)
 
     if part("waits"):
         print("\nThe last thing touched wins, and nobody is answered twice")

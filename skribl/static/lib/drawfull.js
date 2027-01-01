@@ -45,7 +45,8 @@
 
     sync(false);
     btn.hidden = false;
-    btn.addEventListener('click', full.toggle);
+    // (Said to be answered: nothing in the page changes until the browser has said yes, and a press nobody answered is pressed again, _skribl_early_press.html.)
+    btn.addEventListener('click', function (e) { e.preventDefault(); full.toggle(e); });
     return full;
   }
 

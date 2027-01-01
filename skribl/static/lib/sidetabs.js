@@ -100,8 +100,6 @@
     root.addEventListener('pointermove', function (e) { var on = !!level(e); if (on !== (root.style.cursor === 'pointer')) root.style.cursor = on ? 'pointer' : ''; }, { passive: true });
     [].forEach.call(el.querySelectorAll('[data-mirrors]'), mirror);
     new MutationObserver(function () { if (doc.body.classList.contains('on-bloob')) icons(); }).observe(doc.body, { attributes: true, attributeFilter: ['class'] });
-    // (A press from before this file came, once the rest of the page's have: Text's is one of them.)
-    if (el.sdEarly) { var go = function () { var t = el.sdEarly; el.sdEarly = null; if (t) press(t); }; if (doc.readyState === 'loading' || doc.readyState === 'interactive') doc.addEventListener('DOMContentLoaded', go, { once: true }); else go(); }
   }
   global.SkriblSideTabs = { attach: attach };
 })(window);
