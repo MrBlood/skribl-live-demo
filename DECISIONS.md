@@ -82882,3 +82882,19 @@ WHAT WAS FOUND, AND MENDED BEFORE ANYBODY MET IT:
 NOT DONE, and for another day: what rises at a Bloob's end (Watch again, Draw back), as at a drawing's. Made and looked at: good over a short one, and over a long one it lies on the last line, which is what somebody has just been reading. Kept as a patch on `cal/lab-iphone-engine` (harness/lab/bloob-back).
 
 LEARNED: A THING THAT GIVES THE SERVER WORK IT NEVER HAD IS ASKED FOR ITS WORST CASE, not its usual one. The usual one is two thousand points.
+
+## After v331 -- Each song kept once: somewhere to keep it (Jan 1, 9 to about 11 AM; THE OWNER: "Yes", about 8:55, to "Shall I make Blooby keep each song once, right after drawing back on a Bloob?")
+
+THE FIRST OF TWO HALVES, AND NOBODY SEES IT. A song can have a row of its own now, named by what is in it, and a drawing names its song instead of holding it (`skribl/storage.py` DatabaseStore, `skribl_songs`). Nothing is put there yet: this is the version the second half can go back to. FUTURE.md 6bq has the whole of it, with what is left.
+
+WHY TWO. Once a drawing only names its song, a version of Blooby that doesn't know the songs' table plays it silent. So the one that knows the table goes in first and stands a while, and the one that fills it after.
+
+CAL'S PICKS, none of them anything they would see:
+- IN THE DATABASE AND NOT IN A FOLDER OR A BUCKET. Skribl could do the other two already, for other sites. Blooby's server has no folder that stays, and a bucket is a bill. AND IT IS BETTER FOR BEING THERE: a song is written in the very moment its drawing is, so neither is ever there without the other; the other two need a reservation before and a sweep after.
+- A SONG GOES WITH THE LAST DRAWING IT IS IN, at once. What somebody takes back is taken back.
+- SONGS AND NOTHING ELSE. A photo stays in its drawing.
+- WHO MAY HEAR ONE: whoever may see a drawing it is in. The same question a drawing's own address asks, and it was there already.
+- KEPT BY THE PHONE THAT HEARD IT, and asked about at every play; sent again only if it is no longer there to send. One only its maker may hear is kept by nobody, as a picture is.
+
+WHAT WAS FOUND: SOMEBODY TAKING BACK THE LAST DRAWING WITH A SONG, IN THE VERY MOMENT SOMEBODY ELSE POSTS IT. Asked in one question, "delete it if nobody has it", PostgreSQL answers from before the other's post and the song is gone under it. So its row is taken first, which waits for them, and only then is it asked. Made to happen both ways round on a PostgreSQL 16 here (`verify_songsonce` 4), and red with the one question.
+

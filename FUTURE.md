@@ -4713,6 +4713,34 @@ place. TO SHOW FIRST, with pictures: where the switch stands (Cal's pick: in the
 it is called; where a drawer opens when it comes from underneath; and both
 editors, light and dark, on a wide window and one that is only just wide enough.
 
+## 6bq. Each song kept once (the owner's "Yes", Jan 1, about 8:55 AM)
+
+THE QUESTION THEY SAID YES TO, as it was put at 8:51 AM: "Each song kept once, if you say yes. Music is the biggest thing in your database, 219 of 362 MB, and today the same song under three drawings is kept three times. My answer is yes." and "Shall I make Blooby keep each song once, right after drawing back on a Bloob?" WHERE IT CAME FROM: their own picture of the Room card, 7:16 AM: 75 drawings with music 219 MB; other drawings and photos 105; pictures for Home and the Gallery 15; drafts 6.4; everything else 16; six people, fifty drawings posted. (Seventy-five with a song and fifty posted: the rest are draw-backs, earlier versions and drafts, which is where the copies are.)
+
+THE FIRST HALF IS BUILT (Jan 1, the morning; DECISIONS.md, "Each song kept once: somewhere to keep it"): the table, the way in and out of it, and who may hear one. NOTHING IS PUT THERE YET: that is the second half, one word in `app.py` (`SKRIBL_SONGS_ONCE`), and the older ones.
+
+READ OFF THE CODE FIRST (9 AM), for whoever wonders why it is as it is:
+- WHERE A SONG IS NOW: inside its drawing (`payload_json`, `music.data`), as base64, a third larger than the sound; and where somebody chose a part of it, that part as WAV (`lib/audioloop.js`, `editor_post.js`), some 3 MB. A draw-back carries the song of what it answers (`social/drawback.py` join), Post again and a changed post carry their own: a whole copy each time.
+- HALF OF THIS IS BUILT, FOR OTHER SITES. Skribl can keep a drawing's media beside it, named by what is in it, so each is there once (`skribl/storage.py` `MediaStore`: a folder, or a bucket), handed out at `/media/<key>` to whoever may see one of the posts it is in (`skribl_post_media`; `routes.py` media), and moved out of older drawings by `backfill_media`. Sixteen suites know it. BLOOBY HAS NEVER USED IT: its server has no folder that stays, and a bucket would be a new bill. So what was written is A THIRD STORE, THE DATABASE ITSELF: one table, a row a song (its key, its bytes, when it was last put away), and the same interface.
+- THE PLAYERS TAKE AN ADDRESS ALREADY: both ask for a song with `fetch(music.data)` (`inlineplayer.js` startAudio, `app.js` loadSkribl), and `verify_externalised` holds a link's page to it, sound and all. What has never been tried is BLOOBY'S OWN PAGES with one: its feed, Make, draw-backs, letters, the Studio.
+- AND IT IS THE QUICKER WAY TO WATCH, which is worth as much as the room. Today nothing of a drawing with a song is there until all 3 MB of it are, for Play, for Draw back's faint lines, for an edit. With an address the lines are there at once and the song comes beside them.
+
+CAL'S PICKS, to be said to the owner where they would see them, and otherwise his to answer for:
+1. SONGS ONLY. Photos stay as they are (the next biggest, 105 MB with the other drawings): a card's picture and a link's are their own question.
+2. PLAY WAITS FOR THE SONG, as it does today, so the hand and the music start together. Nothing else waits for it.
+3. TWO RELEASES, so that going back to the one before loses nobody's song: first one that can read a song from its table and puts none there, and a day later the one that does. Rehearsed both ways (`harness/tools/rehearse.py`), and read cold by a helper: it is a change to where what people made lives (WORKING-AGREEMENTS, "A change to where things live").
+4. THE OLDER ONES ARE MOVED A FEW AT A TIME, by a button on the owner's own Room card that says how many are left and what it has just done. Nothing is moved in a migration (v309's lesson: `Procfile` runs it before the server starts), and the live site has no other way in. SHOWN FIRST, in pictures.
+5. A SONG GOES WITH THE LAST POST IT IS IN, in the same moment: no sweep runs on the live site, and what somebody takes back is taken back.
+
+WHAT COULD GO WRONG, each to be made to happen before it is believed:
+- (Made to happen, and right: `verify_songsonce` 5.) WHO MAY HEAR ONE BY ITS ADDRESS. `/media` asks the question a drawing's own address asks (`visible_to`, and Blooby's rule with it: across a block, a letter's two and nobody else; `app.py` _deny_blocked), of each post the song is in, and one yes is enough.
+- A SONG CARRIED FROM ONE DRAWING INTO THE NEXT, in every place that does it: Edit post (`creation.py` `_carried_media` takes an address back only on an edit), Post again, Draw back, a letter written back, Keep drawing, Your drafts, a .skribl, the video. Each must hand on the sound, or an address that is its own; never one that stops when the first post goes. Flip takes only data for its song (`flip.js` musicData), a gift's tune too (`lib/wrappaper.js`, `lib/drawpaper.js`).
+- WITH NO SIGNAL, and with the phone's service worker. (A song played ten times is asked about ten times and sent once: done.)
+- (Done: the Room card counts a song where it is.) THE BIG NUMBER MAY NOT GO DOWN: PostgreSQL keeps the room it has been given and fills it again, so 362 MB stops growing, and shrinks only when the table is written anew (`VACUUM FULL`, which holds it for some seconds). To be said to the owner before they press anything.
+- OLD CODE AND NEW AT ONCE, for the minute of a deploy.
+
+MEASURE FIRST, and give the owner the numbers: how long a drawing with a song takes to begin on a phone's signal, now and with an address; and how many of the seventy-five are the same song (the button can say it before it moves one).
+
 ## 7. The honest state
 
 The tool is good. It is better than it needs to be for a demo and not yet enough
