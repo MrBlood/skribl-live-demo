@@ -116,7 +116,13 @@ with sync_playwright() as pw:
         s.pg.evaluate("() => { HOLD = true; }")
         s.press()
         s.until("!!E.querySelector('.skribl-lift')")
-        on(s, 1700)      # (it is all but night, and not a word is written: most of them are out)
+        # ITS BOX'S GROUND KEEPS TIME WITH IT: how far its color is, at seventeen moments on the way, from the sky's at that one.
+        late = []
+        for _ in range(17):
+            on(s, 100)
+            late.append(s.run("""() => { const k = S[S.length - 1][1], num = (t) => [...t.matchAll(/rgb\\((\\d+), ?(\\d+), ?(\\d+)\\)/g)].flatMap((m) => m.slice(1).map(Number)),
+              a = num(E.style.backgroundImage), b = num(SkriblWays.evening.edge(k, SkriblInkLift.own.rgba(LIFTS[LIFTS.length - 1].ground))); return [+k.toFixed(3), !b.length ? a.length : a.length !== b.length ? 255 : Math.max(...a.map((v, i) => Math.abs(v - b[i])))]; }"""))
+        # (It is all but night, and not a word is written: most of the stars are out.)
         lit = s.run(STARS, ".skribl-lift canvas", 0)
         s.pg.evaluate("() => letGo()")
         s.lands("bloob")
@@ -131,6 +137,7 @@ with sync_playwright() as pw:
           return out; }""")
         s.press("skribl")
         check("...and its box's own edge is the sky beside it at every hour", all(max(v) <= 12 for v in edge.values()) and s.run("() => E.style.backgroundImage + E.style.borderColor") == "", json.dumps(edge))
+        check("...and keeps time with it on the way", late[-1][0] > late[0][0] + .3 and max(v for _k, v in late) <= 30, json.dumps(late))
         check("...a star comes out for each line of the writing, and goes out as it is written: none is left at the end", lit > .6 and gone < 60, json.dumps([lit, gone]))
         s.close()
         fine, own = at_scale(pw, 2, rows.engine)
