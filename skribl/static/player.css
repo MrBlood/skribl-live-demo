@@ -800,16 +800,16 @@ button, [role="button"], [role="switch"], [role="tab"], label {
   /* Matches the 24px Flip's fitPad() reserves. Without it the canvas presses
      against the column edge on a narrow screen -- and with the canvas's 2px
      ring, the ring sits flush against the app border.
-     22px TOP, same number and same reason as Flip's stage: the two drawer
-     shells above this area (name, tune) each tuck under the header with a
-     -10px margin, pulling the canvas up 20px -- more than the header's 12px
-     bottom margin gives back. On desktop the canvas usually has slack; on a
-     tall phone the 9:16 preset fills the area exactly and the canvas slides
-     UNDER the floating header.
+     8px TOP, the room the dock leaves under the paper (it was 22 while a tab
+     stood on the paper's edge; above). The two drawer shells above this area
+     (name, tune) each tuck under the header with a -10px margin, pulling the
+     canvas up 20px against the header's own 12: on a tall phone, where the
+     9:16 preset fills the area exactly, it is this that keeps the canvas from
+     sliding UNDER the floating header.
      layoutEditorCanvas() and the boot best-fit both derive available space
      from this computed padding, so the canvas pays with a few px of scale,
      never overflow. */
-  padding: 22px 12px 0;
+  padding: 8px 12px 0;
   box-sizing: border-box;
 }
 /* In the player the wrap sizes/centers itself (see body.player-mode rules), so

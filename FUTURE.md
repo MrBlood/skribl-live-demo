@@ -3481,7 +3481,7 @@ BEFORE THE FIRST LINE OF IT (read off the code, Dec 27, and Cal's thinking while
 - THE TAKE: Bloob pressed while the Pad is recording. The time spent writing must not be a hole in the drawing's replay.
 - NOT WHERE A DRAWING IS MADE FOR SOMETHING ELSE, to begin with: a draw-back, a letter, a wrapping paper, a gift's tune, Your hand.
 - THE PAD'S SIDE, READ OFF ITS CODE (Dec 27, for whoever builds step 1):
-  - The tab is `_skribl_mode_tab.html`, inside `.canvas-area` beside the frame, placed by `lib/modetab.js` (`verify_hello` holds it). Two real buttons there
+  - (GONE SINCE: the pill took the two tabs' place on Dec 28, and the owner had the one tab taken off on Jan 1. As it was:) The tab is a partial of its own, inside `.canvas-area` beside the frame, placed by a script of its own (`verify_hello` holds it). Two real buttons there
     only on the Pad's OWN page: not `compose`, `face`, `paper`, `tune`, `letters`, `rewrap` or `reedit`, which keep the one tab as it is. The bigger tabs want
     `.canvas-area`'s top padding at 34 (it is 22); the fit reads it, early and late.
   - The words' paper is a child of `.canvas-wrap` over `#zoomLayer`, so it is the frame's size, corners and clip for nothing; the glide moves both by

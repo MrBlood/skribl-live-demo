@@ -579,47 +579,13 @@ body.canvas-wide .app { background: transparent; border-left-color: transparent;
    icon this used to fall back to was removed with the wordmark reduction: the
    host site is already branded, so the header only names the MODE. */
 .brand > span { white-space: nowrap; display: flex; align-items: center; }
-/* THE MODE ON A TAB, SITTING ON THE PAPER (the owner's idea and pick, Dec 23, from the mock "PAD and FLIP as a
-   tab on the paper": "I like b but does it have to hover above canvas so far?", then "I picked b -on the
-   paper"). The mode's word was written by the signature's own pen (v270), then stood in a box of the accent
-   purple beside the mark (Dec 19). Now the bar says the brand and the paper says which paper it is: PAD or
-   FLIP on a small tab in the paper's own colour, wearing the paper's own edge, its foot the paper's own edge
-   line. The markup is _skribl_mode_tab.html; lib/modetab.js says where it stands (pinned on a phone, centred
-   on the paper on anything wider, always on whole pixels) and gives it the paper's colour (--tab-fill), the
-   frame's own ring (--tab-line) and an ink that reads on that ground (--tab-ink: never under 4.5 to 1).
-   ITS SIZE: 70 by 17 on a phone, 78 by 19 on anything wider; the word 10.75px and 12px, 700, never 10px or
-   under (A11Y 20). THE WORD STANDS ON A WHOLE PIXEL: its capitals are trimmed to their own height (text-box)
-   and their foot, the baseline, is 4px over the tab's foot (5 on anything wider), where the pack drew it. A
-   browser paints a word's baseline on a whole pixel whatever the layout says: centred by its capitals'
-   height, the word sat a third of a pixel lower in one face than in another (Liberation Sans against Inter,
-   found by the check's first run in CI's face); stood on a whole pixel it is painted where it is laid out,
-   in every face. The tracking's last space is taken back, so it is centred across. ITS LINE is twice the edge and cut to the tab's own shape (the
-   clip in the markup), which leaves the inner half on the fill: an inset line one screen pixel wide, as the
-   frame's own ring is; none along its foot, where the frame's line runs.
-   IT TAKES NO TAP (pointer-events) AND IS NEVER IN THE DRAWING (a sibling of the frame). It steps aside by
-   fading (.away); where motion is not wanted the page's one Reduce Motion rule makes that at once (the
-   transition is written here plainly, with no media block of its own: every such block ships to the player's
-   stylesheet, which never shows the tab). */
-.mode-tab { position: absolute; z-index: 1; left: 0; top: 0; display: block; width: 70px; height: 17px; line-height: 0;
-  pointer-events: none; -webkit-user-select: none; user-select: none; opacity: 1; transition: opacity .16s ease; }
-.mode-tab[hidden], body.player-mode .mode-tab { display: none; }
-.mode-tab.away { opacity: 0; }
-.mode-tab svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.mode-tab-fill { fill: var(--tab-fill, transparent); }
-.mode-tab-line { fill: none; stroke: var(--tab-line, transparent); stroke-width: calc(2 * var(--edge, 1px)); vector-effect: non-scaling-stroke; }
-.mode-tab-word { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center; box-sizing: border-box;
-  padding-bottom: 4px; font-weight: 700; font-size: 10.75px; line-height: 1; letter-spacing: .104em; color: var(--tab-ink, currentColor); }
-.mode-tab-word > span { display: block; margin-right: -.104em; text-box: trim-both cap alphabetic; }
-@media (min-width: 641px) {
-  .mode-tab { width: 78px; height: 19px; }
-  .mode-tab-word { font-size: 12px; padding-bottom: 5px; }
-}
-/* WHERE A DRAWING HAS A BACK (FUTURE.md 6az) the pill in the bar says which side is up (sidepill.css), and nothing stands on the paper: so it starts right
-   under the bar, with the room above it that the dock leaves under it, on a phone and a desk alike. The row's own padding, which both fits read. */
-:is(.canvas-area, .flip-stage).has-sides { padding-top: 8px; }
+/* NOTHING STANDS ON THE PAPER'S EDGE. Where a drawing has a back (FUTURE.md 6az) the pill in the bar says which side is up (sidepill.css); where it has one
+   side (a draw-back, a face, a wrapping paper, a comment's drawing, Your hand) nobody has to be told which paper it is: a small PAD or FLIP stood there from
+   Dec 23, and was taken off on Jan 1 (the owner: "Why is there a folder tab on the canvas?", and "Yes" to taking it off everywhere it was left). So the paper
+   starts right under the bar, with the room above it that the dock leaves under it, on a phone and a desk alike: .canvas-area's own padding and .flip-stage's,
+   which both fits read. */
 @media (max-width: 640px) {
-  .flip-stage.has-sides { padding-top: 13px; }      /* (a phone's Flip has less air under its bar, and the paper keeps clear of the bar's own box) */
-  /* What opens under that bar is drawn 5px lower, so its edge clears the pill by 4px as the Pad's does. Drawn, not laid: the paper's room, and so its shape, stays what it is. */
+  /* What opens under a phone's Flip's bar is drawn 5px lower where the pill is in it, so its edge clears the pill by 4px as the Pad's does. Drawn, not laid: the paper's room, and so its shape, stays what it is. */
   .flip-app .header:has(.side-pill) ~ :is(.tune-shell, .name-shell) { position: relative; top: 5px; }
 }
 .post-bloob { margin: 0; font-size: 14px; line-height: 1.35; text-align: center; color: var(--text-secondary); }
@@ -1038,16 +1004,16 @@ body.stroking .rec-bars i { animation-play-state: running; }
   /* Matches the 24px Flip's fitPad() reserves. Without it the canvas presses
      against the column edge on a narrow screen -- and with the canvas's 2px
      ring, the ring sits flush against the app border.
-     22px TOP, same number and same reason as Flip's stage: the two drawer
-     shells above this area (name, tune) each tuck under the header with a
-     -10px margin, pulling the canvas up 20px -- more than the header's 12px
-     bottom margin gives back. On desktop the canvas usually has slack; on a
-     tall phone the 9:16 preset fills the area exactly and the canvas slides
-     UNDER the floating header.
+     8px TOP, the room the dock leaves under the paper (it was 22 while a tab
+     stood on the paper's edge; above). The two drawer shells above this area
+     (name, tune) each tuck under the header with a -10px margin, pulling the
+     canvas up 20px against the header's own 12: on a tall phone, where the
+     9:16 preset fills the area exactly, it is this that keeps the canvas from
+     sliding UNDER the floating header.
      layoutEditorCanvas() and the boot best-fit both derive available space
      from this computed padding, so the canvas pays with a few px of scale,
      never overflow. */
-  padding: 22px 12px 0;
+  padding: 8px 12px 0;
   box-sizing: border-box;
 }
 /* In the player the wrap sizes/centers itself (see body.player-mode rules), so

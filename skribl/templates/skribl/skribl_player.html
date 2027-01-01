@@ -110,7 +110,7 @@
   {%- set theirs = " data-files=\"" ~ skribl_asset("inlineplayer.js") ~ " " ~ skribl_asset("lib/bloobwatch.js") ~ "\"" ~ (" data-wrapped" if bloob_wrapped else "") ~ (" data-flip" if post_kind == "flip" else "")
       ~ " data-hold='<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><rect x=\"6\" y=\"5\" width=\"4\" height=\"14\" rx=\"1\"/><rect x=\"14\" y=\"5\" width=\"4\" height=\"14\" rx=\"1\"/></svg>'" %}
   {%- set words = url_for(".skribl_bloob", public_id=public_id) %}
-  {%- from 'skribl/_skribl_mode_tab.html' import paper_tabs %}{% from 'skribl/_skribl_inline_player.html' import skribl_name, words_box %}
+  {%- from 'skribl/_skribl_paper_tabs.html' import paper_tabs %}{% from 'skribl/_skribl_inline_player.html' import skribl_name, words_box %}
   {%- set back %}<template>{{ words_box(bloob_front == 'alone') }}
   <div class="skribl-inline-line two-line"><div class="skribl-inline-scrub player-progress rl-scrub" aria-label="Scrub"></div><div class="player-time" aria-hidden="true"><span>0:00</span><span>0:00</span></div><div class="skribl-inline-say"></div></div></template>{% endset %}
   {%- set theirs = theirs ~ (" data-front" if bloob_front else "") %}

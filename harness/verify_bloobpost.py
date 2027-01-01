@@ -283,7 +283,7 @@ def pad(**more):
 
 
 LOOK = {"style": "print", "size": 0.06, "weight": 4, "speed": 8, "ink": None, "align": "center", "his": {"line": None, "edge": None}, "rim": {"line": None, "edge": None}}
-TABS = """() => { const t = document.getElementById('sidePill') || document.getElementById('modeTab'); return { two: t.id === 'sidePill', words: [...t.querySelectorAll('.sp-side')].map((x) => x.textContent.trim()),
+TABS = """() => { const t = document.getElementById('sidePill'); return { two: !!t, words: [...document.querySelectorAll('#sidePill .sp-side')].map((x) => x.textContent.trim()),
   goes: bloob.goes, keeps: !!document.getElementById('postItsBloob'), at: location.search }; }"""
 
 

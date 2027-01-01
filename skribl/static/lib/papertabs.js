@@ -1,6 +1,6 @@
 /* THE TWO TABS OF A PAPER: a drawing on one side, its words, its Bloob, on the other (FUTURE.md 6az; the owner's yes to them
- * drawn, Dec 27). Their shape, their ink, and the glide from one to the other, for whatever has such a paper: the Pad and Flip
- * (lib/modetab.js stands them on the frame, lib/bloobside.js turns it over) and the Post sheet's picture (lib/postsheet.js).
+ * drawn, Dec 27). Their shape, their ink, and the glide from one to the other, for whatever has such a paper and no maker's name on it: a post
+ * (lib/twosides.js), the page a link opens (lib/linksides.js) and the Post sheet's picture (lib/postsheet.js).
  * What they look like is styles.css's (TWO TABS).
  *
  *   SkriblPaperTabs.cut(tabs, deep) each `.mode-side` in `tabs` as wide as the wider word asks, and its shape cut to it; `deep`: how wide the paper's own

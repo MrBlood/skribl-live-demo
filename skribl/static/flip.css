@@ -196,15 +196,16 @@
      desktop widths, more as the viewport narrows — pushed .app past 100vh and
      produced a whole-page scrollbar over ~32px. The canvas keeps its aspect
      ratio, so shrinking the stage costs empty space first.
-     22px top, not 6: since v269 the canvas opens at the largest preset that
-     fits, so it genuinely fills the stage and this padding is the ONLY air
-     between the frame and the floating header above it — and the two drawer
-     shells above the stage each tuck under the header with a -10px margin,
-     pulling the stage up 20px. Net minimum air at exact fit: 22 - 20 + the
-     header's 12px bottom margin = 14px; at 6px the frame actually TOUCHED the
-     header's pill. fitPad() derives its reserve from this computed padding,
-     so the canvas pays for the air with a few px of scale, never overflow. */
-  .flip-stage { flex: 1 1 auto; flex-basis: 52vh; display: flex; align-items: center; justify-content: center; min-height: 0; padding: 22px 12px 0; position: relative; }
+     8px top, 13 on a phone (it was 22 while a tab stood on the page's edge;
+     styles.css, NOTHING STANDS ON THE PAPER'S EDGE): since v269 the canvas
+     opens at the largest preset that fits, so it genuinely fills the stage and
+     this padding is the ONLY air between the frame and the floating header
+     above it, whose drawer shells pull the stage up. A phone's Flip has less
+     air under its bar, and the paper keeps clear of the bar's own box. fitPad()
+     derives its reserve from this computed padding, so the canvas pays for the
+     air with a few px of scale, never overflow. */
+  .flip-stage { flex: 1 1 auto; flex-basis: 52vh; display: flex; align-items: center; justify-content: center; min-height: 0; padding: 8px 12px 0; position: relative; }
+  @media (max-width: 640px) { .flip-stage { padding-top: 13px; } }
   /* --canvas-drop: the Pad's close shadow, falling on the page (styles.css,
      THE EDGE IS A LINE). */
   .flip-wrap { position: relative; line-height: 0; overflow: hidden; border-radius: var(--r-frame); box-shadow: var(--canvas-drop); }

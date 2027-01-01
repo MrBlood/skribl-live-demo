@@ -370,9 +370,8 @@ def settle(page, ms):
         page.wait_for_timeout(min(25, max(1, left)))
 
 
-# An editor's page is up: its own files have run, and it says which side of its paper is up, in the bar (the pill, where the paper has two), or on the
-# paper's one tab where it has one. For `wait_for_function`, a page's or a frame's.
-EDITOR_UP = "() => !!window.__skriblBoot && (!!document.getElementById('sidePill') || !(document.getElementById('modeTab') || { hidden: true }).hidden)"
+# An editor's page is up: its own files have run, and its bar is whole (the pill, where the paper has two sides; the words' own face, where it has one). For `wait_for_function`, a page's or a frame's.
+EDITOR_UP = "() => { const b = window.__skriblBoot; return !!b && (!!document.getElementById('sidePill') || !!(b.pad || b.flip) && document.fonts.status === 'loaded'); }"
 
 
 def tune(page, open=None):

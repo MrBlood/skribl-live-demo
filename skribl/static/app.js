@@ -2433,8 +2433,8 @@ if (playScrub) {
     // Record is already icon-only by then (the `:has(#playWrap)` rule) and
     // Post's word is the primary action's name.
     // (The MODE was shed here too, a 'tag-collapsed' step, while it stood in the
-    // lockup: its ~55px went before any second label. It is on a tab on the paper
-    // since Dec 23, lib/modetab.js, and takes no room on the bar.)
+    // lockup: its ~55px went before any second label. It has taken no room on the
+    // bar since Dec 23.)
     // IN THE DRAW ON IT LAYER POST'S WORDS ARE KEPT BEFORE THE MARK (the
     // owner's A, Dec 3): "Use this paper" is the only thing saying how the
     // paper is finished, and the layer's pill names the surface under the
