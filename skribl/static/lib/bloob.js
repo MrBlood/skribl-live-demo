@@ -348,7 +348,7 @@
      * A letter typed takes them at once. Another paper begun says it again; words rubbed out again do not. */
     var said = 0, bare = false, cloud = null, whole = hand && hand.getAttribute('d'), READ = 1150;
     function unmist() { if (cloud) { cloud.end(); hand.setAttribute('d', whole); } cloud = null; }
-    function hush() { said = 0; setTimeout(unmist, 320); }      // (what is left of them goes in the one fade)
+    function hush() { said = 0; bare = true; setTimeout(unmist, 320); }      // (what is left of them goes in the one fade)
     function say() {
       if (!hand) return;
       unmist(); bare = false; quiet.style.opacity = ''; quiet.classList.remove('is-gone');

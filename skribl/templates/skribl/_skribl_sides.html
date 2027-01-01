@@ -67,7 +67,11 @@
     coming.catch(function () { coming = null; });      // (asked for again by the next press)
     return coming;
   };
-  window.skriblSide = function (to, itself) {
+  {% if words_first|default(false) %}{#- (Opened on its words, and a file of theirs did not come with the page: nobody is going to press for it.) #}
+  read.then(function () {
+    if (!window.SkriblSides) window.skriblLoadSides().catch(function () { if (window.skriblSidesLate) window.skriblSidesLate(); });
+  });
+  {% endif %}window.skriblSide = function (to, itself) {
     asked = to;
     if (to !== 'bloob' && !window.SkriblSides) return Promise.resolve(true);      // (the drawing's side is up: nothing has been turned)
     var tab = document.querySelector('#sidePill [data-side="bloob"]'), slow = setTimeout(function () { if (tab) tab.setAttribute('aria-busy', 'true'); }, 200);
