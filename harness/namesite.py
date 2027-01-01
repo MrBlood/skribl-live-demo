@@ -245,6 +245,27 @@ STAND = """() => { const n = T.querySelector('svg').getBoundingClientRect(), f =
     pill: pill && [pill.left, pill.right].map((x) => Math.round(x - f.left)), clash: !!over(pill) || ends.some(over), ends: ends.length, hit: [.15, .5, .85].map(hit), up: T._two.side() }; }"""
 
 
+class Held:
+    """Files held back by a switch (`shut`): whatever asks for one waits until it is let go, however often it is asked for. `never`: refused instead."""
+    def __init__(self, pg, which, never=False):
+        self.shut, self.never, self.asked, self.seen = True, never, [], 0
+        pg.route(which, self.hear)
+
+    def hear(self, r):
+        self.seen += 1
+        if not self.shut:
+            r.continue_()
+        elif self.never:
+            r.abort()
+        else:
+            self.asked.append(r)
+
+    def go(self):
+        self.shut, waiting, self.asked = False, self.asked, []
+        for r in waiting:
+            r.continue_()
+
+
 class See:
     """Somebody on the site, in a browser of their own: the owner, unless it is said."""
     def __init__(self, b, who=owner, before=None, **kw):
