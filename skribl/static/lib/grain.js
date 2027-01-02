@@ -210,7 +210,7 @@
   }
   function lay(cv, id, w, h, ground, opts) {
     if (!cv || !cv.parentNode) return;
-    var on = !!P[id] && w > 0 && h > 0, same = !!(opts && opts.same);
+    var on = !!P[id] && w > 0 && h > 0, same = opts && opts.same;
     var dpr = Math.max(1, Math.min(3, global.devicePixelRatio || 1));
     var b = same || !on ? 0 : parseFloat(getComputedStyle(cv).borderTopWidth) || 0;      // (on plain paper there is nothing to lay, and nothing is asked)
     [opts && opts.under === false ? null : 'under', 'over'].forEach(function (which) {
@@ -224,8 +224,8 @@
       if (same) { W = cv.width; H = cv.height; }
       else {
         var cw = Math.max(0, cv.offsetWidth - 2 * b), ch = Math.max(0, cv.offsetHeight - 2 * b);
-        el.style.left = (cv.offsetLeft + b) + 'px';
-        el.style.top = (cv.offsetTop + b) + 'px';
+        el.style.left = cv.offsetLeft + b + 'px';
+        el.style.top = cv.offsetTop + b + 'px';
         el.style.width = cw + 'px';
         el.style.height = ch + 'px';
         W = Math.round(cw * dpr); H = Math.round(ch * dpr);
