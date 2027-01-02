@@ -1,0 +1,22 @@
+S, R, D, W, J, C = "skribl/storage.py", "skribl/room.py", "skribl/describing.py", "social/running.py", "social/static/running.js", "skribl/creation.py"
+MUTS = {
+ "S3 read: the last piece forgotten where one letter is left over": (S, "for at in range(1, size + 1, self.PIECE):", "for at in range(1, size, self.PIECE):", "6"),
+ "S5 read: of a song that is not there, nothing said as none": (S, "        if size is None:\n            return None\n        for at", "        if size is None:\n            return b'', 'audio/wav'\n        for at", "6"),
+ "S10a put_away: TypeError, KeyError not caught": (S, "_sa.exc.InvalidRequestError, ValueError, TypeError, KeyError):", "_sa.exc.InvalidRequestError, ValueError):", "11"),
+ "S10b put_away: InvalidRequestError not caught": (S, "_sa.exc.InvalidRequestError, ValueError, TypeError, KeyError):", "ValueError, TypeError, KeyError):", "12"),
+ "S11 _waiting: is_active not asked": (S, "if patient is not None and s.is_active:", "if patient is not None:", "11,12"),
+ "S14 log_standing: from the checkpoint and not from where it began": (S, "pg_current_wal_lsn() - redo_lsn FROM", "pg_current_wal_lsn() - checkpoint_lsn FROM", "18"),
+ "S22 put_away: taken for update (a play's own row waits)": (S, 'with_for_update={"key_share": True})\n            songs', 'with_for_update=True)\n            songs', "12"),
+ "S23 put_away: rests asked after the move and not before": (S, "        rests = wants_rest(log)\n        if rests or n and", "        rests = bool(n) and wants_rest(log)\n        if rests or n and", "18"),
+ "S24 closes only where something was moved: none at all for sqlite/pg swap": (S, '    if s.get_bind().dialect.name == "postgresql":\n        s.connection().detach()', '    if s.get_bind().dialect.name == "postgresql" and False:\n        s.connection().detach()', "18"),
+ "S25 in_turns: the lock kept by one that failed": (S, "        with _ONE:\n            return go(*a, commit=commit, **k)", "        _ONE.acquire()\n        r = go(*a, commit=commit, **k)\n        _ONE.release()\n        return r", "13"),
+ "R2 _again: FOR UPDATE": (R, "FOR NO KEY UPDATE SKIP LOCKED", "FOR UPDATE SKIP LOCKED", "15"),
+ "R3 _again: the temp table not dropped as it is kept": (R, "ON COMMIT DROP AS", "ON COMMIT PRESERVE ROWS AS", "18"),
+ "R8 _clear: no end to it on a slow server": (R, "        if again > 2 and time.monotonic() - began > 5:\n            break\n", "", "17"),
+ "R17 a megabyte larger and it goes on, in the middle": (R, "waits = not _clear() or _whole(s) > began_at + 1_000_000\n            since", "waits = not _clear()\n            since", "17"),
+ "R17b ...and at the end": (R, "if over else _clear()) or _whole(s) > began_at + 1_000_000", "if over else _clear())", "17"),
+ "R20 passed by: asked again once and not eight times": (R, "            for _ in range(8):\n                if not passed:", "            for _ in range(1):\n                if not passed:", "15"),
+ "R21 no commit before the last sweep": (R, "                passed = [i for i in passed if not again(i)]\n        commit()\n", "                passed = [i for i in passed if not again(i)]\n", "15"),
+ "R24 at the end, near is not asked": (R, "(_clear(1, 8) or _near(*_spare(s)) if over else _clear())", "(_clear(1, 8) if over else _clear())", "17"),
+ "R25 the commit in the loop is gone": (R, "_spare(s)\n            commit()\n            if waits", "_spare(s)\n            if waits", "17"),
+}

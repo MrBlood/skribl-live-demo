@@ -1,0 +1,22 @@
+S, R, D, W, J, C, T = "skribl/storage.py", "skribl/room.py", "skribl/describing.py", "social/running.py", "social/static/running.js", "skribl/creation.py", "skribl/routes.py"
+MUTS = {
+ "R17 a megabyte larger and it goes on, in the middle": (R, "waits = not _clear() or _whole(s) > began_at + 1_000_000\n            since", "waits = not _clear()\n            since", "17"),
+ "R17b ...and at the end": (R, "if over else _clear()) or _whole(s) > began_at + 1_000_000", "if over else _clear())", "17"),
+ "R20 passed by: asked again once and not eight times": (R, "            for _ in range(8):\n                if not passed:", "            for _ in range(1):\n                if not passed:", "15"),
+ "R21 no commit before the last sweep": (R, "                passed = [i for i in passed if not again(i)]\n        commit()\n", "                passed = [i for i in passed if not again(i)]\n", "15"),
+ "R24 at the end, near is not asked": (R, "(_clear(1, 8) or _near(*_spare(s)) if over else _clear())", "(_clear(1, 8) if over else _clear())", "17"),
+ "R25 the commit in the loop is gone": (R, "_spare(s)\n            commit()\n            if waits", "_spare(s)\n            if waits", "17"),
+ "R26 rests said though nothing is left": (R, '"rests": full and left > 0}', '"rests": full}', "17"),
+ "R27 a sweep refused is asked again and not taken as shut": (R, "        if left is None:\n            return False\n        if left < few", "        if left is None:\n            continue\n        if left < few", "17"),
+ "R28 _hearing psycopg: nothing heard": (R, "        own.add_notice_handler(hear)\n", "", "17"),
+ "R29 _spare: the slack of a fifteenth gone": (R, "there - int(held) * 16 / 15", "there - int(held)", "15"),
+ "R30 passed by: not swept first": (R, "be put at the very end, and hold it there)\n            _sweep()\n", "be put at the very end, and hold it there)\n", "15"),
+ "D1 read_payload: an earlier version's newest not asked": (D, "        if post.replaced_by:\n            return read_payload(post.replaced_by", "        if False:\n            return read_payload(post.replaced_by", "12"),
+ "T1 the route: onward not asked for the changed": (T, "            onward = _onward(post, always=True)\n            if onward is not None:\n                return onward\n            payload = with_songs(dict", "            payload = with_songs(dict", "12"),
+ "T2 learned never": (T, "        if late:\n            learned(post, late)", "        if False:\n            learned(post, late)", "12"),
+ "T3 on a photo: not put right": (T, '            late["on_photo"] = False', '            pass', "12"),
+ "W1 the songs kept at the end of a go": (W, "put_songs_away(after=after, commit=site().session().commit)", "put_songs_away(after=after, seconds=20.0, commit=site().session().commit)", "14"),
+ "W2 still: asked while there is more": (W, 'still=0 if got["more"] else spare(room_taken())', 'still=spare(room_taken())', "14"),
+ "W3 nothing to give is not asked first": (W, "            if before is None and not spare(room_taken()):", "            if False:", "14"),
+ "W4 a bool, a minus": (W, "isinstance(v, int) and not isinstance(v, bool) and 0 <= v < 2 ** 31", "isinstance(v, int)", "14"),
+}
