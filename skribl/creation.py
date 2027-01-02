@@ -646,7 +646,11 @@ def create_post(payload, *, author_id=None, media_store=None,
                 # written, and there is nothing to clear — but the DELETE runs
                 # on the HOST session, so on PostgreSQL a missing-table error
                 # here aborts the whole transaction.
-                if media_keys and pending_media_ready(session().get_bind()):
+                # (AND NOT OF A SONG THAT RODE IN WITH THE POST: none was claimed, and to
+                # ask takes a second connection while this one has the song half
+                # written. SQLite's file is shut by then: the first song anybody posted
+                # after a start waited five seconds for itself.)
+                if media_keys and not rides and pending_media_ready(session().get_bind()):
                     session().query(SkriblPendingMedia).filter(
                         SkriblPendingMedia.media_key.in_(media_keys)
                     ).delete(synchronize_session=False)

@@ -2,7 +2,7 @@
 
    1. ONCE: three drawings with one song, a draw-back on one and a change to another hold one song between them, byte for byte what was sent, and weigh what a drawing weighs; a photo stays in its drawing;
       and whoever is handed one is handed it as ever, with its song in it.
-   2. TOGETHER OR NOT AT ALL: a post that is not made leaves no song, and a song is there as soon as its post is.
+   2. TOGETHER OR NOT AT ALL: a post that is not made leaves no song, and a song is there as soon as its post is. The first after a start goes at once, on one connection.
    3. GONE WITH THE LAST: taken back from one it stays for the others, and from the last it goes in the same moment: a post deleted, a song taken out of one, a person gone.
    4. TWO AT ONCE, on a database that can have two: somebody takes back the last drawing with a song as somebody else posts it, and it is there for them.
    5. WHO MAY HEAR IT: whoever may see one of the drawings it is in, and nobody else, by the drawing's own rule: a block, one taken down, one only its maker has.
@@ -189,6 +189,26 @@ def _():
         during = db.session.execute(sa.select(SkriblSong.size).where(SkriblSong.key == name(raw))).scalar()
         db.session.rollback()
     check("a drawing that is refused, and one whose post is not made after all, leave no song behind", r.status_code == 400 and bool(made.public_id) and during == len(raw) and name(raw) not in songs(), json.dumps([r.status_code, during, name(raw) in songs()]))
+    # THE FIRST SONG ANYBODY POSTS AFTER A START, when nothing is known of the tables yet: five megabytes of it, on the one connection from beginning to end. (Whether another table was there
+    # had been asked by a second, with the song half written: SQLite's file is shut by then, and it waited five seconds for itself. Main's own suites found it, and no cold read: each had warmed
+    # its servers first.)
+    out, most = [0], [0]
+    took, gave = lambda *_: (out.__setitem__(0, out[0] + 1), most.__setitem__(0, max(most[0], out[0]))), lambda *_: out.__setitem__(0, out[0] - 1)
+    for known in (storage._songs_ready, storage._pending_media_ready):
+        known.clear()
+    with app.app_context():
+        pool = db.engine
+    sa.event.listen(pool, "checkout", took)
+    sa.event.listen(pool, "checkin", gave)
+    try:
+        big, t0 = wav("the first after a start", 5_000_000), time.monotonic()
+        pid = with_song(big)
+        quick = time.monotonic() - t0
+    finally:
+        sa.event.remove(pool, "checkout", took)
+        sa.event.remove(pool, "checkin", gave)
+    check("the first song posted after a start, five megabytes of it, is posted at once, and on one connection from beginning to end", most[0] == 1 and quick < 4 and kept(pid)[1] == [name(big)] and name(big) in songs(), json.dumps([most[0], round(quick, 2)]))
+    Asks(juno).ask(f"/p/{pid}/delete", {})
 
 
 @part(3)
