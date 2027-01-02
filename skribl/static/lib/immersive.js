@@ -179,23 +179,32 @@
   }
 
   /* A POST'S LINE, QUIET (lib/quietline.js, named with the others; the owner, Jan 2: "Player looks better calmer I think"), where a page asks for it:
-   * skribl_full_assets(quiet=true). Each line is worn as it first opens, or at once where it is open from the start, its room kept for it till then
-   * (postfull.css). Where it is not to be had the line is there as it was, and so it is where it has not come in four seconds: the drawing plays meanwhile, and nothing else of it is missing. */
+   * skribl_full_assets(quiet=true). Each line is worn as it first opens (the player asks `dress`, and is asked to open it once it is here), or at once where
+   * it is open from the start, its room kept for it till then (postfull.css). Where it is not to be had the line is there as it was, and so it is where it has
+   * not come in four seconds: the drawing plays meanwhile, and nothing else of it is missing. */
   function line(me) {
-    var asked, late;
-    function get(open) {
-      if (asked) return;
+    var l = me && (me.el._line || me.el.nextElementSibling), late, asked;
+    if (!l || me.line || !l.classList.contains('skribl-inline-line')) return;
+    me.line = l;
+    function get(now) {
+      if (!asked) warm().then(function () { if (late) { global.SkriblQuietLine.wear(me); opens(); } }).catch(plain);
+      late = late || setTimeout(plain, 4000);
       asked = 1;
-      late = setTimeout(plain, 4000);
-      function plain() { if (late) { clearTimeout(late); late = 0; me.line.classList.add('is-plain'); open(); } }
-      warm().then(function () { if (late) { global.SkriblQuietLine.wear(me); clearTimeout(late); late = 0; open(); } }).catch(plain);
+      function opens() { clearTimeout(late); late = 0; me.dress = 0; me.open(!now); }
+      function plain() { if (late) { l.classList.add('is-plain'); opens(); } }
+      return 1;
     }
-    if (me.line.classList.contains('is-waiting')) { me.dress = get; return; }
+    if (l.classList.contains('is-waiting')) { me.dress = get; return; }
     // (As it comes near, and so never before the page has been seen: an iPhone shows nothing of it while a sheet is on its way.)
-    var io = new IntersectionObserver(function (e) { if (e[e.length - 1].isIntersecting) { io.disconnect(); get(function () { /* it is open */ }); } }, { rootMargin: '100%' });
-    io.observe(me.line);
+    var io = new IntersectionObserver(function (e) { if (e[e.length - 1].isIntersecting) { io.disconnect(); get(); } }, { rootMargin: '100%' });
+    io.observe(l);
   }
-  if ('quiet' in NAMED && global.SkriblInline) { doc.documentElement.classList.add('skribl-quiet'); global.SkriblInline.lines(line); }
+  var SI = global.SkriblInline;
+  if ('quiet' in NAMED && SI) {
+    doc.documentElement.classList.add('skribl-quiet');
+    SI.players().forEach(line);
+    ['mount', 'attach'].forEach(function (k) { var f = SI[k]; SI[k] = function () { var r = f.apply(SI, arguments); [].concat(r || []).forEach(line); return r; }; });      // (and those to come)
+  }
 
   function soon() { warm().catch(function () { /* asked for again as it opens */ }); }
   /* THERE BEFORE THEY ARE WANTED. They are 14 KB, once, and a slow line would bring them after the second a full screen waits for them, so

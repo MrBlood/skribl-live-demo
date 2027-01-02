@@ -4843,6 +4843,25 @@ AND UNDER A POST, Jan 2. The owner, 4:36 AM, with a picture of Home on their pho
 
 THE PAGES (private to the owner): "Light around the words", A and B, https://claude.ai/artifact/TecFUQCL4XgZcU4VBfpEa9; "A signature player", the three drawn, https://claude.ai/artifact/JeUgg4h8yYdNn7uWLfL9Ud; "Signature player, working", the three to press, https://claude.ai/artifact/HKkipTV8FiRGZga6e5CoMe. How they were made is in `harness/lab/sign` on `cal/lab-iphone-engine`: the line from a hand's movement (`unroll` in `loops.py`, `sign()` in `index.html`), three drawings performed by a hand's own rules (`data3.py`), a post and a player to stand them on (`mock.py`), and what presses the page in the iPhone's engine (`press.py`, `[webkit-sign]` in the commit's message; `[iphone-sign]` for Apple's own pictures).
 
+## 6bu. Words turned, stretched and bent on the drawing, before they are written (the owner, Jan 2, morning) — THE FIRST NEW THING OF THE NEXT SESSION
+
+THE OWNER (as typed): "Do we need a more powerful text editor, or are we good?  A friend says there's good ideas with Konva.js+opentype, fabric.js, or paper.js". Cal's answer: good, and our own Text kept; those move boxes of type about, and none of them knows how a hand writes a letter, so words would appear where ours write themselves. (WEIGHED the same morning, each library's own file made small, as it is sent: Konva 10.14 59 KB and opentype.js 2.0 69, Fabric 7.4 92, Paper.js 0.17 105 to 119; the first two together 447 KB unpacked, where all the Pad asks for before it can be drawn on is 520.) Two ideas of theirs are worth making with our own pen. The owner then brought their friend's word on it, which agrees, and says how each could be made; and asked: "Next session or two from now we can work on it?" Yes, told them: first thing in the next one, as a page to press before anything is built.
+
+1. TURN AND STRETCH THEM, FIRST. Two fingers on the words while they are still a preview, a corner to pull with a mouse. The friend's way, and it fits: the distance between two fingers and the angle of them, put on the points themselves before they are kept, so that what is written is strokes as ever and the player, a post and every file need know nothing of it.
+2. BEND THEM ALONG A LINE YOU DRAW, over a hill or round a sun: each letter stands on the line where its own place along it falls, upright to it, and is written there.
+3. A NEW LINE WHERE YOU WANT ONE. Today Text has one row to type in and wraps by itself (`lib/textwrite.js` `wrap`).
+4. THE FRIEND'S LAST, to be looked at and not promised: the hand going slower round a tight bend, a slant that follows.
+
+TO SETTLE ON THE PAGE, each with what the record already says:
+- THE PEN'S LINE DOES NOT GROW WITH THE LETTERS: Size and Thickness are two sliders, by the owner's own pick (6ab, 8). Stretched with two fingers, the letters grow and the line is what Thickness says; the Size tile then says the size they are.
+- HONEST TIME (`lib/textwrite.js`): a letter is written at the pace it was drawn in. Turned, stretched or bent, its timing is untouched. Anything that changes it (4) is shown beside one that does not.
+- EXACT CONTROL, NOT BUTTONS THAT DECIDE: a turn has its number too, in its own tile, beside Size; and a way back to level.
+- ONE FINGER STILL DRAGS, and only a drag moves them; the drawer steps aside as it does now. Two fingers on the Pad zoom the page where nothing else is asked of them: on the words, the words have them.
+- A tight bend crowds the feet of the letters or spreads their heads: how tight a line may be, and what it does past that.
+- A letter is not mirrored by a stretch that goes through nothing, and no smaller than can be read.
+- Skribl's letters, yours, Print, Script, and Blooby's, which bring inks and an outline of their own: all five. And a Bloob's words on the paper's back (`lib/bloobside.js`) are laid out by the same file: theirs or not, say which.
+- PAD AND FLIP alike: one module, both editors.
+
 ## 7. The honest state
 
 The tool is good. It is better than it needs to be for a demo and not yet enough
