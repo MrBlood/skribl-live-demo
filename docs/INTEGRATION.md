@@ -2962,7 +2962,7 @@ skribl.put_songs_away(after=0, seconds=2.0, commit=db.session.commit)
                                                # {"moved": 12, "after": 88, "left": 29, "more": True}
                                                # ...and again from "after", until there is no "more"
 skribl.give_room_back(before=None, seconds=2.0, commit=db.session.commit)
-                                               # {"written": 9, "before": 412, "left": 296, "more": True}
+                                               # {"written": 9, "before": 412, "left": 296, "more": True, "waits": False}
                                                # ...and again from "before", until there is no "more"
 ```
 
@@ -2981,7 +2981,9 @@ by the songs' own table: what the copies took is empty, and only drawings fill i
 the disk, **a little at a time and with nobody waiting**: each drawing is written
 again as it is, by the database itself and the newest first, into the first empty
 room there is, and a plain `VACUUM` (`INDEX_CLEANUP ON`) cuts off the end that comes free. It asks the
-same way the moving does, and a drawing is the same to the letter after it. It wants a
+same way the moving does, and a drawing is the same to the letter after it. Where
+`"waits"` is true it has stopped: somebody has had a transaction open since before (a
+backup), and until that is over nothing let go of is room; ask again another time. It wants a
 connection of its own for the `VACUUM`, so end your own transaction first. PostgreSQL
 alone: what is empty in an SQLite file is anybody's. Never `VACUUM FULL` on
 `skribl_posts` with people on your site: nobody can read a drawing while it runs, and

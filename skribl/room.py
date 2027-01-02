@@ -75,16 +75,20 @@ def _sweep():
 
 def _spare(s):
     """(How much of the drawings' table is empty, how much its drawings take), on PostgreSQL: of each row, only what it says its own size is."""
-    whole = s.execute(sa.text("SELECT pg_total_relation_size('skribl_posts')")).scalar() or 0
+    whole = _whole(s)
     many, held = s.execute(sa.select(sa.func.count(), sa.func.coalesce(sa.func.sum(sa.func.pg_column_size(SkriblPost.payload_json)), 0))).one()
-    return _empty(s, "postgresql", int(whole), int(held), int(many)), int(held)
+    return _empty(s, "postgresql", whole, int(held), int(many)), int(held)
+
+
+def _whole(s):
+    return int(s.execute(sa.text("SELECT pg_total_relation_size('skribl_posts')")).scalar() or 0)
 
 
 def give_room_back(before=None, seconds=2.0, commit=None):
     """A HOST'S SEAM: the room no drawing needs any longer, given back to the disk, A
     LITTLE AT A TIME AND WITH NOBODY WAITING: {"written": how many drawings this time,
     "before": where to go on from, "left": how many there still are, "more": whether
-    there are any}. A page for whoever runs a site asks it again, from `before`, until
+    there are any, "waits": below}. A page for whoever runs a site asks it again, from `before`, until
     there is no more, as it asks put_songs_away.
 
     A DATABASE KEEPS THE ROOM IT WAS GIVEN, and what is empty in the drawings' table
@@ -94,6 +98,13 @@ def give_room_back(before=None, seconds=2.0, commit=None):
     free. That is one statement, and the database's own (_AGAIN), so a drawing is the
     same to the letter after it, and whatever stops it halfway leaves it the same.
     Before the first, as it goes, and after each go, a plain VACUUM (_sweep).
+
+    "waits": IT STOPPED, SINCE SOMEBODY HAS HAD SOMETHING OPEN ANYWHERE SINCE BEFORE (a
+    backup being taken, a hand on the database). For as long as that stands nothing let
+    go of is room yet, and each drawing written again is more, not less: the table
+    would grow by all of them, at every press (the cold read: 73 MB each time, until a
+    small disk was full and people's posts were refused). So a go that leaves it larger
+    than it found it is the last; ask again another time.
 
     NOT BY WRITING THE TABLE ANEW, which is one word (VACUUM FULL), and was how this
     did it until it was read cold (Jan 1). For as long as that runs nobody can see a
@@ -106,12 +117,13 @@ def give_room_back(before=None, seconds=2.0, commit=None):
     drawing; without it one is written, and that is all."""
     s = session()
     if s.get_bind().dialect.name != "postgresql":
-        return {"written": 0, "before": before or 0, "left": 0, "more": False}
+        return {"written": 0, "before": before or 0, "left": 0, "more": False, "waits": False}
     began, written, since = time.monotonic(), 0, 0
     if before is None and commit is not None:
         commit()
         _sweep()
     empty, held = _spare(s)
+    began_at, waits = _whole(s), False
     some = sa.select(SkriblPost.id, sa.func.pg_column_size(SkriblPost.payload_json)).order_by(SkriblPost.id.desc())
     rows = s.execute(some if before is None else some.where(SkriblPost.id < before)).all()
     enough = False
@@ -122,9 +134,9 @@ def give_room_back(before=None, seconds=2.0, commit=None):
         # is made room again: a table fills from the front after each sweep, and past the room there is, at the end, which it then holds there.
         if since and since + (size or 0) > min(16_000_000, max(1_000_000, empty // 8)):
             _sweep()
-            since, (empty, held) = 0, _spare(s)
+            since, (empty, held), waits = 0, _spare(s), _whole(s) > began_at + 1_000_000
             commit()
-            if empty * 12 < held:      # (as near as it comes: to go on would only move about what is at the front already)
+            if waits or empty * 12 < held:      # (...or as near as it comes: to go on would only move about what is at the front already)
                 enough = True
                 break
         s.execute(_AGAIN, {"i": i})
@@ -134,8 +146,10 @@ def give_room_back(before=None, seconds=2.0, commit=None):
     if commit is not None:
         commit()
         _sweep()
-    left = 0 if enough else len(rows) - written
-    return {"written": written, "before": before or 0, "left": left, "more": left > 0}
+        waits = waits or _whole(s) > began_at + 1_000_000
+        commit()
+    left = 0 if enough or waits else len(rows) - written
+    return {"written": written, "before": before or 0, "left": left, "more": left > 0, "waits": waits}
 
 
 def room_taken():

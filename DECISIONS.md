@@ -83136,4 +83136,6 @@ WHAT MAKING THAT LAST STEP TAUGHT, all of it by trying and none of it guessed ri
 - POSTGRESQL LEAVES A FEW DEAD NAMES FOR ANOTHER TIME, and a page with a name in it is not empty: 359 MB of 397 stayed, until it was told to clean all of them (`INDEX_CLEANUP ON`).
 - ANY TRANSACTION LEFT OPEN ANYWHERE keeps what was let go of since from being room. The check that held one open to ask about patience was why nothing came back.
 
+AND READ COLD AGAIN (6:28 PM on), the mends being new: 30 seconds of six people at everything, ten kills, a disk nearly full, and every drawing the same to the letter. Three things in the button itself, each made to happen in a browser and each with its row now: one song that can never be moved locked the room away for good, on a page opened since; the page said the room was given back where it was not; and with a backup's transaction open since before, every press made the database 73 MB larger. It sees that after one go now, stops, and says so. And what somebody posts while it goes can stand at the end and hold the rest, so the page asks once more, and once again.
+
 LEARNED. "ONE WORD DOES IT" IS ASKED WHAT IT SHUTS WHILE IT DOES IT, on the processor it will run on and not on this box, where the same word took a second.

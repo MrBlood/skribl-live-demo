@@ -1063,6 +1063,16 @@ def _():
         rests()
         one_left, keys = said(), [kept(p)[1] for p in pids]
         check("one that can't be moved stays where it is, and is said; the rest are kept once, and the room they left is given back", one_left == ["1 song stayed where it was", "It plays as it did. The rest are kept once, and the room they left is given back.", "Try again"] and all(keys) and {"tidy": True, "before": None} in asked and kept(bad)[1] == [] and play(bad).status_code == 200, json.dumps([one_left, keys, asked]))
+        # THE SAME ONE, AND ROOM THAT WAS LEFT BY OTHERS MEANWHILE (moved as they were played): a page opened afresh has moved nothing itself, and gives it back all the same.
+        for i in range(4):
+            from_before(wav(f"meanwhile {i}", 1_000_000))
+        moved_all()
+        s.pg.reload()
+        full, met = one("select pg_total_relation_size('skribl_posts')")[0] if PG else 0, said()
+        press()
+        rests()
+        after_ = one("select pg_total_relation_size('skribl_posts')")[0] if PG else 0
+        check("...and where the room was left by others, moved as they were played, a page opened since gives that back too, and says what is so", met[:2] == ["Older songs", "1 drawing holds a copy of its own."] and said() == ["1 song stayed where it was", "It plays as it did. Nothing is lost.", "Try again"] and (not PG or after_ < full - 3_000_000), json.dumps([met, said(), full, after_]))
         Asks(juno).ask(f"/p/{bad}/delete", {})
         more = [from_before(wav("one for all of them", 1_000_000)) for _ in range(5)]
         s.pg.reload()
@@ -1073,7 +1083,7 @@ def _():
         twice = Asks(owner).post("/running/songs", {"tidy": True})      # (pressed in another tab too: there is nothing to give, and nothing is written again)
         s.pg.reload()
         after = said()
-        check("where every one of them can, every song is kept once, and the line is gone for good", done == ["Every song is kept once", "The room the copies took is given back.", None] and after == [None] * 3 and all(kept(p)[1] for p in more) and twice == {"ok": True, "written": 0, "before": 0, "left": 0, "more": False}, json.dumps([done, after, twice]))
+        check("where every one of them can, every song is kept once, and the line is gone for good", done == ["Every song is kept once", "The room the copies took is given back.", None] and after == [None] * 3 and all(kept(p)[1] for p in more) and twice == {"ok": True, "written": 0, "before": 0, "left": 0, "more": False, "waits": False, "still": 0}, json.dumps([done, after, twice]))
         mb = [float(re.fullmatch(r"The database holds ([\d.]+) MB", x[0]).group(1)) for x in (was, now)]
         check("...and the card's own numbers are written again without leaving the page, the big one lower", mb[1] < mb[0] if PG else mb[1] > 0, json.dumps([was, now]))
         # AND THE ROOM, LATER: stopped as it was given back, or the last of the songs moved by plays: the same line is there for as long as there is enough of it to be worth it.
@@ -1113,7 +1123,7 @@ def _():
     if not PG:
         with app.test_request_context("/", base_url=BASE):
             got = give_room_back(commit=db.session.commit)
-        check("SQLite: nothing to give back, since what is empty is anybody's (the postgresql lane asks the rest)", got == {"written": 0, "before": 0, "left": 0, "more": False}, json.dumps(got))
+        check("SQLite: nothing to give back, since what is empty is anybody's (the postgresql lane asks the rest)", got == {"written": 0, "before": 0, "left": 0, "more": False, "waits": False}, json.dumps(got))
         return
     moved_all()
     noise = lambda n, seed: base64.b64encode(random.Random(seed).randbytes(n)).decode()      # noqa: E731
@@ -1192,6 +1202,38 @@ def _():
     with app.app_context():
         still = next((p["bytes"] for p in room_taken() if p["what"] == "empty"), 0)
     check("...and in one go the same, and no further than it helps", not once["more"] and once["written"] <= len(before) + 60 and table() < full - 3_000_000 and still < .25 * table(), json.dumps([once, full, table(), still]))
+    # SOMEBODY HAS HAD SOMETHING OPEN SINCE BEFORE THE SONGS WERE MOVED (a backup being taken): nothing let go of since is room yet, and every drawing written again would be more and not less.
+    for i in range(10):
+        from_before(wav(f"since before {i}", 900_000), words=f"since {i}")
+    opened, closed = threading.Event(), threading.Event()
+
+    def backup():
+        with app.app_context():
+            db.session.execute(sa.text("select txid_current()")).scalar()
+            opened.set()
+            closed.wait(60)
+            db.session.rollback()
+    t = threading.Thread(target=backup)
+    t.start()
+    opened.wait(5)
+    moved_all()
+    full, goes, at = table(), [], None
+
+    def passes():
+        """One whole pass, as the page asks for it."""
+        done_, at_ = [], None
+        with app.test_request_context("/", base_url=BASE):
+            while len(done_) < 200:
+                done_.append(give_room_back(before=at_, seconds=.05, commit=db.session.commit))
+                at_ = done_[-1]["before"]
+                if not done_[-1]["more"]:
+                    return done_
+    goes = passes()
+    grew = table() - full
+    closed.set()
+    t.join(10)
+    then = passes()
+    check("...where somebody has had something open since before, it is seen after one go, and said: the table is not written again and again, larger each time; and once they are done, it is given back", goes[-1]["waits"] is True and len(goes) < 5 and grew < 6_000_000 and not then[-1]["waits"] and table() < full - 6_000_000, json.dumps([len(goes), goes[-1], grew, len(then), then[-1], full, table()]))
     check("how much is said to be empty is what comes back, near enough, and not the drawings themselves", .7 * (was - now) < empty < 1.35 * (was - now), json.dumps([empty, was - now]))
 
 

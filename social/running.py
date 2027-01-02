@@ -301,8 +301,9 @@ def register(bp):
             if before is not None and not whole(before):
                 return _json_error("bad", 400)
             if before is None and not spare(room_taken()):      # (pressed in two tabs, or given back meanwhile)
-                return jsonify(ok=True, written=0, before=0, left=0, more=False)
-            return jsonify(dict(give_room_back(before=before, commit=site().session().commit), ok=True))
+                return jsonify(ok=True, written=0, before=0, left=0, more=False, waits=False, still=0)
+            got = give_room_back(before=before, commit=site().session().commit)
+            return jsonify(dict(got, ok=True, still=0 if got["more"] else spare(room_taken())))      # (`still`: what there is yet to give, once it is done)
         after = body.get("after") if isinstance(body, dict) else 0
         if not whole(after):
             return _json_error("bad", 400)

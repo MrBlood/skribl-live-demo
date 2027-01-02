@@ -33,37 +33,39 @@
     if (e && e.old) rest(words, 'This page has been open too long. Open it again and go on. Nothing is lost.');
     else rest(words, 'What was done stays done. Nothing is lost.', again);
   }
-  /* The card's own numbers, as the page would say them now; and whether there is still room to give back, by the same page. */
+  /* The card's own numbers, as the page would say them now. (Not read, they are as they were until the page is opened again.) */
   function again() {
     return fetch(location.href, { credentials: 'same-origin' }).then(function (r) { return r.text(); }).then(function (t) {
-      var now = new DOMParser().parseFromString(t, 'text/html'), still = now.querySelector('[data-songs="0"]');
+      var now = new DOMParser().parseFromString(t, 'text/html');
       ['[data-room-whole]', '.room'].forEach(function (q) { var a = doc.querySelector(q), b = now.querySelector(q); if (a && b) a.replaceWith(doc.adoptNode(b)); });
-      return !!still;
-    }, function () { return false; });
+    }).catch(function () { /* as they were */ });
   }
-  /* The room, given back: each drawing is written again where there is room, the newest first, and how far that has come is said. */
+  /* The room, given back: each drawing is written again where there is room, the newest first, and how far that has come is said. What is posted
+   * while it goes can stand at the end and hold the rest: so where there is still a good deal to give, it is asked for once more, and once again. */
+  var goes = 0, toGo = 0;
   function tidy(before, all) {
     var of = left ? many(left) + (left === 1 ? ' stayed where it was' : ' stayed where they were') : moved ? 'Every song is kept once' : 'Room to give back';
     name.textContent = of;
-    meta.textContent = 'Giving back the room ' + (moved ? 'the copies took' : 'no drawing needs') + (all ? ', ' + Math.round(100 * (all - tidy.left) / all) + '%' : '…');
+    meta.textContent = 'Giving back the room ' + (moved ? 'the copies took' : 'no drawing needs') + (all ? ', ' + Math.round(100 * (all - toGo) / all) + '%' : '…');
     ask({ tidy: true, before: before }).then(function (j) {
-      tidy.left = j.left;
+      toGo = j.left;
       if (j.more) { tidy(j.before, all || j.written + j.left); return; }
-      return again().then(function (still) {
+      if (j.still && !j.waits && ++goes < 3) { tidy(null); return; }
+      goes = 0;
+      return again().then(function () {
         only = !left;
-        if (still) rest(only ? 'Some room is still to give back' : of, 'The database had it in use just now. Nothing is lost.', only ? 'Give it back' : 'Try again');
-        else if (left) rest(of, 'It plays as it did. The rest are kept once, and the room they left is given back.', 'Try again');
+        if (j.still) rest(only ? 'Some room is still to give back' : of, (left ? 'It plays as it did. ' : '') + 'The database had ' + (left ? 'the room' : 'it') + ' in use just now. Nothing is lost: try again later.', only ? 'Give it back' : 'Try again');
+        else if (left) rest(of, moved ? 'It plays as it did. The rest are kept once, and the room they left is given back.' : 'It plays as it did. Nothing is lost.', 'Try again');
         else rest(moved ? of : 'The room is given back', moved ? 'The room the copies took is given back.' : 'No drawing needed it any longer.');
       });
-    }).catch(function (e) { only = !left; stopped(e, only ? 'Some room is still to give back' : of, only ? 'Give it back' : 'Try again'); });
+    }).catch(function (e) { only = !left; goes = 0; stopped(e, only ? 'Some room is still to give back' : of, only ? 'Give it back' : 'Try again'); });
   }
   function step() {
     ask({ after: after }).then(function (j) {
       after = j.after; moved += j.moved; left = j.left;
       if (j.more) { name.textContent = 'Moved ' + moved + ', ' + left + ' to go'; step(); return; }
       after = 0;
-      if (moved || !left) tidy(null);
-      else rest(many(left) + (left === 1 ? ' stayed where it was' : ' stayed where they were'), 'It plays as it did. Nothing is lost.', 'Try again');
+      tidy(null);      // (whether or not any moved this time: what an earlier go left behind is still to give)
     }).catch(function (e) { stopped(e, 'It stopped partway', 'Go on'); });
   }
   go.addEventListener('click', function () {
