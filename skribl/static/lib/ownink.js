@@ -20,6 +20,7 @@
  *     canvas  function returning the canvas that shows the drawing
  *     photo   function saying whether it is on a photo
  *     pages   function returning a Flip's pages, where its line does not say them itself
+ *     bare    it stands on the page, under its drawing (lib/quietline.js): nothing to keep clear of, no focus taken, and a mouse that goes by opens nothing
  *     read()  what shows has changed (a play, a pause, the end): look at it again
  *
  * THE BAND'S LINE is found by what lib/replayline.js leaves on it: `_skScrub`, the scrubber (its points,
@@ -32,6 +33,8 @@
   'use strict';
   const doc = global.document, still = global.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), dpr = () => Math.min(3, global.devicePixelRatio || 1);
+
+  const pale = doc.createElement('canvas');      // (what is still to come, before it is put down pale: one sheet for every line there is)
 
   /* ---- color ------------------------------------------------------------------------------------ */
   const lin = (v) => (v /= 255) <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
@@ -164,12 +167,12 @@
     loop.innerHTML = MARK.loop; loop.setAttribute('aria-label', 'Loop');
     const x = o.exit, xWas = x && x.innerHTML;
     if (x) x.innerHTML = MARK.out;
-    const had = !doc.activeElement || doc.activeElement === doc.body || !wrap.contains(doc.activeElement) || bar.contains(doc.activeElement);
+    const had = !o.bare && (!doc.activeElement || doc.activeElement === doc.body || !wrap.contains(doc.activeElement) || bar.contains(doc.activeElement));
     bar.insertBefore(foot, bar.firstChild);      // (ahead of what it stands for: lib/signedname.js stands a name on the head of the first line it finds)
     bar.classList.add('own-on'); wrap.classList.add('own-ink');
 
     /* WHAT IS BEING WATCHED: the line's own (S), the words' own (W), and this one's line on top. */
-    let S = null, W = null, unwear = () => {}, bed = null, strip = null, cv = null, pale = doc.createElement('canvas'), g = null, gp = null;
+    let S = null, W = null, unwear = () => {}, bed = null, strip = null, cv = null, g = null, gp = null;
     const S0 = { opened: 0, v: 0, want: 0, from: 0.5, held: false, mine: false, over: false, f: 0 };
     const playing = () => !!old.play && old.play.getAttribute('aria-label') === 'Pause';
     const pages = () => { const g = o.pages || S && S.o.pages, p = g && g(); return p && p.length > 1 ? p : null; };
@@ -202,6 +205,7 @@
       unwear = () => { unwear = () => {}; s.paint = paints; if (h) Object.assign(h, was3); };
       if (global.SkriblScrub) SkriblScrub.attach(bed, { seek: (f) => { S.o.start(); S.o.seek(f); S.o.end(); kick(); }, frac: share });
       bed.addEventListener('pointerdown', (e) => { const r = bed.getBoundingClientRect(); S0.from = clamp((e.clientX - r.left) / (r.width || 1), 0, 1); S0.mine = true; }, true);
+      if (o.bare) { size(); return; }
       let wait = 0;      // A MOUSE THAT RESTS ON IT OPENS IT, so a place can be aimed at; one on its way to a button does not
       bed.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') wait = setTimeout(() => { const r = bed.getBoundingClientRect(); S0.over = true; if (!S0.held) S0.from = clamp((e.clientX - r.left) / (r.width || 1), 0, 1); S0.want = 1; kick(); }, 110); });
       bed.addEventListener('pointerleave', () => { clearTimeout(wait); S0.over = false; if (!S0.held) { S0.want = 0; kick(); } });
@@ -281,7 +285,7 @@
       }
       for (const e of els) {
         if (!e || !e.getClientRects().length) continue;
-        let gap = css(paper);
+        let gap = o.bare ? 'transparent' : css(paper);
         if (far) {
           const r = e.getBoundingClientRect(), v = cut(s, r).map((c) => reads(ink, c)).sort((a, b) => a - b), t = (p) => v[Math.floor((v.length - 1) * p)];
           gap = t(0.5) >= (e.tagName === 'BUTTON' || e === line ? 3 : 4.5) && t(0.06) >= 3 ? 'transparent' : css(far);
@@ -314,9 +318,9 @@
       const w = wrap.clientWidth;
       foot.classList.toggle('wide', w >= 700); wrap.classList.toggle('own-wide', w >= 700);
       if (!cv) return;
-      LW = bed.clientWidth; LH = bed.clientHeight; lay = null; drew = '';
+      LW = bed.clientWidth; LH = cv.clientHeight; lay = null; drew = '';
       if (!LW) return;
-      g = sheet(cv, LW + 32, LH); gp = sheet(pale, LW + 32, LH);
+      g = sheet(cv, LW + 32, LH);
       room(); paint(); soon(); ahead();
     }
     /* TOO LITTLE ROOM FOR ALL THE WORDS (a narrow phone; a piece of many sittings, "Drawn in 14 hr 52 min over 11 months"): they go by
@@ -364,6 +368,7 @@
       const H = open ? hands() : null, m = LH / 2, big = foot.classList.contains('wide') ? 17 : 13.5, far = S0.from * LW,
         gw = n && dash(n), w = (LW - gw * (n - 1)) / n, here = Math.min(n - 1, Math.floor(k * n + 1e-6)), at1 = !n ? k * LW : goes ? LW : here * (w + gw) + w / 2;
       const part = (px) => { const v = clamp(open * 1.7 - Math.abs(px - far) / LW * 0.7, 0, 1); return v * v * (3 - 2 * v); };
+      if (!gp || pale.width !== cv.width || pale.height !== cv.height) gp = sheet(pale, LW + 32, LH);
       for (const t of [g, gp]) { t.clearRect(0, 0, LW + 32, LH); t.save(); t.translate(16, m); t.lineCap = t.lineJoin = 'round'; }
       const none = () => [0, 0, 0.5], flat = open < 0.004;
       // (The paper's own color under it, a little wider, so that the drawing's lines stop short of it. All of a line's is laid before any of the line: a page's at a time it covered the pages before it.)

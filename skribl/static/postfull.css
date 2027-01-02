@@ -28,6 +28,12 @@ html.skribl-postfull .skribl-inline-line .skribl-inline-full {
 }
 .skribl-inline-line .skribl-inline-full:focus-visible { outline: 2px solid var(--accent, #7c5cff); outline-offset: 1px; }
 
+/* A QUIET LINE'S ROOM (lib/quietline.js, where a page asks for it: html.skribl-quiet),
+   kept from the first paint for a line that is open from the start, so that
+   nothing under a drawing moves as it comes. Where it never comes the line is
+   there as it was (.is-plain). */
+html.skribl-quiet .skribl-inline-line:not(.is-waiting, .is-quiet, .is-plain) { height: 48px; margin-top: 0; overflow: hidden; visibility: hidden; }
+
 /* THE STAGE needs no rule of its own: lib/fullbar.js makes the block the
    post's box is put in a band's host (.watch-full), so fullband.css gives it
    the link page's full screen, real or an iPhone's stand-in pinned over the

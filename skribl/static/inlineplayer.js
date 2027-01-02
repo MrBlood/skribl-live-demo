@@ -237,7 +237,7 @@
   /* Every mounted box, so one can settle the others. Module-level and not
    * per-mount: a host may call mount() again after inserting more posts, and
    * the new arrivals must still stop the ones already playing. */
-  var players = [];
+  var players = [], each;      // (`each`: who is told of every player with a line: api.lines)
 
   /* ONE AudioContext for the whole page. Browsers cap them (Chrome at six per
    * frame) and a feed can mount fifty boxes; one per box would silently stop
@@ -1053,7 +1053,7 @@
        * the host's, the clock is still this one. */
       play: play,
       pause: pause,
-      open: function () { if (waits) openLine(1); },
+      open: function () { opens(1); },
       hush: giftOff,      // a finished drawing's gift tune, scrolled past (the observer, below)
       want: want,         // its tune's bytes, the box in view (the observer)
       toggle: function () { if (state === 'playing' || queued) pause(); else play(); },
@@ -1774,7 +1774,7 @@
      * pages' review). */
     function look(on) {
       if (size) canvas.hidden = false;
-      if (on && waits) openLine();
+      if (on) opens();
       el.classList.toggle('is-playing', on);
       el.classList.toggle('is-paused', !on);
       if (label && !failed) name(on);
@@ -1786,6 +1786,11 @@
      * line's own again. Under Reduce Motion only the fade is left
      * (inlineplayer.css), so the room is there before anything in it is
      * seen. */
+    /* ...WORN FIRST, WHERE A PAGE HAS A LINE OF ITS OWN FOR IT (`dress`: lib/immersive.js, which
+     * may have to wait for it a moment). */
+    function opens(now) {
+      if (waits) (me.dress || function (f) { f(); })(function () { if (waits) openLine(now); });
+    }
     function openLine(now) {
       var s = line.style, c = line.classList, h;
       waits = false;
@@ -2701,6 +2706,7 @@
     }
     applySound();
     applyLoop();
+    if ((me.line = line) && each) each(me);
     return me;
   }
 
@@ -2800,6 +2806,8 @@
     engine: { timeline: buildTimeline, comp: makeCompositor, replay: replayTo },
     soundOn: soundOn,
     setSoundOn: setSoundOn,
+    /* EACH PLAYER WITH A LINE, those there are and those to come, told to `f` (lib/immersive.js). */
+    lines: function (f) { each = f; players.forEach(function (p) { if (p.line) f(p); }); },
     /* verify_inline.py drives the page through this rather than through the
      * DOM, so an assertion names a state and not a class name. */
     players: function () { return players; },

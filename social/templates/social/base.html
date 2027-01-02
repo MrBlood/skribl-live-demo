@@ -101,7 +101,7 @@
     (on) for Skribl's in-post player, data-watch-self (tap) for the site's
     own scripts that start a drawing by itself. Nothing said is the
     default: the artist's pick, sound off, and as they open. #}
-<html lang="en"
+<html lang="en" class="skribl-quiet"
 {%- if accounts and me %}
 {%- if me.watch_start in ('fit', 'drawn') %} data-watch-start="{{ me.watch_start }}"{% endif %}
 {%- if me.watch_sound == 'on' %} data-watch-sound="on"{% endif %}
@@ -167,7 +167,8 @@
 {{ skribl_inline_assets() }}
 {# A post's full screen (the owner's "yes to A", Nov 16): the button at the end of a
    drawing's line, Skribl's (_post.html, _comments.html ask for it). #}
-{{ skribl_full_assets() }}
+{# (Its line is the quiet one everywhere on the site, and its room is kept from the first paint: `skribl-quiet`, on <html> above.) #}
+{{ skribl_full_assets(quiet=true) }}
 {{ skribl_face_assets() }}
 {% block head %}{% endblock %}
 {# A NAME ON EVERY ICON, ON A DESK (round eight's B, the owner's "I'll say yes

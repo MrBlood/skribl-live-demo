@@ -1,0 +1,72 @@
+/* A POST'S LINE, QUIET (lib/quietline.js, whose header says what it is). It comes with that file, over the
+   full screen's own sheet (ownink.css), whose line and marks these are.
+
+   48px: the line in 16 of them, close under the drawing, and the row in 32, in the page's own second ink.
+   Nothing casts a shadow and nothing has a ground, so the drawing is the one thing that does. */
+.skribl-inline-line.is-quiet { display: block; width: var(--skribl-wide, 100%); max-width: 100%; margin: 0 auto; }
+.skribl-inline-line.is-quiet > :not(.player-bar) { display: none; }
+.is-quiet.own-ink .player-bar.own-on.own-on { position: relative; inset: auto; height: 48px; margin: 0; pointer-events: auto; }
+.is-quiet .own-foot.own-foot { --m: 0px; display: grid; grid-template: 16px 32px / auto auto 1fr auto auto auto auto; align-items: center; height: 48px; padding: 0; font: 500 14px/20px var(--font-ui, system-ui, sans-serif); }
+.is-quiet .own-foot.own-foot :is(button, .own-at, .own-words, .own-made) { color: var(--ink-2, color-mix(in srgb, currentColor 72%, transparent)); text-shadow: none; }
+.is-quiet .own-foot svg .own-gap { display: none; }
+
+/* THE LINE, AND A FINGER'S ROOM ON IT: 74px, more than the bars had, and the whole width of the drawing. What
+   of it lies over the drawing's foot is the drawing's for a tap, and the line's for a finger that goes sideways. */
+.is-quiet .own-foot .own-track { grid-area: 1 / 1 / 2 / -1; align-self: stretch; height: auto; margin: 0 5px; z-index: 2; }
+.is-quiet.own-ink .own-foot .own-track .own-line { inset: -26px 0 -32px; touch-action: pan-y; }
+.is-quiet .own-foot .own-track .own-hand { top: 10px; height: 52px; transition: transform .2s cubic-bezier(.3, .7, .2, 1); }
+.is-quiet.own-drag .own-foot .own-hand { transform: translateY(14px); }
+.is-quiet .own-foot .own-line:focus-visible { outline-offset: -20px; }
+/* ...the moments it was given a heart in, on the line itself, and never a finger's. */
+.is-quiet.own-ink .player-bar.own-on.own-on > .skribl-inline-scrub { display: block; position: absolute; z-index: 3; left: 5px; right: 5px; top: 0; height: 16px; background: none !important; pointer-events: none; }
+.is-quiet .player-bar > .skribl-inline-scrub > :not(.skribl-inline-marks), .is-quiet .player-bar > .skribl-inline-scrub::after { display: none; }
+.is-quiet .skribl-inline-marks i { top: 7.500px; }
+/* ...and the clock over the finger, on the drawing: in the page's ink, with the page's color close round each letter, so that it reads on anything. */
+.is-quiet .own-foot .rl-bubble { --own-gap: var(--page, Canvas); position: absolute; transform: translateX(-50%); z-index: 4; white-space: pre; font-size: 17px; line-height: 22px; font-weight: 650; font-variant-numeric: tabular-nums; color: var(--ink, CanvasText); opacity: 0; pointer-events: none; transition: opacity .12s; }
+.is-quiet .own-foot .dragging .rl-bubble { opacity: 1; }
+
+/* THE ROW: what it does next, where it is; how fast, the sound where there is some, round again, the whole screen. */
+.is-quiet .own-foot :is(.own-go, .own-loop, .own-sound, .skribl-inline-full) { position: relative; inset: auto; z-index: 3; grid-row: 2; display: grid; place-items: center; width: 36px; height: 32px; margin: 2px 0 0; border-radius: 10px; background: none; }
+.is-quiet .own-foot :is(.own-loop, .own-sound, .skribl-inline-full) svg { width: 20px; height: 20px; opacity: 1; }
+.is-quiet .own-foot .own-loop[aria-pressed="false"] svg { opacity: .7; }
+.is-quiet .own-foot :is(.own-go, .own-loop, .own-sound, .skribl-inline-full)::before { content: ''; position: absolute; inset: -4px 0; background: none; opacity: 1; width: auto; height: auto; margin: 0; border-radius: 0; }
+.is-quiet .own-foot .own-go { grid-column: 1; width: 30px; margin-left: -7px; }
+.is-quiet .own-foot .own-go svg { width: 20px; height: 20px; }
+.is-quiet .own-foot .own-at { grid-area: 2 / 2; z-index: auto; float: none; height: 32px; margin-top: 2px; padding-left: 4px; pointer-events: none; }
+.is-quiet .own-foot .own-words { grid-area: 2 / 4; float: none; height: 32px; margin-top: 2px; }
+.is-quiet .own-foot .own-words > :not(.own-speed) { display: none; }
+.is-quiet .own-foot .own-speed { height: 32px; padding: 0 8px; }
+.is-quiet .own-foot .own-sound { grid-column: 5; }
+.is-quiet .own-foot .own-loop { grid-column: 6; }
+.is-quiet .own-foot .skribl-inline-full { grid-column: 7; margin-right: -8px; }
+.is-quiet .own-foot.own-foot :is(.own-loop, .own-picks button)[aria-pressed="true"] { color: var(--ink, CanvasText); }
+.is-quiet .own-foot :is(.own-loop, .own-picks button)[aria-pressed="true"]::after { bottom: 0; background: currentColor; }
+@media (hover: hover) { .is-quiet .own-foot.own-foot button:hover { color: var(--ink, CanvasText); } .is-quiet .own-foot .skribl-inline-full:hover { background: none; } }
+
+/* THE SPEEDS, in the row's own place; what a song does and what was skipped, over the drawing's foot while they are open. */
+.is-quiet .own-foot .own-picks { grid-area: 2 / 1 / 3 / -1; position: static; z-index: 3; display: flex; width: auto; font-size: 14.500px; }
+.is-quiet .own-foot .own-picks button { height: 34px; }
+.is-quiet .own-foot .own-more { inset: auto 0 calc(100% + 2px) auto; flex-wrap: wrap; justify-content: center; height: auto; max-width: 100%; gap: 0 12px; padding: 0 14px; border-radius: 18px; font-size: 13.500px; color: var(--ink-2, CanvasText); background: var(--card, Canvas); box-shadow: 0 0 0 1px color-mix(in srgb, currentColor 30%, transparent); }
+.is-quiet .own-foot .own-more :is(button, em) { height: 36px; line-height: 36px; }
+.is-quiet .own-foot .own-more button ~ em { flex-basis: 100%; height: 28px; line-height: 20px; text-align: center; }
+.is-quiet .own-foot.own-foot .own-more [aria-pressed="true"] { color: var(--ink, CanvasText); }
+.is-quiet .own-foot .own-more button[aria-pressed="true"]::after { bottom: 1px; background: currentColor; }
+.is-quiet .own-foot.picking :is(.own-go, .own-at, .own-words, .own-loop, .own-sound, .skribl-inline-full), .is-quiet.own-drag .own-foot :is(.own-go, .own-at, .own-words, .own-loop, .own-sound, .skribl-inline-full) { opacity: 0; pointer-events: none; }
+/* (A narrow tile leaves the speeds to the full size, as its line always did.) */
+@container (width < 240px) { .is-quiet .own-foot .own-words { display: none; } }
+
+/* AT REST the line and its marks are put by, out of the keys' way too, and it says how it was made. With the keys
+   in it they stay. One that has not been played has its Play on the drawing; and so has one whose host says what
+   comes next there. */
+.is-quiet .own-foot :is(.own-track, .own-go, .own-at, .own-words, .own-loop, .own-sound, .own-made) { transition: opacity .3s ease, visibility .3s; }
+.is-quiet .own-made { grid-area: 2 / 2 / 3 / 7; margin-top: 2px; padding-left: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; opacity: 0; visibility: hidden; pointer-events: none; }
+.is-quiet .own-made b { font-weight: 600; }
+.is-quiet.is-idle .own-made { grid-column: 1 / 7; padding-left: 0; }
+.is-quiet.is-resting:not(:has(:focus-visible)) .own-foot :is(.own-track, .own-at, .own-words, .own-loop, .own-sound), .is-quiet.is-resting.is-idle .own-foot .own-go { opacity: 0; visibility: hidden; }
+.is-quiet.is-resting:not(:has(:focus-visible)) .own-made { opacity: 1; visibility: visible; }
+.is-quiet.is-resting .skribl-inline-marks { opacity: 0; }
+.is-quiet .skribl-inline-marks { transition: opacity .3s ease; }
+
+/* THE DRAWING ITSELF IS CLEAR for as long as it is being watched: the row says what a press does. */
+.skribl-inline.is-quiet:is(.is-playing, .is-paused) .skribl-inline-play:not(.is-busy) { display: none; }
+@media (prefers-reduced-motion: reduce) { .is-quiet .own-foot * { transition: none !important; } }

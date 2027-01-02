@@ -159,7 +159,7 @@
   }
   function warm() {
     if (!NAMED.wears) return Promise.reject();
-    return coming || (coming = Promise.all([one('link', NAMED.wearsCss)].concat(NAMED.wears.split(' ').map(function (s) { return one('script', s); })))
+    return coming || (coming = Promise.all(NAMED.wearsCss.split(' ').map(function (s) { return one('link', s); }).concat(NAMED.wears.split(' ').map(function (s) { return one('script', s); })))
       .catch(function (e) { coming = null; throw e; }));
   }
   function dress(wrap, bar, o) {
@@ -177,6 +177,22 @@
       stop: function () { var w = worn; on = false; worn = null; back(''); return !!(w && w.off()); }
     };
   }
+
+  /* A POST'S LINE, QUIET (lib/quietline.js, named with the others; the owner, Jan 2: "Player looks better calmer I think"), where a page asks for it:
+   * skribl_full_assets(quiet=true). Each line is worn as it first opens, or at once where it is open from the start, its room kept for it till then
+   * (postfull.css). Where it is not to be had the line is there as it was, and so it is where it has not come in four seconds: the drawing plays meanwhile, and nothing else of it is missing. */
+  function line(me) {
+    var asked, late;
+    function get(open) {
+      if (asked) return;
+      asked = 1;
+      late = setTimeout(plain, 4000);
+      function plain() { if (late) { clearTimeout(late); late = 0; me.line.classList.add('is-plain'); open(); } }
+      warm().then(function () { if (late) { global.SkriblQuietLine.wear(me); clearTimeout(late); late = 0; open(); } }).catch(plain);
+    }
+    if (me.line.classList.contains('is-waiting')) me.dress = get; else get(function () { /* it is open */ });
+  }
+  if ('quiet' in NAMED && global.SkriblInline) { doc.documentElement.classList.add('skribl-quiet'); global.SkriblInline.lines(line); }
 
   function soon() { warm().catch(function () { /* asked for again as it opens */ }); }
   /* THERE BEFORE THEY ARE WANTED. They are 14 KB, once, and a slow line would bring them after the second a full screen waits for them, so
