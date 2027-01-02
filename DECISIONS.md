@@ -83127,4 +83127,6 @@ THE WAY INK COULD HAVE BEEN LOST, found by following every road to that line, be
 
 PAD AND FLIP: Flip never had it.
 
+CHECKED. `verify_emptytake`, five rows more: a line, a shape, words and watercolor, on a desk and a phone, carry no picture and have none made as they begin; ink from an older save is pictured and is there through a replay; an older drawing's own, undone to nothing, as it came back and while it was being added to. Six breaks, each red. AND A COPY THAT CRIES OUT: with a line put in that throws if a take ever begins with ink on the canvas and no picture of it, thirty-four suites that draw were run, and it was not heard once. (`verify_takeback` was red there, and rightly: one row had leaned on blank paper's own picture to ask about a slow phone. It asks an older drawing now.)
+
 LEFT, and small: the drawings from before still carry theirs (FUTURE 18b says what could be done as one is handed over).

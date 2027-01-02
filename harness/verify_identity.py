@@ -1176,8 +1176,12 @@ with sync_playwright() as p:
     # second after the page began; on an everyday open, nothing moves. Asked
     # of the pen button's place on every frame. Automation meets it only when
     # it asks (window.__skriblHopForce), so these ask, but one.
-    _PEN = """(() => { const rows = []; window.__penRows = rows; const tick = (t) => { const b = document.getElementById('penToolBtn');
-        if (b) rows.push([Math.round(t), +b.getBoundingClientRect().top.toFixed(2)]); if (rows.length < 900) requestAnimationFrame(tick); };
+    # ...AND OF THE HOP ITSELF, HOW HIGH IT GOES (main, Jan 1: "up 2.99" on a
+    # runner that let the frames by its top go past unseen): what it is told to
+    # do is asked once, and its place on every frame says that it does it.
+    _PEN = """(() => { const rows = []; window.__penRows = rows; window.__penTop = 0; const tick = (t) => { const b = document.getElementById('penToolBtn');
+        if (b) { rows.push([Math.round(t), +b.getBoundingClientRect().top.toFixed(2)]); if (!window.__penTop && b.getAnimations) b.getAnimations().forEach((a) => a.effect.getKeyframes().forEach((k) => { window.__penTop = Math.max(window.__penTop, -parseFloat(String(k.translate || '').split(' ')[1]) || 0); })); }
+        if (rows.length < 900) requestAnimationFrame(tick); };
       requestAnimationFrame(tick); })();"""
     _BOOTED = "() => !!(window.__skriblBoot && (window.__skriblBoot.pad || window.__skriblBoot.flip))"
 
@@ -1217,16 +1221,17 @@ with sync_playwright() as p:
         pg.wait_for_function(_BOOTED, timeout=30000)
         pg.wait_for_timeout(900)
         rows = pg.evaluate("() => window.__penRows")
+        top = pg.evaluate("() => window.__penTop")
         ready = pg.evaluate("() => Math.round(performance.getEntriesByType('navigation')[0].domContentLoadedEventStart)")
         c.close()
         rest = rows[-1][1]
         air = [t for t, y in rows if abs(y - rest) > 0.25]
         return {"up": round(rest - min(y for _, y in rows), 2), "down": round(max(y for _, y in rows) - rest, 2),
-                "ms": (air[-1] - air[0]) if air else 0, "ready": ready}
+                "ms": (air[-1] - air[0]) if air else 0, "ready": ready, "told": top}
     for route, name in (("/skribl-pad", "Pad"), ("/flip", "Flip")):
         h = _hop(route)
         check(f"{name}, an open that made you wait (its script held 1.5 s): the pen gives one tiny hop as it is ready, and is home within half a second",
-              4 <= h["up"] <= 6 and h["down"] <= 1.5 and 100 <= h["ms"] <= 500 and h["ready"] > 1000, str(h))
+              4 <= h["told"] <= 6 and 1 <= h["up"] <= 6 and h["down"] <= 1.5 and 100 <= h["ms"] <= 500 and h["ready"] > 1000, str(h))
         h = _hop(route, held_ms=0)
         check(f"{name}, an everyday open (the second visit, its files already here): nothing moves (a hop only after a second's wait)",
               (h["up"] == 0 and h["down"] == 0) if h["ready"] <= 1000 else h["up"] >= 4, str(h))
