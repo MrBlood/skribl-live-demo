@@ -33,7 +33,7 @@ import sqlalchemy as sa
 
 from .core import MAX_CARD_BYTES, MAX_TITLE_CHARS, _env_int
 from .creation import SkriblRejected
-from .deletion import SkriblNotFound
+from .deletion import SkriblNotFound, in_hand
 from .describing import read_payload
 from .models import SkriblDraft, SkriblPost, normalise_user_id, session
 from .bloobs import bloob_for, only_words, remembered
@@ -609,9 +609,11 @@ def draft_from_post(public_id, author_id):
     if not isinstance(public_id, str) or not public_id or len(public_id) > 32 or author_id is None:
         raise SkriblNotFound()
     owner = normalise_user_id(author_id)
-    post = session().query(SkriblPost).filter_by(public_id=public_id).first()
-    if post is None or post.user_id != owner:
-        raise SkriblNotFound()
+    # In hand before it is read, and as somebody's other tab has just saved it
+    # (deletion.hold_newest): a change saved in the same moment was in neither the
+    # draft nor the post.
+    post = in_hand(public_id, author_id=author_id, leaving=True)
+    public_id = post.public_id
     payload = read_payload(public_id, viewer_id=author_id, inline_media=True)
     if payload is None:
         raise SkriblNotFound()

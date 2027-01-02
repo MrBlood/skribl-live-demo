@@ -201,7 +201,6 @@ BATCHES = [
     ["verify_tappause.py"],                # measures — whether a preview stays still once tapped
     ["verify_fullfade.py"],                # measures — what is painted after a timed quiet spell, on three surfaces
     ["verify_cardfade.py"],                # measures — what is painted under the Gallery card's controls; posts to the shared server
-    ["verify_fullsmart.py"],               # measures — what is painted under every full screen's bar; posts to the shared server
     ["verify_onefull.py"],                 # measures — the Gallery's and Library's full screen against the link page's; posts to the shared server
     ["verify_replayspeed.py"],             # measures — progress over wall time at each speed; posts to the shared server
     ["verify_plays.py"],                   # measures — a drawing on a loop still playing past its end, read off its players; posts to the shared server
@@ -255,6 +254,7 @@ BATCHES = [
      "verify_offline.py"],
     ["verify_version.py", "verify_migrations.py", "verify_postgres.py", "verify_health.py",
      "verify_letterrace.py",                 # the races on PostgreSQL where one is named (verify_draftrace's way)
+     "verify_atonce.py",                     # the same, of a post: a site of its own, in process
      "verify_brand.py"],                     # the names from social/brand.py: the app in-process, both chains
     # store: externalised and backfill each boot TWO instances and post through
     # them, so they are kept out of verify_deletion_foundation's batch.
@@ -340,6 +340,7 @@ BATCHES = [
     ["verify_padbloob.py"],                # measures -- a glide filmed by its frames' own clock, a take's clock held, a keyboard stood in
     ["verify_flipbloob.py"],               # measures -- the same on Flip: its glide held and filmed, its pages with it, a phone's keyboard stood in
     ["verify_postbloob.py"],               # in process, a database of its own
+    ["verify_songsonce.py"],               # in process, a database of its own; two at once on PostgreSQL
     ["verify_bloobdoor.py"],               # measures -- a first frame against the last, dot for dot; words going to mist, read at every frame; files held back
     ["verify_sharpback.py"],               # measures -- a picture at rest laid on the end of its play; a page left still
     ["verify_bloobfront.py"],              # measures -- a paper turned over, read at every frame; ink counted as it is painted
@@ -353,10 +354,12 @@ BATCHES = [
     ["verify_signing.py"],                 # in process, a database of its own
     ["verify_problem.py"],                 # in process, a database of its own
     ["verify_nameplace.py"],               # measures -- a name under a finger's touch, move by move, and what a tap after a flick is
+    ["verify_ownink.py"],                  # measures -- the site in a browser: a line opening a frame at a time, what is painted round every word of a full screen
     ["verify_ways.py"],                    # measures -- the site in a browser: a flight's own clock, painted ink a frame at a time, on browsers at three scales
     ["verify_tide.py"],                    # measures -- the same: how far up a paper the water stands at each moment of a flight
     ["verify_still.py"],                   # measures -- the same: how far out the rings are at each moment of a flight
     ["verify_wind.py"],                    # measures -- the same: which way the threads go, and how far, between two moments of a flight
+    ["verify_lamp.py"],                    # measures -- the same: how far a light has gone out at every frame of a flight
     ["verify_pen.py"],                     # measures -- the same: where a nib is at every frame of a flight, and how light it is
     ["verify_told.py"],                    # in process, a database of its own, and in a browser
     ["verify_bloobyhelp.py"],              # in process, a database of its own, and in a browser
@@ -364,6 +367,8 @@ BATCHES = [
     ["verify_cloth.py"],                   # measures — the cloth he pulls off, dot by dot and frame by frame
     ["verify_start.py"],                   # measures — a new paper's words going to mist and its page turning, frame by frame
     ["verify_flower.py"],                  # measures — its petals, as painted, and what each gives
+    ["verify_awake.py"],                   # in process, a database of its own, and in a browser; it waits for real seconds
+    ["verify_laidonce.py"],                # who has the page laid out, read off a trace; pills, frame by frame
     ["verify_takeback.py"],                # measures — a line going back and coming, every dot of every frame, and a finger's hold
     ["verify_him.py"],                     # measures — him at the end of Home, every time he is painted
     ["verify_latestore.py"],               # measures -- a store that refuses what a flip kept there, and each save after it

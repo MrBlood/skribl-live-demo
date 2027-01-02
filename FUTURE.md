@@ -3236,12 +3236,21 @@ Later, when it's calm
     the Pad grain.js `lay` and labels.js `plan`. The mend is labels.js's own of Dec
     29: read all of them, then write; or ask nothing for what is not showing yet. The order above, by what they weigh, is for the first open after an
     update.
-    AND A BLANK CANVAS GOES WITH EVERY DRAWING (found Jan 1): a take keeps the one it
-    began on (app.js `beginRecording`, `preRecordSnapshot`), and it is blank in all
-    but the rarest, 7 KB of it for a short paper and 58 for a wide one, in every
-    draft's save, in every post, and taken in and drawn again before a replay can
-    begin. Kept only where something is on it, all of that is saved. It is the
-    recorder's own line, so it is run whole.
+    THE FIRST OF THAT LIST, BUILT Jan 1 (DECISIONS.md, "An editor laid out fewer times as it opens"): the
+    Pad ready in 1.17 s for 1.33 and Flip in 1.49 for 1.67, the processor slowed 4x, the two trees asked in
+    turns. The four files are done, and what stood behind them: two numbers written on the whole page, and
+    today's date. LEFT, each small by itself: flip.js's own start (its canvases, its strip of pages, its
+    stage measured three times), the pen's ink button (recolor.js groundOf, twice), and the page itself,
+    which takes 0.11 s to read.
+    A BLANK CANVAS WENT WITH EVERY DRAWING (found Jan 1, BUILT that evening;
+    DECISIONS.md, "A drawing begun on blank paper carries no picture of it"):
+    131,000 characters of nothing in every drawing made on a phone, made while the
+    first line waited. It is kept only where something is on it now. LEFT, and
+    small: the drawings from before still carry theirs, and whoever watches one
+    unpacks a picture of blank paper, 18 MB of a phone's memory. The server could
+    leave it out as it hands a drawing over (the same paper's blank is the same
+    string every time, so a few it has looked at once would know nearly all), and
+    what is kept would stay as it is.
 34. X6 Blooby peeking from the empty places. GROWN INTO SIX MOMENTS, Dec 30,
     each the owner's Yes on "Where Blooby turns up"
     (https://claude.ai/artifact/U3qffSjvhAxGS4xF6KYBGE; DECISIONS.md, by that
@@ -4712,6 +4721,125 @@ place. TO SHOW FIRST, with pictures: where the switch stands (Cal's pick: in the
 ⋯, beside what else is about the page's look, and nothing new on the bar); what
 it is called; where a drawer opens when it comes from underneath; and both
 editors, light and dark, on a wide window and one that is only just wide enough.
+
+MOCKED, AND WAITING FOR THEIR YES (Jan 1, 1:08 PM: https://claude.ai/artifact/3gCGuY8rXd8g5gvuxs7ius; how it was made, `harness/lab/side-or-under` on
+`cal/lab-iphone-engine`). What the pictures say, each of them Cal's pick until the owner's:
+- UNDERNEATH IS A PRESS EACH, AS AT THE SIDE: Text by Shape, and an icon each for Photo and Music. (The row a small window has now keeps Text behind
+  Shape, and Photo and Music on one button: that is what the tabs were made to mend.) It wants 740px and the Pad gives its row 694, so it is given the room.
+- A DRAWER OPENS BESIDE THE DRAWING EITHER WAY, with its own arrow where there are no tabs, as a window with no room for them has it today. Under the row, as on
+  a phone, it pushes a third of the drawing off a computer's screen: shown, and said to be no.
+- THE WORDS' SIDE, Style, Size and Ink, goes along.
+- PICKED in the three dots' Settings, under Theme: Tabs, "Pen, Text, Photo, Music", Side or Underneath. Only where a computer has room for the tabs. Kept on
+  that computer, and asked before anything paints.
+- Flip has all of it. A phone, and a small window, are as they were.
+
+## 6bq. Each song kept once (the owner's "Yes", Jan 1, about 8:55 AM)
+
+THE QUESTION THEY SAID YES TO, as it was put at 8:51 AM: "Each song kept once, if you say yes. Music is the biggest thing in your database, 219 of 362 MB, and today the same song under three drawings is kept three times. My answer is yes." and "Shall I make Blooby keep each song once, right after drawing back on a Bloob?" WHERE IT CAME FROM: their own picture of the Room card, 7:16 AM: 75 drawings with music 219 MB; other drawings and photos 105; pictures for Home and the Gallery 15; drafts 6.4; everything else 16; six people, fifty drawings posted. (Seventy-five with a song and fifty posted: the rest are versions before a change, and drawings that are in no post, which is where the copies are.)
+
+1. THE FIRST HALF IS IN (#1674, Jan 1, 3:52 PM; DECISIONS.md, "Each song kept once: somewhere to keep it"): a table, a row a song, named by what is in it; the way in and out of it; who may hear one; and every drawing handed out as it always was, its song in it, wherever that is kept. NOTHING IS PUT THERE YET. It is the version the second half can go back to, and it should be live for a while (a day) first.
+
+   READ COLD THREE TIMES BEFORE IT WENT IN (Jan 1, 10:04 to 10:46 and 11:19 to 11:57 AM, and 2:52 to 3:04 PM, which found no way to lose a song; whole, with the crowds that showed each thing, in `harness/lab/songs-coldread` on `cal/lab-iphone-engine`). Nine things, and then five that the first mends had brought in, the worst of them a saved change lost. MENDED THE SAME AFTERNOON, each with a row that makes it happen and a break. What half of them came to is no song's matter and had been live since December, so it went in ahead, by itself: DECISIONS.md, "Two tabs, one post". HOW THIS HALF IS NOW:
+   a. ONE ORDER, EVERYWHERE: THE POST'S ROW, THE DRAWING'S (its newest version before the earlier ones: `deletion.hold_newest`), AND THEN SONGS, BY THEIR NAMES. A Flip's several songs are put in the order of their names (`externalise_payload`), not of its pages.
+   b. WHETHER ANYBODY STILL HAS A SONG IS ASKED ONCE THE DELETION IS IN, on a connection of its own (`DatabaseStore.let_go`, `collect`), and not in the middle of it. Nobody has anything in hand there that somebody else could want, so nobody is waited for and nobody refused; and whoever is the last to let go sees that they are. (It was asked three ways in one day: waiting, two people stopped each other; passing by, two at once each saw the other's. Both were asked too early.) What it can leave, where the server stops in that moment or the post that had the song in hand comes to nothing, goes with the next that is let go, an hour on.
+   c. A post that comes to nothing (two at once under one Idempotency-Key: the 409) leaves nothing: its songs are put in the savepoint it is made in.
+   d. HOW MANY PLACES NAME ONE SONG IS COUNTED IN BYTES before a change is kept (`_weigh_carried`): a hundred pages that name one of three megabytes are three hundred, which a post could never have been.
+   e. `skribl.mediareport` says they are in this database; a sweep asks the store (`collect`), and not its own way.
+   IN THE SECOND (`cal/songs-in`), built too:
+   f. `put_away` takes its row as a change does, and waits a twentieth of a second and no more: it never meets a play being counted.
+   g. THE BUTTON KEEPS EACH DRAWING BY ITSELF: one at a time, with the host's own commit between (`social/running.py`), and one somebody has in hand is passed by.
+   h. A song is stripped of its own details before it is moved, as a post's is (`strip_payload`).
+   i. ONE ODD DRAWING IS ITS OWN AFFAIR: whatever goes wrong in it leaves it as it was and the others go on; a kind of sound that could not be read back (`_EXT`) is not moved; and what can't be moved isn't counted as still to go.
+   j. THE ROOM CAN BE GIVEN BACK WHENEVER THERE IS ROOM TO GIVE: the line stands while there is a song inside or some tens of megabytes empty (`room.py` says how much), and not only in the moment after the last one.
+   k. NEVER BACK PAST THE FIRST HALF once a song is in the table: an older version plays it silent, and a change saved there loses it. To be said in INTEGRATION and in every handoff until it is history.
+   DONE IN IT SINCE: the first half's mends merged in (the line in `drop_media` that took the drawing's row again is out), and two rows: a play answered 302 in its crowd, and one counted from an address of its own beside a change that brings another song.
+   STILL TO DO IN IT, in order: the handoff of Jan 1, afternoon, has the list.
+
+2. THE SECOND HALF. New songs go there: one word, `SKRIBL_SONGS_ONCE`'s default in `app.py`. THE WHOLE BATTERY IS RUN WITH IT ON, which is its check, and it is rehearsed both ways (`harness/tools/rehearse.py`) and read cold, as a change to where what people made lives is (WORKING-AGREEMENTS).
+   AND THE OLDER ONES, which are the 219 MB. Nothing is moved in a migration (v309's lesson: `Procfile` runs it before the server starts), and the live site has no other way in. Cal's pick, in two parts: a drawing whose song is still in it has it moved the first time somebody plays it, as its colors are kept the first time it is in hand (`routes.py`, "THE COLORS IT IS DRAWN IN"); and the rest by a button on the owner's own Room card that says how many are left and what it has just done. SHOWN FIRST, in pictures. Two people may play one in the same moment: in a savepoint, and the second finds it done.
+   TO BE SAID TO THE OWNER BEFORE THEY PRESS IT: THE BIG NUMBER MAY NOT GO DOWN. PostgreSQL keeps the room it has been given and fills it again, so 362 MB stops growing; it shrinks only when the table is written anew (`VACUUM FULL`, which holds it for some seconds, and could be the button's last step at a quiet hour).
+
+3. THEN THE QUICKER WAY TO WATCH, which may be worth more than the room, and is theirs to say yes to. Today nothing of a drawing with a song is there until all three megabytes of it are: for Play, for Draw back's faint lines, for an edit. Handed the song's ADDRESS (`/media/<key>`, which answers already: asked about at every play and sent once, a piece of it where a piece is asked for), a player would have the lines at once and the song beside them. What it takes, read off the code: both players ask with `fetch(music.data)` (`inlineplayer.js` startAudio, `app.js` loadSkribl), so an address plays; but the link's page would start silent if Play is pressed before the song has come, Flip takes only data for its song (`flip.js` musicData), a gift's tune too (`lib/wrappaper.js`), and a .skribl somebody saves must have the sound in it. So: the two players are handed an address, and wait for the song or not (the owner's to say, with a film of each), and every editor goes on being handed the sound (`?for=edit`, `?for=wrap`). MEASURE FIRST, on a phone's signal, and give them the numbers.
+
+WHAT IS LEFT TO ASK OF IT, each to be made to happen before it is believed: old code and new at once, for the minute of a deploy; a song over the size a statement may be; and photos, which are the next biggest (with the drawings they are on, 105 MB), and a question of their own.
+
+## 6br. The screen stays on while a drawing plays (the owner, Jan 1, 3:39 PM) — BUILT Jan 1 (DECISIONS.md, "The screen stays on while a drawing plays")
+
+THEIR WORDS: "Is there a way to make sure the phone doesn't dim while it's drawing?"
+
+ANSWERED AT 3:45 PM: yes; and asked, in these words: "Shall I keep the screen on while a drawing plays, and let go the moment it ends or is paused?" THEIR YES, 4:24 PM: "Yes (but what is the video you're talking about)".
+
+WHAT IS SO (looked up before it was said). A phone left alone dims in half a minute, unless it is asked not to: `navigator.wakeLock.request('screen')`. In Safari since iOS 16.4, and in an app on the Home Screen since 18.4 (read in a search's words of WebKit's ticket 254545; the ticket itself can't be reached from here). WebKit's own code (Modules/screen-wake-lock/WakeLock.cpp) gives it where the page has just been tapped, or has been given it once since it was opened; never to a page that is hidden; it says nothing of low power. Let go of by itself as the page is hidden, and asked for again by nobody. BLOOBY HAS IT ALREADY in one place: while a video is made (`lib/videopage.js`).
+
+CAL'S PICK. Wherever a drawing plays: a post on Home, its page, a profile, the full-screen feed, a drawing's own link, a draw-back playing both, and the Pad's and Flip's own replay. Asked for as it begins to play; let go of as it ends, is paused, goes out of sight or its page is left; asked again when the page is looked at again and it is still playing. Nothing said where a phone refuses. NOT WHILE SOMEBODY DRAWS: their finger keeps it awake, and a page left open on a table should go dark. One small thing both players ask, in a file that comes with the first Play and not with the first open, which has no room (`verify_player_isolation`, `verify_jsstrip`, `verify_seam`, `verify_inline`).
+
+CHECKED BY: a stand-in for the phone's own that counts what is asked and what is let go: one asked for at Play, none held at the end, at Pause, with the page hidden, after leaving, and with two drawings one after the other; and one that refuses. ONLY A PHONE SHOWS THAT IT DOESN'T DIM: theirs, with something longer than half a minute.
+
+WHAT THE BUILDING ADDED TO THE PICK. One that goes round lets go ten minutes after the last touch, or a phone on a table would stay lit until it was flat. Where a drawing plays by itself (a post's own page, BloobToob) an iPhone gives it at the page's first touch and not before: the tap that opened the page was another page's, and WebKit doesn't carry it over (only for a page opened again: LocalDOMWindow.cpp, `carryOverStickyActivationFromPreviousWindow`). IF THAT IS EVER FELT: nothing a page can do gets round it (a video keeps a phone awake only if it sounds, and one that sounds wants a touch too: HTMLMediaElement.cpp, MediaElementSession.cpp); an app of its own could (6bh).
+
+## 6bs. People draw to one song, each their part of it (the owner, Jan 1, 4:43 PM)
+
+THE OWNER (kept on one line, as typed):
+"Idea: I want to do a thing where people draw to a beat, or loop, or song.  Like a video through each user drawing over the tunes.  Maybe a sync'd canvas/screen with music thing.  If I uploaded a song, could you make a vibe skribl in time with the beat and have the colors fit the tone?  As a sample?"
+
+AND AT 5:22 PM, to Cal's first answer, which had gone straight to many hands (on one line, as typed):
+"Right now the idea would be per user, but eventually be cooperative"
+
+AND AT 5:39 PM (on one line, as typed):
+"I need to think about the drawing to the beat video thing a lot more.  There are a lot of variables"
+
+SO IT RESTS, THE WHOLE OF IT, UNTIL THEY BRING IT BACK: no sample is made and none of its questions is asked again, the one below about the song waiting with them (it was taken back the same minute). What follows is what it stood at, for the day they do.
+
+IN THIS ORDER, as it stood: first ONE PERSON AND A SONG, drawing to it as it plays, and what comes out is theirs: a music video made by hand. That is DRAW TO IT (6bf), which they liked on Dec 22 and wanted refined first ("Also for later, I like this idea, but we need to refine it"): today a loop can play while you draw, and the Pad doesn't remember where in the song each line fell. ITS QUESTIONS ARE ASKED ONE AT A TIME, with the sample beside them. THE FIRST, asked Jan 1 in the same answer: when you stop to think, does the song wait for you, or go on without you? (Cal's answer: it waits. It goes on for a moment after your pen lifts, and then stands still, and your pen brings it back on the beat. A song is three minutes and a drawing can be thirty.) Everything cooperative below stands on it.
+
+CAL'S READING of the rest, until the owner says otherwise. One song and many hands: each hears their stretch of it and draws to it, and played one after the other it is one video by everybody, the song never stopping. TWO SHAPES OF IT, for later:
+1. PASSED ALONG. Somebody posts a song with the first stretch drawn; whoever is next hears theirs, draws to it, and hands it on. It stands on what there is: Draw back (answers that play one after the other), a whole song under a drawing (6bf), lines that land on the beat (`lib/musicfit.js`, `lib/musicears.js`), a video of it all (`lib/videopage.js`), and the songs kept once (6bq), so a song ten people draw to is in the database one time. It is also what 6bf left "for later", more than one drawing under one song; and it wants DRAW TO IT (6bf), which the owner liked and wanted to refine: the Pad remembering where in the song each line fell.
+2. ALL AT ONCE, one canvas on everybody's screen in time with the music. It wants what 6bg (Draw live) does: a connection that stays open.
+TO BE ASKED, one at a time, once the sample has been seen: how long a stretch is (bars, and who says); whether a stretch is drawn over the one before it or on a clean paper; what happens where nobody takes the next; who can join.
+
+THE SAMPLE THEY ASKED FOR comes first: a song of theirs, drawn in the real Pad (WORKING-AGREEMENTS, "What good looks like in a replay"), its lines on its beats, its colors from how it sounds (loud and quiet, bright and dark, its key). NOT MADE until the song is here.
+
+## 6bt. The player, made of the drawing itself (the owner, Jan 1, 6:33 PM) — BUILT, THE QUIET ONE (their "I like the quiet player.", 8:35 PM)
+
+THE OWNER (each kept on one line, as typed). With a picture of "Skribl Kitty" in full screen, on purple, at 6:31:
+"Not sure the light shadow on the text looks great?  You?"
+Then, one after the other as it was being drawn:
+"What creative alternatives can you think of?"
+"The player needs to be signature"
+"Show me them working"
+And of the three, working (7:14 PM):
+"Hmm.. they seem gimmicky, but I like the ideas."
+And to Cal's quiet one, told in words and not yet drawn ("Should the new session start with the quiet player?"):
+"Yes, start with the quiet player"
+
+THEN IT WAS MADE, pressed in the iPhone's engine and on Apple's own iPhone, and given to them at about 8:25 PM ("The quiet player", https://claude.ai/artifact/7euVw5xkRe3zpEM633XNFj: ten drawings one after the other, each to press, beside today's; a phone and a computer):
+"I like the quiet player."
+And to "press the real one first, or straight in when it's green?" (8:38 PM):
+"I'm the only user"
+Cal's reading, told them: straight in once its checks are green, and they press it on Blooby itself.
+
+BUILT, Jan 1, evening: `lib/ownink.js`, `ownink.css`, `harness/verify_ownink.py`; START-HERE's row by its name; DECISIONS.md, "The quiet player, built", which says how each thing below was settled. Every full screen wears it: a post's, a link's, the Gallery's and the Library's, the Pad's and Flip's. WHAT WAITS, and is theirs: a post's own small line on Home is today's still (it was never in this).
+
+THE IDEA THEY LIKED: the player is made of the drawing, its own ink on its own paper, and so no two are alike and none needs a light behind its words. WHAT WAS TOO MUCH, in Cal's reading, said to them and not yet answered word by word: an ink blot for a Play button, a dot running over the drawing, and a scribble under it the whole time. What is met every day is quiet (WORKING-AGREEMENTS, by that name; they said it of the pen that writes the words, Dec 31: "I like it quieter").
+
+THE QUIET ONE, as it was told to them:
+- THE INK AND THE PAPER ARE THE DRAWING'S. Words, line and buttons in its own ink, as deep or as pale as its own paper needs to read (4.5:1, as painted). No light behind anything, no glass, no fog. Where lines of the drawing run under a word, a gap in the paper's own color (that was A on "Light around the words").
+- THE LINE IS PLAIN AND THIN. Touched, it opens into the hand's own movement, written as far as the finger has come; let go, it closes into the plain one. Nothing of it is there unasked. Under Reduce Motion it is there or not there, and nothing glides.
+- PLAY IS A PLAIN BUTTON.
+
+HOW IT IS SHOWN, and this was promised: on a real post, beside today's; then TEN IN A ROW, ten drawings one after the other, so that they can tell whether it is still nice at the tenth. On their phone (`harness/tools/ownphone.py`) and a computer, light and dark, and pressed in the iPhone's engine first.
+
+A FIRST DRAFT OF IT STANDS (7:35 PM, and the owner has not seen it): `harness/lab/sign/quiet` on `cal/lab-iphone-engine`, ten drawings in full screen one after the other, each with its own ink on its own paper, the plain line that opens under a finger, and all of it stepping back while it plays. Pressed here, and sent to the iPhone's engine (`[webkit-quiet]`, `[iphone-quiet]`: what they said is in that branch's newest run). Its README says what is not in it yet. It is a place to begin and nothing is settled by it.
+
+WHAT WAS TO SETTLE BEFORE IT WAS SHOWN (each answered in DECISIONS.md):
+- NOTHING IS LOST. Today's has: from the start, Play, again and again, sound, the whole screen and out of it, both times, "Drawn in 6 min", "watching at ½×" with every speed, who drew it, and a draw-back where it is a post. The pages above left sound and the way out off, and the quiet one may not.
+- TODAY'S LINE IS THE DRAWING'S SHAPE ALREADY (`lib/replayline.js` `scrub`: how much was drawn, when), which the owner chose. So it is today's own bars that go quiet or are kept: show which, and say it.
+- A FLIP is pages and not one hand: what its line opens into is its pages' own movement, or stays today's. Mock one.
+- A PHOTO, or paper with a pattern, and ink in many colors, or too pale for its own paper: whose ink is it then? The drawing's commonest that reads, or the paper's own dark or light.
+- A LONG ONE: an hour's hand in 350px is a thicket. Try one of 47 minutes.
+- ONE PLACE MAKES THEM ALL: the link page's, the Gallery's, the Library's and a post's full screen are `lib/fullbar.js` `band()` with `styles.css`'s rules (`fullband.css`, `player.css` and `postfull.css` are made from them: `harness/tools/cssgraph.py`), their colors `lib/smartfade.js`'s, the light itself two rules for `.t-dark` and `.t-light` in `styles.css`. The Pad's and Flip's full screens read the same colors. A post's own small line on Home is another thing and is not in this. Each of those files has a weight it may not go over, and the record of Nov 16 to 23 says why the light is there: words that could be read on any drawing. Measure that first and last.
+
+THE PAGES (private to the owner): "Light around the words", A and B, https://claude.ai/artifact/TecFUQCL4XgZcU4VBfpEa9; "A signature player", the three drawn, https://claude.ai/artifact/JeUgg4h8yYdNn7uWLfL9Ud; "Signature player, working", the three to press, https://claude.ai/artifact/HKkipTV8FiRGZga6e5CoMe. How they were made is in `harness/lab/sign` on `cal/lab-iphone-engine`: the line from a hand's movement (`unroll` in `loops.py`, `sign()` in `index.html`), three drawings performed by a hand's own rules (`data3.py`), a post and a player to stand them on (`mock.py`), and what presses the page in the iPhone's engine (`press.py`, `[webkit-sign]` in the commit's message; `[iphone-sign]` for Apple's own pictures).
 
 ## 7. The honest state
 

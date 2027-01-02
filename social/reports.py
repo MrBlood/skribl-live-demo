@@ -240,8 +240,11 @@ def answer(kind, target, me, down):
         if down and who.taken_down_at is None:
             who.taken_down_at = now
     elif kind == "post":
+        # (In hand first, so the drawing hidden is the one it has when it is hidden,
+        # though its maker saves a change this moment: posts.hold_post.)
+        from .posts import hold_post
         p = sess.execute(sa.select(Post).where(Post.public_id == target)).scalar_one_or_none()
-        if p is None:
+        if p is None or hold_post(p.id) is None:
             return False
         if down:
             if p.taken_down_at is None:
@@ -267,8 +270,9 @@ def answer(kind, target, me, down):
                 row.taken_down_at = now
             _withhold(row.skribl_id)
     elif kind == "comment":
+        from .comments import hold_comments
         cm = sess.execute(sa.select(Comment).where(Comment.public_id == target)).scalar_one_or_none()
-        if cm is None:
+        if cm is None or not hold_comments([cm.id], to="change"):
             return False
         if down and cm.taken_down_at is None:
             cm.taken_down_at = now

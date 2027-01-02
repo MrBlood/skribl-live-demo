@@ -140,7 +140,7 @@ is waiting on the owner).
 
 ## The owner's words, all of them
 
-247 quotes: 197 gathered and checked against their sources on Dec 1, 2026,
+248 quotes: 197 gathered and checked against their sources on Dec 1, 2026,
 one added Dec 12 (the Studio), three Dec 13 (blooby.app only), three Dec 19
 (a drawing's words, the .bloob; tidying before a new session; a key for a
 certificate of authenticity), three Dec 20 (questions about direction:
@@ -161,9 +161,9 @@ as an art form of its own, section 1), one Dec 28 (a high class museum,
 section 3), eight Dec 30 (what Blooby never has, two of what he can say
 without a word, how rare he is, section 3; a paper with nothing on it to start
 with, and the words on it going to mist, section 4; two platforms or one, section 7, 25),
-and five Dec 31 (ideas of Cal's own, section 5; a pen that is met every day,
+five Dec 31 (ideas of Cal's own, section 5; a pen that is met every day,
 section 4; what an idea is for, section 7, 26; a Bloob as a post of its own, and
-treated like art, section 1).
+treated like art, section 1), and one Jan 1 (a player made of the drawing, section 4).
 Sources are file:line as they stood that day; DECISIONS.md only grows at the
 bottom, so its numbers hold. The other files are edited above their lines, so
 a `FUTURE.md:2398` or a `WORKING-AGREEMENTS.md:93` is read at the commit of
@@ -467,6 +467,7 @@ a DECISIONS.md line; Dec 22's name a section (`FUTURE.md` 6bg) and a DECISIONS.m
 - After a week of the canvas's words writing themselves on every open: "I want pad and flip to be the same. What would be best? Remember it has to be subtle cuz it happens a lot. And the letters drawing themselves is already starting to get annoying. I like the font though." — (undated; after v330, early November) — `DECISIONS.md:31645`
 - Of three ways a new paper could start, the third "Draw anything" by itself and the first nothing at all: "I like 3. , but draw anything fades vaporizes to 1"; and of three kinds of vapour, "Mist is awesome" — Dec 30, about 7:38 and 7:46 PM — `DECISIONS.md`, "A paper with nothing on it, built"
 - Of a pen that writes a drawing's words, shown one that crossed the paper: "I like the nib I think.  Will it get silly looking after you see it a lot?  Should we be able to pick how it does before we publish the piece?  Like author picks?  Or is that too much?  Is it too gimmicky?"; and of a smaller one beside it, that goes nowhere but where it writes: "I like it quieter." — Dec 31, about 2:16 and 2:44 PM — `DECISIONS.md`, "The pen, the fifth of the ways the words can come"
+- Of the player a drawing is watched in: "The player needs to be signature"; of three made of each drawing's own ink, working: "Hmm.. they seem gimmicky, but I like the ideas."; and to a quiet one, told in words: "Yes, start with the quiet player" — Jan 1, about 6:50, 7:14 and 7:16 PM — `DECISIONS.md`, "The player, made of the drawing"
 
 #### Tools feel like real tools
 

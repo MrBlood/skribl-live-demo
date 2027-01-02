@@ -38,6 +38,7 @@ import sqlalchemy as sa
 from flask import current_app
 
 from .core import HOT_DAYS, VIEW_CLEANUP_BATCH, VIEW_RETENTION_DAYS
+from .deletion import hold_newest
 from .models import SkriblPost, SkriblView, session
 from .ratelimit import _client_ip, _rate_key
 
@@ -128,14 +129,25 @@ def count_view(post):
 def _record_view(s, post):
     who = _rate_key(_client_ip())
     day = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-    seen = (s.query(SkriblView.id)
-            .filter(SkriblView.post_id == post.id, SkriblView.viewer_hash == who,
-                    SkriblView.day == day).first())
-    if seen is not None:
+
+    def seen(post_id):
+        return (s.query(SkriblView.id)
+                .filter(SkriblView.post_id == post_id, SkriblView.viewer_hash == who,
+                        SkriblView.day == day).first()) is not None
+    if seen(post.id):
+        return False
+    # ON THE DRAWING AS IT IS NOW (deletion.hold_newest): a change being saved this
+    # moment has the row, and takes the plays it can see along to the new version. So
+    # the row is asked for before the play is written down, and the play is the newest
+    # version's. Written first and counted after, it stayed with the version that had
+    # gone, in the total and out of Hot. (`post` itself is not touched: it is what this
+    # request is about to hand over.)
+    at = hold_newest(post, itself=True)
+    if at is None or (at != post.id and seen(at)):
         return False
     try:
         with s.begin_nested():
-            s.add(SkriblView(post_id=post.id, viewer_hash=who, day=day))
+            s.add(SkriblView(post_id=at, viewer_hash=who, day=day))
             s.flush()
     except sa.exc.IntegrityError:
         return False
@@ -149,7 +161,7 @@ def _record_view(s, post):
     # and worst on the posts that matter most, and Hot ranks on this
     # column. The database does the addition now, so concurrent increments
     # serialise on the row instead of racing in the application.
-    s.query(SkriblPost).filter(SkriblPost.id == post.id).update(
+    s.query(SkriblPost).filter(SkriblPost.id == at).update(
         {SkriblPost.views_total:
             sa.func.coalesce(SkriblPost.views_total, 0) + 1},
         synchronize_session=False)

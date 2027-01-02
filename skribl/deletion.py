@@ -102,11 +102,14 @@ shape as the two byte ratchets that disagreed about `audiosession.js`.
 import hashlib
 import hmac
 
-from .models import (SkriblPost, SkriblPostMedia, SkriblReport, normalise_user_id,
+import sqlalchemy as sa
+
+from .models import (SkriblPost, SkriblReport, normalise_user_id,
                      session, visibility_held, visibility_values)
 from .bloobs import drop_bloob
 from .papers import drop_paper
 from .pictures import drop_pictures
+from .storage import drop_media
 
 
 def hash_delete_token(token):
@@ -152,6 +155,14 @@ class SkriblNotFound(LookupError):
         self.message = message
 
 
+class SkriblChanged(SkriblNotFound):
+    """It has been changed since the caller had it: this id is an earlier version's
+    (in_hand). Said only to whoever may change it, and its words are safe to show."""
+
+    def __init__(self, message="This drawing has been changed since you opened it. Open it again first."):
+        super().__init__(message)
+
+
 class SkriblRefused(ValueError):
     """The operation is not one this post can be asked to perform.
 
@@ -189,28 +200,120 @@ def _authorised_post(public_id, author_id, require_author, delete_token=None):
     replacing the capability with accounts instead would strand the whole
     anonymous back-catalogue.
     """
+    # (Without the drawing itself, which is the whole weight of the row: most of what is
+    # done to one never reads it, and the rest read it with the row in hand.)
     post = (session().query(SkriblPost)
+            .options(sa.orm.defer(SkriblPost.payload_json))
             .filter(SkriblPost.public_id == public_id)
             .one_or_none())
-    if post is None:
+    if post is None or (require_author and not _may(post, author_id, delete_token)):
         raise SkriblNotFound()
-    if not require_author:
-        return post
+    return post
+
+
+def _may(post, author_id, delete_token):
+    """The second and the third of those ways, asked of `post` as it is."""
     # The capability first, because it is the one an anonymous caller can
     # possibly satisfy — and it is checked against the post's own hash, so it
     # cannot be used to reach a post it was not minted for.
     if _token_matches(delete_token, post.delete_token_hash):
-        return post
+        return True
     # NULL user_id is an anonymous post. Nobody owns it, so nobody may claim it
     # by merely authenticating — only the capability above or an explicit
     # require_author=False gets through.
     # Normalised, because an integer host passes 42 and the column holds "42".
     # Both sides — see the note in models.visible_to: an unflushed instance
     # still holds whatever the caller put in it.
-    if (post.user_id is None or author_id is None
-            or normalise_user_id(post.user_id)
-            != normalise_user_id(author_id)):
+    return (post.user_id is not None and author_id is not None
+            and normalise_user_id(post.user_id) == normalise_user_id(author_id))
+
+
+def in_hand(public_id, *, author_id=None, require_author=True, delete_token=None, leaving=False, whole=False):
+    """A POSTED DRAWING THE CALLER MAY CHANGE, ITS ROW IN HAND AND AS IT IS NOW (hold_newest):
+    what every change to one begins with. SkriblNotFound, SkriblChanged.
+
+    ASKED, TAKEN, AND ASKED AGAIN: whose it is may have changed while its row was
+    waited for (a drawing with a key that has just become somebody's account's).
+
+    AN EARLIER VERSION IS NOBODY'S TO CHANGE (SkriblChanged). Its id comes from a page
+    that has been open since before a change, and so does everything the caller knows:
+    that it is in no post, what its picture looks like. Done to the drawing as it is, on
+    that word, a Delete pressed on a drawing in no post took the one a post has by now
+    (the cold read, Jan 1); done to the old version, as it was until then, it was
+    answered as done, and the drawing stayed up.
+
+    BUT ALL OF IT IS MEANT (`whole`: a delete, who may see it), whichever version is
+    named, by an operator (`require_author=False`), and by whoever has ITS KEY: a browser
+    that never heard the answer to its own change has the id from before it, and no other.
+    The key has to be the drawing's as it is now: it is nobody's any more once the drawing
+    is in an account (moving.claim)."""
+    post = _authorised_post(public_id, author_id, require_author, delete_token)
+    if require_author and post.replaced_by:
+        if not (whole and _token_matches(delete_token, post.delete_token_hash)):
+            raise SkriblChanged()
+        author_id = None
+    post = take_newest(post, leaving)
+    if require_author and not _may(post, author_id, delete_token):
         raise SkriblNotFound()
+    return post
+
+
+def hold_newest(post, leaving=False, itself=False):
+    """A DRAWING'S ROW TAKEN UNTIL THIS TRANSACTION ENDS: the id of the one taken, or
+    None where the drawing has gone. It is `post`'s own; or, where somebody changed the
+    drawing while this waited for it, its newest version's (creation.replace_post).
+
+    TWO THINGS AT ONCE TO ONE DRAWING GO ONE AFTER THE OTHER (Jan 1; harness/
+    verify_atonce.py makes each pair of them happen). A change makes a new row and
+    empties the one before it, so whoever had looked the drawing up a moment sooner
+    was holding what was about to be an old version: a delete took that away and left
+    the changed drawing up, a link made private left the new one public, and a play
+    was counted on a version nobody sees. Whatever writes to a posted drawing asks
+    this first, and reads it after.
+
+    `itself`: an earlier version that was one already is meant as one (a play of the one
+    a draw-back answers, kept whole for it). Else it is the drawing that is meant, and so
+    its newest (a report; an operator's). Whoever may only change their own asks in_hand.
+
+    THE NEWEST VERSION'S ROW COMES BEFORE THE EARLIER ONES', everywhere. So one that was
+    waited for and found changed is let go of again before the newest is asked for:
+    somebody changing that one, or taking it back, wants this one next, and each
+    would wait for the other. (And a drawing's row before its songs': storage.DatabaseStore.)
+
+    `leaving`: the drawing is being taken back, so nothing may even be being written down
+    about it (FOR UPDATE), and a song on its way out of it is waited for and seen, or it
+    would be there with no drawing holding it. Else FOR NO KEY UPDATE, which a row that only names it does
+    not have to wait for."""
+    s, how = session(), {} if leaving else {"key_share": True}
+    post_id, newer = post.id, post.replaced_by
+    stays = bool(itself and newer)
+    while True:
+        if newer and not stays:
+            post_id = s.execute(sa.select(SkriblPost.id).where(SkriblPost.public_id == newer)).scalar_one_or_none()
+            if post_id is None:
+                return None
+        held = s.begin_nested()
+        row = s.execute(sa.select(SkriblPost.replaced_by).where(SkriblPost.id == post_id).with_for_update(**how)).first()
+        newer = row and row.replaced_by
+        if row is None or stays or not newer:
+            held.commit()
+            return None if row is None else post_id
+        held.rollback()
+
+
+def take_newest(post, leaving=False):
+    """`post` with its row in hand, and as it is now (hold_newest says why); or its
+    newest version, where it has been changed. SkriblNotFound where it has gone."""
+    s = session()
+    held = hold_newest(post, leaving=leaving)
+    if held is None:
+        raise SkriblNotFound()
+    if held != post.id:
+        post = s.get(SkriblPost, held, options=[sa.orm.defer(SkriblPost.payload_json)])
+    # All of it, for whoever copies it to a new version; and the drawing itself, which
+    # is the whole weight of the row, when it is asked for.
+    s.refresh(post, [a.key for a in sa.inspect(SkriblPost).column_attrs if a.key != "payload_json"])
+    s.expire(post, ["payload_json"])
     return post
 
 
@@ -223,14 +326,16 @@ def delete_post(public_id, *, author_id=None, require_author=True,
     sweeper.
 
     Raises SkriblNotFound if there is no such post OR the caller does not own
-    it — the two are deliberately indistinguishable.
+    it — the two are deliberately indistinguishable. (SkriblChanged, which is one
+    too, where it is their account's and this id is an earlier version's: in_hand.)
     """
-    post = _authorised_post(public_id, author_id, require_author, delete_token)
+    post = in_hand(public_id, author_id=author_id, require_author=require_author, delete_token=delete_token, leaving=True, whole=True)
     # ITS EARLIER VERSIONS GO WITH IT (creation.replace_post; models.py,
     # SkriblPost.replaced_by): the same drawing, as it was before it was
     # changed. Each names the newest, so one indexed read finds them all.
     for earlier in (session().query(SkriblPost)
-                    .filter(SkriblPost.replaced_by == post.public_id).all()):
+                    .filter(SkriblPost.replaced_by == post.public_id)
+                    .order_by(SkriblPost.id).with_for_update().all()):
         _drop_row(earlier)
     _drop_row(post)
     return public_id
@@ -265,9 +370,7 @@ def _drop_row(post):
     # every mounting path, which is worth more than being clever about which
     # configurations need it. verify_deletion.py section 3 runs it with the
     # pragma explicitly OFF.
-    (s.query(SkriblPostMedia)
-     .filter(SkriblPostMedia.post_id == post.id)
-     .delete(synchronize_session=False))
+    drop_media(post.id)
     # The reports on it go too (v304): the FK says CASCADE, and the note above
     # says why that is not relied on -- verify_deletion.py section 3 runs this
     # with the pragma OFF and pins a report row gone with its post.
@@ -312,7 +415,7 @@ def set_post_visibility(public_id, visibility, *, author_id=None,
         raise SkriblRefused(
             f"visibility must be one of {', '.join(sorted(allowed))}")
 
-    post = _authorised_post(public_id, author_id, require_author, delete_token)
+    post = in_hand(public_id, author_id=author_id, require_author=require_author, delete_token=delete_token, whole=True)
     # After authorisation, so only the author learns why: anyone else gets the
     # same 404 as for a post that is not there.
     if require_author and post.visibility == SkriblPost.WITHHELD:

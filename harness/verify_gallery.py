@@ -741,6 +741,7 @@ with sync_playwright() as _spg:
                      tiles: tiles.length }; }""")
 
     _l0 = _loops("at rest")
+    browsing.full_ready(_pg2)
     _pg2.evaluate("() => document.querySelector('.tile .skfull-card .skfull-full').click()")
     _pg2.wait_for_timeout(900)
     _l1 = _loops("in full screen")
@@ -2251,6 +2252,7 @@ with sync_playwright() as _spi:
           f"{_has} \u2014 in the fallback the page is still the page, and nothing "
           f"but this button leaves it: no Escape from the browser, no system gesture")
 
+    browsing.full_ready(_pi)
     _pi.evaluate("() => document.querySelector('.tile .skfull-card .skfull-full').click()")
     _pi.wait_for_timeout(700)
     _big = _pi.evaluate("""() => {
@@ -2309,10 +2311,10 @@ with sync_playwright() as _spi:
         out = _pi.evaluate("""() => {
             const st = document.querySelector('.tile .tileStage');
             const pct = e => parseFloat((e && e.style.width || '0').replace('%','')) || 0;
-            /* the band's playhead: the scrubber a viewer reads (lib/replayline.js) */
-            const head = st.querySelector(':scope > .player-bar .rl-head');
+            /* the line a viewer reads (lib/ownink.js), where it says it is */
+            const line = st.querySelector('.own-line');
             return { draw: pct(st.querySelector('.skribl-inline-prog')),
-                     bar: parseFloat(head && head.style.left || '0') || 0,
+                     bar: +(line && line.getAttribute('aria-valuenow') || 0),
                      rate: st.querySelector('.skribl-inline')._skriblInline.rate() }; }""")
         _pi.evaluate("""() => document.querySelector(
             '.tile .tileStage .skribl-inline')._skriblInline.pause()""")
@@ -2451,7 +2453,7 @@ with sync_playwright() as _spi:
           shown: getComputedStyle(bar).display,
           bars: st.querySelectorAll('.player-bar').length,
           old: st.querySelectorAll('.skfull:not(.skfull-card)').length,
-          btns: [...bar.querySelectorAll('.player-controls > button')].filter(seen)
+          btns: [...st.querySelectorAll('.own-row > button, :scope > .full-exit')].filter(seen)
                   .map(b => (b.getAttribute('aria-label') || '').replace(/^Pause$/, 'Play')),
           bare: !!(box && box.classList.contains('is-bare')),
           ownControls: box ? getComputedStyle(box.querySelector('.skribl-inline-controls')).display : '?',
@@ -2459,14 +2461,14 @@ with sync_playwright() as _spi:
           marks: marks ? getComputedStyle(marks).display : 'no-marks',
           atBottom: Math.round(sr.bottom - br.bottom),
           scrubOwnRow: (() => {
-            const t = bar.querySelector('.player-progress');
-            const p = bar.querySelector('.player-controls .primary');
+            const t = bar.querySelector('.own-track');
+            const p = bar.querySelector('.own-go');
             return !!(t && p && t.getBoundingClientRect().bottom
                       <= p.getBoundingClientRect().top + 1);
           })(),
           title: (st.querySelector(':scope > .fb-who b') || {}).textContent }; }""")
     check("full screen carries one bar, at the bottom, with the agreed controls",
-          not _bar.get("missing") and _bar["shown"] == "flex"
+          not _bar.get("missing") and _bar["shown"] == "block"
           and _bar["bars"] == 1 and _bar["old"] == 0
           and _bar["btns"] == ['Restart', 'Play', 'Loop', 'Leave full screen']
           and _bar["atBottom"] <= 1, str(_bar))
@@ -2496,25 +2498,24 @@ with sync_playwright() as _spi:
 
     # THE BAR DRIVES THE PLAYER, rather than keeping a state of its own. Pause
     # through the bar and the PLAYER has to be paused, not merely the icon.
-    _pi.evaluate("() => document.querySelector('.tile .tileStage > .player-bar .player-controls .primary').click()")
+    _pi.evaluate("() => document.querySelector('.tile .tileStage .own-go').click()")
     _pi.wait_for_timeout(400)
-    _drive = _pi.evaluate("""() => {
+    _drive = _pi.evaluate("""async () => {
         const st = document.querySelector('.tile .tileStage');
         const pl = st.querySelector('.skribl-inline')._skriblInline;
         const bar = st.querySelector(':scope > .player-bar');
-        const speed = bar.querySelector('.rl-speed');
-        const loopBtn = [...bar.querySelectorAll('.player-controls > button')]
-          .find(b => b.getAttribute('aria-label') === 'Loop');
+        const loopBtn = bar.querySelector('.own-loop');
         const before = pl.state().state;
         const r0 = pl.rate();
-        speed.click();
-        bar.querySelector('.rl-chips [data-r="2"]').click();
+        bar.querySelector('.own-speed').click();
+        bar.querySelector('.own-picks [data-r="2"]').click();
         const r1 = pl.rate();
-        const label = speed.textContent.replace(/\\s+/g, '');
+        const label = bar.querySelector('.own-speed').textContent.replace(/\\s+/g, '');
         loopBtn.click();
+        await new Promise(r => setTimeout(r, 120));
         return { paused: before, r0: r0, r1: r1, label: label,
                  loop: pl.looping(),
-                 lit: loopBtn.classList.contains('active') }; }""")
+                 lit: loopBtn.getAttribute('aria-pressed') === 'true' }; }""")
     check("the bar drives the player: pause pauses it, speed changes its rate",
           _drive["paused"] == "paused" and _drive["r0"] == 1
           and _drive["r1"] == 2 and _drive["label"] == "2\u00d7",
@@ -2669,6 +2670,7 @@ with sync_playwright() as _spn:
           f"{_thick.get('onScreen', 0):.1f}px ({_thick.get('ratio', 0):.2f}x) "
           f"\u2014 the owner's own measure: slightly bigger than pen size")
 
+    browsing.full_ready(_pn)
     _pn.evaluate("() => document.querySelector('.tile .skfull-card .skfull-full').click()")
     _pn.wait_for_timeout(1500)
     _big = _read("#5ac8ff")
@@ -3225,19 +3227,19 @@ print("\nGALLERY — the speed pressed is the speed it plays, whatever the playe
 _RATE_DRIVE = r"""() => {
     const st = document.querySelector('.tile .tileStage');
     const bar = st && st.querySelector(':scope > .player-bar');
-    const btn = bar && bar.querySelector('.rl-speed');
+    const btn = () => bar && bar.querySelector('.own-speed');
     const box = st && st.querySelector('.skribl-inline');
     const pl = box && box._skriblInline;
-    if (!pl || !btn || !btn.getClientRects().length) return { missing: true };
+    if (!pl || !btn() || !btn().getClientRects().length) return { missing: true };
     const real = pl.rate.bind(pl);
     pl.rate = function () { return 1; };
     const got = [], said = [];
     ['2', '0.5', '16'].forEach(r => {
-        btn.click();
-        const chip = bar.querySelector('.rl-chips [data-r="' + r + '"]');
+        btn().click();
+        const chip = bar.querySelector('.own-picks [data-r="' + r + '"]');
         if (chip) chip.click();
         got.push(real());
-        said.push(btn.textContent.replace(/\s+/g, ''));
+        said.push(btn().textContent.replace(/\s+/g, ''));
     });
     pl.rate = real;
     pl.setRate(1);
@@ -3254,6 +3256,7 @@ with sync_playwright() as _spr:
     _pr.wait_for_timeout(400)
     _pr.hover(".tile .tileStage")
     _pr.wait_for_timeout(300)
+    browsing.full_ready(_pr)
     _pr.click(".tile .skfull-card .skfull-full", force=True)
     _pr.wait_for_timeout(900)
 
@@ -3302,10 +3305,12 @@ _TOUCH = r"""() => {
     };
     ['skfull-play', 'skfull-loop', 'skfull-mute', 'skfull-full'].forEach(c =>
         take('__card', c, t && t.querySelector('.skfull-card .' + c)));
-    [...(band ? band.querySelectorAll('.player-controls > button') : [])].forEach(b =>
+    [...(band ? band.querySelectorAll('.own-row > button, .own-sound') : [])].forEach(b =>
         take('__band', 'band ' + b.getAttribute('aria-label'), b));
-    take('__band', 'band speed', band && band.querySelector('.rl-speed'));
-    take('__band', 'band speeds', band && band.querySelector('.rl-chips button'));
+    const speed = band && band.querySelector('.own-speed');
+    take('__band', 'band speed', speed);
+    if (speed) speed.click();      /* (its speeds are made as they open) */
+    take('__band', 'band speeds', band && band.querySelector('.own-picks button'));
     take('__band', 'band x', st && st.querySelector(':scope > .player-btn.full-exit'));
     return out;
 }"""
@@ -3316,14 +3321,15 @@ with sync_playwright() as _spt:
     post_public_api("tap latency fixture")
     browsing.goto(_pt, BASE, "/gallery")
     _pt.wait_for_timeout(1800)
+    browsing.full_ready(_pt)
     _pt.evaluate("() => document.querySelector('.tile .skfull-card .skfull-full').click()")
     _pt.wait_for_timeout(900)
     _ta = _pt.evaluate(_TOUCH)
     # COUNTED BEFORE MEASURED: every control absent would make the census below
     # vacuously true, and this suite has shipped that mistake before.
     check("the bar's controls are on the page to be measured, the card's and the band's",
-          _ta.get("__card") == 4 and _ta.get("__band") == 8,
-          f"{_ta!r} — the card's four and the band's eight (five buttons, the "
+          _ta.get("__card") == 4 and _ta.get("__band") == 7,
+          f"{_ta!r} — the card's four and the band's seven (four marks, the "
           f"speed, a speed, the x); fewer and the check below would pass by "
           f"having nothing to look at")
     _bad = {k: v for k, v in _ta.items()
@@ -3363,7 +3369,7 @@ print("\nGALLERY — the transport does not rebuild itself under the pointer")
 # looks right and does not work is still caught.
 _CHURN = r"""async (ms) => {
     const stage = document.querySelector('.tile .tileStage');
-    const btn = stage && stage.querySelector(':scope > .player-bar .rl-speed');
+    const btn = stage && stage.querySelector(':scope > .player-bar .own-speed');
     if (!btn || !btn.getClientRects().length) return { missing: true };
     const box = stage.querySelector('.skribl-inline');
     const pl = box && box._skriblInline;
@@ -3381,7 +3387,7 @@ _CHURN = r"""async (ms) => {
             const t = m.target;
             /* A CONTROL rebuilding its own contents is the defect; the clock's
                own text is not, because the clock genuinely changes. */
-            if (t.nodeType === 1 && t.closest && t.closest('.skfull-btn, .player-btn, .rl-speed, .rl-chips')) seen.controls++;
+            if (t.nodeType === 1 && t.closest && t.closest('.skfull-btn, .player-btn, .rl-speed, .rl-chips, .own-foot button')) seen.controls++;
         });
     });
     mo.observe(stage, { subtree: true, childList: true, attributes: true });
@@ -3396,9 +3402,14 @@ with sync_playwright() as _spc:
     post_public_api("churn fixture")
     browsing.goto(_pc, BASE, "/gallery")
     _pc.wait_for_timeout(1800)
-    _pc.evaluate("""() => { const t = document.querySelector('.tile');
-        t.scrollIntoView({block:'center'});
-        t.querySelector('.skfull-card .skfull-full').click(); }""")
+    # (by a mouse, as a person does: pressed by a script, the focus it hands on is a keyboard's, which keeps a bar up)
+    _pc.evaluate("() => document.querySelector('.tile').scrollIntoView({block:'center'})")
+    _pc.click(".tile .skribl-inline")      # (started first: an untouched card's bar does not rise over its pill)
+    _pc.wait_for_timeout(400)
+    _pc.hover(".tile .tileStage")
+    _pc.wait_for_timeout(300)
+    browsing.full_ready(_pc)
+    _pc.click(".tile .skfull-card .skfull-full", force=True)
     _pc.wait_for_timeout(900)
     _c = _pc.evaluate(_CHURN, 1500)
     check("the churn probe found a playing drawing to measure",

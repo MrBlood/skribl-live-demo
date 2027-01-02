@@ -113,10 +113,10 @@
     /* IN FULL SCREEN THE CONTROLS STAND OVER THE DRAWING'S FOOT, and so would the name under them: while they are up it stands on their heads, and as they
        step back (lib/chromefade.js) it goes down to its corner again. */
     function clear(foot) {
-      var st = full(), bar = st && st.querySelector('.player-bar'), up = 0;
+      var st = full(), bar = st && st.querySelector(':not(.chrome-asleep)>.player-bar'), up = 0;
       if (st && st !== stage) { stage = st; new global.MutationObserver(place).observe(st, { attributes: true, attributeFilter: ['class'] }); }
-      if (bar && !st.classList.contains('chrome-asleep') && bar.getClientRects().length)
-        up = Math.min(0, (bar.querySelector('.player-progress:not([hidden])') || bar).getBoundingClientRect().top - 6 - (el.getBoundingClientRect().top + foot));
+      if (bar && bar.getClientRects().length)
+        up = Math.min(0, (bar.querySelector('.own-track,.player-progress:not([hidden])') || bar).getBoundingClientRect().top - 6 - (el.getBoundingClientRect().top + foot));
       name.style.transform = up ? 'translateY(' + up.toFixed(1) + 'px)' : '';
     }
 
@@ -248,6 +248,7 @@
       var L = B.laid, page = B.view.firstElementChild, at = B.player.state();
       var st = full(), a = st && st.getBoundingClientRect(), b = st && (st === el ? B.box : el).getBoundingClientRect();
       if (way && st) sky = st;
+      wide = sized(st);      // (what it is made for)
       measured();
       return I.make({ way: way, beyond: way && st, span: st && [(a.top - b.top) / b.height, (a.bottom - b.top) / b.height], glass: st && [a.left - b.left, a.top - b.top, a.width, a.height], box: el, size: L.page, ground: css(paper), picture: q.picture, lines: lines(q, L.page[0]), source: own, words: L, wrote: at.elapsedMs > 0 && at.elapsedMs < at.totalMs ? at.elapsedMs : 1 / 0, top: page.clientWidth ? B.view.scrollTop * L.page[0] / page.clientWidth : 0, pace: B.as.pace,
         on: function (s) { var g = over(s); rim(s); if (g !== lies) { lies = g; shade(); } } });
@@ -276,7 +277,7 @@
     }
     function turn(k, landed) {
       var B = o.words(), q;
-      function there(s) { if (way && s && lift) trace(B, null, lift); if (way) { wide = sized(full()); if (sky && (!s || !way.over(1))) { way.beyond(sky, css(paper), 0); sky = null; } nights(s); } going = false; lift = null; worded = s; lies = over(s); rim(s); shade(); if (!s) { trace(B); el.classList.remove('is-worded'); } landed(s); }
+      function there(s) { if (way && s && lift) trace(B, null, lift); if (way) { if (sky && (!s || !way.over(1))) { way.beyond(sky, css(paper), 0); sky = null; } nights(s); } going = false; lift = null; worded = s; lies = over(s); rim(s); shade(); if (!s) { trace(B); el.classList.remove('is-worded'); } landed(s); again(); }      // (the whole screen given back on the way: it ends where it is, and the night behind it goes)
       if (going) { if (lift) lift.to(k, there); return; }
       going = true;
       el.classList.add('is-worded');      // (what stands on the drawing alone, its play button, steps aside as they set out and is back once they are: signed.css)

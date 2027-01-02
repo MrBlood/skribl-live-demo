@@ -1,13 +1,11 @@
-/* The smart fade: one reading of a drawing for every bar that lies over it.
+/* The smart fade: a card's bar in the colors of the drawing it lies on.
  *
  * THE OWNER, at the Gallery card: "The fade has to be like the glass with
  * smart fade, sampling the background for the fade colors and making it
  * subtle. It's so obvious and ugly when it's wrong." Then "Smart fade is
- * good", and for every full screen, from the measured mock, "A, smart fade
- * and yes to all". The card's bar and the Gallery's and the Library's full
- * screen (lib/fullbar.js), the link page's (app.js) and the editors'
- * (lib/watchfull.js) read the drawing here and tone their controls here, so
- * no two of them can drift.
+ * good". Skribl's own Gallery and Library have it on their cards
+ * (lib/fullbar.js). Every full screen wore it too, until the quiet player
+ * took the drawing's own ink (lib/ownink.js, Jan 1).
  *
  * THE DRAWING'S FOOT is its bottom eighth in 16 strips across, each strip the
  * middle value of its own pixels: a line of ink through a strip does not tint
@@ -29,11 +27,6 @@
  *   SkriblSmartFade.gradient(cols)       -> the fade's colours, left to right
  *   SkriblSmartFade.tone(el, at, words)  -> sets t-dark or t-light; { dark, mixed }
  *   SkriblSmartFade.watchTheme(host, fn) -> fn after a theme turn while host is in the page
- *   SkriblSmartFade.full(bar, o)         -> a full screen's bar: { start, read, stop }
- *
- * WHAT LIES OUTSIDE THE BAR (o.also: full screen's x in the top corner, No
- * dinge, the last four, Nov 18) is toned by the drawing's head, its top
- * eighth read as the foot is, under its own box.
  */
 (function (global) {
   'use strict';
@@ -126,93 +119,6 @@
     return function () { watched = watched.filter(function (x) { return x !== w; }); };
   }
 
-  /* A FULL SCREEN'S BAR over its drawing. The bar sets `--fx-l`, `--fx-r` and
-     `--fx-b` (where the drawing sits under it), `--fade-x` (its foot's
-     colours, left to right) and `is-smart`; each control, word and name takes
-     its tone. Read when full screen opens and when its state changes (a play,
-     a pause, the end), never on the beat; toned again on a resize or a theme
-     turn.
-       o.canvas()  the canvas showing the drawing, or null
-       o.contain   the drawing is letterboxed inside the canvas's box
-       o.photo()   a photo shows under the drawing as a picture of its own
-       o.glass     controls, toned by their box (a selector in the bar)
-       o.words     words, toned by their letters
-       o.caps      names, which also take the capsule where they cross */
-  function full(bar, o) {
-    var cols = null, head = null, on = false, ro = null, unwatch = null;
-    function each(sel, fn) {
-      if (!sel) return;
-      var list = bar.querySelectorAll(sel);
-      for (var i = 0; i < list.length; i++) if (list[i].getClientRects().length) fn(list[i]);
-    }
-    function off() {
-      bar.classList.remove('is-smart');
-      each('.t-dark, .t-light', function (el) { el.classList.remove('t-dark', 't-light', 'cap'); });
-      (o.also || []).forEach(function (el) { el.classList.remove('t-dark', 't-light'); });
-    }
-    /* Where the drawing is on screen: the canvas's box, or inside it where
-       object-fit: contain letterboxes it. */
-    function drawn(cv) {
-      var r = cv.getBoundingClientRect();
-      if (!o.contain || !cv.width || !cv.height) return r;
-      var s = Math.min(r.width / cv.width, r.height / cv.height), w = cv.width * s, h = cv.height * s;
-      return { left: r.left + (r.width - w) / 2, right: r.left + (r.width + w) / 2,
-               top: r.top + (r.height - h) / 2, bottom: r.top + (r.height + h) / 2 };
-    }
-    function update() {
-      if (!on) return;
-      var cv = o.canvas && o.canvas();
-      if (!cv || !cv.width || !bar.isConnected || (o.photo && o.photo())) { cols = head = null; return off(); }
-      // (What is round the drawing: its own ground run out to the screen's edge, or the page, where it is a paper still: lib/twosides.js.)
-      var m = ground(cv), out = o.on ? ground(o.on) : m, a = drawn(cv), b = bar.getBoundingClientRect();
-      if (!cols) cols = foot(cv, m);
-      if (!cols || !b.width || a.right - a.left < 8) return off();
-      var s = bar.style, n = cols.length, w = a.right - a.left;
-      s.setProperty('--fx-l', Math.max(0, a.left - b.left).toFixed(1) + 'px');
-      s.setProperty('--fx-r', Math.max(0, b.right - a.right).toFixed(1) + 'px');
-      s.setProperty('--fx-b', Math.max(0, b.bottom - a.bottom).toFixed(1) + 'px');
-      s.setProperty('--fade-x', gradient(cols));
-      bar.classList.add('is-smart');
-      function by(cs) {
-        return function (x, y) {
-          if (x < a.left || x > a.right || y < a.top || y > a.bottom) return out;
-          return cs[Math.max(0, Math.min(n - 1, Math.floor((x - a.left) / w * n)))];
-        };
-      }
-      var at = by(cols);
-      each(o.glass, function (el) { tone(el, at, false); });
-      each(o.words, function (el) { tone(el, at, true); });
-      each(o.caps, function (el) { el.classList.toggle('cap', tone(el, at, true).mixed); });
-      if (o.also && (head || (head = foot(cv, m, 1)))) {
-        o.also.forEach(function (el) { if (el.getClientRects().length) tone(el, by(head), false); });
-      }
-    }
-    return {
-      start: function () {
-        if (on) return;
-        on = true;
-        cols = head = null;
-        if (global.ResizeObserver) {
-          ro = new ResizeObserver(update);
-          ro.observe(bar);
-          var cv = o.canvas && o.canvas();
-          if (cv) ro.observe(cv);
-        }
-        unwatch = watchTheme(bar, update);
-        update();
-      },
-      /* What shows changed (a play, a pause, the end, a page): read again. */
-      read: function () { if (on) { cols = head = null; update(); } },
-      stop: function () {
-        on = false;
-        if (ro) ro.disconnect();
-        if (unwatch) unwatch();
-        ro = unwatch = null;
-        off();
-      }
-    };
-  }
-
   global.SkriblSmartFade = { foot: foot, medians: medians, ground: ground, gradient: gradient,
-                             tone: tone, watchTheme: watchTheme, full: full };
+                             tone: tone, watchTheme: watchTheme };
 })(window);

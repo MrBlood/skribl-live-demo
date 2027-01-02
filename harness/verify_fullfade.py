@@ -33,7 +33,7 @@ WHAT IS ASKED, ON EACH SURFACE AND SCREEN
     to lap. Every lap used to bring them back, which on a drawing shorter
     than the quiet spell meant they never left.
 
-THE CLOCK CLEARS THE PLAYHEAD, asked here because this suite opens the link
+THE WORDS CLEAR THE LINE, asked here because this suite opens the link
 page's full screen on both screens: at a drawing's end the scrubber's head,
 which pokes past its bar with a ring, sat on the last digit of the clock under
 it. Asked of what each one paints, not of their boxes.
@@ -116,6 +116,7 @@ def link_in(pg, fx):
     browsing.goto(pg, BASE, "/s/" + fx["id"])
     pg.click("#playerPlayBtn")
     pg.wait_for_timeout(300)
+    browsing.full_ready(pg)
     pg.click("#playerFullBtn")
     pg.wait_for_timeout(700)
 
@@ -124,6 +125,7 @@ def gallery_in(pg, fx):
     browsing.goto(pg, BASE, "/gallery")
     pg.wait_for_selector(f"[data-skribl-id='{fx['id']}']", timeout=10000)
     # Full screen PLAYS it there (gallery.js onFs); its footer's button is the way in.
+    browsing.full_ready(pg)
     pg.evaluate("""(id) => { const t = document.querySelector(`[data-skribl-id='${id}']`).closest('.tileStage');
         t.setAttribute('data-fade-probe', ''); t.scrollIntoView({ block: 'center' });
         t.querySelector('.skfull-full').click(); }""", fx["id"])
@@ -138,6 +140,7 @@ def library_in(pg, fx):
     browsing.goto(pg, BASE, "/library")
     pg.wait_for_function("() => !document.getElementById('btnFull').disabled", timeout=10000)
     # Full screen plays it, as the Gallery's does (library.js syncFull).
+    browsing.full_ready(pg)
     pg.evaluate("() => document.getElementById('btnFull').click()")
     pg.wait_for_timeout(1200)
 
@@ -287,6 +290,7 @@ def laps(b, fx, finger):
     pg.click("#playerLoopBtn")
     pg.click("#playerPlayBtn")
     pg.wait_for_timeout(300)
+    browsing.full_ready(pg)
     pg.click("#playerFullBtn")
     pg.wait_for_timeout(700)
     if not finger:
@@ -305,13 +309,13 @@ def laps(b, fx, finger):
 
 
 def clock(b, fx, finger):
-    """THE CLOCK CLEARS THE PLAYHEAD. In full screen the band's 11px gap and the
-    clock's -10px pull, set for the old 6px track, left the clock 1px under the
-    scrubber's 30px bar, and the head pokes 3px past the bar with a 2px ring:
-    at a drawing's end, where a finished drawing rests, it sat on the last
-    digit. Three shots of the clock's row: as shown, the head away, the digits
-    see-through. Where the first two differ the head paints; where the first
-    and third differ the digits do; no pixel may be both."""
+    """THE WORDS CLEAR THE LINE. The band's 11px gap and the clock's -10px pull,
+    set for a 6px track, once left the clock 1px under the scrubber's 30px bar,
+    and at a drawing's end, where a finished drawing rests, the head sat on the
+    last digit. In the quiet player (lib/ownink.js) the line has the time and the
+    words under it: three shots of them, as shown, the line wiped off, the words
+    see-through. Where the first two differ the line paints; where the first and
+    third differ the words do; no pixel may be both."""
     from PIL import Image, ImageChops
     who = f"The link page ({'phone' if finger else 'desk'})"
     ctx = b.new_context(**(PHONE if finger else DESK))
@@ -324,19 +328,21 @@ def clock(b, fx, finger):
     # band kept up for them (the stepping back is the rest of this suite's).
     pg.evaluate("() => { const b = document.getElementById('playerPlayBtn'); if (b.getAttribute('aria-label') === 'Pause') b.click(); }")
     pg.wait_for_timeout(300)
-    pg.evaluate("""() => { const tr = document.getElementById('playerProgress'), r = tr.getBoundingClientRect();
+    pg.evaluate("""() => { const tr = document.querySelector('.own-line'), r = tr.getBoundingClientRect();
         for (const t of ['pointerdown', 'pointerup', 'click']) tr.dispatchEvent(new PointerEvent(t, { bubbles: true,
           clientX: r.right - 0.5, clientY: r.top + r.height / 2, pointerId: 1, isPrimary: true })); }""")
-    pg.wait_for_timeout(900)
+    # (Waited for by name: the line shut again, and the words back. A mouse that rests on the line holds it open, so it is taken off it.)
+    if not finger:
+        pg.mouse.move(2, 2)
+    pg.wait_for_timeout(300)
+    pg.wait_for_function("() => { const f = document.querySelector('.own-foot'); return f._skOwn.state().open === 0 && ['.own-at', '.own-words'].every((q) => getComputedStyle(f.querySelector(q)).opacity === '1') && !f.getAnimations({ subtree: true }).length; }", timeout=15000)
+    pg.wait_for_timeout(150)
     pg.add_style_tag(content=".chrome-asleep :is(.player-bar, .player-btn.full-exit) { opacity: 1 !important; transition: none !important; }")
-    box = pg.evaluate("""() => { const t = document.querySelector('#playerBar .player-time'), h = document.querySelector('#playerProgress .rl-head');
-        if (!t || !h) return null; const a = t.getBoundingClientRect(), c = h.getBoundingClientRect();
-        const x0 = Math.min(a.left, c.left) - 4, y0 = Math.min(a.top, c.top) - 4;
-        return { x: Math.max(0, x0), y: Math.max(0, y0), width: Math.max(a.right, c.right) + 4 - Math.max(0, x0),
-                 height: Math.max(a.bottom, c.bottom) + 4 - Math.max(0, y0), at: document.getElementById('playerAt').textContent,
-                 dur: document.getElementById('playerDur').textContent, head: Math.round(parseFloat(h.style.left) || 0) }; }""")
+    box = pg.evaluate("""() => { const t = document.querySelector('.own-words'), u = document.querySelector('.own-at'), h = document.querySelector('.own-track');
+        if (!t || !h || !u) return null; const a = t.getBoundingClientRect(), c = h.getBoundingClientRect(), v = u.getBoundingClientRect();
+        return { x: Math.min(v.left, c.left), y: c.top, width: Math.max(a.right, c.right) - Math.min(v.left, c.left), height: a.bottom - c.top, at: u.textContent, words: t.textContent }; }""")
     if not box:
-        check(f"{who}: at a drawing's end, the playhead clears the clock's digits", False, "no clock or no head")
+        check(f"{who}: at a drawing's end, the line clears the words under it", False, "no words or no line")
         ctx.close()
         return
     clip = {k: box[k] for k in ("x", "y", "width", "height")}
@@ -347,17 +353,22 @@ def clock(b, fx, finger):
         h.evaluate("e => e.remove()"); pg.wait_for_timeout(80)
         return im
     shown = shot()
-    no_head = away("#playerProgress .rl-head { visibility: hidden !important; }")
-    no_digits = away("#playerAt, #playerDur { color: transparent !important; }")
+    # THE LINE IS WIPED OFF ITS SHEET, AND THE SHEET LEFT WHERE IT IS (Jan 2). Hidden whole, the letters over it were drawn with other edges on GitHub's machines, and each of those was called
+    # the line's: 1663 pixels "both", every time, with the line sixty pixels off.
+    pg.evaluate("() => { const c = document.querySelector('.own-hand'), g = c.getContext('2d'); window.LINE = g.getImageData(0, 0, c.width, c.height); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); g.restore(); }")
+    pg.wait_for_timeout(80)
+    no_head = shot()
+    pg.evaluate("() => document.querySelector('.own-hand').getContext('2d').putImageData(window.LINE, 0, 0)")
+    pg.wait_for_timeout(80)
+    no_digits = away(".own-at, .own-words { opacity: 0 !important; transition: none !important; }")
     def mask(a, c):
         d = ImageChops.difference(a, c).tobytes()
         return [d[i] + d[i + 1] + d[i + 2] > 30 for i in range(0, len(d), 3)]
     head, digits = mask(shown, no_head), mask(shown, no_digits)
     both = sum(1 for h, d in zip(head, digits) if h and d)
-    check(f"{who}: at a drawing's end, the playhead and its ring clear the clock's digits",
+    check(f"{who}: at a drawing's end, the line and its dot clear the words under it",
           both == 0 and sum(head) > 0 and sum(digits) > 20,
-          f"{both} pixels both; the head paints {sum(head)}, the digits {sum(digits)}; "
-          f"the clock reads {box['at']} of {box['dur']}, the head at {box['head']}%")
+          f"{both} pixels both; the line paints {sum(head)}, the words {sum(digits)}; they read {box['at']}, {box['words']}")
     ctx.close()
 
 
@@ -371,7 +382,7 @@ with sync_playwright() as p:
     short = post(rings=1)
     for finger in (True, False):
         laps(b, short, finger)
-    print("\nTHE CLOCK CLEARS THE PLAYHEAD — the link page, at a drawing's end")
+    print("\nTHE WORDS CLEAR THE LINE — the link page, at a drawing's end")
     for finger in (True, False):
         clock(b, short, finger)
     b.close()

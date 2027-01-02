@@ -337,8 +337,12 @@ over the page (`lib/immersive.js`), so, as the Gallery's (below), keep the
 post out of an element with `transform`, `filter` or `contain`. Load it once
 per page with `skribl_full_assets()`, after `skribl_inline_assets()`: it is
 `fullband.css`, `fullbar.css` and `postfull.css`, and `lib/chromefade.js`,
-`lib/smartfade.js`, `lib/fullbar.js`, `lib/immersive.js` and
-`lib/postfull.js`, apart from the embed's ratchet. A page that does not load
+`lib/fullbar.js`, `lib/immersive.js` and
+`lib/postfull.js`, apart from the embed's ratchet. Two more files, `lib/ownink.js`
+and `ownink.css` (what the full screen wears: everything round the drawing in
+the drawing's own ink), are named on `lib/immersive.js`'s tag and asked for the
+first time a drawing has the whole screen; where your page can't bring them, the
+plain band is there within a second and works. A page that does not load
 them shows no button. With `line=False` there is no line, so no button.
 `verify_socialposts.py` 18 opens one and leaves it on the Skribl site.
 
@@ -413,7 +417,8 @@ where your media store keeps them apart (`SKRIBL_MEDIA_BACKEND` local or
 s3), read from the store by their keys, so you can post them again in a new
 drawing: `create_post` takes media only as data, and the store keeps
 content once, so posting the same file again costs no more room. The
-picture of the paper a take began on (`baseSnapshot`) is left as it is.
+picture of what a take began on (`baseSnapshot`), where there is one, is left
+as it is.
 
 `viewer_id` is the person looking, as you hand Skribl its current user id; the
 rule is the one every read of a skribl follows (public and unlisted for
@@ -442,8 +447,8 @@ box's, with your own paper where it is `None`:
 And whether it is on a photo (after v330, the owner's "Yes to both, build
 them", Nov 14): `on_photo` is `True` when it is made on one, its first page's
 (a payload from before pages, its own), and `False` otherwise. Not the canvas a
-take began on (`baseSnapshot`): every take keeps that, blank or not, and until
-Jan 1 it was counted as a picture. (A post from before then that still says so
+take began on (`baseSnapshot`): every take kept that, blank or not, until Jan 1
+(a new one only with something on it), and it was counted as a picture. (A post from before then that still says so
 is put right when it is next played.) The Skribl
 site shows a photo drawing's own picture at its sides with it: a second copy
 of the poster's plate behind the plate, scaled to cover the box and blurred
@@ -555,6 +560,14 @@ macro; run the suite). Per post, idle, it costs ONE image: the poster at
 `/s/<id>/poster`, a few tens of kilobytes, which your CDN can cache. `GET /api/skribls/<id>` is
 issued on the first tap and never again for that post. Do not prefetch it: that
 endpoint returns the whole payload, base64 audio included.
+
+**The screen stays on while one plays.** A phone nobody touches goes dim in half a
+minute, and a drawing is often longer. So once the page is idle the player fetches one
+more small file (`lib/awake.js`), and at Play it asks the phone to keep its screen on
+until the drawing ends, is paused or is scrolled out of sight. Nothing for you to do, unless
+your page sends a `Permissions-Policy` of its own: leave `screen-wake-lock` out of
+it, or say `screen-wake-lock=(self)`. In a browser with no such thing, or where
+it is refused, a drawing plays as it always did. (`harness/verify_awake.py`.)
 
 **Theme.** The box follows your page: every colour in `inlineplayer.css` is
 `var(--token, fallback)` and the token names are the ones a feed already has —
@@ -1891,8 +1904,10 @@ they saved, and every paper they drew and kept. It answers how many went,
 `{"skribls", "drafts", "papers"}`, flushes and never commits, so your rows and
 these go together, or neither does. `None` is refused (`ValueError`): nobody's
 everything is not a thing to take. Call it last, once your own rows that hold a
-drawing of theirs have let go of it each its own way, as the Skribl site's
-`accounts.delete_person` does.
+drawing of theirs have let go of it each its own way, and once your row for the person
+has gone: with a foreign key on it, whatever they were doing in another tab is in by
+then, and what it made goes with the rest. The Skribl site's `accounts.delete_person`
+does both.
 
 ```python
 from skribl import author_skribls, delete_author
@@ -2017,9 +2032,32 @@ was sent keeps working and shows the drawing as it is now. Whether it keeps its
 drawing is yours to say: `keep_previous=True` where something of yours names it
 (the Skribl site keeps the version a draw-back answered, and plays it under the
 answer), else it is emptied and every request for it, its drawing and pictures
-too, goes on to the newest. Only the newest can be changed; an earlier one
-raises `SkriblNotFound`, as somebody else's drawing does. `delete_post` on the
-newest deletes every version, and `set_post_visibility` on it sets them all.
+too, goes on to the newest. `delete_post` on the newest deletes every version, and
+`set_post_visibility` on it sets them all.
+
+**Asked for by an earlier version's id**, from a page that was open since before the
+change, nothing is done to the drawing, whether that one was emptied or kept whole.
+Whoever may change it is told so: `SkriblChanged`, which is a `SkriblNotFound` and whose
+words are safe to show ("This drawing has been changed since you opened it. Open it again
+first."); anybody else meets the plain `SkriblNotFound`, as for any drawing that is not
+theirs. Their page is of the drawing as it was, and so is whatever you checked before you
+called: that it is in no post of yours, say, which the drawing as it is now may be.
+Three mean the drawing, whichever version they name, its newest and the earlier ones with
+it: an operator's call (`require_author=False`), a report, and a delete or a
+`set_post_visibility` with the drawing's own key, where it is still its key (a browser
+that never heard the answer to its own change has only the id from before it). A play of
+one kept whole is its own; fetched to be changed (`?for=edit`, `?for=wrap`), either kind
+is answered with the newest, whose `id` is what the change is then saved to.
+
+**Two things at once to one drawing go one after the other.** Whatever writes to a posted
+drawing (a change, a delete, who may see it, its description, its wrap, a play being
+counted, a report) takes the drawing's row first and reads it after, and does it to the
+newest version (`deletion.hold_newest`). **Where a row of yours names the drawing, take
+yours first, and read the id from it then**: between your reading of it and your call,
+somebody's other tab may have saved a change, and the drawing has a new id. On the Skribl
+site that is one `SELECT … FOR NO KEY UPDATE` in front of each of its buttons
+(`social/posts.py` `hold_post`), and `harness/verify_atonce.py` presses every two of them
+at once, on PostgreSQL. (SQLite has one writer, and needs none of it.)
 
 **Media it already has come back by their address.** An editor that opened a
 posted drawing (fetch it with `?for=edit`, which is not counted as a play)
@@ -2238,14 +2276,15 @@ another way (`skribl/bloobs.py` COMES; so far `"evening"`, `lib/evening.js`: the
 goes dark over the drawing and each word is written from its own star; `"tide"`,
 `lib/tide.js`: the water comes in over the drawing, and goes out from the words;
 `"still"`, `lib/still.js`: rings go out from the name, and leave the words;
-`"wind"`, `lib/wind.js`: the wind takes the drawing, and lays it down as the words; and
-`"pen"`, `lib/pen.js`: a pen comes down on the paper and writes them). It is the
+`"wind"`, `lib/wind.js`: the wind takes the drawing, and lays it down as the words;
+`"pen"`, `lib/pen.js`: a pen comes down on the paper and writes them; and
+`"lamp"`, `lib/lamp.js`: a light comes on behind the paper, and they are written over the drawing). It is the
 words' `comes`, told to whoever may read them, and its file is fetched for a
 drawing that has one and a paper that has a name. In the editors it is picked on the
 Post sheet, whose picture has the name of whoever is posting in the tabs' place:
 your `fn(None)`, asked as the editor's page is made, is that name
 (`lib/postname.js`). (`harness/verify_ways.py`, `harness/verify_tide.py`,
-`harness/verify_still.py`, `harness/verify_wind.py`, `harness/verify_pen.py`.)
+`harness/verify_still.py`, `harness/verify_wind.py`, `harness/verify_pen.py`, `harness/verify_lamp.py`.)
 
 A name that changes while its page is up (somebody signs it there): dispatch
 `skribl:name` to its button (`[data-skribl-name]`), `detail` the same `name`, and it
@@ -2633,9 +2672,10 @@ needs nothing new, and the drawing it came from is never touched.
   looked at it.
 - `inspect(payload)`: a Promise of `check()`'s answer once any picture the
   drawing began on (its `baseSnapshot`) has been looked at. **Ask this one
-  before placing a drawing.** Every drawing made in the Pad carries the
-  canvas its first take began on, and on a fresh Pad that is see-through: no
-  picture, and nothing a face would lose. A base with any pixel painted, or
+  before placing a drawing.** Every drawing made in the Pad before Jan 1 carries
+  the canvas its first take began on, and on a fresh Pad that is see-through: no
+  picture, and nothing a face would lose. (Since then it is there only with
+  something on it.) A base with any pixel painted, or
   one that cannot be read, is a picture (`'photo'`). `place()` takes a base
   only once `inspect()` has seen it blank, and leaves it out.
 - `place(payload, sq, side)`: the new drawing, `side` CSS px square (707, as
@@ -2882,6 +2922,45 @@ mechanism differs because the failure mode does.
   small, single-file deployments; it is not the recommended shape for scale,
   but it is correct.
 
+### Songs in your own database, each once
+
+A drawing's music is most of what it weighs, and by default it is inside it, so a
+song under five drawings is there five times. `DatabaseStore` keeps the sound in a
+table of Skribl's own (`skribl_songs`), a row a song, named by what is in it: for a
+host with no folder that stays (a container) and no bucket.
+
+```python
+from flask import url_for
+from skribl.storage import DatabaseStore
+init_skribl(app, ..., media_store=DatabaseStore(lambda key: url_for("skribl.media", key=key)))
+```
+
+In the database a drawing then names its song. **Whoever is handed the drawing is
+handed it as ever, with the sound in it** (Skribl's own addresses, `read_payload`,
+`bloob_drawing`), so no player, no editor and nothing of yours has to know. (By
+itself it is at `/media/<key>`, for whoever may see a drawing it is in.) It differs
+from a folder and a bucket in one more thing, and you gain by it: **the song is written in your transaction,
+with its post.** Both are there or neither is, nothing has to be reserved, and a song
+goes with the last drawing it is in: as soon as your transaction is in, in a moment of its
+own (your session's `after_commit`), and never where you roll back. Nobody is waited for: a
+song somebody else is posting just then is passed by, and if their post comes to
+nothing it goes with the next one let go, an hour on (or with `skribl.sweep --delete`,
+if you run it). Photos stay in their drawings;
+`takes=("audio/", "image/")` would keep both.
+
+**Skribl takes its rows in one order: a drawing first, its newest version before the
+earlier ones, and then its songs, by their names.** If you hold a lock on a
+`skribl_posts` row of your own accord, take it before you call anything of Skribl's.
+
+**Going over to it, in two steps**, so that you can go back. Run it first with
+`takes=()`: it puts nothing in the table, and reads, carries along and lets go of
+what is there. Then with sound. Should you have to go back from the second to the
+first, every song posted meanwhile still plays. **Never go back past the first, to a
+Skribl that has no such table, once there is a song in it**: a drawing whose song is
+there is silent in it, and a change saved there loses the song. Drawings from before
+keep their songs inside them until `skribl.backfill_media` moves them out. The
+standalone app does this by `SKRIBL_SONGS_ONCE=1`. (`harness/verify_songsonce.py`.)
+
 ### LocalDiskStore temp files
 
 Writes go to a unique `*.part` and rename into place; ordinary write failures
@@ -2900,7 +2979,7 @@ All are arguments to `create_blueprint()` / `init_skribl()` unless noted.
 | `static_url_path` | `/static/skribl` | Where Skribl's own JS/CSS is served. |
 | `current_user_id` | anonymous (`None`) | Callable returning your user id, or None. **Any type** — integers, UUIDs, ULIDs, OAuth subjects and emails all work; Skribl stores the `str()` of it, up to 255 characters, and only ever compares it for equality. Decides post authorship and who a visibility policy is asked about. |
 | `csrf` | `None` | Your CSRF triple, if you use one. |
-| `media_store` | inline | An object storing media out of the payload. See `skribl/storage.py`. |
+| `media_store` | inline | An object storing media out of the payload: your database (`DatabaseStore`, above), a folder, a bucket. See `skribl/storage.py`. |
 | `index_route` | `False` | Register `GET /`. Standalone sites only. |
 | `player_target` | `_blank` | Where the three "watch it" paths send the viewer. See below. |
 | `home_url` | `None` | Your site, for "Back to …" once a drawing has posted. See below. |
@@ -3858,8 +3937,8 @@ is refused.
 
 ## Database and migrations
 
-Skribl ships Alembic migrations for its own twelve tables (`skribl_posts`,
-`skribl_post_media`, `skribl_post_pictures`, `skribl_post_papers`, `skribl_post_bloobs`, `skribl_rate_events`, `skribl_idempotency`,
+Skribl ships Alembic migrations for its own thirteen tables (`skribl_posts`,
+`skribl_post_media`, `skribl_songs`, `skribl_post_pictures`, `skribl_post_papers`, `skribl_post_bloobs`, `skribl_rate_events`, `skribl_idempotency`,
 `skribl_pending_media`, `skribl_reports`, `skribl_views`, `skribl_drafts`, `skribl_papers`). Two supported
 approaches:
 

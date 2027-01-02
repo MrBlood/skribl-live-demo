@@ -26,7 +26,7 @@ from flask import current_app
 from .core import MAX_CAPTION_CHARS, MAX_REPORT_NOTE_CHARS, MAX_TITLE_CHARS
 from sqlalchemy import (Boolean, CheckConstraint, Column, DateTime,
                         ForeignKey, ForeignKeyConstraint, Index, Integer, JSON,
-                        SmallInteger, String, Text, and_)
+                        LargeBinary, SmallInteger, String, Text, and_)
 from sqlalchemy import event
 from sqlalchemy.types import TypeDecorator
 from sqlalchemy.orm import DeclarativeBase
@@ -1405,6 +1405,30 @@ class SkriblPendingMedia(SkriblBase):
     id = Column(Integer, primary_key=True)
     media_key = Column(String(80), nullable=False, index=True)
     expires_at = Column(DateTime(timezone=True), nullable=False, index=True)
+
+
+class SkriblSong(SkriblBase):
+    """A SONG, KEPT ONCE, however many drawings it is in (the owner's "Yes",
+    Jan 1, to "Shall I make Blooby keep each song once...?"; FUTURE.md 6bq).
+
+    A drawing with music was three megabytes of song and a few hundred kilobytes
+    of drawing in one row, and so was every draw-back on it, and every version of
+    it before a change. Here the sound is its own row, and a drawing names it
+    (skribl_post_media, and its address in the drawing: storage.py
+    DatabaseStore).
+
+    `key` is what its bytes are, sha-256, and its kind ("....wav"), so the same
+    song is the same row and a row's bytes never change. `size`, how many, so that
+    counting them reads none. `kept_at`, when somebody last put it away. No
+    foreign key, for the reason skribl_pending_media has none: which drawings hold
+    it is skribl_post_media's to say, and it goes with the last of them
+    (DatabaseStore.let_go)."""
+    __tablename__ = "skribl_songs"
+
+    key = Column(String(80), primary_key=True)
+    data = Column(LargeBinary, nullable=False)
+    size = Column(Integer, nullable=False)
+    kept_at = Column(DateTime(timezone=True), nullable=False)
 
 
 # --- the session seam -------------------------------------------------------

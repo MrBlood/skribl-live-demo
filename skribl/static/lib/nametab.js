@@ -192,7 +192,6 @@
     sub = document.getElementById('nameItemSub');
     if (!item || !shell || !el) return;   // no naming on this surface (player)
 
-    el.placeholder = computeDefault();
     var pending = null;   // a callback to run when the drawer is confirmed
 
     var focusTimer = null;
@@ -206,6 +205,9 @@
       shell.inert = !open;
       clearTimeout(focusTimer);
       if (open) {
+        // The date name it would have, as of now: written here and not as the page opens, where a browser's first word for
+        // today cost a slow phone a twentieth of a second at every open, for a field nobody could see (FUTURE.md 18b).
+        el.placeholder = computeDefault();
         // One drawer at a time: close Tune if it happens to be open.
         var ts = document.getElementById('tuneShell');
         if (ts && ts.classList.contains('open')) {

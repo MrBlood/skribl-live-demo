@@ -25,7 +25,7 @@ What the host does NOT need to give up: its own CSP (Skribl's is attached to the
 blueprint, not the app), its own error handlers, its own template namespace
 (everything lives under templates/skribl/), or its own static route.
 
-Tables: `skribl.models.SkriblBase.metadata` covers exactly Skribl's twelve
+Tables: `skribl.models.SkriblBase.metadata` covers exactly Skribl's thirteen
 tables (posts, rate events, post-media associations, the pictures kept beside
 each post, the wrapping paper kept beside a wrapped one, the words on the back of one, idempotency keys, pending-media claims, reports, views, saved
 drafts, and the wrapping papers an artist keeps), so the host can migrate them with
@@ -45,7 +45,7 @@ from .brand import page_words, set_brand_resolver
 from .core import SKRIBL_VERSION
 from .creation import (CreatedPost, ReplacedPost, SkriblIdempotencyRace, SkriblRejected,
                        SkriblUnavailable, create_post, replace_post)
-from .deletion import (SkriblNotFound, SkriblRefused, delete_post,
+from .deletion import (SkriblChanged, SkriblNotFound, SkriblRefused, delete_post,
                        set_post_visibility)
 from .describing import describe_posts, list_public_posts, recent_plays, shared_skribls
 from .room import room_taken
@@ -96,7 +96,7 @@ __all__ = ["create_blueprint", "init_skribl", "SKRIBL_VERSION",
            # for why an unauthenticated DELETE route would be a mistake, and
            # docs/INTEGRATION.md for wiring them up.
            "delete_post", "set_post_visibility",
-           "SkriblNotFound", "SkriblRefused",
+           "SkriblNotFound", "SkriblChanged", "SkriblRefused",
            # The visibility states this application's host HOLDS
            # (set_visibility_values' `held`): made by the host's own code
            # alone, never set or left by an author. A host asks before

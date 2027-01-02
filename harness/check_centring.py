@@ -629,7 +629,7 @@ def flip_states(pg):
     # Full screen while it plays (lib/watchfull.js): paused from the band so its
     # controls stay up while they are photographed; out by its x.
     if click(pg, "#flipSpeeds .full-btn", 600):
-        click(pg, ".watch-play", 300); yield "playing, full screen"
+        click(pg, ".own-go", 300); yield "playing, full screen"
         click(pg, ".watch-exit", 600)
     click(pg, "#play")
     click(pg, "#moreBtn"); click(pg, "#miExport", 700); yield "export"

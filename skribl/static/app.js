@@ -1818,7 +1818,12 @@ function beginRecording(continueTake) {
     // Fresh Skribl: snapshot whatever is already on the canvas as the static
     // base image, and start the stroke list empty. Any unrecorded ink is now
     // baked into the base, so history states can go pixel-less again.
-    preRecordSnapshot = drawingPixels().toDataURL();
+    // NOTHING ON IT, NO PICTURE OF IT (Jan 1). A blank one had gone with every
+    // drawing since the first: made while the first line waited under the
+    // finger, in every save and every post, and unpacked again before an Undo
+    // or a replay could begin. (A base that is there is asked too: undone to
+    // nothing, a draft's own can still be on the canvas, with no content said.)
+    preRecordSnapshot = hasContent || unrecordedInk || preRecordSnapshot ? drawingPixels().toDataURL() : null;
     unrecordedInk = false;
     strokes = []; strokeGroups = []; recolors = [];   // their lines are base now
     if (musicFollow) musicFollow = { ...musicFollow, marks: null };   // ...the ones put somewhere in its song too
@@ -3809,6 +3814,7 @@ function showPlayerError(msg, canRetry) {
   // One way to fetch each module a drawing brings (settled, come or not); and
   // a drawing whose pens meet its paper waits for the paper's before its ink.
   const fetchJs = src => new Promise(r => { const s = document.createElement('script'); s.src = src; s.onload = s.onerror = r; document.head.appendChild(s); });
+  if (window.SKRIBL_AWAKE) fetchJs(window.SKRIBL_AWAKE);   // what keeps the screen on while it plays: here before Play, which it has to ask in (and nothing waits for it)
   if (!window.SkriblGrain && window.SKRIBL_GRAIN && grainOf(data.background)
       && [data].concat(data.frames || []).some(f => (f.strokes || []).some(q => q.pen))) await fetchJs(window.SKRIBL_GRAIN);
   // ...and a drawing with watercolor in it the module that paints its water
@@ -4166,7 +4172,7 @@ function showPlayerError(msg, canRetry) {
   let strokeComp = null; // wet/dry stroke compositor for low-opacity replay (flag-gated)
   let muted = false;
   let _fade = null;      // the controls stepping back in full screen (below)
-  let _smart = null, _smartWas = null;   // the band's colours read from the drawing (below)
+  let _own = null, _ownWas = null;   // what the whole screen wears (below)
   let barAt = 0;         // where the progress bar stands, 0 to 1 (setProgress)
   // lib/seekcache.js: copies of the canvas a seek starts from (see editorSeek).
   const seekCache = (!isFlip && timeline.length && window.SkriblSeekCache)
@@ -4183,7 +4189,7 @@ function showPlayerError(msg, canRetry) {
     if (_fade && !running) _fade.poke();
     // A play, a pause or the end changes what lies under the band.
     const now = running || queued;
-    if (_smart && now !== _smartWas) { _smartWas = now; _smart.read(); }
+    if (_own && now !== _ownWas) { _ownWas = now; _own.read(); }
   }
   function setProgress(frac) {
     barAt = frac;
@@ -4527,6 +4533,7 @@ function showPlayerError(msg, canRetry) {
   // mid-playback, start the loop where the drawing already is.
   window._skriblLateAudio = () => { if (running) paStartAtElapsed(elapsedBase + segElapsed()); };
 
+  // (A FLIP COUNTS NO POINTS, for `fresh` below: held, or pointed at on its bar, it goes on from where its clock stands.)
   function play() {
     if (running || (!timeline.length && !isFlip)) return;
     if (!lapping) giftOff();   // Watch again or Restart: the drawing's music only
@@ -4549,7 +4556,6 @@ function showPlayerError(msg, canRetry) {
       // by starting a silent source on the suspended context (v210).
       try { audioCtx.resume(); } catch (e) { console.warn('skribl: resume threw', e); }
     }
-    // (A FLIP COUNTS NO POINTS: held, or pointed at on its bar, it goes on from where its clock stands.)
     const fresh = !(isFlip ? elapsedBase : idx);
     const begin = () => {
       running = true;
@@ -4701,21 +4707,13 @@ function showPlayerError(msg, canRetry) {
     // after the full-screen A/B). The in-post player's rule (lib/fullbar.js).
     _fade = window.SkriblChromeFade && SkriblChromeFade.attach(canvasWrap, { tapWakes: true,
       awake: () => !(running || queued) && barAt < 1 || !!(_bar && _bar.querySelector('[aria-expanded="true"]')) });
-    // THE BAND TAKES ITS COLOURS FROM THE DRAWING (lib/smartfade.js, the
-    // owner's "A, smart fade and yes to all" for every full screen): a fade
-    // on the drawing only, in its own colours, and each control and word
-    // light or dark by what is under it. Over a photo, which this canvas
-    // does not hold, the band keeps its scrim.
-    _smart = _bar && window.SkriblSmartFade ? SkriblSmartFade.full(_bar, {
-      canvas: () => canvas,
-      photo: () => !!(photoBgImg && photoBgImg.src && photoBgImg.style.display !== 'none'),
-      glass: '.player-btn:not(.primary), .rl-speed',
-      words: '.player-time > span, .rl-drawn, .rl-m, .rl-skip',
-      also: [_fsExit]   // the x in the top corner wears the bar's glass (No dinge, the last four)
-    }) : null;
+    // IN THE DRAWING'S OWN INK, ON ITS OWN PAPER (the quiet player,
+    // lib/ownink.js, as every full screen): it reads this bar and presses it.
+    _own = _bar && SkriblImmersive.dress(canvasWrap, _bar, { exit: _fsExit, canvas: () => canvas, pages: () => flipFrames, photo: () => !!photoBgImg.src && photoBgImg.style.display !== 'none' });
     // `on` from the module, which answers for both ways in: our wrapper as
     // the fullscreen element, or its pinned CSS state.
     const _syncFull = on => {
+      const a = document.activeElement, had = !on && (!a || a === document.body || canvasWrap.contains(a));   // (the focus goes back to the way in)
       fsFull = on;
       pFull.setAttribute('aria-pressed', '' + on);
       pFull.setAttribute('aria-label', on ? 'Leave full screen' : 'Full screen');
@@ -4730,7 +4728,8 @@ function showPlayerError(msg, canRetry) {
       }
       if (_fade) _fade[on ? 'start' : 'stop']();
       layoutPlayerCanvas();      // the box just changed shape
-      if (_smart) _smart[on ? 'start' : 'stop']();
+      if (_own) _own[on ? 'start' : 'stop']();
+      if (had) pFull.focus({ preventScroll: true });
     };
     const _full = SkriblImmersive.attach(canvasWrap, { onChange: _syncFull });
     pFull.addEventListener('click', _full.toggle);

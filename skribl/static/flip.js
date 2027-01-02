@@ -5736,7 +5736,8 @@ if(window.SkriblTapPause){
     wrap: document.querySelector('.flip-wrap'), button: b, carry: [line, row], fit: flipFullFit,
     playing: () => playing, paused: () => playPaused,
     play: () => { if(!playing) play(); }, pause: pausePlay, resume: resumePlay,
-    canvas: () => pad,   // the band's colours, read from the page; its photo is in it (drawBackdrop)
+    canvas: () => pad,   // what the whole screen's own ink is read off; its photo is in it (drawBackdrop)
+    photo: () => !!(frames[idx] && frames[idx].photo),
   });
 })();
 // The page at the size of the screen while full screen is up; fitPad comes
@@ -5819,16 +5820,17 @@ flipProgress.addEventListener('pointercancel',endFrameScrub);
    pauses (the same module's TAP_SLOP); mostly up and down is neither, so a
    stray swipe leaves the page alone. Until Dec 16 the drawing's width was the
    whole Flip, from the page on screen. */
-if(window.SkriblTapPause && window.SkriblTapPause.scratch){
-  window.SkriblTapPause.scratch(pad, {
-    on: () => playing,
-    total: () => { const e = _flipEdges(); return e[e.length-1]; },
-    frac: () => _flipFrac(idx),
-    start: () => { scrubbingFrames = true; },
-    seek: f => scrubToPage(_flipPageAt(f)),
-    end: endFrameScrub
-  });
-}
+const flipHand = flipProgress._skHand = {
+  on: () => playing,
+  total: () => { const e = _flipEdges(); return e[e.length-1]; },
+  frac: () => _flipFrac(idx),
+  start: () => { scrubbingFrames = true; },
+  seek: f => scrubToPage(_flipPageAt(f)),
+  end: endFrameScrub
+};
+// ITS LINE, FOR A FULL SCREEN'S OWN (lib/ownink.js): what lib/replayline.js leaves on the Pad's, said here for Flip, whose line is its pages.
+flipProgress._skScrub = { o: Object.assign({ points: () => [], pages: () => frames }, flipHand) };
+if(window.SkriblTapPause && window.SkriblTapPause.scratch) window.SkriblTapPause.scratch(pad, flipHand);
 function syncWatchSegs(){
   ['flipSpeedSeg','watchSeg'].forEach(id => { const g=document.getElementById(id); if(!g) return;
     g.querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.rate === flipRate)); });

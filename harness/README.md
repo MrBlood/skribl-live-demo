@@ -157,6 +157,15 @@ stale the same way (the paragraph under the list says so too):
                          fit on a phone in this box's face and CI's
     verify_socialinput.py  every malformed value at every place of a drawing,
                          through the site's real routes: a no, never a 500
+    verify_atonce.py     two tabs, one post: a change, Delete, Back to your
+                         Studio, Describe it, Take it down, a play and a
+                         draw-back, every two of them made to happen in one
+                         moment on PostgreSQL where named; a comment, a quote
+                         and each small switch as the post goes, an account
+                         beside another tab, and who waits for nobody; a
+                         refused change changes nothing, and an old page's is
+                         told so, anywhere (ATONCE_ONLY=1, ATONCE_OF=
+                         save,studio)
     verify_letterrace.py  a letter's open, take back and delete: the lock as
                          sent, anywhere; made to race on PostgreSQL where named
     verify_previewcache.py  a drawing's preview reads the picture alone, and is
@@ -304,6 +313,12 @@ stays a sleep.
   fell back to browser defaults.
 - `verify_externalised.py` — the externalised media path driven through a
   BROWSER rather than urllib, which was the half nothing had ever asked about.
+- `verify_songsonce.py` — each song kept once, in a table of its own
+  (`storage.DatabaseStore`): one song under three drawings, a draw-back and a
+  change; no song without its post; gone with the last drawing it is in, and
+  not under somebody who is posting it that very moment (PostgreSQL); who may
+  hear it; a piece of it for an iPhone; and the version to go back to, which
+  puts none there. SONGSONCE_ONLY=<n>[,<m>].
 - `verify_flipmotion.py` — scrub and playback must not go through `go()`,
   which rebuilds every strip tile; fine for a click, ruinous sixteen times a
   second.
@@ -370,6 +385,17 @@ stays a sleep.
   own colours one press away in it; folded, nothing left; the keys, no motion wanted, its file or its look
   lost. Both editors, the words' ink, and the papers' own, whose tray grows to it and goes back; `FLOWER_ONLY=<n>` runs one part, `FLOWER_ENGINE=webkit` asks
   another engine.
+- `verify_awake.py` — the phone's screen stays on while a drawing plays: asked for in the tap, by a
+  post, two hands, words that write themselves, BloobToob, a link's page, the Pad and Flip; let go of at the
+  end, a pause, out of sight; never twice, never over and over; ten minutes after the last touch for one
+  that goes round; a phone that says no, or has no such thing, or never got the file. Its phone is a stand-in
+  that gives the screen as WebKit's own code does; that it doesn't dim only a real one shows.
+  `AWAKE_ONLY=<n>` runs one part.
+- `verify_laidonce.py` — an editor is laid out a few times as it opens, and not sixty: read off Chrome's own
+  timeline and the page's own style, never off a clock. Nothing is asked of a drawer that is shut, nothing is
+  written on the whole page that one piece of it reads, a shut drawer's words are done once the page is idle or
+  as it opens, every pill is in its place from its first frame, and the name a drawing would have says the
+  minute its drawer opened. `LAIDONCE_ONLY=<n>` runs one part.
 - `verify_takeback.py` — an undo you can feel: a line taken back runs back along itself and one put
   back is drawn again, every dot of every frame as it was or as it will be, on plain paper, a grained
   one, a photo and a soft one, with a marker, an eraser and a wash; a mirror's halves together and a
@@ -564,12 +590,23 @@ stays a sleep.
   Library's are the link page's (owner: "why can't the gallery player look
   like the others? with the same scrubber and all?", then "All yes"). The
   same drawing at the same place on all three, on the owner's phone and a
-  desk, in both themes: the band in the link page's order with the x in the
-  corner, every part measuring the same by its computed size, spacing, type,
-  colours and glass; the artist's clock; every speed and Fit (a Flip's
+  desk, in both themes: the quiet player's parts in the link page's order with
+  the x in the corner, every part measuring the same by its computed size,
+  spacing, type and colours; the artist's clock; every speed and Fit (a Flip's
   without), a pick reaching the drawing; the drawing's ground to the screen's
-  edges; who drew it in the top corner across from the x, clear on its
-  glass, stepping back with the controls; the x and the button leaving.
+  edges; who drew it in the top corner across from the x, in line with what is
+  under it, clear on the drawing's paper, stepping back with the rest; the x
+  leaving.
+- `verify_ownink.py` — the quiet player itself (`lib/ownink.js`; the owner, Jan
+  1: "I like the quiet player."), on a server and a site of its own: whose ink
+  (a drawing's, a photo's, a yellow that can't be read), and every word at 4.5:1
+  on what is PAINTED round its letters with lines of the drawing running under
+  them; no glass, blur, shadow or fill; the line, filmed a frame at a time as it
+  opens under a finger and shuts, one shade throughout; every button doing what
+  the old one did; a Flip's dashes; its files held back, and lost; a link's
+  page, the Pad and Flip, and everything put back; a signed one, whose words come
+  over the whole screen. It took the place of verify_fullsmart (the smart fade is
+  a card's alone now: `verify_cardfade.py`). OWNINK_ONLY=<n>[,<m>].
 - `verify_ownbytes.py` — each drawing's own bytes (the developer audit of Dec
   24, its fifth, the Pad): two tabs of one browser, a photo each of one
   name and of two, a song each, a wrap's paper each, and each drawing comes
@@ -1129,7 +1166,12 @@ stays a sleep.
   keeps no base; an autosave or a file holding a blank base (an old build's)
   comes back fresh and one with ink in its base comes back as ink; a second
   finger on a blank canvas leaves no take and no Record button. Each row was
-  shown red by its own break, and all of them by the old build's three.
+  shown red by its own break, and all of them by the old build's three. And
+  blank paper has no picture taken of it (Jan 1): a drawing begun on it by a
+  line, a shape, words or watercolor, on a desk and a phone, carries none in
+  its save or its file and has none made as it begins, while what is on the
+  canvas and in no take still has (ink from an older save; an older drawing's
+  own base, its lines undone to nothing).
 - `verify_drawerfit.py` — the canvas is the size it would be with every
   drawer shut, whenever it is fit (the owner's desk test: a draft opened with
   the music drawer open "shrinks because of open drawer, then when closed
@@ -1548,8 +1590,8 @@ stays a sleep.
   file's frames by what they show. Each row was shown red by its own break.
 - `verify_watchfull.py` — full screen while it plays, in the Pad and Flip
   (lib/watchfull.js), on the same phone and desk: the way in at the end of the
-  line under the drawing, the drawing as big as the screen allows, the band
-  with the editor's own controls, the fade and what wakes it, a finished
+  line under the drawing, the drawing as big as the screen allows, the quiet
+  player over the editor's own controls, the fade and what wakes it, a finished
   drawing seen whole, and the way back to the page, focus and all. It was
   verify_parity's last section until the v323 seal found that suite past its
   600-second budget.
@@ -2436,7 +2478,10 @@ stays a sleep.
   arrows on the row where a way is picked. WIND_ONLY=<n>[,<m>]. And `verify_pen.py`,
   the pen: where its tip is at every frame, read off the canvas as it is painted,
   which is where the ink ends and nowhere else; that nothing written is ever
-  unwritten; and how long it takes, a word or a letter home. PEN_ONLY=<n>[,<m>]. (To LOOK at a way, and to show it: `harness/tools/wayfilm.py`, a film of it
+  unwritten; and how long it takes, a word or a letter home. PEN_ONLY=<n>[,<m>]. And
+  `verify_lamp.py`, the lamp: how its light goes out, read off bare paper from the middle
+  to a corner; that the words and the name read on ten kinds of paper; and, with the whole
+  screen, that no edge of the paper is seen in it. LAMP_ONLY=<n>[,<m>]. (To LOOK at a way, and to show it: `harness/tools/wayfilm.py`, a film of it
   on a practice Blooby in the owner's phone's own frame; and to ask Apple's engine from a session's own
   branch, `harness/tools/ask-webkit.yml`, which says how.) And where it stands, `verify_nameplace.py`:
   the corner it is given and the place it is slid to, with a real finger, a

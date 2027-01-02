@@ -82,7 +82,14 @@ not. Never make the owner feel slow for asking.
   images, I can't get back to the card." The card covers the pictures, and
   closing it to look loses it; so a card that comes back unanswered was the
   card, not a no.
-- Design changes need the owner's OK; bug fixes merge on green.
+- Design changes need the owner's OK; bug fixes merge on green. AND WHAT THEY HAVE
+  PRESSED ON A PAGE AND LIKED GOES STRAIGHT IN, once it is built and green: they
+  press the real one on Blooby itself. (Jan 1, asked whether to press the quiet
+  player there first or have it in when green: "I'm the only user". Cal's
+  reading, until the owner says otherwise, or until somebody else is on
+  Blooby: so nothing is "live for everybody", and a thing in is a thing they can
+  have changed the same evening. They are told the moment it is there, with what
+  to look for first. What a person made is guarded as if there were a million.)
 - **Read the record before recommending a change to something on screen.**
   Most of what is there is there by the owner's decision (`DECISIONS.md`,
   by its name). Nov 19: half a list of removals taken back. Nov 21: a pick
@@ -392,7 +399,9 @@ gonna happen everytime so it should be subtle but magic right".) Cal's reading o
 it, until the owner says otherwise: what is different every time (the words, the
 drawing) can be watched for ever, and what is the same every time (a swoop, a
 flourish) is what gets old, so it is cut to what the thing needs, and never shows
-off unasked. An effect is shown TEN IN A ROW, on a page, before one is picked.
+off unasked. An effect is shown TEN IN A ROW, on a page, before one is picked. AND
+THE QUIET FORM OF AN IDEA IS DRAWN FIRST, the loud one beside it at most (Jan 1, three
+players, each as far as it would go: "they seem gimmicky, but I like the ideas").
 
 **A mark is a real stroke, never a tracing.** The owner, of the flourish
 under "draw themselves", traced from their own picture: "It looks fake and
@@ -527,7 +536,7 @@ code they describe changes; a config check before a release) and not its maratho
 ## Start here (read order for a new session)
 
 0. **`docs/MISSION.md`**: what we're doing here, in the owner's own words:
-   the mission, the vibe, every principle, and 247 of their quotes with their
+   the mission, the vibe, every principle, and 248 of their quotes with their
    sources. Read it first, and be ready to say it back to the owner. Then the
    newest "Handoff" entry at the bottom of `DECISIONS.md`: where things stand.
 1. **`START-HERE.md`**: the session primer and the tree's current state. Its
@@ -681,7 +690,28 @@ that local run is what justifies CI's PR-side trim.
   both. (Main red after #1321.) AND `verify_seam`, which counts the lines of
   app.js the link page reaches, and `verify_inline`, which holds what a post's
   own player costs a host: four ceilings, each raised with its reason. (#1463's
-  quick check, red on the third.)
+  quick check, red on the third.) AND A CHANGE TO `inlineplayer.js` ITSELF RUNS
+  `verify_plays`, forty seconds: it has a page with no time line under its
+  player, as Flip's own card has. (Jan 1: a line said "in fewer letters", and
+  nine of GitHub's jobs red.)
+- **WHATEVER TAKES A DRAWING'S ROW, OR LETS GO OF WHAT IT HOLDS, IS ASKED WITH TWO
+  PEOPLE, OR TWO TABS, IN THE SAME MOMENT**, on a database with two writers:
+  save, delete, Back to your Studio, play and the admin's buttons, each beside
+  each of the others, from addresses of their own. And what a cold read had
+  mended is read cold again before it goes in, UNTIL A READING FINDS NOTHING.
+  (Jan 1, each song kept once: green, its breaks red, and a saved change could
+  be lost; it never went in. That afternoon, two tabs on one post: five readings,
+  and each of the first three found a fault the mend before had brought.) What
+  takes more than one row takes them in the one order SOCIAL-SITE 181 says, and
+  all the breaks are made once more at the end.
+  `verify_atonce` makes every two of them happen: A NEW BUTTON THAT DOES ANYTHING
+  TO A POSTED DRAWING GOES IN ITS LIST, and the suite is run with `DATABASE_URL` at
+  a PostgreSQL. (Asked of every pair, and not of the one the fault was found in,
+  it found eight more that were live.)
+- **A ROW THAT SLIDES SIDEWAYS IS `position: relative`**, and a page is asked how
+  wide it is with that row FULL: what stands over a tile, and the words only
+  heard, are otherwise held by the page and stretch it past the phone. (Live
+  until Jan 1: a post with four draw-backs, its bars under the screen.)
 - **WHAT SKRIBL'S OLD GALLERY PAGE STYLES, A HOST'S PAGE WEARS: A CHANGE THERE
   RUNS `verify_standin` AND `verify_seam`.** The first `<style>` of
   `skribl_gallery.html`, and the sheets it links, are made into
@@ -733,7 +763,11 @@ that local run is what justifies CI's PR-side trim.
   theirs.", and a draw-back's paper opened a flower that changed nothing.
   `verify_socialdrawback` 16.) AND A THING THAT CAN BE OPENED IS CLOSED BY
   ESCAPE FROM EACH WAY IN: opened with a mouse, the keys are nowhere, and a
-  listener of its own hears nothing.
+  listener of its own hears nothing. AND WHOEVER
+  MEASURED WHAT WAS THERE MEASURES WHAT IS NOW: its class and its id are looked
+  for in every script, the host's too. (The quiet player, Jan 1, before anybody
+  met it: a signed name, its words with it, was under the marks, and Draw back
+  stood on the drawing, since two other files read where the old line was.)
 - **WHAT MAKES A VIDEO RUNS EVERY SUITE THAT MAKES ONE**: `grep -l
   "exportVideo\|SkriblMp4\|MAKE_VIDEO" harness/*.py`, and read the scripts of the
   lanes that run only after a merge (`firefox_smoke.py`, `webkit_smoke.py`):

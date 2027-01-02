@@ -352,6 +352,18 @@ try:
         w = pg.evaluate(WORDS)
         check("a caption that fits in two lines has no 'more'", not w["more"] and w["lines"] <= 2.05, str({k: w[k] for k in w if k != 'text'}))
         ctx.close()
+        # (Jan 1: every link had the file that folds a long one, a caption or not. A link with none is spared it, and nothing else of the page knows.)
+        FOLDS = "() => [!!document.querySelector('script[src*=\"capmore.js\"]'), !!window.SkriblCapMore, document.getElementById('playerCaption').getBoundingClientRect().height]"
+        ctx, pg = open_page(b, BASE, long_url, PHONE, "light")
+        with_ = pg.evaluate(FOLDS)
+        ctx.close()
+        ctx, pg = open_page(b, BASE, post(BASE, ""), PHONE, "light")
+        none = pg.evaluate(FOLDS)
+        pg.click("#playerPlayBtn")
+        plays = pg.evaluate("() => document.getElementById('playerPlayBtn').getAttribute('aria-label')")
+        check("what folds a long caption comes with a caption and not without one, and a drawing with none plays as it did",
+              with_[:2] == [True, True] and with_[2] > 20 and none == [False, False, 0] and plays == "Pause", str([with_, none, plays]))
+        ctx.close()
         for theme in ("light", "dark"):
             ctx, pg = open_page(b, BASE, long_url, PHONE, theme)
             v = worst(pg, "#playerCapMore", 2)
@@ -632,7 +644,7 @@ try:
             # The x in full screen is no longer counted here: since No dinge,
             # the last four (Nov 18), it wears the bar's glass, toned by the
             # drawing under it, which keeps its 1px edge on purpose as the
-            # bar's glass buttons do (verify_fullsmart, glass).
+            # bar's glass buttons do (verify_cardfade, the card's glass).
             ctx.close()
             ctx, pg = open_page(b, HOSTED, hosted_url, _DK2, theme)
             _edges[f"{theme} the column's side, a desk at 2x"] = _left(pg, ".app", 2, 0.6)

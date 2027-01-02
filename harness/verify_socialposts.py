@@ -4258,17 +4258,18 @@ print("PLAN " + json.dumps(out))
             pg.evaluate("() => { const p = document.querySelector('.post-page [data-skribl-inline]')._skriblInline; p.seek(p.state().totalMs * 0.4); }")
             pg.wait_for_timeout(200)
             at0 = pg.evaluate("() => document.querySelector('.post-page [data-skribl-inline]')._skriblInline.state().elapsedMs")
+            browsing.full_ready(pg)
             pg.click(".post-page .skribl-inline-full")
             pg.wait_for_timeout(900)
             FULL = """() => { const st = document.querySelector('.post-page .skribl-post-stage'), box = document.querySelector('.post-page [data-skribl-inline]');
                 const r = st ? st.getBoundingClientRect() : null, band = st && st.querySelector('.player-bar');
-                const prog = band && band.querySelector('.player-progress.rl-scrub'), cv = prog && prog.querySelector('canvas.rl-strip');
+                const cv = band && band.querySelector('.own-line canvas.own-hand');
                 let ink = 0; if (cv && cv.width) { const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; for (let i = 3; i < d.length; i += 4) if (d[i]) ink++; }
-                const names = band ? [...band.querySelectorAll('.player-controls .player-btn')].filter(x => x.getClientRects().length).map(x => x.getAttribute('aria-label')) : [];
+                const names = band ? [...st.querySelectorAll('.own-row > button, :scope > .full-exit')].filter(x => x.getClientRects().length).map(x => x.getAttribute('aria-label')) : [];
                 const who = st && st.querySelector('.fb-who');
                 return { on: !!st && st.classList.contains('is-immersive-page'), rect: r ? [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)] : null,
                          immersive: box.classList.contains('is-immersive'), band: !!band && !band.hidden, names, ink,
-                         words: band ? (band.querySelector('.replay-line') || {}).textContent || '' : '',
+                         words: band ? (band.querySelector('.own-words') || {}).textContent || '' : '',
                          x: !!(st && st.querySelector('.player-btn.full-exit') && st.querySelector('.player-btn.full-exit').getClientRects().length),
                          who: who ? [who.querySelector('b').textContent, who.querySelector('span').textContent] : null,
                          at: box._skriblInline.state().elapsedMs, playing: box._skriblInline.state().state,
@@ -4291,8 +4292,8 @@ print("PLAN " + json.dumps(out))
             f1 = pg.evaluate(FULL)
             p1 = pg.evaluate(PAINT, ".post-page .skribl-post-stage")
             check("...a press opens the link page's full screen around the post's player, over the whole screen, the page"
-                  " behind held still: Restart, Play, Loop and Leave, the x, and the post's line lent to it (its scrubber"
-                  " painted with the drawing, its words with the speed)",
+                  " behind held still: Restart, Play, Loop and the x that leaves, and the post's line lent to it (painted,"
+                  " its words with the speed)",
                   f1["on"] and f1["rect"] == [0, 0, 402, 874] and f1["still"] and f1["immersive"] and f1["band"] and f1["x"]
                   and f1["names"][:2] == ["Restart", "Play"] and "Loop" in f1["names"] and "Leave full screen" in f1["names"]
                   and f1["ink"] > 50 and "watching at" in f1["words"], json.dumps(f1)[:600])
@@ -4305,7 +4306,7 @@ print("PLAN " + json.dumps(out))
             # Play: after a quiet spell the band steps back (the canvas is the
             # hero), and who drew it with it; a move brings them back. The
             # step-back is a class on the stage itself (lib/chromefade.js).
-            pg.click(".post-page .skribl-post-stage .player-bar .player-btn[aria-label='Play']")
+            pg.click(".post-page .skribl-post-stage .own-go[aria-label='Play']")
             pg.wait_for_timeout(4200)
             slept = pg.evaluate("""() => { const st = document.querySelector('.post-page .skribl-post-stage'),
                 band = st.querySelector(':scope > .player-bar'), who = st.querySelector(':scope > .fb-who');
@@ -4317,7 +4318,7 @@ print("PLAN " + json.dumps(out))
             pg.mouse.move(220, 330)
             pg.wait_for_timeout(500)
             if pg.evaluate("() => document.querySelector('.post-page [data-skribl-inline]')._skriblInline.state().state") == "playing":
-                pg.click(".post-page .skribl-post-stage .player-bar .player-btn[aria-label='Pause']")
+                pg.click(".post-page .skribl-post-stage .own-go[aria-label='Pause']")
                 pg.wait_for_timeout(300)
             # Leave by the x: the post as it was, its line its own again.
             pg.click(".post-page .skribl-post-stage .player-btn.full-exit")
@@ -4347,6 +4348,7 @@ print("PLAN " + json.dumps(out))
                 pg.wait_for_timeout(200)
                 was[frame] = [pg.evaluate(at)]
                 pg.evaluate("() => { window.MOVED = 0; const e = document.documentElement.classList.contains('is-app') ? document.body : window; e.addEventListener('scroll', () => { MOVED++; }, { passive: true }); }")
+                browsing.full_ready(pg)
                 pg.evaluate("() => document.querySelector('.post-page .skribl-inline-full').click()")
                 pg.wait_for_timeout(500)
                 was[frame].append(pg.evaluate("() => document.querySelector('.post-page .skribl-post-stage').classList.contains('is-immersive-page') && MOVED > 0"))
@@ -4367,22 +4369,22 @@ print("PLAN " + json.dumps(out))
             pg.wait_for_timeout(800)
             kb = pg.evaluate("""() => { const st = document.querySelector('.post-page .skribl-post-stage'), a = document.activeElement;
                 return { on: st.classList.contains('is-immersive-page'), inside: !!a && st.contains(a),
-                         play: !!a && a.matches('.player-bar .player-btn.primary') }; }""")
+                         play: !!a && a.matches('.player-bar .own-go') }; }""")
             check("...and opened from the keyboard, the focus goes with it, onto the band's Play",
                   kb["on"] and kb["inside"] and kb["play"], str(kb))
             pg.evaluate("() => { const p = document.querySelector('.post-page [data-skribl-inline]')._skriblInline; p.seek(p.state().totalMs * 0.25); }")
             pg.wait_for_timeout(300)
-            again = pg.evaluate("""() => { const h = document.querySelector('.post-page .skribl-post-stage .player-bar .rl-head');
-                return h ? parseFloat(h.style.left) : null; }""")
+            again = pg.evaluate("""() => { const h = document.querySelector('.post-page .skribl-post-stage .own-line');
+                return h ? +h.getAttribute('aria-valuenow') : null; }""")
             check("...and open again, the band has the line afresh: its playhead moves with the drawing", again is not None and abs(again - 25) < 3, str(again))
             # The mock: "Repeat and the speed you pick come back to the post
             # with you." Pick 4x in the band's words and Repeat on its Loop,
             # leave, and read the post's own line.
-            pg.click(".post-page .skribl-post-stage .player-bar .rl-speed")
+            pg.click(".post-page .skribl-post-stage .own-speed")
             pg.wait_for_timeout(300)
-            pg.click(".post-page .skribl-post-stage .player-bar .rl-chips button[data-r='4']")
+            pg.click(".post-page .skribl-post-stage .own-picks button[data-r='4']")
             pg.wait_for_timeout(300)
-            pg.click(".post-page .skribl-post-stage .player-bar .player-btn[aria-label='Loop']")
+            pg.click(".post-page .skribl-post-stage .own-loop")
             pg.wait_for_timeout(300)
             pg.keyboard.press("Escape")
             pg.wait_for_timeout(500)
@@ -4409,6 +4411,7 @@ print("PLAN " + json.dumps(out))
             cm = pg.evaluate(BTN, ".cm .skribl-inline-line .skribl-inline-full")
             cmf = None
             if cm and cm["shown"]:
+                browsing.full_ready(pg)
                 pg.click(".cm .skribl-inline-full")
                 pg.wait_for_timeout(900)
                 cmf = pg.evaluate("""() => { const st = document.querySelector('.cm .skribl-post-stage'), who = st && st.querySelector('.fb-who');
@@ -4426,24 +4429,25 @@ print("PLAN " + json.dumps(out))
             # The drawing's own end pills: how many are painted (on top at
             # their middles), whether they are shown at all, and how far their
             # foot is above the drawing's; each pill's own (shown, painted,
-            # can be pressed), and in a full screen Draw back's gap down to the
-            # band's scrubber and its middle against the screen's.
+            # can be pressed), and in a full screen how far Draw back is under
+            # the line, and in from the screen's side (the corner the marks leave
+            # free: lib/ownink.js, ownink.css).
             PILLS = """(s) => { const box = document.querySelector(s + ' [data-skribl-inline]'), e = box && box.querySelector('.db-end');
                 if (!e) return null;
                 const bs = [...e.querySelectorAll('button')], cv = box.querySelector('.skribl-inline-canvas');
                 const hit = b => { const r = b.getBoundingClientRect(); if (!r.width) return false;
                   const h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!h && (h === b || b.contains(h)); };
                 const one = b => b ? { shown: b.getClientRects().length > 0, painted: hit(b), press: getComputedStyle(b).pointerEvents !== 'none' } : null;
-                const st = box.closest('.skribl-post-stage'), pr = st && st.querySelector('.player-bar .player-progress'), g = e.querySelector('.db-go');
+                const st = box.closest('.skribl-post-stage'), pr = st && st.querySelector('.player-bar .own-track'), g = e.querySelector('.db-go');
                 const gr = g && g.getClientRects().length ? g.getBoundingClientRect() : null, prr = pr && pr.getClientRects().length ? pr.getBoundingClientRect() : null;
                 const r = e.getBoundingClientRect(), d = cv ? cv.getBoundingClientRect() : null;
                 return { n: bs.length, painted: bs.filter(hit).length, shown: e.getClientRects().length > 0,
                          above: d && r.height ? Math.round(d.bottom - r.bottom) : null,
                          again: one(e.querySelector('.db-again')), go: one(g), asleep: !!st && st.classList.contains('chrome-asleep'),
-                         gap: gr && prr && box.classList.contains('is-immersive') ? Math.round((prr.top - gr.bottom) * 10) / 10 : null,
-                         mid: gr ? Math.round(((gr.left + gr.right) / 2 - innerWidth / 2) * 10) / 10 : null }; }"""
+                         under: gr && prr && box.classList.contains('is-immersive') ? Math.round((gr.top - (prr.top + prr.bottom) / 2) * 10) / 10 : null,
+                         edge: gr ? Math.round((innerWidth - gr.right) * 10) / 10 : null }; }"""
             # The full screen's own buttons, each on top at its middle.
-            BANDTOP = """(s) => [...document.querySelectorAll(s + ' .player-bar .player-controls .player-btn')].filter(b => b.getClientRects().length).map(b => {
+            BANDTOP = """(s) => [...document.querySelectorAll(s + ' .own-row > button')].filter(b => b.getClientRects().length).map(b => {
                 const r = b.getBoundingClientRect(), h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
                 return !!h && (h === b || b.contains(h)); })"""
             # ON A POST'S OWN PAGE TOO (W8): played to its end in its full
@@ -4452,6 +4456,7 @@ print("PLAN " + json.dumps(out))
             page = {}
             pg.evaluate("() => document.querySelector('.post-page [data-skribl-inline]').scrollIntoView({ block: 'center' })")
             pg.wait_for_timeout(300)
+            browsing.full_ready(pg)
             pg.click(".post-page .skribl-inline-full")
             pg.wait_for_timeout(700)
             # Repeat is on from above, and a repeating drawing never ends: off.
@@ -4467,22 +4472,23 @@ print("PLAN " + json.dumps(out))
             page["lit"] = pg.evaluate("() => { const d = document.querySelector('.post-page .ans-bar .ans-draw'); return !!d && d.classList.contains('is-go'); }")
             # ...and opened again with the drawing still at its end (ended
             # before this full screen), Draw back is put back in.
+            browsing.full_ready(pg)
             pg.click(".post-page .skribl-inline-full")
             pg.wait_for_timeout(700)
             page["again"] = pg.evaluate(PILLS, ".post-page")
             pg.keyboard.press("Escape")
             pg.wait_for_timeout(500)
             pf, pl_, pa_ = page["full"] or {}, page["left"] or {}, page["again"] or {}
-            check("ON A POST'S OWN PAGE TOO (W8): played to its end in its full screen, Draw back rises alone, 12px above the"
-                  " band's scrubber, over none of its buttons (the bar's lit Draw back is out of sight under it); left, the page"
+            check("ON A POST'S OWN PAGE TOO (W8): played to its end in its full screen, Draw back rises alone, in the corner"
+                  " under the line, over none of its marks (the bar's lit Draw back is out of sight under it); left, the page"
                   " says it once again: Watch again on the drawing, Draw back the bar's, lit, and no pill of it left on the"
-                  " page, hidden or shown; full screen again, the drawing still at its end, Draw back is back above the"
-                  " scrubber",
+                  " page, hidden or shown; full screen again, the drawing still at its end, Draw back is back in its"
+                  " corner",
                   (pf.get("go") or {}).get("painted") is True and (pf.get("again") or {}).get("shown") is False
-                  and abs((pf.get("gap") or 0) - 12) <= 1 and len(page["band"]) >= 3 and all(page["band"])
+                  and (pf.get("under") or 0) > 20 and abs((pf.get("edge") or 0) - 22) <= 1 and len(page["band"]) >= 3 and all(page["band"])
                   and (pl_.get("again") or {}).get("painted") is True and "go" in pl_ and pl_["go"] is None
                   and page["lit"] is True and (pa_.get("go") or {}).get("painted") is True
-                  and (pa_.get("again") or {}).get("shown") is False and abs((pa_.get("gap") or 0) - 12) <= 1,
+                  and (pa_.get("again") or {}).get("shown") is False and (pa_.get("under") or 0) > 20 and abs((pa_.get("edge") or 0) - 22) <= 1,
                   json.dumps(page)[:700])
             # FROM HOME, ON A CARD (the owner's screenshots, Dec 4, an iPhone):
             # the card's full screen painted under the tab bar, every post's ⋯
@@ -4503,6 +4509,7 @@ print("PLAN " + json.dumps(out))
             pg.wait_for_timeout(400)
             home = {"under": pg.evaluate("(s) => !!document.querySelector(s).parentElement.querySelector(s + ' ~ article.post-card')", card18),
                     "card": pg.evaluate(PILLS, card18)}
+            browsing.full_ready(pg)
             pg.click(card18 + " .skribl-inline-full")
             pg.wait_for_timeout(900)
             home["on"] = pg.evaluate("(s) => document.querySelector(s + ' .skribl-post-stage').classList.contains('is-immersive-page')", card18)
@@ -4514,6 +4521,7 @@ print("PLAN " + json.dumps(out))
             home["left"] = pg.evaluate(PILLS, card18)
             # ...and a drawing that ends IN the full screen: open it again and
             # play it there, from its start, to its end; then leave.
+            browsing.full_ready(pg)
             pg.click(card18 + " .skribl-inline-full")
             pg.wait_for_timeout(700)
             pg.evaluate("(s) => { const p = document.querySelector(s + ' [data-skribl-inline]')._skriblInline; p.seek(0); p.play(); }", card18)
@@ -4543,6 +4551,7 @@ print("PLAN " + json.dumps(out))
             # ...and Draw back pressed IN the full screen: the full screen goes
             # first, then the composer opens drawing back on this post, over
             # the page and not under a full screen.
+            browsing.full_ready(pg)
             pg.click(card18 + " .skribl-inline-full")
             pg.wait_for_timeout(700)
             pg.tap(card18 + " .db-end .db-go")
@@ -4561,10 +4570,10 @@ print("PLAN " + json.dumps(out))
                   home["under"] and home["on"] and bool(hp) and hp["n"] > 300 and hp["ours"] == hp["n"], json.dumps(home)[:500])
             hc, hf, hb = home["card"] or {}, home["full"] or {}, home["band"] or []
             check("...its drawing played to its end first, as the owner's had been: in the full screen its own buttons are on"
-                  " top, and of the drawing's end pills Draw back alone is painted, 12px above the band's scrubber, in the"
-                  " middle, over none of them (the W8 mock's A; the owner's \"All yes\", Dec 18)",
+                  " top, and of the drawing's end pills Draw back alone is painted, in the corner under the line, over none"
+                  " of them (the quiet player; the W8 mock's A had it over the drawing's middle)",
                   hc.get("n") == 2 and hc.get("painted") == 2 and hf.get("painted") == 1 and (hf.get("go") or {}).get("painted") is True
-                  and abs((hf.get("gap") or 0) - 12) <= 1 and hf.get("mid") is not None and abs(hf["mid"]) <= 1
+                  and (hf.get("under") or 0) > 20 and abs((hf.get("edge") or 0) - 22) <= 1
                   and len(hb) >= 3 and all(hb),
                   f"card {hc} full {hf} band {hb}")
             hfe = home["fullEnd"] or {}
@@ -4572,7 +4581,7 @@ print("PLAN " + json.dumps(out))
                   " the screen: the band's Restart and Play say it), Draw back alone up: when it ended before, and when it"
                   " ends there",
                   (hf.get("again") or {}).get("shown") is False and (hfe.get("again") or {}).get("shown") is False
-                  and (hfe.get("go") or {}).get("painted") is True and abs((hfe.get("gap") or 0) - 12) <= 1
+                  and (hfe.get("go") or {}).get("painted") is True and (hfe.get("under") or 0) > 20
                   and len(home["bandEnd"]) >= 3 and all(home["bandEnd"]), f"{hf} {hfe} {home['bandEnd']}")
             ha, hw = home["asleep"] or {}, home["woken"] or {}
             check("...and it steps back with the band: after the full screen's quiet spell neither is painted nor to be"
@@ -4607,6 +4616,7 @@ print("PLAN " + json.dumps(out))
             pg.wait_for_timeout(300)
             pg.click(card18 + " [data-skribl-inline]")
             pg.wait_for_timeout(600)
+            browsing.full_ready(pg)
             pg.evaluate("(s) => document.querySelector(s + ' .skribl-inline-full').click()", card18)
             pg.wait_for_function("() => !!document.fullscreenElement", timeout=8000)
             pg.evaluate("(s) => { const p = document.querySelector(s + ' [data-skribl-inline]')._skriblInline; p.setLoop(false); p.seek(0); p.play(); }", card18)
@@ -4628,11 +4638,11 @@ print("PLAN " + json.dumps(out))
                 return { atCall: window.__atCall, fs: !!document.fullscreenElement, immersive: !!document.querySelector('.skribl-inline.is-immersive'),
                          back: SocialComposer.drawingBack(), focus: a ? (a.closest('#composeSheet, #composePad, #composeFlip') ? 'editor' : (a.className || a.tagName)) : null }; }""")
             df, dp = desk["full"] or {}, desk["pressed"] or {}
-            check("ON A DESK'S REAL FULL SCREEN TOO: Draw back alone, 12px above the scrubber; pressed, the full screen has"
+            check("ON A DESK'S REAL FULL SCREEN TOO: Draw back alone, in the corner under the line; pressed, the full screen has"
                   " gone before the composer is opened (read at the call), which draws back on this post with the focus"
                   " in it, not handed back to the full-screen button behind it",
                   desk["native"] is True and (df.get("go") or {}).get("painted") is True and (df.get("again") or {}).get("shown") is False
-                  and abs((df.get("gap") or 0) - 12) <= 1 and dp.get("atCall") == {"fs": False, "immersive": False}
+                  and (df.get("under") or 0) > 20 and abs((df.get("edge") or 0) - 40) <= 1 and dp.get("atCall") == {"fs": False, "immersive": False}
                   and dp.get("fs") is False and (dp.get("back") or {}).get("id") == pid18 and dp.get("focus") == "editor",
                   json.dumps(desk)[:600])
             close_ctx(ctx, pg)
@@ -6036,6 +6046,7 @@ print("PLAN " + json.dumps(out))
             for how in ("key", "swipe"):
                 pg.goto(BASE + f"/p/{first}")
                 pg.wait_for_timeout(1200)
+                browsing.full_ready(pg)
                 pg.click(".post-page .skribl-inline-full")
                 pg.wait_for_timeout(900)
                 if how == "key":
@@ -6953,6 +6964,7 @@ print("PLAN " + json.dumps(out))
                                " Object.defineProperty(document, 'fullscreenEnabled', { value: false });")
             pg.goto(BASE + f"/p/{post32}")
             pg.wait_for_timeout(1500)
+            browsing.full_ready(pg)
             pg.click(".skribl-inline-line .skribl-inline-full")
             seen = []
             for _ in range(8):

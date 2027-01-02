@@ -199,12 +199,21 @@ the address to see it again; every reload of that address replays it.
       white glass on the pale one and dark glass on the dark one, with no grey
       band across the drawing and its bottom corners still round. A drawing
       with no sound has no Mute button at all, and nothing moves when it starts.
-- [ ] Full screen a pale drawing on the Gallery and on a shared link, then a
-      dark one → no grey band and no white fog over the drawing; the buttons
-      are white glass over pale ground and dark glass over dark; the time
-      reads. On a desk, a tall drawing's title sits in a small glass capsule
-      where it crosses the drawing's edge. Pad's and Flip's own full screen
-      look the same.
+- [ ] THE QUIET PLAYER (Jan 1). Any drawing on the whole screen, from a post, the
+      Gallery, a shared link, the Pad or Flip → everything round it is in the
+      drawing's own ink, flat on its own paper: no violet button, no glass, no
+      haze. Another drawing, another ink; on a photo, the photo's own light.
+      Every word reads, also where a line of the drawing runs under it.
+- [ ] ...put a finger on its line and slide → the line opens under the finger
+      into the movement of the hand that drew it, the time rides over the
+      finger, all the rest steps aside; lift → a plain line again, and
+      everything back. It should feel like one thing opening, never a jump.
+- [ ] ...tap the speed → every speed, in the words' own place; tap one → shut.
+      Loop has a dot under it while it is on. The × at the top is the way out,
+      and sound is beside it on a drawing that has some.
+- [ ] ...a signed drawing, to its end → the name stands over the line; touch it
+      → everything makes room while the words come, and is back in an ink that
+      reads on them (an evening one: in the night's light).
 - [ ] Turn the phone sideways on the Pad and on a shared link → nothing is cut
       off, and the drawing is not stretched.
 - [ ] Flip with a dozen pages, a loop and a hold of ×2 → every word on the page
@@ -1218,8 +1227,27 @@ the row under the drawing.
 - [ ] One with a name on it: Draw back at the left, the name where it was; the name still turns it over.
 - [ ] Its own page: Watch again on it, and Draw back in the bar lights up.
 
+## The screen stays on while a drawing plays (Jan 1)
+
+Something longer than your Auto-Lock (Settings → Display & Brightness), which is 30 seconds at the least. A slow speed makes a short drawing long.
+
+- [ ] Home: Play a long one, put the phone down and don't touch it → it stays bright to the end. Then, left alone, it goes dark as it always did.
+- [ ] Pause one halfway and leave it → it goes dark as it always did.
+- [ ] A post's own page, where it plays by itself: touch the page once (anywhere), then leave it → bright to the end. (Untouched, an iPhone doesn't let us.)
+- [ ] BloobToob, the same: once you've tapped there, each one you go to.
+- [ ] The Pad and Flip: Play, hands off → bright. Draw, then leave it → dark, as ever.
+- [ ] One on a loop, left on a table → bright for ten minutes, then dark.
+
 ## A draw-back rests sharp (Dec 31)
 
 - [ ] Home: a draw-back at rest is as crisp as it is after you play it.
 - [ ] One of yours from before, the first time you come to it: soft for a second or two, then crisp. Come back: crisp from the start.
 - [ ] Draw back on somebody, Done, Post → crisp on Home at once.
+
+## The lamp (Jan 2)
+
+- [ ] A drawing with words, on the Post sheet: Appear → slide the row to its end → Lamp. A light comes on behind the picture as you press it, and the words are written on it.
+- [ ] Post it, wait for your name, and touch it: the light goes out from the middle, the drawing is faint in it, and the words come over it. Touch it again: the light goes down, and the drawing is there.
+- [ ] On a dark paper, and on a photo: the light is violet behind the one, and the other is lit like a slide.
+- [ ] In full screen: one light to the edges of the glass, and no edge of the paper in it. Turn the phone on its side with the words up.
+- [ ] Look for rings in it, on a dark paper, in a dark room: a light that goes from one shade to the next should not have steps.
