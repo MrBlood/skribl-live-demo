@@ -814,3 +814,23 @@ jobs:
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
         with: { python-version: "3.12" }
       - run: git fetch --depth=1 origin cal/screen-on && git worktree add /tmp/site FETCH_HEAD && harness/lab/iphone/awake.sh
+
+  # A signature player (Jan 1, evening): the page the owner presses, tried in the iPhone's engine first, and pictured on Apple's own.
+  webkit-sign:
+    if: contains(github.event.head_commit.message, '[webkit-sign]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
+        with: { python-version: "3.12", cache: pip }
+      - run: python -m pip install -r harness/requirements.txt
+      - run: bash harness/ci-apt-sources.sh; python -m playwright install --with-deps webkit
+      - run: python harness/lab/sign/press.py webkit
+  iphone-sign:
+    if: contains(github.event.head_commit.message, '[iphone-sign]')
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - run: harness/lab/iphone/page.sh ../sign "?p=0&d=0&at=.55" "?p=1&d=0&at=.55" "?p=2&d=1&at=.6" "?p=0&d=1&at=1" "?p=1&d=2&at=1" "?p=0&d=2&at=.7"
