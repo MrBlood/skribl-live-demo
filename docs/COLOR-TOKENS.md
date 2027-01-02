@@ -6,8 +6,8 @@ what it found, is `docs/COLOR-AUDIT.md`.
 **A snapshot, and nothing keeps it in step.** It is these stylesheets as they stood (a content stamp is
 the first eight of the file's SHA-256, the `?v=` its link carries):
 
-- `social/static/social.css`, content stamp `e7fade97`
-- `skribl/static/styles.css`, content stamp `4ba9d50e`
+- `social/static/social.css`, content stamp `580fb3be`
+- `skribl/static/styles.css`, content stamp `2420d689`
 
 `python3 harness/tools/coloraudit.py --check docs/COLOR-TOKENS.md` says in a second, with no browser,
 whether either has changed since. Making it again needs a running copy and a browser (the command is in
@@ -190,7 +190,7 @@ None.
 
 ## The Pad and Flip (`skribl/static/styles.css`)
 
-94 colour tokens.
+92 colour tokens.
 
 | Token | Light HEX/sRGB | Light OKLCH | Dark HEX/sRGB | Dark OKLCH | Usage |
 |---|---|---|---|---|---|
@@ -271,8 +271,6 @@ None.
 | `--ui-active` | `#7c5cff` | `oklch(59.9% 0.230 286)` | `#7c5cff` | `oklch(59.9% 0.230 286)` | fill ×5; feeds `--switch-off` |
 | `--ui-line` | `#7c5cff` | `oklch(59.9% 0.230 286)` | `#7c5cff` | `oklch(59.9% 0.230 286)` | edge ×8; ring or shadow ×2 |
 | `--focus-ring` | `#7c5cff` | `oklch(59.9% 0.230 286)` | `#7c5cff` | `oklch(59.9% 0.230 286)` | focus ×9 |
-| `--on-canvas-ink` | `#241a52` | `oklch(26.8% 0.098 286)` | `#241a52` | `oklch(26.8% 0.098 286)` | text ×2 |
-| `--on-canvas-violet` | `#3a24a8` | `oklch(38.9% 0.195 280)` | `#3a24a8` | `oklch(38.9% 0.195 280)` | text ×4 |
 | `--danger` | `#c1104a` | `oklch(52.2% 0.202 12)` | `#f4326f` | `oklch(63.9% 0.227 9)` | text ×10; fill ×2 |
 | `--danger-mid` | `#b32a45` | `oklch(51.0% 0.172 15)` | `#e0576b` | `oklch(64.0% 0.171 15)` | not read in this sheet |
 | `--danger-soft` | `#b81447` | `oklch(50.6% 0.192 12)` | `#ff9d9d` | `oklch(79.6% 0.117 20)` | text ×2 |
@@ -395,14 +393,14 @@ or a near miss.
 | `--row-band-sheet` | `--surface-pop` | `#ffffff` / `#ffffff` | `#171723` / `#1b1f27` | 0.0299 |
 | `--row-band` | `--surface-pop` | `#ffffff` / `#ffffff` | `#171723` / `#1b1f27` | 0.0299 |
 
-Exact copies: 17 of the site's 75 colour tokens.
+Exact copies: 16 of the site's 75 colour tokens.
 
 ## What the stylesheets say
 
 | Stylesheet | Tokens | Colours written into rules | color-mix() | Gradients | Shadow lines | of them soft (blur over 2.5px) | Forced-colours blocks | More-contrast blocks |
 |---|---|---|---|---|---|---|---|---|
 | `social/static/social.css` | 147 | 13 | 16 | 14 | 109 | 0 | 7 | 1 |
-| `skribl/static/styles.css` | 167 | 216 | 42 | 21 | 178 | 31 | 3 | 1 |
+| `skribl/static/styles.css` | 164 | 180 | 42 | 19 | 170 | 23 | 3 | 1 |
 | `skribl/static/flip.css` | 8 | 31 | 1 | 0 | 31 | 3 | 0 | 0 |
 | `skribl/static/inlineplayer.css` | 1 | 56 | 7 | 2 | 5 | 2 | 0 | 0 |
 | `skribl/static/pagemenu.css` | 20 | 1 | 4 | 0 | 5 | 0 | 0 | 0 |

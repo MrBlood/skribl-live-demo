@@ -6784,7 +6784,7 @@ a.player-btn { text-decoration: none; }
   border: 1px solid transparent;
   /* The second button's lilac (No dinge, the last round): the family of the
      "1×" pill beside them, where they were the control grey, 1.07:1 off the
-     page. Full screen tones its own over the drawing (.player-bar.is-smart).
+     page. Full screen wears the drawing's own ink over it (lib/ownink.js).
      Its line is the link page's one screen pixel, the control edge's mix laid
      over the lilac rather than the grey, so Increase Contrast strengthens it
      (--hl) and it reads as the lilac's own deeper shade. */
