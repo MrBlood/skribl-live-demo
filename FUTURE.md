@@ -4857,10 +4857,13 @@ TO SETTLE ON THE PAGE, each with what the record already says:
 - HONEST TIME (`lib/textwrite.js`): a letter is written at the pace it was drawn in. Turned, stretched or bent, its timing is untouched. Anything that changes it (4) is shown beside one that does not.
 - EXACT CONTROL, NOT BUTTONS THAT DECIDE: a turn has its number too, in its own tile, beside Size; and a way back to level.
 - ONE FINGER STILL DRAGS, and only a drag moves them; the drawer steps aside as it does now. Two fingers on the Pad zoom the page where nothing else is asked of them: on the words, the words have them.
+- A LETTER WHOLE, OR BENT WITH THE LINE. The friend's way bends each point by its own place along the line (its x is how far along, its y how far off it), which keeps Script's joined letters joined; a letter stood whole on the line keeps its own shape, as Print's would want. Both are on the page, in all five kinds of letters.
 - A tight bend crowds the feet of the letters or spreads their heads: how tight a line may be, and what it does past that.
 - A letter is not mirrored by a stretch that goes through nothing, and no smaller than can be read.
 - Skribl's letters, yours, Print, Script, and Blooby's, which bring inks and an outline of their own: all five. And a Bloob's words on the paper's back (`lib/bloobside.js`) are laid out by the same file: theirs or not, say which.
 - PAD AND FLIP alike: one module, both editors.
+
+WHERE IT GOES IN (read on Jan 2, nothing built). `makePlan` in `lib/textwrite.js` hands back the words as strokes, each point with its time and measured FROM THE MIDDLE OF THEIR BOX; `anchor` says where that middle stands, and `write` adds the two. So a turn is one small sum on the plan's points, the same for the preview and for what is kept, and what a finger takes hold of (the box, asked level today) turns with it. A stretch is Size itself, asked for by two fingers, so the line's thickness is left alone; BUT THE LINES HOLD THE BREAKS THEY HAD while it lasts, for `wrap` asks the width anew at every size and a word would hop from one line to the next under the fingers. It takes lines laid out by somebody else already (`laid`, as `lib/bloob.js` hands them over), which is how letters can stand on a line that was drawn. `clean` makes a new line a space: that is where a line break of theirs begins.
 
 ## 6bv. The songs' button (each song kept once): what its eighth cold reading found, and how it is to be mended (Jan 2, morning)
 
