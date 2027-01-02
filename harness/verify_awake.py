@@ -7,7 +7,7 @@
    4. THE PAD: never while somebody draws; its Play, a tap to pause and another to go on, Stop, and its own end.
    5. FLIP: the same.
    6. NEVER FOR NOBODY: what goes round lets go ten minutes after the last touch, and has it again at the next; what is still on its first way through keeps it, however long it is.
-   7. A PHONE THAT SAYS NO is asked once and not over and over, one that takes it back is left alone until a touch, and one that has no such thing, or where the file never came, plays as ever.
+   7. A PHONE THAT SAYS NO is asked once and not over and over, one that takes it back is left alone until a touch, and one that has no such thing, or where the file never came, plays as ever; and a drawing that never comes keeps nothing.
    8. NOT FOR AN EXAMPLE nobody asked to watch.
    9. no page error, and nothing the page's own policy refused.
 
@@ -73,7 +73,11 @@ def rested(pg, ms):
 def touch(pg):
     """Somebody's touch on the page, on nothing in particular."""
     pg.evaluate("() => { if (!document.getElementById('nothing')) { const e = document.createElement('div'); e.id = 'nothing'; e.style.cssText = 'position:fixed;left:0;top:0;width:44px;height:44px;z-index:99999'; document.body.appendChild(e); } }")
-    pg.touchscreen.tap(20, 20)
+    cdp = pg.context.new_cdp_session(pg)
+    cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": 20, "y": 20}]})
+    pg.wait_for_timeout(90)      # (a finger is down for a while: Playwright's own tap is not)
+    cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+    cdp.detach()
 
 
 def card(pid):
@@ -157,7 +161,7 @@ with sync_playwright() as pw:
         pg.goto(BASE + "/?feed=everyone")
         showing(pg, q)
         until(pg, "() => !!window.SkriblAwake", 5000)
-        pg.evaluate("() => addEventListener('click', () => { const t = performance.now(); while (performance.now() - t < 1300); })")
+        pg.evaluate("(q) => document.querySelector(q).addEventListener('click', () => { const t = performance.now(); while (performance.now() - t < 1300); })", q)      # (after the player's own hearing of it)
         pg.locator(q).tap()
         on = held(pg, 1, 4000)
         check("...and on a phone too busy for more than a second, just as it is pressed: it had asked in the tap, and has it", on and log(pg) == ["ask", "on"], json.dumps(log(pg)))
@@ -206,7 +210,7 @@ with sync_playwright() as pw:
         pg.wait_for_timeout(700)
         cold = log(pg)
         touch(pg)
-        check("BloobToob, where a drawing plays before anybody has touched the page: a phone says no to that, is asked no more, and gives it at the first touch", playing and cold == ["ask", "no"] and held(pg, 1, 3000), json.dumps([playing, cold, log(pg)]))
+        check("BloobToob, where a drawing plays before anybody has touched the page: a phone says no to that, is asked no more, and gives it at the first touch, asked as the finger lifts and not before", playing and cold == ["ask", "no"] and held(pg, 1, 3000) and log(pg) == ["ask", "no", "ask", "on"], json.dumps([playing, cold, log(pg)]))
         s.close()
 
     @part(3)
@@ -414,6 +418,11 @@ with sync_playwright() as pw:
         lost = lost and says(s.pg, q, "=== 'paused'")
         s.close()
         check("a browser with no such thing, or one where the file never came, plays and pauses as it did", none and lost, json.dumps([none, lost]))
+        s = plays(before=lambda s_: s_.pg.route("**/api/skribls/*", lambda r: r.abort()))
+        s.pg.locator(q).tap()
+        off = until(s.pg, "() => __wl.log.some((x) => x[1] === 'off')", 6000)
+        check("a drawing that never comes is not waited for with the screen on", off and log(s.pg) == ["ask", "on", "off"] and rested(s.pg, 700) == [], json.dumps(log(s.pg)))
+        s.close()
 
     @part(8)
     def _():
