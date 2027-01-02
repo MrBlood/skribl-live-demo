@@ -1339,8 +1339,10 @@ def _():
     with OWN.connect() as c:
         c.execute("begin")
         c.execute("select txid_current()").fetchone()
+        spare_, room._spare = room._spare, lambda _s: (200_000_000, 11_000_000, 0)      # (a great deal of room, as a real site's songs leave, where a go may write sixteen megabytes before it is swept)
         with app.test_request_context("/", base_url=BASE):
             first_ = give_room_back(seconds=60, commit=db.session.commit)
+        room._spare = spare_
         c.execute("rollback")
     with app.test_request_context("/", base_url=BASE):
         let = [give_room_back(seconds=60, commit=db.session.commit) for _ in range(3)][-1]

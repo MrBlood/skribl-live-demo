@@ -92,8 +92,9 @@ def _near(empty, held, most):
     return empty * 12 < held or empty <= most
 
 
-#: So many of a drawing's pieces (two thousand bytes each), dead and still there after a sweep, are a megabyte nobody can have yet.
-STUCK = 500
+#: So many of a drawing's pieces (two thousand bytes each), dead and still there after a sweep, are two hundred thousand bytes nobody can have yet: well
+#: under the megabyte a first go lets go of.
+STUCK = 100
 
 
 def _stuck(s, commit):
