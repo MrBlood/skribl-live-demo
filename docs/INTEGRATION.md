@@ -417,8 +417,10 @@ where your media store keeps them apart (`SKRIBL_MEDIA_BACKEND` local or
 s3), read from the store by their keys, so you can post them again in a new
 drawing: `create_post` takes media only as data, and the store keeps
 content once, so posting the same file again costs no more room. The
-picture of what a take began on (`baseSnapshot`), where there is one, is left
-as it is.
+picture of what a take began on (`baseSnapshot`), where there is something on it, is
+left as it is; of blank paper, as nearly every drawing made in the Pad before Jan 1
+has, it is left out, here and as a drawing is played (54 KB of 59, and a third of
+a second on a slow phone; `verify_blankpaper.py`). What is kept is not changed.
 
 `viewer_id` is the person looking, as you hand Skribl its current user id; the
 rule is the one every read of a skribl follows (public and unlisted for

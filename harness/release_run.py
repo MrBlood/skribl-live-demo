@@ -150,7 +150,7 @@ BATCHES = [
     # verify_deletion sits here rather than beside verify_deletion_foundation
     # despite the name: that suite sweeps orphans FOR REAL against a live media
     # root. This one never touches a store.
-    ["verify_createpost.py", "verify_deletion.py", "verify_mediameta.py"],
+    ["verify_createpost.py", "verify_deletion.py", "verify_mediameta.py", "verify_blankpaper.py"],
     ["verify_example.py"],                 # measures — records a real drawing
     ["verify_standin.py"],                 # a real drawing through the stand-in at /host, on the demo's server
     ["verify_social.py"],                  # measures — the Make sheet read on every frame, the first visit's ink; posts to the shared server

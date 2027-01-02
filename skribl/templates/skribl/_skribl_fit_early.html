@@ -135,6 +135,7 @@
       CW = best.w; CH = best.h;
     }
     if (!CW || !CH) return;
+    pad.setAttribute('data-laid', CW + 'x' + CH);      {#- (flip.js begins in it, and makes its canvases once) #}
     var DPR = Math.min(window.devicePixelRatio || 1, 2), RS_MAX = 2;
     var scale = Math.max(0.1, Math.min(availW / CW, availH / CH));
     var fr = num(getComputedStyle(pad).borderLeftWidth);
