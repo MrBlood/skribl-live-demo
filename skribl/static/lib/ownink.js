@@ -162,22 +162,23 @@
     const x = o.exit, xWas = x && x.innerHTML;
     if (x) x.innerHTML = MARK.out;
     const had = !doc.activeElement || doc.activeElement === doc.body || !wrap.contains(doc.activeElement) || bar.contains(doc.activeElement);
-    bar.appendChild(foot);
+    bar.insertBefore(foot, bar.firstChild);      // (ahead of what it stands for: lib/signedname.js stands a name on the head of the first line it finds)
     bar.classList.add('own-on'); wrap.classList.add('own-ink');
 
     /* WHAT IS BEING WATCHED: the line's own (S), the words' own (W), and this one's line on top. */
-    let S = null, W = null, bed = null, strip = null, cv = null, pale = doc.createElement('canvas'), g = null, gp = null;
+    let S = null, W = null, unwear = () => {}, bed = null, strip = null, cv = null, pale = doc.createElement('canvas'), g = null, gp = null;
     const S0 = { opened: 0, v: 0, want: 0, from: 0.5, held: false, mine: false, over: false, f: 0 };
     const playing = () => !!old.play && old.play.getAttribute('aria-label') === 'Pause';
-    const pages = () => { const p = S && S.o.pages && S.o.pages(); return p && p.length > 1 ? p : null; };
+    const pages = () => { const g = o.pages || S && S.o.pages, p = g && g(); return p && p.length > 1 ? p : null; };
     const total = () => S ? S.o.total() || 0 : 0, share = () => S ? clamp(S.o.frac() || 0, 0, 1) : 0;
     const round = () => !!pages() && playing() && !S0.held;      // (a Flip goes round and round: while it does, its line is all its pages and nothing runs along it)
     function find() {
-      let s = null, w = null;
-      for (let e = bar.firstElementChild; e; e = e.nextElementSibling) { if (e._skScrub) s = e._skScrub; if (e._skLine) w = e._skLine; }
+      let s = null, h = null;
+      const w = q('.replay-line, .flip-speeds');
+      for (let e = bar.firstElementChild; e; e = e.nextElementSibling) if (e._skScrub) { s = e._skScrub; h = e._skHand; }
       if (w !== W) { W = w; say(); }
       if (s === S) return;
-      if (S) S.worn = null;
+      unwear();
       S = s; seen = null; lay = null;
       if (bed) bed.remove();
       bed = make('div', 'own-line', line); bed.setAttribute('aria-label', 'Scrub');
@@ -188,7 +189,12 @@
         start: () => { begin(); S.o.start(); },
         end: () => { S.o.end(); lift(); }
       }));
-      S.worn = strip;
+      /* WHAT WAS THE OLD LINE'S IS THIS ONE'S, FOR AS LONG AS IT IS WORN: to be painted, and to be moved by a finger drawn
+       * across the drawing (whose three calls a line leaves on its bar: lib/replayline.js). */
+      const paints = S.paint, was3 = h && { start: h.start, seek: h.seek, end: h.end };
+      S.paint = kick;
+      if (h) { strip.drag(make('i', ''), () => false); const mine = bed._skHand; h.start = mine.start; h.seek = mine.seek; h.end = mine.end; }
+      unwear = () => { unwear = () => {}; s.paint = paints; if (h) Object.assign(h, was3); };
       if (global.SkriblScrub) SkriblScrub.attach(bed, { seek: (f) => { S.o.start(); S.o.seek(f); S.o.end(); kick(); }, frac: share });
       bed.addEventListener('pointerdown', (e) => { const r = bed.getBoundingClientRect(); S0.from = clamp((e.clientX - r.left) / (r.width || 1), 0, 1); S0.mine = true; }, true);
       let wait = 0;      // A MOUSE THAT RESTS ON IT OPENS IT, so a place can be aimed at; one on its way to a button does not
@@ -218,27 +224,35 @@
       return (inks = Object.keys(by).sort((a, b) => by[b] - by[a]).slice(0, 12).map((c) => rgb(c, paper)));
     }
     function points() { const p = pages(); return p ? [].concat.apply([], p.slice(0, 12).map((f) => f.strokes || [])) : (S && S.o.points()) || []; }
+    /* THE SCREEN AS IT IS PAINTED, small: every layer of it in its order, a ground, a sky (lib/evening.js lays one
+     * over the whole screen), a photo, the drawing; each where it stands and fitted as the page fits it. */
     function shot() {
-      const R = wrap.getBoundingClientRect(), k = 120 / (R.width || 1), c = doc.createElement('canvas'), x2 = (c.width = 120, c.height = Math.max(8, Math.round(R.height * k)), c.getContext('2d', { willReadFrequently: true }));
-      const base = ground(wrap), cvs = o.canvas && o.canvas();
-      x2.fillStyle = css(base); x2.fillRect(0, 0, c.width, c.height);
-      const layer = (e) => {      // one layer of the drawing where it stands: its photo, its canvas, each fitted as the page fits it
-        if (!e || !e.getClientRects().length) return;
-        const w = e.naturalWidth || e.width, h = e.naturalHeight || e.height, r = e.getBoundingClientRect(), fit = getComputedStyle(e).objectFit;
-        if (!w || !h) return;
-        const z = fit === 'contain' ? Math.min(r.width / w, r.height / h) : fit === 'cover' ? Math.max(r.width / w, r.height / h) : 0, W2 = z ? w * z : r.width, H2 = z ? h * z : r.height;
-        x2.save(); x2.beginPath(); x2.rect((r.left - R.left) * k, (r.top - R.top) * k, r.width * k, r.height * k); x2.clip();      // (a photo zoomed past the drawing's edge is cut at it)
-        if (e !== cvs) { const b = cvs.getBoundingClientRect(); x2.beginPath(); x2.rect((b.left - R.left) * k, (b.top - R.top) * k, b.width * k, b.height * k); x2.clip(); }
-        x2.drawImage(e, (r.left - R.left + (r.width - W2) / 2) * k, (r.top - R.top + (r.height - H2) / 2) * k, W2 * k, H2 * k); x2.restore();
-      };
-      if (cvs) {
-        const own = ground(cvs), r = cvs.getBoundingClientRect(), fit = getComputedStyle(cvs).objectFit === 'contain' ? Math.min(r.width / cvs.width, r.height / cvs.height) : 0, w = fit ? cvs.width * fit : r.width, h = fit ? cvs.height * fit : r.height;
-        x2.fillStyle = css(own); x2.fillRect((r.left - R.left + (r.width - w) / 2) * k, (r.top - R.top + (r.height - h) / 2) * k, w * k, h * k);
-        for (const e of cvs.parentElement.querySelectorAll('img')) if (e !== cvs && !e.classList.contains('skribl-inline-poster')) layer(e);
-        layer(cvs);
+      const R = wrap.getBoundingClientRect(), k = 120 / (R.width || 1), c = doc.createElement('canvas'), base = ground(wrap), cvs = o.canvas && o.canvas();
+      c.width = 120; c.height = Math.max(8, Math.round(R.height * k));
+      const t = c.getContext('2d', { willReadFrequently: true });
+      t.fillStyle = css(base); t.fillRect(0, 0, c.width, c.height);
+      for (const e of wrap.querySelectorAll('div, canvas, img')) {
+        const r = e.getBoundingClientRect(), x0 = (r.left - R.left) * k, y0 = (r.top - R.top) * k, w0 = r.width * k, h0 = r.height * k;
+        if (w0 * h0 < 0.15 * c.width * c.height || e.closest('.player-bar, .fb-who, .db-end')) continue;
+        const z = getComputedStyle(e);
+        if (z.visibility === 'hidden') continue;
+        t.globalAlpha = +z.opacity;
+        if (!/, 0\)$|^transparent$/.test(z.backgroundColor)) { t.fillStyle = z.backgroundColor; t.fillRect(x0, y0, w0, h0); }
+        const sky = /^linear-gradient\((rgb.*)\)$/.exec(z.backgroundImage);
+        if (sky) {
+          const all = sky[1].match(/rgba?\([^)]*\)( [\d.]+%)?/g), g0 = t.createLinearGradient(0, y0, 0, y0 + h0);
+          all.forEach((v, i) => { const m = / ([\d.]+)%$/.exec(v); g0.addColorStop(m ? clamp(m[1] / 100, 0, 1) : i / (all.length - 1 || 1), v.replace(/ [\d.]+%$/, '')); });
+          t.fillStyle = g0; t.fillRect(x0, y0, w0, h0);
+        }
+        const w = e.naturalWidth || e.width, h = e.naturalHeight || e.height;
+        if (e.tagName === 'DIV' || !w || !h) continue;
+        const f = z.objectFit === 'contain' ? Math.min(w0 / w, h0 / h) : z.objectFit === 'cover' ? Math.max(w0 / w, h0 / h) : 0, W2 = f ? w * f : w0, H2 = f ? h * f : h0;
+        t.save(); t.beginPath(); t.rect(x0, y0, w0, h0); t.clip();
+        if (e.tagName === 'IMG' && cvs) { const v = cvs.getBoundingClientRect(); t.beginPath(); t.rect((v.left - R.left) * k, (v.top - R.top) * k, v.width * k, v.height * k); t.clip(); }      // (a photo zoomed past the drawing's edge is cut at it)
+        t.drawImage(e, x0 + (w0 - W2) / 2, y0 + (h0 - H2) / 2, W2, H2);
+        t.restore();
       }
-      const d = x2.getImageData(0, 0, c.width, c.height).data;
-      return { photo: !!(o.photo && o.photo()), base: base, w: c.width, h: c.height, k: k, top: R.top, left: R.left, d: d };
+      return { photo: !!(o.photo && o.photo()), base: base, w: c.width, h: c.height, k: k, top: R.top, left: R.left, d: t.getImageData(0, 0, c.width, c.height).data };
     }
     const MED = (v) => v.sort((a, b) => a - b)[v.length >> 1];
     function cut(s, r) {      // the pixels under a box of the screen
@@ -298,20 +312,28 @@
       LW = bed.clientWidth; LH = bed.clientHeight; lay = null; drew = '';
       if (!LW) return;
       g = sheet(cv, LW + 32, LH); gp = sheet(pale, LW + 32, LH);
-      room(); paint(); soon();
+      room(); paint(); soon(); ahead();
     }
     // Too little room for all the words: the numbers stay, and "watching at" goes.
     function room() { foot.classList.remove('short'); if (words.scrollWidth + at.offsetWidth + 12 > foot.clientWidth - 2 * (foot.classList.contains('wide') ? 40 : 22)) foot.classList.add('short'); }
-    function hands() {      // worked out the first time the line opens, and once for a width
+    /* WORKED OUT ONCE FOR A WIDTH, AND BEFORE A FINGER ASKS FOR IT: as the whole screen is being laid out, or in an idle
+     * moment where the drawing was still on its way. At the touch itself the line would wait for it (a tenth of a second on a slow phone). */
+    function hands() {
       if (lay) return lay;
       const p = pages(), sorted = (v) => v.filter((e) => !e.rc && isFinite(e.x) && isFinite(e.y));
-      if (!p) { const P = sorted(S.o.points() || []); return (lay = P.length > 2 && total() > 0 ? laid(P, total(), LW) : []); }
+      if (!p) { const P = sorted(S.o.points() || []); return P.length > 2 && total() > 0 ? (lay = laid(P, total(), LW)) : []; }
       const gapW = dash(p.length), w = (LW - gapW * (p.length - 1)) / p.length;
       return (lay = w < 12 ? [] : p.map((f) => {
         let T = 0, last = null;
         const P = sorted(f.strokes || []).map((e) => { if (last) T += clamp(e.t - last.t, 1, 650); last = e; return { x: e.x, y: e.y, start: e.start, playT: T }; });
         return P.length > 2 ? laid(P, Math.max(600, T), w) : null;
       }));
+    }
+    let idle = 0;
+    function ahead() {
+      if (lay || idle || !on || !S || !LW) return;
+      const does = () => { idle = 0; if (on && S && LW) hands(); };
+      idle = global.requestIdleCallback ? requestIdleCallback(does, { timeout: 1200 }) : setTimeout(does, 400);
     }
     const dash = (n) => LW / n > 9 ? 6 : LW / n > 4 ? 2 : 0;
     /* SHUT, A PLAIN LINE: whole behind you, pale ahead. OPENED, THE HAND'S: whole as far as it has come. It
@@ -375,25 +397,34 @@
     }
 
     /* ---- the words, and the marks ---- */
-    const rates = () => (W && W.rates || RL.RATES).concat(W && W.fit === false || pages() ? [] : 'fit');
+    /* THEY ARE READ WHERE THEY STAND: off the line's own (lib/replayline.js), or Flip's row of speeds. And what is picked
+     * here is pressed there. What a song does is said once the speeds are open, so they are opened. */
+    const lit = (b) => b.getAttribute('aria-pressed') === 'true' || b.classList.contains('on');      // (Flip's row says it so)
+    function told() {
+      const v = (s) => { const e = W.querySelector(s); return e && !e.hidden ? e : null; }, all = (s) => [...W.querySelectorAll(s)].filter((b) => !b.hidden), rates = all('[data-r], [data-rate]'), sp = v('.rl-speed'), on = rates.find(lit), made = v('.rl-drawn');
+      return { made: made && !pages() ? made.innerHTML : '', time: !!sp && !v('.rl-at'), speed: sp ? sp.firstElementChild.textContent : on ? on.textContent : '', skips: !!v('.rl-skip'), rates: rates, songs: v('.rl-song') ? all('[data-s]') : [] };
+    }
+    const sum = (s) => [s.made, s.time, s.speed, s.skips].join('|');
     function say() {
       if (!W) { words.textContent = ''; return; }
-      const s = RL.say(pages() ? Object.assign({}, W, { lead: null }) : W), sp = s.speed;
+      const s = told();
       words.innerHTML = s.made + (s.time ? '' : '<span class="own-w">watching at </span>') + '<button type="button" class="own-speed" aria-expanded="false"></button>';
       const b = words.lastElementChild;
-      b.innerHTML = '<span></span>' + CARET; b.firstChild.textContent = sp;
+      b.innerHTML = '<span></span>' + CARET; b.firstChild.textContent = s.speed;
       b.addEventListener('click', (e) => speeds(picks.hidden, !e.detail));
-      said = [s.made, sp, s.skips, s.song].join('|');
+      said = sum(s);
       room();
     }
     let said = '';
-    function fresh() { if (!W || !picks.hidden) return; const s = RL.say(pages() ? Object.assign({}, W, { lead: null }) : W); if ([s.made, s.speed, s.skips, s.song].join('|') !== said) { say(); soon(); } }
+    function fresh() { if (W && picks.hidden && sum(told()) !== said) { say(); soon(); } }
+    const theirs = (open) => { const e = W.querySelector('.rl-speed'); if (e && (e.getAttribute('aria-expanded') === 'true') !== open) e.click(); };
     function speeds(open, key) {
       if (!W) return;
+      theirs(open);
       if (open) {
-        const c = W.choice(), s = RL.say(W);
-        picks.innerHTML = rates().map((r) => '<button type="button" data-r="' + r + '" aria-pressed="' + (r === c) + '">' + (r === 'fit' ? 'Fit' : RL.label(r)) + '</button>').join('');
-        more.innerHTML = (s.song ? '<span aria-hidden="true">Song</span><button type="button" data-s="with" aria-pressed="' + (s.song === 'with') + '">With the drawing</button><button type="button" data-s="own" aria-pressed="' + (s.song === 'own') + '">Normal speed</button>' : '') + (s.skips ? '<em>Long pauses skipped</em>' : '');
+        const s = told(), one = (b, k, v) => '<button type="button" data-' + k + '="' + v + '" aria-pressed="' + lit(b) + '">' + b.textContent + '</button>';
+        picks.innerHTML = s.rates.map((b) => one(b, 'r', b.dataset.r || b.dataset.rate)).join('');
+        more.innerHTML = (s.songs.length ? '<span aria-hidden="true">Song</span>' + s.songs.map((b) => one(b, 's', b.dataset.s)).join('') : '') + (s.skips ? '<em>Long pauses skipped</em>' : '');
       }
       picks.hidden = !open; more.hidden = !open || !more.innerHTML;
       foot.classList.toggle('picking', open);
@@ -406,7 +437,7 @@
     foot.addEventListener('click', (e) => {
       const b = e.target.closest('.own-picks button, .own-more button');
       if (!b) return;
-      if (b.dataset.s) W.pickSong(b.dataset.s); else W.pick(b.dataset.r === 'fit' ? 'fit' : +b.dataset.r);
+      W.querySelector(b.dataset.s ? '[data-s="' + b.dataset.s + '"]' : '[data-r="' + b.dataset.r + '"], [data-rate="' + b.dataset.r + '"]').click();
       speeds(false); say(); soon();
       if (!e.detail) { const s = words.querySelector('.own-speed'); if (s) s.focus({ preventScroll: true }); }
     });
@@ -441,7 +472,7 @@
       if (sound.hidden !== silent) { sound.hidden = silent; soon(); }
       write(sound, label === 'Unmute' ? MARK.mute : MARK.sound); put(sound, 'aria-label', label); put(sound, 'aria-pressed', String(label === 'Unmute'));
       if (now !== was) { was = now; soon(); }
-      fresh(); kick();
+      fresh(); kick(); ahead();
     }
 
     /* ---- what moves ---- */
@@ -451,7 +482,7 @@
     function frame(now) {
       raf = 0;
       if (!on) return;
-      const dt = last ? Math.min(60, now - last) : 16; last = now;
+      const dt = last ? Math.min(34, now - last) : 16; last = now;      // (a frame that was long is two frames' travel and no more: it never jumps to catch up)
       let goesOn = playing() || S0.held;
       if (S0.opened !== S0.want || S0.v) {
         if (still.matches) { S0.opened = S0.want; S0.v = 0; }
@@ -468,9 +499,18 @@
     let on = true;
     const mo = new MutationObserver((all) => { if (all.some((m) => !foot.contains(m.target))) sync(); });      // (never to itself: what it writes would call for it again, for ever)
     mo.observe(bar, { attributes: true, subtree: true, childList: true, attributeFilter: ['aria-label', 'aria-pressed', 'hidden'] });
+    /* WHILE A SKY OR A TIDE GOES OVER THE SCREEN (a drawing's words coming that way: lib/signedname.js) what stands round it
+     * steps aside, and is there again in what has come. */
+    const mw = new MutationObserver((all) => {
+      if (all.every((m) => foot.contains(m.target) || m.type === 'attributes' && m.target === wrap)) return;
+      const going = !!wrap.querySelector('.is-way');
+      if (going !== wrap.classList.contains('own-way')) wrap.classList.toggle('own-way', going);
+      if (!going) soon();
+    });
+    mw.observe(wrap, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
     const ro = new ResizeObserver(size);
     ro.observe(wrap);
-    sync(); size(); look();
+    sync(); size(); look(); if (S && LW) hands();
     if (had) { try { go.focus({ preventScroll: true }); } catch (e) { /* not to be had */ } }
 
     return {
@@ -478,17 +518,18 @@
       /* The screen is being left: everything as it was, and nothing of this goes on. */
       off: () => {
         on = false;
-        mo.disconnect(); ro.disconnect();
+        mo.disconnect(); mw.disconnect(); ro.disconnect();
         if (raf) cancelAnimationFrame(raf);
         if (due) cancelAnimationFrame(due);
+        if (idle) (global.cancelIdleCallback || clearTimeout)(idle);
         doc.removeEventListener('pointerdown', away, true);
-        if (S) S.worn = null;
+        unwear();
         const mine = foot.contains(doc.activeElement);
         foot.remove();
         if (cv) cv.width = cv.height = 0;
         pale.width = pale.height = 0;
         if (x) { x.innerHTML = xWas; }
-        bar.classList.remove('own-on'); wrap.classList.remove('own-ink', 'own-wide', 'own-drag');
+        bar.classList.remove('own-on'); wrap.classList.remove('own-ink', 'own-wide', 'own-drag', 'own-way');
         for (const e of [wrap, x, o.who]) if (e) for (const k of ['--own-ink', '--own-gap', '--own-on']) e.style.removeProperty(k);
         return mine;
       },

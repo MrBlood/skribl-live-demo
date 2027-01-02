@@ -14,12 +14,12 @@
   -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; text-align: left; }
 .own-foot * { box-sizing: border-box; min-width: 0; -webkit-tap-highlight-color: transparent; }
 .own-foot [hidden] { display: none !important; }
-.own-foot button { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; font: inherit; color: var(--own-ink); cursor: pointer; touch-action: manipulation; pointer-events: auto; }
+.own-foot button { margin: 0; padding: 0; border: 0; border-radius: 10px; background: none; box-shadow: none; font: inherit; color: var(--own-ink); cursor: pointer; touch-action: manipulation; pointer-events: auto; }
 .own-foot :is(button, .own-line):focus-visible { outline: 2px solid var(--own-ink); outline-offset: 2px; border-radius: 10px; }
-.own-ink svg { display: block; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
-.own-ink svg .own-gap { stroke: var(--own-gap); stroke-width: 8; }
-.own-ink svg .so { fill: currentColor; stroke-width: 1.2; }
-.own-ink svg .own-gap.so { fill: var(--own-gap); stroke-width: 7; }
+:is(.own-foot, .own-ink .full-exit) svg { display: block; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+:is(.own-foot, .own-ink .full-exit) svg .own-gap { stroke: var(--own-gap); stroke-width: 8; }
+:is(.own-foot, .own-ink .full-exit) svg .so { fill: currentColor; stroke-width: 1.2; }
+:is(.own-foot, .own-ink .full-exit) svg .own-gap.so { fill: var(--own-gap); stroke-width: 7; }
 .own-foot :is(.own-words, .own-at, .own-picks, .own-more), .own-ink .fb-who, .own-foot .rl-bubble {
   text-shadow: 4px 0px 0 var(--own-gap), 3.7px 1.53px 0 var(--own-gap), 2.83px 2.83px 0 var(--own-gap), 1.53px 3.7px 0 var(--own-gap), 0px 4px 0 var(--own-gap), -1.53px 3.7px 0 var(--own-gap), -2.83px 2.83px 0 var(--own-gap), -3.7px 1.53px 0 var(--own-gap), -4px 0px 0 var(--own-gap), -3.7px -1.53px 0 var(--own-gap), -2.83px -2.83px 0 var(--own-gap), -1.53px -3.7px 0 var(--own-gap), 0px -4px 0 var(--own-gap), 1.53px -3.7px 0 var(--own-gap), 2.83px -2.83px 0 var(--own-gap), 3.7px -1.53px 0 var(--own-gap),
     2px 0px 0 var(--own-gap), 1.41px 1.41px 0 var(--own-gap), 0px 2px 0 var(--own-gap), -1.41px 1.41px 0 var(--own-gap), -2px 0px 0 var(--own-gap), -1.41px -1.41px 0 var(--own-gap), 0px -2px 0 var(--own-gap), 1.41px -1.41px 0 var(--own-gap); }
@@ -82,7 +82,9 @@
 /* WHO STEPS BACK. Touched, all but the line and its clock; left alone while it plays, every one (lib/chromefade.js). */
 .own-foot :is(.own-at, .own-words, .own-row, .own-sound), .own-ink :is(.full-exit, .fb-who) { transition: opacity 0.28s cubic-bezier(0.4, 0, 0.2, 1); }
 .own-drag :is(.own-at, .own-words, .own-row, .own-sound, .own-picks, .own-more), .own-drag.own-ink :is(.player-btn.full-exit, .fb-who, .db-end) { opacity: 0; pointer-events: none; }
-.chrome-asleep .own-foot * { pointer-events: none; }
+.own-way :is(.own-foot, .player-btn.full-exit.full-exit, .fb-who), .own-way.own-ink .skribl-inline.is-immersive .db-end { opacity: 0; pointer-events: none; }
+.own-foot { transition: opacity 0.28s cubic-bezier(0.4, 0, 0.2, 1); }
+.chrome-asleep .own-foot *, .own-way .own-foot * { pointer-events: none !important; }      /* (over each control's own) */
 @media (hover: hover) {
   .own-foot :is(.own-row button, .own-sound)::before, .own-ink .player-btn.full-exit::before { content: ''; position: absolute; inset: 4px; margin: auto; width: 40px; height: 40px; border-radius: 50%; background: var(--own-ink); opacity: 0; }
   .own-foot :is(.own-row button, .own-sound):hover::before, .own-ink .player-btn.full-exit:hover::before { opacity: 0.09; }

@@ -673,7 +673,8 @@
         var pl = player(), c = pl && pl.el && pl.el.querySelector('.skribl-inline-canvas');
         return c && !c.hidden ? c : null;
       },
-      photo: function () { var pl = player(), p = pl && pl.parts && pl.parts().page; return !!(p && p.photo); }
+      photo: function () { var pl = player(), p = pl && pl.parts && pl.parts().page; return !!(p && p.photo); },
+      pages: function () { var pl = player(); return pl && pl.parts && pl.parts().pages; }
     }) : null, ownWas = null;
 
     /* THE DRAWING'S GROUND TO THE SCREEN'S EDGES, as the link page paints

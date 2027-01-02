@@ -118,7 +118,7 @@ with sync_playwright() as p:
         return { mode: document.fullscreenElement === w ? 'api' : (w.classList.contains('is-immersive-page') ? 'stand-in' : 'page'),
                  wrap: [q.left, q.top, q.width, q.height].map(Math.round), canvas: [r.left, r.top, r.width, r.height].map(Math.round),
                  band: band ? [...band.children].map(e => e.id || e.className.split(' ')[0]) : [],
-                 play: paint(w.querySelector('.watch-play')), exit: paint(w.querySelector('.watch-exit')),
+                 play: paint(w.querySelector('.own-go')), exit: paint(w.querySelector('.watch-exit')),
                  asleep: w.classList.contains('chrome-asleep'), drawing: paint(c),
                  label: b && b.getAttribute('aria-label'), pressed: b && b.getAttribute('aria-pressed'),
                  homes: o.carry.map(s => { const e = document.querySelector(s); return e && e.parentElement ? e.parentElement.className.split(' ')[0] : null; }),
@@ -208,14 +208,6 @@ with sync_playwright() as p:
             _page = _q.evaluate(FS, _o)
             _q.click(_o["btn"]); _q.wait_for_timeout(600)
             _s = _q.evaluate(FS, _o)
-            # ...AND IN FULL SCREEN THE SCRUBBER KEEPS ITS WASH (No dinge, the last
-            # round, made the page's track the lilac only): over the drawing,
-            # among full screen's own glass, 6%, and 12% in a phone's band where
-            # the Pad's is in the bar; Flip's line is not the scrubber, its 14%.
-            _wash = {"/skribl-pad": "0.12" if _dev == "phone" else "0.06", "/flip": "0.14"}[_route]
-            _fw = _q.evaluate(WEARS, [_o["carry"][0], f"rgba(var(--wash-rgb), {_wash})"])
-            check(f"{_tag}: ...in full screen its track keeps the {round(float(_wash) * 100)}% wash it had, not the page's lilac",
-                  bool(_fw) and _fw["got"] == _fw["want"], str(_fw))
             check(f"{_tag}: it opens over the whole screen ({'the stand-in' if _dev == 'phone' else 'the real API'}), "
                   "the drawing as big as the screen allows, centred, in its own shape",
                   _s["mode"] == ("stand-in" if _dev == "phone" else "api") and _fills(_s, _page)
@@ -239,16 +231,8 @@ with sync_playwright() as p:
                       len(_gnd) == 3 and all(max(abs(a - c) for a, c in zip(px, _gnd)) <= 3 for px in _px),
                       f"edges {_px}, ground {_gnd}")
             check(f"{_tag}: the band carries the editor's own controls, with Play and a way out painted",
-                  _s["band"] == [x[1:] for x in _o["carry"]] + ["watch-row"] and _s["play"] and _s["exit"]
+                  _s["band"] == ["own-foot"] + [x[1:] for x in _o["carry"]] + ["watch-row"] and _s["play"] and _s["exit"]
                   and _s["label"] == "Leave full screen" and _s["pressed"] == "true", str(_s))
-            if _route == "/flip":
-                # Flip's page rules (body.playing) outrank a plain band rule: two
-                # did, and the band kept the page's 3px line. It is the link page's.
-                _lk = _q.evaluate("""() => { const p = document.getElementById('flipProgress'), f = p.querySelector('.player-progress-fill');
-                    return { h: getComputedStyle(p).height, r: getComputedStyle(p).borderTopLeftRadius,
-                             fill: getComputedStyle(f).borderTopLeftRadius, pad: getComputedStyle(document.getElementById('flipSpeeds')).paddingLeft }; }""")
-                check(f"{_tag}: in the band, the progress line is the link page's, 6px and round, and the speed row sits flush",
-                      _lk == {"h": "6px", "r": "999px", "fill": "999px", "pad": "0px"}, str(_lk))
             if _route == "/skribl-pad":
                 _gap = []
                 for _k in range(3):
@@ -257,29 +241,22 @@ with sync_playwright() as p:
                       all(g is not None and g <= 2 for g in _gap), str(_gap))
             # THE SPEED, FROM THE BAND. The owner: the controls "should be there
             # in case you want to adjust the speed". Changed without leaving, the
-            # drawing playing on; the Pad's chooser is a menu, and an open menu
-            # keeps them up however long it is open.
-            if _route == "/skribl-pad":
-                _sp = {"opener": _q.evaluate(PAINTED, ".watch-band .rl-speed")}
-                if _sp["opener"]:
-                    _band(_q, ".watch-band .rl-speed"); _q.wait_for_timeout(3000)
-                    _sp.update(asleep=_q.evaluate(FS, _o)["asleep"], half=_q.evaluate(PAINTED, ".watch-band [data-r='0.5']"))
-                check(f"{_tag}: the speed opens from the band, and stays up as long as it is open",
-                      _sp["opener"] and _sp.get("half") and _sp.get("asleep") is False, str(_sp))
-                if _sp.get("half"):
-                    _band(_q, ".watch-band [data-r='0.5']"); _q.wait_for_timeout(200)
-                    _sp["picked"] = _q.evaluate("() => [replayChoice, playing && !playPaused, !!document.querySelector('.watch-band')]")
-                    _band(_q, ".watch-band .rl-speed"); _band(_q, ".watch-band [data-r='0.25']")
-                check(f"{_tag}: ...and a speed picked there takes, in full screen, the drawing playing on",
-                      _sp.get("picked") == [0.5, True, True], str(_sp))
-            else:
-                _sp = {"half": _q.evaluate(PAINTED, ".watch-band [data-rate='0.5']")}
-                if _sp["half"]:
-                    _band(_q, ".watch-band [data-rate='0.5']"); _q.wait_for_timeout(200)
-                    _sp["picked"] = _q.evaluate("() => [flipRate, playing && !playPaused, !!document.querySelector('.watch-band')]")
-                    _band(_q, ".watch-band [data-rate='1']")
-                check(f"{_tag}: a speed picked in the band takes, in full screen, the drawing playing on",
-                      _sp.get("picked") == [0.5, True, True], str(_sp))
+            # drawing playing on; the chooser is a menu, on Flip too since the
+            # quiet player (lib/ownink.js), and an open menu keeps the controls
+            # up however long it is open.
+            _rate, _back = ("replayChoice", "0.25") if _route == "/skribl-pad" else ("flipRate", "1")
+            _sp = {"opener": _q.evaluate(PAINTED, ".watch-band .own-speed")}
+            if _sp["opener"]:
+                _band(_q, ".watch-band .own-speed"); _q.wait_for_timeout(3000)
+                _sp.update(asleep=_q.evaluate(FS, _o)["asleep"], half=_q.evaluate(PAINTED, ".own-picks [data-r='0.5']"))
+            check(f"{_tag}: the speed opens from the band, and stays up as long as it is open",
+                  _sp["opener"] and _sp.get("half") and _sp.get("asleep") is False, str(_sp))
+            if _sp.get("half"):
+                _band(_q, ".own-picks [data-r='0.5']"); _q.wait_for_timeout(200)
+                _sp["picked"] = _q.evaluate("() => [" + _rate + ", playing && !playPaused, !!document.querySelector('.watch-band')]")
+                _band(_q, ".watch-band .own-speed"); _band(_q, f".own-picks [data-r='{_back}']")
+            check(f"{_tag}: ...and a speed picked there takes, in full screen, the drawing playing on",
+                  _sp.get("picked") == [0.5, True, True], str(_sp))
             if _dev == "phone":
                 # TURNED ON ITS SIDE AND BACK, it fits each screen: each editor's
                 # own layout asks full screen first (layoutEditorCanvas, fitPad).
@@ -313,11 +290,11 @@ with sync_playwright() as p:
                 _q.mouse.move(40, 40); _q.mouse.move(60, 70); _q.wait_for_timeout(450)
                 _m = _q.evaluate(FS, _o)
                 check(f"{_tag}: ...and a mouse that moves brings them back", not _m["asleep"] and _m["play"] and _m["exit"], str(_m))
-            _band(_q, ".watch-play"); _q.wait_for_timeout(3000)
+            _band(_q, ".own-go"); _q.wait_for_timeout(3000)
             _p = _q.evaluate(FS, _o)
             check(f"{_tag}: paused from the band, they stay up however long it rests",
                   _q.evaluate("() => playPaused") and not _p["asleep"] and _p["play"], str(_p))
-            _band(_q, ".watch-play")
+            _band(_q, ".own-go")
             if _dev == "desk":      # the mouse comes to rest on the drawing, and the spell runs out under it
                 _q.mouse.move(*_mid)
             _q.wait_for_timeout(3000)
@@ -344,7 +321,7 @@ with sync_playwright() as p:
                     _q.wait_for_timeout(200)
                 _q.wait_for_timeout(300)
                 _f = _q.evaluate(FS, _o)
-                _f["label"] = _q.evaluate("() => document.querySelector('.watch-play').getAttribute('aria-label')")
+                _f["label"] = _q.evaluate("() => document.querySelector('.own-go').getAttribute('aria-label')")
                 check(f"{_tag}: watched to its end, it stays full screen with its controls up and Play to see it again",
                       not _q.evaluate("() => playing") and _f["mode"] != "page" and not _f["asleep"] and _f["play"]
                       and _f["exit"] and _f["label"] == "Play", str(_f))
@@ -362,7 +339,7 @@ with sync_playwright() as p:
                 check(f"{_tag}: ...and a " + ("tap" if _dev == "phone" else "mouse that moves") + " brings them back, without playing it",
                       not _q.evaluate("() => playing") and not _w8["asleep"] and _w8["play"] and _w8["exit"], str(_w8))
                 _q.evaluate("() => setPreviewSpeed(0.25)")
-                _band(_q, ".watch-play"); _q.wait_for_timeout(400)
+                _band(_q, ".own-go"); _q.wait_for_timeout(400)
                 check(f"{_tag}: ...and Play in the band plays it again, from the top",
                       _q.evaluate("() => playing && !playPaused && playIndex < playTimeline.length / 2"))
             if _route == "/flip":
@@ -380,7 +357,7 @@ with sync_playwright() as p:
                       _q.evaluate(POINTS) == _n0 and not _r["asleep"] and _r["play"], f"points {_n0} -> {_q.evaluate(POINTS)}; {_r}")
                 # Playing again from the band, so the page it goes back to is
                 # the one it left: Flip's speed row only shows while it plays.
-                _band(_q, ".watch-play"); _q.wait_for_timeout(400)
+                _band(_q, ".own-go"); _q.wait_for_timeout(400)
                 check(f"{_tag}: ...and Play in the band plays it again", _q.evaluate("() => playing && !playPaused"))
             _band(_q, ".watch-exit"); _q.wait_for_timeout(600)
             _x = _q.evaluate(FS, _o)

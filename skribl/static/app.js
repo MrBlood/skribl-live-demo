@@ -4709,7 +4709,7 @@ function showPlayerError(msg, canRetry) {
       awake: () => !(running || queued) && barAt < 1 || !!(_bar && _bar.querySelector('[aria-expanded="true"]')) });
     // IN THE DRAWING'S OWN INK, ON ITS OWN PAPER (the quiet player,
     // lib/ownink.js, as every full screen): it reads this bar and presses it.
-    _own = _bar && SkriblImmersive.dress(canvasWrap, _bar, { exit: _fsExit, canvas: () => canvas, photo: () => !!photoBgImg.src && photoBgImg.style.display !== 'none' });
+    _own = _bar && SkriblImmersive.dress(canvasWrap, _bar, { exit: _fsExit, canvas: () => canvas, pages: () => flipFrames, photo: () => !!photoBgImg.src && photoBgImg.style.display !== 'none' });
     // `on` from the module, which answers for both ways in: our wrapper as
     // the fullscreen element, or its pinned CSS state.
     const _syncFull = on => {
@@ -4769,7 +4769,7 @@ function showPlayerError(msg, canRetry) {
   // drawing itself. Playback holds while dragging and carries on after if it
   // was playing and is not at the very end.
   strip = pTrack && SkriblReplayLine.scrub(pTrack, {
-    points: () => isFlip ? [] : timeline, pages: () => flipFrames, total: () => totalMs, map: () => _map,
+    points: () => isFlip ? [] : timeline, total: () => totalMs, map: () => _map,
     sittings: () => isFlip ? null : sittingFracs,
     frac: () => isFlip ? barAt : totalMs ? Math.min(1, elapsedBase / totalMs) : 0,   // a Flip's clock goes on through its rounds
     seek: seekTo,

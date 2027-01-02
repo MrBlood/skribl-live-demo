@@ -2007,7 +2007,7 @@ with sync_playwright() as sp:
             const b = document.getElementById('playerBar');
             const c = document.querySelector('.canvas-wrap > canvas');
             if (!w || !b || !c) return { missing: true };
-            const play = document.getElementById('playerPlayBtn');
+            const play = document.querySelector('.own-go') || document.getElementById('playerPlayBtn');
             const br = b.getBoundingClientRect(), cr = c.getBoundingClientRect();
             const pr = play.getBoundingClientRect();
             const hit = document.elementFromPoint(pr.left + pr.width / 2,
@@ -2160,7 +2160,8 @@ with sync_playwright() as sp:
                pass any question about coordinates. */
             const mine = (x, y) => { const e = document.elementFromPoint(x, y);
                                      return !!(e && w.contains(e)); };
-            const hits = id => { const e = document.getElementById(id);
+            const hits = s => { const e = document.querySelector(s);
+                if (!e) return false;
                 const q = e.getBoundingClientRect();
                 const h = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2);
                 return !!(h && e.contains(h)); };
@@ -2174,8 +2175,8 @@ with sync_playwright() as sp:
                      fit: Math.round(Math.min(vw / aw, (vh - band) / ah) * aw),
                      shape: [aw, ah], band: Math.round(band),
                      overlap: Math.round(Math.max(0, cr.bottom - br.top)),
-                     inWrap: w.contains(bar), play: hits('playerPlayBtn'),
-                     exit: hits('playerFullExit'),
+                     inWrap: w.contains(bar), play: hits('.own-go'),      // (the quiet player's, lib/ownink.js)
+                     exit: hits('#playerFullExit'),
                      more: document.getElementById('playerMoreBtn').getClientRects().length,
                      pressed: btn.getAttribute('aria-pressed'),
                      label: btn.getAttribute('aria-label') }; }""")

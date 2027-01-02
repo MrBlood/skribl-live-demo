@@ -238,12 +238,12 @@ with sync_playwright() as p:
     pg.wait_for_timeout(1200)
     F = FULL["gallery"]
     try:
-        pg.click(F + " .replay-line .rl-speed", timeout=4000)
+        pg.click(F + " .own-speed", timeout=4000)
     except Exception as exc:
         print(f"  (no speed button: {str(exc)[:80]})")
     pg.wait_for_timeout(4500)
     st = pg.evaluate("""(F) => { const f = document.querySelector(F), band = f && f.querySelector(':scope > .player-bar');
-        const sp = f && f.querySelector('.replay-line .rl-speed'), chips = f && f.querySelector('.replay-line .rl-chips');
+        const sp = f && f.querySelector('.own-speed'), chips = f && f.querySelector('.own-picks');
         const p = f && f.querySelector('.skribl-inline')._skriblInline;
         return f && band && sp && { asleep: f.classList.contains('chrome-asleep'), band: getComputedStyle(band).opacity,
           open: sp.getAttribute('aria-expanded'), chips: !!chips && !chips.hidden && chips.getClientRects().length > 0,

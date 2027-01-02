@@ -6,7 +6,6 @@
  *   SkriblReplayLine.drawnMs(points)           how long it took to draw
  *   SkriblReplayLine.madeOver(ms)              "over 3 weeks": the sittings' span, or ''
  *   SkriblReplayLine.attach(host, opts)        the line, its speed button and the speeds
- *   SkriblReplayLine.say(opts)                what attach()'s line says, for another to say it
  *   SkriblReplayLine.clockMap(timeline, pts)   replay ms -> the artist's ms
  *   SkriblReplayLine.scrub(bar, opts)          the drawing's shape in the bar, and dragging it
  *   SkriblReplayLine.sitting(fracs, f)         "sitting 4 of 9" at f, or '' (round four's A)
@@ -100,18 +99,6 @@
       : (r < 10 ? Math.round(r * 10) / 10 : Math.round(r)) + '×';
   }
 
-  /* WHAT A LINE SAYS, worked out once for every line there is: attach()'s words, below, and the ones a
-     full screen wears (lib/ownink.js), which read `o` off the host (`_skLine`). */
-  function say(o) {
-    var c = o.choice(), p = o.playMs(), d = o.drawnMs ? o.drawnMs() : null, r = rate(c, p), mo = d && o.madeMs ? madeOver(o.madeMs()) : '';
-    // One that follows its music (lib/musicfit.js), at the speed it was set to: in time with it.
-    var it = !!(o.inTime && o.inTime()), on = it && c === 1;
-    return { choice: c, time: on, speed: on ? 'in time with its music' : (c === 'fit' ? 'Fit · ' : '') + label(r),
-      made: d ? '<span class="rl-m">Drawn in </span><b>' + words(d) + '</b>' + (mo ? '<span class="rl-m"> ' + mo + '</span>' : '') +
-        '<span class="rl-m"> · </span>' : o.lead ? o.lead() || '' : '',
-      skips: !it && !!(d && d - p >= d / 10 && d - p >= 1000), song: o.song && o.song() ? o.songPick() || (songRate(r) === r ? 'with' : 'own') : '' };
-  }
-
   var CARET = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg>';
   var n = 0;
 
@@ -138,7 +125,6 @@
     if (!host || !o) return null;
     var id = 'rl' + (++n);
     host.classList.add('replay-line');
-    host._skLine = o;
     /* The quiet words are in .rl-m spans, so a page that cannot name a
        muted colour (the in-post player, on a host's page) can quieten them
        and leave the numbers at full strength. */
@@ -165,14 +151,19 @@
       host.classList.toggle('open', on);
     }
     function update() {
-      var s = say(o);
-      at.hidden = s.time;
-      btn.firstChild.textContent = s.speed;
-      drawn.innerHTML = s.made;
-      skip.hidden = !s.skips;
+      var c = o.choice(), p = o.playMs(), d = o.drawnMs ? o.drawnMs() : null, r = rate(c, p);
+      // One that follows its music (lib/musicfit.js), at the speed it was set to: in time with it.
+      var it = !!(o.inTime && o.inTime());
+      at.hidden = it && c === 1;
+      btn.firstChild.textContent = at.hidden ? 'in time with its music' : (c === 'fit' ? 'Fit · ' : '') + label(r);
+      var mo = d && o.madeMs ? madeOver(o.madeMs()) : '';
+      drawn.innerHTML = d ? '<span class="rl-m">Drawn in </span><b>' + words(d) + '</b>' + (mo ? '<span class="rl-m"> ' + mo + '</span>' : '') +
+        '<span class="rl-m"> · </span>' : o.lead ? o.lead() || '' : '';
+      skip.hidden = it || !(d && d - p >= d / 10 && d - p >= 1000);
       // The speeds lit by the choice, the song's two (data-s) by what it is doing.
+      var s = song && (o.songPick() || (songRate(r) === r ? 'with' : 'own'));
       host.querySelectorAll('.rl-chips button').forEach(function (b) {
-        b.setAttribute('aria-pressed', '' + (b.dataset.s ? b.dataset.s === s.song : b.dataset.r === String(s.choice)));
+        b.setAttribute('aria-pressed', '' + (b.dataset.s ? b.dataset.s === s : b.dataset.r === String(c)));
       });
     }
     btn.addEventListener('click', function () { open(chips.hidden); });
@@ -270,7 +261,9 @@
    *             it to the columns. The caller's code, so a surface that
    *             needs neither does not carry it.
    *   tip(f)    optional: the bubble's words instead of the clock
-   * Returns { paint(f), reset(), drag(surface, on) }.
+   * Returns { paint(f), reset(), drag(surface, on) }, and leaves the same on the bar
+   * (`_skScrub`, with the drawing's moments and what it was given; `_skHand`, what a drag
+   * on the drawing calls) for a full screen's own line to wear in its place (lib/ownink.js).
    *
    * A DOT IN EACH NEW COLOUR WHERE A LINE CHANGED IT (the owner, of the
    * desktop checks: "the scrubber shows nothing during the recolor part", and
@@ -313,9 +306,6 @@
   function scrub(bar, o) {
     if (!bar || !o) return null;
     bar.classList.add('rl-scrub');
-    /* ITSELF, FOR ANOTHER TO WEAR (`_skScrub`; a full screen's line, lib/ownink.js, which is this one's with
-       another face): while one is worn, it is the one that is painted, dragged from the drawing and spoken on. */
-    var me = bar._skScrub = { o: o, bar: bar, paint: paint, moments: moments, reset: function () { cols = null; }, drag: dragOn, worn: null };
     var cv = document.createElement('canvas'), tip = document.createElement('span'),
         head = document.createElement('span');
     cv.className = 'rl-strip'; tip.className = 'rl-bubble'; head.className = 'rl-head';
@@ -358,7 +348,6 @@
       cols = c.map(function (v) { return mx ? (v ? Math.sqrt(v / mx) : 0) : 0.2; });
     }
     function paint(f) {
-      if (me.worn) return me.worn.paint(f);
       var dpr = Math.min(2, window.devicePixelRatio || 1), w = bar.clientWidth, h = bar.clientHeight;
       if (!w || !h) return;
       // A new width is a new number of columns, so it bins again.
@@ -427,7 +416,7 @@
       return e.slice(1, -1);
     }
     // r is the bar's box; lift how far over it the bubble's foot wants to be.
-    function speak(f, fine, r, lift, fast) {
+    function say(f, fine, r, lift, fast) {
       var T = o.total() || 0, m = o.map && o.map(), vw = document.documentElement.clientWidth,
           w = sitting(o.sittings && o.sittings(), f);
       tip.textContent = ((o.tip && o.tip(f)) || clock(m ? m(f * T) : f * T)) + (w ? ' · ' + w : '')
@@ -438,8 +427,7 @@
     }
     function begin(e, f) {
       drag = { x: e.clientX, f: f, id: e.pointerId };
-      bar.classList.add('dragging');
-      o.start();
+      hold();
       move(e);
     }
     function move(e) {
@@ -448,14 +436,15 @@
       FINE.forEach(function (p) { if (fine === 1 && up > p[0]) fine = p[1]; });
       drag.f = Math.max(0, Math.min(1, drag.f + (e.clientX - drag.x) / r.width * fine));
       drag.x = e.clientX;
-      o.seek(drag.f); paint(drag.f); speak(drag.f, fine, r, e.pointerType === 'mouse' ? 10 : up + LIFT);
+      o.seek(drag.f); paint(drag.f); say(drag.f, fine, r, e.pointerType === 'mouse' ? 10 : up + LIFT);
     }
     function finish(e) {
       if (!drag || (e && e.pointerId !== drag.id)) return;
       drag = null;
-      bar.classList.remove('dragging');
-      o.end();
+      gone();
     }
+    function hold() { bar.classList.add('dragging'); o.start(); }
+    function gone() { bar.classList.remove('dragging'); o.end(); }
     bar.addEventListener('pointerdown', function (e) {
       if (e.button > 0) return;
       try { bar.setPointerCapture(e.pointerId); } catch (_) {}
@@ -468,18 +457,20 @@
     bar.addEventListener('pointercancel', finish);
 
     function dragOn(surface, on) {
-      var T = global.SkriblTapPause, w = me;
-      if (T && T.scratch) T.scratch(surface, { on: on, total: o.total, frac: o.frac,
-        start: function () { (w = me.worn || me).hold(); }, seek: function (f, rt, e) { w.moved(f, rt, e); }, end: function () { w.gone(); } });
+      var T = global.SkriblTapPause;
+      if (T) T.scratch(surface, bar._skHand = {
+        on: on, total: o.total, frac: o.frac,
+        start: hold,
+        // The clock rides LIFT over a finger or a pen, as on the bar; over
+        // a mouse, just over the bar.
+        seek: function (f, rt, e) {
+          var r = bar.getBoundingClientRect();
+          o.seek(f); paint(f); say(f, 1, r, !e || e.pointerType === 'mouse' ? 10 : r.top - e.clientY + LIFT, rt);
+        },
+        end: gone
+      });
     }
-    me.hold = function () { bar.classList.add('dragging'); o.start(); };
-    // The clock rides LIFT over a finger or a pen, as on the bar; over a mouse, just over the bar.
-    me.moved = function (f, rt, e) {
-      var r = bar.getBoundingClientRect();
-      o.seek(f); paint(f); speak(f, 1, r, !e || e.pointerType === 'mouse' ? 10 : r.top - e.clientY + LIFT, rt);
-    };
-    me.gone = function () { bar.classList.remove('dragging'); o.end(); };
-    return me;
+    return bar._skScrub = { o: o, paint: paint, moments: moments, reset: function () { cols = null; }, drag: dragOn };
   }
 
   /* WHICH SITTING YOU ARE WATCHING (round four's A): "sitting 4 of 9" at the
@@ -495,7 +486,7 @@
 
   global.SkriblReplayLine = {
     RATES: RATES, FIT_MS: FIT_MS, rate: rate, songRate: songRate, fromPost: fromPost,
-    drawnMs: drawnMs, words: words, madeOver: madeOver, label: label, say: say, attach: attach,
+    drawnMs: drawnMs, words: words, madeOver: madeOver, label: label, attach: attach,
     clockMap: clockMap, clock: clock, scrub: scrub, sitting: sitting
   };
 })(window);

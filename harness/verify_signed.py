@@ -411,7 +411,7 @@ with sync_playwright() as pw:
                 s.run("() => E.focus()")
                 s.pg.keyboard.press("Enter")
             elif name == "full screen's Play":
-                s.run("() => [...document.querySelectorAll('.skribl-post-stage .player-btn.primary')].find((e) => e.getClientRects().length).click()")
+                s.run("() => document.querySelector('.skribl-post-stage .own-go').click()")
             else:
                 s.pg.touchscreen.tap(*s.run("() => { const r = E.getBoundingClientRect(); return [r.left + r.width * .3, r.top + r.height * .3]; }"))
             s.pg.wait_for_timeout(120)
@@ -599,7 +599,7 @@ with sync_playwright() as pw:
         s.until("E.classList.contains('is-immersive')")
         s.end()
         s.pg.wait_for_timeout(500)
-        full = """() => { const n = T.querySelector('svg').getBoundingClientRect(), f = E.getBoundingClientRect(), st = T.closest('.skribl-post-stage'), bar = st.querySelector('.player-bar').getBoundingClientRect(), p = st.querySelector('.player-progress').getBoundingClientRect(), t = document.elementFromPoint(n.left + n.width / 2, n.top + n.height / 2);
+        full = """() => { const n = T.querySelector('svg').getBoundingClientRect(), f = E.getBoundingClientRect(), st = T.closest('.skribl-post-stage'), bar = st.querySelector('.player-bar').getBoundingClientRect(), p = st.querySelector('.own-track').getBoundingClientRect(), t = document.elementFromPoint(n.left + n.width / 2, n.top + n.height / 2);
           return { over: p.top - n.bottom, foot: f.bottom - n.bottom, right: f.right - n.right, asleep: st.classList.contains('chrome-asleep'), hit: T.contains(t), paper: [f.left, f.top, f.width, f.height].map(Math.round), page: [innerWidth, innerHeight] }; }"""
         s.run("() => { const c = T.closest('.skribl-post-stage').classList, t = setInterval(() => c.remove('chrome-asleep'), 20); setTimeout(() => clearInterval(t), 900); }")
         s.pg.wait_for_timeout(500)

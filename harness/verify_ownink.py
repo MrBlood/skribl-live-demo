@@ -175,7 +175,8 @@ with sync_playwright() as pw:
           const tall = () => { const g = cv.getContext('2d'), d = g.getImageData(0, 0, cv.width, cv.height).data, w = cv.width; let top = 1e9, foot = -1; for (let y = 0; y < cv.height; y++) for (let x = 0; x < w; x += 3) if (d[(y * w + x) * 4 + 3] > 120 && d[(y * w + x) * 4] < 120) { if (y < top) top = y; if (y > foot) foot = y; } return (foot - top) / (cv.height / L.clientHeight); };
           window.WATCH = (ms) => new Promise((ok) => { const out = [], t0 = document.timeline.currentTime; (function f() { out.push([Math.round(document.timeline.currentTime - t0), tall()]); if (document.timeline.currentTime - t0 < ms) requestAnimationFrame(f); else ok(out); })(); }); }""")
         up = s.pg.evaluate("async () => { const w = WATCH(500); FIN('pointerdown', .3); for (let i = 1; i < 20; i++) { await new Promise(requestAnimationFrame); FIN('pointermove', .3 + i * .01); } return w; }")
-        grew = [b1[1] - a1[1] for a1, b1 in zip(up, up[1:])]
+        long = [0] + [b1[0] - a1[0] for a1, b1 in zip(up, up[1:])]      # (each step judged for a frame of ordinary length: what is read at one was painted in the one before)
+        grew = [(up[i][1] - up[i - 1][1]) * min(1, 17 / max(1, long[i], long[i - 1])) for i in range(1, len(up))]
         s.pg.wait_for_timeout(250)
         q = s.pg.evaluate("() => { const o = (q) => +getComputedStyle(document.querySelector('.own-ink ' + q)).opacity, t = document.querySelector('.own-line .rl-bubble'), r = t.getBoundingClientRect(), l = document.querySelector('.own-line').getBoundingClientRect(); return { aside: ['.own-at', '.own-words', '.own-row', '.full-exit', '.fb-who'].map(o), clock: t.textContent, shown: getComputedStyle(t).opacity, over: l.top + l.height / 2 - r.bottom, in: r.left >= 0 && r.right <= innerWidth }; }")
         f = s.pg.evaluate(STATE)["f"]

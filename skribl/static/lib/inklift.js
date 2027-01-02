@@ -274,7 +274,7 @@
 
     function dress(aside) {
       stage = doc.createElement('div');
-      stage.className = o.way ? 'skribl-lift is-way' : 'skribl-lift';
+      stage.className = 'skribl-lift';
       stage.style.cssText = 'position:absolute;inset:0;z-index:12;background:' + o.ground;      // (its paper cuts its corners for it: cut twice, a computer's Chrome left them black)
       stage.setAttribute('aria-hidden', 'true');
       if (!aside) box.appendChild(stage);
@@ -320,6 +320,7 @@
         if (raf && !stirs) return;
         if (stirs) { global.cancelAnimationFrame(raf); stirs = false; clock = when(s); }
         else { dress(); put(clock = 1 - side); }
+        stage.className += ' is-way';      // (what stands round a whole screen makes way for it, and never for a stir: lib/ownink.js)
         last = before = 0;
         raf = global.requestAnimationFrame(go);
       },

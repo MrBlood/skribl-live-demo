@@ -1162,7 +1162,7 @@
       lost: function (no) { if (no) fail('retry'); else if (failed === 'retry') unfail(); },
       parts: function () {
         var at = lastShown || 0;
-        return { rest: state === 'idle', still: hasPoster && poster, ink: canvas, size: size, next: timeline && timeline[drawn], flip: flipFrames && at, page: flipFrames ? flipFrames[at.index || 0] : payload && framesOf(payload)[0] };
+        return { rest: state === 'idle', still: hasPoster && poster, ink: canvas, size: size, next: timeline && timeline[drawn], flip: flipFrames && at, pages: flipFrames, page: flipFrames ? flipFrames[at.index || 0] : payload && framesOf(payload)[0] };
       }
     };
     players.push(me);
@@ -2632,7 +2632,6 @@
       if (bar) {
         scrubUI = RL.scrub(bar, {
           points: function () { return (!flipFrames && timeline) || []; },
-          pages: function () { return flipFrames; },
           total: function () { return payload ? totalMs : info ? info.play : 0; },
           map: function () { return clockFn; },
           frac: frac, seek: scrubTo, start: scrubStart, end: scrubEnd,

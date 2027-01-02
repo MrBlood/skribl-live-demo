@@ -5820,26 +5820,17 @@ flipProgress.addEventListener('pointercancel',endFrameScrub);
    pauses (the same module's TAP_SLOP); mostly up and down is neither, so a
    stray swipe leaves the page alone. Until Dec 16 the drawing's width was the
    whole Flip, from the page on screen. */
-/* ITS LINE AND ITS SPEEDS, FOR A FULL SCREEN'S OWN (lib/ownink.js, the quiet player): what lib/replayline.js
-   leaves on the Pad's, said here for Flip, whose line is its pages. While the whole screen wears its own line
-   (`worn`), a drag on the page is that line's. */
-const flipLine = flipProgress._skScrub = { worn: null, o: {
-  points: () => [], pages: () => frames,
+const flipHand = flipProgress._skHand = {
+  on: () => playing,
   total: () => { const e = _flipEdges(); return e[e.length-1]; },
   frac: () => _flipFrac(idx),
   start: () => { scrubbingFrames = true; },
   seek: f => scrubToPage(_flipPageAt(f)),
   end: endFrameScrub
-} };
-document.getElementById('flipSpeeds')._skLine = { choice: () => flipRate, pick: setFlipRate, playMs: flipLine.o.total, rates: FLIP_RATES, fit: false };
-if(window.SkriblTapPause && window.SkriblTapPause.scratch){
-  window.SkriblTapPause.scratch(pad, {
-    on: () => playing, total: flipLine.o.total, frac: flipLine.o.frac,
-    start: () => flipLine.worn ? flipLine.worn.hold() : flipLine.o.start(),
-    seek: (f, rt, e) => flipLine.worn ? flipLine.worn.moved(f, rt, e) : flipLine.o.seek(f),
-    end: () => flipLine.worn ? flipLine.worn.gone() : flipLine.o.end()
-  });
-}
+};
+// ITS LINE, FOR A FULL SCREEN'S OWN (lib/ownink.js): what lib/replayline.js leaves on the Pad's, said here for Flip, whose line is its pages.
+flipProgress._skScrub = { o: Object.assign({ points: () => [], pages: () => frames }, flipHand) };
+if(window.SkriblTapPause && window.SkriblTapPause.scratch) window.SkriblTapPause.scratch(pad, flipHand);
 function syncWatchSegs(){
   ['flipSpeedSeg','watchSeg'].forEach(id => { const g=document.getElementById(id); if(!g) return;
     g.querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.rate === flipRate)); });

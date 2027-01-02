@@ -274,7 +274,7 @@ with sync_playwright() as pw:
         T_, _t = post("Tall, in full.", {**pen.write("You can let go\nof almost\nanything.", {"style": "skribl", "size": .085}, TALL), "comes": "evening"}, size=TALL)
         s = See(b, viewport={"width": 900, "height": 620}).page(T_).end()
         s.pg.locator(".post-page [aria-label*='ull screen']").first.click()
-        s.until("E.classList.contains('is-immersive') && !!document.querySelector('.player-bar.is-smart')")
+        s.until("E.classList.contains('is-immersive') && !!document.querySelector('.player-bar.own-on')")
         s.pg.wait_for_timeout(500)
         held(s, 1500)
         s.pg.wait_for_timeout(400)
