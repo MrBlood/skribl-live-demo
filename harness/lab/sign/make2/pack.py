@@ -16,7 +16,7 @@ for k in ORDER:
     d = B if k == "bloob" else A[k]; f0 = d["frames"][0]; bg = (d.get("background") or f0["background"])["color"]; one = {"key": k, "name": NAMES[k], "by": "Juno Park · @juno", "w": d["canvasSize"]["cssWidth"], "h": d["canvasSize"]["cssHeight"], "paper": bg}
     if k == "bounce": one.update(pages=[strokes(f) for f in d["frames"]], fps=d["fps"])
     else: one["strokes"] = strokes(f0)
-    if k == "sun": one["photo"] = "dusk.jpg"
+    if k == "sun": one["photo"] = "data:image/jpeg;base64," + base64.b64encode(open(Q + "page/dusk.jpg", "rb").read()).decode()      # (inside the page: a picture that came as a file of its own can't be read where the page is framed)
     if k == "sea": one["song"] = SONG
     if k == "bloob": one["wrote"] = 1
     ten.append(one); print(k, len(json.dumps(one, separators=(",", ":"))) // 1000, "KB")

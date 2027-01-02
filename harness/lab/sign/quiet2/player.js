@@ -46,25 +46,29 @@
    * size, so a whisker is as plain as a great curve; thin where it was quick and thick where it was slow. A LONG ONE IS NOT A THICKET: what a stretch of the
    * line has room for is some seconds of a hand (DENSE of them to a px), so where more went by than that, each stretch has those seconds out of the middle of
    * it, and runs on into the next. */
-  const DENSE = 92, STEP = 24;
+  const PALE = .36, DENSE = 50, STEP = 10;
   function even(v, r) { const c = new Float64Array(v.length + 1), o = new Float64Array(v.length); for (let i = 0; i < v.length; i++) c[i + 1] = c[i] + v[i]; for (let i = 0; i < v.length; i++) { const a = Math.max(0, i - r), b = Math.min(v.length, i + r + 1); o[i] = (c[b] - c[a]) / (b - a); } return o; }
   function hand(P, T) {
     const n = Math.max(240, Math.round(T / STEP)), X = new Float64Array(n), Y = new Float64Array(n), up = new Float64Array(n); let j = 0;
-    for (let i = 0; i < n; i++) { const t = i / (n - 1) * T; while (j < P.length - 2 && P[j + 1].q < t) j++; const a = P[j], b = P[j + 1] || a, u = clamp((t - a.q) / ((b.q - a.q) || 1), 0, 1); X[i] = a.x + (b.x - a.x) * u; Y[i] = a.y + (b.y - a.y) * u; up[i] = b.s ? .34 : 1; }
-    const k = 1 / (T / n), R = (ms) => Math.max(1, Math.round(ms * k)), wave = (v) => { const s = even(even(v, R(60)), R(60)), mid = even(s, R(820)), e = s.map((x, i) => x - mid[i]), big = even(e.map(Math.abs), R(1900)), all = Array.from(big).sort((a, b) => a - b)[Math.floor(n * .8)] || 1; return e.map((x, i) => clamp(x / (.55 * big[i] + .45 * all + 1e-6) * .62, -1.75, 1.75)); };
+    for (let i = 0; i < n; i++) {
+      const t = i / (n - 1) * T; while (j < P.length - 2 && P[j + 1].q < t) j++; const a = P[j], b = P[j + 1] || a, d = (b.q - a.q) || 1, u = clamp((t - a.q) / d, 0, 1), z = !b.s && !a.s && P[j - 1] || a, y = !b.s && P[j + 2] && !P[j + 2].s ? P[j + 2] : b;
+      const go = (k) => { const m = (b[k] - z[k]) / ((b.q - z.q) || 1) * d, w = (y[k] - a[k]) / ((y.q - a.q) || 1) * d, q = u * u, c = q * u; return b.s ? a[k] + (b[k] - a[k]) * (q * (3 - 2 * u)) : (2 * c - 3 * q + 1) * a[k] + (c - 2 * q + u) * m + (3 * q - 2 * c) * b[k] + (c - q) * w; };
+      X[i] = go('x'); Y[i] = go('y'); up[i] = b.s ? .34 : 1;
+    }
+    const k = 1 / (T / n), R = (ms) => Math.max(1, Math.round(ms * k)), wave = (v) => { const s = even(even(v, R(38)), R(38)), mid = even(s, R(820)), e = s.map((x, i) => x - mid[i]), big = even(e.map(Math.abs), R(1900)), all = Array.from(big).sort((a, b) => a - b)[Math.floor(n * .8)] || 1; return e.map((x, i) => 1.7 * Math.tanh(x / (.55 * big[i] + .45 * all + 1e-6) * .4)); };      // (a swing too wide for the line bends, and is never cut off)
     const sp = even(X.map((_, i) => Math.hypot(X[Math.min(n - 1, i + 1)] - X[i], Y[Math.min(n - 1, i + 1)] - Y[i])), R(110)), top = Array.from(sp).sort((a, b) => a - b)[Math.floor(n * .9)] || 1;
     return { n, T, x: wave(X), y: wave(Y), w: even(sp.map((s, i) => (1 - .62 * Math.min(1, s / top)) * (.42 + .58 * up[i])), R(120)) };
   }
-  /* ...laid along `W` px: [swing across, swing up or down, thickness] for every half px. */
+  /* ...laid along `W` px: [across, up or down, how thick], `r` of them to a px, as many as make a small loop round. */
   function laid(h, W) {
-    const n = Math.round(W * 2), o = new Float32Array(n * 3 + 3), per = h.T / W, slot = 46, pick = (t, k) => { const i = clamp(t / h.T * (h.n - 1), 0, h.n - 1), a = Math.floor(i), f = i - a; return h[k][a] + ((h[k][Math.min(h.n - 1, a + 1)]) - h[k][a]) * f; };
+    const per = h.T / W, r = Math.round(clamp(Math.min(per, DENSE) / 9, 2, 6)), n = Math.round(W * r), o = new Float32Array(n * 3 + 3), slot = 44, KS = ['x', 'y', 'w'], pick = (t, k) => { const i = clamp(t / h.T * (h.n - 1), 0, h.n - 1), a = Math.floor(i), f = i - a; return h[k][a] + ((h[k][Math.min(h.n - 1, a + 1)]) - h[k][a]) * f; };
     for (let i = 0; i <= n; i++) {
-      const x = i / 2, e = Math.min(1, x / 16, (W - x) / 16); let v;
-      if (per <= DENSE * 1.15) v = ['x', 'y', 'w'].map((k) => pick(x * per, k));
-      else { const s = x / slot, a = Math.floor(s), f = s - a, at = (m) => clamp((m + .5) * slot * per + (x - (m + .5) * slot) * DENSE, 0, h.T), edge = .2, g = f > 1 - edge ? (f - 1 + edge) / (2 * edge) : f < edge ? .5 - f / (2 * edge) : 0, m = f > 1 - edge ? a + 1 : a - 1, c = g * g * (3 - 2 * g); v = ['x', 'y', 'w'].map((k) => pick(at(a), k) * (1 - c) + (c ? pick(at(m), k) * c : 0)); }
+      const x = i / r, e = Math.min(1, x / 16, (W - x) / 16); let v;
+      if (per <= DENSE * 1.15) v = KS.map((k) => pick(x * per, k));
+      else { const s = x / slot, a = Math.floor(s), f = s - a, at = (m) => clamp((m + .5) * slot * per + (x - (m + .5) * slot) * DENSE, 0, h.T), edge = .22, g = f > 1 - edge ? (f - 1 + edge) / (2 * edge) : f < edge ? .5 - f / (2 * edge) : 0, m = f > 1 - edge ? a + 1 : a - 1, c = g * g * (3 - 2 * g); v = KS.map((k) => pick(at(a), k) * (1 - c) + (c ? pick(at(m), k) * c : 0)); }
       o[i * 3] = v[0] * e; o[i * 3 + 1] = v[1] * e; o[i * 3 + 2] = v[2];
     }
-    return o;
+    o.r = r; return o;
   }
 
   /* ---- marks: one pen for all of them, and each keeps the drawing's lines off itself ---- */
@@ -116,13 +120,13 @@
     function gaps() { if (!small || !fit) return; const R = el.getBoundingClientRect(); el.querySelectorAll('.who, .top button, .at, .words, .picks, .row button, .songs, .over').forEach((n) => { const r = n.getBoundingClientRect(); if (r.width) n.style.setProperty('--paper', gapAt((r.left - R.left - fit.x) / fit.w, (r.top - R.top - fit.y) / fit.h, r.width / fit.w, r.height / fit.h, n.matches('button') ? 3 : 4.5)); }); }
 
     /* ---- what is on the screen ---- */
-    const art = $('.art'), lineEl = $('.line'), cv = $('.line canvas'), S = { el, post, t: 0, playing: false, loop: false, choice: !flip && T > 60000 ? 'fit' : 1, opened: 0, want: 0, from: .5, held: false, over: false }; let gA, gL, fit, shown = 0, page = -1, W = 0, LW = 0, LH = 64, lay = null, lastAt = '', raf = 0, was = 0;
+    const art = $('.art'), lineEl = $('.line'), cv = $('.line canvas'), S = { el, post, t: 0, playing: false, loop: false, choice: !flip && T > 60000 ? 'fit' : 1, opened: 0, v: 0, want: 0, from: .5, held: false, over: false }; let gA, gL, gF, fv = doc.createElement('canvas'), fit, shown = 0, page = -1, W = 0, LW = 0, LH = 64, lay = null, lastAt = '', raf = 0, was = 0;
     const rate = () => S.choice === 'fit' ? FIT : S.choice, share = () => clamp(S.t / play, 0, 1);
     $('.who b').textContent = post.name; $('.who span').textContent = post.by;
     function sheet(c, w, h) { const d = dpr(); c.width = Math.round(w * d); c.height = Math.round(h * d); const g = c.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); return g; }
     S.size = function () {
       const w = el.clientWidth, h = el.clientHeight; if (!w || !h) return; el.classList.toggle('wide', w >= 700); gA = sheet(art, w, h); const k = Math.min(w / post.w, h / post.h); fit = { k, w: post.w * k, h: post.h * k, x: (w - post.w * k) / 2, y: (h - post.h * k) / 2 };
-      LW = lineEl.clientWidth; LH = lineEl.clientHeight; gL = sheet(cv, LW + 32, LH); lay = flip ? null : laid(H, LW); shown = 0; page = -1; W = w; if (small) fromPhoto(); words(); S.show(true); gaps();
+      LW = lineEl.clientWidth; LH = lineEl.clientHeight; gL = sheet(cv, LW + 32, LH); gF = sheet(fv, LW + 32, LH); lay = flip ? null : laid(H, LW); shown = 0; page = -1; drew = ''; W = w; if (small) try { fromPhoto(); } catch (_) { small = null; deep = [255, 246, 226]; far = [20, 16, 30]; wear(); } words(); S.show(true); gaps();
     };
     function pen(list, from, to) {      // the ink, as the Pad lays it: round, and as wide as the hand pressed
       gA.save(); gA.beginPath(); gA.rect(fit.x, fit.y, fit.w, fit.h); gA.clip(); gA.lineCap = gA.lineJoin = 'round'; const k = fit.k;
@@ -136,26 +140,31 @@
       const m = upto(S.t); if (m < shown || !shown) { ground(); shown = 0; } if (m > shown) { pen(P, shown, m); shown = m; }
     }
     /* THE LINE. Shut, a plain one: whole behind you, faint ahead. Opened, the hand's own movement, whole as far as it has come. It opens from under the finger. */
+    let drew = '';
     function line() {
+      const now = [Math.round(share() * LW * dpr()), S.opened, round() ? 1 : 0, S.opened ? S.from : 0, String(deep), LW].join(); if (now === drew) return; drew = now;
       const g = gL, m = LH / 2, k = share(), big = el.classList.contains('wide') ? 17 : 13.5, far = S.from * LW, open = (x) => { const o = clamp(S.opened * 1.7 - Math.abs(x - far) / LW * .7, 0, 1); return o * o * (3 - 2 * o); };
-      g.clearRect(0, 0, LW + 32, LH); g.save(); g.translate(16, m); g.lineCap = 'round'; g.lineJoin = 'round'; const deepest = rgb(deep), gapOf = small ? gapAt(.06, clamp((lineEl.getBoundingClientRect().top - el.getBoundingClientRect().top + m - fit.y) / fit.h - .012, 0, .97), .88, .024, 3) : rgb(paper);
-      const at = k * LW; let dot = [at, 0];
+      g.clearRect(0, 0, LW + 32, LH); gF.clearRect(0, 0, LW + 32, LH); gF.save(); gF.translate(16, m); gF.lineCap = gF.lineJoin = 'round'; g.save(); g.translate(16, m); g.lineCap = 'round'; g.lineJoin = 'round'; const deepest = rgb(deep), gapOf = small ? gapAt(.06, clamp((lineEl.getBoundingClientRect().top - el.getBoundingClientRect().top + m - fit.y) / fit.h - .012, 0, .97), .88, .024, 3) : rgb(paper);
+      const at = k * LW; let dot = [at, 0], res = 2;
       function run(a, b, get, alpha, thin) {      // from a to b px, shut or open as it is there
         if (b - a < .2) return; const plain = S.opened < .004;
         for (const under of [1, 0]) {
-          g.globalAlpha = under ? 1 : alpha; g.strokeStyle = under ? gapOf : deepest;
+          const g = under || alpha === 1 ? gL : gF; g.strokeStyle = under ? gapOf : deepest;
           if (plain) { g.lineWidth = under ? 9 : 2; g.beginPath(); g.moveTo(a, 0); g.lineTo(b, 0); g.stroke(); continue; }
-          if (under) { g.lineWidth = 8; g.beginPath(); for (let x = a; x <= b; x += 1) { const [u, v] = get(x), q = open(x); x === a ? g.moveTo(x + u * q, v * q) : g.lineTo(x + u * q, v * q); } g.stroke(); continue; }
-          let px = null; for (let x = a; x < b + .49; x += .5) { const X = Math.min(x, b), [u, v, w] = get(X), q = open(X), p = [X + u * q, v * q]; if (px) { g.lineWidth = Math.max(.7, 2 + ((1 + 2.6 * w) * thin - 2) * q); g.beginPath(); g.moveTo(px[0], px[1]); g.lineTo(p[0], p[1]); g.stroke(); } px = p; }
+          if (under) { g.lineWidth = 8; g.beginPath(); for (let x = a; x <= b; x += .5) { const [u, v] = get(x), q = open(x); x === a ? g.moveTo(x + u * q, v * q) : g.lineTo(x + u * q, v * q); } g.stroke(); continue; }
+          const d = 1 / res; let px = null, w0 = -1, n = 0; g.beginPath();
+          for (let x = a; ; x += d) { const X = Math.min(x, b), [u, v, w] = get(X), q = open(X), p = [X + u * q, v * q], wide = Math.round(Math.max(.7, 2 + ((.95 + 2.15 * w) * thin - 2) * q) * 5) / 5; if (px) { if (wide !== w0) { if (n) g.stroke(); g.lineWidth = w0 = wide; g.beginPath(); g.moveTo(px[0], px[1]); n = 0; } g.lineTo(p[0], p[1]); n++; } px = p; if (X >= b) break; }
+          if (n) g.stroke();
         }
       }
+      const down = () => { gF.restore(); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = PALE; g.drawImage(fv, 0, 0); g.restore(); };
       if (flip) {      // a dash to a page; opened, each page's own hand
         const n = pages.length, gp = 6, w = (LW - gp * (n - 1)) / n;
-        for (let i = 0; i < n; i++) { const a = i * (w + gp), L = (H[i].at = H[i].at && H[i].wide === w ? H[i].at : laid(H[i], w)), now = round() || i < k * n - .001 || (i === 0 && !k); H[i].wide = w; run(a, a + w, (x) => { const j = clamp(Math.round((x - a) * 2), 0, Math.round(w * 2)) * 3; return [L[j] * big * .5, L[j + 1] * big * .8, L[j + 2]]; }, now ? 1 : .34, now ? 1 : .8); }
-        const i = Math.min(n - 1, Math.floor(k * n)); dot = [i * (w + gp) + w / 2, 0];
+        for (let i = 0; i < n; i++) { const a = i * (w + gp), L = (H[i].at = H[i].at && H[i].wide === w ? H[i].at : laid(H[i], w)), now = round() || i < k * n - .001 || (i === 0 && !k); H[i].wide = w; res = L.r; run(a, a + w, (x) => { const j = clamp(Math.round((x - a) * res), 0, Math.round(w * res)) * 3; return [L[j] * big * .5, L[j + 1] * big * .8, L[j + 2]]; }, now ? 1 : PALE, now ? 1 : .85); }
+        down(); const i = Math.min(n - 1, Math.floor(k * n)); dot = [i * (w + gp) + w / 2, 0];
       } else {
-        const get = (x) => { const j = clamp(Math.round(x * 2), 0, Math.round(LW * 2)) * 3; return [lay[j] * big * .74, lay[j + 1] * big, lay[j + 2]]; };
-        run(at, LW, get, .34, .8); run(0, at, get, 1, 1); const [u, v] = get(at), q = open(at); dot = [at + u * q, v * q];
+        res = lay.r; const get = (x) => { const j = clamp(Math.round(x * res), 0, Math.round(LW * res)) * 3; return [lay[j] * big * .74, lay[j + 1] * big, lay[j + 2]]; };
+        run(at, LW, get, PALE, .85); down(); run(0, at, get, 1, 1); const [u, v] = get(at), q = open(at); dot = [at + u * q, v * q];
       }
       g.globalAlpha = 1; if (round()) { g.restore(); return; } const r = 5.5 + 2 * S.opened; g.fillStyle = gapOf; g.beginPath(); g.arc(dot[0], dot[1], r + 3.5, 0, 7); g.fill(); g.fillStyle = deepest; g.beginPath(); g.arc(dot[0], dot[1], r, 0, 7); g.fill(); g.restore(); S.dot = [dot[0] + 16, dot[1] + m];
     }
@@ -207,7 +216,7 @@
     function go() { if (!raf) { was = 0; raf = requestAnimationFrame(frame); } }
     function frame(now) {
       raf = 0; const dt = was ? Math.min(60, now - was) : 16; was = now; let more = false;
-      if (S.opened !== S.want) { const k = still() ? 1 : 1 - Math.exp(-dt / (S.want ? 85 : 120)); S.opened += (S.want - S.opened) * k; if (Math.abs(S.opened - S.want) < .006) S.opened = S.want; more = true; }
+      if (S.opened !== S.want || S.v) { const w = S.want ? 19 : 15, h = dt / 4000; if (still()) { S.opened = S.want; S.v = 0; } else for (let i = 0; i < 4; i++) { S.v += (w * w * (S.want - S.opened) - 2 * w * S.v) * h; S.opened += S.v * h; } if (Math.abs(S.opened - S.want) < .003 && Math.abs(S.v) < .05) { S.opened = S.want; S.v = 0; } more = true; }
       if (S.playing && !S.held) { S.t = Math.min(play, S.t + dt * rate()); more = true; plucks(); if (S.t >= play) { if (flip || S.loop) { S.t = flip || !S.rest ? (flip ? 0 : play) : 0; if (!flip) { S.rest = S.rest || now; if (now - S.rest > 1300) { S.rest = 0; S.t = 0; shown = 0; } } } if (!flip && !S.loop || flip && !S.loop && ++S.turns >= 6) { S.playing = false; S.t = play; S.turns = 0; face(); S.wake(); tune(); } } }
       S.show(); if (more) raf = requestAnimationFrame(frame);
     }
@@ -215,8 +224,8 @@
     const fade = o.calm === false || !global.SkriblChromeFade ? null : SkriblChromeFade.attach(el, { tapWakes: true, awake: () => (!S.playing && S.t < play) || S.held || !$('.picks').hidden }); S.fade = fade;
     S.start = () => { fade && fade.start(); }; S.stop = () => { S.playing = false; face(); fade && fade.stop(); tune(); if (raf) cancelAnimationFrame(raf); raf = 0; };
     /* Gone for good: nothing of it goes on, and its canvases give their room back. */
-    S.end = () => { S.stop(); ro.disconnect(); clearTimeout(hov); ac && ac.close && ac.close().catch(() => {}); ac = null; art.width = art.height = cv.width = cv.height = 0; gA = gL = null; };
-    S.hold = (f, open) => { S.playing = false; S.t = f * play; S.want = S.opened = open || 0; S.from = f; shown = 0; face(); S.show(); gaps(); };
+    S.end = () => { S.stop(); ro.disconnect(); clearTimeout(hov); ac && ac.close && ac.close().catch(() => {}); ac = null; art.width = art.height = cv.width = cv.height = fv.width = fv.height = 0; gA = gL = gF = null; };
+    S.hold = (f, open) => { S.playing = false; S.t = f * play; S.want = S.opened = open || 0; S.v = 0; S.from = f; shown = 0; face(); S.show(); gaps(); };
     const ro = new ResizeObserver(() => S.size()); ro.observe(el); face(); words(); S.size(); S.info = { drawn, play, T, points: P.length, deep: () => deep, paper, reads: () => reads(deep, paper) };
     return S;
   }
