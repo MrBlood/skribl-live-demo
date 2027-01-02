@@ -71,6 +71,8 @@
   ['pointerdown', 'wheel', 'touchstart'].forEach(function (k) {
     bar.addEventListener(k, cancel, { passive: true });
   });
+  // ...and as it is pressed, before the tray it opens: Flip's bar had moved 46px since the page was measured, and its trays hung that much too high until the first scroll.
+  ['pointerdown', 'click'].forEach(function (k) { bar.addEventListener(k, publishTop, { passive: true, capture: true }); });
   window.addEventListener('resize', function () { fit(); });
   window.addEventListener('scroll', publishTop, { passive: true });
 
