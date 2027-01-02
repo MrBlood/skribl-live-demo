@@ -548,7 +548,7 @@ with sync_playwright() as p:
       return out;
     }"""
     taken = {"n": 0}
-    # (Named on lib/immersive.js's tag, `data-ink`, and asked for once the page is whole: what a full screen wears has no tag of its own.)
+    # (Named on lib/immersive.js's tag, `data-wears`, and asked for once the page is whole: what a full screen wears has no tag of its own.)
     LENT = ("lib/ownink.js", "ownink.css")
 
     def without(route):

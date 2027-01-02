@@ -328,10 +328,15 @@ def clock(b, fx, finger):
     # band kept up for them (the stepping back is the rest of this suite's).
     pg.evaluate("() => { const b = document.getElementById('playerPlayBtn'); if (b.getAttribute('aria-label') === 'Pause') b.click(); }")
     pg.wait_for_timeout(300)
-    pg.evaluate("""() => { const tr = document.getElementById('playerProgress'), r = tr.getBoundingClientRect();
+    pg.evaluate("""() => { const tr = document.querySelector('.own-line'), r = tr.getBoundingClientRect();
         for (const t of ['pointerdown', 'pointerup', 'click']) tr.dispatchEvent(new PointerEvent(t, { bubbles: true,
           clientX: r.right - 0.5, clientY: r.top + r.height / 2, pointerId: 1, isPrimary: true })); }""")
-    pg.wait_for_timeout(900)
+    # (Waited for by name: the line shut again, and the words back. A mouse that rests on the line holds it open, so it is taken off it.)
+    if not finger:
+        pg.mouse.move(2, 2)
+    pg.wait_for_timeout(300)
+    pg.wait_for_function("() => { const f = document.querySelector('.own-foot'); return f._skOwn.state().open === 0 && ['.own-at', '.own-words'].every((q) => getComputedStyle(f.querySelector(q)).opacity === '1') && !f.getAnimations({ subtree: true }).length; }", timeout=15000)
+    pg.wait_for_timeout(150)
     pg.add_style_tag(content=".chrome-asleep :is(.player-bar, .player-btn.full-exit) { opacity: 1 !important; transition: none !important; }")
     box = pg.evaluate("""() => { const t = document.querySelector('.own-words'), u = document.querySelector('.own-at'), h = document.querySelector('.own-track');
         if (!t || !h || !u) return null; const a = t.getBoundingClientRect(), c = h.getBoundingClientRect(), v = u.getBoundingClientRect();

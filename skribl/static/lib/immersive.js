@@ -142,8 +142,8 @@
   }
 
   /* WHAT STANDS ROUND A DRAWING THAT HAS THE WHOLE SCREEN (the quiet player, lib/ownink.js and ownink.css;
-   * the owner, Jan 1: "I like the quiet player."). Its files are named on this script's own tag (data-ink,
-   * data-ink-css) and come once a page is whole and idle (below), so no page's first open carries them.
+   * the owner, Jan 1: "I like the quiet player."). Its files are named on this script's own tag (data-wears,
+   * data-wears-css) and come once a page is whole and idle (below), so no page's first open carries them.
    * Until they are here the band is held back, for a second at most; and where they are not to be had it
    * is there as it was before there was a quiet one, and does all it did.
    *   dress(wrap, bar, { exit, who, canvas, photo }) -> { start, read, stop }      (stop says whether the focus was in it)
@@ -158,8 +158,8 @@
     });
   }
   function warm() {
-    if (!NAMED.ink) return Promise.reject();
-    return coming || (coming = Promise.all([one('link', NAMED.inkCss)].concat(NAMED.ink.split(' ').map(function (s) { return one('script', s); })))
+    if (!NAMED.wears) return Promise.reject();
+    return coming || (coming = Promise.all([one('link', NAMED.wearsCss)].concat(NAMED.wears.split(' ').map(function (s) { return one('script', s); })))
       .catch(function (e) { coming = null; throw e; }));
   }
   function dress(wrap, bar, o) {
@@ -183,7 +183,7 @@
    * that somebody's first look at it would be the band that stands in. So they are asked for in an idle moment once the page is whole (and not
    * where the browser says it is saving data); in the editors, where the hand comes first, as a drawing plays (lib/watchfull.js). */
   function early() {
-    if (NAMED.ink && !global.SkriblWatchFull && !(global.navigator.connection || {}).saveData)
+    if (NAMED.wears && !global.SkriblWatchFull && !(global.navigator.connection || {}).saveData)
       setTimeout(function () { (global.requestIdleCallback || setTimeout)(soon); }, 1500);
   }
   if (doc.readyState === 'complete') early(); else global.addEventListener('load', early);
