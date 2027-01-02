@@ -13,7 +13,7 @@
   if (!I || !W) return;
   var mix = I.mix, part = I.part, smooth = I.smooth, clamp = I.clamp;
   // By when the light is all there, and from when the words are written; how much of the drawing is left in it, on light paper and on dark; how wide the light's own edge is as it goes out.
-  var LIT = 0.34, WRITES = 0.27, FAINT = [0.17, 0.22, 0.34], SOFT = 0.9;
+  var LIT = 0.34, WRITES = 0.27, FAINT = [0.17, 0.14, 0.34], SOFT = 0.9;
   // From the middle out, in parts of the way to a corner: how much lighter a light paper is there, and what the light takes of its red, green and blue; and how much of the ember there is in a dark one.
   var OUT = [0, 0.4, 0.72, 1, 1.45], MORE = [1, 0.86, 0.5, 0.14, 0], WARM = [[1, 1, 1], [1, 0.995, 0.968], [1, 0.968, 0.87], [1, 0.93, 0.755], [0.98, 0.87, 0.62]], EMBER = [1, 0.76, 0.4, 0.14, 0], GLOWS = [134, 104, 255], BULB = [255, 246, 226];
 
@@ -24,11 +24,12 @@
   // The light in this paper at each of OUT: [r, g, b] five times. `inks`: what is written over it. `slide`: a photo lies on it, which has colours of its own for the light: it is white.
   function light(paper, inks, slide) {
     var dark = I.night(paper) || inks.length && lum(inks[0]) > lum(paper), most = 0.66, l, k, top = Math.max(paper[0], paper[1], paper[2]), own = top - Math.min(paper[0], paper[1], paper[2]) > 45;
-    // (A dark paper with a colour of its own is that colour, lit; one with none has Blooby's violet behind it.)
-    var hue = own ? [0, 1, 2].map(function (n) { return Math.min(255, paper[n] * 250 / top + 24); }) : GLOWS;
-    function at(m) { return OUT.map(function (_, i) { return [0, 1, 2].map(function (n) { return dark ? mix(paper[n], hue[n], m * EMBER[i]) : slide ? 255 - 14 * (1 - MORE[i]) : mix(paper[n], 255, MORE[i]) * WARM[i][n]; }); }); }
+    // (A dark paper with a colour of its own is that colour, lit; one with none has Blooby's violet behind it. And a light one that has one is not made warm, but for a little: pink is pink.)
+    var hue = own ? [0, 1, 2].map(function (n) { return Math.min(255, paper[n] * 250 / top + 24); }) : GLOWS, tint = 1 - 0.8 * part(top - Math.min(paper[0], paper[1], paper[2]), 12, 40);
+    function at(m) { return OUT.map(function (_, i) { return [0, 1, 2].map(function (n) { return dark ? mix(paper[n], hue[n], m * EMBER[i]) : slide ? 255 - 14 * (1 - MORE[i]) : mix(paper[n], 255, MORE[i]) * mix(1, WARM[i][n], tint); }); }); }
     l = at(most);
-    for (k = 0; dark && k < 12 && inks.some(function (c) { return apart(c, l[0]) < Math.min(5, apart(c, paper)); }); k++) l = at(most *= 0.86);
+    // (Where a word goes over a line of the drawing too, which is the lightest there is under them: there as anywhere it reads.)
+    for (k = 0; dark && k < 14 && inks.some(function (c) { return apart(c, l[0].map(function (v) { return v + (255 - v) * FAINT[1]; })) < Math.min(4.7, apart(c, paper)); }); k++) l = at(most *= 0.86);
     l.dark = dark; l.faint = FAINT[dark ? 1 : 0];
     return l;
   }
@@ -96,18 +97,29 @@
     glow(t, l, at); faint(t, l, slide);
     if (covers) slide.width = slide.height = 0;
     // The words there are to see: those on the part of their paper that is up, up to where they had got.
-    var from = Infinity, to = 0, last = 0, seenBy = 1, wrote;
-    L.strokes.forEach(function (q) {
-      if (!(q.y > V - 0.2 * L.cap && q.y - 1.2 * L.cap < seen && q.pts[0].t <= o.wrote)) return;
-      from = Math.min(from, q.pts[0].t); to = Math.max(to, Math.min(o.wrote, q.pts[q.pts.length - 1].t));
-    });
+    var from = Infinity, to = 0, last = 0, seenBy = 1, wrote, had = 0;
+    var mine = L.strokes.filter(function (q) { return q.y > V - 0.2 * L.cap && q.y - 1.2 * L.cap < seen && q.pts[0].t <= o.wrote; });
+    mine.forEach(function (q) { from = Math.min(from, q.pts[0].t); to = Math.max(to, Math.min(o.wrote, q.pts[q.pts.length - 1].t)); });
     wrote = from;
-    function said() { if (wrote > from) { c.globalAlpha = clamp(seenBy); c.drawImage(ink, 0, 0); c.globalAlpha = 1; } }
+    /* WRITTEN AS THEY ARE ON THEIR OWN PAPER: a line of the writing is put down whole, once the hand is done with it, and the one it is on is drawn from its beginning
+       every time (said). Put down a bit at a time each was a hair heavier at every join, and all of them went thinner at once as they landed. */
+    function some(c, lines, strokes, a, b) { c.setTransform(z, 0, 0, z, 0, -V * z); W.paint(c, { cap: L.cap, ink: L.ink, lines: lines, strokes: strokes }, a, b, V, seen); c.setTransform(1, 0, 0, 1, 0, 0); }
+    function write(t) {
+      some(i, L.lines, [], wrote > from ? wrote + 0.01 : 0, t);      // (what no hand here has a letter for)
+      for (; had < mine.length && mine[had].pts[mine[had].pts.length - 1].t <= t; had++) some(i, [], [mine[had]], 0, o.wrote);
+      wrote = t;
+    }
+    function said() {
+      if (!(wrote > from)) return;
+      c.globalAlpha = clamp(seenBy); c.drawImage(ink, 0, 0);
+      if (had < mine.length && mine[had].pts[0].t <= wrote) some(c, [], [mine[had]], 0, wrote);
+      c.globalAlpha = 1;
+    }
     function around(s) { if (o.beyond) beyond(o.beyond, o.ground, s, l); }
     return { all: [pic, lit, ink, out], empty: false,
       put: function (s) {
         var w1 = part(s, WRITES, 1), t1 = from + (to - from) * w1;
-        if (w1 > 0 && t1 > wrote) { i.setTransform(z, 0, 0, z, 0, -V * z); W.paint(i, L, wrote, s >= 1 ? Infinity : t1, V, seen); wrote = t1; }
+        if (w1 > 0 && t1 > wrote) write(s >= 1 ? o.wrote : t1);
         // (Going back they are not unwritten: they go out with the light.)
         seenBy = s < last ? Math.min(seenBy, smooth(part(s, 0.3, 0.95))) : Math.min(1, seenBy + (s - last) * 6);
         last = s;

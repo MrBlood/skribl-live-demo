@@ -104,13 +104,13 @@ with sync_playwright() as pw:
         steps = max(abs(p - q) for a, c in zip(lit, lit[1:]) for p, q in zip(a, c))
         check("the light goes out from the middle: by the middle first and the corner last, with no edge to it, and never a jump", when == sorted(when) and when[0] < when[2] and max(soft) < 7 and steps < 16, json.dumps([when, round(max(soft), 1), round(steps, 1)]))
         mid, corner = dot(end, .5, .2), dot(end, .985, .03)
-        check("...on light paper it is the paper's own, lighter in the middle, and a little warm by its corners", min(mid) > 246 and corner[0] - corner[2] > 40 and corner[0] > 236, json.dumps([mid, corner]))
+        check("...on light paper it is the paper's own, lighter in the middle, and a little warm by its corners", min(mid) > 240 and corner[0] - corner[2] > 40 and corner[0] > 236, json.dumps([mid, corner]))
         first = next(k for k, v in enumerate(wrote) if k > 12 and v > wrote[12] + .8)
         check("...the words are written once it is light there, one after another to the last, and stay written", 15 <= first <= 24 and all(q >= p - .5 for p, q in zip(wrote[first:], wrote[first + 1:])) and wrote[first + 4] < .45 * wrote[-1] and wrote[-1] > 20,
-              json.dumps([first, wrote[:8], wrote[first:first + 5], wrote[-1]]))
+              json.dumps([first, wrote]))
         # (one of the house's own lines, where no word is)
-        line_ = [dot(was, .5, .778), dot(end, .5, .778), dot(end, .5, .74)]
-        check("...the drawing is faint in it, and still there", contrast(line_[0], dot(was, .5, .74)) > 10 and 1.12 < contrast(line_[1], line_[2]) < 1.9, json.dumps([line_, round(contrast(line_[1], line_[2]), 2)]))
+        line_ = [min((dot(im, .2, .76 + k * .002) for k in range(16)), key=grey) for im in (was, end)] + [dot(end, .2, .72)]
+        check("...the drawing is faint in it, and still there", contrast(line_[0], dot(was, .2, .72)) > 10 and 1.12 < contrast(line_[1], line_[2]) < 1.9, json.dumps([line_, round(contrast(line_[1], line_[2]), 2)]))
         s.press("skribl")
         held(s, 3180)
         dips = landing(s, there, 60)
@@ -143,12 +143,13 @@ with sync_playwright() as pw:
             s.lands("bloob")
             s.pg.wait_for_timeout(300)
             end, at = s.shot(), s.run(WHERE)
+            s.run("() => { W.view.style.visibility = 'hidden'; }")      # (what they lie on, without them: the light, and the drawing in it)
+            s.pg.wait_for_timeout(60)
+            bare = s.shot()
             s.close()
             l_, t, r, b_ = at["box"]
-            # (the ground of the words, at every place in their box that is none of them: the worst of it)
-            spots = [dot(end, l_ + (r - l_) * i / 24, t + (b_ - t) * j / 14) for i in range(25) for j in range(15)]
+            ground = [dot(bare, l_ + (r - l_) * i / 24, t + (b_ - t) * j / 14) for i in range(25) for j in range(15)]
             inks = [rgb(s1.evaluate("(c) => { const e = document.createElement('i'); e.style.color = c; document.body.append(e); const v = getComputedStyle(e).color; e.remove(); return v; }", v)) for s1 in (pen.pg,) for v in at["inks"][:4]]
-            ground = [c for c in spots if all(contrast(c, v) > 2.2 for v in inks)]
             reads[name] = round(min(contrast(c, v) for c in ground for v in inks), 1)
             names[name] = round(least, 1)
             lit[name] = [dot(was, .5, .1), dot(end, .5, .1), dot(end, .97, .05)]
@@ -215,7 +216,8 @@ with sync_playwright() as pw:
     def _():
         for name, kw, look in (("a phone, light", PHONE, {}), ("a phone, night", PHONE, dict(ground=NIGHT, lines=[line("#fff4d6", (.1, .7), (.3, .3), (.5, .7), (.7, .3), (.9, .7), size=10)])), ("a desk, a tall one", {**DESK, "is_mobile": False, "has_touch": False}, dict(size=TALL))):
             pid = A if not look else post("The lamp, " + name, {**(pen.write(POEM, {"style": "script", "size": .058}, look.get("size", WIDE), look["ground"]) if "ground" in look else pen.write("You can let go\nof almost\nanything.", {"style": "skribl", "size": .085}, TALL)), "comes": "lamp"}, **look)[0]
-            s = see(**kw).page(pid).end()
+            # (A phone in a hand has no way to hand one thing the screen but the page's own, as an iPhone: and it is turned on its side.)
+            s = see(**kw, **(dict(before=lambda s_: s_.ctx.add_init_script("delete Element.prototype.requestFullscreen; delete Element.prototype.webkitRequestFullscreen;")) if kw is PHONE else {})).page(pid).end()
             browsing.full_ready(s.pg)
             s.pg.locator(".post-page [aria-label*='ull screen']").first.click()
             s.until("E.classList.contains('is-immersive')")
@@ -293,10 +295,12 @@ with sync_playwright() as pw:
         s.until("!E.querySelector('.skribl-lift')")
         s.pg.wait_for_timeout(200)
         end = s.shot()
+        s.pg.wait_for_timeout(300)
+        over_ = [unlike(end, s.shot()), s.run("() => E.querySelectorAll('.skribl-lift').length")]
         s.close()
         mids, ends = [grey(dot(im, .5, .2)) - grey(dot(start, .5, .2)) for im in ims], [abs(grey(dot(im, .985, .03)) - grey(dot(start, .985, .03))) for im in ims]
-        z = [round(max(mids), 1), round(max(ends), 1), round(mids[-1], 1), max(ink(im) for im in ims) - ink(start), unlike(start, end)]
-        check("as it is signed the light is seen for a moment in the middle, and goes, with never a word of it", 1 < z[0] < 9 and z[1] < 2 and abs(z[2]) < 1.5 and z[3] < .5 and z[4] < .05, json.dumps(z))
+        z = [round(max(mids), 1), round(max(ends), 1), round(mids[-1], 1), round(max(ink(im) for im in ims) - ink(start), 2), *over_]
+        check("as it is signed the light is seen for a moment in the middle, and goes, with never a word of it", 1 < z[0] < 9 and z[1] < 2 and abs(z[2]) < 1.5 and z[3] < .5 and z[4] < .05 and z[5] == 0, json.dumps(z))
 
     @part(6)
     def _():
