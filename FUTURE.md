@@ -4820,6 +4820,8 @@ THE QUIET ONE, as it was told to them:
 
 HOW IT IS SHOWN, and this was promised: on a real post, beside today's; then TEN IN A ROW, ten drawings one after the other, so that they can tell whether it is still nice at the tenth. On their phone (`harness/tools/ownphone.py`) and a computer, light and dark, and pressed in the iPhone's engine first.
 
+A FIRST DRAFT OF IT STANDS (7:35 PM, and the owner has not seen it): `harness/lab/sign/quiet` on `cal/lab-iphone-engine`, ten drawings in full screen one after the other, each with its own ink on its own paper, the plain line that opens under a finger, and all of it stepping back while it plays. Pressed here, and sent to the iPhone's engine (`[webkit-quiet]`, `[iphone-quiet]`: what they said is in that branch's newest run). Its README says what is not in it yet. It is a place to begin and nothing is settled by it.
+
 WHAT TO SETTLE BEFORE IT IS SHOWN:
 - NOTHING IS LOST. Today's has: from the start, Play, again and again, sound, the whole screen and out of it, both times, "Drawn in 6 min", "watching at ½×" with every speed, who drew it, and a draw-back where it is a post. The pages above left sound and the way out off, and the quiet one may not.
 - TODAY'S LINE IS THE DRAWING'S SHAPE ALREADY (`lib/replayline.js` `scrub`: how much was drawn, when), which the owner chose. So it is today's own bars that go quiet or are kept: show which, and say it.
