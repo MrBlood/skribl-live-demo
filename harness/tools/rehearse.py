@@ -605,7 +605,8 @@ def rehearse(p):
         check(f"words written behind a drawing on {name} of the version before: that page writes on, another tab opens on them, and they go"
               f" in its post {'for its maker alone' if v['whose'] == 'me' else 'for everybody'}",
               v["wrote"] and v["on"] and v["found"] == v["text"] and v["asks"] and v["said"].get("bloob") == v["whose"] and v["mine"] == want
-              and v["theirs"] == (want if v["whose"] == "all" else (200, 0, 404)), f"{ {k: v[k] for k in ('wrote', 'on', 'found', 'asks', 'said', 'mine', 'theirs')} }")
+              # (a stranger, where Blooby is locked, has none of it from either: the splash, and nothing said of whether there is such a drawing)
+              and (v["theirs"][1:] == (0, 403) if LOCKED else v["theirs"] == (want if v["whose"] == "all" else (200, 0, 404))), f"{ {k: v[k] for k in ('wrote', 'on', 'found', 'asks', 'said', 'mine', 'theirs')} }")
     left_open.bring_to_front()
     how_left = how(left_open)
     hand.bring_to_front()
@@ -859,6 +860,8 @@ def rehearse(p):
                if KEYED else
                (pad_back["asked"][0] is True and not pad_back["photo"] and (pad_back["song"] is not None or pad_back["asked"][1]))),
           f"under this tree {pad_drawn_on}, kept as {kept_under_this}; put back {pad_back}")
+    if backs:
+        bctx.add_cookies(ctx.cookies(BASE))      # (its sign-in was the computer's too, which has signed out and in again since: where Blooby is locked, it had the splash)
     for name, v in backs.items():
         p_ = ask(BASE + "/p/" + v["pid"], cookies(bctx))
         q = back_open(bctx, v["path"], v["boot"])
