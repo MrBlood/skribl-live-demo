@@ -44,7 +44,7 @@
       if (on.now !== now) { on.now = now; play.setAttribute('aria-label', now ? 'Pause' : 'Play'); }
       mute.hidden = has('is-silent');
       line.classList.toggle('is-idle', s.state === 'idle' && !has('is-words'));      // (a paper's words have no Play on them)
-      if (on.rest !== rest) { on.rest = rest; if (rest) how(); line.classList.toggle('is-resting', rest); }
+      if (on.rest !== rest) { on.rest = rest; line.classList.toggle('is-resting', rest); }
       name(go, now ? 'Pause' : 'Play'); name(again, said(loop)); name(sound, said(mute));
     }
     const ink = O.wear(line, bar, { bare: true, pages: () => me.parts().pages }), foot = bar.firstChild, at = (c) => foot.querySelector('.own-' + c);
@@ -56,6 +56,7 @@
     function how() { const d = say.querySelector('.rl-drawn').cloneNode(true), m = d.lastElementChild; if (m && /^\s*·\s*$/.test(m.textContent)) m.remove(); made.replaceChildren(...d.childNodes); }
     line._quiet = ink;
     how(); tell();
+    new MutationObserver(how).observe(say, { childList: true, subtree: true });      // (what a page was told beforehand, and then the drawing itself, which is here once it is played)
     new MutationObserver(tell).observe(el, { attributes: true, attributeFilter: ['class'] });
     // (And where it has got to, as its line says it: pulled back from its end by a hand across the drawing, it is at rest no more, and nothing else on the box changes.)
     new MutationObserver(tell).observe(at('track'), { attributes: true, subtree: true, attributeFilter: ['aria-valuenow'] });
