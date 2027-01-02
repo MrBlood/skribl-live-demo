@@ -1,0 +1,97 @@
+/* A card's player, quiet (quietcard.js). Two colors, the drawing's and its paper's, as on the whole screen. */
+.quiet-cards .skribl-inline[data-skribl-id]:not(.is-immersive) + .skribl-inline-line, .quiet-cards .skribl-inline-line.is-waiting, .quiet-cards .skribl-inline-line.is-opening { display: none !important; }
+.qc .skribl-inline-play:not(.is-busy), .qc .skribl-inline-prog, .qc .skribl-inline-dur { display: none !important; }
+.qc .qc-bar.player-bar.own-on.own-on { position: absolute; inset: auto 0 0; z-index: 3; display: block; padding: 0; background: none; pointer-events: none; }
+.qc .own-foot { --m: 14px; display: grid; grid-template: 40px 30px / auto auto 1fr auto auto auto auto; align-items: center; padding: 0 8px; font: 500 13.5px/20px var(--font-ui, system-ui, sans-serif); }
+.qc .own-foot .own-track { grid-area: 2 / 1 / 3 / -1; align-self: stretch; height: auto; margin: 0 6px; z-index: 1; }
+.qc .own-ink .own-foot .own-track .own-line, .qc.own-ink .own-foot .own-track .own-line { inset: -7px 0 0; touch-action: pan-y; }
+.qc .own-foot .own-row { display: contents; }
+.qc .own-foot .own-row button, .qc .own-foot .own-sound, .qc .own-foot .qc-full { position: relative; inset: auto; grid-row: 1; width: 40px; height: 40px; display: grid; place-items: center; }
+.qc .own-foot .own-again { display: none !important; }
+.qc .own-foot .own-row .own-go { grid-column: 1; width: 40px; }
+.qc .own-foot .own-go svg { width: 24px; height: 24px; }
+.qc .own-foot :is(.own-row .own-loop, .own-sound, .qc-full) svg { width: 21px; height: 21px; }
+.qc .own-foot .own-at { grid-area: 1 / 2; float: none; height: 40px; padding-left: 2px; font-weight: 550; }
+.qc .own-foot .own-words { grid-area: 1 / 4; float: none; height: 40px; }
+.qc .own-foot .own-words > :not(.own-speed) { display: none; }
+.qc .own-foot .own-speed { height: 40px; padding: 0 9px; }
+.qc .own-foot .own-sound { grid-column: 5; }
+.qc .own-foot .own-row .own-loop { grid-column: 6; }
+.qc .own-foot .qc-full { grid-column: 7; margin-right: -1px; }
+.qc .own-foot .own-loop[aria-pressed="true"]::after { bottom: 1px; }
+.qc .own-foot .own-picks { grid-area: 1 / 1 / 2 / -1; position: static; z-index: 3; font-size: 14.5px; }
+.qc .own-foot .own-picks button { height: 40px; }
+.qc .own-foot .own-picks button[aria-pressed="true"]::after { bottom: 1px; }
+.qc .own-foot .own-more { left: auto; right: 14px; bottom: auto; top: -30px; height: 34px; font-size: 13px; }
+/* WHILE IT PLAYS, THE LINE AND NOTHING ELSE. Stopped, or a mouse on it, or the keys in it, what it can do. */
+.qc .own-foot :is(.own-go, .own-at, .own-words, .own-loop, .own-sound, .qc-full) { transition: opacity .22s ease; }
+.qc .own-foot.picking :is(.own-go, .own-at, .own-words, .own-loop, .own-sound, .qc-full) { opacity: 0 !important; pointer-events: none !important; }
+.qc.is-playing .own-foot:not(.picking) :is(.own-go, .own-at, .own-words, .own-loop, .own-sound, .qc-full) { opacity: 0; pointer-events: none; }
+@media (hover: hover) { .qc.is-playing:hover .own-foot:not(.picking) :is(.own-go, .own-at, .own-words, .own-loop, .own-sound, .qc-full), .qc.is-playing .own-foot:focus-within :is(.own-go, .own-at, .own-words, .own-loop, .own-sound, .qc-full) { opacity: 1; pointer-events: auto; } }
+/* AT ITS END it all goes, and the name is there, and Watch again and Draw back. */
+.qc .own-foot { transition: opacity .3s ease; }
+.qc.qc-end .own-foot, .qc.is-worded .own-foot { opacity: 0; pointer-events: none; }
+.qc.qc-end .own-foot * { pointer-events: none !important; }
+.qc-bar .own-foot .own-hand { transition: transform .2s cubic-bezier(.3, .7, .2, 1); }
+/* A finger on the line: it opens into the hand's own movement, and all else steps aside for it. */
+.qc.own-drag .own-foot :is(.own-at, .own-go, .own-words, .own-loop, .own-sound, .qc-full), .qc-under.own-drag .own-foot :is(.own-at, .own-go, .own-words, .own-loop, .own-sound, .qc-full) { opacity: 0 !important; pointer-events: none !important; }
+.qc.own-drag .own-foot .own-hand { transform: translateY(-9px); }
+.qc .own-foot.wide { padding: 0 8px; }
+.qc .own-foot .rl-bubble { position: absolute; transform: translateX(-50%); z-index: 4; white-space: pre; font-size: 16px; line-height: 20px; font-variant-numeric: tabular-nums; opacity: 0; pointer-events: none; transition: opacity .12s; }
+.qc .own-foot .dragging .rl-bubble { opacity: 1; }
+/* The name stands clear of the line while it is stopped on its way. */
+.skribl-name { transition: translate .22s ease, opacity .2s ease; }
+.post-card:has(.qc.is-paused:not(.qc-end):not(.is-worded)) .skribl-name:not([data-up]) { translate: 0 -64px; }
+.qc:not(.is-immersive) { --own-h: 70px; }
+
+/* ---- UNDER THE DRAWING ---- one thin line in its ink, and one small row in the page's own second ink. Half the room the bars and their words took, and the drawing clear. */
+.qc-under { position: relative; width: 100%; height: 0; overflow: hidden; transition: height .3s cubic-bezier(.3, .7, .2, 1); }
+.qc-under.is-open { height: 48px; }
+.qc-under.is-open.is-there { overflow: visible; }
+.skribl-inline.is-shaped + .qc-under { width: min(100%, calc(min(70vh, 640px) * var(--skribl-ar, 1.7778))); margin-inline: auto; }      /* as wide as the drawing, wherever it is narrower than its column */
+.qc-bar .own-foot.wide { --m: 0px; padding: 0; font-size: 14px; }
+.qc-bar .own-foot.wide .own-track { height: auto; margin-bottom: 0; }
+.qc-bar .own-foot.wide .own-picks { inset: auto; width: auto; }
+.qc-under .qc-bar.player-bar.own-on.own-on { position: absolute; inset: 0; display: block; padding: 0; background: none; pointer-events: auto; }
+.qc-under .own-foot { display: grid; grid-template: 16px 32px / auto auto 1fr auto auto auto auto; align-items: center; height: 48px; padding: 0; font: 500 14px/20px var(--font-ui, system-ui, sans-serif); transition: none; }
+.qc-under .own-foot .own-track { grid-area: 1 / 1 / 2 / -1; align-self: stretch; height: auto; margin: 0 5px; z-index: 2; }
+/* A FINGER'S ROOM, as much as the bars had and more: 44px at the least, 74 between the marks, and the whole width of the drawing. What of it lies over the drawing's foot is the
+   drawing's for a tap, and the line's for a finger that goes sideways (quietcard.js). */
+.qc-under.own-ink .own-foot .own-track .own-line { inset: -26px 0 -32px; touch-action: pan-y; }
+.qc-under .own-foot .own-hand { top: -1px; }
+.qc-under .own-foot :is(.own-row button, .own-sound, .qc-full, .own-words, .own-picks) { z-index: 3; }
+.qc-under .own-foot .own-at { pointer-events: none; }
+.qc-under .own-foot .own-row { display: contents; }
+.qc-under .own-foot :is(.own-row button, .own-sound, .qc-full) { position: relative; inset: auto; grid-row: 2; align-self: start; width: 36px; height: 32px; margin-top: 2px; display: grid; place-items: center; }
+.qc-under .own-foot :is(button, .own-at, .own-words, .qc-made) { color: var(--ink-2, #5b6474); text-shadow: none; }
+.qc-under .own-foot svg .own-gap { display: none; }
+.qc-under .own-foot .own-again { display: none !important; }
+.qc-under .own-foot .own-row .own-go { grid-column: 1; width: 30px; margin-left: -7px; }
+.qc-under .own-foot .own-go svg { width: 20px; height: 20px; }
+.qc-under .own-foot :is(.own-row .own-loop, .own-sound, .qc-full) svg { width: 20px; height: 20px; }
+.qc-under .own-foot .own-at { grid-area: 2 / 2; float: none; height: 32px; align-self: start; margin-top: 2px; padding-left: 4px; }
+.qc-under .own-foot .own-words { grid-area: 2 / 4; float: none; height: 32px; align-self: start; margin-top: 2px; color: inherit; }
+.qc-under .own-foot .own-words > :not(.own-speed) { display: none; }
+.qc-under .own-foot .own-speed { height: 32px; padding: 0 8px; text-shadow: none; }
+.qc-under .own-foot .own-sound { grid-column: 5; }
+.qc-under .own-foot .own-row .own-loop { grid-column: 6; }
+.qc-under .own-foot .qc-full { grid-column: 7; margin-right: -8px; }
+.qc-under .own-foot .own-loop[aria-pressed="true"] { color: var(--ink, #14171d); }
+.qc-under .own-foot .own-loop[aria-pressed="true"]::after { bottom: 1px; background: currentColor; }
+.qc-under .own-foot .own-picks { grid-area: 2 / 1 / 3 / -1; position: static; z-index: 3; font-size: 14.5px; }
+.qc-under .own-foot .own-picks button { height: 34px; }
+.qc-under .own-foot .own-picks button[aria-pressed="true"] { color: var(--ink, #14171d); }
+.qc-under .own-foot .own-picks button[aria-pressed="true"]::after { bottom: 0; background: currentColor; }
+.qc-under .own-foot .own-more { display: none !important; }
+.qc-under .own-foot.picking :is(.own-go, .own-at, .own-words, .own-loop, .own-sound, .qc-full) { opacity: 0 !important; pointer-events: none !important; }
+.qc-under.own-drag .own-foot .own-hand { transform: translateY(14px); }
+/* ...and the clock over the finger, on the drawing: in the page's ink, with the page's color close round each letter, so that it reads on anything. */
+.qc-under .own-foot .rl-bubble { --own-gap: var(--page, #fff); position: absolute; transform: translateX(-50%); z-index: 4; white-space: pre; font-size: 17px; line-height: 22px; font-weight: 650; font-variant-numeric: tabular-nums; color: var(--ink, #14171d); opacity: 0; pointer-events: none; transition: opacity .12s; }
+.qc-under .own-foot .dragging .rl-bubble { opacity: 1; }
+.qc-under .qc-made { grid-area: 2 / 1 / 3 / 5; color: var(--ink-2); opacity: 0; pointer-events: none; transition: opacity .3s ease; }
+.qc-under .qc-made b { font-weight: 600; color: inherit; }
+.qc-under .own-foot :is(.own-track, .own-go, .own-at, .own-words, .own-loop, .own-sound, .qc-full) { transition: opacity .3s ease; }
+.qc.qc-end + .qc-under .own-foot :is(.own-track, .own-go, .own-at, .own-words, .own-loop, .own-sound) { opacity: 0; pointer-events: none; }
+.qc.qc-end + .qc-under .own-foot :is(.own-track *) { pointer-events: none !important; }
+.qc.qc-end + .qc-under .qc-made { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .qc-under { transition: none; } }

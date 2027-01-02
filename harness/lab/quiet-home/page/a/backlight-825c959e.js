@@ -1,0 +1,21 @@
+
+(function () {
+'use strict';
+var FAR = [124, 92, 255], NEAR = [236, 229, 255], DOTS = 1.5;
+function ease(t) { t = t < 0 ? 0 : t > 1 ? 1 : t; return t * t * (3 - 2 * t); }
+window.BloobyLight = function (him, o) {
+var tall = him * 566 / 540, w = Math.round(Math.min(him * (o.wide || 1.9), window.innerWidth)), under = o.under || 0, up = Math.round(o.mid === undefined ? Math.min(o.fade || 1e4, tall * 1.32) : o.fade), seen = Math.round(Math.min(up, o.cut || 1e4)), h = seen + under, mid = o.mid === undefined ? tall * 0.38 : o.mid;
+var c = document.createElement('canvas'), W = c.width = Math.round(w * DOTS), H = c.height = Math.round(h * DOTS), g = c.getContext('2d'), im = g.createImageData(W, H), d = im.data, i = 0;
+c.style.width = w + 'px'; c.style.height = h + 'px';
+for (var py = 0; py < H; py++) {
+var y = seen - mid - (py + 0.5) / DOTS, v = y > 0 ? y / (up - mid) : -y / (under ? mid + under : mid * 3);
+for (var px = 0; px < W; px++, i += 4) {
+var x = ((px + 0.5) / DOTS - w / 2) / (w / 2), r = Math.sqrt(x * x + v * v), near = Math.pow(ease(1 - r * 0.92), 0.9);
+for (var k = 0; k < 3; k++) d[i + k] = FAR[k] + (NEAR[k] - FAR[k]) * near;
+d[i + 3] = ease((1 - r) / 0.5) * 245 + (Math.random() + Math.random() - 1) * 0.9;
+}
+}
+g.putImageData(im, 0, 0);
+return c;
+};
+})();
