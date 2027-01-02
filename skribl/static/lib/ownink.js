@@ -361,7 +361,8 @@
       const key = [Math.round(k * LW * dpr()), open, goes, open ? S0.from : 0, col, gapCol, n].join();
       if (key === drew) return;
       drew = key;
-      const H = open ? hands() : null, m = LH / 2, big = foot.classList.contains('wide') ? 17 : 13.5, far = S0.from * LW, at1 = k * LW;
+      const H = open ? hands() : null, m = LH / 2, big = foot.classList.contains('wide') ? 17 : 13.5, far = S0.from * LW,
+        gw = n && dash(n), w = (LW - gw * (n - 1)) / n, here = Math.min(n - 1, Math.floor(k * n + 1e-6)), at1 = !n ? k * LW : goes ? LW : here * (w + gw) + w / 2;
       const part = (px) => { const v = clamp(open * 1.7 - Math.abs(px - far) / LW * 0.7, 0, 1); return v * v * (3 - 2 * v); };
       for (const t of [g, gp]) { t.clearRect(0, 0, LW + 32, LH); t.save(); t.translate(16, m); t.lineCap = t.lineJoin = 'round'; }
       const none = () => [0, 0, 0.5], flat = open < 0.004;
@@ -389,15 +390,9 @@
       }
       const down = () => { gp.restore(); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = PALE; g.drawImage(pale, 0, 0); g.restore(); };
       let dot = [at1, 0];
-      if (n) {
-        const gw = dash(n), w = (LW - gw * (n - 1)) / n, here = Math.min(n - 1, Math.floor(k * n + 1e-6)), far1 = goes ? n : here + 1;
-        if (!gw) {      // (so many pages that there is no room between two: one line, as far as it has come and what is to come)
-          under(0, LW, none); run(far1 * w, LW, none, 2, true); run(0, Math.min(LW, far1 * w), none, 2, false);
-        } else {
-          const each = (does) => { for (let i = 0; i < n; i++) { const a = i * (w + gw), L = H && H[i]; does(a, a + w, L ? (px) => { const j = clamp(Math.round((px - a) * L.r), 0, Math.round(w * L.r)) * 3; return [L[j] * big * 0.5, L[j + 1] * big * 0.8, L[j + 2]]; } : none, L ? L.r : 2, i >= far1); } };
-          each(under); each(run);
-        }
-        down(); dot = [here * (w + gw) + w / 2, 0];
+      if (gw) {      // (so many pages that there is no room between two are one line, as a drawing's is)
+        const each = (does) => { for (let i = 0; i < n; i++) { const a = i * (w + gw), L = H && H[i]; does(a, a + w, L ? (px) => { const j = clamp(Math.round((px - a) * L.r), 0, Math.round(w * L.r)) * 3; return [L[j] * big * 0.5, L[j + 1] * big * 0.8, L[j + 2]]; } : none, L ? L.r : 2, !goes && i > here); } };
+        each(under); each(run); down();
       } else {
         const L = H && H.r ? H : null, r = L ? L.r : 2, get = L ? (px) => { const j = clamp(Math.round(px * r), 0, Math.round(LW * r)) * 3; return [L[j] * big * 0.74, L[j + 1] * big, L[j + 2]]; } : none;
         const cuts = ((S.o.sittings && S.o.sittings()) || []).map((v) => v * LW), to = (a, b, ahead) => { let c = a; for (const e of cuts.concat(Infinity)) { const end = Math.min(b, e - 3); if (end > c) { under(c, end, get); run(c, end, get, r, ahead); } c = Math.max(c, e + 3); if (e > b) break; } };
