@@ -186,6 +186,8 @@
     var l = me && (me.el._line || me.el.nextElementSibling), late, asked;
     if (!l || me.line || !l.classList.contains('skribl-inline-line')) return;
     me.line = l;
+    // (This came so late itself that the line is there as it was, by postfull.css: it stays so, and nothing is changed under somebody's hand.)
+    if (kept && l.hasAttribute('data-open') && getComputedStyle(l).visibility === 'visible') { l.classList.add('is-plain'); return; }
     function get(now) {
       if (!asked) warm().then(function () { if (late) { global.SkriblQuietLine.wear(me); opens(); } }).catch(plain);
       late = late || setTimeout(plain, 4000);
@@ -199,10 +201,10 @@
     var io = new IntersectionObserver(function (e) { if (e[e.length - 1].isIntersecting) { io.disconnect(); get(); } }, { rootMargin: '100%' });
     io.observe(l);
   }
-  var SI = global.SkriblInline;
+  var SI = global.SkriblInline, H = doc.documentElement.classList, kept = H.contains('skribl-quiet');      // (`kept`: the page has had the room for it from its first paint)
   if ('quiet' in NAMED && SI) {
-    doc.documentElement.classList.add('skribl-quiet');
     SI.players().forEach(line);
+    H.add('skribl-quiet', 'skribl-dresses');
     ['mount', 'attach'].forEach(function (k) { var f = SI[k]; SI[k] = function () { var r = f.apply(SI, arguments); [].concat(r || []).forEach(line); return r; }; });      // (and those to come)
   }
 

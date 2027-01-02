@@ -31,8 +31,12 @@ html.skribl-postfull .skribl-inline-line .skribl-inline-full {
 /* A QUIET LINE'S ROOM (lib/quietline.js, where a page asks for it: html.skribl-quiet),
    kept from the first paint for a line that is open from the start, so that
    nothing under a drawing moves as it comes. Where it never comes the line is
-   there as it was (.is-plain). */
-html.skribl-quiet .skribl-inline-line:not(.is-waiting, .is-quiet, .is-plain) { height: 48px; margin-top: 0; overflow: hidden; visibility: hidden; }
+   there as it was (.is-plain); and where what would put it on has not come
+   itself in four seconds (lib/immersive.js, which says on the page that it has),
+   it is there as it was by this alone. */
+html.skribl-quiet .skribl-inline-line[data-open]:not(.is-quiet, .is-plain) { height: 48px; margin-top: 0; visibility: hidden; }
+html.skribl-quiet:not(.skribl-dresses) .skribl-inline-line.is-on[data-open]:not(.is-quiet, .is-plain) { animation: skribl-line-plain 1ms 4s both; }
+@keyframes skribl-line-plain { to { height: auto; margin-top: 10px; visibility: visible; } }
 
 /* THE STAGE needs no rule of its own: lib/fullbar.js makes the block the
    post's box is put in a band's host (.watch-full), so fullband.css gives it
