@@ -746,7 +746,8 @@ LOG = 160_000_000
 
 def log_standing():
     """How much of its own log PostgreSQL keeps on its disk, near enough: all it has written since it last put everything where it goes (a
-    checkpoint), and it keeps that until the next one is done: some minutes, as it comes, or half a gigabyte. 0 on SQLite, and where it may not be asked."""
+    checkpoint), and it keeps that until the next one is done: some minutes, as it comes, or half a gigabyte. 0 on SQLite, and where it may not be asked
+    (anybody may, unless a database has been told otherwise: then nothing rests)."""
     s = _session()
     if s.get_bind().dialect.name != "postgresql":
         return 0

@@ -323,7 +323,10 @@ stays a sleep.
   people at one, its maker changing it or taking it back; six people at it with
   the button pressed; and the room they left given back a few drawings at a
   time, every drawing the same to the letter and nobody made to wait
-  (PostgreSQL). SONGSONCE_ONLY=<n>[,<m>].
+  (PostgreSQL). WHAT THAT DECIDES (17), a thing at a time, asked of a database
+  that is none and says what it is told to, so each has its row and takes no
+  time: how much before it sweeps, when it stops, when it rests; and (18)
+  PostgreSQL's own word for the same. SONGSONCE_ONLY=<n>[,<m>].
 - `verify_flipmotion.py` — scrub and playback must not go through `go()`,
   which rebuilds every strip tile; fine for a click, ruinous sixteen times a
   second.

@@ -1205,7 +1205,7 @@ def _():
         room_ = lambda **k: {"written": 0, "before": 0, "left": 0, "more": False, "waits": False, "rests": False, "still": 0, **k}      # noqa: E731
         opened()
         answers[:] = [song_(moved=2, after=5, left=4, more=True, rests=True), song_(after=5, left=4, more=True, rests=True), song_(moved=1, after=7, left=3, more=True), song_(moved=3, after=9),
-                      room_(before=None, left=9, more=True, rests=True), room_(written=4, before=6, left=5, more=True, rests=True), room_(written=3, before=3, left=2, more=True), room_(written=2, before=1)]
+                      room_(before=None, left=9, more=True, rests=True), room_(written=4, before=6, left=5, more=True), room_(written=2, before=4, left=3, more=True, rests=True), room_(written=2, before=2, left=1, more=True), room_(written=1, before=1)]
         press()
         went = [heard(1)]
         pg.clock.run_for(9_000)
@@ -1215,15 +1215,15 @@ def _():
         pg.clock.run_for(10_100)
         went.append(heard(5))      # (the rest of the songs one after the other, and then the room's first asking)
         pg.clock.run_for(10_100)
-        went.append(heard(6))
+        went.append(heard(7))
         pg.clock.run_for(10_100)
         rests()
         went.append([len(asked), *said()])
         spoke = pg.evaluate("() => SAID")
         check("where it rests it says so and why, asks again in ten seconds and no sooner, from where it was, says nothing anew meanwhile, and goes on by itself, as it moves them and as it gives the room back",
-              went == [[1, "Moved 2, 4 to go", REST, "Moving\u2026"]] * 2 + [[2, "Moved 2, 4 to go", REST, "Moving\u2026"], [5, "Every song is kept once", REST, "Moving\u2026"], [6, "Every song is kept once", REST, "Moving\u2026"], [8, "Every song is kept once", "The room the copies took is given back.", None]]
-              and asked == [{"after": 0}, {"after": 5}, {"after": 5}, {"after": 7}, {"tidy": True, "before": None}, {"tidy": True, "before": None}, {"tidy": True, "before": 6}, {"tidy": True, "before": 3}]
-              and [w for i, w in enumerate(spoke) if not i or spoke[i - 1] != w] == spoke and "Giving back the room the copies took, 78%" in spoke, json.dumps([went, asked, spoke]))
+              went == [[1, "Moved 2, 4 to go", REST, "Moving\u2026"]] * 2 + [[2, "Moved 2, 4 to go", REST, "Moving\u2026"], [5, "Every song is kept once", REST, "Moving\u2026"], [7, "Every song is kept once", REST, "Moving\u2026"], [9, "Every song is kept once", "The room the copies took is given back.", None]]
+              and asked == [{"after": 0}, {"after": 5}, {"after": 5}, {"after": 7}, {"tidy": True, "before": None}, {"tidy": True, "before": None}, {"tidy": True, "before": 6}, {"tidy": True, "before": 4}, {"tidy": True, "before": 2}]
+              and spoke == ["Stay on this page.", REST, "Stay on this page.", "Giving back the room the copies took\u2026", REST, "Giving back the room the copies took, 44%", REST, "Giving back the room the copies took, 89%", "The room the copies took is given back."], json.dumps([went, asked, spoke]))
         far = []
         for songs_, room__ in (([song_(moved=3, after=9)], [room_(written=5, before=4, left=3, more=True), room_()]),      # (the last go wrote none, and the ones before it did)
                                ([song_(moved=3, after=9, left=1)], [room_()]),
@@ -1667,7 +1667,8 @@ def _():
     told("one in somebody's hands at its turn is come back to at the end, once what was let go of is room again, eight times, a twentieth of a second apart, and not waited for; and not where nothing would be room after it",
          ("let go of at the third asking", Told(TWELVE[:4], held={3: 2}).ask(), [["sweep", 4, -3, "sweep", 2, 1, "sweep", "wait 0.05", -3, "wait 0.05", 3, "sweep"], 4, 1, 0, ""]),
          ("never", Told(TWELVE[:2], held={2: 99}).ask(), [["sweep", -2, 1, "sweep", *["wait 0.05", -2] * 8, "sweep"], 2, 1, 0, ""]),
-         ("and something is open", Told(TWELVE, held={12: 99}, sweeps=[0, None]).ask(), [["sweep", -12, 11, "sweep"], 2, 11, 0, "waits"]))
+         ("and something is open", Told(TWELVE, held={12: 99}, sweeps=[0, None]).ask(), [["sweep", -12, 11, "sweep"], 2, 11, 0, "waits"]),
+         ("and that is as near as it comes", Told(TWELVE, held={12: 1}, spare=[ROOM, (M, 300 * M, .4 * M)]).ask(), [["sweep", -12, 11, "sweep", "sweep", "wait 0.05", 12, "sweep"], 2, 11, 0, ""]))
     told("IT RESTS where the log has had enough: at once, with nothing touched and the place it was at said; or after the drawing that was too much, which is kept, and swept after; and not where nothing is left to do, nor where it stops for more than that",
          ("at once", Told(TWELVE, full=(0,)).ask(), [[], 0, None, 12, "more rests"]),
          ("at once, gone on with", Told(TWELVE, full=(0,)).ask(before=5), [[], 0, 5, 4, "more rests"]),
