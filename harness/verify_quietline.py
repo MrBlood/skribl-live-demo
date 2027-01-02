@@ -133,7 +133,7 @@ with sync_playwright() as pw:
             check(f"{th}: on Home, before it is played, its line takes no room", rest[0] == 0 and 0 <= rest[2] - rest[1][1] - rest[1][3] <= 14, str(rest))
             s.pg.evaluate("() => SkriblImmersive.warm()")
             s.pg.wait_for_function("() => !!window.SkriblQuietLine")
-            c.run("() => { window.GLIDES = []; const f = () => { for (const a of L.getAnimations()) if (!GLIDES.includes(a.transitionProperty)) GLIDES.push(a.transitionProperty); requestAnimationFrame(f); }; f(); }")
+            c.run("() => { window.GLIDES = []; L.addEventListener('transitionrun', (e) => { if (e.target === L) GLIDES.push(e.propertyName); }); }")
             c.play().worn()
             now = c.run("() => [r(L), r(E), GLIDES, [...E.querySelectorAll('button, .skribl-inline-play')].filter(" + SEEN + ").length, [...L.querySelectorAll('.own-foot > *')].filter((e) => e.matches('button, .own-track, .own-at, .own-words') && (" + SEEN + ")(e)).map((e) => [e.classList.contains('own-track') ? 'line' : e.classList.contains('own-at') ? 'time' : e.matches('.own-words') ? e.querySelector('.own-speed').textContent.trim() : e.getAttribute('aria-label'), r(e)])]")
             l_, e_ = now[0], now[1]
@@ -153,11 +153,11 @@ with sync_playwright() as pw:
             # level: each by what is painted of it, down the middle of the row
             mids, seen_ = {}, {}
             for q in (".own-go", ".own-at", ".own-speed > span", ".own-loop", ".skribl-inline-full"):
-                bx = c.run("(q) => r($(q))", q)
-                im = c.shot(bx[0], bx[1] - 6, bx[2], bx[3] + 12).convert("L")
+                bx, more = c.run("(q) => r($(q))", q), 6 if "span" in q or q == ".own-at" else 0      # (a word's box ends at its capitals; over a mark's own is the line, and its dot)
+                im = c.shot(bx[0], bx[1] - more, bx[2], bx[3] + 2 * more).convert("L")
                 g0 = im.getpixel((1, 1))
                 rows = [v for v in range(im.height) if any(abs(im.getpixel((u, v)) - g0) > 90 for u in range(im.width))]
-                mids[q] = round((rows[0] + rows[-1] + 1) / 2 / (im.height / (bx[3] + 12)) + bx[1] - 6 - l_[1], 2)
+                mids[q] = round((rows[0] + rows[-1] + 1) / 2 / (im.height / (bx[3] + 2 * more)) + bx[1] - more - l_[1], 2)
                 seen_[q] = [im.height, rows[0], rows[-1], [sum(1 for u in range(im.width) if abs(im.getpixel((u, v)) - g0) > 90) for v in rows[:8]], [u for u in range(im.width) if abs(im.getpixel((u, rows[0])) - g0) > 90][:3]]
             check(f"{th}: all of the row stands level, by its capitals' middle and its marks'", max(mids.values()) - min(mids.values()) <= .8, f"{mids} {seen_}")
             # the page's other light, and back, the line up
@@ -165,7 +165,11 @@ with sync_playwright() as pw:
             got = []
             for other in (("dark", "light") if th == "light" else ("light", "dark")):
                 s.pg.evaluate("(t) => document.documentElement.setAttribute('data-theme', t)", other)
-                s.pg.wait_for_timeout(450)
+                try:
+                    c.until("$('.own-track').style.getPropertyValue('--own-on').replace(/ /g, '') === getComputedStyle(document.body).backgroundColor.replace(/ /g, '')", timeout=6000)
+                except Exception:      # noqa: BLE001 (never: the row below says what is there)
+                    pass
+                s.pg.wait_for_timeout(250)
                 im = c.shot(x - 12, y, 60, 24)
                 D = im.width / 60
                 at = lambda u, v: im.getpixel((round(u * D), round(v * D)))      # noqa: B023, E731
@@ -310,9 +314,11 @@ with sync_playwright() as pw:
         dots = c.run("() => { const t = r($('.own-track')), T = P.state().totalMs; return [...L.querySelectorAll('.skribl-inline-marks i')].map((i) => { const q = r(i); return [(q[0] + q[2] / 2 - t[0]) / t[2], q[1] + q[3] / 2 - t[1], (" + SEEN + ")(i), getComputedStyle(i).backgroundColor]; }).concat([[12000 / T, 20000 / T]]); }")
         want = dots.pop()
         check("the two moments somebody hearted are on the line, each at its place", len(dots) == 2 and all(abs(q[0] - v) < .012 and abs(q[1] - 10) < 1.2 and q[2] and rgb(q[3])[0] > rgb(q[3])[1] + 60 for q, v in zip(sorted(dots), want)), f"{dots} for {want}")
-        c.run("() => { window.MARKS = []; document.addEventListener('skribl:mark', (e) => MARKS.push(Math.round(e.detail.ms))); P.setRate(8); P.seek(8000); P.play(); }")
-        c.until("P.playhead().ms > 21000")
-        c.run("() => P.pause()")
+        c.run("() => { window.MARKS = []; document.addEventListener('skribl:mark', (e) => MARKS.push(Math.round(e.detail.ms))); P.setRate(1); }")
+        for to in (12000, 20000):
+            c.run("(to) => { P.seek(to - 300); P.play(); }", to)
+            c.until(f"P.playhead().ms > {to + 250}")
+            c.run("() => P.pause()")
         check("...and the page is told as each is passed", s.pg.evaluate("() => MARKS") == [12000, 20000], str(s.pg.evaluate("() => MARKS")))
         # the whole screen and back
         c.hold(.4)
@@ -434,14 +440,22 @@ with sync_playwright() as pw:
         check("a moment in coming, it is waited for: the drawing plays, and the line opens as it is here", none[0] == 0 and c.run("() => [r(L)[3], P.state().state]") == [48, "playing"], str(none))
         s.close()
         s = See(b, None, **OWNER_PHONE)
-        with app.test_request_context("/", base_url=BASE):
-            html = render_template_string("<!doctype html><html><head><meta name='viewport' content='width=device-width'>{% from 'skribl/_skribl_inline_player.html' import skribl_inline_assets, skribl_full_assets, skribl_inline %}{{ skribl_inline_assets() }}{{ skribl_full_assets() }}</head><body>{{ skribl_inline(sid, canvas_w=531, canvas_h=944, line_info={'drawn': 9000, 'play': 9000, 'sound': false}, full=true) }}</body></html>", sid=_s)
-        s.pg.route("**/a-host", lambda r: r.fulfill(body=html, content_type="text/html"))
+
+        def host(quiet):
+            with app.test_request_context("/", base_url=BASE):
+                return render_template_string("<!doctype html><html{% if quiet %} class='skribl-quiet'{% endif %}><head><meta name='viewport' content='width=device-width'>{% from 'skribl/_skribl_inline_player.html' import skribl_inline_assets, skribl_full_assets, skribl_inline %}{{ skribl_inline_assets() }}{{ skribl_full_assets(quiet=quiet) }}</head><body>{{ skribl_inline(sid, canvas_w=531, canvas_h=944, line_info={'drawn': 31000, 'play': 31000, 'sound': false}, full=true) }}</body></html>", sid=_s, quiet=quiet)
+        s.pg.route("**/a-host*", lambda r: r.fulfill(body=host("quiet" in r.request.url), content_type="text/html"))
         s.pg.goto(BASE + "/a-host")
         s.pg.wait_for_function("() => !!window.SkriblOwnInk", timeout=20000)
         s.pg.wait_for_timeout(300)
         v = s.pg.evaluate("() => { const l = document.querySelector('.skribl-inline-line'); return [l.classList.contains('is-on'), getComputedStyle(l).visibility, l.getBoundingClientRect().height > 50, l.classList.contains('is-quiet'), !!window.SkriblQuietLine, document.documentElement.classList.contains('skribl-quiet')]; }")
         check("a host's page that does not ask for it has the line it had, and carries nothing of it", v == [True, "visible", True, False, False, False] and not any("quietline" in f for f in s.files), str(v))
+        s.pg.goto(BASE + "/a-host?quiet")
+        c = Card(s, "body").there()
+        early = c.run("() => L.querySelector('.rl-drawn').textContent")
+        c.worn().ends()
+        v = c.run("() => [r(L)[3], $('.own-made').textContent]")
+        check("one that asks has it; and how the drawing was made is read at its end, whatever the page had been told beforehand", "31 sec" in early and v[0] == 48 and re.fullmatch(r"Drawn in \d+ (sec|min)", v[1]) and "31 sec" not in v[1], f"{early} then {v}")
         s.close()
 
     @R.part(6)
@@ -480,6 +494,11 @@ with sync_playwright() as pw:
         tv.until("P.state().state === 'playing'")
         v = tv.run("() => [r(L), (" + SEEN + ")($('.skribl-inline-full')), innerWidth, innerHeight]")
         check("and BloobToob, at the screen's foot in the words' column, the whole screen being what it is already", v[0][3] == 48 and v[0][2] > 280 and not v[1] and v[0][1] + 48 <= v[3], str(v))
+        thin, _s = post("Thin", lines=LOOPS("#1f1b2e"), size=(300, 1200), pace=60)
+        s.pg.goto(BASE + "/watch?show=everyone&start=" + thin)
+        tv = Card(s, f'.wt-slide .post-card[data-post="{thin}"]').there().worn()
+        v = tv.run("() => [r(L), r(E)]")
+        check("...as wide as the words' column there, however narrow the drawing", v[0][2] > 280 and v[1][2] < 240, str(v))
         s.close()
     b.close()
 
