@@ -83093,6 +83093,30 @@ TOOLS KEPT on `cal/lab-iphone-engine`: `harness/lab/two-at-once` (every break of
 STALENESS, CHECKED: START-HERE's row (two tabs) and the songs' rows; INTEGRATION ("Asked for by an earlier version's id", "Two things at once", a person who leaves, a song's row); SOCIAL-SITE 181; harness/README; FUTURE 6bp and 6bq; NEXT-SESSION.md; MISSION (247 quotes: nothing new was said of the mission).
 BRANCHES. Merged, and the owner's to delete: `cal/two-tabs`, `cal/each-song-once`, and those the handoffs before this one name. KEPT: `cal/songs-in`, `cal/lab-iphone-engine`, `cal/the-pen`, `cal/blooby-blank`, `cal/speed-rigs`, `cal/lab-names`.
 
+## After v331 -- The screen stays on while a drawing plays (Jan 1, 4:15 PM on; THE OWNER, 3:39 PM: "Is there a way to make sure the phone doesn't dim while it's drawing?"; and 4:24 PM: "Yes (but what is the video you're talking about)")
+
+THE QUESTION THEIR YES ANSWERS, in the words it was asked in: "Shall I keep the screen on while a drawing plays, and let go the moment it ends or is paused?" Typed by them in the session before this one, and read there before anything went in. (Their question in brackets: Cal had said that Blooby does this already "while it makes a video", and had not said what video. It is Export, then Video. ANOTHER THING NAMED BEFORE IT WAS SAID WHAT IT IS.)
+
+HOW IT IS. From the press on Play until the drawing ends, is paused, goes out of sight or its page is left, the phone keeps its screen on, and a moment after it goes dark as it always did (`lib/awake.js`; a third of a second at most). On Home, a profile, a post's page, a drawing with its draw-back, a Bloob writing itself, BloobToob, a link's page, and the Pad's and Flip's own replay. Never while somebody draws. Nothing to see and nothing said, on a phone that says no either.
+
+CAL'S PICKS, and why:
+- ONE THAT GOES ROUND LETS GO TEN MINUTES AFTER THE LAST TOUCH. It has no end, so "until it ends" is for ever, and a phone left on a table would be lit until it was flat. What is still on its first way through keeps the screen however long it is: a two-hour piece at its own pace is somebody watching.
+- THE FILE IS THERE BEFORE PLAY, once the page is idle, and asks in the tap itself. IT HAD COME WITH THE FIRST PLAY, on WebKit's own word that a page has five seconds from a tap (the newest code, which no phone has yet). APPLE'S OWN iPHONE SAID NO, 1.7 seconds after one (iOS 26.5, its simulator on GitHub's Macs, `harness/lab/iphone/awake.sh` on `cal/lab-iphone-engine`): on a quick line it would have worked nearly always, and on a slow one, once in a while, with nobody knowing why. A drawing still on its way keeps what the tap was given. AND ONCE AN iPHONE HAS GIVEN IT, IT GIVES IT AGAIN WITH NO TAP (asked six seconds after, no finger near): so a drawing scrolled back into sight, going on by itself, has it.
+- THE LINK'S PAGE, THE PAD AND FLIP WERE NOT WIRED, THEY ARE READ: each already tells somebody who can't see it what its Play does next, "Pause" or "Stop", and where along it is. So nothing was wired into the three for it, and the Pad's first open has one address more in it and nothing else.
+
+WHERE IT CAN'T: a page where a drawing plays by itself (a post's own page, BloobToob), until that page is touched. The tap that opened it was another page's and isn't carried over. Told to the owner before it went in.
+
+IT MADE ROOM FOR ITSELF. The post's player had 8 bytes left, the link's page 124, its HTML none. The player read its own tag seven times the long way, and reads it the short way now; and the link's page brought what folds a long caption with every link there is, a caption or not (`lib/capmore.js`, 2,264 B). With none it doesn't come (`verify_linkpage`, its own row). So with this file and all a post's player is 1 byte lighter than it was, and a link with no caption 46 heavier, where the file is 2,255; no line was raised, and one was lowered by 2,264.
+
+CHECKED. `verify_awake`, 32 rows, with a stand-in for the phone that says yes and no as Apple's simulator did; twenty-two breaks, each red. ON APPLE'S OWN iPHONE 17 (iOS 26.5, its simulator): a link's page and Home pressed, yes, the drawing not yet there; paused, let go; played again, yes; a post's own page playing by itself, no, and yes at the first touch. THE RIG GAVE ITSELF TAPS: what a check asks of a page by Playwright's `evaluate` counts as somebody's tap in Chromium (`navigator.userActivation`), so the stand-in had been generous, and a row that waited six seconds for it to be over said so. It keeps the time of a real touch itself now.
+
+LEARNED.
+- WHAT A SCREEN READER IS TOLD IS AN ANSWER THE PAGE ALREADY GIVES. Three players and three clocks, and each says "Pause" or "Stop" on its button.
+- "UNTIL IT ENDS" IS ASKED OF THE ONE THAT DOESN'T.
+- THE NEWEST CODE IS NOT THE PHONE IN A HAND. Read in WebKit's own source, and true there, and no phone runs it yet. What a phone does is asked of the phone; the simulator was ten minutes and nothing to pay.
+- AN OBJECT NOBODY HOLDS IS THROWN AWAY in Apple's engine and made again as it is asked for, and what a rig had put on it goes with it: two pages had "asked for nothing", and had.
+- ASK WHAT A LINE OF ONE'S OWN RECORD RESTS ON. "WebKit carries over only that there was a tap" was written from the name of a function; read, it does that for a page opened again and for no other.
+
 ## After v331 -- An editor laid out fewer times as it opens (Jan 1, 5 PM on; the owner's list, 2: "A faster open every day"; FUTURE.md 18b)
 
 WHAT SOMEBODY HAS OF IT: the Pad and Flip are ready sooner, every time they are opened, and nothing looks any different. On this box with its processor slowed four times, main and this asked in turns, three times each: the Pad ready in 1.17 s where it was 1.33, Flip in 1.49 where it was 1.67. An eighth and a tenth. (The paper itself shows no sooner, and the pen was there with it already: "The pen is there as soon as the paper is".)

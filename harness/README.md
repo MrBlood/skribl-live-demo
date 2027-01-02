@@ -385,6 +385,12 @@ stays a sleep.
   own colours one press away in it; folded, nothing left; the keys, no motion wanted, its file or its look
   lost. Both editors, the words' ink, and the papers' own, whose tray grows to it and goes back; `FLOWER_ONLY=<n>` runs one part, `FLOWER_ENGINE=webkit` asks
   another engine.
+- `verify_awake.py` — the phone's screen stays on while a drawing plays: asked for in the tap, by a
+  post, two hands, words that write themselves, BloobToob, a link's page, the Pad and Flip; let go of at the
+  end, a pause, out of sight; never twice, never over and over; ten minutes after the last touch for one
+  that goes round; a phone that says no, or has no such thing, or never got the file. Its phone is a stand-in
+  that gives the screen as WebKit's own code does; that it doesn't dim only a real one shows.
+  `AWAKE_ONLY=<n>` runs one part.
 - `verify_laidonce.py` — an editor is laid out a few times as it opens, and not sixty: read off Chrome's own
   timeline and the page's own style, never off a clock. Nothing is asked of a drawer that is shut, nothing is
   written on the whole page that one piece of it reads, a shut drawer's words are done once the page is idle or
