@@ -392,7 +392,9 @@ gonna happen everytime so it should be subtle but magic right".) Cal's reading o
 it, until the owner says otherwise: what is different every time (the words, the
 drawing) can be watched for ever, and what is the same every time (a swoop, a
 flourish) is what gets old, so it is cut to what the thing needs, and never shows
-off unasked. An effect is shown TEN IN A ROW, on a page, before one is picked.
+off unasked. An effect is shown TEN IN A ROW, on a page, before one is picked. AND
+THE QUIET FORM OF AN IDEA IS DRAWN FIRST, the loud one beside it at most (Jan 1, three
+players, each as far as it would go: "they seem gimmicky, but I like the ideas").
 
 **A mark is a real stroke, never a tracing.** The owner, of the flourish
 under "draw themselves", traced from their own picture: "It looks fake and
@@ -527,7 +529,7 @@ code they describe changes; a config check before a release) and not its maratho
 ## Start here (read order for a new session)
 
 0. **`docs/MISSION.md`**: what we're doing here, in the owner's own words:
-   the mission, the vibe, every principle, and 247 of their quotes with their
+   the mission, the vibe, every principle, and 248 of their quotes with their
    sources. Read it first, and be ready to say it back to the owner. Then the
    newest "Handoff" entry at the bottom of `DECISIONS.md`: where things stand.
 1. **`START-HERE.md`**: the session primer and the tree's current state. Its

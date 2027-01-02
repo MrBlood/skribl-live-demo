@@ -1,7 +1,7 @@
 # Next session: where the handoff is
 
 The handoff is the newest "Handoff" entry at the bottom of `DECISIONS.md`
-(as of Jan 1, afternoon: "Handoff, Jan 1, afternoon"; "Handoff,
+(as of Jan 1, evening: "Handoff, Jan 1, evening"; "Handoff,
 Dec 29, evening" has everything on the shelf in one list), and how to work is
 `WORKING-AGREEMENTS.md`.
 Read `docs/MISSION.md` first, then that entry, then `START-HERE.md`, as
@@ -25,7 +25,7 @@ owner, Dec 30: "Why aren't you just starting the new session?"). The app allows
 eight in a row opened one by the other, and `get_session` says how many there
 have been (`lineage`: one the owner opens themselves is 0, and the eighth after it is
 theirs to open again, on this repository, with the effort at max). Dec 31's
-night's was theirs, and 0; Jan 1's first was 1, its second 2, its third 3; THE NEXT IS 4, AND CAL'S.
+night's was theirs, and 0; Jan 1's first was 1, its second 2, its third 3, its fourth 4; THE NEXT IS 5, AND CAL'S.
 
 WHERE IT IS THEIRS TO OPEN THEY ARE GIVEN THE WHOLE MESSAGE, never a line that
 points here (the owner, Dec 31, given one: "That's it for the starter msg.  Be
@@ -44,26 +44,27 @@ its shape and take its list from the newest handoff:
     HOW TO BEGIN
     1. Max effort, always. Check your own level first (get_session, and CLAUDE_EFFORT in your environment). If it isn't max, that's your first line to me.
     2. Run git fetch origin main. Your box opens with an older copy.
-    3. Read docs/MISSION.md to the end of "Saying it back". Then read "Handoff, Jan 1, afternoon" in DECISIONS.md, whole. WORKING-AGREEMENTS.md loads by itself and is how we work. In START-HERE.md read only the rows your change touches. Look up the rest as you need it.
+    3. Read docs/MISSION.md to the end of "Saying it back". Then read "Handoff, Jan 1, evening" in DECISIONS.md, whole, and "The player, made of the drawing" just above it. WORKING-AGREEMENTS.md loads by itself and is how we work. In START-HERE.md read only the rows your change touches. Look up the rest as you need it.
 
-    WHERE THINGS STAND (Jan 1, 4:15 PM Mountain time, so check again)
-    - Live for everybody: two things happening to one post in the same moment go one after the other. Before, a change saved in one tab as the post was sent back to the Studio in another could be lost, and a drawing could stay up after its post was deleted. Nobody sees anything new: the buttons do what they say.
-    - Live for everybody: the first half of keeping each song once. I said yes to it, and to its button. Nobody sees any change: it's the place where songs will be kept, with nothing in it yet.
-    - I asked: "Is there a way to make sure the phone doesn't dim while it's drawing?" You said yes, there is, and asked me: "Shall I keep the screen on while a drawing plays, and let go the moment it ends or is paused?"
-    - Waiting for my yes: that one, and the pictures of where the tabs stand on a computer, https://claude.ai/artifact/3gCGuY8rXd8g5gvuxs7ius.
+    WHERE THINGS STAND (Jan 1, about 8 PM Mountain time, so check again)
+    - Live for everybody: the screen stays on while a drawing plays. You've told me what to try on my phone.
+    - Live for everybody: the Pad and Flip are ready sooner.
+    - Up, and goes in when its checks are green: a drawing started on blank paper no longer carries a picture of nothing (#1683). Nobody sees a difference, but the first press is twice as fast.
+    - I said of the player: "The player needs to be signature". You made three that work, and I said: "Hmm.. they seem gimmicky, but I like the ideas." Then: "Yes, start with the quiet player".
+    - The songs' button is written and has been read cold twice. It waits for its day, below.
     - Not sealed since v331, and that's fine.
 
     DO THESE FIRST
-    1. Read main's newest run, every job. If something is red, show whether it's the check's or real, then mend it. If it's real, it comes before everything else.
-    2. Keep the screen on while a drawing plays, if I've said yes to it, here or in the session before this one (read its last messages). FUTURE.md, section 6br, has what an iPhone allows, where it goes and how to check it. It needs no pictures: there's nothing to see. Then tell me what to try on my phone.
-    3. Finish keeping each song once, as in the pictures I said yes to: https://claude.ai/artifact/ChgQRmYF8idPs8fVdHvgq2. The first half went in on Jan 1 at 3:52 PM. The second, with the button, is written and mended, and goes in once the first has been live a whole day. The handoff says what it still wants, in order. Then tell me it's there, and that the room takes a moment in which nobody can open a drawing, and I press it. Take the time it needs. While it waits for its day, go on with the list.
+    1. The quiet player. FUTURE.md, section 6bt, has my words, what you promised me, and what to settle before I see it. Make the page and give it to me tonight if I'm around: on a real post, beside today's player, on my phone and a computer, light and dark. Then ten in a row, so I can tell if it still feels nice by the tenth. Press it in the iPhone's engine before I do. There's a first draft to start from, which I haven't seen: harness/lab/sign/quiet on the branch cal/lab-iphone-engine. My yes is to seeing it. What goes on Blooby waits for my yes to the page.
+    2. While its checks run: read main's newest run, every job, and #1683's. If something is red, show whether it's the check's or real, then mend it. If it's real, it comes before everything else. Merge #1683 when it's green.
+    3. Finish keeping each song once. The handoff has what it still wants, in order: one more cold read of what was mended last, its whole run, its pull request. It goes in no earlier than about 3:52 PM on Jan 2, once the first half has been live a whole day. Then tell me it's on the Room card and what I'll see, and I press it. You once told me that nobody could open a drawing for a moment while it works. That isn't so anymore, so tell me that too.
 
     THEN LISTEN
-    Anything I say about Bloobs (drawing back on one, what comes up when one finishes, writing and posting one, the Gallery), songs, the Room card, the paper's edge, the color flower, how draw-backs look at rest, the pen that writes words, Blinks, the undo or Blur, on my phone or my computer, comes before new work. Don't ask me for it.
+    Anything I say about the player, the screen staying on, Bloobs (drawing back on one, what comes up when one finishes, writing and posting one, the Gallery), songs, the Room card, the paper's edge, the color flower, how draw-backs look at rest, the pen that writes words, Blinks, the undo or Blur, on my phone or my computer, comes before new work. Don't ask me for it.
 
     THEN, IN THIS ORDER
-    1. My idea for the computer (FUTURE.md, section 6bp): I choose where Pen, Text, Photo and Music are, down the side or underneath, and my computer remembers. The pictures are made and your question is asked. If I've said yes, build it as it is on that page. If I haven't, don't ask me again the same day: go on to the next one, and bring it up once in a quiet moment.
-    2. A faster open every day. Four small files and half a second of flip.js make the page lay itself out again and again. FUTURE.md 18b names them, and harness/tools/startcost.py and relaid.py show them. And a blank picture goes with every drawing for nothing, 7 to 58 KB of it (18b's last lines).
+    1. My idea for the computer (FUTURE.md, section 6bp): I choose where Pen, Text, Photo and Music are, down the side or underneath, and my computer remembers. The pictures are made and your question is asked: https://claude.ai/artifact/3gCGuY8rXd8g5gvuxs7ius. If I've said yes, build it as it is on that page. If I haven't, bring it up once, in a quiet moment, on another day than Jan 1.
+    2. What's left of a faster open (FUTURE.md 18b): Flip's own start, and the older drawings that still carry a blank picture.
     3. The lamp, the last of the six ways a drawing's words can appear.
     4. What needs other people: being the first to draw back, finishing Two hands, and the rest of watercolor.
 
@@ -72,15 +73,16 @@ its shape and take its list from the newest handoff:
     - Can words keep time with the drawing as it plays?
     - After the songs: a drawing with a song could show its lines at once, and the song come beside them. Measure it first.
 
-    LEAVE THESE ALONE unless I bring them up: the pill, the drawing that does something when it's touched, the pen that goes on by itself, Blooby on a blank paper, and "Moves" and "Breathes".
+    LEAVE THESE ALONE unless I bring them up: drawing to a beat or a song (I said I need to think about it a lot more), the pill, the drawing that does something when it's touched, the pen that goes on by itself, Blooby on a blank paper, and "Moves" and "Breathes".
 
     Five small questions wait in the handoff under "Asked of nobody yet", each with your own answer. Ask them one at a time, in a quiet moment.
 
     HOW I LIKE TO WORK
     - Talk to me like a friend: warm, plain and short. Lead with the answer.
-    - Say what a thing is before you name it. A question of yours once named a film I didn't know was one.
-    - Ask one question at a time, with your own answer and why. Word it so my yes says what goes in and where.
+    - Say what a thing is before you name it.
+    - Ask one question at a time, with your own answer and why, in plain words under the pictures. Word it so my yes says what goes in and where.
     - Show me before you build: pictures or a film, with how it is now beside it, on a phone and a computer, in light and dark.
+    - Show me the quiet version of an idea first. What I see every day has to be quiet.
     - Say what an idea is for before you show how it looks. If the making shows you something better than you promised, make it, say so and show me.
     - Film it before you call it finished. Look at the edges, and at night.
     - Fixes go in when their checks are green. Anything I'd see differently waits for my yes.
