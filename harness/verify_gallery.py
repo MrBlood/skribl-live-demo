@@ -3404,6 +3404,8 @@ with sync_playwright() as _spc:
     _pc.wait_for_timeout(1800)
     # (by a mouse, as a person does: pressed by a script, the focus it hands on is a keyboard's, which keeps a bar up)
     _pc.evaluate("() => document.querySelector('.tile').scrollIntoView({block:'center'})")
+    _pc.click(".tile .skribl-inline")      # (started first: an untouched card's bar does not rise over its pill)
+    _pc.wait_for_timeout(400)
     _pc.hover(".tile .tileStage")
     _pc.wait_for_timeout(300)
     browsing.full_ready(_pc)
