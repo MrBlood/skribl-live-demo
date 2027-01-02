@@ -141,6 +141,13 @@ with sync_playwright() as pw:
         go(s, pale, 1)
         d = rgb(s.pg.evaluate(INKS)[1])
         check("where yellow is all there is, its color taken right down: near black, and never the mud between", contrast(d, (255, 255, 255)) >= 9, f"{d}")
+        # every color the Pad has and a few a person may mix, each on a dozen papers, a middling grey and a red among them
+        pal = sorted(set(re.findall(r"#[0-9a-f]{6}", (ROOT / "skribl" / "static" / "lib" / "palette.js").read_text().lower()))) + ["#0000ff", "#ff0000", "#00ff00", "#ffff00", "#00ffff", "#ff00ff", "#ffa500"]
+        every = s.pg.evaluate("([P, I]) => { const h = (t) => [1, 3, 5].map((i) => parseInt(t.slice(i, i + 2), 16)), out = []; for (const p of P) for (const c of I) out.push([p, c, SkriblOwnInk.inkOn(h(p), [h(c)]).map(Math.round)]); return out; }", [["#ffffff", "#f6f2ea", "#17131f", "#000000", "#9861fd", "#cdebd3", "#9fd0ff", "#ffc2d9", "#ffd166", "#123a5c", "#c43b3b", "#808080"], pal])
+        least = min((contrast(v, tuple(int(q[i:i + 2], 16) for i in (1, 3, 5))), q, c, v) for q, c, v in every)
+        check("whatever the ink and whatever the paper, what it comes to can be read on it (4.5:1)", len(every) > 150 and least[0] >= 4.5, f"{len(every)} pairs, the least {least}")
+        kept = next(v for q, c, v in every if q == "#123a5c" and c == "#7c5cff")
+        check("...a violet on sea blue made paler is a violet still, and not a white", kept[2] - kept[0] > 60 and kept[2] - kept[1] > 60, str(kept))
         go(s, pic, 1)
         p = rgb(s.pg.evaluate(INKS)[1])
         v = reads(s, ".own-foot .own-words")
@@ -154,6 +161,21 @@ with sync_playwright() as pw:
         ends(s)
         dk = s.pg.evaluate("() => { const e = document.querySelector('.own-ink .db-go'), c = getComputedStyle(e), r = e.getBoundingClientRect(), l = document.querySelector('.own-line').getBoundingClientRect(); return [c.backgroundColor, c.color, r.top > l.top + 32, innerWidth - r.right, getComputedStyle(document.querySelector('.own-ink .db-again')).display]; }")
         check("but for Draw back, all ink, in the corner under the line", contrast(rgb(dk[0]), rgb(dk[1])) >= 4.5 and rgb(dk[0]) == p and dk[2] and 18 <= dk[3] <= 26 and dk[4] == "none", str(dk))
+        # from Home, a card's drawing watched to its end there first: what its host measured for the pill, from the old band, is written on it by then
+        s.pg.goto(BASE + "/")
+        card = f'article.post-card[data-post="{purple}"]'
+        s.pg.wait_for_function("(q) => !!(document.querySelector(q + ' [data-skribl-inline]') || {})._skriblInline", arg=card)
+        s.pg.evaluate("(q) => document.querySelector(q + ' [data-skribl-inline]').scrollIntoView({ block: 'center', behavior: 'instant' })", card)
+        press(s, s.pg.evaluate(MID, card + " [data-skribl-inline]"))
+        s.pg.wait_for_function("(q) => document.querySelector(q + ' [data-skribl-inline]')._skriblInline.state().state === 'playing'", arg=card)
+        s.pg.evaluate("(q) => { const P = document.querySelector(q + ' [data-skribl-inline]')._skriblInline; P.setLoop(false); P.seek(P.state().totalMs - 120); P.play(); }", card)
+        s.pg.wait_for_selector(card + " .db-end.is-up")
+        s.pg.wait_for_timeout(300)
+        press(s, s.pg.evaluate("(q) => { const b = document.querySelector(q + ' .skribl-inline-full'); b.scrollIntoView({ block: 'center', behavior: 'instant' }); const r = b.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }", card))
+        s.pg.wait_for_function(WORN)
+        s.pg.wait_for_timeout(500)
+        dk = s.pg.evaluate("() => { const r = document.querySelector('.own-ink .db-go').getBoundingClientRect(), l = document.querySelector('.own-line').getBoundingClientRect(); return [r.top - l.top - l.height / 2, innerWidth - r.right, innerHeight - r.bottom]; }")
+        check("...and from a card on Home whose drawing had ended there already, in that corner too", dk[0] > 20 and abs(dk[1] - 22) <= 1 and 12 <= dk[2] <= 60, str(dk))
         s.close()
         s = See(b, owner, **OWNER_PHONE, color_scheme="dark")
         go(s, purple, 1)
@@ -174,7 +196,7 @@ with sync_playwright() as pw:
 
         def shade():      # what is still to come, as it is painted: the deepest of it, in columns of its own
             im = shot(s, box)
-            return [min(sum(im.getpixel((x, y))) / 3 for y in range(im.height)) for x in range(round(im.width * .72), im.width - 24, 9)]
+            return [min(sum(im.getpixel((x, y))) / 3 for y in range(im.height)) for x in range(round(im.width * .56), im.width - 24)]
         rest = shot(s, box)
         xs = [20, rest.width // 4, rest.width // 2 - 20, round(rest.width * .8), rest.width - 20]
         check("the hand's movement is worked out before a finger asks for it", s.pg.evaluate("() => document.querySelector('.own-foot')._skOwn.state().ready"))
@@ -237,12 +259,12 @@ with sync_playwright() as pw:
         s.close()
         rc, _s = post("Recolored", more=demo("recolor"), size=WIDE)
         s = See(b, owner, before=lambda s: s.ctx.add_init_script("matchMedia && 0"), **{**OWNER_PHONE, "reduced_motion": "reduce"})
-        go(s, rc, .97)
-        s.pg.evaluate("() => { const L = document.querySelector('.own-line'), r = L.getBoundingClientRect(); window.EV = (t, f) => L.dispatchEvent(new PointerEvent(t, { bubbles: true, cancelable: true, pointerId: 9, pointerType: 'touch', isPrimary: true, clientX: r.left + f * r.width, clientY: r.top + r.height / 2 })); EV('pointerdown', .97); }")
+        go(s, rc, .6)      # (its three come at .94 to .99 of the way: ahead, and out from under the dot that says where it is)
+        s.pg.evaluate("() => { const L = document.querySelector('.own-line'), r = L.getBoundingClientRect(); window.EV = (t, f) => L.dispatchEvent(new PointerEvent(t, { bubbles: true, cancelable: true, pointerId: 9, pointerType: 'touch', isPrimary: true, clientX: r.left + f * r.width, clientY: r.top + r.height / 2 })); EV('pointerdown', .6); }")
         s.pg.wait_for_timeout(60)
-        two = s.pg.evaluate("""() => { const c = document.querySelector('.own-hand'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, seen = {}; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 250) { const k = [d[i], d[i + 1], d[i + 2]].map((v) => v >> 4).join(); seen[k] = (seen[k] || 0) + 1; }
-          const s = [...document.querySelectorAll('.own-on .rl-scrub')].find((e) => e._skScrub && !e.classList.contains('own-line'))._skScrub; return [s.moments().length, Object.values(seen).filter((n) => n > 60).length]; }""")
-        check("a line that was given a new color is a dot of it, once the line is open; and under Reduce Motion the line is open at once", two[0] >= 1 and two[1] >= 3, f"{two[0]} recolored, {two[1]} colors on the line")
+        two = s.pg.evaluate("""() => { const c = document.querySelector('.own-hand'), L = document.querySelector('.own-line'), k = c.width / (L.clientWidth + 32), s = [...document.querySelectorAll('.own-on .rl-scrub')].find((e) => e._skScrub && !e.classList.contains('own-line'))._skScrub, h = (t) => [1, 3, 5].map((i) => parseInt(t.slice(i, i + 2), 16));
+          return [document.querySelector('.own-foot')._skOwn.state().open, ...s.moments().map((m) => { const d = c.getContext('2d').getImageData(Math.round((m.f * L.clientWidth - 4) * k), 0, Math.round(40 * k), c.height).data, w = h(m.c).map((v, j) => v * .55 + [246, 242, 234][j] * .45); let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 250 && w.every((v, j) => Math.abs(v - d[i + j]) < 10)) n++; return n; })]; }""")
+        check("a line that was given a new color is a dot of it, once the line is open; and under Reduce Motion the line is open at once", two[0] == 1 and len(two) == 4 and all(n >= 20 for n in two[1:]), f"open {two[0]}; how much of each new color is on it, where it was given: {two[1:]}")
         s.close()
 
     @R.part(3)
@@ -378,7 +400,12 @@ with sync_playwright() as pw:
         two = [shot(s, box) for _n in range(3)]
         said = s.pg.evaluate(SAYS)
         check("a Flip going round: a dash for each of its pages, all whole, and nothing running along them", [runs(im) for im in two] == [10, 10, 10] and max(ink(im) for im in two) - min(ink(im) for im in two) <= 2 and said["at"] == "10 pages", f"{[runs(im) for im in two]} {[ink(im) for im in two]} {said['at']}")
-        check("...watched at a speed, with no Fit, since it has no end to fit", said["words"].startswith("watching at 1×"), said["words"])
+        tap(s, ".own-speed")
+        s.pg.wait_for_timeout(200)
+        picks = s.pg.evaluate("() => [...document.querySelectorAll('.own-picks button')].map((e) => e.textContent)")
+        press(s, (200, 200))
+        s.pg.wait_for_timeout(200)
+        check("...watched at a speed, with no Fit, since it has no end to fit", said["words"].startswith("watching at 1×") and len(picks) >= 5 and "Fit" not in picks, f"{said['words']} {picks}")
         hold(s, .65)
         said = s.pg.evaluate(SAYS)
         im = shot(s, box)
@@ -445,6 +472,11 @@ with sync_playwright() as pw:
         s.pg.wait_for_timeout(500)
         left = s.pg.evaluate("() => [document.getElementById('playerBar').parentElement.id, getComputedStyle(document.getElementById('playerPlayBtn')).backgroundColor, document.querySelectorAll('.own-foot, .own-ink').length, document.activeElement.id, !!document.querySelector('#playerBar .rl-scrub').getClientRects().length]")
         check("...and leaving puts its bar back under the drawing, as it was, the focus on the way in", left == [*under, 0, "playerFullBtn", True], f"{under} then {left}")
+        MOVES = "async (q) => { const at = () => parseFloat(document.querySelector(q).style.left || document.querySelector(q).style.width) || 0, a = at(); await new Promise((ok) => setTimeout(ok, 700)); return [a, at()]; }"
+        s.pg.evaluate("() => { const e = document.getElementById('playerPlayBtn'); if (e.getAttribute('aria-label') === 'Play') e.click(); }")
+        s.pg.wait_for_timeout(150)
+        m = s.pg.evaluate(MOVES, "#playerBar .rl-head")
+        check("...and its own line goes with the drawing again", m[1] > m[0] + .5, str(m))
         s.close()
         for name, where, play, cv in (("the Pad", "/skribl-pad", "() => playBtn.click()", "#canvas"), ("Flip", "/flip", "() => playBtn.click()", "#pad")):
             s = See(b, owner, **OWNER_PHONE)
@@ -481,6 +513,18 @@ with sync_playwright() as pw:
             s.pg.wait_for_timeout(450)
             left = s.pg.evaluate("() => [document.querySelectorAll('.own-foot, .own-ink, .watch-band').length, document.activeElement.className.split(' ')[0]]")
             check(f"{name}: leaving puts everything back", left == [0, "full-btn"], str(left))
+            if where == "/flip":
+                s.pg.evaluate("() => { if (!playing) play(); pausePlay(); scrubToPage(8); }")
+                f0 = s.pg.evaluate("() => [idx, document.querySelector('#flipProgressFill').style.width]")
+                s.pg.evaluate("(q) => { const c = document.querySelector(q), y = c.getBoundingClientRect().top + 120, ev = (t, x) => c.dispatchEvent(new PointerEvent(t, { bubbles: true, cancelable: true, pointerId: 4, pointerType: 'touch', isPrimary: true, clientX: x, clientY: y })); ev('pointerdown', 240); for (let x = 232; x > 150; x -= 8) ev('pointermove', x); ev('pointerup', 150); }", cv)
+                s.pg.wait_for_timeout(200)
+                f1 = s.pg.evaluate("() => [idx, document.querySelector('#flipProgressFill').style.width]")
+                check("Flip: and a finger across the page turns its pages again, its own line with them", f0[0] != f1[0] and f0[1] != f1[1], f"{f0} then {f1}")
+            else:
+                s.pg.evaluate("() => { if (!playing) playBtn.click(); }")
+                s.pg.wait_for_timeout(200)
+                m = s.pg.evaluate(MOVES, "#playScrub .rl-head")
+                check("the Pad: and its own line goes with the drawing again", m[1] > m[0] + .5, str(m))
             s.close()
 
     @R.part(8)
@@ -513,6 +557,10 @@ with sync_playwright() as pw:
             v, ink = s.pg.evaluate(SEEN), rgb(s.pg.evaluate(INKS)[1])
             at = {q: reads(s, q) for q in (".own-foot .own-words", ".own-ink .fb-who b")}
             check(f"{way}: they are there, and it is all back, and reads on what has come" + (", in the night's own light" if way == "evening" else ""), v == [1, 1, 1, 1] and all(t[0] >= 4.5 and t[1] > 40 for t in at.values()) and s.pg.evaluate(SAYS)["words"].startswith("Written in") and (way == "ink" or contrast(ink, (0, 0, 0)) > 14), f"{v} {ink} {at}")
+            took, im = s.pg.evaluate("() => { const t = document.querySelector('.own-foot')._skOwn.state().tones; return [t.head.paper, t.foot.paper]; }"), shot(s)
+            mid_ = lambda box: [sorted(v)[len(v) // 2] for v in zip(*im.crop(box).getdata())]      # noqa: E731
+            lies = [mid_((im.width // 3, 0, im.width * 2 // 3, 120)), mid_((im.width // 4, im.height - 170, im.width // 2, im.height))]
+            check(f"{way}: what it takes the paper to be is what is painted there, at the top and at the foot", all(abs(i - j) <= 14 for a_, b_ in zip(took, lies) for i, j in zip(a_, b_)), f"took {took}, painted {lies}")
             press(s, s.pg.evaluate(NAME)[:2])
             s.pg.wait_for_function("() => !!document.querySelector('.own-ink .skribl-lift.is-way')")
             s.pg.wait_for_function("() => !document.querySelector('.own-ink .skribl-lift')")

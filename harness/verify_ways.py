@@ -252,7 +252,7 @@ with sync_playwright() as pw:
         check("in full screen the sky goes on over the paper's edges to the screen's, behind it, with no edge between the two", none is None and z and all(z["whole"]) and min(z["room"]) > 40 and z["under_it"] and gap(z["over"]) <= 5 and gap(z["under"]) <= 5 and sum(z["head"]) < sum(z["foot"]) < 330, json.dumps(z))
         s.pg.locator(".skribl-post-stage").tap(position={"x": 200, "y": 40})
         s.pg.wait_for_timeout(700)
-        tone = s.run("() => { const st = E.closest('.skribl-post-stage'), v = (q) => { const e = st.querySelector(q); return e && getComputedStyle(e).color; }; return [getComputedStyle(st).backgroundColor, v('.rl-drawn') || v('.player-time span')]; }")
+        tone = s.run("() => { const st = E.closest('.skribl-post-stage'), v = (q) => { const e = st.querySelector(q); return e && getComputedStyle(e).color; }; return [getComputedStyle(st).backgroundColor, v('.own-words')]; }")
         check("...and what stands on it reads there: its words are light", contrast(rgb(tone[1]), rgb(tone[0])) >= 4.5 and sum(rgb(tone[1])) > 500, json.dumps(tone))
         s.run("() => E.dispatchEvent(new CustomEvent('skribl:leavefull', { bubbles: true }))")
         s.until("!E.classList.contains('is-immersive')")
@@ -364,7 +364,7 @@ with sync_playwright() as pw:
         im = Image.open(io.BytesIO(s.pg.screenshot())).convert("RGB")
         r = s.run("() => { const r = W.box.getBoundingClientRect(); return [r.top * devicePixelRatio, r.bottom * devicePixelRatio]; }")
         seam = [max(abs(p - q) for p, q in zip(im.getpixel((4, round(y) - 4)), im.getpixel((4, round(y) + 4)))) for y in r]
-        tone = s.run("() => [getComputedStyle(E).backgroundColor, getComputedStyle([...document.querySelectorAll('#playerBar .rl-drawn')].find((e) => e.getClientRects().length)).color]")
+        tone = s.run("() => [getComputedStyle(E).backgroundColor, getComputedStyle(document.querySelector('#playerBar .own-words')).color]")
         check("in a link's own full screen the night goes to the edges of the glass, with no edge at the paper's, and what stands on it reads", light(im) < 70 and r[0] > 60 and max(seam) <= 6 and contrast(rgb(tone[1]), rgb(tone[0])) >= 4.5, json.dumps([light(im), r, seam, tone]))
         s.pg.evaluate("() => { const b = document.getElementById('playerFullExit'); (b && b.getClientRects().length ? b : [...document.querySelectorAll('button')].find((b) => /exit|leave|close/i.test(b.getAttribute('aria-label') || '') && b.getClientRects().length)).click(); }")
         s.until("!E.classList.contains('is-immersive-page') && !document.fullscreenElement && !T.hidden")

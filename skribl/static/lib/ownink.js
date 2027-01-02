@@ -59,26 +59,24 @@
       const a = k * Math.cos(h), b = k * Math.sin(h), l = Math.pow(L + 0.3963377774 * a + 0.2158037573 * b, 3),
         m = Math.pow(L - 0.1055613458 * a - 0.0638541728 * b, 3), s = Math.pow(L - 0.0894841775 * a - 1.291485548 * b, 3),
         v = [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s, -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s];
-      if (k <= 0 || v.every((x) => x > -0.0005 && x < 1.0005)) return [v.map((x) => { x = clamp(x, 0, 1); return 255 * (x <= 0.0031308 ? 12.92 * x : 1.055 * Math.pow(x, 1 / 2.4) - 0.055); }), Math.max(0, k)];
+      if (k <= 0 || v.every((x) => x > -0.0005 && x < 1.0005)) return v.map((x) => { x = clamp(x, 0, 1); return 255 * (x <= 0.0031308 ? 12.92 * x : 1.055 * Math.pow(x, 1 / 2.4) - 0.055); });
     }
   }
   /* WHOSE INK. The drawing's commonest that can be read on its paper (4.8 to 1 on it bare, so 4.5 where a
-   * drawing lies faint under its words), a little deeper or paler if that is all it wants; where that would
-   * take the color out of it (a yellow goes to mud), the next one; and where none will do, the commonest
-   * one's color taken right down, or right up. */
-  const READS = 4.8;
+   * drawing lies faint under its words), made a little deeper or paler if that is all it wants. A LITTLE:
+   * a yellow taken down as far as white paper needs is mud, so then it is the next one; and where none will
+   * do, the commonest one's color taken right down, or right up, as far as it has to go to be read. */
+  const READS = 4.8, LITTLE = 0.15;
   function inkOn(paper, inks) {
-    const light = lum(paper) > 0.18;
+    const light = lum(paper) > 0.18, step = light ? -0.01 : 0.01;
     for (const c of inks) {
       if (reads(c, paper) >= READS) return c;
       const [L, C, h] = lch(c);
-      for (let d = 0.01; d <= 0.15; d += 0.01) {
-        const [v, k] = back(clamp(L + (light ? -d : d), 0, 1), C, h);
-        if (reads(v, paper) >= READS) { if (k > C * 0.62) return v; break; }
-      }
+      for (let d = step; Math.abs(d) <= LITTLE; d += step) { const v = back(clamp(L + d, 0, 1), C, h); if (reads(v, paper) >= READS) return v; }
     }
     const [, C, h] = lch(inks[0] || [31, 27, 46]);
-    return back(light ? 0.27 : 0.94, Math.min(C, 0.05), h)[0];
+    for (let L = light ? 0.27 : 0.94; L > 0 && L < 1; L += step) { const v = back(L, Math.min(C, 0.05), h); if (reads(v, paper) >= READS) return v; }
+    return light ? [0, 0, 0] : [255, 255, 255];
   }
 
   /* ---- the hand's own movement, pulled out along the line ---------------------------------------- */
@@ -276,7 +274,7 @@
         const all = []; for (let i = 0; i < s.d.length; i += 20) all.push([s.d[i], s.d[i + 1], s.d[i + 2]]);
         all.sort((a, b) => lum(a) - lum(b));
         const mean = (v) => v.reduce((t, c) => c.map((z, i) => t[i] + z / v.length), [0, 0, 0]), lo = lch(mean(all.slice(0, Math.max(1, all.length * 0.04 | 0)))), hi = lch(mean(all.slice(all.length * 0.955 | 0)));
-        const A = back(Math.max(0.93, hi[0]), Math.min(hi[1], 0.075), hi[2])[0], B = back(Math.min(0.26, lo[0]), Math.min(lo[1], 0.06), lo[2])[0];
+        const A = back(Math.max(0.93, hi[0]), Math.min(hi[1], 0.075), hi[2]), B = back(Math.min(0.26, lo[0]), Math.min(lo[1], 0.06), lo[2]);
         ink = reads(A, mid) >= reads(B, mid) ? A : B; far = ink === A ? B : A;
       }
       for (const e of els) {
@@ -321,8 +319,8 @@
     }
     // Too little room for all the words: the numbers stay, and "watching at" goes.
     function room() { foot.classList.remove('short'); if (words.scrollWidth + at.offsetWidth + 12 > foot.clientWidth - 2 * (foot.classList.contains('wide') ? 40 : 22)) foot.classList.add('short'); }
-    /* WORKED OUT ONCE FOR A WIDTH, AND BEFORE A FINGER ASKS FOR IT: as the whole screen is being laid out, or in an idle
-     * moment where the drawing was still on its way. At the touch itself the line would wait for it (a tenth of a second on a slow phone). */
+    /* WORKED OUT ONCE FOR A WIDTH, AND BEFORE A FINGER ASKS FOR IT, in an idle moment: at the touch itself the line would
+     * wait for it (a tenth of a second on a slow phone). */
     function hands() {
       if (lay) return lay;
       const p = pages(), sorted = (v) => v.filter((e) => !e.rc && isFinite(e.x) && isFinite(e.y));
@@ -505,17 +503,16 @@
     const mo = new MutationObserver((all) => { if (all.some((m) => !foot.contains(m.target))) sync(); });      // (never to itself: what it writes would call for it again, for ever)
     mo.observe(bar, { attributes: true, subtree: true, childList: true, attributeFilter: ['aria-label', 'aria-pressed', 'hidden'] });
     /* WHILE A SKY OR A TIDE GOES OVER THE SCREEN (a drawing's words coming that way: lib/signedname.js) what stands round it
-     * steps aside, and is there again in what has come. */
+     * steps aside, and is there again in what has come (whose own words are another line, so it is read again: fresh, above). */
     const mw = new MutationObserver((all) => {
       if (all.every((m) => foot.contains(m.target) || m.type === 'attributes' && m.target === wrap)) return;
       const going = !!wrap.querySelector('.is-way');
       if (going !== wrap.classList.contains('own-way')) wrap.classList.toggle('own-way', going);
-      if (!going) soon();
     });
     mw.observe(wrap, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
     const ro = new ResizeObserver(size);
     ro.observe(wrap);
-    sync(); size(); look(); if (S && LW) hands();
+    sync(); size(); look();
     if (had) { try { go.focus({ preventScroll: true }); } catch (e) { /* not to be had */ } }
 
     const me = {

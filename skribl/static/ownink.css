@@ -74,8 +74,9 @@
 .own-ink .fb-who span { margin-top: -6px; font-size: 14px; line-height: 19px; }
 
 /* DRAW BACK, where a host raises it at the end: off the drawing, in the corner the marks leave free, all
-   ink, its words in the paper's color. */
-.own-ink .skribl-inline.is-immersive .db-end.db-end { position: fixed; inset: auto 22px calc(16px + env(safe-area-inset-bottom, 0px)) auto; z-index: 4; width: auto; margin: 0; padding: 0; justify-content: flex-end; }
+   ink, its words in the paper's color. (Over what its host measured for it from the old band, which is
+   written on it: social/static/posts.js.) */
+.own-ink .skribl-inline.is-immersive .db-end.db-end { position: fixed; inset: auto 22px calc(16px + env(safe-area-inset-bottom, 0px)) auto !important; z-index: 4; width: auto; margin: 0; padding: 0; justify-content: flex-end; }
 .own-ink .skribl-inline.is-immersive .db-end .db-go.db-go { height: 40px; min-height: 0; padding: 0 17px 0 13px; border: 0; border-radius: 20px; color: var(--own-on); background: var(--own-ink); box-shadow: 0 0 0 3px var(--own-gap); font-size: 15px; font-weight: 650; }
 .own-ink .skribl-inline.is-immersive .db-end .db-go .db-line { stroke: currentColor; }
 
@@ -101,6 +102,6 @@
 .own-wide.own-ink .fb-who { top: 24px; left: 36px; }
 .own-wide.own-ink .fb-who b { font-size: 19px; line-height: 25px; }
 .own-wide.own-ink .fb-who span { font-size: 15px; }
-.own-wide.own-ink .skribl-inline.is-immersive .db-end.db-end { inset: auto 40px 28px auto; }
+.own-wide.own-ink .skribl-inline.is-immersive .db-end.db-end { inset: auto 40px 28px auto !important; }
 @media (prefers-reduced-motion: reduce) { .own-foot :is(.own-at, .own-words, .own-row, .own-sound), .own-ink :is(.full-exit, .fb-who) { transition: none; } }
 @media (forced-colors: active) { .own-foot, .own-ink :is(.full-exit, .fb-who) { forced-color-adjust: none; } }
