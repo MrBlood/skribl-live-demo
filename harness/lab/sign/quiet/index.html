@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The quiet player</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+html,body{height:100%;margin:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{font:15px/1.3 -apple-system,"Segoe UI",Inter,system-ui,sans-serif;-webkit-user-select:none;user-select:none;background:#14111c}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible,[role=slider]:focus-visible{outline:2px solid currentColor;outline-offset:2px;border-radius:12px}
+#all{height:100%;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain}
+.one{position:relative;height:100%;max-width:480px;margin-inline:auto;scroll-snap-align:start;scroll-snap-stop:always;background:var(--paper);color:var(--deep);display:flex;flex-direction:column;overflow:hidden}
+.top{flex:none;padding:18px 22px 0;display:flex;justify-content:space-between;align-items:flex-start}
+.top b{display:block;font-size:17px;font-weight:650;letter-spacing:-.01em}
+.top span{font-size:14px}
+.pic{position:relative;flex:1}
+.pic canvas{position:absolute;inset:0;width:100%;height:100%}
+.line{flex:none;position:relative;height:66px;margin:0 22px;touch-action:none;cursor:pointer}
+.line canvas{position:absolute;left:-14px;top:0;width:calc(100% + 28px);height:100%;pointer-events:none}
+.say{flex:none;display:flex;align-items:center;justify-content:space-between;height:44px;margin:-20px 22px 0;font-size:14px;font-variant-numeric:tabular-nums}
+.say .sp{height:44px;font-size:15px;padding:0 6px}
+.say .sp b{font-weight:700}
+.row{flex:none;display:flex;align-items:center;justify-content:center;gap:16px;padding:0 0 20px}
+.row button,.top button{width:48px;height:48px;display:grid;place-items:center;position:relative}
+.row svg,.top svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.row .go{width:60px}
+.row .go svg{width:38px;height:38px;fill:currentColor;stroke:none}
+.top button{margin:-10px -12px 0 0}
+.lo[aria-pressed=false],.so[aria-pressed=false]{opacity:.5}
+.soft{transition:opacity .45s}
+.rests .soft{opacity:0}
+.rests .soft :is(button,.line){pointer-events:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="all"></div>
+<template id="t"><section class="one">
+<div class="top soft"><div><b></b><span></span></div><button class="x" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
+<div class="pic"><canvas></canvas></div>
+<div class="line soft" role="slider" tabindex="0" aria-label="Where you are in the drawing" aria-valuemin="0" aria-valuemax="100"><canvas></canvas></div>
+<div class="say soft"><span class="now">0:00</span><button class="sp" aria-label="Speed"></button><span class="end"></span></div>
+<div class="row soft">
+<button class="re" aria-label="From the start"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.750 9.750 0 0 0-6.740 2.740L3 8"/><path d="M3 3v5h5"/></svg></button>
+<button class="lo" aria-label="Again and again" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M12 12c-2-2.670-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.330 6-4Zm0 0c2 2.670 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.330-6 4Z"/></svg></button>
+<button class="go" aria-label="Pause"><svg viewBox="0 0 38 38"><g class="pa"><rect x="9.500" y="7" width="6.500" height="24" rx="2.200"/><rect x="22" y="7" width="6.500" height="24" rx="2.200"/></g><path class="pl" d="M11 8.200v21.600c0 1.700 1.800 2.700 3.200 1.800l17-10.800c1.300-.8 1.300-2.800 0-3.600l-17-10.800c-1.400-.9-3.200.1-3.200 1.800Z"/></svg></button>
+<button class="so" aria-label="Sound" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M11 5 6.500 9H3v6h3.500L11 19V5Z"/><path d="m16 9.500 5 5m0-5-5 5"/></svg></button>
+<button class="ex" aria-label="Out of the whole screen"><svg viewBox="0 0 24 24"><path d="M9 3v4a2 2 0 0 1-2 2H3m18 0h-4a2 2 0 0 1-2-2V3M3 15h4a2 2 0 0 1 2 2v4m6 0v-4a2 2 0 0 1 2-2h4"/></svg></button>
+</div></section></template>
+<script src="drawings.js"></script>
+<script>
+{
+const A = window.DRAWINGS, box = document.getElementById('all'), still = matchMedia('(prefers-reduced-motion: reduce)').matches, RATES = [.5, 1, 2, 4, 8], N = 1000;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), dpr = Math.min(3, devicePixelRatio || 1);
+let on = null, last = 0, rate = 1, loop = true;
+const clock = (ms, T) => { const q = ms >= T ? Math.round(T / 1000) : Math.min(Math.round(T / 1000), Math.floor(ms / 1000)); return Math.floor(q / 60) + ':' + String(q % 60).padStart(2, '0'); };
+function sheet(cv, w, h) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); return g; }
+/* The hand's own movement, pulled out along a line: how far each moment swings from it, and how thick it is there. */
+function sign(d) {
+  const P = d.P, T = d.T, X = [], Y = [], O = []; let j = 0;
+  for (let i = 0; i < N; i++) { const q = i / (N - 1) * T; while (j < P.length - 2 && P[j + 1].t < q) j++; const a = P[j], b = P[j + 1], u = clamp((q - a.t) / ((b.t - a.t) || 1), 0, 1); X.push(a.x + (b.x - a.x) * u); Y.push(a.y + (b.y - a.y) * u); O.push(b.a ? .35 : 1); }
+  const even = (v, r) => { const c = [0]; v.forEach((x) => c.push(c[c.length - 1] + x)); return v.map((_, i) => { const lo = Math.max(0, i - r), hi = Math.min(v.length, i + r + 1); return (c[hi] - c[lo]) / (hi - lo); }); };
+  const wave = (v, amp) => { const s = even(even(v, 3), 3), mid = even(s, 30), e = s.map((x, i) => x - mid[i]), big = even(e.map(Math.abs), 70), m = big.slice().sort((a, b) => a - b)[Math.floor(N * .8)] || 1; return e.map((x, i) => clamp(x / (.55 * big[i] + .45 * m + 1e-6) * .62, -1.9, 1.9) * amp); };
+  const ax = wave(X, 8), ay = wave(Y, 11), sp = even(X.map((_, i) => Math.hypot(X[Math.min(N - 1, i + 1)] - X[i], Y[Math.min(N - 1, i + 1)] - Y[i])), 5), top = sp.slice().sort((a, b) => a - b)[Math.floor(N * .9)] || 1, th = even(sp.map((s, i) => (3.3 - 1.9 * Math.min(1, s / top)) * (.5 + .5 * O[i])), 6);
+  return ax.map((x, i) => { const e = Math.min(1, i / 40, (N - 1 - i) / 40); return [x * e, ay[i] * e, th[i]]; });
+}
+function make(d, n) {
+  const el = document.getElementById('t').content.firstElementChild.cloneNode(true), $ = (q) => el.querySelector(q), s = { d, el, n, t: 0, playing: !still, open: 0, want: 0, rest: 0, quiet: 0, drawn: 0, W: 0, H: 0, LW: 0 };
+  d.P = []; d.strokes.forEach((k) => { for (let i = 0; i < k.p.length; i += 4) d.P.push({ x: k.p[i], y: k.p[i + 1], w: k.p[i + 2], t: k.p[i + 3], c: k.c, a: i === 0 }); });
+  el.style.setProperty('--paper', d.paper); el.style.setProperty('--deep', d.deep); $('.top b').textContent = d.name; $('.top span').textContent = 'Mr. Bloob'; $('.end').textContent = clock(d.T, d.T);
+  const pic = $('.pic canvas'), cv = $('.line canvas'); let gP, gL, S = null, fit, shown = '';
+  const upto = (ms) => { let a = 0, b = d.P.length; while (a < b) { const m = (a + b) >> 1; if (d.P[m].t <= ms) a = m + 1; else b = m; } return a; };
+  function lay(from, to) { gP.lineCap = gP.lineJoin = 'round'; for (let i = Math.max(0, from); i < to; i++) { const p = d.P[i], x = p.x * fit.k + fit.x, y = p.y * fit.k + fit.y; if (p.a) { gP.fillStyle = p.c; gP.beginPath(); gP.arc(x, y, p.w * fit.k / 2, 0, 7); gP.fill(); continue; } const q = d.P[i - 1]; gP.strokeStyle = p.c; gP.lineWidth = Math.max(.6, (p.w + q.w) / 2 * fit.k); gP.beginPath(); gP.moveTo(q.x * fit.k + fit.x, q.y * fit.k + fit.y); gP.lineTo(x, y); gP.stroke(); } }
+  s.size = () => {
+    s.W = $('.pic').clientWidth; s.H = $('.pic').clientHeight; s.LW = $('.line').clientWidth; gP = sheet(pic, s.W, s.H); gL = sheet(cv, s.LW + 28, 66); S = S || sign(d);
+    const [a, b, c, e] = d.box, k = Math.min((s.W - 56) / (c - a), (s.H - 44) / (e - b)); fit = { k, x: (s.W - (c - a) * k) / 2 - a * k, y: (s.H - (e - b) * k) / 2 - b * k }; s.drawn = 0; shown = ''; s.show();
+  };
+  function line(k) {
+    const o = s.open, w = s.LW, at = k * (N - 1), i = Math.floor(at), m = 33, px = (j) => 14 + j / (N - 1) * w + S[j][0] * o, py = (j) => m + S[j][1] * o;
+    gL.clearRect(0, 0, w + 28, 66); gL.lineCap = 'round'; gL.strokeStyle = gL.fillStyle = d.deep;
+    const rule = (from, to, al) => { gL.globalAlpha = al; if (o < .004) { gL.lineWidth = 2; gL.beginPath(); gL.moveTo(px(from), m); gL.lineTo(px(to), m); gL.stroke(); } else { for (let j = from + 1; j <= to; j++) { gL.lineWidth = Math.max(.6, 2 + ((S[j][2] * (al < 1 ? .7 : 1)) - 2) * o); gL.beginPath(); gL.moveTo(px(j - 1), py(j - 1)); gL.lineTo(px(j), py(j)); gL.stroke(); } } };
+    gL.globalAlpha = 1; if (i < N - 1) rule(i, N - 1, .3); if (i > 0) rule(0, i, 1); gL.globalAlpha = 1; gL.beginPath(); gL.arc(px(i), py(i), 5.5 + 2.5 * o, 0, 7); gL.fill();
+  }
+  s.show = () => {
+    if (!gP) return; const k = clamp(s.t / d.T, 0, 1), m = upto(s.t); if (m < s.drawn || !s.drawn) { gP.clearRect(0, 0, s.W, s.H); s.drawn = 0; } if (m > s.drawn) { lay(s.drawn, m); s.drawn = m; }
+    line(k); const c = clock(s.t, d.T); if (c !== shown) { $('.now').textContent = shown = c; $('.line').setAttribute('aria-valuenow', Math.round(k * 100)); $('.line').setAttribute('aria-valuetext', c); }
+  };
+  s.face = () => { $('.pa').style.display = s.playing ? '' : 'none'; $('.pl').style.display = s.playing ? 'none' : ''; $('.go').setAttribute('aria-label', s.playing ? 'Pause' : 'Play'); $('.sp').innerHTML = 'Drawn in ' + Math.round(d.T / 1000) + ' sec · <b>' + (rate === .5 ? '½' : rate) + '×</b>'; $('.lo').setAttribute('aria-pressed', loop); };
+  s.wake = () => { s.quiet = performance.now(); el.classList.remove('rests'); };
+  s.toggle = () => { if (s.t >= d.T) { s.t = 0; s.drawn = 0; s.playing = true; } else s.playing = !s.playing; s.wake(); s.face(); s.show(); };
+  const L = $('.line'); let id = null;
+  const go = (e) => { const r = L.getBoundingClientRect(); s.t = clamp((e.clientX - r.left) / r.width, 0, 1) * d.T; s.rest = performance.now(); s.show(); };
+  L.addEventListener('pointerdown', (e) => { if (!e.isPrimary) return; id = e.pointerId; try { L.setPointerCapture(id); } catch (_) {} s.held = true; s.want = 1; s.wake(); go(e); e.preventDefault(); });
+  L.addEventListener('pointermove', (e) => { if (e.pointerId === id) { s.wake(); go(e); } });
+  const up = (e) => { if (e.pointerId !== id) return; id = null; s.held = false; s.want = 0; s.wake(); }; L.addEventListener('pointerup', up); L.addEventListener('pointercancel', up);
+  L.addEventListener('keydown', (e) => { const v = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]; if (v) { e.preventDefault(); e.stopPropagation(); s.t = clamp(s.t + v * d.T / 20, 0, d.T); s.wake(); s.show(); } });
+  $('.pic').onclick = s.toggle; $('.go').onclick = s.toggle;
+  $('.re').onclick = () => { s.t = 0; s.drawn = 0; s.playing = true; s.wake(); s.face(); s.show(); };
+  $('.lo').onclick = () => { loop = !loop; s.wake(); s.face(); }; $('.sp').onclick = () => { rate = RATES[(RATES.indexOf(rate) + 1) % RATES.length]; s.wake(); s.face(); };
+  $('.so').onclick = (e) => { const b = e.currentTarget; b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); s.wake(); }; $('.x').onclick = $('.ex').onclick = () => box.scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' });
+  s.face(); return s;
+}
+const all = A.map(make); all.forEach((s) => box.append(s.el));
+const seen = new IntersectionObserver((es) => es.forEach((e) => { const s = all.find((x) => x.el === e.target); if (e.isIntersecting && e.intersectionRatio > .6 && on !== s) { on = s; if (!s.W) s.size(); s.t = 0; s.drawn = 0; s.playing = !still; s.wake(); s.face(); s.show(); } }), { root: box, threshold: [.61] }); all.forEach((s) => seen.observe(s.el));
+function frame(now) {
+  const dt = Math.min(60, now - (last || now)); last = now; const s = on;
+  if (s) {
+    let dirty = false; if (s.open !== s.want) { s.open = still ? s.want : s.open + (s.want - s.open) * (1 - Math.exp(-dt / (s.want ? 70 : 110))); if (Math.abs(s.open - s.want) < .004) s.open = s.want; dirty = true; }
+    if (s.playing && !s.held) { if (s.t < s.d.T) { s.t = Math.min(s.d.T, s.t + dt * rate); dirty = true; if (s.t >= s.d.T) { s.rest = now; s.wake(); if (!loop) { s.playing = false; s.face(); } } } else if (now - s.rest > 1600) { s.t = 0; s.drawn = 0; dirty = true; } }
+    if (dirty) s.show(); if (s.playing && !s.held && s.t < s.d.T && now - s.quiet > 3200) s.el.classList.add('rests');
+  }
+  requestAnimationFrame(frame);
+}
+let wait; new ResizeObserver(() => { clearTimeout(wait); wait = setTimeout(() => all.forEach((s) => { if (s.W) s.size(); }), 80); }).observe(box);
+window.DEMO = { all, state: () => on && ({ n: on.n, t: Math.round(on.t), T: on.d.T, k: on.t / on.d.T, playing: on.playing, open: +on.open.toFixed(3), rests: on.el.classList.contains('rests'), rate }) };
+requestAnimationFrame(frame);
+const ask = new URLSearchParams(location.search);      // (?n=3&at=.6&open=1: a drawing, a moment and its line opened, held still, for a picture)
+if (ask.has('n')) { const s = all[+ask.get('n') || 0]; box.scrollTo({ top: s.el.offsetTop, behavior: 'instant' }); setTimeout(() => { s.playing = false; s.face(); s.t = s.d.T * (+ask.get('at') || 0); s.want = s.open = +ask.get('open') || 0; s.wake(); s.show(); }, 500); }
+}
+</script>
+</body>
+</html>

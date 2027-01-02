@@ -8,3 +8,9 @@ FUTURE.md 6bt has what the owner said and what a quiet one has to answer.
 - `make/loops.py`: the line, in Python, with a ribbon for a still. `make/sig.py`, `make/build2.py`: the three, drawn still (`make/three-drawn.html`).
 - `make/mock.py`, `make/shots.py`: a site of stand-ins with a post in full screen, today's and with the light taken off it. `make/own.py`: the light taken off a picture the owner sent, so that only it changes. THEIR PICTURE AND THEIR DRAWING ARE NOT HERE: this is a public branch. They are in the private page "Light around the words".
 - An iPhone's picture is Display P3: make it sRGB before a color is read off it.
+
+## The quiet one: a first draft (Jan 1, 7:35 PM). THE OWNER HAS NOT SEEN IT
+
+- `quiet/index.html`, `quiet/drawings.js`: ten drawings, each on a paper of its own, in full screen one after the other (swipe up). Words, line and buttons in the drawing's own ink; the line is plain and thin, and opens into the hand's own movement under a finger; let go, it closes; left alone while it plays, all of it steps back; a tap on the drawing waits and brings it back. `?n=3&at=.6&open=1` holds one still.
+- `press_quiet.py [webkit|chromium]`, `[webkit-quiet]` and `[iphone-quiet]` in a commit's message. `make/data10.py` makes the ten, `make/lookq.py` pictures them.
+- NOT IN IT YET, and FUTURE.md 6bt says what each asks: today's player beside it on a real post; a computer; a Flip; a photo, or a paper with a pattern; an hour's drawing; where the ink comes from when a drawing has many; a gap where lines run under the words; sound and the way out are drawn and do nothing of their own.
