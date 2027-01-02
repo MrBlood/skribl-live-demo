@@ -1818,7 +1818,12 @@ function beginRecording(continueTake) {
     // Fresh Skribl: snapshot whatever is already on the canvas as the static
     // base image, and start the stroke list empty. Any unrecorded ink is now
     // baked into the base, so history states can go pixel-less again.
-    preRecordSnapshot = drawingPixels().toDataURL();
+    // NOTHING ON IT, NO PICTURE OF IT (Jan 1). A blank one had gone with every
+    // drawing since the first: made while the first line waited under the
+    // finger, in every save and every post, and unpacked again before an Undo
+    // or a replay could begin. (A base that is there is asked too: undone to
+    // nothing, a draft's own can still be on the canvas, with no content said.)
+    preRecordSnapshot = hasContent || unrecordedInk || preRecordSnapshot ? drawingPixels().toDataURL() : null;
     unrecordedInk = false;
     strokes = []; strokeGroups = []; recolors = [];   // their lines are base now
     if (musicFollow) musicFollow = { ...musicFollow, marks: null };   // ...the ones put somewhere in its song too
