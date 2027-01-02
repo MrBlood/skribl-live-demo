@@ -15,8 +15,9 @@
       leaving, two changes at once, two songs changed for each other, the last two drawings that have one, a sweep; and a change that names its song on a hundred pages.
   11. FROM BEFORE: a drawing with its song inside has it moved the first time it is played, and is handed out the same; where the database refuses, it is played as it is.
   12. ...TWO AT ONCE: two people play one; its maker changes it, or takes it back, as somebody plays it.
-  13. THE REST of them, a few at a time, for whoever runs the site.
-  14. THE ROOM CARD'S BUTTON, in a browser: how it goes, stopped and gone on with, and the room given back.
+  13. THE REST of them, a few at a time, for whoever runs the site: whoever may see them, and an earlier version that is kept for a draw-back on it.
+  14. THE ROOM CARD'S BUTTON, in a browser: how it goes, stopped and gone on with, one that can't be moved, a page left open too long; and the room given back, or still to give.
+  15. THE ROOM ITSELF: a few drawings at a time, each the same to the letter after it, with nobody made to wait; and how much of it is said to be empty.
 
 A site of its own (harness/namesite.py). SONGSONCE_ONLY=<n>[,<m>] runs those parts.
 """
@@ -30,7 +31,7 @@ import struct
 import threading
 import time
 
-os.environ["SKRIBL_SONGS_ONCE"] = "1"
+os.environ.pop("SKRIBL_SONGS_ONCE", None)      # (as it is where nobody says anything: on, and part 1 is red where it isn't)
 
 from namesite import (app, Asks, BASE, db, drawing, juno, line, OWN, owner, person, photo, Rows, sa, VIOLET, WIDE)  # noqa: E402
 import skribl.storage as storage  # noqa: E402
@@ -71,6 +72,11 @@ def with_song(raw, kind="audio/wav", words="With a song", who=juno, **kw):
 def one(sql, **k):
     with OWN.connect() as c:
         return c.execute(sql, tuple(k.values())).fetchone()
+
+
+def rows(sql, *a):
+    with OWN.connect() as c:
+        return c.execute(sql, a).fetchall()
 
 
 def sid_of(pid):
@@ -677,9 +683,17 @@ def planted(raw, change):
     return pid
 
 
+def moved_all():
+    """Whatever other parts left inside a drawing, moved."""
+    from skribl import put_songs_away
+    with app.test_request_context("/", base_url=BASE):
+        return put_songs_away(seconds=60, commit=db.session.commit)
+
+
 @part(11)
 def _():
     from skribl import put_songs_away, read_payload as whole
+    moved_all()
     from skribl.mediameta import STRIPPED
     said = b"Recorded at 14 Elm Street"
     raw = wav("says where", 20_000)
@@ -706,6 +720,28 @@ def _():
           all(h[0] == h[1] and h[0][0] == 200 for h in heard) and [kept(p)[1] for p in (bad, kind)] == [[], []] and all(kept(p)[1] for p in good) and got["moved"] == 3 and got["left"] == 2 and not got["more"], json.dumps([heard, got]))
     for p in (bad, kind):
         Asks(juno).ask(f"/p/{p}/delete", {})
+    # ONE OF ITS SONGS WHERE SONGS ARE ALREADY, and the same one inside it too: changed once with the switch off, on the way back from this and here again.
+    c = wav("in both")
+    with_song(c)
+
+    def half(p):
+        p["music"] = dict(p["frames"][0]["music"], data="/media/" + name(c))
+    pid = planted(c, half)
+    with app.app_context():
+        row = db.session.execute(sa.select(SkriblPost).where(SkriblPost.public_id == sid_of(pid))).scalar_one()
+        db.session.add(SkriblPostMedia(post_id=row.id, media_key=name(c)))
+        db.session.commit()
+    r = play(pid)
+    doc, keys = kept(pid)
+    check("one that has the song in two places, and in one of them where songs are already, has the other moved as well, and names it once", r.status_code == 200 and "data:audio" not in doc and keys == [name(c)] and r.get_json()["skribl"]["frames"][0]["music"]["data"] == url(c), json.dumps([r.status_code, keys, doc.count("/media/"), "data:audio" in doc]))
+    # WHAT IS COPIED OF A DRAWING, as its song is taken out of it: what changes, and not its points (the reader: a long one took half as much again of the server's memory).
+    points = [{"x": i, "y": i, "t": i} for i in range(50)]
+    was = {"frames": [{"strokes": points, "music": tune(c), "background": {"color": "#fff"}}, {"strokes": points}], "music": tune(c), "kept": {"as": "it is"}}
+    before = json.dumps(was)
+    with app.test_request_context("/", base_url=BASE):
+        now, _k = storage.externalise_payload(was, STORE, _iter_media_items)
+        db.session.rollback()
+    check("a drawing with its song taken out is another, and the one it came from is as it was; its points are the same ones, and not a copy of each", json.dumps(was) == before and now is not was and now["frames"][0]["music"]["data"] == now["music"]["data"] == "/media/" + name(c) and now["frames"][0]["strokes"] is points and now["frames"][1] is was["frames"][1], json.dumps([now["frames"][0]["strokes"] is points, now["music"]["data"]]))
 
 
 @part(12)
@@ -818,6 +854,45 @@ def _():
         db.session.commit()
     check("...and nothing else of that request is any less patient for it", patience == after, json.dumps([patience, after]))
 
+    # A HOST'S OWN TOOL, going over every drawing there is, as somebody saves a change to one: what it read before they were done is not written over what they did.
+    i = wav("gone over")
+    pid = from_before(i, seen=True)
+    old = sid_of(pid)
+    with app.app_context():
+        new = drawing()
+
+    def goes_over():
+        with app.test_request_context("/", base_url=BASE):
+            return storage.backfill_media(STORE, lambda: db.session, _iter_media_items, dry_run=False)["scanned"] > 0
+    r = meanwhile(lambda: replace_post(old, new, author_id=juno[1]), goes_over)
+    left = one("select cast(payload_json as text) from skribl_posts where public_id = ?", p=old)[0]
+    check("a host's own tool going over every drawing waits for a change being saved, and does not write the one before it back", r["said"] is True and json.loads(left) == {} and name(i) not in songs(), json.dumps([r, left[:60], name(i) in songs()]))
+
+    # AN OLDER ONE THAT DOES NOT KNOW ITS OWN COLORS YET, played, and gone before they are written: read, and then its maker is quicker.
+    import skribl.routes as routes
+
+    def as_it_goes(pid, act):
+        sid, was_, said = sid_of(pid), routes.inks_of, {}
+        with OWN.connect() as c:
+            c.execute("update skribl_posts set inks = null where public_id = ?", (sid,))
+
+        def quicker(p):
+            routes.inks_of = was_
+            t = threading.Thread(target=lambda: said.update(they=act()))
+            t.start()
+            t.join(10)
+            return was_(p)
+        routes.inks_of = quicker
+        try:
+            r_ = app.test_client().get(f"/api/skribls/{sid}", base_url=BASE, environ_base={"REMOTE_ADDR": "10.78.0.1"})
+        finally:
+            routes.inks_of = was_
+        return [r_.status_code, said.get("they"), (one("select inks from skribl_posts where public_id = ?", p=sid) or [None])[0]]
+    plain = lambda: Asks(juno).post("/posts", {"words": "From before its colors were kept", "payload": drawing(lines=MINE)})["post"]      # noqa: E731
+    x, y, z = plain(), plain(), plain()
+    got = [as_it_goes(x, lambda: Asks(juno).ask(f"/p/{x}/delete", {}).status_code), as_it_goes(y, lambda: Asks(juno).ask(f"/p/{y}/studio", {}).status_code), as_it_goes(z, lambda: 200)]
+    check("an older drawing that does not know its own colors yet is played in the very moment its maker takes it back, or back to their Studio: whoever pressed Play has it, and nothing has gone wrong; and where nobody does, its colors are kept", got[0] == [200, 200, None] and got[1] == [200, 200, None] and got[2][:2] == [200, 200] and bool(got[2][2]), json.dumps(got))
+
     # SIX PEOPLE, each changing only what is theirs, others playing from addresses of their own, some songs still inside, and the button pressed.
     people = [juno, owner] + [person(h, h.title()) for h in ("ana", "ben", "cleo", "dot")]
     raws = [wav(f"crowd {i}", 200_000) for i in range(4)]
@@ -913,6 +988,25 @@ def _():
             seen.append(sum(name(wav(f"one by one {i}")) in songs() for i in range(4)))      # (as somebody else sees it)
         got = put_songs_away(seconds=60, commit=commit)
     check("...each of them kept before the next is moved, so nobody is made to wait for them all", seen == [1, 2, 3, 4] and got["moved"] == 4 and not got["more"] and all(kept(p)[1] for p in more), json.dumps([seen, got]))
+    # WHOEVER MAY SEE THEM, and the version a draw-back answered, kept whole when its maker changed it since.
+    at = {k: from_before(wav(k)) for k in ("public", "unlisted", "private", "withheld")}
+    for k, p in at.items():
+        with OWN.connect() as c:
+            c.execute("update skribl_posts set visibility = ? where public_id = ?", (k, sid_of(p)))
+    at["answered"] = from_before(wav("answered"))
+    old = sid_of(at["answered"])
+    app.config["SKRIBL_SOCIAL_TWO_HANDS"] = "1"      # (as blooby.app has it: theirs is played from the drawing it answered)
+    try:
+        Asks(owner).post("/posts", {"words": "", "draw_back": at["answered"], "payload": drawing(lines=MINE)})
+    finally:
+        app.config.pop("SKRIBL_SOCIAL_TWO_HANDS")
+    Asks(juno).post(f"/p/{at['answered']}/edit", {"payload": drawing(lines=MINE)})
+    earlier = lambda: one("select cast(payload_json as text) from skribl_posts where public_id = ?", p=old)[0]      # noqa: E731
+    inside = "data:audio" in earlier() and sid_of(at["answered"]) != old
+    with app.test_request_context("/", base_url=BASE):
+        there, got, none = songs_inside(), put_songs_away(seconds=60, commit=db.session.commit), songs_inside()
+    stay = [k for k, p in at.items() if "data:audio" in (earlier() if k == "answered" else kept(p)[0])]
+    check("...whoever may see it: a public one, one by its link, one only its maker has, one taken down; and an earlier version, kept because somebody had drawn back on it", inside and there == 5 and got["moved"] == 5 and none == 0 and stay == [], json.dumps([inside, there, got, none, stay]))
     kinds, STORE._kinds = STORE._kinds, ()
     try:
         with app.test_request_context("/", base_url=BASE):
@@ -925,102 +1019,170 @@ def _():
 @part(14)
 def _():
     from namesite import See, sync_playwright, PHONE
-    from skribl import put_songs_away
-    with app.test_request_context("/", base_url=BASE):
-        put_songs_away(seconds=60, commit=db.session.commit)
+    import social.running as running
+    moved_all()
     plain = Asks(owner).page("/running")
     pids = [from_before(wav(f"room {i % 2}", 400_000)) for i in range(5)]
     here = Asks(owner).page("/running")
-    refused = [Asks(w).ask("/running/songs", {"after": 0}).status_code for w in (juno, None)] + [Asks(juno).c.get("/running", base_url=BASE).status_code, Asks(owner).c.post("/running/songs", json={"after": 0}, base_url=BASE).status_code]
-    odd = [Asks(owner).ask("/running/songs", b).status_code for b in ({"after": "x"}, {"after": True}, {"after": -1}, {"after": 2 ** 40})]
-    check("the Room card has a line for them while there are any, for whoever runs the site and nobody else", "data-songs=" not in plain and "running.js" not in plain and 'data-songs="5"' in here and "5 drawings each hold a copy of their own." in here and refused[0] == 404 and refused[1] in (401, 403, 404) and refused[2:] == [404, 403] and odd == [400] * 4, json.dumps([refused, odd]))
+    refused = [Asks(w).ask("/running/songs", {"after": 0}).status_code for w in (juno, None)] + [Asks(juno).c.get("/running", base_url=BASE).status_code, Asks(owner).c.post("/running/songs", json={"after": 0}, base_url=BASE).status_code] + [Asks(juno).ask("/running/songs", {"tidy": True}).status_code]
+    odd = [Asks(owner).ask("/running/songs", b).status_code for b in ({"after": "x"}, {"after": True}, {"after": -1}, {"after": 2 ** 40}, {"tidy": True, "before": "x"}, {"tidy": True, "before": -1})]
+    check("the Room card has a line for them while there are any, for whoever runs the site and nobody else", "data-songs=" not in plain and "running.js" not in plain and 'data-songs="5"' in here and "5 drawings each hold a copy of their own." in here and refused[0] == 404 and refused[1] in (401, 403, 404) and refused[2:] == [404, 403, 404] and odd == [400] * 6, json.dumps([refused, odd]))
+    bad = planted(wav("odd kind"), lambda p: p["frames"][0]["music"].update(data=url(b"xxxxftyp3gp" + b"x" * 3000, "audio/3gpp")))
+    enough, running.SPARE = running.SPARE, 1_200_000
     with sync_playwright() as pw:
         b = pw.chromium.launch()
         s = See(b, owner, **PHONE)
         s.pg.goto(BASE + "/running")
         said = lambda: s.pg.evaluate("() => ['[data-songs-name]', '[data-songs-meta]', '[data-songs-go]'].map((q) => { const e = document.querySelector(q); return e ? e.textContent : null; })")      # noqa: E731
         whole = lambda: s.pg.evaluate("() => [document.querySelector('[data-room-whole] .key-name').textContent, [...document.querySelectorAll('.room li b')].map((e) => e.textContent)]")      # noqa: E731
-        first, was, asked = said(), whole(), []
+        press = lambda: s.pg.evaluate("() => document.querySelector('[data-songs-go]').click()")      # noqa: E731
+        rests = lambda: s.pg.wait_for_function("() => { const g = document.querySelector('[data-songs-go]'); return !g || !g.hasAttribute('aria-disabled'); }", timeout=40000)      # noqa: E731
+        # ALL THAT IT SAYS, as it says it.
+        s.pg.evaluate("() => { const m = document.querySelector('[data-songs-meta]'); window.SAID = []; new MutationObserver(() => SAID.push(m.textContent)).observe(m, { childList: true, characterData: true, subtree: true }); }")
+        first, asked, answers = said(), [], []
 
         def hear(r):
             asked.append(json.loads(r.request.post_data))
-            if len(asked) == 2:
-                r.abort()
-            elif len(asked) == 1:
-                r.fulfill(json={"ok": True, "moved": 2, "after": 0, "left": 5, "more": True})
-            else:
-                r.continue_()
+            what = answers.pop(0) if answers else None
+            r.continue_() if what is None else r.abort() if what == "lost" else r.fulfill(**what)
         s.pg.route("**/running/songs", hear)
-        s.pg.evaluate("() => document.querySelector('[data-songs-go]').click()")
-        s.pg.wait_for_function("() => /^It stopped/.test(document.querySelector('[data-songs-name]').textContent)")
+        answers[:] = [{"json": {"ok": True, "moved": 2, "after": 0, "left": 6, "more": True}}, "lost"]
+        press()
+        rests()
         stopped = said()
-        s.pg.evaluate("() => document.querySelector('[data-songs-go]').click()")
-        s.pg.wait_for_function("() => !document.querySelector('[data-songs-go]')", timeout=30000)
-        done, now = said(), whole()
+        answers[:] = [{"status": 403, "json": {"error": "stale"}}]
+        press()
+        rests()
+        old = said()
+        check("pressed, it says how it goes; an answer lost on the way, that what was done stays done, and it goes on; and a page that was left open too long is to be opened again, not pressed for ever",
+              first == ["Older songs", "6 drawings each hold a copy of their own.", "Keep once"] and stopped == ["It stopped partway", "What was done stays done. Nothing is lost.", "Go on"] and old == ["It stopped partway", "This page has been open too long. Open it again and go on. Nothing is lost.", None], json.dumps([first, stopped, old, asked]))
         s.pg.reload()
-        after = s.pg.evaluate("() => !!document.querySelector('[data-songs]')")
-        s.close()
-        b.close()
-    check("pressed, it says how it goes; stopped halfway, that nothing is lost, and it goes on; and at the end that every song is kept once, with its room given back", first == ["Older songs", "5 drawings each hold a copy of their own.", "Keep once"] and stopped == ["It stopped with 2 songs moved", "What was moved stays moved. Nothing is lost.", "Go on"] and done[:1] == ["Every song is kept once"] and done[1] in ("The room they left is given back.", "The room they left is used again before the database grows.") and done[2] is None and asked[-1] == {"tidy": True} and not after, json.dumps([first, stopped, done, asked, after]))
-    # AND THE ROOM, LATER: busy in that moment, or the last of the songs moved by plays, the same line is there for as long as there is enough of it to be worth giving back.
-    import social.running as running
-    quiet = Asks(owner).page("/running")
-    enough, running.SPARE = running.SPARE, 1
-    with sync_playwright() as pw:
-        b = pw.chromium.launch()
-        s = See(b, owner, **PHONE)
-        s.pg.goto(BASE + "/running")
-        there = s.pg.evaluate("() => !!document.querySelector('[data-songs]')")
-        busy, freed = None, None
-        if there:
-            met = said()
-            tries = []
-
-            def answers(r):
-                tries.append(json.loads(r.request.post_data))
-                r.fulfill(json={"ok": False, "held": 1}) if len(tries) == 1 else r.continue_()
-            s.pg.route("**/running/songs", answers)
-            s.pg.evaluate("() => document.querySelector('[data-songs-go]').click()")
-            s.pg.wait_for_function("() => document.querySelector('[data-songs-go]').textContent === 'Give it back' && !document.querySelector('[data-songs-go]').hasAttribute('aria-disabled')")
-            busy = said()
-            running.SPARE = enough
-            s.pg.evaluate("() => document.querySelector('[data-songs-go]').click()")
-            s.pg.wait_for_function("() => !document.querySelector('[data-songs-go]')", timeout=30000)
+        was = whole()
+        del asked[:]
+        press()
+        rests()
+        one_left, keys = said(), [kept(p)[1] for p in pids]
+        check("one that can't be moved stays where it is, and is said; the rest are kept once, and the room they left is given back", one_left == ["1 song stayed where it was", "It plays as it did. The rest are kept once, and the room they left is given back.", "Try again"] and all(keys) and {"tidy": True, "before": None} in asked and kept(bad)[1] == [] and play(bad).status_code == 200, json.dumps([one_left, keys, asked]))
+        Asks(juno).ask(f"/p/{bad}/delete", {})
+        more = [from_before(wav("one for all of them", 700_000)) for _ in range(5)]
+        s.pg.reload()
+        was = whole()
+        press()
+        rests()
+        done, now = said(), whole()
+        twice = Asks(owner).post("/running/songs", {"tidy": True})      # (pressed in another tab too: there is nothing to give, and nothing is written again)
+        s.pg.reload()
+        after = said()
+        check("where every one of them can, every song is kept once, and the line is gone for good", done == ["Every song is kept once", "The room the copies took is given back.", None] and after == [None] * 3 and all(kept(p)[1] for p in more) and twice == {"ok": True, "written": 0, "before": 0, "left": 0, "more": False}, json.dumps([done, after, twice]))
+        mb = [float(re.fullmatch(r"The database holds ([\d.]+) MB", x[0]).group(1)) for x in (was, now)]
+        check("...and the card's own numbers are written again without leaving the page, the big one lower", mb[1] < mb[0] if PG else mb[1] > 0, json.dumps([was, now]))
+        # AND THE ROOM, LATER: stopped as it was given back, or the last of the songs moved by plays: the same line is there for as long as there is enough of it to be worth it.
+        for i in range(4):
+            from_before(wav(f"by plays {i}", 400_000))
+        moved_all()
+        running.SPARE = enough
+        s.pg.reload()
+        quiet = said()
+        running.SPARE = 1_200_000
+        s.pg.reload()
+        there = said()
+        if PG:
+            s.pg.evaluate("() => { const m = document.querySelector('[data-songs-meta]'); window.SAID = []; new MutationObserver(() => SAID.push(m.textContent)).observe(m, { childList: true, characterData: true, subtree: true }); }")
+            del asked[:]
+            answers[:] = [{"json": {"ok": True, "written": 3, "before": 40, "left": 9, "more": True}}, "lost"]
+            press()
+            rests()
+            half, as_it_went = said(), s.pg.evaluate("() => SAID")
+            press()
+            rests()
             freed = said()
+            s.pg.reload()
+            check("where there is room left to give back and no song to move, the line is there for that alone; it says how far it has come; stopped, it can be pressed again, and it begins at the beginning; done, it is said, and the line is gone; and a little room is nobody's business",
+                  quiet == [None] * 3 and there[0] == "Room to give back" and there[1].endswith(" that no drawing needs any longer.") and there[2] == "Give it back" and "Giving back the room no drawing needs, 25%" in as_it_went and half == ["Some room is still to give back", "What was done stays done. Nothing is lost.", "Give it back"]
+                  and freed == ["The room is given back", "No drawing needed it any longer.", None] and asked[1] == {"tidy": True, "before": 40} and asked[2] == {"tidy": True, "before": None} and said() == [None] * 3, json.dumps([quiet, there, as_it_went, half, freed, asked, said()]))
+        else:
+            check("SQLite's empty room is anybody's, a song's too: there is nothing to give back, and no line for it", quiet == there == [None] * 3, json.dumps([quiet, there]))
         s.close()
         b.close()
     running.SPARE = enough
-    check("where there is room left to give back and no song to move, the line is there for that alone; busy, it says so and can be pressed again; done, it is said; and a little room is nobody's business",
-          "data-songs" not in quiet and (not there if not PG and not there else met[0] == "Room to give back" and met[2] == "Give it back" and busy[0] == "Room to give back" and busy[1].startswith("Somebody was using the drawings") and freed[:2] == ["The room is given back", "No drawing needed it any longer."] and tries == [{"tidy": True}] * 2), json.dumps([there, met if there else None, busy, freed]))
-    if PG:
-        from skribl import give_room_back
-        held, out = threading.Event(), {}
 
-        def reads():      # (in a transaction that stays open: a read by itself lets go of the table at once)
-            with app.app_context():
-                db.session.execute(sa.text("select count(*) from skribl_posts")).scalar()
-                held.set()
-                time.sleep(1.1)
-                db.session.rollback()
 
-        def comes_after():
-            time.sleep(.25)
-            t = time.monotonic()
-            with OWN.connect() as c:
-                c.execute("select count(*) from skribl_posts").fetchone()
-            out["waited"] = round(time.monotonic() - t, 2)
-        x, y = threading.Thread(target=reads), threading.Thread(target=comes_after)
-        x.start()
-        held.wait(5)
-        y.start()
+@part(15)
+def _():
+    from skribl import give_room_back
+    if not PG:
+        with app.test_request_context("/", base_url=BASE):
+            got = give_room_back(commit=db.session.commit)
+        check("SQLite: nothing to give back, since what is empty is anybody's (the postgresql lane asks the rest)", got == {"written": 0, "before": 0, "left": 0, "more": False}, json.dumps(got))
+        return
+    moved_all()
+    noise = lambda n, seed: base64.b64encode(random.Random(seed).randbytes(n)).decode()      # noqa: E731
+    for i in range(10):
+        from_before(wav(f"in among them {i % 3}", 700_000), words=f"with {i}")
+        planted(wav(f"small {i}", 2_000), lambda p, i=i: p.update(kept={"as": noise(500_000, i)}, music=None) or p["frames"][0].update(music=None))
+    moved_all()
+    table = lambda: one("select pg_total_relation_size('skribl_posts')")[0]      # noqa: E731
+    letters = lambda: {r[0]: r[1:] for r in rows("select public_id, md5(cast(payload_json as text)), user_id, title, visibility, inks, views_total from skribl_posts")}      # noqa: E731
+    node = lambda: one("select pg_relation_filenode('skribl_posts'), (select pg_relation_filenode(reltoastrelid) from pg_class where oid = 'skribl_posts'::regclass)")      # noqa: E731
+    before, was, file_ = letters(), table(), node()
+    with app.app_context():
+        empty = next((p["bytes"] for p in room_taken() if p["what"] == "empty"), 0)
+    stop, waits_ = threading.Event(), []
+
+    def looks():      # somebody reading one after another, and somebody else putting their name to one
+        ids, rnd = list(before), random.Random(3)
+        with OWN.connect() as c:
+            while not stop.is_set():
+                for sql in ("select length(cast(payload_json as text)) from skribl_posts where public_id = ?", "update skribl_posts set title = title where public_id = ?"):
+                    t = time.monotonic()
+                    c.execute(sql, (rnd.choice(ids),))
+                    getattr(c, "commit", lambda: None)()
+                    waits_.append(time.monotonic() - t)
+                time.sleep(.004)
+    # ONE DRAWING IN SOMEBODY'S HANDS is not waited for. (And let go of again: for as long as anybody anywhere has something open, nothing let go of since is room yet.)
+    mine, held, let_go = from_before(wav("in hand", 2_000)), threading.Event(), threading.Event()
+    moved_all()
+    before[sid_of(mine)] = letters()[sid_of(mine)]
+    top = one("select id from skribl_posts where public_id = ?", p=sid_of(mine))[0]
+
+    def holds():
         with app.app_context():
-            out["given"] = give_room_back(wait=4)
-        x.join(10)
-        y.join(10)
-        check("the room is asked for a little at a time: somebody reading is waited for, and whoever comes after them is not kept standing behind it", out["given"] is True and out["waited"] < .6, json.dumps(out))
-    mb = [float(re.fullmatch(r"The database holds ([\d.]+) MB", x[0]).group(1)) for x in (was, now)]
-    check("...and the card's own numbers are written again without leaving the page, the big one lower", mb[1] < mb[0], json.dumps([was, now]))
-    check("...and they are all where songs are", all(kept(p)[1] for p in pids), json.dumps([kept(p)[1] for p in pids]))
+            db.session.execute(sa.select(SkriblPost.id).where(SkriblPost.id == top).with_for_update()).all()
+            held.set()
+            let_go.wait(20)
+            db.session.rollback()
+    t = threading.Thread(target=holds)
+    t.start()
+    held.wait(5)
+    t0 = time.monotonic()
+    with app.test_request_context("/", base_url=BASE):
+        passed = give_room_back(before=top + 1, seconds=0, commit=db.session.commit)
+    passed = [passed["written"], passed["before"] == top, round(time.monotonic() - t0, 2)]
+    let_go.set()
+    t.join(10)
+    ts = [threading.Thread(target=looks)]
+    [t.start() for t in ts]
+    said, at, t0 = [], None, time.monotonic()
+    with app.test_request_context("/", base_url=BASE):
+        alone = give_room_back()      # (with nobody's commit: one, and no more)
+        db.session.rollback()
+        while len(said) < 400:
+            got = give_room_back(before=at, seconds=.05, commit=db.session.commit)
+            said.append(got)
+            at = got["before"]
+            if not got["more"]:
+                break
+        patience = db.session.execute(sa.text("show lock_timeout")).scalar()
+    took = time.monotonic() - t0
+    stop.set()
+    [t.join(10) for t in ts]
+    now, gone = table(), letters()
+    check("the room the songs left is given back to the disk: what the drawings take is within a quarter of what they hold, and it had been twice that", now < was - .7 * empty and empty > 4_000_000, json.dumps([was, now, empty]))
+    check("...a few at a time, each asked from where the last left off, until there is no more", len(said) > 2 and all(x["written"] >= 1 for x in said) and [x["left"] for x in said] == sorted((x["left"] for x in said), reverse=True) and said[-1]["left"] == 0 and sum(x["written"] for x in said) == len(before) and alone["written"] == 1 and alone["more"], json.dumps([len(said), said[0], said[-1], alone, len(before)]))
+    check("...EVERY DRAWING THE SAME TO THE LETTER, and all else of each", gone == before, json.dumps([len(gone), [k for k in before if gone.get(k) != before[k]][:4]]))
+    check("...and nobody made to wait: somebody reading, somebody saving, never for a third of a second; one in somebody's hands is left to them, and not waited for; and the table was never written anew, which shuts everybody out", max(waits_) < .33 and len(waits_) > 40 and node() == file_ and passed[:2] == [1, True] and passed[2] < 1, json.dumps([round(max(waits_), 3), len(waits_), node() == file_, passed, round(took, 1)]))
+    check("...and whoever has that connection next is as patient as ever", patience == "0", patience)
+    check("how much is said to be empty is what comes back, near enough, and not the drawings themselves", .7 * (was - now) < empty < 1.35 * (was - now), json.dumps([empty, was - now]))
 
 
-R.end(15)
+R.end(16)

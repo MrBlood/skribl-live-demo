@@ -5,8 +5,9 @@
  * line beside it says how many are left as it goes: a button tells its outcome.
  * Stopped halfway (no signal, the page closed), what was moved stays moved, and it
  * goes on from there. One that can't be moved stays as it is, and is said. Then
- * the room they left is given back, and the numbers over it are written again; busy
- * just then, it is still to give, here and the next time the page is opened. */
+ * the room they left is given back, the same way, a few drawings at a time, and the
+ * numbers over it are written again; stopped, or not all of it to be had just then,
+ * it is still to give, here and the next time the page is opened. */
 (function () {
   'use strict';
   var doc = document, row = doc.querySelector('[data-songs]');
@@ -22,45 +23,54 @@
   function ask(body) {
     return fetch(row.getAttribute('data-songs-url'), { method: 'POST', credentials: 'same-origin',
       headers: { 'Content-Type': 'application/json', 'X-Social-CSRF': token ? token.getAttribute('content') : '' }, body: JSON.stringify(body) })
-      .then(function (r) { return r.json(); });
+      .then(function (r) {
+        if (r.status > 400 && r.status < 429) { var e = new Error('old'); e.old = true; throw e; }      // (signed out, or this page's own key has run out)
+        return r.json();
+      }).then(function (j) { if (!j || !j.ok) throw new Error('refused'); return j; });
   }
-  /* The card's own numbers, as the page would say them now. */
+  /* What it says where it stopped. An answer that was lost on its way back may have moved some too: so how many there were is not said. */
+  function stopped(e, words, again) {
+    if (e && e.old) rest(words, 'This page has been open too long. Open it again and go on. Nothing is lost.');
+    else rest(words, 'What was done stays done. Nothing is lost.', again);
+  }
+  /* The card's own numbers, as the page would say them now; and whether there is still room to give back, by the same page. */
   function again() {
     return fetch(location.href, { credentials: 'same-origin' }).then(function (r) { return r.text(); }).then(function (t) {
-      var now = new DOMParser().parseFromString(t, 'text/html');
+      var now = new DOMParser().parseFromString(t, 'text/html'), still = now.querySelector('[data-songs="0"]');
       ['[data-room-whole]', '.room'].forEach(function (q) { var a = doc.querySelector(q), b = now.querySelector(q); if (a && b) a.replaceWith(doc.adoptNode(b)); });
-    });
+      return !!still;
+    }, function () { return false; });
   }
-  /* The room, given back. Whoever is looking at a drawing that moment is never made to wait for it for long, so it may be busy: then it is still there to give, and is asked for again. */
-  function tidy() {
-    var all = !moved && !left ? 'Room to give back' : left ? many(left) + (left === 1 ? ' stayed where it was' : ' stayed where they were') : 'Every song is kept once';
-    name.textContent = all; meta.textContent = left || !moved ? 'Giving it back…' : 'Giving back the room they left…';
-    ask({ tidy: true }).then(function (j) {
-      return again().then(function () {
-        if (!j.ok) throw new Error('busy');
+  /* The room, given back: each drawing is written again where there is room, the newest first, and how far that has come is said. */
+  function tidy(before, all) {
+    var of = left ? many(left) + (left === 1 ? ' stayed where it was' : ' stayed where they were') : moved ? 'Every song is kept once' : 'Room to give back';
+    name.textContent = of;
+    meta.textContent = 'Giving back the room ' + (moved ? 'the copies took' : 'no drawing needs') + (all ? ', ' + Math.round(100 * (all - tidy.left) / all) + '%' : '…');
+    ask({ tidy: true, before: before }).then(function (j) {
+      tidy.left = j.left;
+      if (j.more) { tidy(j.before, all || j.written + j.left); return; }
+      return again().then(function (still) {
         only = !left;
-        if (left) rest(all, 'It plays as it did. The rest are kept once, and the room they left is given back.', 'Try again');
-        else rest(moved ? all : 'The room is given back', moved ? 'The room they left is given back.' : 'No drawing needed it any longer.');
+        if (still) rest(only ? 'Some room is still to give back' : of, 'The database had it in use just now. Nothing is lost.', only ? 'Give it back' : 'Try again');
+        else if (left) rest(of, 'It plays as it did. The rest are kept once, and the room they left is given back.', 'Try again');
+        else rest(moved ? of : 'The room is given back', moved ? 'The room the copies took is given back.' : 'No drawing needed it any longer.');
       });
-    }).catch(function () { only = true; rest(all, 'Somebody was using the drawings, so the room is still to give back. Nothing is lost.', 'Give it back'); });
+    }).catch(function (e) { only = !left; stopped(e, only ? 'Some room is still to give back' : of, only ? 'Give it back' : 'Try again'); });
   }
   function step() {
-    ask({ after: after })
-      .then(function (j) {
-        if (!j || !j.ok) throw new Error('refused');
-        after = j.after; moved += j.moved; left = j.left;
-        if (j.more) { name.textContent = 'Moved ' + moved + ', ' + left + ' to go'; step(); return; }
-        after = 0;
-        if (moved || !left) tidy();
-        else rest(many(left) + (left === 1 ? ' stayed where it was' : ' stayed where they were'), 'It plays as it did. Nothing is lost.', 'Try again');
-      })
-      .catch(function () { rest('It stopped with ' + many(moved) + ' moved', 'What was moved stays moved. Nothing is lost.', 'Go on'); });
+    ask({ after: after }).then(function (j) {
+      after = j.after; moved += j.moved; left = j.left;
+      if (j.more) { name.textContent = 'Moved ' + moved + ', ' + left + ' to go'; step(); return; }
+      after = 0;
+      if (moved || !left) tidy(null);
+      else rest(many(left) + (left === 1 ? ' stayed where it was' : ' stayed where they were'), 'It plays as it did. Nothing is lost.', 'Try again');
+    }).catch(function (e) { stopped(e, 'It stopped partway', 'Go on'); });
   }
   go.addEventListener('click', function () {
     if (busy) return;
     busy = true;
     go.setAttribute('aria-disabled', 'true');
-    if (only) { go.textContent = 'Giving it back…'; tidy(); return; }
+    if (only) { go.textContent = 'Giving it back…'; tidy(null); return; }
     go.textContent = 'Moving…';
     name.textContent = 'Moving them'; meta.textContent = 'Stay on this page.';
     step();

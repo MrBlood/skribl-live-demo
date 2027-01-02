@@ -2953,7 +2953,9 @@ skribl.songs_inside()                          # 41: drawings that still have th
 skribl.put_songs_away(after=0, seconds=2.0, commit=db.session.commit)
                                                # {"moved": 12, "after": 88, "left": 29, "more": True}
                                                # ...and again from "after", until there is no "more"
-skribl.give_room_back()                        # True: the room they left, given back to the disk
+skribl.give_room_back(before=None, seconds=2.0, commit=db.session.commit)
+                                               # {"written": 9, "before": 412, "left": 296, "more": True}
+                                               # ...and again from "before", until there is no "more"
 ```
 
 Each is moved by itself and kept before the next (`commit`; without it one is moved
@@ -2961,16 +2963,22 @@ and that is all), so nobody saving a drawing meanwhile waits for them all. One t
 can't be moved stays as it is, plays as it did and is in `left`: it is in somebody's
 hands this moment, or its sound is one from before sounds were checked and can't be
 read. And a play that moves one waits for nobody: a twentieth of a second, and the
-song is moved another time.
+song is moved another time. (A play moves it in your request's transaction: where
+you keep nothing of a `GET`, as some hosts do, it is written and thrown away at every
+play, so move them all with the seam.)
 
-A database keeps the room it was given and fills it again, so it is as
-large after as before until `give_room_back()` writes the drawings' table anew
-(`room_taken()` says how much there is to give, as `"empty"`).
-NOBODY CAN READ A DRAWING WHILE IT DOES (a moment for a small site), so it is for
-somebody to press and never for a job. It asks for the table a little at a time for
-`wait=3` seconds, so whoever is reading is not held up by its waiting, and False is
-then nothing changed: offer it again. End your own transaction first.
-(`harness/verify_songsonce.py`.)
+A database keeps the room it was given, so it is as large after as before, and larger
+by the songs' own table: what the copies took is empty, and only drawings fill it
+(`room_taken()` says how much it is, as `"empty"`). `give_room_back()` gives it back to
+the disk, **a little at a time and with nobody waiting**: each drawing is written
+again as it is, by the database itself and the newest first, into the first empty
+room there is, and a plain `VACUUM` (`INDEX_CLEANUP ON`) cuts off the end that comes free. It asks the
+same way the moving does, and a drawing is the same to the letter after it. It wants a
+connection of its own for the `VACUUM`, so end your own transaction first. PostgreSQL
+alone: what is empty in an SQLite file is anybody's. Never `VACUUM FULL` on
+`skribl_posts` with people on your site: nobody can read a drawing while it runs, and
+with too little room on the disk for a second copy and its log it can stop the whole
+database. (`harness/verify_songsonce.py`.)
 
 ### LocalDiskStore temp files
 

@@ -19,7 +19,11 @@ in neither the draft nor the post; a post taken back left the changed drawing up
       quote as the post goes; an account, and what its person does in another tab; the Gallery's art made into posts as a drawing is deleted;
       a drawing with a key brought into an account as it is changed; and who waits for nobody while a change is being saved.
 
-ON POSTGRESQL, where DATABASE_URL names one: SQLite has one writer, so 1 to 3, and 5, never happen there, and say so. Each is made to happen, not
+   6. THE ROOM CARD'S BUTTON (running.js: each song kept once, and then the room they left given back a few drawings at a time) beside each of the seven of
+      part 1, each of the two first, on a post whose drawing has its song inside it from before. What is left is read as in 1; and the song is there, and none
+      is that nobody has.
+
+ON POSTGRESQL, where DATABASE_URL names one: SQLite has one writer, so 1 to 3, and 5 and 6, never happen there, and say so. Each is made to happen, not
 hoped for: the one stopped goes on as soon as the other has finished or is waiting for a row (pg_stat_activity says which).
 A site of its own (harness/namesite.py). ATONCE_ONLY=<n>[,<m>] runs those parts.
 """
@@ -957,4 +961,52 @@ def _():
     print(f"      ({time.time() - t0:.0f}s)")
 
 
-R.end(6)
+@part(6)
+def _():
+    if not PG:
+        check("the Room card's button beside each of them: SQLite has one writer (the postgresql lane asks it)", True)
+        return
+    import base64
+    import random
+    store, raw = app.blueprints["skribl"].skribl_media_store, random.Random("a song").randbytes(40_000)
+    song = "data:audio/wav;base64," + base64.b64encode(b"RIFF" + (40_036).to_bytes(4, "little") + b"WAVEfmt " + bytes([16, 0, 0, 0, 1, 0, 1, 0, 34, 86, 0, 0, 34, 86, 0, 0, 1, 0, 8, 0]) + b"data" + (40_000).to_bytes(4, "little") + raw).decode()
+
+    def from_before():
+        """A post of Juno's, its drawing as one was kept before each song was kept once."""
+        kinds, store._kinds = store._kinds, ()
+        try:
+            p = drawing()
+            p["frames"][0]["music"] = {"data": song, "name": "a song.wav", "trimStart": 0, "trimEnd": 1}
+            return Asks(juno).post("/posts", {"words": "A house", "payload": p})["post"]
+        finally:
+            store._kinds = kinds
+    BUTTON = {"keep once": lambda pid, sid: Asks(owner).ask("/running/songs", {"after": 0}).status_code,
+              "give back": lambda pid, sid: Asks(owner).ask("/running/songs", {"tidy": True, "before": 2 ** 31 - 1}).status_code}
+    does, wrong, n, t0 = {**DOES, **BUTTON}, {}, 0, time.time()
+    for b in BUTTON:
+        for a in DOES:
+            for first, when in [(b, w) for w in ("reads", "holds", "done")] + [(a, w) for w in ("reads", "done")]:
+                clear()
+                with OWN.connect() as c:
+                    c.execute("delete from skribl_songs")
+                pid = from_before()
+                sid = rows("select skribl_id from social_posts where public_id = ?", pid)[0][0]
+                second = a if first == b else b
+                said = race(lambda: does[first](pid, sid), lambda: does[second](pid, sid), when, "skribl_posts" if first in ("play", b) else "social_posts")
+                bad = [x for x in untrue((first, second), said) if x]
+                hers = rows("select skribl_id from social_posts where public_id = ?", pid)
+                if hers and a != "save":
+                    got = (Asks(juno).c.get(f"/api/skribls/{hers[0][0]}", base_url=BASE).get_json(silent=True) or {}).get("skribl") or {"frames": [{}]}
+                    (got["frames"][0].get("music") or {}).get("data") == song or bad.append("ITS SONG IS GONE")
+                nobodys = rows("select count(*) from skribl_songs s where not exists (select 1 from skribl_post_media m where m.media_key = s.key)")[0][0]
+                nobodys and bad.append(f"{nobodys} song(s) nobody has")
+                n += 1
+                if bad:
+                    wrong[f"{first}, then {second} ({when})"] = bad
+    clear()
+    check(f"the Room card's button, moving older songs and then giving their room back, beside each of the seven ({n} goes): nobody is refused because of it, nothing untrue is said, the song is there, and none is left that nobody has",
+          n == 10 * len(DOES) and not wrong, json.dumps(wrong, ensure_ascii=False)[:1200])
+    print(f"      ({time.time() - t0:.0f}s)")
+
+
+R.end(7)

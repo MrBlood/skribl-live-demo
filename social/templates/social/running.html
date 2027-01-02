@@ -108,8 +108,8 @@
     </ul>
     {% endif %}
     {#- THE SONGS OF DRAWINGS FROM BEFORE EACH WAS KEPT ONCE (the owner's "Yes", Jan 1; running.js, running.py running_songs): how many there still are, and a
-        button that moves them. Gone for good once there are none. AND THE ROOM THEY LEFT, where it could not be given back in that moment, or plays had moved the
-        last of them: the same line, for as long as there is enough of it to be worth it (running.py SPARE). #}
+        button that moves them. Gone for good once there are none. AND THE ROOM THEY LEFT, where it was stopped as it was given back, or plays had moved the last of
+        them: the same line, for as long as there is enough of it to be worth it (running.py spare). #}
     {% if s.songs or s.spare %}
     <ul class="keys run-songs">
       <li class="key" data-songs="{{ s.songs }}" data-songs-url="{{ url_for('social.running_songs') }}">

@@ -37,7 +37,7 @@ from .moving import pack as moving_pack
 from .studiolink import page_studio
 from .describing import with_songs
 from .mediameta import STRIPPED, strip_payload
-from .storage import KEY_RE, put_away
+from .storage import KEY_RE, learned, put_away
 from .ratelimit import (_client_ip, _rate_commit_post, _rate_key, _rate_limited,
                         _rate_release_post, _rate_reserve_post)
 from .telling import heard, inks_of, knows, told_in
@@ -1916,12 +1916,12 @@ def register_routes(bp, *, index_route=False):
         payload.pop("thumbnailSmall", None)
         # THE COLORS IT IS DRAWN IN (telling.py), for a post from before they
         # were kept: the drawing is in hand here, and never in a feed. Once.
-        if post.inks is None:
-            post.inks = inks_of(payload)
+        # (Written last, with the song: storage.learned.)
+        late = {} if post.inks is not None else {"inks": inks_of(payload)}
         # ...AND THAT IT IS NOT ON A PHOTO, where it says so and isn't: until Jan 1 the canvas a take began on, which every take keeps, was
         # counted as one (validation._payload_on_photo), and its tile had a blurred copy of its lines at its sides. Put right the same way.
         if post.on_photo and not _payload_on_photo(payload):
-            post.on_photo = False
+            late["on_photo"] = False
 
         # ITS OWN WORDS, for its maker about to change it (?for=edit; bloobs.py), with the look they are opened again with: the
         # one place a drawing is handed out with them, and to nobody else. (A change that says nothing of them leaves them.)
@@ -1986,10 +1986,13 @@ def register_routes(bp, *, index_route=False):
         # made of could have gone meanwhile.
         if request.args.get("for") not in ("wrap", "edit"):
             count_view(post)
-        # AND LAST OF ALL ITS SONG, where songs are kept once and this is from before they
-        # were (storage.put_away), is moved now that the answer is made: nothing
-        # of the answer waits on it, nor is changed if its maker took the
-        # drawing back in the meantime. Once.
+        # AND LAST OF ALL WHAT AN OLDER ONE DOES NOT KNOW OF ITSELF YET (above), and ITS
+        # SONG, where songs are kept once and this is from before they were
+        # (storage.learned, put_away), now that the answer is made: nothing of the
+        # answer waits on it, nor is changed if its maker took the drawing back in
+        # the meantime. Once.
+        if late:
+            learned(post, late)
         put_away(post)
         return resp
 

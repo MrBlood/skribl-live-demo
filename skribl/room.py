@@ -13,8 +13,6 @@ the whole of it).
 
 Totals, and nobody's in particular: it names no drawing and no person.
 """
-import contextlib
-import sqlite3
 import time
 
 import sqlalchemy as sa
@@ -43,51 +41,90 @@ def _tables(sess, dialect):
     return {}
 
 
-def _empty(sess, dialect, whole, held):
-    """What the drawings' table holds that is no drawing's, near enough: PostgreSQL's, less its indexes, what its rows say they are and a
-    fifteenth of that (the wrapping of each piece, and what else a row has); SQLite's, the pages it has free."""
+def _empty(sess, dialect, whole, held, many):
+    """What the drawings' table holds that is no drawing's, near enough: PostgreSQL's, less its indexes, what its rows say their drawings are
+    and a fifteenth of that (the wrapping of each piece), and six hundred bytes for what else each of `many` rows has; SQLite's, the pages it has free."""
     if dialect == "postgresql":
-        return max(0, int(whole - (sess.execute(sa.text("SELECT pg_indexes_size('skribl_posts')")).scalar() or 0) - held * 16 / 15))
+        return max(0, int(whole - (sess.execute(sa.text("SELECT pg_indexes_size('skribl_posts')")).scalar() or 0) - held * 16 / 15 - many * 600))
     return int((sess.execute(sa.text("PRAGMA freelist_count")).scalar() or 0) * (sess.execute(sa.text("PRAGMA page_size")).scalar() or 0))
 
 
-def give_room_back(wait=3):
-    """A HOST'S SEAM: the room no drawing needs any longer, given back. A
-    database keeps the room it was given and fills it again, so one that was full of
-    songs is as large without them. This writes the drawings' table anew, and NOBODY
-    CAN READ A DRAWING WHILE IT DOES: a moment for a small site, and so for a page
-    that whoever runs it presses, never for a job. Whether it was done: False where
-    the table was busy for `wait` seconds, and then nothing is changed.
+#: A drawing written again as it is, by the database itself: nothing of it is read or made here. Somebody has its row this moment: it is left where it is.
+_AGAIN = sa.text("UPDATE skribl_posts SET payload_json = CAST(CAST(payload_json AS text) AS json) WHERE id = "
+                 "(SELECT id FROM skribl_posts WHERE id = :i FOR NO KEY UPDATE SKIP LOCKED)")
 
-    IT ASKS FOR THE TABLE A LITTLE AT A TIME, three tenths of a second and then half
-    a second's rest: while it waits for one reader to finish, everybody who comes
-    after stands behind it, and somebody's Home hung for as long as it was patient.
 
-    Outside any transaction, on a connection of its own: end yours first, or it
-    waits for it."""
+def _sweep():
+    """A plain VACUUM of the drawings' table, and of what is kept beside it: what was let go of is room again, and the end of the file is cut off
+    where nothing is in it. It keeps nobody out. One of PostgreSQL's own at it gives way in a second; whatever else has it for five is left to it.
+
+    INDEX_CLEANUP ON, or the end is often not cut off at all: where it finds only a few dead pieces, PostgreSQL leaves their names in the pages
+    for another time, and a page with a name in it is not empty. (Tried here, a table like live's: 397 MB, and 359 after all of it; with this, 138 to 149, four times in four.)"""
     engine = session().get_bind()
     engine = getattr(engine, "engine", engine)
     try:
-        if engine.dialect.name == "sqlite":      # (a file of its own, and a hand of its own on it: a host may begin every transaction itself)
-            with contextlib.closing(sqlite3.connect(engine.url.database, timeout=wait, isolation_level=None)) as conn:
-                conn.execute("VACUUM")
-            return True
-        until = time.monotonic() + wait
         with engine.connect().execution_options(isolation_level="AUTOCOMMIT") as conn:
-            conn.execute(sa.text("SET lock_timeout = '300ms'"))
+            conn.execute(sa.text("SET lock_timeout = '5s'"))
             try:
-                while True:
-                    try:
-                        conn.execute(sa.text("VACUUM (FULL) skribl_posts"))
-                        return True
-                    except sa.exc.OperationalError:      # (somebody has it)
-                        if time.monotonic() >= until:
-                            return False
-                        time.sleep(.5)
+                conn.execute(sa.text("VACUUM (INDEX_CLEANUP ON) skribl_posts"))
             finally:
-                conn.execute(sa.text("RESET lock_timeout"))
-    except (sa.exc.DBAPIError, sqlite3.Error):
-        return False
+                conn.execute(sa.text("RESET lock_timeout"))      # (or whoever is handed this connection next is refused in five seconds)
+    except sa.exc.DBAPIError:
+        pass
+
+
+#: How many are written before what they have let go of is made room again: a database fills from the front after each of those, and with none
+#: in between the last of them would be put at the end, and hold it there. (Live's size: every eight, twenty-five or forty came to the same.)
+_BETWEEN = 20
+
+
+def give_room_back(before=None, seconds=2.0, commit=None):
+    """A HOST'S SEAM: the room no drawing needs any longer, given back to the disk, A
+    LITTLE AT A TIME AND WITH NOBODY WAITING: {"written": how many drawings this time,
+    "before": where to go on from, "left": how many there still are, "more": whether
+    there are any}. A page for whoever runs a site asks it again, from `before`, until
+    there is no more, as it asks put_songs_away.
+
+    A DATABASE KEEPS THE ROOM IT WAS GIVEN, and what is empty in the drawings' table
+    is for drawings alone: a song goes in its own. Only what is empty AT THE END of a
+    table's file goes back to the disk. So each drawing is written again as it is, the
+    newest first: its bytes go in the first empty room there is, and the end comes
+    free. That is one statement, and the database's own (_AGAIN), so a drawing is the
+    same to the letter after it, and whatever stops it halfway leaves it the same.
+    Before the first, every twenty, and after each go, a plain VACUUM (_sweep).
+
+    NOT BY WRITING THE TABLE ANEW, which is one word (VACUUM FULL), and was how this
+    did it until it was read cold (Jan 1). For as long as that runs nobody can see a
+    drawing: half a minute, on the tenth of a processor a small database has, with the
+    host's own health check unanswered. It wants room for a second copy; where the
+    disk had not got it, PostgreSQL stopped. And whoever pressed it twice had it twice.
+
+    PostgreSQL alone: what is empty in an SQLite file is anybody's, a song's too, and
+    there is nothing to give. `commit`, your session's own, is called after every
+    drawing; without it one is written, and that is all."""
+    s = session()
+    if s.get_bind().dialect.name != "postgresql":
+        return {"written": 0, "before": before or 0, "left": 0, "more": False}
+    began, written = time.monotonic(), 0
+    if before is None and commit is not None:
+        commit()
+        _sweep()
+    some = sa.select(SkriblPost.id).order_by(SkriblPost.id.desc())
+    ids = s.execute(some if before is None else some.where(SkriblPost.id < before)).scalars().all()
+    for i in ids:
+        if written and (commit is None or time.monotonic() - began > seconds):
+            break
+        if written and written % _BETWEEN == 0:
+            _sweep()
+        s.execute(_AGAIN, {"i": i})
+        if commit is not None:
+            commit()
+        written, before = written + 1, i
+    if commit is not None:
+        commit()
+        _sweep()
+    left = len(ids) - written
+    return {"written": written, "before": before or 0, "left": left, "more": left > 0}
 
 
 def room_taken():
@@ -100,8 +137,8 @@ def room_taken():
             photos; "pictures", the pictures of drawings that a feed shows;
             "drafts"; "papers", wrapping papers; "bloobs", the words on a
             drawing's other side; "empty", what was a drawing's and is nobody's
-            now: the database keeps it and fills it again before it grows
-            (give_room_back); "rest", everything else Skribl keeps
+            now: the database keeps it, and drawings fill it again before it
+            grows (give_room_back); "rest", everything else Skribl keeps
     count   how many drawings, for "music" and "drawings"; None for the rest
     """
     sess = session()
@@ -118,7 +155,7 @@ def room_taken():
         rows = sess.execute(sa.select(inside, has, sa.func.count(), sa.func.sum(size(SkriblPost.payload_json))).group_by(inside, has)).all()
         weight, songs = sum(int(b or 0) for i, _, _, b in rows if i), sum(int(n) for _, a, n, _ in rows if a)
         every = sum(int(n) for _, _, n, _ in rows)
-        empty = _empty(sess, dialect, taken.get("skribl_posts", 0), sum(int(b or 0) for *_, b in rows))
+        empty = _empty(sess, dialect, taken.get("skribl_posts", 0), sum(int(b or 0) for *_, b in rows), every)
     except Exception:                                            # noqa: BLE001 -- a count it cannot read is said as none
         sess.rollback()
         return []

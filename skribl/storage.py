@@ -38,7 +38,7 @@ different key. Who may read them can change, so /media/<key> is cached briefly
 or not at all (routes.py, PUBLIC_MEDIA_MAX_AGE).
 """
 import base64
-import copy
+import contextlib
 import datetime
 import email.utils
 import hashlib
@@ -432,22 +432,37 @@ def externalise_payload(payload, store, iter_media):
     # music.data / baseSnapshot), pinned by _MEDIA_LABEL_RE so a new media
     # slot added to _iter_media_items without a matching setter fails loudly
     # here instead of silently staying inline.
-    payload = copy.deepcopy(payload)   # rebuilt, never the tracked original
-    for value, _kind, _cap, label in iter_media(payload):
-        if not isinstance(value, str) or value not in mapping:
-            continue
+    # REBUILT, NEVER THE TRACKED ORIGINAL, AND ONLY WHERE IT CHANGES (the cold
+    # read, Jan 1). All of it was copied, every point: two hundred thousand of
+    # them took a post from 229 MB of a small server's 512 to 352, for a song.
+    # The drawing and its list of pages are new, and each page and each slot
+    # that has media in it; the lines are the very lists that were handed in.
+    todo = [(value, label) for value, _kind, _cap, label in iter_media(payload) if isinstance(value, str) and value in mapping]
+    payload, fresh = dict(payload), set()
+    for value, label in todo:
         pm = _MEDIA_LABEL_RE.match(label)
         if pm is None:
             raise RuntimeError(
                 f"externalise_payload has no setter for media label {label!r}"
                 " — teach _MEDIA_LABEL_RE about the new slot.")
-        container = payload
-        if pm.group("frame") is not None:
-            container = container["frames"][int(pm.group("frame"))]
+        container, page = payload, pm.group("frame")
+        if page is not None:
+            page = int(page)
+            if "frames" not in fresh:
+                fresh.add("frames")
+                payload["frames"] = list(payload["frames"])
+            if page not in fresh:
+                fresh.add(page)
+                payload["frames"][page] = dict(payload["frames"][page])
+            container = payload["frames"][page]
         if pm.group("snap"):
             container[pm.group("snap")] = mapping[value]
-        else:
-            container[pm.group("slot")]["data"] = mapping[value]
+            continue
+        slot = pm.group("slot")
+        if (page, slot) not in fresh:
+            fresh.add((page, slot))
+            container[slot] = dict(container[slot])
+        container[slot]["data"] = mapping[value]
 
     # Return the KEYS the store reported — never parsed back out of a URL.
     return payload, sorted(keys)
@@ -654,11 +669,8 @@ def put_away(post):
     if not getattr(store, "rides", False) or not store.takes("audio/wav") or not _song_inside(post.payload_json, store):
         return False
     s = _session()
-    patient = s.execute(_sa.text("SELECT current_setting('lock_timeout')")).scalar() if s.get_bind().dialect.name == "postgresql" else None
     try:
-        with s.begin_nested():
-            if patient is not None:
-                s.execute(_sa.text("SELECT set_config('lock_timeout', '50ms', true)"))
+        with _waiting_for_nobody(s):
             s.refresh(post, ["payload_json"], with_for_update={"key_share": True})
             if not _song_inside(post.payload_json, store):
                 return False
@@ -673,9 +685,40 @@ def put_away(post):
         return True
     except (_sa.exc.DBAPIError, _sa.exc.InvalidRequestError, ValueError, TypeError, KeyError):      # (the second: the drawing was taken back meanwhile, and there is no row to read)
         return False
+
+
+@contextlib.contextmanager
+def _waiting_for_nobody(s):
+    """A savepoint of its own, in which a row somebody else has is waited for a twentieth of a second and no longer (PostgreSQL;
+    SQLite has one writer, and its own patience). What the rest of the request would have waited is as it was."""
+    patient = s.execute(_sa.text("SELECT current_setting('lock_timeout')")).scalar() if s.get_bind().dialect.name == "postgresql" else None
+    try:
+        with s.begin_nested():
+            if patient is not None:
+                s.execute(_sa.text("SELECT set_config('lock_timeout', '50ms', true)"))
+            yield
     finally:
         if patient is not None and s.is_active:
             s.execute(_sa.text("SELECT set_config('lock_timeout', :was, true)"), {"was": patient})
+
+
+def learned(post, values):
+    """WHAT AN OLDER DRAWING DOES NOT SAY OF ITSELF YET ({column: value}: the
+    colors it is drawn in, whether it is on a photo), written as it is played, once,
+    now that the answer is made: whether it was.
+
+    BY THE DATABASE, AND IN A SAVEPOINT OF ITS OWN. It had been set on the row that was
+    read, and saved with the rest of the request: and where its maker took the drawing
+    back in that very moment there was no such row any more, which to an ORM is an
+    error, and whoever had pressed Play was told that something had gone wrong (the
+    cold read, Jan 1: one Play in five, of those made in the same moment). Of a row
+    that has gone nothing is written, and that is no error; and it waits for nobody."""
+    s = _session()
+    try:
+        with _waiting_for_nobody(s):
+            return bool(s.execute(_sa.update(SkriblPost).where(SkriblPost.id == post.id).values(**values).execution_options(synchronize_session=False)).rowcount)
+    except _sa.exc.SQLAlchemyError:
+        return False
 
 
 def _song_inside(payload, store):
@@ -866,14 +909,15 @@ def backfill_media(store, session, iter_media, batch=100, after_id=0,
     move by walking the same media slots, so a rehearsal on a large table costs
     nothing but reads. A "dry run" that fills a disk is not one.
 
-    IDEMPOTENT AND RESUMABLE, because it will be interrupted. It commits per
-    batch and reports the last id it finished, so a run that dies at post 40,000
-    resumes with `after_id=` instead of starting over.
+    IDEMPOTENT AND RESUMABLE, because it will be interrupted. It commits each
+    post by itself (`batch` is how many it looks up at once) and reports the last
+    id it finished, so a run that dies at post 40,000 resumes with `after_id=`
+    instead of starting over.
 
     What makes resume safe is that THE PAYLOAD IS THE PROGRESS MARKER, and it
-    moves in the same transaction as the association rows it justifies. A batch
+    moves in the same transaction as the association rows it justifies. One
     that dies rolls back both, so the post is found still inline next time and
-    converted exactly once; a batch that committed leaves no data URL for
+    converted exactly once; one that committed leaves no data URL for
     `externalise_payload` to replace, so a second pass skips it. There is no
     separate bookkeeping to get out of step with the data.
 
@@ -920,21 +964,30 @@ def backfill_media(store, session, iter_media, batch=100, after_id=0,
             take = min(batch, limit - scanned)
             if take <= 0:
                 break
-        rows = (session().query(SkriblPost)
-                .filter(SkriblPost.id > last_id)
-                .order_by(SkriblPost.id)
-                .limit(take).all())
-        if not rows:
+        ids = [i for (i,) in (session().query(SkriblPost.id)
+                              .filter(SkriblPost.id > last_id)
+                              .order_by(SkriblPost.id)
+                              .limit(take).all())]
+        if not ids:
             break
 
-        for post in rows:
+        for i in ids:
             scanned += 1
-            last_id = post.id
+            last_id = i
+            # ITS ROW IS TAKEN, AND READ THEN, ONE AT A TIME (the cold read,
+            # Jan 1). A batch was read and then written, and what somebody had
+            # saved of theirs in between was written over with what it was before.
+            one = session().query(SkriblPost).filter(SkriblPost.id == i)
+            post = (one if dry_run else one.populate_existing().with_for_update(key_share=True)).first()
+            if post is None:
+                continue
             payload = post.payload_json or {}
 
             pending = [v for v, _k, _c, _l in iter_media(payload)
                        if is_data_url(v) and store.takes(said_type(v))]
             if not pending:
+                if not dry_run:
+                    session().commit()      # (the row let go of)
                 continue
             converted += 1
             # Size the SAVING from the data URLs themselves, before anything is
@@ -963,8 +1016,6 @@ def backfill_media(store, session, iter_media, batch=100, after_id=0,
             for key in media_keys:
                 keys_written.add(key)
                 session().add(SkriblPostMedia(post_id=post.id, media_key=key))
-
-        if not dry_run:
             session().commit()
 
         if limit is not None and scanned >= limit:

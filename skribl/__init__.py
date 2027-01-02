@@ -137,7 +137,8 @@ __all__ = ["create_blueprint", "init_skribl", "SKRIBL_VERSION",
            # where songs are (skribl/storage.py DatabaseStore;
            # docs/INTEGRATION.md, "Songs in your own database, each once").
            "songs_inside", "put_songs_away",
-           # ...and the room that leaves given back to the disk (skribl/room.py).
+           # ...and the room that leaves, given back to the disk a little at a
+           # time (skribl/room.py).
            "give_room_back",
            # ...and the line of a drawing a host builds and serves itself
            # (skribl/describing.py line_of; docs/INTEGRATION.md, "A drawing

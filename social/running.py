@@ -172,14 +172,18 @@ ROOM = {"drawings": "Other drawings and photos", "pictures": "Pictures for Home 
         "papers": "Wrapping papers", "bloobs": "Bloobs", "empty": "Empty, and used again before it grows"}
 
 
-#: Room that is worth giving back (skribl.give_room_back holds the drawings for a moment): the songs left some hundreds of megabytes, a day's changes leave one or two.
+#: Room that is worth giving back (skribl.give_room_back writes every drawing again): the songs left some hundreds of megabytes, a day's changes leave one or two.
 SPARE = 20_000_000
 
 
 def spare(taken):
-    """How many bytes are nobody's any more, where there are enough to be worth giving back; else 0."""
-    empty = next((p["bytes"] for p in taken if p["what"] == "empty"), 0)
-    return empty if empty >= SPARE else 0
+    """How many bytes are nobody's any more, where there are enough to be worth giving back: twenty megabytes, and a quarter of what the
+    drawings themselves take (a table in use always has some); else 0."""
+    if site().session().get_bind().dialect.name != "postgresql":      # (what is empty in an SQLite file is anybody's: there is nothing to give)
+        return 0
+    of = {p["what"]: p["bytes"] for p in taken}
+    empty = of.get("empty", 0)
+    return empty if empty >= max(SPARE, of.get("drawings", 0) // 4) else 0
 
 
 def room(total, taken=None):
@@ -282,20 +286,25 @@ def register(bp):
         them, for a couple of seconds, from the one after `after`, and how many
         are left (skribl.put_songs_away), EACH KEPT BEFORE THE NEXT, so that nobody
         posting or changing a drawing meanwhile is made to wait for all of them. The
-        page asks again until there is no
-        more. THEN THE ROOM THEY LEFT IS GIVEN BACK ({"tidy": true}), and what the
-        database holds now is said, so that the number the page is about is the
-        one that went down. The admin's alone, as the page is."""
+        page asks again until there is no more. THEN THE ROOM THEY LEFT IS GIVEN
+        BACK, the same way ({"tidy": true, "before": ...}; skribl.give_room_back):
+        a few drawings at a time, and nobody who looks at one waits for it. The
+        admin's alone, as the page is."""
         if not origin_ok() or not token_ok():
             return _json_error("stale", 403)
         _admin()
         body = request.get_json(silent=True)
+        whole = lambda v: isinstance(v, int) and not isinstance(v, bool) and 0 <= v < 2 ** 31      # noqa: E731
         if isinstance(body, dict) and body.get("tidy") is True:
-            from skribl import give_room_back   # a documented name (skribl.__all__)
-            site().session().commit()      # (nothing of this request's in its way)
-            return jsonify(ok=give_room_back(), held=_db_bytes(site().session()) or 0)
+            from skribl import give_room_back, room_taken   # documented names (skribl.__all__)
+            before = body.get("before")
+            if before is not None and not whole(before):
+                return _json_error("bad", 400)
+            if before is None and not spare(room_taken()):      # (pressed in two tabs, or given back meanwhile)
+                return jsonify(ok=True, written=0, before=0, left=0, more=False)
+            return jsonify(dict(give_room_back(before=before, commit=site().session().commit), ok=True))
         after = body.get("after") if isinstance(body, dict) else 0
-        if not isinstance(after, int) or isinstance(after, bool) or not 0 <= after < 2 ** 31:
+        if not whole(after):
             return _json_error("bad", 400)
         from skribl import put_songs_away   # a documented name (skribl.__all__)
         return jsonify(dict(put_songs_away(after=after, commit=site().session().commit), ok=True))
