@@ -1,0 +1,79 @@
+/* THE QUIET PLAYER. Two colors and no third: --ink, the drawing's own, and --paper, its own. One pen for everything: the line, the marks and the edge of the
+   one button that is a button (Draw back) are 2px. Where a line of the drawing runs under a word or a mark, a gap in the paper's own color, crisp, keeps it off. */
+.quiet { position: relative; overflow: hidden; background: var(--paper); color: var(--ink); font: 15px/20px -apple-system, "SF Pro Text", "Segoe UI", Inter, system-ui, sans-serif; -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; --m: 22px; --gap: 3px; text-align: left; }
+.quiet, .quiet * { -webkit-text-size-adjust: 100% !important; text-size-adjust: 100% !important; }
+.quiet *, .quiet *::before { box-sizing: border-box; min-width: 0; -webkit-tap-highlight-color: transparent; }
+.quiet button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; touch-action: manipulation; }
+.quiet button:focus-visible, .quiet .line:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 10px; }
+.quiet .art { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y pinch-zoom; }
+/* the gap: the letters again, 3px out all round, in the paper's color, with no blur in it */
+.quiet :is(.who, .at, .words, .picks, .songs, .over) {
+  text-shadow: var(--gap) 0 0 var(--paper), calc(var(--gap) * -1) 0 0 var(--paper), 0 var(--gap) 0 var(--paper), 0 calc(var(--gap) * -1) 0 var(--paper),
+    calc(var(--gap) * .92) calc(var(--gap) * .38) 0 var(--paper), calc(var(--gap) * .71) calc(var(--gap) * .71) 0 var(--paper), calc(var(--gap) * .38) calc(var(--gap) * .92) 0 var(--paper),
+    calc(var(--gap) * -.92) calc(var(--gap) * .38) 0 var(--paper), calc(var(--gap) * -.71) calc(var(--gap) * .71) 0 var(--paper), calc(var(--gap) * -.38) calc(var(--gap) * .92) 0 var(--paper),
+    calc(var(--gap) * .92) calc(var(--gap) * -.38) 0 var(--paper), calc(var(--gap) * .71) calc(var(--gap) * -.71) 0 var(--paper), calc(var(--gap) * .38) calc(var(--gap) * -.92) 0 var(--paper),
+    calc(var(--gap) * -.92) calc(var(--gap) * -.38) 0 var(--paper), calc(var(--gap) * -.71) calc(var(--gap) * -.71) 0 var(--paper), calc(var(--gap) * -.38) calc(var(--gap) * -.92) 0 var(--paper),
+    1.5px 0 0 var(--paper), -1.5px 0 0 var(--paper), 0 1.5px 0 var(--paper), 0 -1.5px 0 var(--paper);
+}
+.quiet svg { display: block; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+.quiet .gap { stroke: var(--paper); stroke-width: 8; }
+.quiet .so { fill: currentColor; stroke-width: 1.2; }
+.quiet .gap.so { fill: var(--paper); stroke-width: 7; }
+
+.quiet .top { position: absolute; left: var(--m); right: calc(var(--m) - 12px); top: calc(12px + env(safe-area-inset-top, 0px)); display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; }
+.quiet .top > * { pointer-events: auto; }
+.quiet .who { padding: 4px 4px 4px 4px; margin: 0 0 0 -4px; max-width: 72%; }
+.quiet .who b, .quiet .who span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 4px; margin: -4px; }
+.quiet .who b { font-size: 17px; line-height: 22px; font-weight: 650; letter-spacing: -.012em; }
+.quiet .who span { font-size: 14px; line-height: 19px; margin-top: -8px; }
+.quiet .ways { display: flex; }
+.quiet .ways button { width: 48px; height: 48px; display: grid; place-items: center; }
+.quiet .ways svg { width: 24px; height: 24px; }
+.quiet [hidden] { display: none !important; }
+
+.quiet .foot { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 var(--m) calc(12px + env(safe-area-inset-bottom, 0px) + var(--home, 0px)); }
+.quiet .line { position: relative; height: 64px; touch-action: none; cursor: pointer; margin-bottom: -18px; z-index: 1; }
+.quiet .line canvas { position: absolute; left: -16px; top: 0; width: calc(100% + 32px); height: 100%; pointer-events: none; }
+.quiet .say { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 10px; height: 44px; font-size: 14.5px; font-variant-numeric: tabular-nums; pointer-events: none; }
+.quiet .say > * { pointer-events: auto; }
+.quiet .say b { font-weight: 650; }
+.quiet .say i { font-style: normal; }
+.quiet .words { white-space: nowrap; flex: none; } .quiet.short .w { display: none; } .quiet .at { white-space: nowrap; }
+.quiet .sp { height: 44px; font-weight: 650 !important; display: inline-flex; align-items: center; gap: 4px; margin: -12px 0 !important; text-shadow: inherit; }
+.quiet .sp svg { width: 11px; height: 11px; }
+.quiet .picks { position: absolute; z-index: 3; left: calc(var(--m) - 12px); right: calc(var(--m) - 12px); display: flex; justify-content: space-between; height: 44px; margin-top: -44px; font-size: 16px; font-variant-numeric: tabular-nums; }
+.quiet .picks button { flex: 1; height: 44px; position: relative; text-shadow: inherit; }
+.quiet :is(.picks, .songs) [aria-pressed=true] { font-weight: 700; }
+.quiet :is(.picks, .songs) [aria-pressed=true]::after, .quiet .loop[aria-pressed=true]::after { content: ''; position: absolute; left: 50%; bottom: 3px; width: 5px; height: 5px; margin-left: -2.500px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 3px var(--paper); }
+.quiet.picking .say > *, .quiet.picking .row { opacity: 0; pointer-events: none; }
+.quiet .songs { position: absolute; left: var(--m); right: var(--m); height: 48px; margin-top: -48px; display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; font-size: 14.5px; }
+.quiet .songs button { height: 44px; position: relative; text-shadow: inherit; }
+.quiet .songs em { font-style: normal; }
+.quiet .row { display: flex; align-items: center; height: 48px; margin: 0 -12px 0 -14px; }
+.quiet .row button { width: 48px; height: 48px; display: grid; place-items: center; position: relative; flex: none; }
+.quiet .row svg { width: 24px; height: 24px; }
+.quiet .row .go svg { width: 31px; height: 31px; }
+.quiet .row .go { width: 60px; }
+.quiet .loop[aria-pressed=false] svg { opacity: .62; }
+.quiet .row .back { width: auto; height: 40px; margin: 0 12px 0 auto; padding: 0 17px 0 13px; display: flex; gap: 7px; border-radius: 20px; background: var(--ink); color: var(--on); font-weight: 650; font-size: 15px; box-shadow: 0 0 0 3px var(--paper); opacity: 0; transform: translateY(5px); pointer-events: none; }
+.quiet .row .back svg { width: 19px; height: 19px; }
+.quiet.ended .row .back { opacity: 1; transform: none; pointer-events: auto; }
+.quiet .over { position: absolute; z-index: 4; left: 0; top: 0; font-size: 19px; line-height: 26px; font-weight: 650; font-variant-numeric: tabular-nums; white-space: pre; pointer-events: none; opacity: 0; }
+
+/* WHAT MOVES: the hand's line (player.js), and who steps back. Touched, all but the line and the time do; left alone while it plays, every one of them. */
+.quiet .side, .quiet .line, .quiet .over, .quiet .row .back, .quiet .say > *, .quiet .row { transition: opacity .28s cubic-bezier(.4, 0, .2, 1), transform .28s cubic-bezier(.2, .7, .2, 1); }
+.quiet .over { transition: opacity .16s; }
+.quiet.drag .over { opacity: 1; }
+.quiet.drag .side { opacity: 0; pointer-events: none; }
+.quiet.chrome-asleep :is(.side, .line) { opacity: 0; pointer-events: none; transition-duration: .5s; }
+.quiet.chrome-asleep { cursor: none; }
+@media (hover: hover) { .quiet .row button:not(.back)::before, .quiet .ways button::before { content: ''; position: absolute; width: 40px; height: 40px; border-radius: 50%; background: var(--ink); opacity: 0; } .quiet .ways button { position: relative; } .quiet :is(.row button:not(.back), .ways button):hover::before { opacity: .09; } }
+
+/* on a computer: the same, with a computer's room */
+.quiet.wide { --m: 40px; }
+.quiet.wide .top { top: 24px; } .quiet.wide .foot { padding-bottom: 24px; }
+.quiet.wide .line { height: 76px; margin-bottom: -20px; }
+.quiet.wide .who b { font-size: 19px; line-height: 25px; } .quiet.wide .who span, .quiet.wide .say { font-size: 15px; }
+.quiet.wide .picks { left: auto; right: calc(var(--m) - 12px); width: 420px; } .quiet.wide .songs { left: auto; justify-content: flex-end; }
+@media (prefers-reduced-motion: reduce) { .quiet * { transition: none !important; } }

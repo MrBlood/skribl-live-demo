@@ -16,3 +16,9 @@ FUTURE.md 6bt has what the owner said and what a quiet one has to answer.
 - NOT IN IT YET, and FUTURE.md 6bt says what each asks: today's player beside it on a real post; a computer; a Flip; a photo, or a paper with a pattern; an hour's drawing; where the ink comes from when a drawing has many; a gap where lines run under the words; sound and the way out are drawn and do nothing of their own.
 - `quiet/now/`: TODAY'S PLAYER on the same drawings, real posts in full screen at the same moment (.6), a phone at 402 by 740 and a desk: what the quiet one stands beside. `make/now.py OUT phone|desk 0,1,4,5` makes them (`QUIET` is the folder with `drawings.js`, `SKRIBL_TREE` the repository).
 - Seen there, and not in the draft: today's says "long pauses skipped" under "Drawn in 14 sec · watching at 1×", and its name and × stand on glass of their own. On purple its bars can hardly be seen at all.
+
+## The quiet one, for the owner to press (Jan 1, 8:30 PM)
+
+- `quiet2/`: the page. `player.js` and `player.css` are the player; `ten.js` the ten (made by `make2/ten.py`, `ten2.py`, `bloob.py`, packed by `pack.py`); `chromefade.js`, `tappause.js` and `scrubkeys.js` are the site's own files, as they are. `?show=sun&at=.6&open=1` holds one still.
+- `press_quiet2.py [webkit|chromium]`: everything a finger does to it. `[webkit-quiet]` and `[iphone-quiet]` in a commit's message.
+- `make2/site_.py` is a stand-in Blooby with the ten on it, as posts; `today2.py` photographs TODAY'S PLAYER on them in the owner's phone's own frame, `home2.py` a post's page, `qpics.py` the quiet one at the same moments.

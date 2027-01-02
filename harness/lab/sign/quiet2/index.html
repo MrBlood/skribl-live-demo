@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The quiet player</title>
+<meta name="claude:search" content="A page of pictures and a working full-screen player for drawings that draw themselves. Today's player stands beside a quiet new one that takes its ink and paper from each drawing. Open it from a post, slide a finger along the line, or watch ten drawings in a row by swiping up.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="player.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f8f6fd,#11131b);--ink:light-dark(#1b1630,#f1eefb);--soft:light-dark(#575170,#b9b3d0);--card:light-dark(#ffffff,#1a1d29);--edge:light-dark(#ddd6f3,#34324d);--go:#6a48ef}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 -apple-system,"Segoe UI",Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+main{max-width:1080px;margin:0 auto;padding:30px 20px 72px}
+h1{font-size:36px;line-height:1.08;letter-spacing:-.025em;margin:0 0 12px;font-weight:780}
+h2{font-size:24px;line-height:1.18;letter-spacing:-.018em;margin:60px 0 8px;font-weight:740}
+p{margin:0 0 14px;max-width:38em;text-wrap:pretty}
+.soft{color:var(--soft);font-size:15.5px}
+figure{margin:0}img{display:block;width:100%;height:auto}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin:18px 0 12px;max-width:640px}
+.two figcaption{font-size:15px;font-weight:650;margin:0 0 7px}
+.shot{border-radius:20px;overflow:hidden;box-shadow:0 0 0 1px var(--edge);background:var(--card)}
+button.shot{display:block;width:100%;padding:0;border:0;cursor:pointer;color:inherit;font:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;border:0;border-radius:26px;background:var(--go);color:#fff;font:inherit;font-weight:680;cursor:pointer}
+button:focus-visible{outline:3px solid var(--go);outline-offset:3px}
+.post{position:relative;max-width:402px;margin:18px 0 12px;border-radius:26px;overflow:hidden;box-shadow:0 0 0 1px var(--edge)}
+.post .night{display:none}:root[data-theme=dark] .post .night{display:block}:root[data-theme=dark] .post .day{display:none}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .post .night{display:block}:root:not([data-theme=light]) .post .day{display:none}}
+.post button{position:absolute;border:0;background:none;padding:0;cursor:pointer}
+.post .big{left:3.980%;top:28.780%;width:92.040%;height:49.910%;border-radius:14px}
+.post .corners{left:86.320%;top:79.230%;width:11.440%;height:8.270%;border-radius:50%;box-shadow:0 0 0 2.500px var(--go)}
+.hands{display:grid;margin:18px 0 12px;border-radius:20px;overflow:hidden;max-width:640px}
+.ten{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;margin:18px -20px 18px;padding:2px 20px 10px;-webkit-overflow-scrolling:touch}
+.ten button{flex:0 0 132px;scroll-snap-align:start;scroll-margin-left:20px;border-radius:16px}
+ul{list-style:none;margin:16px 0 0;padding:0;max-width:44em}
+li{padding:13px 0;border-top:1px solid var(--edge)}li b{font-weight:680}
+.ask{margin-top:56px;padding:24px 22px 12px;border-radius:24px;background:var(--card);box-shadow:0 0 0 1px var(--edge);max-width:640px}
+.ask h2{margin:0 0 10px}
+#whole{position:fixed;inset:0;z-index:50;background:#14111c;display:none;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;scrollbar-width:none}
+#whole::-webkit-scrollbar{display:none}
+#whole.on{display:block;animation:rise .32s cubic-bezier(.2,.7,.2,1)}
+#whole section{height:100%;scroll-snap-align:start;scroll-snap-stop:always}#whole section>div{height:100%}
+body.open{overflow:hidden}
+@keyframes rise{from{opacity:0;transform:scale(.985)}}
+@media(prefers-reduced-motion:reduce){#whole.on{animation:none}html{scroll-behavior:auto}}
+@media(min-width:820px){main{padding-top:54px}h1{font-size:50px}h2{font-size:30px;margin-top:84px}.ten{margin-inline:0;padding-inline:2px;flex-wrap:wrap;overflow:visible}.ten button{flex-basis:150px}.side{display:grid;grid-template-columns:402px minmax(0,1fr);gap:44px;align-items:center}}
+</style>
+</head>
+<body>
+<main>
+<h1>The quiet player</h1>
+<p>When a drawing fills the screen, everything around it is in that drawing’s own ink, on its own paper. So the player belongs to the drawing, and no two look alike.</p>
+
+<div class="two">
+<figure><figcaption>Today</figcaption><div class="shot"><img src="now-curly.webp" width="804" height="1624" alt="Today’s player on a purple drawing: pale pills, a violet play button and bars that can hardly be seen on the purple."></div></figure>
+<figure><figcaption>Quiet</figcaption><button class="shot" data-open="curly" type="button" aria-label="Open the quiet player on Curly"><img src="q-curly.webp" width="804" height="1624" alt="The quiet player on the same drawing: its name, one thin line, the time and three plain marks, all in the drawing’s black."></button></figure>
+</div>
+<div class="two">
+<figure><figcaption>Today</figcaption><div class="shot"><img src="now-sun.webp" width="804" height="1624" alt="Today’s player over a photograph of a sunset: violet bars, violet buttons, grey haze behind the words."></div></figure>
+<figure><figcaption>Quiet</figcaption><button class="shot" data-open="sun" type="button" aria-label="Open the quiet player on Too bright"><img src="q-sun.webp" width="804" height="1624" alt="The quiet player over the same sunset, in the sun’s own pale gold."></button></figure>
+</div>
+<p class="soft">The same drawing at the same moment, on your phone. On a photo it takes the photo’s own light. Tap a quiet one to open it.</p>
+
+<h2>Touch the line</h2>
+<p>It’s one plain line until you put a finger on it. Then it opens into the movement of the hand that drew it. Let go, and it’s plain again.</p>
+<div class="hands"><img src="hands.webp" width="1206" height="1230" alt="Five lines opened, each on its own paper: loops for a curly animal, long handwriting for an old man’s hat and beard, quick slants for hatched pears, a small hump for each of ten pages, slow waves for written words."></div>
+<p class="soft">Curly, Old Tom, a 47 minute drawing of two pears, a Flip with ten pages, and a Bloob.</p>
+
+<h2>Try it on a post</h2>
+<div class="side"><div class="post"><img class="day" src="post-day.webp" width="804" height="1112" alt="A post on Blooby: a pug called Gus, with its line and the four corners under it."><img class="night" src="post-night.webp" width="804" height="1112" alt="The same post at night."><button class="big" data-open="pug" type="button" aria-label="Open Gus on the whole screen"></button><button class="corners" data-open="pug" type="button" aria-label="The four corners: the whole screen"></button></div>
+<p>Tap the four corners under Gus, as you do on Blooby. Everything on it works. Left alone, it all steps back and there’s only the drawing. A tap brings it back.</p></div>
+
+<h2>Then ten in a row</h2>
+<p>To see if it’s still nice by the tenth. Swipe up for the next one.</p>
+<div class="ten" id="strip"></div>
+<button class="btn" type="button" data-ten>Watch all ten</button>
+
+<h2>On a computer</h2>
+<div class="two" style="max-width:none;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))">
+<figure><figcaption>Today</figcaption><div class="shot"><img src="now-desk.webp" width="1600" height="1000" alt="Today’s player on a computer."></div></figure>
+<figure><figcaption>Quiet</figcaption><button class="shot" data-open="skull" type="button" aria-label="Open the quiet player on Old Tom"><img src="q-desk.webp" width="1600" height="1000" alt="The quiet player on a computer, in the drawing’s own lilac."></button></figure>
+</div>
+
+<h2>Nothing’s gone</h2>
+<ul>
+<li><b>From the start, play, again and again:</b> three plain marks at the bottom left.</li>
+<li><b>Every speed:</b> tap 1×, and they open right there.</li>
+<li><b>Draw back:</b> it comes at the end, in the corner, off the drawing. Today it lies on the drawing.</li>
+<li><b>Sound:</b> at the top, by the ×, and only where there’s a song.</li>
+<li><b>Your bars:</b> they showed where the drawing was busy. The hand’s line shows that too, and only when you touch it.</li>
+<li><b>Said once now:</b> how long it took was written twice, and there were two ways out. There’s one of each.</li>
+<li><b>Skribl’s purple</b> isn’t on it, unless the drawing has it.</li>
+</ul>
+
+<div class="ask"><h2>The question</h2>
+<p><b>Shall I put the quiet player on Blooby, for everybody, everywhere a drawing fills the screen: from a post, from a link, and in the Pad and Flip?</b></p>
+<p>I’d say yes. The drawing is what you notice, and the player couldn’t be anybody else’s. The little line under a post stays as it is.</p></div>
+</main>
+<div id="whole" role="dialog" aria-modal="true" aria-label="The whole screen"></div>
+<script src="chromefade.js"></script><script src="tappause.js"></script><script src="scrubkeys.js"></script><script src="ten.js"></script><script src="player.js"></script>
+<script>
+{
+const whole = document.getElementById('whole'), main = document.querySelector('main'), calm = matchMedia('(prefers-reduced-motion: reduce)').matches; let set = [], now = -1, from = null, seen = null;
+document.getElementById('strip').innerHTML = TEN.map((t, i) => `<button class="shot" type="button" data-at="${i}" aria-label="Open ${t.name}"><img src="q-${t.key}.webp" width="804" height="1624" alt="" loading="lazy"></button>`).join('');
+function there(i) { if (!set[i] || set[i].q) return; const d = document.createElement('div'); set[i].box.append(d); set[i].q = Quiet(d, set[i].post, { onExit: shut, onBack: () => { const b = d.querySelector('.back span'), was = b.textContent; b.textContent = 'Opens the Pad'; setTimeout(() => { b.textContent = was; }, 1500); } }); }
+function gone(i) { const s = set[i]; if (!s || !s.q) return; s.q.end(); s.q = null; s.box.textContent = ''; }
+function come(i) { if (i === now) return; if (set[now] && set[now].q) set[now].q.stop(); now = i; there(i); there(i + 1); set.forEach((_, k) => { if (Math.abs(k - i) > 1) gone(k); }); const q = set[i].q; q.start(); q.t = 0; if (calm) q.show(); else q.play(); }
+function show(posts, at, by) {
+  from = by; whole.textContent = ''; set = posts.map((post) => { const box = document.createElement('section'); whole.append(box); return { post, box, q: null }; }); now = -1; whole.classList.add('on'); document.body.classList.add('open'); main.inert = true;
+  if (innerWidth >= 820 && whole.requestFullscreen) whole.requestFullscreen().catch(() => {});
+  whole.scrollTo({ top: set[at].box.offsetTop, behavior: 'instant' }); come(at); const g = set[at].box.querySelector('.go'); g && g.focus({ preventScroll: true, focusVisible: false });
+  seen = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting && e.intersectionRatio > .6) come(set.findIndex((s) => s.box === e.target)); }), { root: whole, threshold: [.61] }); set.forEach((s) => seen.observe(s.box));
+}
+function shut() { if (!whole.classList.contains('on')) return; seen && seen.disconnect(); set.forEach((_, i) => gone(i)); set = []; whole.classList.remove('on'); whole.textContent = ''; document.body.classList.remove('open'); main.inert = false; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); if (from) from.focus({ preventScroll: true }); }
+const one = (k) => TEN.find((t) => t.key === k);
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-open],[data-ten],[data-at]'); if (!b) return; if (b.dataset.open) show([one(b.dataset.open)], 0, b); else show(TEN, +b.dataset.at || 0, b); });
+document.addEventListener('keydown', (e) => { if (!set.length) return; if (e.key === 'Escape') { e.preventDefault(); shut(); } const d = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1 }[e.key]; if (d && !e.target.closest('.line') && set[now + d]) { e.preventDefault(); whole.scrollTo({ top: set[now + d].box.offsetTop, behavior: calm ? 'instant' : 'smooth' }); } if (e.key === ' ' && !e.target.closest('button')) { e.preventDefault(); set[now].q.toggle(); } });
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && set.length && innerWidth >= 820) shut(); });
+const ask = new URLSearchParams(location.search);      // (?show=sun&at=.6&open=1: one of them, a moment and its line, held still, for a picture)
+if (one(ask.get('show'))) { show([one(ask.get('show'))], 0, null); setTimeout(() => { const s = set[0].q; s.stop(); s.hold(+ask.get('at') || 0, +ask.get('open') || 0); if (+ask.get('open')) { s.el.classList.add('drag'); s.el.querySelector('.over').textContent = ''; } }, 500); }
+window.PAGE = { state: () => { const s = set[now] && set[now].q; return s && { n: now, key: set[now].post.key, t: Math.round(s.t), playing: s.playing, open: +s.opened.toFixed(3), asleep: s.el.classList.contains('chrome-asleep'), ended: s.el.classList.contains('ended'), loop: s.loop, choice: s.choice }; }, q: () => set[now] && set[now].q, set: () => set.map((s) => !!s.q) };
+}
+</script>
+</body>
+</html>
