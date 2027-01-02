@@ -417,3 +417,11 @@ MAKE_VIDEO = """(async () => { const g = (i) => document.getElementById(i), wait
   if (g('exportOverlay').hidden || !g('exportOverlay').classList.contains('open')) { (g('exportItem') || g('miExport')).click(); await wait(300); }
   g('exportVideo').click(); for (let i = 0; i < 600 && (g('videoPage').hidden || !g('videoFoot').textContent); i++) await wait(25);
   await wait(120); g('videoMake').click(); })()"""
+
+
+def full_ready(page):
+    """What a full screen wears (lib/ownink.js and its sheet) is there before one is opened, as it is a second and a half after a page is whole. It
+    waits one second for them, and a busy machine can take more: then the plain band stands in, which is verify_ownink's part 6 to ask about, and a
+    row that presses the quiet player's marks would press nothing."""
+    page.evaluate("() => { if (window.SkriblImmersive && SkriblImmersive.warm) SkriblImmersive.warm(); }")
+    page.wait_for_function("() => !!window.SkriblOwnInk && [...document.styleSheets].some((s) => /ownink[^/]*\\.css/.test(s.href || ''))", timeout=20000)

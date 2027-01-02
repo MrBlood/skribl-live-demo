@@ -259,6 +259,7 @@ with sync_playwright() as pw:
         for name, kw, size in (("a phone, a wide one", PHONE, None), ("a desk, a tall one", DESK, TALL)):
             pid = A if size is None else post("Still water, tall.", LONG(), size=size)[0]
             s = See(b, **kw).page(pid).end()
+            browsing.full_ready(s.pg)
             s.pg.locator(".post-page [aria-label*='ull screen']").first.click()
             s.until("E.classList.contains('is-immersive')")
             s.run("() => { const st = E.closest('.skribl-post-stage'); st.classList.add('chrome-asleep'); [...st.children].forEach((e) => { if (e !== E && !e.contains(E) && !e.contains(T) && e !== T) e.style.setProperty('visibility', 'hidden', 'important'); }); }")

@@ -83251,3 +83251,86 @@ TOOLS KEPT on `cal/lab-iphone-engine`: `harness/lab/sign` (the players, how they
 STALENESS, CHECKED: FUTURE 6br, 6bs, 6bt, 18b; START-HERE's rows and its module index (`awake.js`); INTEGRATION; DEVICE-CHECKLIST; harness/README; MISSION (248 quotes); NEXT-SESSION.md. #1683 and `cal/songs-in` each carry their own.
 BRANCHES. Merged, and the owner's to delete: `cal/screen-on`, `cal/laid-once`, and those the handoffs before this one name. KEPT: `cal/no-blank-picture` (until it is in), `cal/songs-in`, `cal/lab-iphone-engine`, `cal/the-pen`, `cal/blooby-blank`, `cal/speed-rigs`, `cal/lab-names`.
 
+
+## After v331 -- The quiet player, built (Jan 1, 7:57 PM on; THE OWNER, 8:35 PM, of the page to press: "I like the quiet player."; and at 8:38, to "press the real one first, or straight in when it's green?": "I'm the only user"; FUTURE.md 6bt)
+
+WHAT IT IS. A drawing that has the whole screen, from a post, a link, the Gallery, the Library, the Pad or Flip, has everything round it in ITS OWN INK, FLAT ON ITS OWN PAPER. No violet disc, no glass, no fog, no light behind a word: a purple paper with black lines has black words on purple, a photo of an evening sky has the sky's own cream. No two are alike, and none needs a shadow to be read by. The line is 2px and plain. Under a finger it opens, from the finger outward, into the movement of the hand that drew it, while everything else steps aside but the artist's clock; lifted, it is a plain line again.
+
+HOW IT WENT. The page first ("The quiet player", https://claude.ai/artifact/7euVw5xkRe3zpEM633XNFj: ten drawings one after the other, each to press, beside today's), pressed here and in the iPhone's engine and pictured on Apple's own iPhone before they saw it; given to them at about 8:25 PM. Ten minutes later, their yes. Then the real one, the same night.
+
+WHAT WAS LEFT TO SETTLE (6bt), AND HOW IT WAS:
+- NOTHING IS LOST. Play, again and again (a dot under it while it is on), from the start, sound (beside the x, only where there is some), every speed and Fit, what a song does at a speed, "Long pauses skipped", where you are, how long it took to draw, who drew it, Draw back at the end, and the way out. THE WAY OUT IS ONE NOW, the x at the top: the old band said it twice.
+- TODAY'S LINE, the drawing's shape in bars, is gone from the whole screen, and from nowhere else: a post's own line, Home's, the Pad's and the link page's under the drawing are as they were.
+- A FLIP is a dash for each of its pages. While it goes round it says "10 pages" and nothing runs along it (a number turning twelve times a second flickers); stopped, "Page 7 of 10". Opened, each dash is its own page's hand.
+- WHOSE INK: the drawing's commonest that can be read on its paper, a little deeper or paler if that is all it wants; a yellow on white gives way to the next one, and never goes to mud; where yellow is all there is, its color taken right down. On a photo or a painted sky, the picture's own light or dark, and a gap only round a word that would not read without one. 4.5:1 on what is PAINTED round every letter.
+- WHERE A LINE OF THE DRAWING RUNS UNDER A WORD, the word keeps it off: the letters again, 4px out, in the paper's color, with no blur in it. On bare paper there is nothing to see.
+- A LONG ONE: an hour's hand in 350px is a thicket, so each stretch of the line shows the seconds out of the middle of it that there is room for, and runs on into the next. Only those are worked out: two hours cost what two minutes do.
+- ONE PLACE MAKES THEM ALL: `lib/ownink.js`, WORN OVER THE BAND THAT WAS THERE. It reads that band and presses it, so nothing was wired twice, and where its two files can't be had the old band is there within a second, and works. (A page kept for no signal has them once they have been used once.)
+
+WHAT IT WEIGHS. 29.9 KB of script and 10.9 of style, 14 KB over the air, asked for in an idle moment once a page is whole, and in the Pad and Flip as a drawing plays; never in a first open (they are named on `lib/immersive.js`'s tag). Everybody's first open is lighter for it: `player.css` 4.3 KB less, and the link page, the Pad and Flip no longer bring `lib/smartfade.js` at all. Every ceiling stands where it stood.
+
+WHAT WAS FOUND BY LOOKING, AND BY NO ROW THAT WAS GREEN:
+- ON A FILM OF IT OPENING: the pale half beaded where its strokes met and came back darker than it left; loops with five sides; a jolt as it set out; wide swings cut off flat. So: what is to come is laid whole on a sheet of its own and put down pale; a finer curve; a spring with no bounce; a swing too wide bends.
+- ON A PHOTO, a gap round every word was a smudge. Cut now only where a word can't be read.
+- THE TIME rode 32px over the finger, under it. 56, the owner's own pick (P5).
+- A SIGNED DRAWING'S NAME WAS GONE, and its words with it: today's player lifts a name clear of its controls by measuring them, and the new one gave it nothing to measure.
+- AN EVENING over the whole screen was read before it had come, so its words were dark on night with a purple edge. Every layer of the screen is read now as it is painted; and while words come, by any way, everything makes room for them.
+- FROM HOME, where a card's drawing had ended already, Draw back stood on the drawing: what its host had measured for it, from the old band, was written on it.
+- THE FIRST TOUCH WAITED a tenth of a second on a slow phone while the hand's movement was worked out. It is worked out in an idle moment now; and a page held up as it opens goes on from where it was, and never jumps to catch up.
+- IN THE iPHONE'S ENGINE (its own suite there, on the real site, off the branch: `[webkit-own]` on the lab branch), two things no Chromium would say. A Safari gives the keys to no button that is pressed, so Escape shut the whole screen and not the speeds. And its files, asked for as the screen was wanted, took more than the second it waits for them on a slow machine: a first look on a weak signal would have been at the old player. They are there beforehand now.
+- PLAY STOOD HALF A PIXEL LOW: a 31px mark in 48. 32.
+- A PIECE OF MANY SITTINGS ("Drawn in 14 hr 52 min over 11 months") pushed its words onto the marks. They give way by degrees, beside the time at its widest: "watching at", then "Drawn in", then over how long; the number and the speed stay.
+- IN THE FLIP EDITOR the words over the finger said "0:00". They say the page.
+- BY THE WHOLE BATTERY, and by nothing run here: its files were named in an attribute called `data-ink`, which the blinking face's row of inks has had since Dec 30, so whatever asked the page for its inks was handed a script. `data-wears` now. A NEW NAME IS LOOKED FOR FIRST is a rule here already, for icons.
+- THE IN-POST PLAYER was 480 bytes over its ceiling for what had been left in its line for this. All of it came out again: the new player reads the words where they stand on the page.
+
+THE BREAKS: forty-seven, each against the part that should see it. EIGHT WERE SEEN BY NOTHING at first, which is what they are for. One was a rule that did nothing but harm: a color was not to lose more than four tenths of itself when made deeper, and asked of every color the Pad has on a dozen papers it decided five times of 180, each time for the worse (a violet on sea blue made white); and the last resort itself could not be read on a few middling papers (3.75 to 1). The rule is gone, and the last resort goes as far as it has to. One was a second look nothing needed: gone. The rest were rows that looked beside the thing (a recolored line's dots, hidden under the playhead in the row's own example; a Flip's Fit, never opened to be seen; a line that went on being the quiet one's after it was left; and the one about beads, which had also read the tops of the words, on a drawing whose line never changes its thickness). All forty-seven are red now.
+
+WHAT THE OLDER CHECKS ASKED IS ASKED STILL, of what is there now: verify_onefull (the Gallery's, the Library's and a link's are one), verify_watchfull, verify_fullfade, verify_viewedges, verify_gallery, verify_socialposts 18, verify_signed, verify_ways, verify_bloobread, verify_padrepeat, verify_player_isolation. verify_fullsmart is retired: what it asked of words on painted pixels is verify_ownink's, and the smart fade is a card's alone (verify_cardfade).
+
+FOR THE OWNER TO FIND THE DIFFERENCE AT A GLANCE: open any drawing on the whole screen. No violet buttons: everything round it is in its own ink.
+
+NOT TESTED HERE: a real iPhone on the real site. WAITS, AND IS THEIRS: a post's own small line on Home is today's still; it was never in this.
+
+ALONG THE WAY. Main's run after #1682 and the one after #1683 each had one row red, both a check's own and both of the kind the agreements name: verify_flipopen asked a task of the clock once (up to three times now, one good one being enough), and verify_musicsnap judged a glide's step without the length of the frame it was read in (mended by the recipe: green with the page held up, where the old row is red, and red on a real hop).
+
+## After v331 -- Handoff, Jan 1, night: the quiet player is on Blooby, and the songs' button has its last mends to come
+
+WHERE THINGS STAND. One session, opened by Cal at 7:57 PM (the fifth of this row of them: lineage 5), at max by `get_session`. Its conversation was shortened once, at about 9 PM.
+- ON BLOOBY: THE QUIET PLAYER (#1686, c07ca29c, in at 11:15 PM, on blooby.app by 11:20, its files there the same as main's; its own entry just above). The owner has been told, with what to look for first. Whatever they say of it, on their phone or their computer, comes before new work.
+- ON BLOOBY: a drawing begun on blank paper carries no picture of it (#1683, in at about 8:20 PM). Nobody sees a difference.
+- MAIN'S RUNS, READ, every job. 53234064362 (#1682): one row red, `verify_flipopen`, the check's own. 53240989670 (#1683): one row red, `verify_musicsnap`, the check's own. Both mended in #1686. #1685's run was cancelled by the merge after it. THE RUN OF #1686, 53258898526, IS THE NEXT SESSION'S TO READ, every job. (The whole battery ran on its branch first, 53253343005: ten jobs red, of six suites, five of them the checks' own and one real, each mended and green here before it went in. So main's should be green, and a red in it is news.)
+- NOT SEALED since v331.
+
+WHAT THE OWNER SAID, as typed, in order: "I like the quiet player." (about 8:35 PM, of the page to press) and "I'm the only user" (8:38, asked whether to press the real one first or have it in when green). Nothing else. Cal's reading of the second is in WORKING-AGREEMENTS ("How decisions happen"): what they have pressed on a page and liked goes straight in once it is built and green, they press the real one on Blooby, and nothing is "live for everybody".
+
+THE NEXT SESSION'S FIRST JOB: EACH SONG KEPT ONCE, THE SECOND HALF (`cal/songs-in`, pushed; no pull request yet; its worktree goes with the box). They have said yes to it and to its button.
+1. ITS THIRD COLD READ (8:27 to 9:27 PM) found nothing that loses, silences, doubles or leaks a thing, and three smaller ones. ALL THREE WERE MENDED THE SAME NIGHT, with their rows, nine breaks and seven sentences put right: its entry in DECISIONS.md there says what and how, and the reading whole is `harness/lab/songs-coldread3/README.md` ON `cal/lab-iphone-engine`. Of its list of breaks nothing notices, four are pinned and the others still want a row or a reason.
+2. ITS FOURTH COLD READ (10:33 to 11:11 PM) lost nothing either, and found two faults in the third's own mend: with people only playing drawings the button stopped and said the database was in use when nobody had it (it asked PostgreSQL's statistics, which other connections hand in late), and a host with a single connection got an error. MENDED, c737d259: what a sweep had to leave is read off the sweep's own words now. What is left is in `harness/lab/songs-coldread4/README.md`: a row that holds that mend (somebody else's dead rows handed in between the sweep and the question: red on b47eabbc), twenty-one breaks wanting a row or a reason, some sentences, and three smaller things far from Blooby's size (A3, A4, A5) to mend or to say. THEN READ IT COLD AGAIN, until a reading finds nothing (they allow a helper for this one thing).
+3. MERGE MAIN IN, and THE WHOLE BATTERY ON THE BRANCH.
+4. Its pull request, with the line in INTEGRATION that an older version plays a moved song silent: NEVER BACK PAST THE FIRST HALF once a song is in the table.
+5. IN, NOT BEFORE ABOUT 3:52 PM ON JAN 2, when the first half has been live a whole day.
+6. THEN TELL THE OWNER: it is on the Room card ("Older songs", and "Keep once"); they press it and stay on the page, a minute or so; the big number goes up a little first, and then down by something like a hundred megabytes. AND THAT NOBODY IS SHUT OUT WHILE IT WORKS: they were once told otherwise, and that isn't so any more.
+
+THE LIST THEY HAVE, after those: where the tabs stand on a computer (6bp; its pictures are made and its question asked on Jan 1: theirs to bring up, or once in a quiet moment on another day); what is left of a faster open (18b: Flip's own start, and the older drawings that still carry a blank picture); the lamp; and what needs other people. To talk through, one at a time, each with Cal's own answer: should a drawing's paper stretch too; can words keep time with the drawing; after the songs, a drawing with a song could show its lines at once (measure it first).
+
+LEFT ALONE unless they bring it up: drawing to a beat or a song, the pill, the drawing that does something when it's touched, the pen that goes on by itself, Blooby on a blank paper, "Moves" and "Breathes".
+
+ASKED OF NOBODY YET, each with its default, one at a time in a quiet moment:
+- A POST'S OWN SMALL LINE ON HOME is today's still, violet, with the drawing's shape in bars, under a player that is now all in the drawing's ink. Default: leave it until they have lived with the quiet one a few days, then show it in the drawing's ink beside today's, ten in a row.
+- HIS TRADING CARD STILL SAYS "skribl" across its top (Blooby's front page, Sign in, a newcomer's first post, How it works). Default: drawn again with Blooby's own word, shown first.
+- AFTER DONE, THREE THINGS LIE OVER THE DRAWING AT ONCE: "Saved. Play to watch it, or Keep drawing to add more", a "Saved" chip, and Keep drawing. Default: one of them, mocked.
+- IN FLIP, NEW WITH ONLY ANOTHER PAPER PICKED says "Already a fresh one" and leaves the paper; the Pad begins again. Default: as the Pad.
+- A COLD READ BY A HELPER for what everybody opens on, and for nothing else. Default: none until they answer.
+- HOW IT WORKS says "Draw your face. On your profile." and nothing of blinking. Default: "On your profile. It can blink, too".
+
+WHAT THIS SESSION TAUGHT.
+- WHAT TAKES A THING'S PLACE IS ASKED WHO WAS MEASURING IT. The quiet player pressed every button the old one had, and a name and its words were gone, and Draw back stood on the drawing: two other files read where the old one's line was. They are found by looking for its class in every script, which takes a minute, and nobody looked. (In WORKING-AGREEMENTS, by "What is laid over a control".)
+- THE iPHONE'S ENGINE, ON THE REAL SITE AND NOT ONLY ON THE PAGE. The page had passed there; the real one had two faults that only it could say. A suite that is its own server takes one line to run there (`<PREFIX>_ENGINE=webkit`; `[webkit-own]` in the lab's workflow is the shape).
+- A BREAK NOTHING SEES IS SOMETIMES THE CODE'S FAULT: a rule about keeping a color strong, asked of every color on every paper, did only harm.
+- A CHECK'S OWN EXAMPLE HAS TO HOLD THE THING IT ASKS ABOUT: three dots under the playhead, a line of one thickness, a Flip on its last page.
+
+TOOLS KEPT on `cal/lab-iphone-engine`: `harness/lab/sign/quiet2` (the page the owner pressed, and what pressed it), `harness/lab/songs-coldread3`, and the lab's `[webkit-own]`.
+
+STALENESS, CHECKED: FUTURE 6bt; START-HERE's rows and its module index (`ownink.js`, `smartfade.js`); INTEGRATION; SOCIAL-SITE 136; DEVICE-CHECKLIST; harness/README; MISSION (248 quotes, none added); NEXT-SESSION.md. `cal/songs-in` carries its own.
+BRANCHES. Merged, and the owner's to delete: `cal/quiet-player`, `cal/no-blank-picture`, and those the handoffs before this one name. KEPT: `cal/songs-in`, `cal/lab-iphone-engine`, `cal/the-pen`, `cal/blooby-blank`, `cal/speed-rigs`, `cal/lab-names`.

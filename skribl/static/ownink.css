@@ -1,0 +1,107 @@
+/* A FULL SCREEN IN THE DRAWING'S OWN INK (lib/ownink.js, whose header says what it is; the owner, Jan 1:
+   "I like the quiet player."). It comes with that file, the first time a drawing has the whole screen
+   (lib/immersive.js dress), so nobody's first open carries it.
+
+   TWO COLORS AND NO THIRD: --own-ink, the drawing's, and --own-gap, its paper's, each set on a word or a
+   mark by what is under it. One pen for all of it: the line, the marks and their bends are 2px. WHERE A
+   LINE OF THE DRAWING RUNS UNDER A WORD, the word keeps it off: the letters again, 4px out all round, in
+   the paper's color with no blur in it, so on bare paper there is nothing to see. (As many as it takes
+   for no crumb of the line to show between two of them: at 3px and eight ways round there were some.) */
+.own-ink .player-bar.own-on.own-on { display: block; padding: 0; background: none; isolation: auto; pointer-events: none; }
+.own-ink .player-bar.own-on.own-on > :not(.own-foot) { display: none; }
+.own-ink .tap-paused { display: none !important; }   /* the mark in the row says it, and the drawing is clear */
+.own-foot { --m: 22px; position: relative; box-sizing: border-box; padding: 0 var(--m) calc(12px + env(safe-area-inset-bottom, 0px)); font-size: 14.5px; line-height: 20px; color: var(--own-ink);
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; text-align: left; }
+.own-foot * { box-sizing: border-box; min-width: 0; -webkit-tap-highlight-color: transparent; }
+.own-foot [hidden] { display: none !important; }
+.own-foot button { margin: 0; padding: 0; border: 0; border-radius: 10px; background: none; box-shadow: none; font: inherit; color: var(--own-ink); cursor: pointer; touch-action: manipulation; pointer-events: auto; }
+.own-foot :is(button, .own-line):focus-visible { outline: 2px solid var(--own-ink); outline-offset: 2px; border-radius: 10px; }
+:is(.own-foot, .own-ink .full-exit) svg { display: block; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+:is(.own-foot, .own-ink .full-exit) svg .own-gap { stroke: var(--own-gap); stroke-width: 8; }
+:is(.own-foot, .own-ink .full-exit) svg .so { fill: currentColor; stroke-width: 1.2; }
+:is(.own-foot, .own-ink .full-exit) svg .own-gap.so { fill: var(--own-gap); stroke-width: 7; }
+.own-foot :is(.own-words, .own-at, .own-picks, .own-more), .own-ink .fb-who, .own-foot .rl-bubble {
+  text-shadow: 4px 0px 0 var(--own-gap), 3.7px 1.53px 0 var(--own-gap), 2.83px 2.83px 0 var(--own-gap), 1.53px 3.7px 0 var(--own-gap), 0px 4px 0 var(--own-gap), -1.53px 3.7px 0 var(--own-gap), -2.83px 2.83px 0 var(--own-gap), -3.7px 1.53px 0 var(--own-gap), -4px 0px 0 var(--own-gap), -3.7px -1.53px 0 var(--own-gap), -2.83px -2.83px 0 var(--own-gap), -1.53px -3.7px 0 var(--own-gap), 0px -4px 0 var(--own-gap), 1.53px -3.7px 0 var(--own-gap), 2.83px -2.83px 0 var(--own-gap), 3.7px -1.53px 0 var(--own-gap),
+    2px 0px 0 var(--own-gap), 1.41px 1.41px 0 var(--own-gap), 0px 2px 0 var(--own-gap), -1.41px 1.41px 0 var(--own-gap), -2px 0px 0 var(--own-gap), -1.41px -1.41px 0 var(--own-gap), 0px -2px 0 var(--own-gap), 1.41px -1.41px 0 var(--own-gap); }
+
+/* THE LINE: 64px to a finger, 2px to the eye. */
+.own-foot .own-track { position: relative; z-index: 1; height: 64px; margin-bottom: -18px; }
+.own-ink .own-foot .own-track .own-line { position: absolute; inset: 0; cursor: pointer; touch-action: none; pointer-events: auto; color: var(--own-ink); background: none; border-radius: 0; }
+.own-foot .own-hand { position: absolute; left: -16px; top: 0; width: calc(100% + 32px); height: 100%; pointer-events: none; }
+.own-foot :is(.rl-strip, .rl-head) { display: none; }
+/* ...and the artist's clock over the finger, plain. */
+.own-foot .rl-bubble { padding: 0; border: 0; background: none; box-shadow: none; color: var(--own-ink); font-size: 19px; line-height: 24px; font-weight: 650; }
+
+/* THE WORDS: where you are at the line's start, how it was made and how fast it is watched at its end. */
+.own-foot .own-at, .own-foot .own-words { position: relative; z-index: 2; display: flex; align-items: center; height: 44px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.own-foot .own-at { float: left; }
+.own-foot .own-words { float: right; white-space: pre; color: var(--own-ink); }
+.own-foot .own-at { color: var(--own-ink); }
+.own-foot .own-words .rl-m { color: inherit; }
+.own-foot .own-words b { color: inherit; font-weight: 650; }
+.own-foot .own-words .own-speed { font-weight: 650; }
+.own-foot.short .own-w, .own-foot.shorter .own-words > .rl-m:first-child, .own-foot.shortest .own-words > .rl-m:has(+ .rl-m) { display: none; }
+.own-foot .own-speed { display: inline-flex; align-items: center; gap: 4px; height: 44px; text-shadow: inherit; }
+.own-foot .own-speed svg { width: 11px; height: 11px; }
+
+/* THE MARKS, hung from the line's start. What is lit has a dot under it. */
+.own-foot .own-row { clear: both; display: flex; align-items: center; height: 48px; margin: 0 -12px 0 -14px; }
+.own-foot .own-row button { position: relative; flex: none; display: grid; place-items: center; width: 48px; height: 48px; }
+.own-foot .own-row svg, .own-foot .own-sound svg { width: 24px; height: 24px; }
+.own-foot .own-row .own-go { width: 60px; }
+.own-foot .own-go svg { width: 32px; height: 32px; }      /* (an even number in 48: on whole dots, level with the two beside it) */
+.own-foot .own-loop[aria-pressed="false"] svg { opacity: 0.62; }
+.own-foot :is(.own-loop, .own-picks button, .own-more button)[aria-pressed="true"]::after { content: ''; position: absolute; left: 50%; bottom: 3px; width: 5px; height: 5px; margin-left: -2.500px; border-radius: 50%; background: var(--own-ink); }
+
+/* THE SPEEDS, in the words' own place; and under them, in the marks', what a song does and what was skipped. */
+.own-foot .own-picks { position: absolute; z-index: 3; left: 10px; right: 10px; bottom: calc(60px + env(safe-area-inset-bottom, 0px)); display: flex; font-size: 16px; font-variant-numeric: tabular-nums; }
+.own-foot .own-picks button { position: relative; flex: 1; height: 44px; text-shadow: inherit; }
+.own-foot .own-more { position: absolute; z-index: 3; left: var(--m); right: var(--m); bottom: calc(12px + env(safe-area-inset-bottom, 0px)); display: flex; align-items: center; gap: 0 18px; height: 48px; white-space: nowrap; }
+.own-foot .own-more button { position: relative; height: 44px; text-shadow: inherit; }
+.own-foot .own-more em { font-style: normal; }
+.own-foot :is(.own-picks, .own-more) [aria-pressed="true"] { font-weight: 700; }
+.own-foot.picking :is(.own-at, .own-words, .own-row) { opacity: 0; pointer-events: none; }
+.own-foot.picking .own-row button { pointer-events: none; }
+
+/* AT THE TOP: who drew it, sound where there is some, and the one way out. */
+.own-ink .player-btn.full-exit { top: calc(12px + env(safe-area-inset-top, 0px)); right: 10px; width: 48px; height: 48px; color: var(--own-ink); background: none; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.own-ink .player-btn.full-exit svg { width: 24px; height: 24px; }
+.own-ink .player-btn.full-exit:focus-visible { outline: 2px solid var(--own-ink); outline-offset: -2px; border-radius: 12px; }
+.own-foot .own-sound { position: fixed; z-index: 3; top: calc(12px + env(safe-area-inset-top, 0px)); right: 58px; display: grid; place-items: center; width: 48px; height: 48px; }
+.own-ink .fb-who { top: calc(12px + env(safe-area-inset-top, 0px)); left: 18px; min-height: 0; max-width: calc(100% - 130px); padding: 4px; border: 0; border-radius: 0; color: var(--own-ink); background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.own-ink .fb-who :is(b, span) { padding: 3px 4px; margin: -3px -4px; color: inherit; }
+.own-ink .fb-who b { font-size: 17px; line-height: 22px; font-weight: 650; letter-spacing: -0.012em; }
+.own-ink .fb-who span { margin-top: -6px; font-size: 14px; line-height: 19px; }
+
+/* DRAW BACK, where a host raises it at the end: off the drawing, in the corner the marks leave free, all
+   ink, its words in the paper's color. (Over what its host measured for it from the old band, which is
+   written on it: social/static/posts.js.) */
+.own-ink .skribl-inline.is-immersive .db-end.db-end { position: fixed; inset: auto 22px calc(16px + env(safe-area-inset-bottom, 0px)) auto !important; z-index: 4; width: auto; margin: 0; padding: 0; justify-content: flex-end; }
+.own-ink .skribl-inline.is-immersive .db-end .db-go.db-go { height: 40px; min-height: 0; padding: 0 17px 0 13px; border: 0; border-radius: 20px; color: var(--own-on); background: var(--own-ink); box-shadow: 0 0 0 3px var(--own-gap); font-size: 15px; font-weight: 650; }
+.own-ink .skribl-inline.is-immersive .db-end .db-go .db-line { stroke: currentColor; }
+
+/* WHO STEPS BACK. Touched, all but the line and its clock; left alone while it plays, every one (lib/chromefade.js). */
+.own-foot :is(.own-at, .own-words, .own-row, .own-sound), .own-ink :is(.full-exit, .fb-who) { transition: opacity 0.28s cubic-bezier(0.4, 0, 0.2, 1); }
+.own-drag :is(.own-at, .own-words, .own-row, .own-sound, .own-picks, .own-more), .own-drag.own-ink :is(.player-btn.full-exit, .fb-who, .db-end) { opacity: 0; pointer-events: none; }
+.own-way :is(.own-foot, .player-btn.full-exit.full-exit, .fb-who), .own-way.own-ink .skribl-inline.is-immersive .db-end { opacity: 0; pointer-events: none; }
+.own-foot { transition: opacity 0.28s cubic-bezier(0.4, 0, 0.2, 1); }
+.chrome-asleep .own-foot *, .own-way .own-foot * { pointer-events: none !important; }      /* (over each control's own) */
+@media (hover: hover) {
+  .own-foot :is(.own-row button, .own-sound)::before, .own-ink .player-btn.full-exit::before { content: ''; position: absolute; inset: 4px; margin: auto; width: 40px; height: 40px; border-radius: 50%; background: var(--own-ink); opacity: 0; }
+  .own-foot :is(.own-row button, .own-sound):hover::before, .own-ink .player-btn.full-exit:hover::before { opacity: 0.09; }
+  .own-ink .player-btn.full-exit:hover { background: none; }
+}
+
+/* ON A COMPUTER the same, with a computer's room. */
+.own-foot.wide { --m: 40px; padding-bottom: 24px; font-size: 15px; }
+.own-foot.wide .own-track { height: 76px; margin-bottom: -20px; }
+.own-foot.wide .own-picks { left: auto; right: 28px; bottom: 72px; width: 420px; }
+.own-foot.wide .own-more { left: auto; bottom: 24px; }
+.own-wide .player-btn.full-exit.full-exit { top: 24px; right: 28px; }
+.own-foot.wide .own-sound { top: 24px; right: 76px; }
+.own-wide.own-ink .fb-who { top: 24px; left: 36px; }
+.own-wide.own-ink .fb-who b { font-size: 19px; line-height: 25px; }
+.own-wide.own-ink .fb-who span { font-size: 15px; }
+.own-wide.own-ink .skribl-inline.is-immersive .db-end.db-end { inset: auto 40px 28px auto !important; }
+@media (prefers-reduced-motion: reduce) { .own-foot :is(.own-at, .own-words, .own-row, .own-sound), .own-ink :is(.full-exit, .fb-who) { transition: none; } }
+@media (forced-colors: active) { .own-foot, .own-ink :is(.full-exit, .fb-who) { forced-color-adjust: none; } }

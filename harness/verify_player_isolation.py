@@ -1405,6 +1405,16 @@ with sync_playwright() as sp:
     # guards that MADE the removal safe showed up as a regression. Measuring one
     # half of the payload rewards moving weight across the boundary rather than
     # removing it.
+    # WHAT A FULL SCREEN WEARS is no part of a first open (the quiet player, Jan 1:
+    # lib/ownink.js and its sheet): the page asks for it by itself, a second and a
+    # half after it is whole (lib/immersive.js early), or as a full screen opens.
+    # It has a ratchet of its own, and comes after the page's load, or it is here.
+    WORN = {"ownink.js": 30_500, "ownink.css": 9_300}
+    worn = {k: d.pop(k) for d in (js_bytes, css_bytes) for k in list(d) if k in WORN}
+    asked = pg.evaluate("() => { const n = performance.getEntriesByType('navigation')[0], r = performance.getEntriesByType('resource').filter((e) => /ownink/.test(e.name)); return [Math.round(n.loadEventEnd), ...r.map((e) => Math.round(e.startTime))]; }")
+    check("what a full screen wears comes once the page is whole, and stays under its own ratchet",
+          all(v <= WORN[k] for k, v in worn.items()) and all(t > asked[0] for t in asked[1:]), f"{worn}; the page whole at {asked[0]} ms, they were asked for at {asked[1:]}")
+
     total_html = sum(html_bytes.values())
     check(f"the player's HTML does not grow past {HTML_RATCHET:,} bytes",
           total_html and total_html <= HTML_RATCHET,
@@ -1904,6 +1914,7 @@ with sync_playwright() as sp:
                  " if (b) b.click(); }")
     _fp.wait_for_timeout(200)
     if _shown is True:
+        browsing.full_ready(_fp)
         _fp.click("#playerFullBtn")
         _fp.wait_for_timeout(700)
         _on = _fp.evaluate("""() => ({
@@ -2007,7 +2018,7 @@ with sync_playwright() as sp:
             const b = document.getElementById('playerBar');
             const c = document.querySelector('.canvas-wrap > canvas');
             if (!w || !b || !c) return { missing: true };
-            const play = document.getElementById('playerPlayBtn');
+            const play = document.querySelector('.own-go') || document.getElementById('playerPlayBtn');
             const br = b.getBoundingClientRect(), cr = c.getBoundingClientRect();
             const pr = play.getBoundingClientRect();
             const hit = document.elementFromPoint(pr.left + pr.width / 2,
@@ -2147,6 +2158,7 @@ with sync_playwright() as sp:
           f"{_i_rest} — hidden here is the owner's 'why is there no full "
           f"screen available on link player?', from an iPhone")
     if _i_rest["offered"] is True:
+        browsing.full_ready(_ip)
         _ip.tap("#playerFullBtn")
         _ip.wait_for_timeout(700)
         _i_on = _ip.evaluate("""() => {
@@ -2160,7 +2172,8 @@ with sync_playwright() as sp:
                pass any question about coordinates. */
             const mine = (x, y) => { const e = document.elementFromPoint(x, y);
                                      return !!(e && w.contains(e)); };
-            const hits = id => { const e = document.getElementById(id);
+            const hits = s => { const e = document.querySelector(s);
+                if (!e) return false;
                 const q = e.getBoundingClientRect();
                 const h = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2);
                 return !!(h && e.contains(h)); };
@@ -2174,8 +2187,8 @@ with sync_playwright() as sp:
                      fit: Math.round(Math.min(vw / aw, (vh - band) / ah) * aw),
                      shape: [aw, ah], band: Math.round(band),
                      overlap: Math.round(Math.max(0, cr.bottom - br.top)),
-                     inWrap: w.contains(bar), play: hits('playerPlayBtn'),
-                     exit: hits('playerFullExit'),
+                     inWrap: w.contains(bar), play: hits('.own-go'),      // (the quiet player's, lib/ownink.js)
+                     exit: hits('#playerFullExit'),
                      more: document.getElementById('playerMoreBtn').getClientRects().length,
                      pressed: btn.getAttribute('aria-pressed'),
                      label: btn.getAttribute('aria-label') }; }""")
@@ -2243,6 +2256,7 @@ with sync_playwright() as sp:
         # AND ESCAPE, for the desk this path also serves (a frame that refuses
         # the API). A browser leaves real full screen on Escape by itself;
         # nothing leaves this one unless the module does.
+        browsing.full_ready(_ip)
         _ip.tap("#playerFullBtn")
         _ip.wait_for_timeout(500)
         _ip.keyboard.press("Escape")

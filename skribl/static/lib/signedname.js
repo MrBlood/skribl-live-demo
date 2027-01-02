@@ -113,10 +113,10 @@
     /* IN FULL SCREEN THE CONTROLS STAND OVER THE DRAWING'S FOOT, and so would the name under them: while they are up it stands on their heads, and as they
        step back (lib/chromefade.js) it goes down to its corner again. */
     function clear(foot) {
-      var st = full(), bar = st && st.querySelector('.player-bar'), up = 0;
+      var st = full(), bar = st && st.querySelector(':not(.chrome-asleep)>.player-bar'), up = 0;
       if (st && st !== stage) { stage = st; new global.MutationObserver(place).observe(st, { attributes: true, attributeFilter: ['class'] }); }
-      if (bar && !st.classList.contains('chrome-asleep') && bar.getClientRects().length)
-        up = Math.min(0, (bar.querySelector('.player-progress:not([hidden])') || bar).getBoundingClientRect().top - 6 - (el.getBoundingClientRect().top + foot));
+      if (bar && bar.getClientRects().length)
+        up = Math.min(0, (bar.querySelector('.own-track,.player-progress:not([hidden])') || bar).getBoundingClientRect().top - 6 - (el.getBoundingClientRect().top + foot));
       name.style.transform = up ? 'translateY(' + up.toFixed(1) + 'px)' : '';
     }
 

@@ -216,6 +216,7 @@ with sync_playwright() as p:
           and before["focused"] and moved, f"{before} -> {after}")
 
     # Full screen and back: the card on top again.
+    browsing.full_ready(pg)
     card(pg, SOUND, ".skfull-full", "el.click(); return true;")
     pg.wait_for_timeout(1500)
     playing = pg.evaluate("(F) => { const f = document.querySelector(F); const p = f && f.querySelector('.skribl-inline')._skriblInline;"
@@ -234,16 +235,17 @@ with sync_playwright() as p:
     # ------------------------------------------------------- full screen
     print("\nFULL SCREEN'S SPEEDS, while the drawing plays (a desk)")
     pg = gallery(b, DESK, "light")
+    browsing.full_ready(pg)
     card(pg, SILENT, ".skfull-full", "el.click(); return true;")
     pg.wait_for_timeout(1200)
     F = FULL["gallery"]
     try:
-        pg.click(F + " .replay-line .rl-speed", timeout=4000)
+        pg.click(F + " .own-speed", timeout=4000)
     except Exception as exc:
         print(f"  (no speed button: {str(exc)[:80]})")
     pg.wait_for_timeout(4500)
     st = pg.evaluate("""(F) => { const f = document.querySelector(F), band = f && f.querySelector(':scope > .player-bar');
-        const sp = f && f.querySelector('.replay-line .rl-speed'), chips = f && f.querySelector('.replay-line .rl-chips');
+        const sp = f && f.querySelector('.own-speed'), chips = f && f.querySelector('.own-picks');
         const p = f && f.querySelector('.skribl-inline')._skriblInline;
         return f && band && sp && { asleep: f.classList.contains('chrome-asleep'), band: getComputedStyle(band).opacity,
           open: sp.getAttribute('aria-expanded'), chips: !!chips && !chips.hidden && chips.getClientRects().length > 0,
@@ -273,6 +275,7 @@ with sync_playwright() as p:
     # Loop (off to start since Nov 15), on in full screen, is on on the page;
     # one press turns it off.
     was = pg.evaluate("() => document.getElementById('btnLoop').getAttribute('aria-pressed')")
+    browsing.full_ready(pg)
     pg.evaluate("() => document.getElementById('btnFull').click()")
     pg.wait_for_timeout(1200)
     L = FULL["library"]
@@ -326,6 +329,7 @@ with sync_playwright() as p:
     browsing.goto(pg, BASE, "/library")
     pg.wait_for_function("() => { const b = document.getElementById('btnFull'); return b && !b.hidden && !b.disabled; }", timeout=15000)
     pg.wait_for_timeout(500)
+    browsing.full_ready(pg)
     pg.evaluate("() => document.getElementById('btnFull').click()")
     # (Waited for by name: 1.2 s of a busy runner was not always enough for full screen to be up; the row then read nothing at all, on GitHub, Dec 30.)
     try:

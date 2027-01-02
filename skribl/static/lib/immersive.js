@@ -141,5 +141,52 @@
     };
   }
 
-  global.SkriblImmersive = { attach: attach };
+  /* WHAT STANDS ROUND A DRAWING THAT HAS THE WHOLE SCREEN (the quiet player, lib/ownink.js and ownink.css;
+   * the owner, Jan 1: "I like the quiet player."). Its files are named on this script's own tag (data-wears,
+   * data-wears-css) and come once a page is whole and idle (below), so no page's first open carries them.
+   * Until they are here the band is held back, for a second at most; and where they are not to be had it
+   * is there as it was before there was a quiet one, and does all it did.
+   *   dress(wrap, bar, { exit, who, canvas, photo }) -> { start, read, stop }      (stop says whether the focus was in it)
+   *   warm()   ask for the files now: somebody is about to */
+  var ME = doc.currentScript, NAMED = ME && ME.dataset || {}, coming = null;
+  function one(tag, src) {
+    return new Promise(function (ok, no) {
+      var e = doc.createElement(tag);
+      if (tag === 'link') { e.rel = 'stylesheet'; e.href = src; } else e.src = src;
+      e.onload = ok; e.onerror = no;
+      doc.head.appendChild(e);
+    });
+  }
+  function warm() {
+    if (!NAMED.wears) return Promise.reject();
+    return coming || (coming = Promise.all([one('link', NAMED.wearsCss)].concat(NAMED.wears.split(' ').map(function (s) { return one('script', s); })))
+      .catch(function (e) { coming = null; throw e; }));
+  }
+  function dress(wrap, bar, o) {
+    var on = false, worn = null;
+    function back(h) { [bar, o.exit, o.who].forEach(function (e) { if (e) { e.style.opacity = h; e.style.transition = h && 'none'; } }); }      // (away at once, and it may glide back)
+    return {
+      start: function () {
+        on = true;
+        back('0');
+        var late = setTimeout(function () { late = 0; back(''); }, 1000);
+        function shown() { if (late) { clearTimeout(late); back(''); } }
+        warm().then(function () { if (on && late) worn = global.SkriblOwnInk.wear(wrap, bar, o); shown(); }).catch(shown);
+      },
+      read: function () { if (worn) worn.read(); },
+      stop: function () { var w = worn; on = false; worn = null; back(''); return !!(w && w.off()); }
+    };
+  }
+
+  function soon() { warm().catch(function () { /* asked for again as it opens */ }); }
+  /* THERE BEFORE THEY ARE WANTED. They are 14 KB, once, and a slow line would bring them after the second a full screen waits for them, so
+   * that somebody's first look at it would be the band that stands in. So they are asked for in an idle moment once the page is whole (and not
+   * where the browser says it is saving data); in the editors, where the hand comes first, as a drawing plays (lib/watchfull.js). */
+  function early() {
+    if (NAMED.wears && !global.SkriblWatchFull && !(global.navigator.connection || {}).saveData)
+      setTimeout(function () { (global.requestIdleCallback || setTimeout)(soon); }, 1500);
+  }
+  if (doc.readyState === 'complete') early(); else global.addEventListener('load', early);
+
+  global.SkriblImmersive = { attach: attach, dress: dress, warm: soon };
 })(window);

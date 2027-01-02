@@ -82,7 +82,14 @@ not. Never make the owner feel slow for asking.
   images, I can't get back to the card." The card covers the pictures, and
   closing it to look loses it; so a card that comes back unanswered was the
   card, not a no.
-- Design changes need the owner's OK; bug fixes merge on green.
+- Design changes need the owner's OK; bug fixes merge on green. AND WHAT THEY HAVE
+  PRESSED ON A PAGE AND LIKED GOES STRAIGHT IN, once it is built and green: they
+  press the real one on Blooby itself. (Jan 1, asked whether to press the quiet
+  player there first or have it in when green: "I'm the only user". Cal's
+  reading, until the owner says otherwise, or until somebody else is on
+  Blooby: so nothing is "live for everybody", and a thing in is a thing they can
+  have changed the same evening. They are told the moment it is there, with what
+  to look for first. What a person made is guarded as if there were a million.)
 - **Read the record before recommending a change to something on screen.**
   Most of what is there is there by the owner's decision (`DECISIONS.md`,
   by its name). Nov 19: half a list of removals taken back. Nov 21: a pick
@@ -756,7 +763,11 @@ that local run is what justifies CI's PR-side trim.
   theirs.", and a draw-back's paper opened a flower that changed nothing.
   `verify_socialdrawback` 16.) AND A THING THAT CAN BE OPENED IS CLOSED BY
   ESCAPE FROM EACH WAY IN: opened with a mouse, the keys are nowhere, and a
-  listener of its own hears nothing.
+  listener of its own hears nothing. AND WHOEVER
+  MEASURED WHAT WAS THERE MEASURES WHAT IS NOW: its class and its id are looked
+  for in every script, the host's too. (The quiet player, Jan 1, before anybody
+  met it: a signed name, its words with it, was under the marks, and Draw back
+  stood on the drawing, since two other files read where the old line was.)
 - **WHAT MAKES A VIDEO RUNS EVERY SUITE THAT MAKES ONE**: `grep -l
   "exportVideo\|SkriblMp4\|MAKE_VIDEO" harness/*.py`, and read the scripts of the
   lanes that run only after a merge (`firefox_smoke.py`, `webkit_smoke.py`):

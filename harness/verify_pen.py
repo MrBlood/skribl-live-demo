@@ -265,6 +265,7 @@ with sync_playwright() as pw:
         for name, kw, size in (("a phone, a wide one", PHONE, None), ("a desk, a tall one", {**DESK, "is_mobile": False, "has_touch": False}, TALL)):
             pid = A if size is None else post("The pen, tall.", {**pen.write("You can let go\nof almost\nanything.", {"style": "skribl", "size": .085}, TALL), "comes": "pen"}, size=size)[0]
             s = see(**kw).page(pid).end()
+            browsing.full_ready(s.pg)
             s.pg.locator(".post-page [aria-label*='ull screen']").first.click()
             s.until("E.classList.contains('is-immersive')")
             s.pg.wait_for_timeout(500)

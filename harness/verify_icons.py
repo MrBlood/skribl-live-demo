@@ -528,26 +528,28 @@ with sync_playwright() as _pe:
     _pg.wait_for_selector("#btnPlay svg", state="visible")
     _pg.add_style_tag(content=_HIDE)
     _centred("the Library's Play", _read(_pg, "#btnPlay"))
+    browsing.full_ready(_pg)
     _pg.click("#btnFull")
-    # Awake while it is measured: the band steps back a moment after a drawing
-    # starts (lib/chromefade.js), and Pause only shows while one plays. The
-    # band is the link page's since one full screen.
+    # Awake while it is measured: it steps back a moment after a drawing
+    # starts (lib/chromefade.js), and Pause only shows while one plays. What is
+    # there is the quiet player (lib/ownink.js), the same on every full screen:
+    # marks with no disc round them, so what is asked is that they stand level.
     _pg.add_style_tag(content=".chrome-asleep :is(.player-bar, .player-btn.full-exit) "
-                              "{ opacity: 1 !important; pointer-events: auto !important; }")
-    _bar = ".stageCanvasWrap > .player-bar .player-controls .primary"
+                              "{ opacity: 1 !important; } .chrome-asleep .own-foot .own-row button { pointer-events: auto !important; }")
+    _bar = ".stageCanvasWrap .own-go"
     _pg.wait_for_selector(_bar, state="visible")
     _pg.wait_for_timeout(300)
     if _pg.get_attribute(_bar, "aria-label") != "Play":
         _pg.click(_bar)
     _pg.wait_for_function("(s) => document.querySelector(s).getAttribute('aria-label') === 'Play'", arg=_bar)
     _pg.wait_for_timeout(300)
-    _centred("the full-screen band's Play (the Library's and the Gallery's, the link page's own)", _read(_pg, _bar))
+    _lv = {k: _optical(_pg, ".stageCanvasWrap " + q) for k, q in (("Restart", ".own-again"), ("Play", ".own-go"), ("Loop", ".own-loop"))}
     _pg.click(_bar)
     _pg.wait_for_function("(s) => document.querySelector(s).getAttribute('aria-label') === 'Pause'", arg=_bar)
     _pg.wait_for_timeout(300)
-    _pz = _read(_pg, _bar)
-    check("...and its Pause, a symmetric mark, sits in the middle too",
-          _pz is not None and abs(_pz[0]) <= 1 / 3 and abs(_pz[1]) <= 1 / 3, f"optical offset {_pz} px")
+    _lv["Pause"] = _optical(_pg, _bar)
+    check("a full screen's marks stand on one level by their ink, Restart, Play, Pause and Loop, within half a pixel of it",
+          all(v is not None for v in _lv.values()) and max(v[1] for v in _lv.values()) - min(v[1] for v in _lv.values()) <= 0.5 and all(abs(v[1]) <= 0.5 for v in _lv.values()), f"each from its middle: {_lv}")
     _pg.close()
 
     for _ctx, _where in ((_phone, "phone"), (_desk, "desk")):

@@ -814,7 +814,7 @@
 {# lib/smartfade.js: the bars' fade takes its colours from the drawing, on the card and in full screen. #}
 <script src="{{ skribl_asset('lib/smartfade.js') }}" defer></script>
 <script src="{{ skribl_asset('lib/fullbar.js') }}" defer></script>
-  <script src="{{ skribl_asset('lib/immersive.js') }}" defer></script>
+  <script src="{{ skribl_asset('lib/immersive.js') }}" data-wears="{{ skribl_asset('lib/ownink.js') }}" data-wears-css="{{ skribl_asset('ownink.css') }}" defer></script>
   <script src="{{ skribl_asset('lib/tooltip.js') }}" defer></script>
 {% with here='gallery' %}{% include 'skribl/_skribl_page_menu.html' %}{% endwith %}
 <script src="{{ skribl_asset('lib/modalfocus.js') }}" defer></script>
