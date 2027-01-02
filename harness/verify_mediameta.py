@@ -50,7 +50,7 @@ os.environ.update(DATABASE_URL=f"sqlite:///{_tmp}/mediameta.db", SECRET_KEY="har
 
 from app import create_app                                          # noqa: E402
 from skribl.mediameta import STRIPPED, strip_audio, strip_image      # noqa: E402
-from skribl.models import SkriblPost, SkriblSong, session                    # noqa: E402
+from skribl.models import SkriblPost, session                        # noqa: E402
 from skribl.deletion import hash_delete_token, set_post_visibility   # noqa: E402
 
 app = create_app()
@@ -301,36 +301,21 @@ for label, body in (("Flip (media on a page)", flip_body()), ("Pad (media at the
           stored.get(STRIPPED) is True and b"backyard" not in json.dumps(stored).encode()
           and not leaks(decoded(media_of(stored)["photo"])))
 
-print("\nA POST STORED BEFORE THIS — stripped on the way out; its row left alone, unless it has a song, which moves where songs are kept the first time it is played")
-quiet_body = flip_body()
-for page in [quiet_body, *(quiet_body.get("frames") or [])]:
-    page.pop("music", None)
+print("\nA POST STORED BEFORE THIS — stripped on the way out, its row left alone")
 with app.app_context():
     s = session()
-    for pid, body in (("legacy0001A", flip_body()), ("legacy0002B", quiet_body)):
-        s.add(SkriblPost(public_id=pid, title="before", payload_json=body,
-                         visibility="public", delete_token_hash=hash_delete_token("k" * 43)))
+    s.add(SkriblPost(public_id="legacy0001A", title="before", payload_json=flip_body(),
+                     visibility="public", delete_token_hash=hash_delete_token("k" * 43)))
     s.commit()
-for pid, with_song in (("legacy0002B", False), ("legacy0001A", True)):
-    label = "a legacy post with a song in it" if with_song else "a legacy post"
-    g = client.get("/api/skribls/" + pid)
-    media = media_of((g.get_json() or {}).get("skribl", {}))
-    raw = decoded(media["photo"]) if media.get("photo") else b""
-    check(f"{label}: its photo is served without its location", bool(raw) and not gps_of(raw) and not leaks(raw))
-    check("...and without its file names", b"backyard" not in g.get_data() and b"Elm Rd" not in g.get_data())
-    with app.app_context():
-        row = session().query(SkriblPost).filter_by(public_id=pid).one().payload_json
-        songs = [bytes(d) for (d,) in session().query(SkriblSong.data)]
-    if not with_song:
-        check("...and the GET wrote nothing back: a read stays a read",
-              "IMG_4821 home backyard.jpg" in json.dumps(row) and STRIPPED not in row)
-        continue
-    # (EACH SONG KEPT ONCE, Jan 2: storage.put_away. What is written back then is what was handed out, as a post's is.)
-    heard = decoded(media["music"]) if media.get("music") else b""
-    check("...and its song has moved where songs are kept: it is handed out as ever, and neither what stayed nor what moved has the song's tags, the file's name or the place",
-          wave.open(io.BytesIO(heard)).getnframes() == 200 and heard in songs and not any(leaks(x) for x in songs)
-          and row.get(STRIPPED) is True and "data:audio" not in json.dumps(row) and b"backyard" not in json.dumps(row).encode() and b"Elm Rd" not in json.dumps(row).encode() and not leaks(decoded(media_of(row)["photo"])),
-          f"{len(songs)} songs; stripped {row.get(STRIPPED)}")
+g = client.get("/api/skribls/legacy0001A")
+media = media_of((g.get_json() or {}).get("skribl", {}))
+raw = decoded(media["photo"]) if media.get("photo") else b""
+check("a legacy post's photo is served without its location", bool(raw) and not gps_of(raw) and not leaks(raw))
+check("...and without its file names", b"backyard" not in g.get_data() and b"Elm Rd" not in g.get_data())
+with app.app_context():
+    row = session().query(SkriblPost).filter_by(public_id="legacy0001A").one().payload_json
+check("...and the GET wrote nothing back: a read stays a read",
+      "IMG_4821 home backyard.jpg" in json.dumps(row) and STRIPPED not in row)
 body = flip_body()
 before = json.dumps(body, sort_keys=True)
 client.post("/api/skribls", json=body)

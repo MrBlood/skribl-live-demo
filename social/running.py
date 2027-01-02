@@ -24,7 +24,7 @@ from flask import g, jsonify, request
 from .accounts import _json_error, _page, _rests, way_back_asks
 from .models import Invite, Person, Post, utcnow
 from .reports import _admin, open_count
-from .security import csrf_token, origin_ok, site, token_ok
+from .security import csrf_token, current_person, origin_ok, site, token_ok
 
 STARTED = time.time()   # this process's start: the version went live then
 
@@ -294,6 +294,8 @@ def register(bp):
         admin's alone, as the page is."""
         if not origin_ok() or not token_ok():
             return _json_error("stale", 403)
+        if current_person() is None and g.get("social_unread"):      # (the database is away: whoever asks is not signed out for that, and the page says what is so)
+            return _json_error("resting", 503)
         _admin()
         body = request.get_json(silent=True)
         whole = lambda v: isinstance(v, int) and not isinstance(v, bool) and 0 <= v < 2 ** 31      # noqa: E731

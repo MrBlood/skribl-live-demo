@@ -405,6 +405,7 @@ def current_person():
             row = read_person_row(data["p"], mark)
         except sa.exc.SQLAlchemyError as e:
             row = False
+            g.social_unread = True      # (nobody is signed out by it: for whoever has to tell the two apart, running.py)
             # (And why: a table not there and a database busy for a moment read the same without it, Dec 29.)
             site().say_once("unread", "the site could not read its people (social_people, social_signins): "
                                       "nobody is signed in to the site until it can. Are its tables built? "

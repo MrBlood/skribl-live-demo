@@ -17,6 +17,7 @@
   var go = row.querySelector('[data-songs-go]'), name = row.querySelector('[data-songs-name]'), meta = row.querySelector('[data-songs-meta]');
   var token = doc.querySelector('meta[name="social-csrf"]'), after = 0, moved = 0, busy = false, left = +row.getAttribute('data-songs'), only = !left, room = only;      // (`only`: the songs are all where songs are, and it is the room that is left; `room`: that was so as the page was opened)
   function many(n) { return n + (n === 1 ? ' song' : ' songs'); }
+  function plays() { return left === 1 ? 'It plays as it did. ' : 'They play as they did. '; }
   function rest(words, more, again) {
     busy = false;
     name.textContent = words; meta.textContent = more;
@@ -65,8 +66,8 @@
       goes = 0;
       return again().then(function () {
         only = !left;
-        if (j.still) rest(only ? 'Some room is still to give back' : of, (left ? 'It plays as it did. ' : '') + (j.waits ? 'The database had ' + (left ? 'the room' : 'it') + ' in use just now' : 'That is as much ' + (left ? 'room ' : '') + 'as it could give just now') + '. Nothing is lost: try again later.', only ? 'Give it back' : 'Try again');
-        else if (left) rest(of, moved ? 'It plays as it did. The rest are kept once' + (wrote ? ', and the room they left is given back.' : '.') : 'It plays as it did. Nothing is lost.', 'Try again');
+        if (j.still) rest(only ? 'Some room is still to give back' : of, (left ? plays() : '') + (j.waits ? 'The database had ' + (left ? 'the room' : 'it') + ' in use just now' : 'That is as much ' + (left ? 'room ' : '') + 'as it could give just now') + '. Nothing is lost: try again later.', only ? 'Give it back' : 'Try again');
+        else if (left) rest(of, plays() + (moved ? 'The rest are kept once' + (wrote ? ', and the room they left is given back.' : '.') : 'Nothing is lost.'), 'Try again');
         else if (!room) rest(of, 'The room the copies took is ' + (wrote ? 'given back.' : 'there for new drawings.'));      // (too little of it to be worth the trouble, on a small site: the database keeps it, and drawings fill it)
         else rest(wrote ? 'The room is given back' : 'There is none left to give back', wrote ? 'No drawing needed it any longer.' : 'It was given back already, or new drawings have it.');
       });

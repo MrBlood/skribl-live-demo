@@ -646,34 +646,31 @@ def drop_media(post_id):
         store.let_go(keys)
 
 
-def put_away(post, log=None):
+def put_away(post):
     """A DRAWING FROM BEFORE SONGS WERE KEPT ONCE has its song moved where songs
-    are (DatabaseStore): whether it was, just now. Called where the drawing is in
-    hand already (routes.py, as it is played), and by put_songs_away.
+    are (DatabaseStore): whether it was, just now. By put_songs_away, and nobody else.
 
-    AND ONLY WHERE THERE IS LITTLE OF THE DATABASE'S LOG STANDING (`log`: PLAYED,
-    where nothing is said; wants_rest): seventy-five of them played one after
-    another filled a small disk, with nobody near the button (the fifth cold read).
-    It is moved another time, or by the button.
+    NOT BY WHOEVER PLAYS IT, which it was until the sixth cold read (Jan 2): a play has
+    the drawing in hand already, and then had it twice, so two people at two long
+    ones in the same moment stopped a small server; and with nobody near a button
+    they wrote on a small disk until it was full. A play only plays.
 
-    ITS ROW IS TAKEN, AND READ AGAIN, BEFORE ANYTHING IS WRITTEN. Somebody may be
-    changing it in this very moment, or taking it back, and what was read a moment
-    ago would be written over what they did. And two people may play it at once: the
-    second finds it done. In a savepoint of its own, so that whatever goes wrong the
-    drawing is where it was, and is played as it is: it is asked again next time.
+    ITS ROW IS TAKEN AS IT IS READ, AND IT IS READ ONCE, BEFORE ANYTHING IS WRITTEN:
+    somebody may be changing it in this very moment, or taking it back, and what was
+    read before would be written over what they did; and two may be at this at once:
+    the second finds it done. In a savepoint of its own, so that whatever goes wrong
+    the drawing is where it was, and plays as it does: it is asked again next time.
 
     AND IT WAITS FOR NOBODY, or for a twentieth of a second: it is nobody's errand
     but ours, and whoever has the drawing or the song in hand is doing something of
     their own. So it is never one of two that each wait for the other (the cold
-    read, Jan 1: somebody's save refused because somebody else pressed play). Its
-    row is taken as a change's is, which a play being counted does not wait for.
+    read, Jan 1: somebody's save refused because of it). Its row is taken as a
+    change's is, which a play being counted does not wait for.
 
     WHAT IS WRONG WITH ONE IS ITS OWN AFFAIR: a sound that can't be read, from
     before sounds were checked, stays in its drawing and plays there as it did."""
     store = installed_store() if _has_app() else None
-    if not getattr(store, "rides", False) or not store.takes("audio/wav") or not _song_inside(post.payload_json, store):
-        return False
-    if wants_rest(PLAYED if log is None else log):
+    if not getattr(store, "rides", False) or not store.takes("audio/wav"):
         return False
     s = _session()
     try:
@@ -749,8 +746,6 @@ def songs_inside():
 
 #: How much PostgreSQL may have written in its own log since it last put everything away before whoever moves songs, or gives their room back, rests a while (wants_rest).
 LOG = 160_000_000
-#: ...and before a play leaves an older drawing's song where it is: as much as PostgreSQL keeps files for there anyway (its min_wal_size, as it comes).
-PLAYED = 80_000_000
 
 
 def log_standing():
@@ -803,11 +798,8 @@ def put_songs_away(after=0, seconds=2.0, commit=None, log=None):
         if rests or n and (commit is None or time.monotonic() - began > seconds):
             more = True
             break
-        post = s.get(SkriblPost, i)
-        moved += bool(post is not None and put_away(post, log=float("inf")))      # (asked just now)
-        if post is not None:
-            s.flush()
-            s.expunge(post)      # (its drawing and its song are megabytes, and the next one's are too)
+        post = s.get(SkriblPost, i, options=[_sa.orm.defer(SkriblPost.payload_json)])      # (read once, as its row is taken: of a long one, twice would be twice its room)
+        moved += bool(post is not None and put_away(post))
         if commit is not None:
             commit()
         after = i
@@ -963,11 +955,10 @@ def backfill_media(store, session, iter_media, batch=100, after_id=0,
     `externalise_payload` to replace, so a second pass skips it. There is no
     separate bookkeeping to get out of step with the data.
 
-    NOT SAFE TO RUN TWICE AT ONCE. Two concurrent backfills over the same range
-    both read a post as inline and both insert its associations; one commits and
-    the other aborts its batch on the unique index. Nothing is corrupted — the
-    objects are content-addressed and the loser rolls back — but the run dies
-    partway for no useful reason. Run one.
+    TWICE AT ONCE IS NO USE. Each takes a post's row as it reads it and finds what
+    the other has done, so on PostgreSQL two come to the end together, having
+    shared the work between them (the sixth cold read: 42 of 75 and 33); on a
+    database with one writer, one of them is refused. Nothing is harmed. Run one.
 
     THE ORDERING HAZARD IS THE SAME ONE THE POST PATH HAS, and it is not fixed
     here. Objects are written to the store BEFORE the transaction recording

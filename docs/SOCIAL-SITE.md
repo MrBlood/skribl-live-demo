@@ -7831,8 +7831,8 @@ Blooby, built").
     itself."): twenty minutes in all, on a site like this one. Stopped halfway, what was moved stays moved, and it goes on. AND AT THE END IT SAYS WHAT
     HAPPENED, and no more: "The room the copies took is given back.", or, where it was too little to be worth the trouble, "there for new drawings."
     (A phone that goes dark stops its pages: it goes on when it is looked at again. On a computer it can be left open behind other things.) And where
-    the room could not be given back just then, or plays had moved the last of
-    them, the line stands for that alone ("Room to give back / 57 MB that no
+    the room could not be given back just then, or another tab had moved the last
+    of them, the line stands for that alone ("Room to give back / 57 MB that no
     drawing needs any longer.", Give it back) for as long as there is enough of it
     that can go back: twenty megabytes, and a quarter of what the drawings take.
   - **Totals:** people, drawings posted (from the site's own posts: the

@@ -2939,8 +2939,8 @@ In the database a drawing then names its song. **Whoever is handed the drawing i
 handed it as ever, with the sound in it** (Skribl's own addresses, `read_payload`,
 `bloob_drawing`), so no player, no editor and nothing of yours has to know. (By
 itself it is at `/media/<key>`, for whoever may see a drawing it is in. Putting it back
-in costs memory for the moment it takes: eight plays in one instant of songs of three
-megabytes have a server at 310 MB where it was 240, and of eleven, at 850 where it was 650.) It differs
+in costs a little memory for the moment it takes: eight plays in one instant of songs of
+eleven megabytes have a server at 690 to 720 MB where it was 645; of three, as it was.) It differs
 from a folder and a bucket in one more thing, and you gain by it: **the song is written in your transaction,
 with its post.** Both are there or neither is, nothing has to be reserved, and a song
 goes with the last drawing it is in: as soon as your transaction is in, in a moment of its
@@ -2962,10 +2962,11 @@ still plays. **Never go back past it, to a Skribl that has no such table, once t
 is a song in it**: a drawing whose song is there is silent in it, and a change saved
 there loses the song.
 
-**Drawings from before** have their song moved as somebody plays them; they look and
-sound as they did. (One posted before v321 may still have in it what its files said of
-themselves, a photo's place, a recording's name: that is taken out as its song is moved,
-as it is of anything posted since.) For the rest, on a page for whoever runs your site:
+**Drawings from before** keep their song in them, and play as they did, until you have
+them moved: on a page for whoever runs your site, say. They look and sound the same after.
+(One posted before v321 may still have in it what its files said of themselves, a photo's
+place, a recording's name: that is taken out as its song is moved, as it is of anything
+posted since.)
 
 ```python
 skribl.songs_inside()                          # 41: drawings that still have theirs inside
@@ -2993,33 +2994,29 @@ notices. Have free what the songs take, each once, and some three hundred megaby
 that number in bytes: `log=float("inf")`, where you know that your disk has a gigabyte to spare,
 and it never rests. (It asks `pg_control_checkpoint()`, which anybody may unless your database says
 otherwise, and then it never rests either. If a replica or your backups are fed from that log, it is
-what they will be sent.) A play stops sooner, by itself: past 80 MB an older drawing plays and its
-song stays where it is, for another play or for the button. On SQLite there is no such log.
+what they will be sent.) On SQLite there is no such log.
 
 Each is moved by itself and kept before the next (`commit`; without it one is moved
 and that is all), so nobody saving a drawing meanwhile waits for them all. One that
 can't be moved stays as it is, plays as it did and is in `left`: it is in somebody's
-hands this moment, or its sound is one from before sounds were checked and can't be
-read. And a play that moves one waits for nobody: a twentieth of a second, and the
-song is moved another time. (A play moves it in your request's transaction: where
-you keep nothing of a `GET`, as some hosts do, it is written and thrown away at every
-play, so move them all with the seam.)
+hands this moment (a twentieth of a second is waited, and no more), or its sound is one
+from before sounds were checked and can't be read.
 
 A database keeps the room it was given, so it is as large after as before, and larger
 by the songs' own table: what the copies took is empty, and only drawings fill it
 (`room_taken()` says how much it is, as `"empty"`, and how much of that can go back,
 `"to_give"`: none where the largest drawing takes more than all of it, wherever that one
-stands, none where it is over twelve megabytes, and nothing of what is empty among the rows of
-tiny drawings, under two thousand bytes, which others like them fill). `give_room_back()` gives it back to the disk, **a little at a time**: each drawing is written
+stands, and nothing of what is empty among the rows of tiny drawings, under two thousand
+bytes, which others like them fill). `give_room_back()` gives it back to the disk, **a little at a time**: each drawing is written
 again as it is, by the database itself and the newest first, into the first empty
 room there is, and a plain `VACUUM` (`INDEX_CLEANUP ON`) cuts off the end that comes free.
 Nobody waits but whoever plays, changes or takes back that one drawing in the moment it
 is written (a tenth of a second; three, for one of ten megabytes on a tenth of a processor),
 and everybody for the moment in which the end is cut off: a tenth of a second, on such a server.
-It asks the same way the moving does, and a drawing is the same to the letter after it. None over
-twelve megabytes is written again: PostgreSQL has one in its hands five times over as it is, and a
-server with 256 MB was stopped for want of memory by one of 23; where you have such a drawing,
-what is empty stays, for new ones. Where
+It asks the same way the moving does, and a drawing is the same to the letter after it: it is
+carried packed, as it is kept, by way of a temporary table, so the longest wants no more of the
+database's memory than it takes on its disk. (`TEMPORARY` on the database is everybody's unless you
+have taken it away.) Where
 `"waits"` is true it has stopped: somebody has had a transaction open since before (a
 backup), and until that is over nothing let go of is room; or a `VACUUM` of your own, or
 an index being made, has the table. It finds the first out after a megabyte, or one drawing

@@ -37,7 +37,7 @@ from .moving import pack as moving_pack
 from .studiolink import page_studio
 from .describing import song_gone, with_songs
 from .mediameta import STRIPPED, strip_payload
-from .storage import KEY_RE, learned, put_away
+from .storage import KEY_RE, learned
 from .ratelimit import (_client_ip, _rate_commit_post, _rate_key, _rate_limited,
                         _rate_release_post, _rate_reserve_post)
 from .telling import heard, inks_of, knows, told_in
@@ -1997,14 +1997,11 @@ def register_routes(bp, *, index_route=False):
         # made of could have gone meanwhile.
         if request.args.get("for") not in ("wrap", "edit"):
             count_view(post)
-        # AND LAST OF ALL WHAT AN OLDER ONE DOES NOT KNOW OF ITSELF YET (above), and ITS
-        # SONG, where songs are kept once and this is from before they were
-        # (storage.learned, put_away), now that the answer is made: nothing of it is
-        # changed if its maker took the drawing back in the meantime. It goes a tenth
-        # of a second later for that, the once.
+        # AND LAST OF ALL WHAT AN OLDER ONE DOES NOT KNOW OF ITSELF YET (above;
+        # storage.learned), now that the answer is made: nothing of it is changed if its
+        # maker took the drawing back in the meantime.
         if late:
             learned(post, late)
-        put_away(post)
         return resp
 
     @bp.post("/api/skribls/<public_id>/report")
