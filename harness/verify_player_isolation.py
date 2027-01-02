@@ -1405,6 +1405,16 @@ with sync_playwright() as sp:
     # guards that MADE the removal safe showed up as a regression. Measuring one
     # half of the payload rewards moving weight across the boundary rather than
     # removing it.
+    # WHAT A FULL SCREEN WEARS is no part of a first open (the quiet player, Jan 1:
+    # lib/ownink.js and its sheet): the page asks for it by itself, a second and a
+    # half after it is whole (lib/immersive.js early), or as a full screen opens.
+    # It has a ratchet of its own, and comes after the page's load, or it is here.
+    WORN = {"ownink.js": 30_500, "ownink.css": 9_300}
+    worn = {k: d.pop(k) for d in (js_bytes, css_bytes) for k in list(d) if k in WORN}
+    asked = pg.evaluate("() => { const n = performance.getEntriesByType('navigation')[0], r = performance.getEntriesByType('resource').filter((e) => /ownink/.test(e.name)); return [Math.round(n.loadEventEnd), ...r.map((e) => Math.round(e.startTime))]; }")
+    check("what a full screen wears comes once the page is whole, and stays under its own ratchet",
+          all(v <= WORN[k] for k, v in worn.items()) and all(t > asked[0] for t in asked[1:]), f"{worn}; the page whole at {asked[0]} ms, they were asked for at {asked[1:]}")
+
     total_html = sum(html_bytes.values())
     check(f"the player's HTML does not grow past {HTML_RATCHET:,} bytes",
           total_html and total_html <= HTML_RATCHET,
