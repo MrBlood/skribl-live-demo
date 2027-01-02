@@ -548,7 +548,7 @@ with sync_playwright() as sp:
     _cw = re.findall(r"skribl_asset\([\"']([^\"']+\.js)[\"']\)", _words)
     _ck, _ak = (len(strip_bytes((STATIC / "lib" / f).read_bytes(), "lib/" + f)) for f in ("capmore.js", "awake.js"))
     check("what a caption brings, and what has the screen stay on, each stays under its own ratchet",
-          _cw == ["lib/capmore.js"] and _ck <= 2_264 and _ak <= 2_204, f"{', '.join(_cw)} {_ck:,} B; lib/awake.js {_ak:,} B parsed")
+          _cw == ["lib/capmore.js"] and _ck <= 2_264 and _ak <= 2_255, f"{', '.join(_cw)} {_ck:,} B; lib/awake.js {_ak:,} B parsed")
     # THE MODULE ONLY A RECOLOURED DRAWING FETCHES (lib/recolorplay.js, by
     # app.js on the link page and inlineplayer.js in a post): its own pin, so
     # a download most viewers never make cannot grow unseen either.

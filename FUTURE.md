@@ -4773,7 +4773,7 @@ WHAT THE BUILDING ADDED TO THE PICK. One that goes round lets go ten minutes aft
 THE OWNER (kept on one line, as typed):
 "Idea: I want to do a thing where people draw to a beat, or loop, or song.  Like a video through each user drawing over the tunes.  Maybe a sync'd canvas/screen with music thing.  If I uploaded a song, could you make a vibe skribl in time with the beat and have the colors fit the tone?  As a sample?"
 
-AND AT 5:24 PM, to Cal's first answer, which had gone straight to many hands (on one line, as typed):
+AND AT 5:22 PM, to Cal's first answer, which had gone straight to many hands (on one line, as typed):
 "Right now the idea would be per user, but eventually be cooperative"
 
 SO, IN THIS ORDER: first ONE PERSON AND A SONG, drawing to it as it plays, and what comes out is theirs: a music video made by hand. That is DRAW TO IT (6bf), which they liked on Dec 22 and wanted refined first ("Also for later, I like this idea, but we need to refine it"): today a loop can play while you draw, and the Pad doesn't remember where in the song each line fell. ITS QUESTIONS ARE ASKED ONE AT A TIME, with the sample beside them. THE FIRST, asked Jan 1 in the same answer: when you stop to think, does the song wait for you, or go on without you? (Cal's answer: it waits. It goes on for a moment after your pen lifts, and then stands still, and your pen brings it back on the beat. A song is three minutes and a drawing can be thirty.) Everything cooperative below stands on it.
