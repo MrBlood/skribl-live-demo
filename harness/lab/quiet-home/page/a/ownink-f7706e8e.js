@@ -41,7 +41,7 @@ const [, C, h] = lch(inks[0] || [31, 27, 46]);
 for (let L = light ? 0.27 : 0.94; L > 0 && L < 1; L += step) { const v = back(L, Math.min(C, 0.05), h); if (reads(v, paper) >= READS) return v; }
 return light ? [0, 0, 0] : [255, 255, 255];
 }
-const DENSE = 50, STEP = 10, SLOT = 44, PALE = 0.36;
+const DENSE = 50, STEP = 10, SLOT = 44, PALE = 0.36, LONG = 3000;
 function even(v, r) {
 const n = v.length, c = new Float64Array(n + 1), o = new Float64Array(n);
 for (let i = 0; i < n; i++) c[i + 1] = c[i] + v[i];
@@ -125,7 +125,8 @@ const playing = () => !!old.play && old.play.getAttribute('aria-label') === 'Pau
 const pages = () => { const g = o.pages || S && S.o.pages, p = g && g(); return p && p.length > 1 ? p : null; };
 const pageAt = (f) => { const p = pages(); return p ? 'Page ' + (Math.min(p.length - 1, Math.floor(f * p.length + 1e-6)) + 1) + ' of ' + p.length : ''; };
 const total = () => S ? S.o.total() || 0 : 0, share = () => S ? clamp(S.o.frac() || 0, 0, 1) : 0;
-const round = () => !!pages() && playing() && !S0.held;
+const turns = () => !!pages() && playing() && !S0.held;
+const round = () => turns() && total() < LONG;
 function find() {
 let s = null, h = null;
 const w = q('.replay-line, .flip-speeds');
@@ -286,19 +287,20 @@ const k = clamp(S0.f, 0, 1), open = S0.opened, goes = round(), col = tones ? css
 const key = [Math.round(k * LW * dpr()), open, goes, open ? S0.from : 0, col, gapCol, n].join();
 if (key === drew) return;
 drew = key;
-const H = open ? hands() : null, m = LH / 2, big = foot.classList.contains('wide') ? 17 : 13.5, far = S0.from * LW, at1 = k * LW;
+const H = open ? hands() : null, m = LH / 2, big = foot.classList.contains('wide') ? 17 : 13.5, far = S0.from * LW,
+gw = n && dash(n), w = (LW - gw * (n - 1)) / n, here = Math.min(n - 1, Math.floor(k * n + 1e-6)), at1 = !n ? k * LW : goes ? LW : here * (w + gw) + w / 2;
 const part = (px) => { const v = clamp(open * 1.7 - Math.abs(px - far) / LW * 0.7, 0, 1); return v * v * (3 - 2 * v); };
 for (const t of [g, gp]) { t.clearRect(0, 0, LW + 32, LH); t.save(); t.translate(16, m); t.lineCap = t.lineJoin = 'round'; }
-const none = () => [0, 0, 0.5];
-function run(a, b, get, r, ahead) {
-if (b - a < 0.2) return;
-const flat = open < 0.004, thin = ahead ? 0.85 : 1;
-if (gapCol !== 'transparent') {
+const none = () => [0, 0, 0.5], flat = open < 0.004;
+function under(a, b, get) {
+if (b - a < 0.2 || gapCol === 'transparent') return;
 g.strokeStyle = gapCol; g.lineWidth = flat ? 9 : 8; g.beginPath(); g.moveTo(a, 0);
 if (flat) g.lineTo(b, 0); else for (let px = a; px <= b; px += 0.5) { const u = get(px), v = part(px); g.lineTo(px + u[0] * v, u[1] * v); }
 g.stroke();
 }
-const t = ahead ? gp : g;
+function run(a, b, get, r, ahead) {
+if (b - a < 0.2) return;
+const thin = ahead ? 0.85 : 1, t = ahead ? gp : g;
 t.strokeStyle = col;
 if (flat) { t.lineWidth = 2; t.beginPath(); t.moveTo(a, 0); t.lineTo(b, 0); t.stroke(); return; }
 let was = null, w0 = -1, c = 0;
@@ -313,16 +315,12 @@ if (c) t.stroke();
 }
 const down = () => { gp.restore(); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = PALE; g.drawImage(pale, 0, 0); g.restore(); };
 let dot = [at1, 0];
-if (n) {
-const gw = dash(n), w = (LW - gw * (n - 1)) / n, here = Math.min(n - 1, Math.floor(k * n + 1e-6));
-for (let i = 0; i < n; i++) {
-const a = i * (w + gw), L = H && H[i];
-run(a, a + w, L ? (px) => { const j = clamp(Math.round((px - a) * L.r), 0, Math.round(w * L.r)) * 3; return [L[j] * big * 0.5, L[j + 1] * big * 0.8, L[j + 2]]; } : none, L ? L.r : 2, !goes && i > here);
-}
-down(); dot = [here * (w + gw) + w / 2, 0];
+if (gw) {
+const each = (does) => { for (let i = 0; i < n; i++) { const a = i * (w + gw), L = H && H[i]; does(a, a + w, L ? (px) => { const j = clamp(Math.round((px - a) * L.r), 0, Math.round(w * L.r)) * 3; return [L[j] * big * 0.5, L[j + 1] * big * 0.8, L[j + 2]]; } : none, L ? L.r : 2, !goes && i > here); } };
+each(under); each(run); down();
 } else {
 const L = H && H.r ? H : null, r = L ? L.r : 2, get = L ? (px) => { const j = clamp(Math.round(px * r), 0, Math.round(LW * r)) * 3; return [L[j] * big * 0.74, L[j + 1] * big, L[j + 2]]; } : none;
-const cuts = ((S.o.sittings && S.o.sittings()) || []).map((v) => v * LW), to = (a, b, ahead) => { let c = a; for (const e of cuts.concat(Infinity)) { const end = Math.min(b, e - 3); if (end > c) run(c, end, get, r, ahead); c = Math.max(c, e + 3); if (e > b) break; } };
+const cuts = ((S.o.sittings && S.o.sittings()) || []).map((v) => v * LW), to = (a, b, ahead) => { let c = a; for (const e of cuts.concat(Infinity)) { const end = Math.min(b, e - 3); if (end > c) { under(c, end, get); run(c, end, get, r, ahead); } c = Math.max(c, e + 3); if (e > b) break; } };
 to(at1, LW, true); down(); to(0, at1, false);
 const u = get(at1), v = part(at1);
 dot = [at1 + u[0] * v, u[1] * v];
@@ -391,7 +389,7 @@ sound.addEventListener('click', () => { if (old.mute) old.mute.click(); });
 const clockAt = (f) => { const m = S.o.map && S.o.map(); return RL.clock(m ? m(f * total()) : f * total()); };
 function time(f) {
 if (!S) return;
-const t = round() ? pages().length + ' pages' : pageAt(f) || clockAt(f);
+const t = turns() ? pages().length + ' pages' : pageAt(f) || clockAt(f);
 if (at.textContent !== t) at.textContent = t;
 }
 let was = null;
