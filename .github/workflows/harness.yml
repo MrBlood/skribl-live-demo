@@ -153,6 +153,8 @@ jobs:
       # Liked by a page at a time, every person in reach (the outside review's
       # B04), asked with the test client in process on a temp SQLite file -- no
       # server, no browser, a few seconds.
+      # verify_blankpaper joined Jan 2, 2027: what a drawing is handed over
+      # with is decided in-process, with the test client, in two seconds.
       - name: Run the boot and source suites
         run: |
           ./harness/run_harness.sh \
@@ -164,7 +166,8 @@ jobs:
             verify_takedown.py verify_runreport.py verify_bootstrap.py \
             verify_draftrace.py verify_pagewide.py verify_health.py \
             verify_socialinput.py verify_previewcache.py verify_letterpages.py \
-            verify_peoplepages.py verify_postbloob.py verify_findbloob.py
+            verify_peoplepages.py verify_postbloob.py verify_findbloob.py \
+            verify_blankpaper.py
       # run_harness.sh exits 0 on a skip, so a suite that quietly declined to
       # run would leave this job green having proved nothing. None of these is
       # designed to skip, so ANY skip is a failure -- the guard is generalised

@@ -83320,3 +83320,13 @@ MAIN'S RUNS OF #1687 AND #1688, 53259909250 and 53265983512, READ, every job: th
 - `verify_signing` 8, "resting" for an answer to a post: on the lane where the database is a file, whoever writes second in the same moment is refused at once, and a page left open was counting its own play. Nothing Blooby's own database does (14 posts of 60 refused on a file, beside a play and a page; on PostgreSQL none, and none took a fifth of a second). The check asks a file again, and PostgreSQL never.
 
 LEARNED. A NET UNDER A FADE IS COUNTED FROM THE FADE'S FIRST FRAME (`requestAnimationFrame`, and then the clock), never from the press: what is late with one is late with both only then.
+
+## After v331 -- An older drawing is handed over without its picture of blank paper (Jan 2, about 2:10 AM on; FUTURE 18b, a faster open; nothing anybody sees differently)
+
+WHAT SOMEBODY WATCHING SEES: an older drawing begins sooner. Everything posted from a phone until Jan 1 had a picture of blank paper in it, the canvas its first take began on, and whoever pressed Play fetched it and unpacked it, eighteen megabytes of nothing, before the first line could be drawn. MEASURED on a page the size of the owner's phone, the processor slowed four times, the same lines with that picture and without, in turns: first ink at 734 ms and at 446; the drawing over the wire, 58,554 bytes and 4,695.
+
+HOW IT IS. `describing.without_blank_paper`, where a drawing is handed over: played (`GET /api/skribls/<id>`), and read by a host (`read_payload`, which Draw back on Blooby is). WHAT IS KEPT IS NOT TOUCHED. Whether a picture is blank is asked of the picture itself, not of when it was made: a PNG every dot of which is wholly clear, looked at a little at a time and no further than the first thing in it. ONE WITH ANYTHING IN IT, a dot hardly there in its last corner, is the drawing's, and is handed over with it. One paper's blank is the same to the letter every time, so each is looked at once (30 ms) and known after by what it is.
+
+PAD AND FLIP: the Pad's own drawings alone; Flip never kept one. The Pad, opening an older drawing to change it, has one thing fewer to look at.
+
+CHECKED. `verify_blankpaper`, new, three rows, in process, two seconds, on both databases, and in the merge gate. Twenty-one breaks: nineteen red, and two that change nothing (a picture with no clear in it at all has too few bytes to be taken for one that is blank, and a JPEG is looked at and is none).
