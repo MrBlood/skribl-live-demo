@@ -1547,6 +1547,19 @@ def _():
     with app.test_request_context("/", base_url=BASE):
         worth = [running.spare([{"what": "empty", "bytes": 30_000_000, "to_give": g}, {"what": "drawings", "bytes": d}]) for g, d in ((20_000_000, 80_000_000), (19_999_999, 0), (20_000_000, 80_000_004))]
     check("the line is there for twenty megabytes and more, and a quarter of what the drawings take", worth == [20_000_000, 0, 0], json.dumps(worth))
+    # HOW LONG AT A TIME, where a host says nothing of it: a couple of seconds, so nobody is held, and an asking never runs into a host's own patience with a page.
+    import inspect
+    import skribl.room as room
+    from skribl import give_room_back, put_songs_away, room_taken
+    goes_ = [inspect.signature(f).parameters["seconds"].default for f in (put_songs_away, give_room_back)]
+    # AND WHERE THE DATABASE WILL NOT SAY WHAT TAKES UP THE ROOM, the page has its one line, and the rest of its own request goes on.
+    tables, room._tables = room._tables, lambda s, d: s.execute(sa.text("select no_such_column from skribl_posts"))
+    try:
+        with app.test_request_context("/", base_url=BASE):
+            none_, then_ = room_taken(), db.session.execute(sa.text("select 7")).scalar()
+    finally:
+        room._tables = tables
+    check("each asking is a couple of seconds; and where the database will not say what takes up the room, none of it is said and the page goes on", goes_ == [2.0, 2.0] and none_ == [] and then_ == 7, json.dumps([goes_, none_, then_]))
     Asks(juno).ask(f"/p/{left_}/delete", {})
 
 
@@ -2268,8 +2281,12 @@ def _():
             db.session.rollback()
             other = None
         went, now_ = room._again(db.session, last_), by()
+        # (...and once more before anything is kept, as a host that keeps its own transaction may ask; and nothing of it is left behind: it was a copy of a whole drawing)
+        twice_ = room._again(db.session, last_)
         db.session.commit()
-    check("a drawing is written again packed, as it is kept: nothing of it is unpacked for it", went is True and was_ == now_ and was_[0] == "pglz" and other == "lz4" and was_[1] < 200_000, json.dumps([list(was_), list(now_), other]))
+        twice_ = [twice_, db.session.execute(sa.text("select count(*) from pg_class where relname = 'skribl_again'")).scalar(), by() == was_]
+        db.session.rollback()
+    check("a drawing is written again packed, as it is kept: nothing of it is unpacked for it, and the table it was carried in is gone with it", went is True and was_ == now_ and was_[0] == "pglz" and other == "lz4" and was_[1] < 200_000 and twice_ == [True, 0, True], json.dumps([list(was_), list(now_), other, twice_]))
     # A TABLE THAT IS NOT THEIRS TO SWEEP: the database says so and passes it by, and nothing let go of would be room again; so nothing is written, and it is said.
     role = f"songs_guest_{random.randrange(10 ** 9)}"
     with OWN.connect() as c:

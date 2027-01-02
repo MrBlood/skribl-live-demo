@@ -216,8 +216,9 @@ def give_room_back(before=None, seconds=2.0, commit=None, log=None):
     ONE THAT SOMEBODY HAS IN THAT MOMENT (a play counting itself, for a few hundredths
     of a second) is not waited for, but it holds all that is empty under it: so it is
     asked again before the go is over, a few times. And whoever plays, changes or takes
-    back one while it is being written waits for that one, as for any save of it:
-    @@SECONDS@@
+    back one while it is being written waits for that one, as for any save of it: on a
+    tenth of a processor, a tenth of a second where it has three megabytes in it, and
+    half a second or so where it has ten.
 
     NOT BY WRITING THE TABLE ANEW, which is one word (VACUUM FULL), and was how this
     did it until it was read cold (Jan 1). For as long as that runs nobody can see a

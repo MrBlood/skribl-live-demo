@@ -3011,7 +3011,8 @@ bytes, which others like them fill). `give_room_back()` gives it back to the dis
 again as it is, by the database itself and the newest first, into the first empty
 room there is, and a plain `VACUUM` (`INDEX_CLEANUP ON`) cuts off the end that comes free.
 Nobody waits but whoever plays, changes or takes back that one drawing in the moment it
-is written (a tenth of a second; three, for one of ten megabytes on a tenth of a processor),
+is written (on a tenth of a processor, a tenth of a second for one of three megabytes and half a
+second or so for one of ten),
 and everybody for the moment in which the end is cut off: a tenth of a second, on such a server.
 It asks the same way the moving does, and a drawing is the same to the letter after it: it is
 carried packed, as it is kept, by way of a temporary table, so the longest wants no more of the
