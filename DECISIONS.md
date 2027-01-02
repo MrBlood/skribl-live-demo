@@ -83308,3 +83308,13 @@ LEARNED.
 - RED ON EVERY ONE OF GITHUB'S MACHINES AND ON NONE HERE IS A QUESTION FOR GITHUB'S MACHINE: a side branch with one small workflow (`cal/lab-asks`, never merged) answers in five minutes, with its pictures in the log.
 - "MENDED AND GREEN HERE" WAS SAID OF ONE OF THESE BEFORE THE MERGE, of a row that had only ever been red there. It is asked again where it was red.
 
+
+## After v331 -- An older drawing is handed over without its picture of blank paper (Jan 2, about 2:10 AM on; FUTURE 18b, a faster open; nothing anybody sees differently)
+
+WHAT SOMEBODY WATCHING SEES: an older drawing begins sooner. Everything posted from a phone until Jan 1 had a picture of blank paper in it, the canvas its first take began on, and whoever pressed Play fetched it and unpacked it, eighteen megabytes of nothing, before the first line could be drawn. MEASURED on a page the size of the owner's phone, the processor slowed four times, the same lines with that picture and without, in turns: first ink at 734 ms and at 446; the drawing over the wire, 58,554 bytes and 4,695.
+
+HOW IT IS. `describing.without_blank_paper`, where a drawing is handed over: played (`GET /api/skribls/<id>`), and read by a host (`read_payload`, which Draw back on Blooby is). WHAT IS KEPT IS NOT TOUCHED. Whether a picture is blank is asked of the picture itself, not of when it was made: a PNG every dot of which is wholly clear, looked at a little at a time and no further than the first thing in it. ONE WITH ANYTHING IN IT, a dot hardly there in its last corner, is the drawing's, and is handed over with it. One paper's blank is the same to the letter every time, so each is looked at once (30 ms) and known after by what it is.
+
+PAD AND FLIP: the Pad's own drawings alone; Flip never kept one. The Pad, opening an older drawing to change it, has one thing fewer to look at.
+
+CHECKED. `verify_blankpaper`, new, three rows, in process, two seconds, on both databases, and in the merge gate. Twenty-one breaks: nineteen red, and two that change nothing (a picture with no clear in it at all has too few bytes to be taken for one that is blank, and a JPEG is looked at and is none).

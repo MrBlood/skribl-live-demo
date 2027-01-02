@@ -40,7 +40,11 @@ rules and its own cursor, and never a query of Skribl's tables.
 Reads only, on the host's session: it flushes nothing and commits nothing.
 """
 import base64
+import binascii
 import copy
+import hashlib
+import struct
+import zlib
 from datetime import datetime, timedelta, timezone
 
 import sqlalchemy as sa
@@ -49,7 +53,7 @@ from .core import HOT_DAYS
 from .creation import _installed_media_store
 from .mediameta import STRIPPED, strip_payload
 from .storage import _MEDIA_LABEL_RE, KEY_RE, installed_store, is_data_url
-from .validation import _iter_media_items
+from .validation import MAX_IMAGE_PIXELS, _iter_media_items
 from .bloobs import GROUNDS, bloob_shown, bloobs_ready, columns as bloob_columns, in_front, place_of, says
 from .models import (SkriblPost, SkriblPostBloob, SkriblPostPaper, SkriblPostPicture, SkriblView, apply_feed_filter,
                      normalise_user_id, session)
@@ -286,7 +290,8 @@ def read_payload(public_id, *, viewer_id=None, inline_media=False):
                   the author's background and music, the owner's yes, Nov 19).
                   The store keeps content once, so posting them again costs no
                   more room. The picture of the paper a take began on
-                  (baseSnapshot) is left as it is. One that cannot be read is
+                  (baseSnapshot) is left as it is, or out where it is blank
+                  (without_blank_paper). One that cannot be read is
                   left as its address. (A song kept in this database comes as
                   data either way: with_songs.)"""
     if not isinstance(public_id, str) or not public_id or len(public_id) > 32:
@@ -301,6 +306,7 @@ def read_payload(public_id, *, viewer_id=None, inline_media=False):
         payload = strip_payload(payload)
     payload.pop("thumbnail", None)
     payload.pop("thumbnailSmall", None)
+    payload = without_blank_paper(payload)
     if inline_media:
         _inline_media(payload)
         return payload
@@ -336,6 +342,59 @@ def with_songs(payload):
     if isinstance(payload.get("frames"), list):
         payload["frames"] = [sung(f) for f in payload["frames"]]
     _inline_media(payload, "music")
+    return payload
+
+
+#: Whether a picture is of blank paper, by what it is (its hash). One paper's blank is the same to the letter every time, so the few there are are each looked at once.
+_BLANK = {}
+
+
+def _clear_png(raw):
+    """Whether `raw` is a PNG with nothing in it, every dot of it wholly clear, as a canvas nothing has been drawn on is (its dots are all noughts
+    then, and so is every row of the file, however it was packed). What is not of that one kind, or can't be read, is not. It is unpacked a little
+    at a time, and no further than the first thing in it."""
+    wide, high, deep, kind, _, _, laced = struct.unpack(">IIBBBBB", raw[16:29])
+    if raw[:8] != b"\x89PNG\r\n\x1a\n" or raw[12:16] != b"IHDR" or (deep, kind, laced) != (8, 6, 0) or not 0 < wide * high <= MAX_IMAGE_PIXELS:
+        return False
+    row, rows, at, held, unpack = wide * 4 + 1, 0, 8, b"", zlib.decompressobj()
+    while at + 8 <= len(raw) and rows < high:
+        size, name = struct.unpack(">I4s", raw[at:at + 8])
+        packed = raw[at + 8:at + 8 + size] if name == b"IDAT" else b""
+        while packed and rows < high:
+            held += unpack.decompress(packed, 1 << 18)
+            packed = unpack.unconsumed_tail
+            whole = len(held) // row
+            if any(held.count(0, k * row + 1, (k + 1) * row) != row - 1 for k in range(whole)):
+                return False
+            rows, held = rows + whole, held[whole * row:]
+        at += size + 12
+    return rows >= high
+
+
+def without_blank_paper(payload):
+    """`payload` with no picture of blank paper in it. UNTIL JAN 1 THE PAD KEPT THE CANVAS EACH TAKE BEGAN ON (`baseSnapshot`), blank in all but the
+    rarest: 131,000 characters of nothing in every drawing made on a phone, which whoever watched one fetched, and unpacked, 18 MB of it, before its
+    first line could be drawn (a third of a second on a slow phone, and 54 KB of the 59). So it is left out as a drawing is handed over, and what is
+    kept stays as it is. One with anything in it, ink from before a take, is the drawing's, and is handed over with it. What this changes it copies:
+    the rest is the caller's own (a row's drawing, which must not be written back)."""
+    def bare(part):
+        said = part.get("baseSnapshot") if isinstance(part, dict) else None
+        if not isinstance(said, str) or not said.startswith("data:image/png;base64,"):
+            return part
+        what = hashlib.sha256(said.encode()).digest()
+        if what not in _BLANK:
+            if len(_BLANK) >= 500:
+                _BLANK.clear()
+            try:
+                _BLANK[what] = _clear_png(base64.b64decode(said.partition(",")[2]))
+            except (binascii.Error, struct.error, zlib.error):
+                _BLANK[what] = False
+        return {k: v for k, v in part.items() if k != "baseSnapshot"} if _BLANK[what] else part
+    payload = bare(payload)
+    if isinstance(payload.get("frames"), list):
+        pages = [bare(f) for f in payload["frames"]]
+        if any(a is not b for a, b in zip(pages, payload["frames"])):
+            payload = dict(payload, frames=pages)
     return payload
 
 

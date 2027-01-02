@@ -311,6 +311,10 @@ stays a sleep.
 - `verify_exportui.py` — the export sheet's rules exist. Five class names
   shipped in the template with no rule anywhere in the tree, so the markup
   fell back to browser defaults.
+- `verify_blankpaper.py` — a drawing from before Jan 1 is handed over without the
+  picture of blank paper it was begun on, and with one that has anything in it;
+  what is kept is not touched; each is looked at once, a little at a time, and no
+  further than the first thing in it. In-process, two seconds.
 - `verify_externalised.py` — the externalised media path driven through a
   BROWSER rather than urllib, which was the half nothing had ever asked about.
 - `verify_songsonce.py` — each song kept once, in a table of its own
