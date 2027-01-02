@@ -468,6 +468,7 @@ a DECISIONS.md line; Dec 22's name a section (`FUTURE.md` 6bg) and a DECISIONS.m
 - Of three ways a new paper could start, the third "Draw anything" by itself and the first nothing at all: "I like 3. , but draw anything fades vaporizes to 1"; and of three kinds of vapour, "Mist is awesome" — Dec 30, about 7:38 and 7:46 PM — `DECISIONS.md`, "A paper with nothing on it, built"
 - Of a pen that writes a drawing's words, shown one that crossed the paper: "I like the nib I think.  Will it get silly looking after you see it a lot?  Should we be able to pick how it does before we publish the piece?  Like author picks?  Or is that too much?  Is it too gimmicky?"; and of a smaller one beside it, that goes nowhere but where it writes: "I like it quieter." — Dec 31, about 2:16 and 2:44 PM — `DECISIONS.md`, "The pen, the fifth of the ways the words can come"
 - Of the player a drawing is watched in: "The player needs to be signature"; of three made of each drawing's own ink, working: "Hmm.. they seem gimmicky, but I like the ideas."; and to a quiet one, told in words: "Yes, start with the quiet player" — Jan 1, about 6:50, 7:14 and 7:16 PM — `DECISIONS.md`, "The player, made of the drawing"
+- And of the line under a post, made as quiet, with it in their hand: "Player looks better calmer I think"; of the old one, "It's nice to have the touch area so big for dragging the bar though.  Does it stay same size?" — Jan 2, about 5:55 and 5:05 AM — `DECISIONS.md`, "A post's line, quiet"
 
 #### Tools feel like real tools
 

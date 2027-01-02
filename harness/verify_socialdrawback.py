@@ -6886,9 +6886,9 @@ with app.test_request_context("/"):
             close_ctx(ctx, pg)
             nb, nbar = none27.get("box") or {}, none27.get("bar") or {}
             check("NOBODY HAS ANSWERED YET: on a phone a drawing made on a phone stands whole above the answer bar, as tall"
-                  " as the room there is (8px over the bar), its own shape, Watch again whole on it, no line on the"
+                  " as the room there is (18px over the bar: its line goes along there), its own shape, Watch again whole on it, no line on the"
                   " foot, the page no wider than the phone; the stylesheet alone had it 70% of the screen, under the bar",
-                  none27.get("tall", "").endswith("px") and near27(nb.get("b"), nbar.get("y", 0) - 8)
+                  none27.get("tall", "").endswith("px") and near27(nb.get("b"), nbar.get("y", 0) - 18)
                   and near27(nb.get("w", 0) / max(nb.get("h", 1), 1), 0.5625, 0.004) and none27.get("foot") is True
                   and bool(none27.get("again")) and none27["again"]["whole"] and none27["again"]["box"]["b"] <= nbar.get("y", 0)
                   and none27.get("peek") is None and none27.get("docW") == 402
@@ -6905,8 +6905,8 @@ with app.test_request_context("/"):
             one27 = pg.evaluate(READ27)
             shot27 = {"light": pg.screenshot()}
             inks27 = {"light": pg.evaluate(INKS27)}
-            # What a keyboard reaches clears the line as it clears the bars: the speed's button, under the fold.
-            keys27 = pg.evaluate("""() => { const b = document.querySelector('.post-page > .post-art .rl-speed'), p = document.querySelector('.pp-peek');
+            # What a keyboard reaches clears the line as it clears the bars: the whole screen's button, under the fold.
+            keys27 = pg.evaluate("""() => { const b = document.querySelector('.post-page > .post-art .skribl-inline-full'), p = document.querySelector('.pp-peek');
               if (!b || !p) return null; b.focus(); const r = b.getBoundingClientRect();
               const out = { button: [Math.round(r.top), Math.round(r.bottom)], line: Math.round(p.getBoundingClientRect().top), on: p.classList.contains('is-on'), focus: document.activeElement === b };
               window.scrollTo(0, 0); return out; }""")
@@ -6920,18 +6920,18 @@ with app.test_request_context("/"):
             opb = opk.get("box") or {}
             check("A FRIEND HAS DRAWN BACK: the line is on the screen's foot, painted, from edge to edge, 44px to a finger,"
                   " standing on the answer bar (whose own hairline steps back: one foot, one edge), and the drawing is"
-                  " fitted above it, 8px clear, whole, Watch again whole on it: nothing lies on the drawing",
+                  " fitted above it, 18px clear (its own line has its room there: social/static/postfit.js), whole, Watch again whole on it: nothing lies on the drawing",
                   opk.get("on") is True and opk.get("display") == "flex" and opk.get("position") == "fixed" and opk.get("opacity") == 1
                   and opk.get("hit") is True and near27(opb.get("x"), 0, 0.5) and near27(opb.get("w"), 402, 0.5)
                   and opb.get("h", 0) >= 44 and near27(opb.get("b"), obar.get("y"), 0.6)
-                  and near27(ob.get("b"), opb.get("y", 0) - 8) and one27.get("foot") is True
+                  and near27(ob.get("b"), opb.get("y", 0) - 18) and one27.get("foot") is True
                   and bool(one27.get("again")) and one27["again"]["whole"] and one27["again"]["box"]["b"] <= opb.get("y", 0)
                   and "rgba(0, 0, 0, 0)" in (one27.get("barEdge") or "") and one27.get("docW") == 402,
                   json.dumps({"line": opk, "drawing": [round(ob.get("w", 0), 1), round(ob.get("h", 0), 1)], "its foot": round(ob.get("b", 0), 1),
                               "the bar": obar.get("y"), "the bar's edge": one27.get("barEdge"), "watch again": one27.get("again")}))
             check("...and the toast keeps clear of it, as of the bars",
                   bool(toast27) and toast27["toast"] <= toast27["line"] + 0.5, json.dumps(toast27))
-            check("...and so does what a keyboard reaches: the speed's button, under the fold, is brought to stand over"
+            check("...and so does what a keyboard reaches: the whole screen's button, under the fold, is brought to stand over"
                   " the line, not under it",
                   bool(keys27) and keys27["focus"] and keys27["on"] and keys27["button"][1] <= keys27["line"], json.dumps(keys27))
 
@@ -6959,7 +6959,7 @@ with app.test_request_context("/"):
                   and tpk.get("says") == "Theo, Mira and Juno drew back"
                   and tpk.get("tiles") == [tsrc27("three", theo27), tsrc27("three", mira27), tsrc27("three", juno27)]
                   and opk.get("href") == "#dbTitle" and tpk.get("on") is True
-                  and near27((three27.get("box") or {}).get("b"), ((tpk.get("box") or {}).get("y") or 0) - 8),
+                  and near27((three27.get("box") or {}).get("b"), ((tpk.get("box") or {}).get("y") or 0) - 18),
                   json.dumps({"the page": {k: {x: v.get(x) for x in ("says", "label", "tiles", "href")} for k, v in (("one", opk), ("three", tpk))},
                               "her page's cards": home27}))
 
@@ -7132,7 +7132,7 @@ with app.test_request_context("/"):
                 ctx, pg = page27(who, "one")
                 r_ = pg.evaluate(READ27)
                 who27[name] = {"line": {x: (r_.get("peek") or {}).get(x) for x in ("on", "hit", "says", "tiles")},
-                               "fitted": near27((r_.get("box") or {}).get("b"), (((r_.get("peek") or {}).get("box") or {}).get("y") or 0) - 8)}
+                               "fitted": near27((r_.get("box") or {}).get("b"), (((r_.get("peek") or {}).get("box") or {}).get("y") or 0) - 18)}
                 close_ctx(ctx, pg)
             check("EVERYBODY WHO LOOKS: signed out, and on her own post, the same line and the drawing fitted above it",
                   all(v["line"]["on"] is True and v["line"]["hit"] is True and v["line"]["says"] == "Juno drew back"
@@ -7171,7 +7171,7 @@ with app.test_request_context("/"):
                   " (a line's 28px less than under one); under words many lines long, with less room than seven tenths"
                   " of its height, it stands at seven tenths (428.2 of 611.8px) and no smaller, its foot under the"
                   " line, which still says so; so its size goes one way as the words grow, never back up",
-                  near27((tw27.get("words") or {}).get("h"), 56, 1) and near27(twb.get("b"), (((tw27.get("peek") or {}).get("box") or {}).get("y") or 0) - 8)
+                  near27((tw27.get("words") or {}).get("h"), 56, 1) and near27(twb.get("b"), (((tw27.get("peek") or {}).get("box") or {}).get("y") or 0) - 18)
                   and near27(ob.get("h", 0) - twb.get("h", 0), 28, 1.5)
                   and (lg27.get("words") or {}).get("h", 0) > 200 and lg27.get("tall") == "428.2px" and near27(lgb.get("h"), 428.2, 0.6)
                   and lgb.get("b", 0) > lg_line27 > 0 and (lg27.get("peek") or {}).get("on") is True
@@ -7225,7 +7225,7 @@ with app.test_request_context("/"):
                   " phone's own bars, a keyboard) leaves the drawing the size it was; made wider, it is fitted again, to"
                   " 8px over the answer bar where that stands now",
                   near27((short27.get("box") or {}).get("h"), (was27.get("box") or {}).get("h"), 0.3)
-                  and near27((turned27.get("box") or {}).get("b"), ((turned27.get("bar") or {}).get("y") or 0) - 8)
+                  and near27((turned27.get("box") or {}).get("b"), ((turned27.get("bar") or {}).get("y") or 0) - 18)
                   and not near27((turned27.get("box") or {}).get("h"), (was27.get("box") or {}).get("h"), 20),
                   json.dumps({"at first": round((was27.get("box") or {}).get("h", 0), 1), "shorter": round((short27.get("box") or {}).get("h", 0), 1),
                               "wider": [round((turned27.get("box") or {}).get("h", 0), 1), round((turned27.get("box") or {}).get("b", 0), 1), (turned27.get("bar") or {}).get("y")]}))
@@ -7251,10 +7251,10 @@ with app.test_request_context("/"):
             sb27, ub27, ub2_27 = side27.get("box") or {}, up27.get("box") or {}, upright27.get("box") or {}
             check("A PHONE ON ITS SIDE IS LEFT AS IT WAS: wider than it is tall, the page says no height for its drawing,"
                   " which is the stylesheet's own seven tenths of the screen (281.4px), not seven tenths of that; and"
-                  " upright again it is fitted as it was, to 8px over the line",
+                  " upright again it is fitted as it was, to 18px over the line",
                   side27.get("inner") == [874, 402] and side27.get("tall") == "" and near27(sb27.get("h"), 281.4, 0.6)
                   and up27.get("tall") not in ("", None) and upright27.get("tall") == up27.get("tall") and near27(ub2_27.get("h"), ub27.get("h"), 0.3)
-                  and near27(ub2_27.get("b"), (((upright27.get("peek") or {}).get("box") or {}).get("y") or 0) - 8),
+                  and near27(ub2_27.get("b"), (((upright27.get("peek") or {}).get("box") or {}).get("y") or 0) - 18),
                   json.dumps({"upright": [up27.get("tall"), round(ub27.get("h", 0), 1)], "on its side": [side27.get("inner"), side27.get("tall"), round(sb27.get("h", 0), 1)],
                               "upright again": [upright27.get("tall"), round(ub2_27.get("h", 0), 1), round(ub2_27.get("b", 0), 1)]}))
 
@@ -7347,10 +7347,10 @@ with app.test_request_context("/"):
             ag27 = glide27(app_ys27)
             check("IN THE HOME SCREEN APP, on a screen the iPhone 17's less its status bar, the home bar keeping its 34px:"
                   " the bar stands 99px tall, the line on the answer bar over it, and the drawing is fitted above the"
-                  " line, 8px clear, Watch again whole on it",
+                  " line, 18px clear, Watch again whole on it",
                   app_top27.get("app") is True and near27(app_top27["nav"][1], 99, 0.6)
                   and (app_top27.get("peek") or {}).get("on") is True and (app_top27.get("peek") or {}).get("hit") is True
-                  and near27(atp.get("b"), (app_top27.get("bar") or {}).get("y"), 0.6) and near27(atb.get("b"), atp.get("y", 0) - 8)
+                  and near27(atp.get("b"), (app_top27.get("bar") or {}).get("y"), 0.6) and near27(atb.get("b"), atp.get("y", 0) - 18)
                   and bool(app_top27.get("again")) and app_top27["again"]["whole"],
                   json.dumps({"app": app_top27.get("app"), "bar": app_top27.get("nav"), "line": atp, "drawing": [round(atb.get("w", 0), 1), round(atb.get("h", 0), 1)],
                               "its foot": round(atb.get("b", 0), 1), "watch again": app_top27.get("again")}))

@@ -2926,13 +2926,17 @@ with sync_playwright() as pw:
             ctx, pg = browser_as(b, mira, screen="desk", scheme="light")
             go(pg, f"/p/{post17}", wait=900)
             pg.mouse.move(2, 2)
-            at = pg.evaluate(TIP17, [".skribl-inline-loop", 0])
+            # (Once the quiet line is here, and held half way: at its end the line and its marks are put by.)
+            pg.wait_for_function("() => !!document.querySelector('.post-page .is-quiet .own-loop')", timeout=15000)
+            pg.evaluate("() => { const p = document.querySelector('.post-page [data-skribl-inline]')._skriblInline; p.pause(); p.seek(p.state().totalMs * .5); }")
+            pg.wait_for_timeout(450)
+            at = pg.evaluate(TIP17, [".own-loop", 0])      # (the quiet line's, whose words are the line's own: lib/quietline.js)
             full17 = None
             if "at" in at:
                 pg.mouse.move(*at["at"])
                 pg.wait_for_timeout(700)
-                full17 = dict(pg.evaluate(READ17, ".skribl-inline-loop"),
-                              own=pg.evaluate("() => document.querySelector('.skribl-inline-loop').getAttribute('data-tip')"))
+                full17 = dict(pg.evaluate(READ17, ".own-loop"),
+                              own=pg.evaluate("() => document.querySelector('.own-loop').getAttribute('data-tip')"))
             pg.mouse.move(2, 2)
             pg.wait_for_timeout(200)
             keyed17 = None
@@ -2960,7 +2964,7 @@ with sync_playwright() as pw:
             phone17["module"] = pg.evaluate("() => !!window.SkriblTooltip")
             # Standing down: it never made its bubble, and took no title to a tip of its own.
             phone17["bubble"] = pg.evaluate("() => !!document.querySelector('.skribl-tip')")
-            phone17["taken"] = pg.evaluate("() => !!document.querySelector('.skribl-inline-loop[data-tip]')")
+            phone17["taken"] = pg.evaluate("() => !!document.querySelector('.skribl-inline-loop[data-tip], .own-loop[data-tip]')")
             close_ctx(ctx, pg)
             check("a phone: no tip, ever (no hover; a tip on a tap would cover what was pressed), the module there and"
                   " standing down (no bubble made, no title taken)",

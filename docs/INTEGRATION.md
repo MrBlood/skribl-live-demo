@@ -353,6 +353,26 @@ them shows no button. With `line=False` there is no line, so no button.
                  full_meta={'title': post.words, 'name': name, 'handle': '@' ~ handle}) }}
 ```
 
+**A quiet line** (Jan 2; the owner, of the one Blooby's posts had: "Should it stay the
+same or get quiet?", and with this one in their hand: "Player looks better
+calmer I think"). Ask for it once, for every post on the page, with
+`skribl_full_assets(quiet=True)`, and put `class="skribl-quiet"` on your
+page's `<html>`, so that a line that is open from the start has its room
+from the first paint. What is under each drawing is then 48px where the bars
+and their words took 78: one thin line in the drawing's own ink, as deep or as
+pale as your page needs to be read on, and under it one small row in your
+second ink (`--ink-2`, else your own color, paler): play, where it is, the
+speed, the sound where there is some, again, the whole screen. It is as wide
+as the drawing. Under a finger the line opens into the movement of the hand
+that drew it. At rest, before it is played and when it is done, the line and
+the row are put by and it says how it was made ("Drawn in 24 sec"), in the
+same room, so nothing under it moves. Your marks are on the line itself.
+Everything the line did it does, by the same code: this one is worn over it
+(`lib/quietline.js` and `quietline.css`, with `lib/ownink.js`), and where its
+files can't be had, or are more than four seconds in coming, the line is the
+one it was. A finger that goes up or down the page over it moves no drawing.
+Leave `quiet` out and every line is as it was. (`harness/verify_quietline.py`.)
+
 **A tap on the line is the line's.** A click on the line stops at the line (a
 post that is a link must not navigate on a scrub), so a control of yours near
 it listens on itself, or on the document while capturing. A card that opens
@@ -762,7 +782,8 @@ const h = p && p.playhead();          // { ms: 6420, playing: true }
 where it was given). Pass `marks=` a list of moments on the drawing's own
 clock, the same `ms` that `player.playhead()` answers, each `{"ms": 6420,
 "n": 1}` (`n`, how many that moment stands for, 1 if left out), and the
-player draws a small dot (5px) over the scrubber for each, where its line
+player draws a small dot (5px) over the scrubber for each (6px and on the line
+itself, where the line is the quiet one), where its line
 puts that moment: through the playhead's own mapping, so a replay whose long
 pauses are squeezed lines up as its playhead does, and a Flip's pages each
 take their share of the line, whatever their length. Dots that would overlap

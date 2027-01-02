@@ -57,6 +57,8 @@
     line._quiet = ink;
     how(); tell();
     new MutationObserver(tell).observe(el, { attributes: true, attributeFilter: ['class'] });
+    // (And where it has got to, as its line says it: pulled back from its end by a hand across the drawing, it is at rest no more, and nothing else on the box changes.)
+    new MutationObserver(tell).observe(at('track'), { attributes: true, subtree: true, attributeFilter: ['aria-valuenow'] });
     new MutationObserver(tell).observe(loop, { attributes: true, attributeFilter: ['aria-pressed'] });
     new MutationObserver(tell).observe(mute, { attributes: true, attributeFilter: ['aria-label'] });
     /* AS WIDE AS THE DRAWING, which every page sizes its own way: measured, and never worked out again here. */

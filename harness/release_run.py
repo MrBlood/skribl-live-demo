@@ -354,6 +354,7 @@ BATCHES = [
     ["verify_signing.py"],                 # in process, a database of its own
     ["verify_problem.py"],                 # in process, a database of its own
     ["verify_nameplace.py"],               # measures -- a name under a finger's touch, move by move, and what a tap after a flick is
+    ["verify_quietline.py"],               # measures -- the site in a browser: a post's line opening, what is painted round it, a finger's room, the page's own scroll
     ["verify_ownink.py"],                  # measures -- the site in a browser: a line opening a frame at a time, what is painted round every word of a full screen
     ["verify_ways.py"],                    # measures -- the site in a browser: a flight's own clock, painted ink a frame at a time, on browsers at three scales
     ["verify_tide.py"],                    # measures -- the same: how far up a paper the water stands at each moment of a flight
