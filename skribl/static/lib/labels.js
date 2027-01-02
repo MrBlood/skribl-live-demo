@@ -100,7 +100,7 @@
   function rest() {
     asked = false;
     var few = new Set();
-    later.forEach(function (el) { if (few.size < 20) { later.delete(el); few.add(el); } });
+    later.forEach(function (el) { if (few.size < 20) { later.delete(el); if (el.isConnected) few.add(el); } });      // (one taken off the page has no style to read: put back, it is seen again)
     wrapAll(few);
     if (later.size) soon();
   }
