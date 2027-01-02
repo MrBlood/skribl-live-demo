@@ -1218,6 +1218,17 @@ the row under the drawing.
 - [ ] One with a name on it: Draw back at the left, the name where it was; the name still turns it over.
 - [ ] Its own page: Watch again on it, and Draw back in the bar lights up.
 
+## The screen stays on while a drawing plays (Jan 1)
+
+Something longer than your Auto-Lock (Settings → Display & Brightness), which is 30 seconds at the least. A slow speed makes a short drawing long.
+
+- [ ] Home: Play a long one, put the phone down and don't touch it → it stays bright to the end. Then, left alone, it goes dark as it always did.
+- [ ] Pause one halfway and leave it → it goes dark as it always did.
+- [ ] A post's own page, where it plays by itself: touch the page once (anywhere), then leave it → bright to the end. (Untouched, an iPhone doesn't let us.)
+- [ ] BloobToob, the same: once you've tapped there, each one you go to.
+- [ ] The Pad and Flip: Play, hands off → bright. Draw, then leave it → dark, as ever.
+- [ ] One on a loop, left on a table → bright for ten minutes, then dark.
+
 ## A draw-back rests sharp (Dec 31)
 
 - [ ] Home: a draw-back at rest is as crisp as it is after you play it.
