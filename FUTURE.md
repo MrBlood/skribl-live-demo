@@ -4799,6 +4799,42 @@ TO BE ASKED, one at a time, once the sample has been seen: how long a stretch is
 
 THE SAMPLE THEY ASKED FOR comes first: a song of theirs, drawn in the real Pad (WORKING-AGREEMENTS, "What good looks like in a replay"), its lines on its beats, its colors from how it sounds (loud and quiet, bright and dark, its key). NOT MADE until the song is here.
 
+## 6bt. The player, made of the drawing itself (the owner, Jan 1, 6:33 PM) — A QUIET ONE IS DRAWN FIRST, THEIR YES, 7:16 PM
+
+THE OWNER (each kept on one line, as typed). With a picture of "Skribl Kitty" in full screen, on purple, at 6:31:
+"Not sure the light shadow on the text looks great?  You?"
+Then, one after the other as it was being drawn:
+"What creative alternatives can you think of?"
+"The player needs to be signature"
+"Show me them working"
+And of the three, working (7:14 PM):
+"Hmm.. they seem gimmicky, but I like the ideas."
+And to Cal's quiet one, told in words and not yet drawn ("Should the new session start with the quiet player?"):
+"Yes, start with the quiet player"
+
+THEIR YES IS TO SEEING IT. What goes on Blooby waits for their yes to the pictures.
+
+THE IDEA THEY LIKED: the player is made of the drawing, its own ink on its own paper, and so no two are alike and none needs a light behind its words. WHAT WAS TOO MUCH, in Cal's reading, said to them and not yet answered word by word: an ink blot for a Play button, a dot running over the drawing, and a scribble under it the whole time. What is met every day is quiet (WORKING-AGREEMENTS, by that name; they said it of the pen that writes the words, Dec 31: "I like it quieter").
+
+THE QUIET ONE, as it was told to them:
+- THE INK AND THE PAPER ARE THE DRAWING'S. Words, line and buttons in its own ink, as deep or as pale as its own paper needs to read (4.5:1, as painted). No light behind anything, no glass, no fog. Where lines of the drawing run under a word, a gap in the paper's own color (that was A on "Light around the words").
+- THE LINE IS PLAIN AND THIN. Touched, it opens into the hand's own movement, written as far as the finger has come; let go, it closes into the plain one. Nothing of it is there unasked. Under Reduce Motion it is there or not there, and nothing glides.
+- PLAY IS A PLAIN BUTTON.
+
+HOW IT IS SHOWN, and this was promised: on a real post, beside today's; then TEN IN A ROW, ten drawings one after the other, so that they can tell whether it is still nice at the tenth. On their phone (`harness/tools/ownphone.py`) and a computer, light and dark, and pressed in the iPhone's engine first.
+
+A FIRST DRAFT OF IT STANDS (7:35 PM, and the owner has not seen it): `harness/lab/sign/quiet` on `cal/lab-iphone-engine`, ten drawings in full screen one after the other, each with its own ink on its own paper, the plain line that opens under a finger, and all of it stepping back while it plays. Pressed here, and sent to the iPhone's engine (`[webkit-quiet]`, `[iphone-quiet]`: what they said is in that branch's newest run). Its README says what is not in it yet. It is a place to begin and nothing is settled by it.
+
+WHAT TO SETTLE BEFORE IT IS SHOWN:
+- NOTHING IS LOST. Today's has: from the start, Play, again and again, sound, the whole screen and out of it, both times, "Drawn in 6 min", "watching at ½×" with every speed, who drew it, and a draw-back where it is a post. The pages above left sound and the way out off, and the quiet one may not.
+- TODAY'S LINE IS THE DRAWING'S SHAPE ALREADY (`lib/replayline.js` `scrub`: how much was drawn, when), which the owner chose. So it is today's own bars that go quiet or are kept: show which, and say it.
+- A FLIP is pages and not one hand: what its line opens into is its pages' own movement, or stays today's. Mock one.
+- A PHOTO, or paper with a pattern, and ink in many colors, or too pale for its own paper: whose ink is it then? The drawing's commonest that reads, or the paper's own dark or light.
+- A LONG ONE: an hour's hand in 350px is a thicket. Try one of 47 minutes.
+- ONE PLACE MAKES THEM ALL: the link page's, the Gallery's, the Library's and a post's full screen are `lib/fullbar.js` `band()` with `styles.css`'s rules (`fullband.css`, `player.css` and `postfull.css` are made from them: `harness/tools/cssgraph.py`), their colors `lib/smartfade.js`'s, the light itself two rules for `.t-dark` and `.t-light` in `styles.css`. The Pad's and Flip's full screens read the same colors. A post's own small line on Home is another thing and is not in this. Each of those files has a weight it may not go over, and the record of Nov 16 to 23 says why the light is there: words that could be read on any drawing. Measure that first and last.
+
+THE PAGES (private to the owner): "Light around the words", A and B, https://claude.ai/artifact/TecFUQCL4XgZcU4VBfpEa9; "A signature player", the three drawn, https://claude.ai/artifact/JeUgg4h8yYdNn7uWLfL9Ud; "Signature player, working", the three to press, https://claude.ai/artifact/HKkipTV8FiRGZga6e5CoMe. How they were made is in `harness/lab/sign` on `cal/lab-iphone-engine`: the line from a hand's movement (`unroll` in `loops.py`, `sign()` in `index.html`), three drawings performed by a hand's own rules (`data3.py`), a post and a player to stand them on (`mock.py`), and what presses the page in the iPhone's engine (`press.py`, `[webkit-sign]` in the commit's message; `[iphone-sign]` for Apple's own pictures).
+
 ## 7. The honest state
 
 The tool is good. It is better than it needs to be for a demo and not yet enough

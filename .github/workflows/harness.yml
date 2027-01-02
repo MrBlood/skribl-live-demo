@@ -334,12 +334,14 @@ jobs:
     # there); the 33 ask harness/owndb.py for a database and get a fresh one
     # ON THIS JOB'S POSTGRESQL, dropped as each suite ends. 124 suites, 13,848
     # rows that meet PostgreSQL, each of which can tell. Ten shards of it
-    # come to 31 minutes by the table.
+    # come to 31 minutes by the table. (JAN 1: 45 to 55 by then, and one that
+    # met a slow runner was cut off at its hour, every row it had read green. So
+    # an hour and a quarter, until the table is weighed again.)
     strategy:
       fail-fast: false
       matrix:
         shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
-    timeout-minutes: 60
+    timeout-minutes: 75
 
     services:
       db:
