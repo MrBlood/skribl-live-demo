@@ -30,7 +30,7 @@
   }
   /* What it says where it stopped. An answer that was lost on its way back may have moved some too: so how many there were is not said. */
   function stopped(e, words, again) {
-    if (e && e.old) rest(words, 'This page has been open too long. Open it again and go on. Nothing is lost.');
+    if (e && e.old) rest(words, 'This page has been open too long, or you have signed out. Open it again and go on. Nothing is lost.');
     else rest(words, 'What was done stays done. Nothing is lost.', again);
   }
   /* The card's own numbers, as the page would say them now. (Not read, they are as they were until the page is opened again.) */
@@ -54,7 +54,7 @@
       goes = 0;
       return again().then(function () {
         only = !left;
-        if (j.still) rest(only ? 'Some room is still to give back' : of, (left ? 'It plays as it did. ' : '') + 'The database had ' + (left ? 'the room' : 'it') + ' in use just now. Nothing is lost: try again later.', only ? 'Give it back' : 'Try again');
+        if (j.still) rest(only ? 'Some room is still to give back' : of, (left ? 'It plays as it did. ' : '') + (j.waits ? 'The database had ' + (left ? 'the room' : 'it') + ' in use just now' : 'That is as much ' + (left ? 'room ' : '') + 'as it could give just now') + '. Nothing is lost: try again later.', only ? 'Give it back' : 'Try again');
         else if (left) rest(of, moved ? 'It plays as it did. The rest are kept once' + (wrote ? ', and the room they left is given back.' : '.') : 'It plays as it did. Nothing is lost.', 'Try again');
         else rest(moved ? of : 'The room is given back', moved ? 'The room the copies took is ' + (wrote ? 'given back.' : 'there for new drawings.') : 'No drawing needed it any longer.');      // (too little of it to be worth the trouble, on a small site: the database keeps it, and drawings fill it)
       });

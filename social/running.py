@@ -177,13 +177,12 @@ SPARE = 20_000_000
 
 
 def spare(taken):
-    """How many bytes are nobody's any more, where there are enough to be worth giving back: twenty megabytes, and a quarter of what the
-    drawings themselves take (a table in use always has some); else 0."""
-    if site().session().get_bind().dialect.name != "postgresql":      # (what is empty in an SQLite file is anybody's: there is nothing to give)
-        return 0
-    of = {p["what"]: p["bytes"] for p in taken}
-    empty = of.get("empty", 0)
-    return empty if empty >= max(SPARE, of.get("drawings", 0) // 4) else 0
+    """How many bytes are nobody's any more and could go back to the disk (Skribl says which: none on SQLite, nor where a drawing larger than
+    all of it stands at the end), where there are enough to be worth it: twenty megabytes, and a quarter of what the drawings themselves take
+    (a table in use always has some); else 0."""
+    of = {p["what"]: p for p in taken}
+    give = of.get("empty", {}).get("to_give", 0)
+    return give if give >= max(SPARE, of.get("drawings", {}).get("bytes", 0) // 4) else 0
 
 
 def room(total, taken=None):

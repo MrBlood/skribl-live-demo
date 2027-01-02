@@ -684,7 +684,8 @@ takes of the database, the most of it first: `[{"what": "music", "bytes": ...,
 "count": 12}, {"what": "drawings", ...}, ...]`. The kinds are `music` (the drawings
 that have music with them, and how many), `drawings` (the others, with their
 photos), `pictures` (what a feed shows of a drawing), `drafts`, `papers` (wrapping
-papers), `bloobs` and `rest`. It is the database's own count of its tables, and of
+papers), `bloobs`, `empty` (what was a drawing's and is nobody's now, with `"to_give"`,
+how much of it `give_room_back()` could give back: below) and `rest`. It is the database's own count of its tables, and of
 how long each drawing is: no drawing is opened, and none is named. Yours are not
 in it: take them from your database's whole. `[]` where a database can't say
 (a SQLite built without `dbstat`). (`verify_hostseams.py`, `verify_postgres.py`.)
@@ -2979,13 +2980,18 @@ play, so move them all with the seam.)
 
 A database keeps the room it was given, so it is as large after as before, and larger
 by the songs' own table: what the copies took is empty, and only drawings fill it
-(`room_taken()` says how much it is, as `"empty"`). `give_room_back()` gives it back to
-the disk, **a little at a time and with nobody waiting**: each drawing is written
+(`room_taken()` says how much it is, as `"empty"`, and how much of that can go back,
+`"to_give"`: none where the largest drawing takes more than all of it). `give_room_back()`
+gives it back to the disk, **a little at a time**: each drawing is written
 again as it is, by the database itself and the newest first, into the first empty
-room there is, and a plain `VACUUM` (`INDEX_CLEANUP ON`) cuts off the end that comes free. It asks the
-same way the moving does, and a drawing is the same to the letter after it. Where
+room there is, and a plain `VACUUM` (`INDEX_CLEANUP ON`) cuts off the end that comes free.
+Nobody waits but whoever plays, changes or takes back that one drawing in the moment it
+is written (a tenth of a second; two, for one of ten megabytes on a tenth of a processor).
+It asks the same way the moving does, and a drawing is the same to the letter after it. Where
 `"waits"` is true it has stopped: somebody has had a transaction open since before (a
-backup), and until that is over nothing let go of is room; ask again another time. It wants a
+backup), and until that is over nothing let go of is room; or a `VACUUM` of your own, or
+an index being made, has the table. It finds the first out after a megabyte, and adds no
+more than that. Ask again another time. It wants a
 connection of its own for the `VACUUM`, so end your own transaction first. PostgreSQL
 alone: what is empty in an SQLite file is anybody's. Never `VACUUM FULL` on
 `skribl_posts` with people on your site: nobody can read a drawing while it runs, and

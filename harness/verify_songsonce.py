@@ -1055,7 +1055,7 @@ def _():
         rests()
         old = said()
         check("pressed, it says how it goes; an answer lost on the way, that what was done stays done, and it goes on; and a page that was left open too long is to be opened again, not pressed for ever",
-              first == ["Older songs", "6 drawings each hold a copy of their own.", "Keep once"] and stopped == ["It stopped partway", "What was done stays done. Nothing is lost.", "Go on"] and old == ["It stopped partway", "This page has been open too long. Open it again and go on. Nothing is lost.", None], json.dumps([first, stopped, old, asked]))
+              first == ["Older songs", "6 drawings each hold a copy of their own.", "Keep once"] and stopped == ["It stopped partway", "What was done stays done. Nothing is lost.", "Go on"] and old == ["It stopped partway", "This page has been open too long, or you have signed out. Open it again and go on. Nothing is lost.", None], json.dumps([first, stopped, old, asked]))
         s.pg.reload()
         was = whole()
         del asked[:]
@@ -1132,9 +1132,25 @@ def _():
             press()
             rests()
             with app.test_request_context("/", base_url=BASE):
-                quarter = [running.spare([{"what": "empty", "bytes": 21_000_000}, {"what": "drawings", "bytes": d}]) for d in (40_000_000, 100_000_000)]
+                quarter = [running.spare([{"what": "empty", "bytes": 21_000_000, "to_give": g}, {"what": "drawings", "bytes": d}]) for g, d in ((21_000_000, 40_000_000), (21_000_000, 100_000_000), (0, 40_000_000))]
             check("a little room is said to be there for new drawings, not given back; what can't be had just then is said, and its button stays until it is; and a quarter of a big table is what a table in use always has", small == ["Every song is kept once", "The room the copies took is there for new drawings.", None]
-                  and in_use == ["Some room is still to give back", "The database had it in use just now. Nothing is lost: try again later.", "Give it back"] and said() == ["The room is given back", "No drawing needed it any longer.", None] and quarter == [21_000_000, 0], json.dumps([small, in_use, said(), quarter]))
+                  and in_use == ["Some room is still to give back", "The database had it in use just now. Nothing is lost: try again later.", "Give it back"] and said() == ["The room is given back", "No drawing needed it any longer.", None] and quarter == [21_000_000, 0, 0], json.dumps([small, in_use, said(), quarter]))
+            # HOW OFTEN IT ASKS: where there is still a good deal to give and nobody in the way, three times at the most, and it says that is as much as there is; where
+            # something has been open since before, once and no more, since every go would add to the table; and the next press begins that count again.
+            [from_before(wav(f"asks {i}", 1_000_000)) for i in range(4)]
+            moved_all()
+            s.pg.reload()
+            go_ = {"ok": True, "written": 1, "before": 0, "left": 0, "more": False, "still": 50_000_000}
+            turns = []
+            for waits_ in (False, True, False):
+                del asked[:]
+                answers[:] = [{"json": dict(go_, waits=waits_)} for _ in range(5)]
+                press()
+                rests()
+                turns.append([len(asked), said()[1], said()[2]])
+            answers[:] = []
+            less_, more_ = "That is as much as it could give just now. Nothing is lost: try again later.", "The database had it in use just now. Nothing is lost: try again later."
+            check("where a good deal is still to give it is asked for three times at the most, and it says that is as much as there is, and not that the database had it; where something has been open since before, once; and a press begins again", turns == [[3, less_, "Give it back"], [1, more_, "Give it back"], [3, less_, "Give it back"]], json.dumps(turns))
         else:
             check("SQLite's empty room is anybody's, a song's too: there is nothing to give back, and no line for it", quiet == there == [None] * 3, json.dumps([quiet, there]))
         s.close()
@@ -1263,15 +1279,62 @@ def _():
     t.join(10)
     check("one in somebody's hands for a moment as its turn comes is come back to, or it would hold all the room under it", came.is_set() and not back["waits"] and table() < full - 4_000_000, json.dumps([full, table(), back]))
     # NOTHING TO GIVE: nothing is written, or the table would be the larger for it.
-    spare_, room._spare = room._spare, lambda _s: (500_000, 11_000_000)
+    spare_, room._spare = room._spare, lambda _s: (500_000, 11_000_000, 0)
     size = table()
     with app.test_request_context("/", base_url=BASE):
         none = give_room_back(seconds=60, commit=db.session.commit)
         then_size = table()
-        it = iter([(1_000_000, 11_000_000)] + [(0, 11_000_000)] * 400)
+        it = iter([(1_000_000, 11_000_000, 0)] + [(0, 11_000_000, 0)] * 400)
         room._spare = lambda _s: next(it)
         less = give_room_back(seconds=60, commit=db.session.commit)
     room._spare = spare_
+    # ONE DRAWING LARGER THAN ALL THE ROOM UNDER IT has nowhere to go but the end again, where it holds that room: it is not asked for, and there is no line for it.
+    # (20.9 MB of a drawing over 31 MB of room, and every press wrote hundreds of drawings again and said the database had it in use: the third cold read.)
+    [from_before(wav(f"under a big one {i}", 900_000)) for i in range(3)]
+    big = planted(wav("a big one", 2_000), lambda p: p.update(kept={"as": noise(6_000_000, 7)}, music=None) or p["frames"][0].update(music=None))
+    with app.test_request_context("/", base_url=BASE):
+        give_room_back(seconds=60, commit=db.session.commit)
+        moved_all()
+        room._sweep()
+        db.session.commit()
+        was_ = table()
+        under = next((p for p in room_taken() if p["what"] == "empty"), {})
+        db.session.commit()
+        held_by = give_room_back(seconds=60, commit=db.session.commit)
+    check("one drawing larger than all the room there is under it: none of that can go back, which is said (\"to_give\"), and nothing is written again for it", under["bytes"] > 1_500_000 and under["to_give"] == 0 and held_by == {"written": 0, "before": 0, "left": 0, "more": False, "waits": False} and table() <= was_, json.dumps([under, held_by, was_, table()]))
+    Asks(juno).ask(f"/p/{big}/delete", {})
+    with app.app_context():
+        for _ in range(3):
+            give_room_back(seconds=60, commit=db.session.commit)
+    # SOMETHING OPEN SINCE BEFORE (a hand on the database). Where the songs were moved past it, nothing at all is written; where there was nothing to find it out by, a megabyte and
+    # one drawing at the most, and not sixteen; pressed again, the same; and let go of, it is all given back.
+    for i in range(40):
+        from_before(wav(f"past it {i % 2}", 300_000 if i % 5 == 0 else 2_000), words=f"past {i}")
+    [planted(wav(f"small past {i}", 2_000), lambda p, i=i: p.update(kept={"as": noise(400_000, 50 + i)}, music=None) or p["frames"][0].update(music=None)) for i in range(20)]
+    with OWN.connect() as c:
+        c.execute("begin")
+        c.execute("select txid_current()").fetchone()
+        moved_all()
+        sizes = [table()]
+        with app.test_request_context("/", base_url=BASE):
+            past = []
+            for _ in range(3):
+                past.append(give_room_back(seconds=60, commit=db.session.commit))
+                sizes.append(table())
+        c.execute("rollback")
+    with app.test_request_context("/", base_url=BASE):
+        room._sweep()
+        db.session.commit()
+    with OWN.connect() as c:
+        c.execute("begin")
+        c.execute("select txid_current()").fetchone()
+        with app.test_request_context("/", base_url=BASE):
+            first_ = give_room_back(seconds=60, commit=db.session.commit)
+        c.execute("rollback")
+    with app.test_request_context("/", base_url=BASE):
+        let = [give_room_back(seconds=60, commit=db.session.commit) for _ in range(3)][-1]
+    check("with something open since before: where songs were moved past it nothing at all is written, at any press; where there was nothing to find it out by, a megabyte and a drawing and no more; and let go of, it is all to be had", [x["written"] for x in past] == [0, 0, 0] and all(x["waits"] for x in past) and sizes[-1] <= sizes[0]
+          and first_["waits"] and 1 <= first_["written"] <= 4 and not let["waits"] and table() < sizes[0], json.dumps([past, sizes, first_, let, table()]))
     # SOMETHING ELSE HAS THE TABLE'S CARE (somebody's own VACUUM, an index being made): nothing let go of would be room, so nothing is written, and it is said.
     with OWN.connect() as c:
         c.execute("begin")

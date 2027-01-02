@@ -78,15 +78,38 @@ def _sweep():
 
 
 def _spare(s):
-    """(How much of the drawings' table is empty, how much its drawings take), on PostgreSQL: of each row, only what it says its own size is."""
-    whole = _whole(s)
-    many, held = s.execute(sa.select(sa.func.count(), sa.func.coalesce(sa.func.sum(sa.func.pg_column_size(SkriblPost.payload_json)), 0))).one()
-    return _empty(s, "postgresql", whole, int(held), int(many)), int(held)
+    """(How much of the drawings' table is empty, how much its drawings take, and the largest of them), on PostgreSQL: of each row, only what it says its
+    own size is."""
+    whole, size = _whole(s), sa.func.pg_column_size(SkriblPost.payload_json)
+    many, held, most = s.execute(sa.select(sa.func.count(), sa.func.coalesce(sa.func.sum(size), 0), sa.func.coalesce(sa.func.max(size), 0))).one()
+    return _empty(s, "postgresql", whole, int(held), int(many)), int(held), int(most)
 
 
-def _near(empty, held):
-    """As near as it comes: to go on would only move about what is at the front already, and where there was nothing to give, make the table larger."""
-    return empty * 12 < held
+def _near(empty, held, most):
+    """As near as it comes: to go on would only move about what is at the front already, and where there was nothing to give, make the table larger.
+    And so is less room than the largest drawing takes: written again that one goes to the end, where it was, and holds all that is empty under it
+    there. (Asked for all the same, it wrote hundreds of drawings again at every press, and was never done: the third cold read.)"""
+    return empty * 12 < held or empty <= most
+
+
+#: So many of a drawing's pieces (two thousand bytes each), dead and still there after a sweep, are a megabyte nobody can have yet.
+STUCK = 500
+
+
+def _stuck(s, commit):
+    """Whether what was let go of is there yet, dead and no room, after the sweep just done: somebody has had something open since before it went. It is
+    PostgreSQL's own count of what its last VACUUM of the drawings' pieces had to leave. Whoever is only playing one lets go in a moment, so it is swept
+    again, and once more, half a second apart, before it is said. (`commit` first: a transaction keeps the count it read.)"""
+    dead = sa.text("SELECT pg_stat_get_dead_tuples(reltoastrelid) FROM pg_class WHERE oid = CAST('skribl_posts' AS regclass)")
+    for again in range(3):
+        if again:
+            time.sleep(.5)
+            if not _sweep():
+                return True
+        commit()
+        if int(s.execute(dead).scalar() or 0) < STUCK:
+            return False
+    return True
 
 
 def _whole(s):
@@ -95,9 +118,9 @@ def _whole(s):
 
 def give_room_back(before=None, seconds=2.0, commit=None):
     """A HOST'S SEAM: the room no drawing needs any longer, given back to the disk, A
-    LITTLE AT A TIME AND WITH NOBODY WAITING: {"written": how many drawings this time,
-    "before": where to go on from, "left": how many there still are, "more": whether
-    there are any, "waits": below}. A page for whoever runs a site asks it again, from `before`, until
+    LITTLE AT A TIME, and nobody waits but whoever wants that one drawing while it is
+    written: {"written": how many drawings this time, "before": where to go on from,
+    "left": how many there still are, "more": whether there are any, "waits": below}. A page for whoever runs a site asks it again, from `before`, until
     there is no more, as it asks put_songs_away.
 
     A DATABASE KEEPS THE ROOM IT WAS GIVEN, and what is empty in the drawings' table
@@ -106,21 +129,25 @@ def give_room_back(before=None, seconds=2.0, commit=None):
     newest first: its bytes go in the first empty room there is, and the end comes
     free. That is one statement, and the database's own (_AGAIN), so a drawing is the
     same to the letter after it, and whatever stops it halfway leaves it the same.
-    Before the first, as it goes, and after each go, a plain VACUUM (_sweep).
+    Before the first, as it goes, and after a go that went to its end, a plain VACUUM
+    (_sweep).
 
     "waits": IT STOPPED, SINCE SOMEBODY HAS HAD SOMETHING OPEN ANYWHERE SINCE BEFORE (a
     hand on the database, a long look at it). For as long as that stands nothing let
     go of is room yet, and each drawing written again is more, not less: the table
     would grow by all of them, at every press (the cold read: 73 MB each time, until a
-    small disk was full and people's posts were refused). So a go that leaves it larger
-    than it found it is the last; and so is one whose VACUUM something else kept out,
-    since nothing would be room after it either. Ask again another time.
+    small disk was full and people's posts were refused). So it is asked after each
+    sweep whether what was let go of is there still (_stuck), and the first time after
+    a megabyte of it and no more. A go that leaves the table larger than it found it is
+    the last too; and so is one whose VACUUM something else kept out (somebody's own, or
+    an index being made), since nothing would be room after it either. Ask again another
+    time.
 
     ONE THAT SOMEBODY HAS IN THAT MOMENT (a play counting itself, for a few hundredths
     of a second) is not waited for, but it holds all that is empty under it: so it is
-    asked again before the go is over, a few times. And whoever plays one
-    while it is being written waits for that one, as for any save of it: two seconds,
-    where a drawing has eight megabytes in it and the processor is a tenth of one.
+    asked again before the go is over, a few times. And whoever plays, changes or takes
+    back one while it is being written waits for that one, as for any save of it: two
+    seconds, where a drawing has eight megabytes in it and the processor is a tenth of one.
 
     NOT BY WRITING THE TABLE ANEW, which is one word (VACUUM FULL), and was how this
     did it until it was read cold (Jan 1). For as long as that runs nobody can see a
@@ -138,15 +165,15 @@ def give_room_back(before=None, seconds=2.0, commit=None):
     nothing = {"written": 0, "before": before or 0, "left": 0, "more": False, "waits": False}
     if before is None and commit is not None:
         commit()
-        if not _sweep():
+        if not _sweep() or _stuck(s, commit):      # (the songs may have been moved a moment ago with something open since before: then nothing at all is written)
             return dict(nothing, waits=True)
-    empty, held = _spare(s)
-    if _near(empty, held):
+    empty, held, most = _spare(s)
+    if _near(empty, held, most):
         return nothing
     began_at, waits, passed = _whole(s), False, []
     some = sa.select(SkriblPost.id, sa.func.pg_column_size(SkriblPost.payload_json)).order_by(SkriblPost.id.desc())
     rows = s.execute(some if before is None else some.where(SkriblPost.id < before)).all()
-    enough = False
+    enough, first = False, before is None
 
     def again(i):
         """Drawing `i` written again, and kept: whether it was."""
@@ -159,11 +186,12 @@ def give_room_back(before=None, seconds=2.0, commit=None):
             break
         # NO MORE IS WRITTEN THAN AN EIGHTH OF THE ROOM THERE IS (a megabyte at the least, sixteen at the most) before what has been let go of
         # is made room again: a table fills from the front after each sweep, and past the room there is, at the end, which it then holds there.
-        if since and since + (size or 0) > min(16_000_000, max(1_000_000, empty // 8)):
-            done = _sweep()
-            since, (empty, held), waits = 0, _spare(s), not done or _whole(s) > began_at + 1_000_000
+        # AND A MEGABYTE AND NO MORE THE FIRST TIME: if somebody has had something open since before this began, that is where it is found out.
+        if since and since + (size or 0) > (1_000_000 if first else min(16_000_000, max(1_000_000, empty // 8))):
+            waits = not _sweep() or commit is not None and _stuck(s, commit) or _whole(s) > began_at + 1_000_000
+            since, first, (empty, held, most) = 0, False, _spare(s)
             commit()
-            if waits or _near(empty, held):
+            if waits or _near(empty, held, most):
                 enough = True
                 break
         if not again(i):
@@ -178,7 +206,7 @@ def give_room_back(before=None, seconds=2.0, commit=None):
             time.sleep(.05)
             passed = [i for i in passed if not again(i)]
         commit()
-        waits = waits or not _sweep() or _whole(s) > began_at + 1_000_000
+        waits = waits or not _sweep() or _stuck(s, commit) or _whole(s) > began_at + 1_000_000
         commit()
     left = 0 if enough or waits else len(rows) - written
     return {"written": written, "before": before or 0, "left": left, "more": left > 0, "waits": waits}
@@ -197,6 +225,10 @@ def room_taken():
             now: the database keeps it, and drawings fill it again before it
             grows (give_room_back); "rest", everything else Skribl keeps
     count   how many drawings, for "music" and "drawings"; None for the rest
+    to_give for "empty" alone: how much of it give_room_back could give back to
+            the disk now. 0 where it is hardly any, where the largest drawing
+            takes more than all of it (that one has nowhere to go but the end
+            again), and on SQLite, where what is empty is anybody's
     """
     sess = session()
     dialect = sess.get_bind().dialect.name
@@ -209,10 +241,11 @@ def room_taken():
         # (storage.DatabaseStore): of a drawing whose song is there, what is left is the drawing.
         has = sa.func.coalesce(SkriblPost.has_audio, sa.false())
         inside = sa.and_(has, ~sa.exists().where(SkriblPostMedia.post_id == SkriblPost.id, SkriblPostMedia.media_key == SkriblSong.key)) if songs_ready() else has
-        rows = sess.execute(sa.select(inside, has, sa.func.count(), sa.func.sum(size(SkriblPost.payload_json))).group_by(inside, has)).all()
-        weight, songs = sum(int(b or 0) for i, _, _, b in rows if i), sum(int(n) for _, a, n, _ in rows if a)
-        every = sum(int(n) for _, _, n, _ in rows)
-        empty = _empty(sess, dialect, taken.get("skribl_posts", 0), sum(int(b or 0) for *_, b in rows), every)
+        bytes_ = size(SkriblPost.payload_json)
+        rows = sess.execute(sa.select(inside, has, sa.func.count(), sa.func.sum(bytes_), sa.func.max(bytes_)).group_by(inside, has)).all()
+        weight, songs = sum(int(b or 0) for i, _, _, b, _ in rows if i), sum(int(n) for _, a, n, _, _ in rows if a)
+        every, held, most = sum(int(n) for _, _, n, _, _ in rows), sum(int(b or 0) for *_, b, _ in rows), max((int(m or 0) for *_, m in rows), default=0)
+        empty = _empty(sess, dialect, taken.get("skribl_posts", 0), held, every)
     except Exception:                                            # noqa: BLE001 -- a count it cannot read is said as none
         sess.rollback()
         return []
@@ -226,4 +259,5 @@ def room_taken():
         of["drawings"] -= empty
     of["empty"] = empty
     many = {"music": songs, "drawings": every - songs}
-    return sorted(({"what": k, "bytes": b, "count": many.get(k)} for k, b in of.items() if b), key=lambda p: -p["bytes"])
+    give = {"empty": {"to_give": 0 if dialect != "postgresql" or _near(empty, held, most) else empty}}
+    return sorted(({"what": k, "bytes": b, "count": many.get(k), **give.get(k, {})} for k, b in of.items() if b), key=lambda p: -p["bytes"])

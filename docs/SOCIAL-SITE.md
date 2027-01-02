@@ -7823,8 +7823,8 @@ Blooby, built").
     stand. Stopped halfway, what was moved stays moved, and it goes on. And where
     the room could not be given back just then, or plays had moved the last of
     them, the line stands for that alone ("Room to give back / 57 MB that no
-    drawing needs any longer.", Give it back) for as long as there are twenty
-    megabytes of it or more.
+    drawing needs any longer.", Give it back) for as long as there is enough of it
+    that can go back: twenty megabytes, and a quarter of what the drawings take.
   - **Totals:** people, drawings posted (from the site's own posts: the
     site never reads Skribl's rows, and no seam counts them all), posts
     this week, invites used of made. Nothing about any one person.
