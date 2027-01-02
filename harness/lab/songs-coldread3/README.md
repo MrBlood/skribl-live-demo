@@ -4,6 +4,10 @@
 
 NOTHING LOSES, SILENCES, DOUBLES OR LEAKS A SONG, A DRAWING OR A CHANGE. Three things, and two rows.
 
+## MENDED THE SAME NIGHT (on `cal/songs-in`): 1, 2 and 3 below, the two rows that went red by themselves, and every sentence under "Sentences that aren't so"; with their rows (`verify_songsonce` 14, 15 and 16) and nine breaks, each red. What is pinned of the list of breaks: `!j.waits &&`, asked only once, `goes = 0`, the first sweep's answer.
+
+LEFT: the other breaks on that list, each wanting a row or a reason; and A FOURTH READING, of `git diff d09b98b2 origin/cal/songs-in -- skribl social`.
+
 ## What it found, and what Cal would do about each
 
 1. **A button that never ends, and says what isn't so.** One drawing larger than the room under it (20.9 MB, 31 empty): its new copy goes to the end of the file again, hundreds of drawings are written again at every press, and it says "The database had it in use just now". Only a drawing of about 20 MB or more can do it; songs moved out, Blooby very likely has none. `forever.py`.
