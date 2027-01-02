@@ -44,8 +44,9 @@ DOWN = lambda c, w=7: [line(c, (.2, .2), (.5, .1), (.8, .2), (.8, .5), (.5, .6),
 LOOPS = lambda c: [line(c, *[(.5 + .32 * (1 - k / 90) * (1 if k % 4 in (0, 1) else -1), .3 + .2 * (1 if k % 4 in (1, 2) else -1) * (1 - k / 90)) for k in range(60)], size=5), line(c, (.2, .6), (.8, .62), size=6)]      # noqa: E731
 
 FULL = "() => { const b = [...document.querySelectorAll('.skribl-inline-full, #playerFullBtn, .full-btn')].find((e) => e.getClientRects().length); b.scrollIntoView({ block: 'center', behavior: 'instant' }); const r = b.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }"
-WORN = "() => { const f = document.querySelector('.own-foot'); return !!f && f.getClientRects().length > 0 && getComputedStyle(f.parentElement).opacity === '1' && !!document.querySelector('.own-hand').width; }"
-SAYS = """() => { const f = document.querySelector('.own-foot'), b = [...document.querySelectorAll('.own-ink button')].filter((e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden');
+# (The whole screen's own. A post has a quiet line too, under its drawing: lib/quietline.js, verify_quietline.py. The screen's comes before it in the page.)
+WORN = "() => { const f = document.querySelector('.own-ink:not(.is-quiet) .own-foot'); return !!f && f.getClientRects().length > 0 && getComputedStyle(f.parentElement).opacity === '1' && !!document.querySelector('.own-ink:not(.is-quiet) .own-hand').width; }"
+SAYS = """() => { const f = document.querySelector('.own-foot'), b = [...document.querySelectorAll('.own-ink:not(.is-quiet) button')].filter((e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden');
   return { at: f.querySelector('.own-at').textContent, words: f.querySelector('.own-words').textContent, names: b.map((e) => e.getAttribute('aria-label') || e.textContent.trim()),
     small: b.map((e) => e.getBoundingClientRect()).filter((r) => r.width < 30 || r.height < 39).length, who: (document.querySelector('.own-ink .fb-who') || {}).textContent || '', old: [...document.querySelector('.player-bar.own-on').children].filter((e) => !e.classList.contains('own-foot') && e.getClientRects().length).length }; }"""
 MID = "(q) => { const e = [...document.querySelectorAll(q)].find((x) => x.getClientRects().length); if (!e) return null; const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }"
@@ -353,7 +354,7 @@ with sync_playwright() as pw:
         s.pg.evaluate("() => document.activeElement.blur()")      # (the keys are nowhere: a Safari gives them to no button that is pressed)
         s.pg.keyboard.press("Escape")
         s.pg.wait_for_timeout(200)
-        e = s.pg.evaluate("() => [(document.querySelector('.own-picks') || {}).hidden, !!document.querySelector('.own-ink')]")
+        e = s.pg.evaluate("() => [(document.querySelector('.own-picks') || {}).hidden, !!document.querySelector('.own-ink:not(.is-quiet)')]")
         assert e[1], "Escape has shut the whole screen"
         tap(s, ".own-speed")
         s.pg.wait_for_timeout(200)
@@ -363,10 +364,10 @@ with sync_playwright() as pw:
         hold(s, .5)
         tap(s, ".full-exit")
         s.pg.wait_for_timeout(400)
-        left = s.pg.evaluate("""() => ({ own: document.querySelectorAll('.own-ink, .own-foot, .own-on').length, css: [...document.querySelectorAll('.skfull-host, .skfull-host *')].filter((e) => /--own/.test(e.getAttribute('style') || '')).length, x: document.querySelector('.full-exit').innerHTML.includes('own-gap'),
+        left = s.pg.evaluate("""() => ({ own: [...document.querySelectorAll('.own-ink, .own-foot, .own-on')].filter((e) => !e.closest('.is-quiet')).length, css: [...document.querySelectorAll('.skfull-host, .skfull-host *')].filter((e) => /--own/.test(e.getAttribute('style') || '')).length, x: document.querySelector('.full-exit').innerHTML.includes('own-gap'),
           line: !!document.querySelector('.skribl-inline-line .rl-scrub').getClientRects().length, focus: document.activeElement.className })""")
         check("the x leaves, and nothing of it is left, and the focus is on the way in", left == {"own": 0, "css": 0, "x": False, "line": True, "focus": "skribl-inline-full"}, str(left))
-        own = s.pg.evaluate("""async () => { """ + ME + """ const L = document.querySelector('.skribl-inline-line .rl-scrub'), at = () => parseFloat(L.querySelector('.rl-head').style.left), wait = (n) => new Promise((ok) => setTimeout(ok, n)); P.seek(P.state().totalMs * .8); await wait(120); const a = at();
+        own = s.pg.evaluate("""async () => { """ + ME + """ const L = document.querySelector('.skribl-inline-line .own-line'), at = () => +L.getAttribute('aria-valuenow'), wait = (n) => new Promise((ok) => setTimeout(ok, n)); P.seek(P.state().totalMs * .8); await wait(120); const a = at();
           const c = document.querySelector('.post-page .skribl-inline-canvas'), y = c.getBoundingClientRect().top + 60, ev = (t, x) => c.dispatchEvent(new PointerEvent(t, { bubbles: true, cancelable: true, pointerId: 4, pointerType: 'touch', isPrimary: true, clientX: x, clientY: y })); ev('pointerdown', 260); for (let x = 250; x > 120; x -= 10) ev('pointermove', x); await wait(60);
           const out = [a, at(), L.classList.contains('dragging'), getComputedStyle(L.querySelector('.rl-bubble')).opacity]; ev('pointerup', 120); await wait(60); return [...out, L.classList.contains('dragging')]; }""")
         check("...and the post's line is its own again: it goes with the drawing, and with a finger drawn across it", abs(own[0] - 80) < 2 and own[1] < own[0] - .5 and own[2] and not own[4], str(own))
@@ -383,7 +384,7 @@ with sync_playwright() as pw:
         s.pg.wait_for_timeout(500)
         tap(s, ".own-ink .db-go")
         s.pg.wait_for_timeout(900)
-        check("Draw back at the end leaves the whole screen and opens what draws one", s.pg.evaluate("() => !document.querySelector('.own-ink')") and s.pg.evaluate("() => !!document.querySelector('iframe, .composer:not([hidden]), dialog[open]')"), s.pg.evaluate("() => document.querySelectorAll('iframe').length + ' frames'"))
+        check("Draw back at the end leaves the whole screen and opens what draws one", s.pg.evaluate("() => !document.querySelector('.own-ink:not(.is-quiet)')") and s.pg.evaluate("() => !!document.querySelector('iframe, .composer:not([hidden]), dialog[open]')"), s.pg.evaluate("() => document.querySelectorAll('iframe').length + ' frames'"))
         s.close()
 
     @R.part(4)
@@ -430,7 +431,7 @@ with sync_playwright() as pw:
         check("a Flip going round: a dash for each of its pages, all whole, and nothing running along them", [runs(im) for im in two] == [10, 10, 10] and max(ink(im) for im in two) - min(ink(im) for im in two) <= 2 and said["at"] == "10 pages", f"{[runs(im) for im in two]} {[ink(im) for im in two]} {said['at']}")
         tap(s, ".own-speed")
         s.pg.wait_for_timeout(200)
-        picks = s.pg.evaluate("() => [...document.querySelectorAll('.own-picks button')].map((e) => e.textContent)")
+        picks = s.pg.evaluate("() => [...document.querySelectorAll('.own-ink:not(.is-quiet) .own-picks button')].map((e) => e.textContent)")
         press(s, (200, 200))
         s.pg.wait_for_timeout(200)
         check("...watched at a speed, with no Fit, since it has no end to fit", said["words"].startswith("watching at 1×") and len(picks) >= 5 and "Fit" not in picks, f"{said['words']} {picks}")
@@ -474,18 +475,21 @@ with sync_playwright() as pw:
         s = See(b, owner, **OWNER_PHONE)
         asked = []
         s.pg.on("request", lambda r: asked.append(r.url.split("/")[-1].split("?")[0]) if "ownink" in r.url else None)
-        s.pg.goto(BASE + "/p/" + pid, wait_until="load")
+        s.pg.goto(BASE + "/?feed=everyone", wait_until="load")      # (Home: a post's own page has a line open from the start that wears the same, and asks once the page is painted: verify_quietline 5)
         s.pg.wait_for_timeout(700)
         first = list(asked)
         with contextlib.suppress(Exception):
             s.pg.wait_for_function("() => !!window.SkriblOwnInk", timeout=8000)
         idle = sorted(asked)
+        asked.clear()
+        s.pg.goto(BASE + "/p/" + pid)
+        s.pg.wait_for_function("() => !!document.querySelector('.is-quiet .own-hand')")
         for _n in range(2):
             press(s, s.pg.evaluate(FULL))
             s.pg.wait_for_function(WORN)
             tap(s, ".full-exit")
             s.pg.wait_for_timeout(400)
-        check("neither of its files is in a post's first open; they come by themselves once it is whole and idle, before anybody asks, and once", first == [] and idle == sorted(asked) == ["ownink.css", "ownink.js"], f"{first}, then {idle}, then {asked}")
+        check("neither of its files is in Home's first open; they come by themselves once it is whole and idle, before anybody asks; and once a page", first == [] and idle == sorted(asked) == ["ownink.css", "ownink.js"], f"{first}, then {idle}, then {asked}")
         s.close()
         s = See(b, owner, **OWNER_PHONE)
         asked.clear()
@@ -505,15 +509,15 @@ with sync_playwright() as pw:
         for what, never in (("can't be had", True), ("is slow", False)):
             s = See(b, owner, **OWNER_PHONE)
             held = Held(s.pg, "**/ownink.js*", never=never)
-            s.pg.goto(BASE + "/p/" + pid)
-            s.pg.wait_for_function("() => document.documentElement.classList.contains('skribl-postfull') && !!(document.querySelector('.post-page [data-skribl-inline]') || {})._skriblInline")
+            s.pg.goto(BASE + "/p/" + pid, wait_until="domcontentloaded")
+            s.pg.wait_for_function("() => document.documentElement.classList.contains('skribl-postfull') && !!(document.querySelector('.post-page [data-skribl-inline]') || {})._skriblInline && getComputedStyle(document.querySelector('.post-page .skribl-inline-full')).visibility === 'visible'")      # (the post's own line waits for the same file, four seconds of it at the most)
             press(s, s.pg.evaluate(FULL))
             s.pg.wait_for_timeout(250)
             early = s.pg.evaluate("() => getComputedStyle(document.querySelector('.skfull-host > .player-bar')).opacity")
             s.pg.wait_for_timeout(1100)
             s.pg.evaluate("() => { " + ME + " P.pause(); }")
             s.pg.wait_for_timeout(300)
-            there = s.pg.evaluate("() => { const b = document.querySelector('.skfull-host > .player-bar'), p = b.querySelector('.player-btn.primary'), r = p.getBoundingClientRect(); return [getComputedStyle(b).opacity, p.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)), !!document.querySelector('.own-ink')]; }")
+            there = s.pg.evaluate("() => { const b = document.querySelector('.skfull-host > .player-bar'), p = b.querySelector('.player-btn.primary'), r = p.getBoundingClientRect(); return [getComputedStyle(b).opacity, p.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)), !!document.querySelector('.own-ink:not(.is-quiet)')]; }")
             tap(s, ".skfull-host > .player-bar .player-btn.primary")
             s.pg.wait_for_timeout(250)
             plays = s.pg.evaluate(STATE)["playing"]
@@ -521,7 +525,7 @@ with sync_playwright() as pw:
             if not never:
                 held.go()
                 s.pg.wait_for_timeout(500)
-                check("...and nothing changes under somebody's finger when the file comes after all", not s.pg.evaluate("() => !!document.querySelector('.own-ink')"))
+                check("...and nothing changes under somebody's finger when the file comes after all", not s.pg.evaluate("() => !!document.querySelector('.own-ink:not(.is-quiet)')"))
             s.close()
 
     @R.part(7)
@@ -616,7 +620,7 @@ with sync_playwright() as pw:
             s = See(b, owner, **OWNER_PHONE)
             go(s, pid)
             s.pg.evaluate("() => { " + ME + " P.setLoop(false); P.seek(P.state().totalMs - 150); P.play(); }")
-            s.pg.wait_for_function("() => !document.querySelector('.own-ink [data-skribl-name]').classList.contains('is-away')")
+            s.pg.wait_for_function("() => !document.querySelector('.own-ink:not(.is-quiet) [data-skribl-name]').classList.contains('is-away')")
             stir = s.pg.evaluate("async () => { const out = []; for (let i = 0; i < 40; i++) { out.push([!!document.querySelector('.own-ink .skribl-lift'), +getComputedStyle(document.querySelector('.own-foot')).opacity]); await new Promise((k) => setTimeout(k, 50)); } return out; }")
             check(f"{way}: the name's own stir, as the drawing ends, moves nothing round it", sum(1 for up, _o in stir if up) >= 5 and all(o > .99 for up, o in stir if up), f"{sum(1 for up, _o in stir if up)} moments of it, the least {min(o for _u, o in stir)}")
             s.pg.evaluate(WAKE)

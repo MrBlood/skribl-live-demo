@@ -780,7 +780,7 @@ with sync_playwright() as pw:
         said = Asks(juno).page("/s/" + r_sid)
         nameless.off()
         check("...nor with the two tabs, where a host names nobody: the paper is the size it was, and what is under it where it was", all(near(x, y, .6) for x, y in zip(*two)) and '"drawn"' in said, json.dumps(two))
-        row = "() => { const r = document.querySelector('.post-page .post-row').getBoundingClientRect(), l = [...document.querySelectorAll('.post-page .post-art .skribl-inline-line')].filter((e) => !e.hidden)[0]; return [+r.top.toFixed(1), l.innerText.includes('long pauses skipped')]; }"
+        row = "() => { const r = document.querySelector('.post-page .post-row').getBoundingClientRect(), l = [...document.querySelectorAll('.post-page .post-art .skribl-inline-line')].filter((e) => !e.hidden)[0]; return [+r.top.toFixed(1), l.getBoundingClientRect().height]; }"
         hops = {}
         for name, way in (("a name", "[data-skribl-name]"), ("two tabs", '[data-side="bloob"]')):
             s = See(b, juno, **PHONE)
@@ -795,7 +795,7 @@ with sync_playwright() as pw:
             s.pg.wait_for_timeout(300)
             hops[name] = [*z, s.pg.evaluate(row)]
             s.close()
-        check("...and on a post what is under it stays where it was, with either, though only the drawing's line says a second thing", all(z[0][0] == z[1][0] and z[0][1] and not z[1][1] for z in hops.values()), json.dumps(hops))
+        check("...and on a post what is under it stays where it was, with either, its two lines being one height", all(z[0] == z[1] and z[0][1] == 48 for z in hops.values()), json.dumps(hops))
 
     @part(12)
     def _():

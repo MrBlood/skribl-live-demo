@@ -3086,6 +3086,9 @@ a.post-face { text-decoration: none; }
 :is(.db-end, .wd-end) .ic { width: 18px; height: 18px; }
 :is(.db-end, .wd-end) button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .db-ended .skribl-inline-play { visibility: hidden; }
+/* ...AND THE QUIET LINE'S PLAY steps aside for Watch again too: one way to do it at a time. */
+.post-art:has(.db-ended) .skribl-inline-line.is-resting .own-go { display: none; }
+.post-art:has(.db-ended) .skribl-inline-line.is-resting .own-made { grid-column: 1 / 7; padding-left: 0; }
 .wd-end.has-name { justify-content: flex-start; left: 12px; }
 @media (prefers-reduced-motion: reduce) { :is(.db-end, .wd-end) { transform: none; } }
 /* On a slide a tall drawing is narrower than the two pills are side by side (282px of it on the owner's phone, and 288 of them): a little less air in
@@ -5067,7 +5070,8 @@ body.watching .main > .col { max-width: none; padding: 0; margin: 0; }
      that padding's edge, so a third line's top showed under the "…"; here
      there is none, and the box is the two lines. */
   max-height: calc(2em * 1.45); }
-/* The line, at the foot. */
+/* The line, at the foot, in the words' own column and not the drawing's width. */
+.wt-slide .post-art > .skribl-inline-line.skribl-inline-line { width: auto; }
 .wt-slide .post-art > .skribl-inline-line { grid-row: 5; grid-column: 2; margin: 8px 0 0; }
 /* THE ANSWERS LINE ON A SLIDE (Draw-backs on Home; the owner's "Yes, as
    shown" to the round-two mock, Nov 29): under the words, over the line, in
@@ -5089,7 +5093,7 @@ body.watching .main > .col { max-width: none; padding: 0; margin: 0; }
   width: min(100%, calc((100dvh - 388px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * var(--skribl-ar, 1.333))); }
 .wt-slide .post-card > .db-peek { grid-row: 5; grid-column: 2; margin: 6px 0 0; z-index: 1; }
 .wt-slide > .post-card:has(> .db-peek) .post-art > .skribl-inline-line { grid-row: 6; }
-html .wt-slide .skribl-inline-line .skribl-inline-full { display: none; }
+html .wt-slide .skribl-inline-line .skribl-inline-full.skribl-inline-full.skribl-inline-full { display: none; }
 /* The row, a column at the right, down to the foot (the mock's B). */
 .wt-slide .post-row { position: absolute; right: 4px; bottom: calc(env(safe-area-inset-bottom) + 10px); margin: 0;
   flex-direction: column; align-items: center; gap: 2px; width: 64px; }

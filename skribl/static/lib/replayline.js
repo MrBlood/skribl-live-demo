@@ -306,10 +306,10 @@
   function scrub(bar, o) {
     if (!bar || !o) return null;
     bar.classList.add('rl-scrub');
-    var cv = document.createElement('canvas'), tip = document.createElement('span'),
-        head = document.createElement('span');
+    var cv = document.createElement('canvas'), tip = document.createElement('span'), head = tip.cloneNode();
     cv.className = 'rl-strip'; tip.className = 'rl-bubble'; head.className = 'rl-head';
-    [cv, head, tip].forEach(function (e) { e.setAttribute('aria-hidden', 'true'); bar.appendChild(e); });
+    [cv, head, tip].forEach(function (e) { e.setAttribute('aria-hidden', true); bar.append(e); });
+    tip.append('');
     var cols = null, drawnCol = -2, drag = null, marks = [], marksOf = null;
     function moments() {
       var tl = o.points() || [], T = o.total() || 1;
@@ -416,14 +416,16 @@
       return e.slice(1, -1);
     }
     // r is the bar's box; lift how far over it the bubble's foot wants to be.
+    // WRITTEN INTO THE WORDS THAT ARE THERE, at every step of a drag: new words in their place have a
+    // page that asks anything of what it holds (`:has()`) worked out again, every label on it.
     function say(f, fine, r, lift, fast) {
       var T = o.total() || 0, m = o.map && o.map(), vw = document.documentElement.clientWidth,
           w = sitting(o.sittings && o.sittings(), f);
-      tip.textContent = ((o.tip && o.tip(f)) || clock(m ? m(f * T) : f * T)) + (w ? ' · ' + w : '')
+      tip.firstChild.data = (o.tip && o.tip(f) || clock(m ? m(f * T) : f * T)) + (w ? ' · ' + w : '')
         + (fine < 1 ? '  · fine ' + label(fine) : '') + (fast ? '  · ' + label(fast) : '');
-      var w = tip.offsetWidth / 2;
+      var w = tip.offsetWidth / 2, h = tip.offsetHeight;
       tip.style.left = Math.max(w + 8, Math.min(vw - w - 8, r.left + f * r.width)) - r.left + 'px';
-      tip.style.bottom = 'calc(100% + ' + Math.max(10, Math.min(lift, r.top - tip.offsetHeight - 8)) + 'px)';
+      tip.style.bottom = 'calc(100% + ' + Math.max(10, Math.min(lift, r.top - h - 8)) + 'px)';
     }
     function begin(e, f) {
       drag = { x: e.clientX, f: f, id: e.pointerId };

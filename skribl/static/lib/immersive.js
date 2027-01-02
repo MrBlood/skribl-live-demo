@@ -159,7 +159,7 @@
   }
   function warm() {
     if (!NAMED.wears) return Promise.reject();
-    return coming || (coming = Promise.all([one('link', NAMED.wearsCss)].concat(NAMED.wears.split(' ').map(function (s) { return one('script', s); })))
+    return coming || (coming = Promise.all(NAMED.wearsCss.split(' ').map(function (s) { return one('link', s); }).concat(NAMED.wears.split(' ').map(function (s) { return one('script', s); })))
       .catch(function (e) { coming = null; throw e; }));
   }
   function dress(wrap, bar, o) {
@@ -176,6 +176,36 @@
       read: function () { if (worn) worn.read(); },
       stop: function () { var w = worn; on = false; worn = null; back(''); return !!(w && w.off()); }
     };
+  }
+
+  /* A POST'S LINE, QUIET (lib/quietline.js, named with the others; the owner, Jan 2: "Player looks better calmer I think"), where a page asks for it:
+   * skribl_full_assets(quiet=true). Each line is worn as it first opens (the player asks `dress`, and is asked to open it once it is here), or at once where
+   * it is open from the start, its room kept for it till then (postfull.css). Where it is not to be had the line is there as it was, and so it is where it has
+   * not come in four seconds: the drawing plays meanwhile, and nothing else of it is missing. */
+  function line(me) {
+    var l = me && (me.el._line || me.el.nextElementSibling), late, asked;
+    if (!l || me.line || !l.classList.contains('skribl-inline-line')) return;
+    me.line = l;
+    // (This came so late itself that the line is there as it was, by postfull.css: it stays so, and nothing is changed under somebody's hand.)
+    if (kept && l.hasAttribute('data-open') && getComputedStyle(l).visibility === 'visible') { l.classList.add('is-plain'); return; }
+    function get(now) {
+      if (!asked) warm().then(function () { if (late) { global.SkriblQuietLine.wear(me); opens(); } }).catch(plain);
+      late = late || setTimeout(plain, 4000);
+      asked = 1;
+      function opens() { clearTimeout(late); late = 0; me.dress = 0; me.open(!now); }
+      function plain() { if (late) { l.classList.add('is-plain'); opens(); } }
+      return 1;
+    }
+    if (l.classList.contains('is-waiting')) { me.dress = get; return; }
+    // (As it comes near, and so never before the page has been seen: an iPhone shows nothing of it while a sheet is on its way.)
+    var io = new IntersectionObserver(function (e) { if (e[e.length - 1].isIntersecting) { io.disconnect(); get(); } }, { rootMargin: '100%' });
+    io.observe(l);
+  }
+  var SI = global.SkriblInline, H = doc.documentElement.classList, kept = H.contains('skribl-quiet');      // (`kept`: the page has had the room for it from its first paint)
+  if ('quiet' in NAMED && SI) {
+    SI.players().forEach(line);
+    H.add('skribl-quiet', 'skribl-dresses');
+    ['mount', 'attach'].forEach(function (k) { var f = SI[k]; SI[k] = function () { var r = f.apply(SI, arguments); [].concat(r || []).forEach(line); return r; }; });      // (and those to come)
   }
 
   function soon() { warm().catch(function () { /* asked for again as it opens */ }); }

@@ -1053,7 +1053,7 @@
        * the host's, the clock is still this one. */
       play: play,
       pause: pause,
-      open: function () { if (waits) openLine(1); },
+      open: function (glide) { if (waits) openLine(!glide); },
       hush: giftOff,      // a finished drawing's gift tune, scrolled past (the observer, below)
       want: want,         // its tune's bytes, the box in view (the observer)
       toggle: function () { if (state === 'playing' || queued) pause(); else play(); },
@@ -1787,6 +1787,7 @@
      * (inlineplayer.css), so the room is there before anything in it is
      * seen. */
     function openLine(now) {
+      if (me.dress && me.dress(now)) return;      // (a page with a quiet line: it is worn first, and this is asked again: lib/immersive.js)
       var s = line.style, c = line.classList, h;
       waits = false;
       if (says) { me.says = says = ''; playEl.removeChild(playEl.lastChild); mark('is-says', false); }
@@ -2804,11 +2805,7 @@
      * DOM, so an assertion names a state and not a class name. */
     players: function () { return players; },
     find: function (id) {
-      if (!id) return null;      /* a draft has no id; do not match nulls */
-      for (var i = 0; i < players.length; i++) {
-        if (players[i].state().id === id) return players[i];
-      }
-      return null;
+      return id && players.find(function (p) { return p.state().id === id; }) || null;      // (a draft has no id: nulls are not matched)
     }
   };
   global.SkriblInline = api;

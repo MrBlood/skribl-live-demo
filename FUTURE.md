@@ -3251,6 +3251,18 @@ Later, when it's calm
     leave it out as it hands a drawing over (the same paper's blank is the same
     string every time, so a few it has looked at once would know nearly all), and
     what is kept would stay as it is.
+    THE FIRST LOOK AT A POST, WHICH IS WHAT A SHARED LINK OPENS (found Jan 2; nothing
+    built): its page paints nothing until every file before one of its own has come and
+    run, since `postfit.js` measures the drawing's room before the first paint
+    (`blocking="render"`, on purpose: a drawing is never seen at two sizes) and has to
+    wait its turn behind them all. Measured on this box, a processor slowed 4x, three
+    opens each, as it is and with that one word taken out: a weak line (200 KB a second,
+    300 ms there and back), nothing kept yet, 2.9 to 3.0 s and 1.2; a good one (1.2 MB,
+    60 ms) 1.0 to 1.1 and 0.6 to 0.8; a good one with the files kept, 0.5 to 0.6 and 0.4
+    to 0.5. THE MEND, as the Pad's pen has it (`_skribl_early_pen.html`): the few lines
+    that measure, in the page itself, right after the drawing; so it shows as soon as it
+    is here and still never at two sizes. First on this list, for it is the first thing
+    anybody new to Blooby ever sees.
 34. X6 Blooby peeking from the empty places. GROWN INTO SIX MOMENTS, Dec 30,
     each the owner's Yes on "Where Blooby turns up"
     (https://claude.ai/artifact/U3qffSjvhAxGS4xF6KYBGE; DECISIONS.md, by that
@@ -4818,7 +4830,7 @@ And to "press the real one first, or straight in when it's green?" (8:38 PM):
 "I'm the only user"
 Cal's reading, told them: straight in once its checks are green, and they press it on Blooby itself.
 
-BUILT, Jan 1, evening: `lib/ownink.js`, `ownink.css`, `harness/verify_ownink.py`; START-HERE's row by its name; DECISIONS.md, "The quiet player, built", which says how each thing below was settled. Every full screen wears it: a post's, a link's, the Gallery's and the Library's, the Pad's and Flip's. WHAT WAITS, and is theirs: a post's own small line on Home is today's still (it was never in this).
+BUILT, Jan 1, evening: `lib/ownink.js`, `ownink.css`, `harness/verify_ownink.py`; START-HERE's row by its name; DECISIONS.md, "The quiet player, built", which says how each thing below was settled. Every full screen wears it: a post's, a link's, the Gallery's and the Library's, the Pad's and Flip's. A post's own small line was not in it, and is quiet too since Jan 2 (below).
 
 THE IDEA THEY LIKED: the player is made of the drawing, its own ink on its own paper, and so no two are alike and none needs a light behind its words. WHAT WAS TOO MUCH, in Cal's reading, said to them and not yet answered word by word: an ink blot for a Play button, a dot running over the drawing, and a scribble under it the whole time. What is met every day is quiet (WORKING-AGREEMENTS, by that name; they said it of the pen that writes the words, Dec 31: "I like it quieter").
 
@@ -4839,7 +4851,53 @@ WHAT WAS TO SETTLE BEFORE IT WAS SHOWN (each answered in DECISIONS.md):
 - A LONG ONE: an hour's hand in 350px is a thicket. Try one of 47 minutes.
 - ONE PLACE MAKES THEM ALL: the link page's, the Gallery's, the Library's and a post's full screen are `lib/fullbar.js` `band()` with `styles.css`'s rules (`fullband.css`, `player.css` and `postfull.css` are made from them: `harness/tools/cssgraph.py`), their colors `lib/smartfade.js`'s, the light itself two rules for `.t-dark` and `.t-light` in `styles.css`. The Pad's and Flip's full screens read the same colors. A post's own small line on Home is another thing and is not in this. Each of those files has a weight it may not go over, and the record of Nov 16 to 23 says why the light is there: words that could be read on any drawing. Measure that first and last.
 
+AND UNDER A POST, Jan 2. The owner, 4:36 AM, with a picture of Home on their phone: "Also the player?  Should it stay the same or get quiet?"; 4:47: "Ok on the player"; of a picture of the whole screen, and of Home's with its bars: "Are the player controls on the canvas here?" and "They're not on the canvas here?"; "It's nice to have the touch area so big for dragging the bar though.  Does it stay same size?"; and with it to press, beside today's and one that stood on the drawing ("Home’s quiet player", https://claude.ai/artifact/AMtQRRyBNCRFR7CEX3rhar): "The president progress bar is weird when you toggle theme" (it was: mended), and then, 5:55 AM: "Player looks better calmer I think". Cal's reading, told them: a yes to the one under the drawing, straight in once its checks are green. BUILT the same morning, for every place a drawing is: `lib/quietline.js`; DECISIONS.md, "A post's line, quiet".
+
 THE PAGES (private to the owner): "Light around the words", A and B, https://claude.ai/artifact/TecFUQCL4XgZcU4VBfpEa9; "A signature player", the three drawn, https://claude.ai/artifact/JeUgg4h8yYdNn7uWLfL9Ud; "Signature player, working", the three to press, https://claude.ai/artifact/HKkipTV8FiRGZga6e5CoMe. How they were made is in `harness/lab/sign` on `cal/lab-iphone-engine`: the line from a hand's movement (`unroll` in `loops.py`, `sign()` in `index.html`), three drawings performed by a hand's own rules (`data3.py`), a post and a player to stand them on (`mock.py`), and what presses the page in the iPhone's engine (`press.py`, `[webkit-sign]` in the commit's message; `[iphone-sign]` for Apple's own pictures).
+
+## 6bu. Words turned, stretched and bent on the drawing, before they are written (the owner, Jan 2, morning) — THE FIRST NEW THING OF THE NEXT SESSION
+
+THE OWNER (as typed): "Do we need a more powerful text editor, or are we good?  A friend says there's good ideas with Konva.js+opentype, fabric.js, or paper.js". Cal's answer: good, and our own Text kept; those move boxes of type about, and none of them knows how a hand writes a letter, so words would appear where ours write themselves. (WEIGHED the same morning, each library's own file made small, as it is sent: Konva 10.14 59 KB and opentype.js 2.0 69, Fabric 7.4 92, Paper.js 0.17 105 to 119; the first two together 447 KB unpacked, where all the Pad asks for before it can be drawn on is 520.) Two ideas of theirs are worth making with our own pen. The owner then brought their friend's word on it, which agrees, and says how each could be made; and asked: "Next session or two from now we can work on it?" Yes, told them: first thing in the next one, as a page to press before anything is built.
+
+1. TURN AND STRETCH THEM, FIRST. Two fingers on the words while they are still a preview, a corner to pull with a mouse. The friend's way, and it fits: the distance between two fingers and the angle of them, put on the points themselves before they are kept, so that what is written is strokes as ever and the player, a post and every file need know nothing of it.
+2. BEND THEM ALONG A LINE YOU DRAW, over a hill or round a sun: each letter stands on the line where its own place along it falls, upright to it, and is written there.
+3. A NEW LINE WHERE YOU WANT ONE. Today Text has one row to type in and wraps by itself (`lib/textwrite.js` `wrap`).
+4. THE FRIEND'S LAST, to be looked at and not promised: the hand going slower round a tight bend, a slant that follows.
+
+TO SETTLE ON THE PAGE, each with what the record already says:
+- THE PEN'S LINE DOES NOT GROW WITH THE LETTERS: Size and Thickness are two sliders, by the owner's own pick (6ab, 8). Stretched with two fingers, the letters grow and the line is what Thickness says; the Size tile then says the size they are.
+- HONEST TIME (`lib/textwrite.js`): a letter is written at the pace it was drawn in. Turned, stretched or bent, its timing is untouched. Anything that changes it (4) is shown beside one that does not.
+- EXACT CONTROL, NOT BUTTONS THAT DECIDE: a turn has its number too, in its own tile, beside Size; and a way back to level.
+- ONE FINGER STILL DRAGS, and only a drag moves them; the drawer steps aside as it does now. Two fingers on the Pad zoom the page where nothing else is asked of them: on the words, the words have them.
+- A LETTER WHOLE, OR BENT WITH THE LINE. The friend's way bends each point by its own place along the line (its x is how far along, its y how far off it), which keeps Script's joined letters joined; a letter stood whole on the line keeps its own shape, as Print's would want. Both are on the page, in all five kinds of letters.
+- A tight bend crowds the feet of the letters or spreads their heads: how tight a line may be, and what it does past that.
+- A letter is not mirrored by a stretch that goes through nothing, and no smaller than can be read.
+- Skribl's letters, yours, Print, Script, and Blooby's, which bring inks and an outline of their own: all five. And a Bloob's words on the paper's back (`lib/bloobside.js`) are laid out by the same file: theirs or not, say which.
+- PAD AND FLIP alike: one module, both editors.
+
+WHERE IT GOES IN (read on Jan 2, nothing built). `makePlan` in `lib/textwrite.js` hands back the words as strokes, each point with its time and measured FROM THE MIDDLE OF THEIR BOX; `anchor` says where that middle stands, and `write` adds the two. So a turn is one small sum on the plan's points, the same for the preview and for what is kept, and what a finger takes hold of (the box, asked level today) turns with it. A stretch is Size itself, asked for by two fingers, so the line's thickness is left alone; BUT THE LINES HOLD THE BREAKS THEY HAD while it lasts, for `wrap` asks the width anew at every size and a word would hop from one line to the next under the fingers. It takes lines laid out by somebody else already (`laid`, as `lib/bloob.js` hands them over), which is how letters can stand on a line that was drawn. `clean` makes a new line a space: that is where a line break of theirs begins.
+
+## 6bv. The songs' button (each song kept once): what its eighth cold reading found, and how it is to be mended (Jan 2, morning)
+
+WHERE IT IS: `cal/songs-in` at c35d9f2ac, pushed, not merged and not on Blooby. Eight cold readings; the eighth lost nothing anybody made. It is read cold again after every mend UNTIL A READING FINDS NOTHING, then the whole battery on the branch, its pull request, and in NO EARLIER THAN 3:52 PM MST on Jan 2 (Jan 1's order). Then the owner is told: Running Blooby's Room card, "Older songs", Keep once.
+
+WHAT THE EIGHTH FOUND
+1. IT STOPS A SMALL SERVER. At a drawing of about 200,000 points with a song in it, while others play long ones, the web (512 MB) or the database (256) runs out: `put_away` fetches it, takes it apart and writes it again, whole.
+2. EVERYBODY WAITS A LITTLE while it works: `closes()` after each drawing. Home 0.8 to 1.0 s, where it is 0.5 to 0.6 without that and 0.1 at rest.
+3. A LOCKED PHONE stops the page's own clock (`running.js`), and the page does not say so.
+4. FOUR BREAKS NO ROW SAW: the turn's lock not let go of by a go that failed; only the first song's letters checked; `size + 1` made `size`; a "no table" answer remembered.
+5. SENTENCES NOT SO: INTEGRATION.md at its 2943, 3012, 3018 and 3021; `room.py` at 65 and 186; `running.py` at 290; `storage.py` at 802; `running.js` at 56 ("Every song is kept once": a Studio draft holds its own copy) and its "goes on by itself"; `running.html` at 111 ("Gone for good").
+
+WEIGHED (one PostgreSQL process, a drawing of 200,000 points and a song of 3 MB, 19 MB as text): read as a play reads it 40 MB, and 3 after; read by way of `::text` 76; written again on the same connection 84, and 58 HELD after; written without its song on a connection of its own 59, and 50 held until it is closed; done inside the database with `overlay` 130, and 112 held; its song alone by its path 62.
+
+SO: MOVE THE SONG WITH THE DRAWING AS TEXT, NEVER TAKEN APART.
+- One connection of its own for each go (the host's `commit` first), closed at the go's end, and a new one before and after any text over about 4 MB. Read and written on different ones.
+- Read the raw text with no lock (psycopg `set_json_loads(bytes)` on that cursor; psycopg2 `register_default_json`), and its `xmin`. Cut every `"data:...` string out to a marker; read what is left, keeping only music, data, frames and what is never kept; ask `_iter_media_items` which markers are songs.
+- Put the song by first, in a write of its own. Then the drawing: `UPDATE ... WHERE id = ... AND xmin = what it was` (SQLite: `payload_json = what it was`), and no more than 50 ms of waiting for its row. Somebody saved it meanwhile: nothing is written, and it is met again.
+- A wake lock on the Room card, and words for a phone that was locked.
+- Then the eighth reader's own small servers again (on `cal/lab-iphone-engine`, harness/lab/songs), a row for each of the four, the sentences, and a ninth reading.
+
+WHAT ELSE IT RUNS BEFORE IT GOES IN: every suite of its own with `DATABASE_URL` at a PostgreSQL, `verify_atonce` there too, `verify_audiostate`, `verify_mediameta`, `verify_postgres`, `verify_socialdrawback`, `verify_hostseams`, `verify_docs`, the gate, and `harness/tools/rehearse.py locked`.
 
 ## 7. The honest state
 

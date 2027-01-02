@@ -1305,8 +1305,9 @@ The site keeps only a whole number of ms from 0 to a day.
 **The dots on the line** (part 2; the owner's "Just put a smaller dot (same
 color as blooby blush) wherever someone likes it. If it doubles someone it
 gets redder.", then "All yes, b"). Every like with a moment is a small dot
-(5px, phone and desk alike) over the line under the drawing, in the middle of
-the gap between the drawing and the scrubber, where *the line itself* puts that
+(5px, phone and desk alike; 6px since Jan 2) over the line under the drawing, in the middle of
+the gap between the drawing and the scrubber (on the line itself since it is a quiet one:
+182), where *the line itself* puts that
 moment: the playhead's own place for it, so a piece played with its long
 pauses squeezed lines up as its playhead does, and a Flip's pages each take
 their share. Likes that land so close their dots would overlap are one dot of
@@ -1320,7 +1321,7 @@ hidden from the viewer (a block either way, or taken down) has one. Dots say
 where, never who: the page is sent each moment and how many, nothing else.
 Your own like moves your dot with your heart: liked while it plays, a dot
 fades in where you tapped; taken back, it fades out. Nothing taken down has
-dots. They take no taps: a finger on one lands on the scrubber under it. The
+dots. They take no taps: a finger on one lands on the line it is on. The
 colours are (b), the bell dot's pairing: on light `--heart` (`#e64a78`, the
 sheet's dot: same role, same token), then `--heart-2` (`#e33157`) and
 `--heart-3` (`#d11a32`); on dark his blush, then `#ff4d78` and `#ff2d5f`;
@@ -8587,7 +8588,8 @@ THE STRIP IS NOT, and nothing is said twice.
 
 - **The drawing takes the room there is** (`social/static/postfit.js`). From
   where it stands to the top of what stands on the screen's foot (the bar,
-  the answer bar, and the answers line where there is one), less 8px, said
+  the answer bar, and the answers line where there is one), less 18px (8 until
+  Jan 2: its own line goes along there as it plays, 182), said
   as the page's own ceiling for a drawing (`--page-tall`, on the page), which
   the page's drawing now reads on a phone as it does on a desk, and the
   drawn comments under it with it. MEASURED, since where the drawing stands
@@ -9434,3 +9436,28 @@ PostgreSQL may ask for this one on their behalf, to see that it is there: of any
 **An older drawing posted as it is deleted in another tab**: one of the two is done. It could leave a post with no drawing in it.
 
 Checks: `verify_atonce.py` (on PostgreSQL; SQLite writes one at a time, so there is no such moment).
+
+## 182. The line under a drawing, quiet (Jan 2)
+
+The owner, of the full screen's quiet player and the line a post still had: "Also the player?  Should it stay the same or get quiet?"; "Ok on the player"; and with one in their
+hand, on a page of ten drawings: "Player looks better calmer I think". Everywhere a drawing is on the site, a card, its own page, a comment, a letter, a draw-back's two hands, BloobToob, the
+Studio and a Bloob's writing, what is under it is this (Skribl's: docs/INTEGRATION.md, "A quiet line"; `base.html` asks for it).
+
+**One thin line in the drawing's own ink**, as deep or as pale as the page needs (light to dark and back it takes it again), as wide as the drawing; and **one small row** in the page's second
+ink: play, where it is, the speed, the sound where there is some, again, the whole screen. 48px, where the bars and the words under them took 78. Nothing of it is on the drawing, and the drawing
+has no Play on it from its first to its last line.
+
+**Touched, the line opens** into the movement of the hand that drew it, and the clock stands over the finger. A finger has the whole width of the drawing and 74px of height, 26 of them over the
+drawing's foot, where a tap is for what stands there (it pauses; a maker's name turns it over) and a finger that goes sideways has the line. **One that goes up or down is the page's**: a feed
+pushed along by a thumb that set down on a line moves no drawing, where the bars had gone with it.
+
+**At rest it says how it was made** ("Drawn in 24 sec", "Drawn in 15 sec + 5 sec", "60 pages", "Written in 4 sec"), beside the way to the whole screen, and its room stays as it was, so nothing
+under it moves as somebody goes to press the heart. Its Play is in the row where nothing on the drawing says what comes next, and steps aside for Watch again.
+
+**The hearts' dots are on the line itself**, 6px. What a song does ("With the drawing", "Normal speed") and "Long pauses skipped" are there as the speeds are open, over the drawing's foot.
+
+**On a post's own page on a phone** the line goes along just over the answer bar: a tall drawing stands 18px clear of it, where it was 8.
+
+**Where its files can't be had** the line there was is there, and does what it did.
+
+Checks: `verify_quietline.py`.

@@ -611,6 +611,15 @@ stays a sleep.
   page, the Pad and Flip, and everything put back; a signed one, whose words come
   over the whole screen. It took the place of verify_fullsmart (the smart fade is
   a card's alone now: `verify_cardfade.py`). OWNINK_ONLY=<n>[,<m>].
+- `verify_quietline.py` — a post's line, quiet (`lib/quietline.js`; the owner,
+  Jan 2: "Player looks better calmer I think"), on a server and a site of its
+  own: the 48px it glides open to and keeps, nothing of it on the drawing, its
+  ink read on the page in both lights and through a change of them; whose a
+  finger is (up and down the page's, sideways or staying the line's, a tap the
+  place it is on or what stands at the drawing's foot); everything the bars and
+  their words did, the hearts' dots and the keys with them; what it says at
+  rest; its files late, and lost; and every place a drawing is.
+  QUIETLINE_ONLY=<n>[,<m>], QUIETLINE_ENGINE=webkit.
 - `verify_ownbytes.py` — each drawing's own bytes (the developer audit of Dec
   24, its fifth, the Pad): two tabs of one browser, a photo each of one
   name and of two, a song each, a wrap's paper each, and each drawing comes

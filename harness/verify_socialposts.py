@@ -2297,35 +2297,30 @@ with sync_playwright() as p:
             cpg.evaluate("(s) => { const p = SkriblInline.mount(document.querySelector(s + ' .post-art'))[0];"
                          " if (p.state().state === 'playing') p.toggle(); }", sel)
             cpg.wait_for_timeout(300)
-            cpg.locator(sel + " .rl-speed").scroll_into_view_if_needed()
-            cpg.locator(sel + " .rl-speed").tap()
+            # (The quiet line's own, since Jan 2: lib/quietline.js, verify_quietline.py.)
+            cpg.locator(sel + " .own-speed").scroll_into_view_if_needed()
+            cpg.locator(sel + " .own-speed").tap()
             cpg.wait_for_timeout(300)
-            line["chips"] = cpg.evaluate("(s) => document.querySelector(s + ' .rl-speed').getAttribute('aria-expanded')", sel)
-            # Between two of the choices, an exact tap lands on their group: a near
-            # miss, which opens nothing and leaves the choices open.
-            gap = cpg.evaluate("""(s) => { const g = document.querySelector(s + ' .rl-chips'), r = g.getBoundingClientRect();
-              for (let y = r.top + 1; y < r.bottom; y += 2) for (let x = r.left + 1; x < r.right; x += 1)
-                if (document.elementFromPoint(x, y) === g) return [x, y];
-              return null; }""", sel)
-            if gap:
-                cpg.mouse.click(*gap)
-            line["between"] = (bool(gap), follow(cpg, "/", 900),
-                               cpg.evaluate("(s) => document.querySelector(s + ' .rl-speed').getAttribute('aria-expanded')", sel))
-            cpg.locator(sel + ' .rl-chips button[data-r="2"]').tap()
+            line["chips"] = cpg.evaluate("(s) => document.querySelector(s + ' .own-speed').getAttribute('aria-expanded')", sel)
+            cpg.locator(sel + ' .own-picks button[data-r="2"]').tap()
             cpg.wait_for_timeout(300)
-            line["speed"] = cpg.evaluate("(s) => document.querySelector(s + ' .rl-speed').textContent.trim()", sel)
-            cpg.locator(sel + " .skribl-inline-line .skribl-inline-loop").tap()
+            line["speed"] = cpg.evaluate("(s) => document.querySelector(s + ' .own-speed').textContent.trim()", sel)
+            cpg.locator(sel + " .skribl-inline-line .own-loop").tap()
             cpg.wait_for_timeout(300)
-            line["loop"] = cpg.evaluate("(s) => document.querySelector(s + ' .skribl-inline-line .skribl-inline-loop').getAttribute('aria-pressed')", sel)
+            line["loop"] = cpg.evaluate("(s) => document.querySelector(s + ' .skribl-inline-line .own-loop').getAttribute('aria-pressed')", sel)
+            # Between two of its marks, where its finger's room is, a tap is a place on the line, and no way to the post.
+            spot = cpg.evaluate("""(s) => { const r = document.querySelector(s + ' .own-at').getBoundingClientRect(), q = document.querySelector(s + ' .own-speed').getBoundingClientRect(); return [(r.right + q.left) / 2, r.top + r.height / 2]; }""", sel)
+            cpg.touchscreen.tap(*spot)
+            line["between"] = follow(cpg, "/", 900)
             line["at"] = follow(cpg, "/", 600)
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is the row's red
             line["stopped"] = str(exc).splitlines()[0][:160]
         close_ctx(ctx, cpg)
         check("...and on Home, once its drawing is played (the line waits until then), the line's own controls keep"
-              " their taps: the speed opens its choices (a tap between two"
-              " of them opens nothing and leaves them open) and takes one (2×), the loop (off to start since Nov 15)"
-              " starts repeating, and the page stays",
-              made and line.get("chips") == "true" and line.get("between") == (True, "/", "true")
+              " their taps: the speed opens its choices"
+              " and takes one (2×), the loop (off to start since Nov 15)"
+              " starts repeating, a tap in the room between them is the line's, and the page stays",
+              made and line.get("chips") == "true" and line.get("between") == "/"
               and line.get("speed", "").startswith("2") and line.get("loop") == "true"
               and line.get("at") == "/", f"{line}")
 
@@ -4243,16 +4238,16 @@ print("PLAN " + json.dumps(out))
             pg.wait_for_timeout(500)
             BTN = """(s) => { const b = document.querySelector(s); if (!b) return null; const r = b.getBoundingClientRect();
                 const hit = (x, y) => { const h = document.elementFromPoint(x, y); return !!h && (h === b || b.contains(h)); };
-                const prev = b.previousElementSibling;
+                const row = [...b.closest('.own-foot').querySelectorAll('button')].filter((e) => e !== b && e.getClientRects().length), prev = row.sort((p, q) => q.getBoundingClientRect().left - p.getBoundingClientRect().left)[0];
                 return { shown: !!b.getClientRects().length && getComputedStyle(b).display !== 'none', w: Math.round(r.width), h: Math.round(r.height),
-                         after: prev ? prev.className : null, last: !b.nextElementSibling, name: b.getAttribute('aria-label'),
-                         reach: hit(r.left - 5.5, r.top + r.height / 2) && hit(r.right + 5.5, r.top + r.height / 2) && hit(r.left + r.width / 2, r.top - 5.5) && hit(r.left + r.width / 2, r.bottom + 5.5) }; }"""
+                         after: prev ? prev.className : null, last: prev && prev.getBoundingClientRect().right <= r.left + 1, name: b.getAttribute('aria-label'),
+                         reach: hit(r.left + 1, r.top + r.height / 2) && hit(r.right - 1, r.top + r.height / 2) && hit(r.left + r.width / 2, r.top + 1) && hit(r.left + r.width / 2, r.bottom + 1) }; }"""
             btn = pg.evaluate(BTN, ".post-page .skribl-inline-line .skribl-inline-full")
-            check("a post's line ends in the full-screen button, after Repeat: 32px drawn, 44 to a finger, named Full screen",
-                  st18 == 200 and bool(btn) and btn["shown"] and btn["w"] == 32 and btn["h"] == 32 and btn["last"]
-                  and "skribl-inline-loop" in (btn["after"] or "") and btn["reach"] and btn["name"] == "Full screen", str(btn))
-            LINE = """() => { const l = document.querySelector('.post-page .skribl-inline-line'); const sc = l.querySelector('.skribl-inline-scrub'), w = l.querySelector('.skribl-inline-say');
-                return { scrubBg: getComputedStyle(sc).backgroundColor, wordsSize: getComputedStyle(w).fontSize, head: (sc.querySelector('.rl-head') || {}).style ? sc.querySelector('.rl-head').style.left : null }; }"""
+            check("a post's line ends in the full-screen button, after Repeat: 36 by 32, all of it its own, named Full screen",
+                  st18 == 200 and bool(btn) and btn["shown"] and btn["w"] == 36 and btn["h"] == 32 and btn["last"]
+                  and "own-loop" in (btn["after"] or "") and btn["reach"] and btn["name"] == "Full screen", str(btn))
+            LINE = """() => { const l = document.querySelector('.post-page .skribl-inline-line'), g = (q) => getComputedStyle(l.querySelector(q));
+                return { tall: l.getBoundingClientRect().height, ink: g('.own-go').color, wordsSize: g('.own-at').fontSize, ground: g('.own-track').backgroundColor }; }"""
             before = pg.evaluate(LINE)
             # One player, one clock: put the drawing at 40%, paused, and open.
             pg.evaluate("() => { const p = document.querySelector('.post-page [data-skribl-inline]')._skriblInline; p.seek(p.state().totalMs * 0.4); }")
@@ -4326,9 +4321,9 @@ print("PLAN " + json.dumps(out))
             pg.evaluate("() => { const p = document.querySelector('.post-page [data-skribl-inline]')._skriblInline; p.seek(p.state().totalMs * 0.8); }")
             pg.wait_for_timeout(300)
             back = pg.evaluate("""() => { const st = document.querySelector('.post-page .skribl-post-stage'), box = document.querySelector('.post-page [data-skribl-inline]');
-                const h = document.querySelector('.post-page .skribl-inline-line .rl-head');
+                const h = document.querySelector('.post-page .skribl-inline-line .own-line');
                 return { on: st.classList.contains('is-immersive-page'), immersive: box.classList.contains('is-immersive') || box.classList.contains('is-bare'),
-                         head: h ? parseFloat(h.style.left) : null, focus: document.activeElement === document.querySelector('.post-page .skribl-inline-full') }; }""")
+                         head: h ? +h.getAttribute('aria-valuenow') : null, focus: document.activeElement === document.querySelector('.post-page .skribl-inline-full') }; }""")
             check("...and leaving gives the post back as it was: not full screen, its line its own again (a seek moves its"
                   " playhead), the button given the focus back",
                   not back["on"] and not back["immersive"] and back["head"] is not None and abs(back["head"] - 80) < 3
@@ -4389,15 +4384,15 @@ print("PLAN " + json.dumps(out))
             pg.keyboard.press("Escape")
             pg.wait_for_timeout(500)
             came = pg.evaluate("""() => { const st = document.querySelector('.post-page .skribl-post-stage'), l = document.querySelector('.post-page .skribl-inline-line');
-                const lp = l.querySelector('.skribl-inline-loop');
-                return { on: st.classList.contains('is-immersive-page'), speed: ((l.querySelector('.rl-speed') || {}).textContent || '').trim(),
+                const lp = l.querySelector('.own-loop');
+                return { on: st.classList.contains('is-immersive-page'), speed: ((l.querySelector('.own-speed') || {}).textContent || '').trim(),
                          repeat: !l.classList.contains('is-noloop'), pressed: lp ? lp.getAttribute('aria-pressed') : null }; }""")
             check("...and Repeat and the speed picked in full screen come back to the post with it: its line says 4x, and repeats",
                   not came["on"] and came["speed"] == "4×" and came["repeat"] and came["pressed"] == "true", str(came))
             after = pg.evaluate(LINE)
-            check("...nothing of the full screen's sheets reaches the post's own line: its scrubber's tint and its words' size"
-                  " as they are with no full screen on the page",
-                  after["scrubBg"] == before["scrubBg"] and after["wordsSize"] == before["wordsSize"] == "14px", f"{before} -> {after}")
+            check("...nothing of the full screen's reaches the post's own line: its height, its marks' ink, its words' size and its ground"
+                  " are what they were before there was one",
+                  after == before and before["wordsSize"] == "14px" and before["tall"] == 48, f"{before} -> {after}")
             # A COMMENT'S LINE WAITS FOR THE FIRST PLAY (the walkthrough's mocks,
             # choice 4, Nov 19), as a card's does, and its full-screen button with
             # it: the drawing is played first, as somebody would.
@@ -4421,7 +4416,7 @@ print("PLAN " + json.dumps(out))
                 pg.wait_for_timeout(400)
             check("...and a comment's drawing, once played (its line waits till then), ends its line in the same button,"
                   " which opens the same full screen, its own words over its maker",
-                  stc == 200 and waited18 and bool(cm) and cm["shown"] and cm["w"] == 32 and cm["reach"] and bool(cmf) and cmf["on"]
+                  stc == 200 and waited18 and bool(cm) and cm["shown"] and cm["w"] == 36 and cm["reach"] and bool(cmf) and cmf["on"]
                   and cmf["who"] == ["And an answer, drawn.", "Fulla Screen · @fulla"], f"{cm} {cmf}")
             cmp18 = (cmf or {}).get("paint")
             check("...the whole screen as painted there too: nothing of the page over a comment's full screen",
@@ -6931,13 +6926,14 @@ print("PLAN " + json.dumps(out))
                 pg.wait_for_timeout(1500)
                 page[name] = pg.evaluate(READ32.replace(ON32, ON_PAGE), pid)
                 if name == "wrapped":
-                    # 5. A SCRUB opens it in a moment, at the moment scrubbed to.
-                    bar = pg.evaluate("() => { const r = document.querySelector('.skribl-inline-line .skribl-inline-scrub')"
+                    # 5. A SCRUB opens it in a moment, at the moment scrubbed to. (Its line is put by until it is played: lib/quietline.js. The
+                    # drawing itself is moved by a hand drawn across it.)
+                    bar = pg.evaluate("() => { const r = document.querySelector('[data-skribl-inline]')"
                                       ".getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }")
                     pg.evaluate(REC32.replace(ON32, ON_PAGE), pid)
-                    pg.mouse.move(bar[0] + bar[2] * 0.2, bar[1] + bar[3] / 2)
+                    pg.mouse.move(bar[0] + bar[2] * 0.2, bar[1] + bar[3] * 0.4)
                     pg.mouse.down()
-                    pg.mouse.move(bar[0] + bar[2] * 0.6, bar[1] + bar[3] / 2, steps=5)
+                    pg.mouse.move(bar[0] + bar[2] * 0.6, bar[1] + bar[3] * 0.4, steps=5)
                     pg.mouse.up()
                     pg.wait_for_timeout(900)
                     rec = pg.evaluate("() => window.__rec32")
@@ -7730,7 +7726,7 @@ print("PLAN " + json.dumps(out))
             def s33_alone():
                 ctx, pg, asked, before = opened33(alone33)
                 pg.wait_for_timeout(1000)          # the paper off (Lift, 0.8 s), the drawing playing
-                sw = pg.evaluate("""(id) => { const a = ON33, m = document.querySelector('[data-post="' + id + '"] .skribl-inline-mute');
+                sw = pg.evaluate("""(id) => { const a = ON33, m = document.querySelector('[data-post="' + id + '"] .own-sound');
                   if (!m) return null; const r = m.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
                   const hit = document.elementFromPoint(x, y);
                   return { silent: a.classList.contains('is-silent'), painted: !!hit && (hit === m || m.contains(hit)) }; }"""

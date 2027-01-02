@@ -1316,7 +1316,7 @@ with sync_playwright() as p:
                               "stored has takes": '"takes"' in (payload_s or "")})[:400])
             fr = [v / play for v in begins] if play else []
 
-            # THE STRIP, READ OFF ITS CANVAS: at each break a column open top to bottom, the page through it; inside
+            # THE STRIP (the link page's and the Pad's), READ OFF ITS CANVAS: at each break a column open top to bottom, the page through it; inside
             # each sitting the bar's own colour painted; and whether the bar's own ground stepped aside.
             STRIP = """([sel, fr]) => { const bar = document.querySelector(sel); if (!bar) return null;
               const cv = bar.querySelector('canvas.rl-strip'); if (!cv || !cv.width) return { bar: true };
@@ -1326,21 +1326,30 @@ with sync_playwright() as p:
               const cuts = [0].concat(fr, [1]);
               return { open: fr.map(f => col(f * W)), inside: cuts.slice(1).map((f, k) => col((cuts[k] + f) / 2 * W)),
                        ground: bar.style.background }; }"""
+            # THE LINE, READ OFF ITS CANVAS (the quiet one: lib/quietline.js): at each break a column open top to bottom,
+            # the page through it; inside each sitting the line painted. Held a little way in, clear of both.
+            LINE_ = """async ([sel, fr]) => { const box = document.querySelector(sel + ' [data-skribl-inline]'), P = box && box._skriblInline, bar = document.querySelector(sel + ' .own-line'); if (!bar) return null;
+              P.pause(); P.seek(P.state().totalMs * .04); await new Promise((k) => setTimeout(k, 250));
+              const cv = bar.querySelector('.own-hand'); if (!cv || !cv.width) return { bar: true };
+              const x = cv.getContext('2d'), k = cv.width / cv.getBoundingClientRect().width, W = cv.width / k - 32, H = cv.height;      // (16px wider than the line at each end)
+              const col = (f) => { const d = x.getImageData(Math.round((16 + f * W) * k), 0, 1, H).data;
+                let a = 0; for (let i = 3; i < d.length; i += 4) a = Math.max(a, d[i]); return a; };
+              const cuts = [0].concat(fr, [1]);
+              return { open: fr.map(col), inside: cuts.slice(1).map((f, i) => col((cuts[i] + f) / 2)) }; }"""
             ctx, pg = browser_as(b, hal, "phone", "light")
             pg.goto(BASE + f"/p/{p3}")
             pg.wait_for_load_state("load")
             pg.wait_for_timeout(1200)
-            on_post = pg.evaluate(STRIP, [".post-art .skribl-inline-scrub", fr])
+            on_post = pg.evaluate(LINE_, [".post-art", fr])
             pg.goto(BASE + f"/p/{p1}")
             pg.wait_for_load_state("load")
             pg.wait_for_timeout(1200)
-            on_one = pg.evaluate(STRIP, [".post-art .skribl-inline-scrub", [0.5]])
+            on_one = pg.evaluate(LINE_, [".post-art", [0.5]])
             close_ctx(ctx, pg)
-            check("on its own page the strip under it breaks where each sitting began, open through to the page, each"
-                  " sitting a piece of its own in the bar's colour, the bar's own ground stepped aside",
+            check("on its own page the line under it breaks where each sitting began, open through to the page, each"
+                  " sitting a piece of its own",
                   bool(on_post) and len(on_post.get("open") or []) == 2 and all(a == 0 for a in on_post["open"])
-                  and len(on_post.get("inside") or []) == 3 and all(a > 0 for a in on_post["inside"])
-                  and on_post.get("ground") == "none", json.dumps(on_post))
+                  and len(on_post.get("inside") or []) == 3 and all(a > 0 for a in on_post["inside"]), json.dumps(on_post))
 
             # THE LINK PAGE: the words between its two clocks, at the start, partway into the second sitting, and
             # in the bubble while the strip is dragged there.
@@ -1380,8 +1389,8 @@ with sync_playwright() as p:
             one_strip = seen.get("one strip") or {}
             # (Its track is the bar's own ground, never paint on the canvas: kept is whole.)
             check("a drawing made in one sitting is as it was: no words between its clocks, its strip whole, the bar's"
-                  " own ground kept, on its link page and its own page",
-                  len(seen.get("one") or []) == 2 and one_strip.get("ground") == "" and (on_one or {}).get("ground") == "",
+                  " own ground kept, on its link page; and its line whole on its own",
+                  len(seen.get("one") or []) == 2 and one_strip.get("ground") == "" and all((on_one or {}).get("open") or [0]),
                   json.dumps({"one": seen.get("one"), "link strip": one_strip, "post strip": on_one})[:500])
 
             # THE PAD'S OWN REPLAY: the same drawing as a draft, opened in the Pad and replayed. It works its
@@ -2253,19 +2262,19 @@ with sync_playwright() as p:
                 return !!hit && (e === hit || e.contains(hit)); };
               // ITS SITTINGS, read at their own places (section 13's way): where each began, as a share of the replay
               // (the tile's `told.begins` over the player's own length), a column open top to bottom; inside each, the
-              // bar's colour painted.
-              const cv = line.querySelector('canvas.rl-strip'), p = box && SkriblInline.players().find(x => x.el === box);
+              // line painted (the quiet one's own canvas, 16px wider than the line at each end: lib/ownink.js).
+              const cv = line.querySelector('.own-hand'), p = box && SkriblInline.players().find(x => x.el === box);
               let told = {}; try { told = JSON.parse(root.closest('[data-told]') ? root.closest('[data-told]').getAttribute('data-told') : '{}') || {}; } catch (e) {}
               let gaps = null;
               if (cv && cv.width && p && p.state().totalMs && Array.isArray(told.begins)) {
-                const x = cv.getContext('2d'), W = cv.width, H = cv.height, fr = told.begins.map(v => v / p.state().totalMs);
-                const col = (px) => { const d = x.getImageData(Math.max(0, Math.min(W - 1, Math.round(px))), 0, 1, H).data;
-                  let a = 0; for (let k = 3; k < d.length; k += 4) a = Math.max(a, d[k]); return a; };
+                const x = cv.getContext('2d'), k = cv.width / cv.getBoundingClientRect().width, W = cv.width / k - 32, H = cv.height, fr = told.begins.map(v => v / p.state().totalMs);
+                const col = (f) => { const d = x.getImageData(Math.round((16 + f * W) * k), 0, 1, H).data;
+                  let a = 0; for (let i = 3; i < d.length; i += 4) a = Math.max(a, d[i]); return a; };
                 const cuts = [0].concat(fr, [1]);
-                gaps = { fr: fr.map(f => +f.toFixed(3)), open: fr.map(f => col(f * W)), inside: cuts.slice(1).map((f, k) => col((cuts[k] + f) / 2 * W)) }; }
+                gaps = { fr: fr.map(f => +f.toFixed(3)), open: fr.map(col), inside: cuts.slice(1).map((f, i) => col((cuts[i] + f) / 2)) }; }
               return { inBoard: board.contains(line), under: +(l.top - b.bottom).toFixed(1), width: [+b.width.toFixed(1), +l.width.toFixed(1)],
                        on: line.classList.contains('is-on'), waiting: line.classList.contains('is-waiting'),
-                       scrub: seen('.skribl-inline-scrub'), full: seen('.skribl-inline-full'), mute: !!line.querySelector('.skribl-inline-mute'),
+                       scrub: seen('.own-line') || line.classList.contains('is-resting') && !!line.querySelector('.own-made').textContent, full: seen('.skribl-inline-full'), mute: !!line.querySelector('.own-sound'),
                        gaps, boardH: +b.height.toFixed(1), corner: box && box.getAttribute('data-skribl-full') }; }"""
             seen19 = {}
             ctx, pg = browser_as(b, ivy, "desk", "light")

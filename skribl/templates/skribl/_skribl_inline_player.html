@@ -130,14 +130,22 @@
     the link page's full screen, its band's sheets (fullband.css, fullbar.css)
     and modules (lib/fullbar.js and what it reads), and lib/postfull.js, which
     opens it from the button at the end of a post's line. A page that does not
-    call this shows no button and pays for none of it. #}
-{% macro skribl_full_assets() -%}
+    call this shows no button and pays for none of it.
+
+    `quiet` (the owner, Jan 2: "Player looks better calmer I think") gives each
+    post the quiet line under its drawing (lib/quietline.js, quietline.css):
+    one thin line in the drawing's own ink and one small row, 48px where the
+    line there was takes 78. Its two files come with the full screen's own, when
+    the page is idle or a line first opens. Put class="skribl-quiet" on the
+    page's <html> as well, so that a line open from the start has its room
+    from the first paint; leave `quiet` out and every line is as it was. #}
+{% macro skribl_full_assets(quiet=false) -%}
 <link rel="stylesheet" href="{{ skribl_asset('fullband.css') }}">
 <link rel="stylesheet" href="{{ skribl_asset('fullbar.css') }}">
 <link rel="stylesheet" href="{{ skribl_asset('postfull.css') }}">
 <script src="{{ skribl_asset('lib/chromefade.js') }}" defer></script>
 <script src="{{ skribl_asset('lib/fullbar.js') }}" defer></script>
-<script src="{{ skribl_asset('lib/immersive.js') }}" data-wears="{{ skribl_asset('lib/ownink.js') }}" data-wears-css="{{ skribl_asset('ownink.css') }}" defer></script>
+<script src="{{ skribl_asset('lib/immersive.js') }}" data-wears="{{ skribl_asset('lib/ownink.js') }}{% if quiet %} {{ skribl_asset('lib/quietline.js') }}{% endif %}" data-wears-css="{{ skribl_asset('ownink.css') }}{% if quiet %} {{ skribl_asset('quietline.css') }}{% endif %}"{% if quiet %} data-quiet{% endif %} defer></script>
 <script src="{{ skribl_asset('lib/postfull.js') }}" defer></script>
 {%- endmacro %}
 
@@ -461,7 +469,7 @@
 
 {#  THE LINE, ONCE: a post's (skribl_inline line=...) and a draft's (skribl_inline_draft line=...). #}
 {% macro _skribl_inline_line(line_waits, full) -%}
-<div class="skribl-inline-line is-muted is-silent{% if line_waits %} is-waiting{% endif %}">
+<div class="skribl-inline-line is-muted is-silent{% if line_waits %} is-waiting{% endif %}"{% if not line_waits %} data-open{% endif %}>
   <div class="skribl-inline-row">
     <div class="skribl-inline-scrub" aria-label="Scrub"></div>
 {{ _skribl_inline_controls(full=full) }}
