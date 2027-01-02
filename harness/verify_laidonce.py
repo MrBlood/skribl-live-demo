@@ -156,6 +156,10 @@ with sync_playwright() as pw:
             seen = pg.evaluate("() => PILLS()")
             bad = [x for x in seen if not (x[1] and abs(x[2]) <= .6 and abs(x[3]) <= .6)]
             check(f"{name}: every pill to be seen lies under what is chosen, as the editor opens", seen and bad == [], json.dumps(bad or seen))
+            free = pg.evaluate("""() => new Promise((ok) => { const g = document.getElementById('mirrorSeg'), b = [...g.querySelectorAll(':scope > button')], on = b.find((x) => x.classList.contains('on')), f = (n) => new Promise((r) => { const s = () => n-- > 0 ? requestAnimationFrame(s) : r(); s(); });
+              on.classList.remove('on', 'active'); f(4).then(() => { const none = !g.hasAttribute('data-pill'); b[b.length - 1].classList.add('on'); const at = []; f(1).then(() => { at.push(PILLS().find((x) => x[0] === 'mirrorSeg')); return f(3); }).then(() => { at.push(PILLS().find((x) => x[0] === 'mirrorSeg')); b[b.length - 1].classList.remove('on'); on.classList.add('on', 'active'); ok([none, at]); }); }); })""")
+            check(f"{name}: ...and on one that had nothing chosen, a pill is under what is chosen at once, and does not slide to it from the side", free[0] and all(x and x[1] and abs(x[2]) <= .6 and x[4] == 0 for x in free[1]), json.dumps(free))
+            pg.wait_for_timeout(500)      # (back where it was, by its own glide)
             was = len(seen)
             at = pg.evaluate("""() => new Promise((ok) => { document.querySelector('#penToolBtn').click(); let n = 0; const at = []; (function f() { at.push(PILLS().filter((x) => x[1])); if (++n < 40) requestAnimationFrame(f); else ok(at); })(); })""")
             first = next((i for i, a in enumerate(at) if len(a) > was), -1)
