@@ -1,0 +1,23 @@
+{"suite": "verify_songsonce.py", "only_var": "SONGSONCE_ONLY", "breaks": [
+ {"name": "control", "parts": "12,13"},
+ {"name": "written-anew-whole", "file": "skribl/room.py", "old": "VACUUM (INDEX_CLEANUP ON) skribl_posts", "new": "VACUUM (FULL) skribl_posts", "parts": "15"},
+ {"name": "a-few-left-for-later", "file": "skribl/room.py", "old": "VACUUM (INDEX_CLEANUP ON) skribl_posts", "new": "VACUUM (INDEX_CLEANUP OFF) skribl_posts", "parts": "15"},
+ {"name": "never-swept-between", "file": "skribl/room.py", "old": "if written and written % _BETWEEN == 0:", "new": "if False:", "parts": "14,15"},
+ {"name": "in-hand-and-waited-for", "file": "skribl/room.py", "old": "FOR NO KEY UPDATE SKIP LOCKED", "new": "FOR NO KEY UPDATE", "parts": "15"},
+ {"name": "patience-not-given-back", "file": "skribl/room.py", "old": "RESET lock_timeout", "new": "SELECT 1", "parts": "15"},
+ {"name": "written-as-another", "file": "skribl/room.py", "old": "CAST(CAST(payload_json AS text) AS json)", "new": "CAST(CAST(CAST(payload_json AS text) AS jsonb) AS json)", "parts": "15"},
+ {"name": "the-drawings-are-empty", "file": "skribl/room.py", "old": "- held * 16 / 15 - many * 600", "new": "- held * 0", "parts": "15"},
+ {"name": "never-says-more", "file": "skribl/room.py", "old": "\"left\": left, \"more\": left > 0}", "new": "\"left\": left, \"more\": False}", "parts": "15"},
+ {"name": "pressed-twice-written-twice", "file": "social/running.py", "old": "if before is None and not spare(room_taken()):", "new": "if False:", "parts": "14"},
+ {"name": "colors-set-on-the-row", "file": "skribl/routes.py", "old": "        late = {} if post.inks is not None else {\"inks\": inks_of(payload)}\n", "new": "        late = {}\n        if post.inks is None:\n            post.inks = inks_of(payload)\n", "parts": "12"},
+ {"name": "colors-never-kept", "file": "skribl/routes.py", "old": "            learned(post, late)\n", "new": "            pass\n", "parts": "12"},
+ {"name": "every-point-copied", "file": "skribl/storage.py", "old": "    payload, fresh = dict(payload), set()\n", "new": "    import copy\n    payload, fresh = copy.deepcopy(payload), set()\n", "parts": "11"},
+ {"name": "the-one-it-came-from-changed", "file": "skribl/storage.py", "old": "            container[slot] = dict(container[slot])\n", "new": "            pass\n", "parts": "11"},
+ {"name": "named-twice", "file": "skribl/storage.py", "old": "for k in keys if k not in had]", "new": "for k in keys]", "parts": "11"},
+ {"name": "the-tool-takes-no-row", "file": "skribl/storage.py", "old": "one.populate_existing().with_for_update(key_share=True)", "new": "one.populate_existing()", "parts": "12"},
+ {"name": "only-by-link", "file": "skribl/storage.py", "old": "    return (_sa.select(SkriblPost.id).where(SkriblPost.has_audio.is_(True),", "new": "    return (_sa.select(SkriblPost.id).where(SkriblPost.has_audio.is_(True), SkriblPost.visibility == 'unlisted',", "parts": "13"},
+ {"name": "not-an-earlier-one", "file": "skribl/storage.py", "old": "    return (_sa.select(SkriblPost.id).where(SkriblPost.has_audio.is_(True),", "new": "    return (_sa.select(SkriblPost.id).where(SkriblPost.has_audio.is_(True), SkriblPost.replaced_by.is_(None),", "parts": "13"},
+ {"name": "off-unless-asked", "file": "app.py", "old": "os.environ.get(\"SKRIBL_SONGS_ONCE\", \"1\")", "new": "os.environ.get(\"SKRIBL_SONGS_ONCE\", \"0\")", "parts": "1"},
+ {"name": "an-old-page-pressed-for-ever", "file": "social/static/running.js", "old": "if (r.status > 400 && r.status < 429) {", "new": "if (false) {", "parts": "14"},
+ {"name": "says-it-is-done", "file": "social/static/running.js", "old": "only = !left; stopped(e,", "new": "only = !left; rest('The room is given back', 'No drawing needed it any longer.'); if (0) stopped(e,", "parts": "14"}
+]}

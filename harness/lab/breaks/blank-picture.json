@@ -1,0 +1,9 @@
+{"suite": "verify_emptytake.py", "only_var": "EMPTY_ONLY", "breaks": [
+ {"name": "control", "parts": ""},
+ {"name": "always-pictured", "file": "skribl/static/app.js", "old": "hasContent || unrecordedInk || preRecordSnapshot ? drawingPixels().toDataURL() : null", "new": "drawingPixels().toDataURL()", "parts": ""},
+ {"name": "never-pictured", "file": "skribl/static/app.js", "old": "hasContent || unrecordedInk || preRecordSnapshot ? drawingPixels().toDataURL() : null", "new": "null", "parts": ""},
+ {"name": "content-not-asked", "file": "skribl/static/app.js", "old": "hasContent || unrecordedInk || preRecordSnapshot ?", "new": "unrecordedInk || preRecordSnapshot ?", "parts": ""},
+ {"name": "ink-not-asked", "file": "skribl/static/app.js", "old": "hasContent || unrecordedInk || preRecordSnapshot ?", "new": "hasContent || preRecordSnapshot ?", "parts": ""},
+ {"name": "a-base-not-asked", "file": "skribl/static/app.js", "old": "hasContent || unrecordedInk || preRecordSnapshot ?", "new": "hasContent || unrecordedInk ?", "parts": ""},
+ {"name": "unwound-and-forgotten", "file": "skribl/static/editor_draw.js", "old": "  unrecordedInk = !!preRecordSnapshot;\n", "new": "", "parts": ""}
+]}

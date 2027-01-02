@@ -1,0 +1,16 @@
+{"suite": "verify_laidonce.py", "only_var": "LAIDONCE_ONLY", "breaks": [
+ {"name": "l-control", "parts": "1,2,3"},
+ {"name": "asks-the-shut-timeline", "file": "skribl/static/lib/musictimeline.js", "old": "if (!baseH && !stage.style.height && !root.closest('[hidden]')) baseH", "new": "if (!baseH && !stage.style.height) baseH", "parts": "1"},
+ {"name": "folds-what-is-not-there", "file": "skribl/static/lib/wetsign.js", "old": "      if (!s && btn.hidden) { btn.setAttribute('data-state', ''); return; }", "new": "", "parts": "1"},
+ {"name": "asks-the-header-with-no-song", "file": "skribl/static/lib/musicdrawer.js", "old": "foot = may ? headerFoot() : 0", "new": "foot = headerFoot()", "parts": "1"},
+ {"name": "date-at-the-open", "file": "skribl/static/lib/nametab.js", "old": "    var pending = null;   // a callback", "new": "    el.placeholder = computeDefault();\n    var pending = null;   // a callback", "parts": "5"},
+ {"name": "no-date", "file": "skribl/static/lib/nametab.js", "old": "        el.placeholder = computeDefault();\n", "new": "", "parts": "5"},
+ {"name": "foot-on-the-page", "file": "skribl/static/lib/headerglass.js", "old": "header.style.setProperty('--header-foot'", "new": "doc.documentElement.style.setProperty('--header-foot'", "parts": "2"},
+ {"name": "no-foot", "file": "skribl/static/lib/headerglass.js", "old": "header.style.setProperty('--header-foot', Math.round(a.bottom) + 'px');", "new": "", "parts": "2"},
+ {"name": "top-always", "file": "skribl/static/lib/toolscroll.js", "old": "    if (!bar.classList.contains('tb-scroll')) return;\n", "new": "", "parts": "2"},
+ {"name": "not-as-pressed", "file": "skribl/static/lib/toolscroll.js", "old": "  ['pointerdown', 'click'].forEach(function (k) { bar.addEventListener(k, publishTop, { passive: true, capture: true }); });\n", "new": "", "parts": "2"},
+ {"name": "never-done-later", "file": "skribl/static/lib/labels.js", "old": "    if (later.size) soon();\n  }\n  function soon()", "new": "  }\n  function soon()", "parts": "3"},
+ {"name": "not-as-it-opens", "file": "skribl/static/lib/labels.js", "old": "if (later.size && !t.hidden) later.forEach", "new": "if (false) later.forEach", "parts": "3"},
+ {"name": "slides-in", "file": "skribl/static/lib/segslider.js", "old": "    void first[0].offsetWidth;             // ...each at the position just written, not sliding to it: one reading does for all\n", "new": "", "parts": "4"},
+ {"name": "never-told-it-is-shown", "file": "skribl/static/lib/segslider.js", "old": "    settle(gs);\n  }) : null;", "new": "  }) : null;", "parts": "4"}
+]}

@@ -1,0 +1,164 @@
+{
+ "suite": "verify_awake.py",
+ "only_var": "AWAKE_ONLY",
+ "breaks": [
+  {
+   "name": "control",
+   "parts": "1,7"
+  },
+  {
+   "name": "never-let-go",
+   "file": "skribl/static/lib/awake.js",
+   "old": "if (on) ask(); else if (lock) { held = null; lock.release(); }",
+   "new": "if (on) ask();",
+   "parts": "1,4"
+  },
+  {
+   "name": "over-and-over",
+   "file": "skribl/static/lib/awake.js",
+   "old": "function () { asking = false; no = !doc.hidden; });",
+   "new": "function () { asking = false; });",
+   "parts": "7"
+  },
+  {
+   "name": "no-ten-minutes",
+   "file": "skribl/static/lib/awake.js",
+   "old": "on = on || !alone || w.way > 0;",
+   "new": "on = true;",
+   "parts": "5,6"
+  },
+  {
+   "name": "ten-for-all",
+   "file": "skribl/static/lib/awake.js",
+   "old": "on = on || !alone || w.way > 0;",
+   "new": "on = on || !alone;",
+   "parts": "6"
+  },
+  {
+   "name": "scrubbed-is-round",
+   "file": "skribl/static/lib/awake.js",
+   "old": "all.forEach(function (w) { w.at = -1; w.way = 0; });",
+   "new": "",
+   "parts": "4,6"
+  },
+  {
+   "name": "hidden-is-no",
+   "file": "skribl/static/lib/awake.js",
+   "old": "{ held = null; no = !doc.hidden; } };",
+   "new": "{ held = null; no = true; } };",
+   "parts": "1"
+  },
+  {
+   "name": "taken-back-and-asked",
+   "file": "skribl/static/lib/awake.js",
+   "old": "{ held = null; no = !doc.hidden; } };",
+   "new": "{ held = null; } };",
+   "parts": "7"
+  },
+  {
+   "name": "never-hears-it-go",
+   "file": "skribl/static/lib/awake.js",
+   "old": "lock.onrelease = function () { if (held === lock) { held = null; no = !doc.hidden; } };",
+   "new": "",
+   "parts": "1"
+  },
+  {
+   "name": "asked-each-look",
+   "file": "skribl/static/lib/awake.js",
+   "old": "if (held || asking || no || doc.hidden) return;",
+   "new": "if (no || doc.hidden) return;",
+   "parts": "1"
+  },
+  {
+   "name": "pause-forgotten",
+   "file": "skribl/static/lib/awake.js",
+   "old": "return s.state === 'held';",
+   "new": "return false;",
+   "parts": "4,5"
+  },
+  {
+   "name": "a-touch-is-nothing",
+   "file": "skribl/static/lib/awake.js",
+   "old": "      no = false;\n",
+   "new": "",
+   "parts": "2,7"
+  },
+  {
+   "name": "not-in-the-tap",
+   "file": "skribl/static/lib/awake.js",
+   "old": "    all.push({ me: me, at: -1, way: 0 });\n    ask();\n",
+   "new": "    all.push({ me: me, at: -1, way: 0 });\n",
+   "parts": "1"
+  },
+  {
+   "name": "examples-too",
+   "file": "skribl/static/inlineplayer.js",
+   "old": "if (!me.ambient && global.SkriblAwake) global.SkriblAwake(me);",
+   "new": "if (global.SkriblAwake) global.SkriblAwake(me);",
+   "parts": "8"
+  },
+  {
+   "name": "no-post",
+   "file": "skribl/static/inlineplayer.js",
+   "old": "if (!me.ambient && global.SkriblAwake) global.SkriblAwake(me);",
+   "new": "",
+   "parts": "1"
+  },
+  {
+   "name": "no-link",
+   "file": "skribl/static/app.js",
+   "old": "  if (window.SKRIBL_AWAKE) fetchJs(window.SKRIBL_AWAKE);",
+   "new": "  ",
+   "parts": "3"
+  },
+  {
+   "name": "no-editor",
+   "file": "skribl/templates/skribl/_skribl_vendor.html",
+   "old": "['takeback', 'flower', 'awake']",
+   "new": "['takeback', 'flower']",
+   "parts": "4,5"
+  },
+  {
+   "name": "the-wrong-button",
+   "file": "skribl/static/lib/awake.js",
+   "old": "[['playerPlayBtn', 'playerProgress'], ['playBtn', 'playScrub'], ['play', 'flipProgress']]",
+   "new": "[['playerPlayBtn', 'playerProgress']]",
+   "parts": "4,5"
+  },
+  {
+   "name": "not-kept-while-it-comes",
+   "file": "skribl/static/lib/awake.js",
+   "old": "if (s.state !== 'playing' && (s.failed || s.loaded !== false)) return s.state === 'held';",
+   "new": "if (s.state !== 'playing') return s.state === 'held';",
+   "parts": "1"
+  },
+  {
+   "name": "not-there-before-play",
+   "file": "skribl/static/inlineplayer.js",
+   "old": "    if (AWAKE_SRC) idle(function () { need(AWAKE_SRC); });\n",
+   "new": "",
+   "parts": "1"
+  },
+  {
+   "name": "failed-and-kept",
+   "file": "skribl/static/lib/awake.js",
+   "old": "(s.failed || s.loaded !== false)",
+   "new": "(s.loaded !== false)",
+   "parts": "7"
+  },
+  {
+   "name": "a-finger-down-asks",
+   "file": "skribl/static/lib/awake.js",
+   "old": "['pointerup', 'touchend', 'click', 'keydown']",
+   "new": "['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']",
+   "parts": "2"
+  },
+  {
+   "name": "once-pressed-only",
+   "file": "skribl/static/lib/awake.js",
+   "old": "    global.addEventListener(e, function () {",
+   "new": "    global.addEventListener(e + 'x', function () {",
+   "parts": "2,6,7"
+  }
+ ]
+}

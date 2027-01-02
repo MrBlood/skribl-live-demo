@@ -1,0 +1,7 @@
+"""The room's button with a session of somebody's idle in a transaction that has read a drawing (read committed: it holds no old view, only the table's lightest lock), one that is writing down something about a drawing, and one that has a drawing's row: how long each asking takes, and what is given."""
+from lib import *
+P, MADE = load(); boss, juno = P["boss"], P["juno"]; port = int(os.environ.get("PORT", 7270))
+for how, sql in (("idle after reading", "select count(*), max(length(payload_json::text)) from skribl_posts where id < 20"), ("idle with the newest drawing's row", "select id from skribl_posts order by id desc limit 1 for update"), ("somebody's own VACUUM-like lock", "lock table skribl_posts in share update exclusive mode")):
+    url = copydb("cold2_moved"); b = serve(CHANGE, url, port); hold = psycopg.connect(url); hold.execute(sql); was = letters(url); t = time.monotonic(); o = press(b, boss, songs=False)
+    print(f"{how}: {told(o)[len('songs: 0 askings, 0 moved, left -; '):]} in {time.monotonic() - t:.1f} s;", [(x[3], x[2].get("written")) for x in o if isinstance(x[2], dict)], sizes(url), "; offered again", "Room to give back" in card(b, boss), flush=True)
+    t = time.monotonic(); s = juno.get(b, "/")[0]; print("   Home", s, round(time.monotonic() - t, 2)); hold.rollback(); hold.close(); o = press(b, boss, songs=False); print("   let go, pressed again:", sizes(url), "; the same to the letter", letters(url) == was, flush=True); b.stop(); dropdb(url)

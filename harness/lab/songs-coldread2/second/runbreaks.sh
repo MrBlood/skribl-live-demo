@@ -1,0 +1,2 @@
+cd /tmp/claude-0/s/828744287579/scratchpad/cold2/mine
+/tmp/skribl-venv/bin/python3 breaks.py "the text made another (jsonb on its way)|it waits for a row somebody has|not committed after each|no INDEX_CLEANUP|the sweep does nothing|no sweep as it goes|the oldest first|never enough|enough at once|the connection left impatient|no first sweep|no last sweep|what it says is left is wrong by one|still is never|spare offered for a little|tidy does not ask whether there is any|signed out is not said"

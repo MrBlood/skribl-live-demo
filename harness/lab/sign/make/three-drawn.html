@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A signature player</title>
+<meta name="claude:search" content="Three ideas for a drawing player that looks like nobody else's, each made from the drawing's own ink and paper. In the first, the time line is the hand's own movement, looking like handwriting; in the second, ink runs around the edge of the screen and frames the finished drawing; in the third, seven small papers show it growing. Large phone-sized pictures. A concept board, a design mock-up.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17131f);--ink:light-dark(#1b1530,#f3effc);--purple:#9861fd;--deep:#120c2e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 -apple-system,"Segoe UI",Inter,system-ui,sans-serif;overflow-x:clip}
+section{padding-block:40px 44px}
+section>div{max-width:760px;margin-inline:auto;padding-inline:max(20px,env(safe-area-inset-left,0px))}
+.p{background:var(--purple);color:var(--deep)}
+.p+.p{padding-top:0}
+h1,h2,p,h3,ul{margin:0}
+h1{font-size:clamp(36px,10vw,52px);line-height:1.03;font-weight:700;letter-spacing:-.022em;text-wrap:balance}
+h2{font-size:clamp(27px,7vw,36px);line-height:1.1;font-weight:700;letter-spacing:-.017em;text-wrap:balance}
+h1+p,h2+p{margin-top:12px;max-width:60ch}
+h3{font-size:20px;line-height:1.25;font-weight:700;margin-top:34px}
+h3+p{margin-top:4px;max-width:60ch}
+img{display:block;width:100%;height:auto}
+.phone{max-width:402px;margin:22px auto 0;border-radius:26px;border:2px solid var(--deep)}
+.wide{margin-top:12px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.two img{border-radius:16px;border:1.5px solid var(--deep)}
+ul{padding-left:1.15em;margin-top:14px}li{margin-top:8px}
+.small{font-size:15px;margin-top:20px}
+</style>
+</head>
+<body>
+<section class="p"><div>
+<h1>A signature player</h1>
+<p>One look, and you know it’s Blooby. In all three, the player is made out of the drawing itself: its own ink, on its own paper. No glass, and no light around the words.</p>
+</div></section>
+<section class="p"><div>
+<h2>1. Its own signature</h2>
+<p>The line under the drawing is how the hand moved while it was made, pulled out flat. It loops where the hand scribbled and stretches where it swept. The pen inks it in as the drawing plays, and you drag the pen to go anywhere.</p>
+<img class="phone" src="line.png" width="804" height="1624" alt="Your kitty on purple. Under it, a line like handwriting, inked in up to a dot and faint after it, with the times at its two ends. Below, five plain marks in the same ink, the middle one a round blot with a pause sign.">
+<h3>No two drawings have the same one</h3>
+<p>A scribble, a cat, and a bit of both.</p>
+<img class="wide" src="three.png" width="1206" height="654" alt="Three lines like handwriting, one under the other: the first full of round loops, the second sharp and angular, the third a mix.">
+<h3>On any paper, in any ink</h3>
+<div class="two"><img src="line-paper.png" width="804" height="1624" alt="A cat in violet ink on cream paper, with the player in the same violet."><img src="line-night.png" width="804" height="1624" alt="The cat finished, in pale violet on a nearly black paper, with the player in the same pale ink."></div>
+</div></section>
+<section><div>
+<h2>2. It frames itself</h2>
+<p>The ink runs around the edge of the screen as the drawing plays. When the drawing is finished, it’s framed.</p>
+<img class="phone" src="frame.png" width="804" height="1624" alt="Your kitty on purple, with a thick line of ink running halfway around the edge of the screen and a dot at its end.">
+</div></section>
+<section class="p"><div>
+<h2>3. Every moment of it</h2>
+<p>Seven small papers, from the first line to the last. Touch one to go there.</p>
+<img class="phone" src="moments.png" width="804" height="1624" alt="A cat on purple, and under it seven small pictures of the same cat growing from its first line to its whiskers, the fifth one larger.">
+</div></section>
+<section><div>
+<h2>What goes where</h2>
+<ul>
+<li>The drawing’s name, who made it and how long it took are together at the top.</li>
+<li>The speed is one of the buttons.</li>
+<li>Play is a blot of the drawing’s own ink.</li>
+<li>The X is the only way out. Today there are two buttons for that.</li>
+<li>Where the ink is too close to the paper to read, the words take a deeper or lighter shade of it.</li>
+</ul>
+<p class="small">The kitty is from your own picture. I don’t have its strokes here, so its line is made from a stand-in scribble. The cat’s line is the cat’s own.</p>
+</div></section>
+</body>
+</html>
