@@ -73,9 +73,11 @@ def _sweep():
         pass
 
 
-#: How many are written before what they have let go of is made room again: a database fills from the front after each of those, and with none
-#: in between the last of them would be put at the end, and hold it there. (Live's size: every eight, twenty-five or forty came to the same.)
-_BETWEEN = 20
+def _spare(s):
+    """(How much of the drawings' table is empty, how much its drawings take), on PostgreSQL: of each row, only what it says its own size is."""
+    whole = s.execute(sa.text("SELECT pg_total_relation_size('skribl_posts')")).scalar() or 0
+    many, held = s.execute(sa.select(sa.func.count(), sa.func.coalesce(sa.func.sum(sa.func.pg_column_size(SkriblPost.payload_json)), 0))).one()
+    return _empty(s, "postgresql", int(whole), int(held), int(many)), int(held)
 
 
 def give_room_back(before=None, seconds=2.0, commit=None):
@@ -91,7 +93,7 @@ def give_room_back(before=None, seconds=2.0, commit=None):
     newest first: its bytes go in the first empty room there is, and the end comes
     free. That is one statement, and the database's own (_AGAIN), so a drawing is the
     same to the letter after it, and whatever stops it halfway leaves it the same.
-    Before the first, every twenty, and after each go, a plain VACUUM (_sweep).
+    Before the first, as it goes, and after each go, a plain VACUUM (_sweep).
 
     NOT BY WRITING THE TABLE ANEW, which is one word (VACUUM FULL), and was how this
     did it until it was read cold (Jan 1). For as long as that runs nobody can see a
@@ -105,25 +107,34 @@ def give_room_back(before=None, seconds=2.0, commit=None):
     s = session()
     if s.get_bind().dialect.name != "postgresql":
         return {"written": 0, "before": before or 0, "left": 0, "more": False}
-    began, written = time.monotonic(), 0
+    began, written, since = time.monotonic(), 0, 0
     if before is None and commit is not None:
         commit()
         _sweep()
-    some = sa.select(SkriblPost.id).order_by(SkriblPost.id.desc())
-    ids = s.execute(some if before is None else some.where(SkriblPost.id < before)).scalars().all()
-    for i in ids:
+    empty, held = _spare(s)
+    some = sa.select(SkriblPost.id, sa.func.pg_column_size(SkriblPost.payload_json)).order_by(SkriblPost.id.desc())
+    rows = s.execute(some if before is None else some.where(SkriblPost.id < before)).all()
+    enough = False
+    for i, size in rows:
         if written and (commit is None or time.monotonic() - began > seconds):
             break
-        if written and written % _BETWEEN == 0:
+        # NO MORE IS WRITTEN THAN AN EIGHTH OF THE ROOM THERE IS (a megabyte at the least, sixteen at the most) before what has been let go of
+        # is made room again: a table fills from the front after each sweep, and past the room there is, at the end, which it then holds there.
+        if since and since + (size or 0) > min(16_000_000, max(1_000_000, empty // 8)):
             _sweep()
+            since, (empty, held) = 0, _spare(s)
+            commit()
+            if empty * 12 < held:      # (as near as it comes: to go on would only move about what is at the front already)
+                enough = True
+                break
         s.execute(_AGAIN, {"i": i})
         if commit is not None:
             commit()
-        written, before = written + 1, i
+        written, before, since = written + 1, i, since + (size or 0)
     if commit is not None:
         commit()
         _sweep()
-    left = len(ids) - written
+    left = 0 if enough else len(rows) - written
     return {"written": written, "before": before or 0, "left": left, "more": left > 0}
 
 

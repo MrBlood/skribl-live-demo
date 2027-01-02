@@ -1178,10 +1178,20 @@ def _():
     [t.join(10) for t in ts]
     now, gone = table(), letters()
     check("the room the songs left is given back to the disk: what the drawings take is within a quarter of what they hold, and it had been twice that", now < was - .7 * empty and empty > 4_000_000, json.dumps([was, now, empty]))
-    check("...a few at a time, each asked from where the last left off, until there is no more", len(said) > 2 and all(x["written"] >= 1 for x in said) and [x["left"] for x in said] == sorted((x["left"] for x in said), reverse=True) and said[-1]["left"] == 0 and sum(x["written"] for x in said) == len(before) and alone["written"] == 1 and alone["more"], json.dumps([len(said), said[0], said[-1], alone, len(before)]))
+    check("...a few at a time, each asked from where the last left off, until there is no more", len(said) > 2 and all(x["written"] >= 1 for x in said) and [x["left"] for x in said] == sorted((x["left"] for x in said), reverse=True) and said[-1]["left"] == 0 and len(before) / 3 < sum(x["written"] for x in said) <= len(before) and alone["written"] == 1 and alone["more"], json.dumps([len(said), said[0], said[-1], alone, len(before)]))
     check("...EVERY DRAWING THE SAME TO THE LETTER, and all else of each", gone == before, json.dumps([len(gone), [k for k in before if gone.get(k) != before[k]][:4]]))
     check("...and nobody made to wait: somebody reading, somebody saving, never for a third of a second; one in somebody's hands is left to them, and not waited for; and the table was never written anew, which shuts everybody out", max(waits_) < .33 and len(waits_) > 40 and node() == file_ and passed[:2] == [1, True] and passed[2] < 1, json.dumps([round(max(waits_), 3), len(waits_), node() == file_, passed, round(took, 1)]))
     check("...and whoever has that connection next is as patient as ever", patience == "0", patience)
+    # ALL IN ONE GO, as a quick database does it: what is let go of is made room again as it goes, or the last of them would stand at the end and hold it there.
+    for i in range(60):
+        from_before(wav(f"in one go {i % 2}", 300_000 if i % 4 == 0 else 2_000), words=f"one go {i}")
+    moved_all()
+    full = table()
+    with app.test_request_context("/", base_url=BASE):
+        once = give_room_back(seconds=60, commit=db.session.commit)
+    with app.app_context():
+        still = next((p["bytes"] for p in room_taken() if p["what"] == "empty"), 0)
+    check("...and in one go the same, and no further than it helps", not once["more"] and once["written"] <= len(before) + 60 and table() < full - 3_000_000 and still < .25 * table(), json.dumps([once, full, table(), still]))
     check("how much is said to be empty is what comes back, near enough, and not the drawings themselves", .7 * (was - now) < empty < 1.35 * (was - now), json.dumps([empty, was - now]))
 
 
