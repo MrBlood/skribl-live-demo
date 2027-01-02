@@ -191,6 +191,7 @@ from http.cookiejar import CookieJar
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import browsing
 from assertions import make_check
 import waits  # noqa: E402
 
@@ -2275,6 +2276,7 @@ with sync_playwright() as p:
                 pg.wait_for_timeout(1600)
                 seen19["easel"] = pg.evaluate(LINE19, "[data-studio-easel]")
                 # FULL SCREEN, AND BACK: the box goes into a stage of its own, which fills the board as the box did
+                browsing.full_ready(pg)
                 pg.click("[data-studio-easel] .skribl-inline-full")
                 pg.wait_for_timeout(900)
                 seen19["full"] = pg.evaluate("""() => { const st = document.querySelector('[data-studio-easel] .skribl-post-stage');

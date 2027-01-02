@@ -199,12 +199,21 @@ the address to see it again; every reload of that address replays it.
       white glass on the pale one and dark glass on the dark one, with no grey
       band across the drawing and its bottom corners still round. A drawing
       with no sound has no Mute button at all, and nothing moves when it starts.
-- [ ] Full screen a pale drawing on the Gallery and on a shared link, then a
-      dark one → no grey band and no white fog over the drawing; the buttons
-      are white glass over pale ground and dark glass over dark; the time
-      reads. On a desk, a tall drawing's title sits in a small glass capsule
-      where it crosses the drawing's edge. Pad's and Flip's own full screen
-      look the same.
+- [ ] THE QUIET PLAYER (Jan 1). Any drawing on the whole screen, from a post, the
+      Gallery, a shared link, the Pad or Flip → everything round it is in the
+      drawing's own ink, flat on its own paper: no violet button, no glass, no
+      haze. Another drawing, another ink; on a photo, the photo's own light.
+      Every word reads, also where a line of the drawing runs under it.
+- [ ] ...put a finger on its line and slide → the line opens under the finger
+      into the movement of the hand that drew it, the time rides over the
+      finger, all the rest steps aside; lift → a plain line again, and
+      everything back. It should feel like one thing opening, never a jump.
+- [ ] ...tap the speed → every speed, in the words' own place; tap one → shut.
+      Loop has a dot under it while it is on. The × at the top is the way out,
+      and sound is beside it on a drawing that has some.
+- [ ] ...a signed drawing, to its end → the name stands over the line; touch it
+      → everything makes room while the words come, and is back in an ink that
+      reads on them (an evening one: in the night's light).
 - [ ] Turn the phone sideways on the Pad and on a shared link → nothing is cut
       off, and the drawing is not stretched.
 - [ ] Flip with a dozen pages, a loop and a hold of ×2 → every word on the page

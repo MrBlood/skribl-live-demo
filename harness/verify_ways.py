@@ -241,6 +241,7 @@ with sync_playwright() as pw:
           const q = t && t.width / b.width, p = t && t.getContext('2d'), own = (x, y) => [...p.getImageData(Math.round((x - b.left) * q), Math.max(0, Math.min(t.height - 1, Math.round((y - b.top) * q))), 1, 1).data].slice(0, 3);
           const x = b.left + b.width * .02; return { whole: [Math.abs(c.getBoundingClientRect().width - a.width) < 1, Math.abs(c.getBoundingClientRect().height - a.height) < 1], room: [b.top - a.top, a.bottom - b.bottom], over: t && [px(x, b.top - 2), own(x, b.top + 1)], under: t && [px(x, b.bottom + 2), own(x, b.bottom - 2)], head: px(x, a.top + 3), foot: px(x, a.bottom - 3), under_it: st.firstElementChild === c }; }"""
         s = See(b, **PHONE).page(A).end()
+        browsing.full_ready(s.pg)
         s.pg.locator(".post-page [aria-label*='ull screen']").first.tap()
         s.until("E.classList.contains('is-immersive')")
         s.pg.wait_for_timeout(500)
@@ -252,7 +253,7 @@ with sync_playwright() as pw:
         check("in full screen the sky goes on over the paper's edges to the screen's, behind it, with no edge between the two", none is None and z and all(z["whole"]) and min(z["room"]) > 40 and z["under_it"] and gap(z["over"]) <= 5 and gap(z["under"]) <= 5 and sum(z["head"]) < sum(z["foot"]) < 330, json.dumps(z))
         s.pg.locator(".skribl-post-stage").tap(position={"x": 200, "y": 40})
         s.pg.wait_for_timeout(700)
-        tone = s.run("() => { const st = E.closest('.skribl-post-stage'), v = (q) => { const e = st.querySelector(q); return e && getComputedStyle(e).color; }; return [getComputedStyle(st).backgroundColor, v('.rl-drawn') || v('.player-time span')]; }")
+        tone = s.run("() => { const st = E.closest('.skribl-post-stage'), v = (q) => { const e = st.querySelector(q); return e && getComputedStyle(e).color; }; return [getComputedStyle(st).backgroundColor, v('.own-words')]; }")
         check("...and what stands on it reads there: its words are light", contrast(rgb(tone[1]), rgb(tone[0])) >= 4.5 and sum(rgb(tone[1])) > 500, json.dumps(tone))
         s.run("() => E.dispatchEvent(new CustomEvent('skribl:leavefull', { bubbles: true }))")
         s.until("!E.classList.contains('is-immersive')")
@@ -260,6 +261,7 @@ with sync_playwright() as pw:
         left = [s.run("() => T._two.side()"), s.pg.evaluate("() => [...document.querySelectorAll('canvas')].filter((c) => c.parentElement && c.parentElement._sky === c).length"), light(s.shot())]
         again = s.run(UNDER)
         check("...left with the words up, the night is on the paper alone, and the words are there", left[0] == "bloob" and left[1] == 0 and left[2] < 60 and least(again[1], again[0]) >= 4.5, json.dumps(left))
+        browsing.full_ready(s.pg)
         s.pg.locator(".post-page [aria-label*='ull screen']:visible").first.tap()
         s.until("E.classList.contains('is-immersive')")
         s.pg.wait_for_timeout(700)
@@ -273,8 +275,9 @@ with sync_playwright() as pw:
         # On a computer the controls are up as it is pressed, and what lies under them is the drawing's own colours, on the drawing alone.
         T_, _t = post("Tall, in full.", {**pen.write("You can let go\nof almost\nanything.", {"style": "skribl", "size": .085}, TALL), "comes": "evening"}, size=TALL)
         s = See(b, viewport={"width": 900, "height": 620}).page(T_).end()
+        browsing.full_ready(s.pg)
         s.pg.locator(".post-page [aria-label*='ull screen']").first.click()
-        s.until("E.classList.contains('is-immersive') && !!document.querySelector('.player-bar.is-smart')")
+        s.until("E.classList.contains('is-immersive') && !!document.querySelector('.player-bar.own-on')")
         s.pg.wait_for_timeout(500)
         held(s, 1500)
         s.pg.wait_for_timeout(400)
@@ -364,7 +367,7 @@ with sync_playwright() as pw:
         im = Image.open(io.BytesIO(s.pg.screenshot())).convert("RGB")
         r = s.run("() => { const r = W.box.getBoundingClientRect(); return [r.top * devicePixelRatio, r.bottom * devicePixelRatio]; }")
         seam = [max(abs(p - q) for p, q in zip(im.getpixel((4, round(y) - 4)), im.getpixel((4, round(y) + 4)))) for y in r]
-        tone = s.run("() => [getComputedStyle(E).backgroundColor, getComputedStyle([...document.querySelectorAll('#playerBar .rl-drawn')].find((e) => e.getClientRects().length)).color]")
+        tone = s.run("() => [getComputedStyle(E).backgroundColor, getComputedStyle(document.querySelector('#playerBar .own-words')).color]")
         check("in a link's own full screen the night goes to the edges of the glass, with no edge at the paper's, and what stands on it reads", light(im) < 70 and r[0] > 60 and max(seam) <= 6 and contrast(rgb(tone[1]), rgb(tone[0])) >= 4.5, json.dumps([light(im), r, seam, tone]))
         s.pg.evaluate("() => { const b = document.getElementById('playerFullExit'); (b && b.getClientRects().length ? b : [...document.querySelectorAll('button')].find((b) => /exit|leave|close/i.test(b.getAttribute('aria-label') || '') && b.getClientRects().length)).click(); }")
         s.until("!E.classList.contains('is-immersive-page') && !document.fullscreenElement && !T.hidden")

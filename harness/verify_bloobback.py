@@ -22,6 +22,7 @@ import re
 import time
 import tracemalloc
 
+import browsing
 from namesite import (app, Asks, BASE, cookie, db, DESK, drawing, ERRS, Follow, Image, juno, line, NIGHT, OWN, owner, PAPER, Pen, person, PHONE, photo, Post, post, Rows, sa, See, still, sync_playwright, TALL, VIOLET, WIDE)  # noqa: F401
 import io
 import skribl.bloobink as ink
@@ -738,6 +739,7 @@ with sync_playwright() as pw:
         s = Ends(b, owner, **PHONE).home(made("alone"), ready=False).written()
         shown = lambda: s.pg.evaluate("() => [...document.querySelectorAll('.wd-end button')].filter((e) => e.getClientRects().length).length")      # noqa: E731
         n = [shown()]
+        browsing.full_ready(s.pg)
         s.pg.evaluate("(q) => [...document.querySelectorAll(q + ' .skribl-inline-full')].find((e) => e.getClientRects().length).click()", s.q)
         s.pg.wait_for_function("() => !!document.querySelector('.skribl-inline.is-immersive')")
         n.append(shown())

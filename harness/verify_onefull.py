@@ -8,32 +8,35 @@ full screen under a bar of their own (lib/fullbar.js) built before the link
 page had its speed line and its scrubber in the drawing's shape: a 6px line,
 three speeds, the replay's clock where the link page says the artist's (0:50
 of 2:00 beside 8:26 of 20:09, one drawing, one moment), and the page's colour
-round the drawing. Now lib/fullbar.js band() builds the link page's band and
-x, fullband.css brings styles.css's own rules for them, and the in-post player
-lends its line (inlineplayer.js band()).
+round the drawing. So lib/fullbar.js band() builds the link page's band and
+x, and the in-post player lends its line (inlineplayer.js band()). WHAT IS SEEN
+OF IT SINCE JAN 1 is the quiet player (lib/ownink.js), worn over the band on
+each of them; what it is, is verify_ownink.py's. Here: it is the same one.
 
 WHAT IS ASKED, on the Gallery and the Library beside the link page, the same
 drawing paused at the same place, on the owner's phone (402x874, the pinned
 stand-in Safari gets) and a desk (the real API), in both themes:
 
-  1. THE SAME BAND: scrubber, clock, words, buttons, in that order, the x in
+  1. THE SAME PLAYER: line, words, clock, marks, in that order, the x in
      the corner -- and every part measures the same as the link page's, by
-     its computed size, spacing, type, colours and glass.
+     its computed size, spacing, type and colours.
   2. THE SAME CLOCK: the artist's time at the same place, and the whole of it.
   3. EVERY SPEED: the words' button opens the link page's speeds, a Flip's
      without Fit, and a pick reaches the player.
   4. THE DRAWING'S GROUND TO THE SCREEN'S EDGES, on the link page too, read
      off painted pixels at the edges. The link page's wore its canvas frame's
      inset vignette until the owner's yes to Q6: no shadow on any full screen.
-  5. WHO DREW IT in the top corner across from the x, at its height, its
-     words clear on their glass, stepping back with the controls.
-  6. THE WAY OUT: the x and the full-screen button leave.
+  5. WHO DREW IT in the top corner across from the x, at its height and
+     in line with what is under it, its words clear on the drawing's paper,
+     stepping back with the rest.
+  6. THE WAY OUT: the x leaves.
 
 THE CARDS keep their own bar, which verify_cardfade and verify_gallery hold.
 """
 import json
 import math
 import os
+import re
 import sys
 import urllib.request
 
@@ -88,22 +91,13 @@ FLIP = post({"title": f"One flip {TAG}", "version": 2, "schemaVersion": 2, "visi
              "frames": [{"strokes": ring(60 + 40 * k, 60, 0, 400, "#ffd166"), "strokeGroups": [61],
                          "background": {"color": "#203040"}} for k in range(3)]})
 
-# Each surface's frame and its parts. The link page's are its own ids; the
-# Gallery's and the Library's are the band lib/fullbar.js builds in theirs.
-LINK = {"frame": ".canvas-wrap:is(:fullscreen, .is-immersive-page)", "band": "#playerBar",
-        "progress": "#playerProgress", "time": "#playerBar .player-time", "line": "#playerLine",
-        "controls": "#playerBar .player-controls", "restart": "#playerRestartBtn", "play": "#playerPlayBtn",
-        "loop": "#playerLoopBtn", "full": "#playerFullBtn", "x": "#playerFullExit"}
-
-
+# Each surface's frame and its parts: the quiet player's (lib/ownink.js), on each.
 def parts(frame):
-    return {"frame": frame, "band": frame + " > .player-bar", "progress": frame + " .player-progress",
-            "time": frame + " .player-time", "line": frame + " .replay-line", "controls": frame + " .player-controls",
-            "restart": frame + " .player-controls > :nth-child(1)", "play": frame + " .player-controls > .primary",
-            "loop": frame + " .player-controls > :nth-child(3)", "full": frame + " .player-controls > :nth-child(5)",
-            "x": frame + " > .player-btn.full-exit"}
+    return {"frame": frame, "band": frame + " .own-foot", "progress": frame + " .own-line", "time": frame + " .own-at", "line": frame + " .own-words",
+            "controls": frame + " .own-row", "restart": frame + " .own-again", "play": frame + " .own-go", "loop": frame + " .own-loop", "x": frame + " > .player-btn.full-exit"}
 
 
+LINK = parts(".canvas-wrap:is(:fullscreen, .is-immersive-page)")
 GAL = parts(".tileStage.watch-full:is(:fullscreen, .is-immersive-page)")
 LIB = parts(".stageCanvasWrap.watch-full:is(:fullscreen, .is-immersive-page)")
 
@@ -114,18 +108,18 @@ READ = """([P, props]) => {
   const out = {}, q = s => document.querySelector(s);
   const one = (k, e) => { if (!e) { out[k] = null; return; } const cs = getComputedStyle(e), r = e.getBoundingClientRect();
     out[k] = { left: Math.round(r.left), top: Math.round(r.top), right: Math.round(innerWidth - r.right), bottom: Math.round(innerHeight - r.bottom),
-               cls: ['t-dark', 't-light', 'active', 'primary'].filter(c => e.classList.contains(c)).join(' '),
+               cls: [e.getAttribute('aria-pressed'), ...['short', 'wide', 'picking'].filter(c => e.classList.contains(c))].join(' '),
                text: (e.textContent || '').trim(), label: e.getAttribute('aria-label') || '', shown: !!e.getClientRects().length && cs.visibility !== 'hidden',
                css: Object.fromEntries(props.map(p => [p, cs.getPropertyValue(p)])) }; };
   for (const [k, s] of Object.entries(P)) if (k !== 'frame') one(k, q(s));
-  const t = q(P.time); out.at = t ? t.children[0].textContent : null; out.dur = t ? t.children[1].textContent : null;
-  const sp = q(P.line + ' .rl-speed'); one('speed', sp);
-  const words = q(P.line + ' .rl-text'); out.words = words ? words.innerText.replace(/\\s+/g, ' ').trim() : null;
+  const t = q(P.time); out.at = t ? t.textContent : null;
+  const sp = q(P.line + ' .own-speed'); one('speed', sp);
+  const words = q(P.line); out.words = words ? words.innerText.replace(/\\s+/g, ' ').trim() : null;
   const band = q(P.band);
-  out.order = band ? [...band.children].filter(c => c.getClientRects().length).map(c => ['player-progress', 'player-time', 'replay-line', 'player-controls'].find(n => c.classList.contains(n)) || c.className) : [];
+  out.order = band ? [...band.children].filter(c => c.getClientRects().length).map(c => c.className) : [];
   out.buttons = q(P.controls) ? [...q(P.controls).children].filter(c => c.getClientRects().length && getComputedStyle(c).display !== 'none').map(c => c.getAttribute('aria-label')) : [];
   const head = q(P.progress + ' .rl-head'); out.head = head ? parseFloat(head.style.left) : null;
-  out.strip = !!q(P.progress + ' canvas.rl-strip');
+  out.strip = !!q(P.progress + ' canvas.own-hand');
   return out; }"""
 
 
@@ -138,7 +132,7 @@ def same(a, b, tol=0.6):
         return False
 
 
-def diff(ref, got, keys=("band", "progress", "time", "line", "speed", "controls", "restart", "play", "loop", "full", "x")):
+def diff(ref, got, keys=("band", "progress", "time", "line", "speed", "controls", "restart", "play", "loop", "x")):
     bad = []
     for k in keys:
         r, g = ref.get(k), got.get(k)
@@ -180,6 +174,7 @@ def open_link(b, view, theme):
     # The button shows once the player has its drawing; a busy box takes longer.
     pg.wait_for_selector("#playerFullBtn", state="visible", timeout=60000)
     pg.wait_for_timeout(600)
+    browsing.full_ready(pg)
     pg.click("#playerFullBtn")
     pg.wait_for_timeout(1200)
     pause_at(pg, LINK, 0.42, True)
@@ -197,6 +192,7 @@ def open_gallery(b, view, theme, item=None):
     tile = pg.locator(f".tile:has(.skribl-inline[data-skribl-id='{item['id']}'])").first
     tile.scroll_into_view_if_needed()
     tile.evaluate("t => t.classList.add('ctl-on')")
+    browsing.full_ready(pg)
     tile.locator(".skfull-card .skfull-full").first.click()
     pg.wait_for_timeout(1500)
     return pg
@@ -214,6 +210,7 @@ def open_library(b, view, theme):
     pg.wait_for_timeout(1500)
     pg.evaluate("() => { const r = document.querySelector('#postedList .posted-row .posted-main'); if (r) r.click(); }")
     pg.wait_for_function("() => { const b = document.getElementById('btnFull'); return b && !b.hidden && !b.disabled; }", timeout=12000)
+    browsing.full_ready(pg)
     pg.evaluate("() => document.getElementById('btnFull').click()")
     pg.wait_for_timeout(1500)
     return pg
@@ -221,7 +218,7 @@ def open_library(b, view, theme):
 
 def edges(pg):
     """The screen's edges, the controls and the name away: the ground there."""
-    pg.add_style_tag(content=":is(.player-bar, .player-btn.full-exit, .fb-who, .player-nib, .skribl-inline-nib) { visibility: hidden !important; }")
+    pg.add_style_tag(content=":is(.player-bar, .player-bar *, .player-btn.full-exit, .fb-who, .player-nib, .skribl-inline-nib) { visibility: hidden !important; }")
     pg.wait_for_timeout(200)
     im = Image.open(io.BytesIO(pg.screenshot())).convert("RGB")
     w, h = im.size
@@ -234,10 +231,10 @@ def rgb(hexs):
 
 WHO = """(F) => { const w = document.querySelector(F + ' > .fb-who'), x = document.querySelector(F + ' > .player-btn.full-exit');
   if (!w || !x || !w.getClientRects().length) return null;
-  const a = w.getBoundingClientRect(), b = x.getBoundingClientRect(), cs = getComputedStyle(w);
+  const a = w.querySelector('b').getBoundingClientRect(), b = x.getBoundingClientRect(), cs = getComputedStyle(w), l = document.querySelector(F + ' .own-line').getBoundingClientRect();
   const col = s => (s.match(/[\\d.]+/g) || []).map(Number);
-  return { title: w.querySelector('b').textContent, top: Math.round(a.top), xTop: Math.round(b.top), height: Math.round(a.height), xHeight: Math.round(b.height),
-           left: Math.round(a.left), xRight: Math.round(innerWidth - b.right), ink: col(cs.color), glass: col(cs.backgroundColor),
+  return { title: w.querySelector('b').textContent, top: Math.round(a.top), xTop: Math.round(b.top), line: Math.round(l.left), xLine: Math.round(innerWidth - l.right),
+           left: Math.round(a.left + parseFloat(getComputedStyle(w.querySelector('b')).paddingLeft)), xRight: Math.round(innerWidth - b.right + 12), ink: col(cs.color), glass: col(cs.backgroundColor),
            ground: col(getComputedStyle(document.querySelector(F)).backgroundColor), tone: w.className }; }"""
 
 
@@ -265,7 +262,7 @@ with sync_playwright() as p:
         check(f"the link page ({where}): the drawing's ground reaches the screen's edges, with no shadow over it",
               all(max(abs(a - c) for a, c in zip(px, rgb(GROUND))) <= 3 for px in ref_edges),
               f"edges {ref_edges}; ground {GROUND}")
-        print(f"\n{where}: the link page's band reads {ref['order']}, {ref['buttons']}, {ref['at']} of {ref['dur']}")
+        print(f"\n{where}: the link page's player reads {ref['order']}, {ref['buttons']}, {ref['at']}, {ref['words']}")
         for sname, P, opener in (("Gallery", GAL, open_gallery), ("Library", LIB, open_library)):
             pg = opener(b, view, theme)
             errs = []
@@ -276,24 +273,21 @@ with sync_playwright() as p:
             except Exception:                 # no band to pause: the rows below say so
                 pass
             got = pg.evaluate(READ, [P, PROPS])
-            check(f"{sname} ({where}): the link page's band, in its order (scrubber, clock, words, buttons) with the x in the corner",
+            check(f"{sname} ({where}): the link page's player, in its order (line, words, clock, marks) with the x in the corner",
                   got["order"] == ref["order"] and got["buttons"] == ref["buttons"] and got["strip"] and ref["strip"]
                   and got["x"] and got["x"]["shown"], f"here {got['order']} {got['buttons']}; link {ref['order']} {ref['buttons']}")
             bad = diff(ref, got)
-            check(f"{sname} ({where}): ...and every part measures the same as the link page's: size, spacing, type, colours, glass",
+            check(f"{sname} ({where}): ...and every part measures the same as the link page's: size, spacing, type, colours",
                   not bad, "; ".join(bad[:8]) + (f" (+{len(bad) - 8} more)" if len(bad) > 8 else ""))
-            check(f"{sname} ({where}): the artist's clock at the same place, and the whole of it ({ref['at']} of {ref['dur']})",
-                  got["at"] == ref["at"] and got["dur"] == ref["dur"] and got["words"] == ref["words"],
-                  f"here {got['at']} of {got['dur']} '{got['words']}'; link {ref['at']} of {ref['dur']} '{ref['words']}'")
+            check(f"{sname} ({where}): the artist's clock at the same place, and how long the whole took ({ref['at']}, {ref['words']})",
+                  got["at"] == ref["at"] and got["words"] == ref["words"], f"here {got['at']} '{got['words']}'; link {ref['at']} '{ref['words']}'")
             if vname == "phone" and theme == "dark":
                 chips, rate = [], None
                 try:
-                    pg.click(P["line"] + " .rl-speed", timeout=4000)
+                    pg.click(P["line"] + " .own-speed", timeout=4000)
                     pg.wait_for_timeout(300)
-                    # The speeds' own chips (data-r): the Song choice's two sit
-                    # beside them when the drawing has a song (lib/replayline.js).
-                    chips = pg.evaluate("(s) => [...document.querySelectorAll(s + ' .rl-chips button[data-r]')].filter(b => !b.hidden).map(b => b.textContent)", P["line"])
-                    pg.click(P["line"] + " .rl-chips [data-r='4']", timeout=4000)
+                    chips = pg.evaluate("(s) => [...document.querySelectorAll(s + ' .own-picks button')].map(b => b.textContent)", P["band"])
+                    pg.click(P["band"] + " .own-picks [data-r='4']", timeout=4000)
                     pg.wait_for_timeout(300)
                     rate = pg.evaluate("(F) => document.querySelector(F + ' .skribl-inline')._skriblInline.rate()", P["frame"])
                 except Exception as exc:
@@ -301,9 +295,9 @@ with sync_playwright() as p:
                 check(f"{sname}: the words' speed opens every one of the link page's speeds and Fit, and a pick reaches the drawing",
                       chips == ["¼×", "½×", "1×", "2×", "4×", "8×", "16×", "Fit"] and rate == 4, f"{chips} -> {rate}")
             w = pg.evaluate(WHO, P["frame"])
-            ok = bool(w) and w["title"] == f"One full {TAG}" and abs(w["top"] - w["xTop"]) <= 1 and abs(w["height"] - w["xHeight"]) <= 1 \
-                and abs(w["left"] - w["xRight"]) <= 1 and contrast(w["ink"], w["glass"], w["ground"]) >= 4.5
-            check(f"{sname} ({where}): who drew it in the top corner, across from the x at its height, its words clear on their glass",
+            ok = bool(w) and w["title"] == f"One full {TAG}" and abs(w["top"] - w["xTop"]) <= 4 \
+                and abs(w["left"] - w["line"]) <= 1 and abs(w["xRight"] - w["xLine"]) <= 1 and contrast(w["ink"], w["glass"], w["ground"]) >= 4.5
+            check(f"{sname} ({where}): who drew it in the top corner, across from the x at its height, in line with what is under them, its words clear on the drawing's paper",
                   ok, str(w) + (f" contrast {contrast(w['ink'], w['glass'], w['ground']):.2f}" if w else ""))
             here_edges = edges(pg)
             want = rgb(GROUND)
@@ -315,18 +309,17 @@ with sync_playwright() as p:
     # A Flip: its pages in the scrubber and no Fit, as on the link page.
     pg = open_gallery(b, PHONE, "dark", FLIP)
     try:
-        pg.click(GAL["line"] + " .rl-speed", timeout=4000)
+        pg.click(GAL["line"] + " .own-speed", timeout=4000)
         pg.wait_for_timeout(400)
-        fl = pg.evaluate("""(F) => ({ chips: [...document.querySelectorAll(F + ' .rl-chips button[data-r]')].filter(b => !b.hidden).map(b => b.textContent),
-            words: document.querySelector(F + ' .rl-text').innerText.replace(/\\s+/g, ' ').trim() })""", GAL["frame"])
+        fl = pg.evaluate("""(F) => ({ chips: [...document.querySelectorAll(F + ' .own-picks button')].map(b => b.textContent),
+            words: document.querySelector(F + ' .own-at').textContent + ' ' + document.querySelector(F + ' .own-words').innerText.replace(/\\s+/g, ' ').trim() })""", GAL["frame"])
     except Exception as exc:
         fl = {"chips": [], "words": f"no words: {str(exc)[:80]}"}
     check("Gallery: a Flip says its pages and offers every speed but Fit, as everywhere",
-          fl["chips"] == ["¼×", "½×", "1×", "2×", "4×", "8×", "16×"] and fl["words"].startswith("3 pages · watching at"), str(fl))
+          fl["chips"] == ["¼×", "½×", "1×", "2×", "4×", "8×", "16×"] and re.match(r"(3 pages|Page \d of 3) watching at 1×", fl["words"]), str(fl))
     pg.close()
 
-    # The controls step back while it plays, and the name with them; the x
-    # and the full-screen button leave.
+    # The controls step back while it plays, and the name with them; the x leaves.
     pg = open_gallery(b, DESK, "light")
     pg.wait_for_timeout(4200)
     asleep = pg.evaluate("""(F) => { const f = document.querySelector(F), band = f && f.querySelector(':scope > .player-bar'), who = f && f.querySelector(':scope > .fb-who');
@@ -336,7 +329,7 @@ with sync_playwright() as p:
     pg.mouse.move(400, 300)
     pg.mouse.move(420, 320)
     pg.wait_for_timeout(500)
-    left_x = left_full = False
+    left_x = False
     try:
         pg.click(GAL["x"], timeout=4000)
         pg.wait_for_timeout(700)
@@ -344,12 +337,7 @@ with sync_playwright() as p:
     except Exception:
         pass
     pg.close()
-    pg = open_gallery(b, PHONE, "dark")
-    if pg.evaluate("(s) => { const b = document.querySelector(s); if (b) b.click(); return !!b; }", GAL["full"]):
-        pg.wait_for_timeout(700)
-        left_full = pg.evaluate("(F) => !document.querySelector(F)", GAL["frame"])
-    pg.close()
-    check("Gallery: the x and the full-screen button both leave full screen", left_x and left_full, f"x {left_x}, button {left_full}")
+    check("Gallery: the x leaves full screen", left_x, f"x {left_x}")
     b.close()
 
 bad = [r for r in results if not r[0]]

@@ -83212,3 +83212,45 @@ TOOLS KEPT on `cal/lab-iphone-engine`: `harness/lab/sign` (the players, how they
 STALENESS, CHECKED: FUTURE 6br, 6bs, 6bt, 18b; START-HERE's rows and its module index (`awake.js`); INTEGRATION; DEVICE-CHECKLIST; harness/README; MISSION (248 quotes); NEXT-SESSION.md. #1683 and `cal/songs-in` each carry their own.
 BRANCHES. Merged, and the owner's to delete: `cal/screen-on`, `cal/laid-once`, and those the handoffs before this one name. KEPT: `cal/no-blank-picture` (until it is in), `cal/songs-in`, `cal/lab-iphone-engine`, `cal/the-pen`, `cal/blooby-blank`, `cal/speed-rigs`, `cal/lab-names`.
 
+
+## After v331 -- The quiet player, built (Jan 1, 7:57 PM on; THE OWNER, 8:35 PM, of the page to press: "I like the quiet player."; and at 8:38, to "press the real one first, or straight in when it's green?": "I'm the only user"; FUTURE.md 6bt)
+
+WHAT IT IS. A drawing that has the whole screen, from a post, a link, the Gallery, the Library, the Pad or Flip, has everything round it in ITS OWN INK, FLAT ON ITS OWN PAPER. No violet disc, no glass, no fog, no light behind a word: a purple paper with black lines has black words on purple, a photo of an evening sky has the sky's own cream. No two are alike, and none needs a shadow to be read by. The line is 2px and plain. Under a finger it opens, from the finger outward, into the movement of the hand that drew it, while everything else steps aside but the artist's clock; lifted, it is a plain line again.
+
+HOW IT WENT. The page first ("The quiet player", https://claude.ai/artifact/7euVw5xkRe3zpEM633XNFj: ten drawings one after the other, each to press, beside today's), pressed here and in the iPhone's engine and pictured on Apple's own iPhone before they saw it; given to them at about 8:25 PM. Ten minutes later, their yes. Then the real one, the same night.
+
+WHAT WAS LEFT TO SETTLE (6bt), AND HOW IT WAS:
+- NOTHING IS LOST. Play, again and again (a dot under it while it is on), from the start, sound (beside the x, only where there is some), every speed and Fit, what a song does at a speed, "Long pauses skipped", where you are, how long it took to draw, who drew it, Draw back at the end, and the way out. THE WAY OUT IS ONE NOW, the x at the top: the old band said it twice.
+- TODAY'S LINE, the drawing's shape in bars, is gone from the whole screen, and from nowhere else: a post's own line, Home's, the Pad's and the link page's under the drawing are as they were.
+- A FLIP is a dash for each of its pages. While it goes round it says "10 pages" and nothing runs along it (a number turning twelve times a second flickers); stopped, "Page 7 of 10". Opened, each dash is its own page's hand.
+- WHOSE INK: the drawing's commonest that can be read on its paper, a little deeper or paler if that is all it wants; a yellow on white gives way to the next one, and never goes to mud; where yellow is all there is, its color taken right down. On a photo or a painted sky, the picture's own light or dark, and a gap only round a word that would not read without one. 4.5:1 on what is PAINTED round every letter.
+- WHERE A LINE OF THE DRAWING RUNS UNDER A WORD, the word keeps it off: the letters again, 4px out, in the paper's color, with no blur in it. On bare paper there is nothing to see.
+- A LONG ONE: an hour's hand in 350px is a thicket, so each stretch of the line shows the seconds out of the middle of it that there is room for, and runs on into the next. Only those are worked out: two hours cost what two minutes do.
+- ONE PLACE MAKES THEM ALL: `lib/ownink.js`, WORN OVER THE BAND THAT WAS THERE. It reads that band and presses it, so nothing was wired twice, and where its two files can't be had the old band is there within a second, and works. (A page kept for no signal has them once they have been used once.)
+
+WHAT IT WEIGHS. 29.9 KB of script and 10.9 of style, 14 KB over the air, asked for in an idle moment once a page is whole, and in the Pad and Flip as a drawing plays; never in a first open (they are named on `lib/immersive.js`'s tag). Everybody's first open is lighter for it: `player.css` 4.3 KB less, and the link page, the Pad and Flip no longer bring `lib/smartfade.js` at all. Every ceiling stands where it stood.
+
+WHAT WAS FOUND BY LOOKING, AND BY NO ROW THAT WAS GREEN:
+- ON A FILM OF IT OPENING: the pale half beaded where its strokes met and came back darker than it left; loops with five sides; a jolt as it set out; wide swings cut off flat. So: what is to come is laid whole on a sheet of its own and put down pale; a finer curve; a spring with no bounce; a swing too wide bends.
+- ON A PHOTO, a gap round every word was a smudge. Cut now only where a word can't be read.
+- THE TIME rode 32px over the finger, under it. 56, the owner's own pick (P5).
+- A SIGNED DRAWING'S NAME WAS GONE, and its words with it: today's player lifts a name clear of its controls by measuring them, and the new one gave it nothing to measure.
+- AN EVENING over the whole screen was read before it had come, so its words were dark on night with a purple edge. Every layer of the screen is read now as it is painted; and while words come, by any way, everything makes room for them.
+- FROM HOME, where a card's drawing had ended already, Draw back stood on the drawing: what its host had measured for it, from the old band, was written on it.
+- THE FIRST TOUCH WAITED a tenth of a second on a slow phone while the hand's movement was worked out. It is worked out in an idle moment now; and a page held up as it opens goes on from where it was, and never jumps to catch up.
+- IN THE iPHONE'S ENGINE (its own suite there, on the real site, off the branch: `[webkit-own]` on the lab branch), two things no Chromium would say. A Safari gives the keys to no button that is pressed, so Escape shut the whole screen and not the speeds. And its files, asked for as the screen was wanted, took more than the second it waits for them on a slow machine: a first look on a weak signal would have been at the old player. They are there beforehand now.
+- PLAY STOOD HALF A PIXEL LOW: a 31px mark in 48. 32.
+- A PIECE OF MANY SITTINGS ("Drawn in 14 hr 52 min over 11 months") pushed its words onto the marks. They give way by degrees, beside the time at its widest: "watching at", then "Drawn in", then over how long; the number and the speed stay.
+- IN THE FLIP EDITOR the words over the finger said "0:00". They say the page.
+- BY THE WHOLE BATTERY, and by nothing run here: its files were named in an attribute called `data-ink`, which the blinking face's row of inks has had since Dec 30, so whatever asked the page for its inks was handed a script. `data-wears` now. A NEW NAME IS LOOKED FOR FIRST is a rule here already, for icons.
+- THE IN-POST PLAYER was 480 bytes over its ceiling for what had been left in its line for this. All of it came out again: the new player reads the words where they stand on the page.
+
+THE BREAKS: forty-five, each against the part that should see it. EIGHT WERE SEEN BY NOTHING at first, which is what they are for. One was a rule that did nothing but harm: a color was not to lose more than four tenths of itself when made deeper, and asked of every color the Pad has on a dozen papers it decided five times of 180, each time for the worse (a violet on sea blue made white); and the last resort itself could not be read on a few middling papers (3.75 to 1). The rule is gone, and the last resort goes as far as it has to. One was a second look nothing needed: gone. The rest were rows that looked beside the thing (a recolored line's dots, hidden under the playhead in the row's own example; a Flip's Fit, never opened to be seen; a line that went on being the quiet one's after it was left; and the one about beads, which had also read the tops of the words, on a drawing whose line never changes its thickness). All forty-five are red now.
+
+WHAT THE OLDER CHECKS ASKED IS ASKED STILL, of what is there now: verify_onefull (the Gallery's, the Library's and a link's are one), verify_watchfull, verify_fullfade, verify_viewedges, verify_gallery, verify_socialposts 18, verify_signed, verify_ways, verify_bloobread, verify_padrepeat, verify_player_isolation. verify_fullsmart is retired: what it asked of words on painted pixels is verify_ownink's, and the smart fade is a card's alone (verify_cardfade).
+
+FOR THE OWNER TO FIND THE DIFFERENCE AT A GLANCE: open any drawing on the whole screen. No violet buttons: everything round it is in its own ink.
+
+NOT TESTED HERE: a real iPhone on the real site. WAITS, AND IS THEIRS: a post's own small line on Home is today's still; it was never in this.
+
+ALONG THE WAY. Main's run after #1682 and the one after #1683 each had one row red, both a check's own and both of the kind the agreements name: verify_flipopen asked a task of the clock once (up to three times now, one good one being enough), and verify_musicsnap judged a glide's step without the length of the frame it was read in (mended by the recipe: green with the page held up, where the old row is red, and red on a real hop).

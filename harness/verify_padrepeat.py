@@ -14,7 +14,7 @@ WHAT IS ASKED, AND HOW IT IS READ
     painted at its middle (elementFromPoint), not its box. On a phone at the
     end of the bar instead (the owner's pick A on the Undo, reach and Repeat
     page), 8px past the bar's end and centred on it, the bar still a 44px
-    grab, inline and in full screen: in the line it needed two rows for most
+    grab: in the line it needed two rows for most
     drawings, and at 813 the words sat on the drawing. So the line is read
     with the longest words it held on one row before Repeat ("Drawn in 47 min
     · watching at Fit · 94×"): one row, full screen on it.
@@ -38,8 +38,8 @@ WHAT IS ASKED, AND HOW IT IS READ
   * A scrub back mid-play: the music plays on to the drawing's end. It
     counted the timer's ticks before and stopped early (editor_music.js
     drawingAt); with Repeat off as well as on.
-  * In full screen the band tones it as it tones its neighbours: the speed's
-    glass while off, a pressed full screen's light while on (computed paint).
+  * In full screen it is the quiet player's Loop (lib/ownink.js), one of the
+    row of marks: pressed there, this is what is on, with a dot under it.
   * Its glyph reads at 3:1 or more on what is behind it, on and off, light and
     dark, the pill and the line.
   * Posts are as they were: a link page and a post's box keep their own loop
@@ -266,10 +266,12 @@ with sync_playwright() as p:
         rows = [pg.evaluate(LINE_ROW, w) for w in (["47 min", "8×"], ["59 min", "16×"], ["47 min", "Fit · 94×"])]
         check("phone: ...so the line under the drawing keeps one row, full screen on it, up to 'Drawn in 47 min · watching at Fit · 94×', as before Repeat",
               all(r["h"] < 34 and r["onRow"] for r in rows), str(rows))
+        browsing.full_ready(pg)
         pg.evaluate("() => document.querySelector('#padLine .full-btn').click()"); pg.wait_for_timeout(900)
         e2 = pg.evaluate(BAR_END)
-        check("phone: in full screen, Repeat is at the bar's end in the band, painted, on the bar's row, 8px past it",
-              e2 and e2["painted"] and e2["gap"] == 8 and abs(e2["mid"]) <= 1 and not e2["inLine"], str(e2))
+        lp = pg.evaluate("() => { const l = document.querySelector('.own-loop'), g = document.querySelector('.own-go'), a = l.getBoundingClientRect(), z = g.getBoundingClientRect(), h = document.elementFromPoint(a.left + a.width / 2, a.top + a.height / 2); return { on: !!h && l.contains(h), size: [a.width, a.height], row: Math.abs(a.top + a.height / 2 - z.top - z.height / 2), after: a.left >= z.right - 1 }; }")
+        check("phone: in full screen it is once, in the row of marks after Play, big enough for a finger, and the bar's own is not drawn (lib/ownink.js)",
+              e2 and not e2["painted"] and not e2["inLine"] and lp["on"] and min(lp["size"]) >= 44 and lp["row"] <= 1 and lp["after"], f"{lp} {e2}")
         check("no page errors at the bar's end", not errs, "; ".join(errs[:2]))
         c.close()
 
@@ -374,24 +376,26 @@ with sync_playwright() as p:
             c.close()
 
     if part("band"):
-        print("\nREPEAT — in full screen, toned as its neighbours")
-        TONE = """() => { const q = (s) => document.querySelector('.watch-band ' + s);
-          const t = (e) => e ? { tone: e.classList.contains('t-dark') ? 'dark' : e.classList.contains('t-light') ? 'light' : '',
-                                 bg: getComputedStyle(e).backgroundColor, ink: getComputedStyle(e).color } : null;
-          return { smart: !!document.querySelector('.watch-band.is-smart'), rep: t(q('.rl-repeat')), speed: t(q('.rl-speed')), full: t(q('.full-btn')),
-                   pressed: q('.rl-repeat') && q('.rl-repeat').getAttribute('aria-pressed') }; }"""
+        print("\nREPEAT — in full screen, the quiet player's Loop")
+        # Since Jan 1 a full screen wears the quiet player (lib/ownink.js): Loop there presses the Pad's own Repeat and says what it says,
+        # lit by a dot under it, in the drawing's ink (verify_ownink holds its looks; here, that it is this Repeat).
+        LOOP = """() => { const l = document.querySelector('.own-loop'), r = document.querySelector('.watch-band .rl-repeat'), q = l.getBoundingClientRect();
+          return { rep: r.getAttribute('aria-pressed'), loop: l.getAttribute('aria-pressed'), name: l.getAttribute('aria-label'), dot: getComputedStyle(l, '::after').content, shown: r.getClientRects().length,
+                   on: !!document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2).closest('.own-loop') }; }"""
         for theme in ("light", "dark"):
             ctx = waits.instrument(b.new_context(color_scheme=theme, **PHONE))
             c, pg, errs = pad(b, ctx=ctx, song=None, rate="0.25")
             play(pg); pg.wait_for_timeout(300)
+            browsing.full_ready(pg)
             pg.evaluate("() => document.querySelector('#padLine .full-btn').click()"); pg.wait_for_timeout(1200)
-            off = pg.evaluate(TONE)
-            pg.evaluate("() => document.querySelector('.watch-band .rl-repeat').click()"); pg.wait_for_timeout(400)
-            on = pg.evaluate(TONE)
-            same = lambda x, y: bool(x and y and x["tone"] and x["tone"] == y["tone"] and x["bg"] == y["bg"] and x["ink"] == y["ink"])   # noqa: E731
-            check(f"{theme}: in full screen, Repeat wears the speed's glass while off and a pressed full screen's light while on",
-                  off["smart"] and same(off["rep"], off["speed"]) and on["pressed"] == "true" and same(on["rep"], on["full"]),
-                  f"off {off['rep']} beside the speed {off['speed']}; on {on['rep']} beside full screen {on['full']}")
+            off = pg.evaluate(LOOP)
+            pg.locator(".own-loop").click(); pg.wait_for_timeout(300)
+            on = pg.evaluate(LOOP)
+            pg.locator(".own-loop").click(); pg.wait_for_timeout(300)
+            again = pg.evaluate(LOOP)
+            check(f"{theme}: in full screen, Loop is the Pad's own Repeat: pressed there it is on, with a dot under it, and off again",
+                  [v["rep"] for v in (off, on, again)] == ["false", "true", "false"] and all(v["loop"] == v["rep"] and v["on"] and not v["shown"] for v in (off, on, again))
+                  and [v["dot"] == "none" for v in (off, on, again)] == [True, False, True], f"{off} {on} {again}")
             c.close()
 
     if part("ink"):
@@ -446,14 +450,11 @@ with sync_playwright() as p:
             # and Repeat is pressed in either.
             for label, opts, sel in (("desk pill", dict(DESK, device_scale_factor=2), "#padSpeed .rl-repeat"),
                                      ("desk pill, playing", dict(DESK, device_scale_factor=2), "#padSpeed .rl-repeat"),
-                                     ("desk line", dict(DESK, device_scale_factor=2), "#padLine .rl-repeat"),
-                                     ("full screen", dict(PHONE), ".watch-band .rl-repeat")):
+                                     ("desk line", dict(DESK, device_scale_factor=2), "#padLine .rl-repeat")):
                 ctx = waits.instrument(b.new_context(color_scheme=theme, **opts))
                 c, pg, errs = pad(b, ctx=ctx, song=None, rate="0.25")
                 if label != "desk pill":
                     play(pg); pg.wait_for_timeout(300)
-                if label == "full screen":
-                    pg.evaluate("() => document.querySelector('#padLine .full-btn').click()"); pg.wait_for_timeout(1200)
                 pg.mouse.move(2, 2)
                 r0 = pg.evaluate(_RECT, sel); a0 = _RImg.open(_rio.BytesIO(pg.screenshot())).convert("RGB")
                 pg.evaluate("(s) => document.querySelector(s).click()", sel); pg.wait_for_timeout(350)
@@ -467,7 +468,7 @@ with sync_playwright() as p:
         # first, the dark pill's 2.995 (--ui-hi on the lilac) read 3.0 and
         # passed here while CI's pixel read 2.83 and failed (main after #967).
         rest = {k: v for k, v in rings.items() if "playing" not in k}
-        check("Repeat, on, is outlined: its edge at least 3:1 against the same edge off, in the pill, the line and the full-screen band, light and dark",
+        check("Repeat, on, is outlined: its edge at least 3:1 against the same edge off, in the pill and the line, light and dark",
               all(v[1] == "true" and v[0] >= 3 for v in rest.values()), "; ".join(f"{k}: {v[0]:.3f}:1 ({v[1]})" for k, v in rest.items()))
         # ...and while it plays, light and dark: No dinge's pressed pill took
         # dark's from 3.20 to 2.53 under --ui-hi (#970), and light's read 2.88

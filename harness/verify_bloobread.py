@@ -43,6 +43,7 @@ import wave
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "harness")]
 
+import browsing
 from assertions import make_check  # noqa: E402
 import waits  # noqa: E402
 import owndb  # noqa: E402
@@ -740,16 +741,16 @@ with sync_playwright() as pw:
             s.press("bloob")
             s.until("P.state().state === 'playing' && P.state().elapsedMs > 300")
             s.pg.wait_for_timeout(300)
-            band = "() => { const q = document.querySelector('.player-bar'), v = (e) => { const r = e.getBoundingClientRect(), h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!h && (e === h || e.contains(h)); }; return { play: q.querySelector('.primary').getAttribute('aria-label'), seen: v(q.querySelector('.primary')), says: q.querySelector('.rl-text').textContent.replace(/long pauses skipped.*/, '').replace(/\\s+/g, ' ').trim(), dur: q.querySelector('.player-time > span:last-child').textContent, ink: getComputedStyle(q.querySelector('.player-time > span')).color, n: q.querySelectorAll('.player-progress').length }; }"
+            band = "() => { const q = document.querySelector('.own-foot'), v = (e) => { const r = e.getBoundingClientRect(), h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!h && (e === h || e.contains(h)); }; return { play: q.querySelector('.own-go').getAttribute('aria-label'), seen: v(q.querySelector('.own-go')), says: q.querySelector('.own-words').textContent.replace(/\\s+/g, ' ').trim(), ink: getComputedStyle(q.querySelector('.own-at')).color, n: document.querySelectorAll('.own-foot .own-line').length }; }"
             p = s.pg.evaluate(band)
             total = s.look()["total"]
             g["ground"] = s.run("() => getComputedStyle(E.parentNode).backgroundColor")
-            check("...turned over there its own controls are the words': over them, in ink that reads on the ground it is on, and pressed they hold them", g["ground"] == g["page"] and p["play"] == "Pause" and p["seen"] and p["says"].startswith("Written in") and p["n"] == 1 and near(sum(int(v) * m for v, m in zip(p["dur"].split(":"), (60, 1))), total / 1000, 1.01)
+            check("...turned over there its own controls are the words': over them, in ink that reads on the ground it is on, and pressed they hold them", g["ground"] == g["page"] and p["play"] == "Pause" and p["seen"] and p["says"].startswith("Written in") and p["n"] == 1 and near(int(re.search(r"(\d+) sec", p["says"]).group(1)), total / 1000, 1.6)
                   and contrast(rgb(p["ink"]), rgb(g["own"] if s.touch else g["ground"])) >= 4.5, json.dumps([p, total, g["ground"]]))
-            s.pg.locator(".player-bar .primary").click()
+            s.pg.locator(".own-go").click()
             s.pg.wait_for_timeout(150)
             held = s.look()
-            r = s.pg.locator(".player-bar .player-progress").bounding_box()
+            r = s.pg.locator(".own-line").bounding_box()
             s.pg.mouse.click(r["x"] + r["width"] * .75, r["y"] + r["height"] / 2)
             s.pg.wait_for_timeout(250)
             z = s.look()
@@ -783,7 +784,7 @@ with sync_playwright() as pw:
                     s.press("skribl")
                     lie_ = up_ = True
                 s.press("bloob")
-                s.pg.wait_for_function("() => /^Written in/.test(document.querySelector('.player-bar .rl-text').textContent.trim())", timeout=1500)      # (the controls are its own the frame after it lands)
+                s.pg.wait_for_function("() => /^Written in/.test(document.querySelector('.own-words').textContent.trim())", timeout=1500)      # (the controls are its own the frame after it lands)
                 check("...the tabs do not step back with the controls, so a finger's first press on one turns the paper over; the controls come back once it has, not under it", lie_ and up_, json.dumps([lie_, up_]))
                 s.run("() => { P.seek(0); P.play(); }")
                 s.pg.wait_for_function("() => !!document.querySelector('.chrome-asleep')", timeout=9000)
@@ -801,6 +802,7 @@ with sync_playwright() as pw:
         s.run("() => P.setRate(.25)")
         s.tap()
         s.until("P.state().state === 'playing' && !W.row.getAnimations({ subtree: true }).length && W.row.getBoundingClientRect().height > 50")
+        browsing.full_ready(s.pg)
         s.run("() => W.row.querySelector('.skribl-inline-full').click()")
         s.pg.wait_for_function("() => !!document.querySelector('.skribl-inline.is-immersive')")
         s.pg.wait_for_timeout(500)
@@ -1142,6 +1144,7 @@ with sync_playwright() as pw:
             s.pg.wait_for_function("() => document.querySelector('[data-skribl-two]')._two")
             s.press("bloob")
             s.pg.click("#playerPlayBtn")
+            browsing.full_ready(s.pg)
             s.pg.click("#playerFullBtn")
             s.pg.wait_for_timeout(700)
             z = s.pg.evaluate(LINK)

@@ -261,7 +261,9 @@
    *             it to the columns. The caller's code, so a surface that
    *             needs neither does not carry it.
    *   tip(f)    optional: the bubble's words instead of the clock
-   * Returns { paint(f), reset(), drag(surface, on) }.
+   * Returns { paint(f), reset(), drag(surface, on) }, and leaves the same on the bar
+   * (`_skScrub`, with the drawing's moments and what it was given; `_skHand`, what a drag
+   * on the drawing calls) for a full screen's own line to wear in its place (lib/ownink.js).
    *
    * A DOT IN EACH NEW COLOUR WHERE A LINE CHANGED IT (the owner, of the
    * desktop checks: "the scrubber shows nothing during the recolor part", and
@@ -425,8 +427,7 @@
     }
     function begin(e, f) {
       drag = { x: e.clientX, f: f, id: e.pointerId };
-      bar.classList.add('dragging');
-      o.start();
+      hold();
       move(e);
     }
     function move(e) {
@@ -440,9 +441,10 @@
     function finish(e) {
       if (!drag || (e && e.pointerId !== drag.id)) return;
       drag = null;
-      bar.classList.remove('dragging');
-      o.end();
+      gone();
     }
+    function hold() { bar.classList.add('dragging'); o.start(); }
+    function gone() { bar.classList.remove('dragging'); o.end(); }
     bar.addEventListener('pointerdown', function (e) {
       if (e.button > 0) return;
       try { bar.setPointerCapture(e.pointerId); } catch (_) {}
@@ -456,19 +458,19 @@
 
     function dragOn(surface, on) {
       var T = global.SkriblTapPause;
-      if (T && T.scratch) T.scratch(surface, {
+      if (T) T.scratch(surface, bar._skHand = {
         on: on, total: o.total, frac: o.frac,
-        start: function () { bar.classList.add('dragging'); o.start(); },
+        start: hold,
         // The clock rides LIFT over a finger or a pen, as on the bar; over
         // a mouse, just over the bar.
         seek: function (f, rt, e) {
           var r = bar.getBoundingClientRect();
           o.seek(f); paint(f); say(f, 1, r, !e || e.pointerType === 'mouse' ? 10 : r.top - e.clientY + LIFT, rt);
         },
-        end: function () { bar.classList.remove('dragging'); o.end(); }
+        end: gone
       });
     }
-    return { paint: paint, reset: function () { cols = null; }, drag: dragOn };
+    return bar._skScrub = { o: o, paint: paint, moments: moments, reset: function () { cols = null; }, drag: dragOn };
   }
 
   /* WHICH SITTING YOU ARE WATCHING (round four's A): "sitting 4 of 9" at the

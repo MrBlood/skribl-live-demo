@@ -1722,9 +1722,7 @@ if (padLine && playScrub && window.SkriblReplayLine) {
       wrap: canvasWrap, button: fullBtn, carry: [playScrub, barRepeat, padLine], fit: padFullFit,
       playing: () => playing, paused: () => playPaused,
       play: () => { if (!playing) playBtn.click(); }, pause: pausePlayback, resume: resumePlayback,
-      // The band's colours, read from the drawing; a photo is a picture of
-      // its own under this canvas, and keeps the scrim.
-      canvas: () => canvas,
+      canvas: () => canvas,   // what the whole screen's own ink is read off
       photo: () => !!(photoBgImg && photoBgImg.src && photoBgImg.style.display !== 'none'),
     });
   }
