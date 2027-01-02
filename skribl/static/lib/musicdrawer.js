@@ -976,8 +976,9 @@
     // copy sits on the card wherever the gutter is.
     function fwPlace() {
       if (!follow || !tlRoot) return;
-      var foot = headerFoot(), r = tlRoot.getBoundingClientRect();
-      var want = !!h.hasTrack() && tlRoot.offsetParent !== null && r.height > 0 && r.bottom < foot + 4;
+      // (With no song, or its drawer shut, there is nothing to follow, so nothing is asked of the page: it is asked on every scroll.)
+      var may = !!h.hasTrack() && !tlRoot.closest('[hidden]'), foot = may ? headerFoot() : 0, r = may && tlRoot.getBoundingClientRect();
+      var want = may && tlRoot.offsetParent !== null && r.height > 0 && r.bottom < foot + 4;
       if (want) {
         var card = tlRoot.closest('.media-card') || tlRoot.parentElement, c = card.getBoundingClientRect();
         var gutter = follow.getBoundingClientRect().left - (parseFloat(global.getComputedStyle(follow).left) || 0);

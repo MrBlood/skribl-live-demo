@@ -41,8 +41,10 @@
       var over = scrolled || (!doc.body.classList.contains('on-bloob') && a.bottom > b.top + 1 && a.top < b.bottom - 1 && a.right > b.left && a.left < b.right);
       header.classList.toggle('over-canvas', over);
       // The band's foot (styles.css, .header::before): a fixed strip from the
-      // screen's top to here, so it has to be told where "here" is.
-      doc.documentElement.style.setProperty('--header-foot', Math.round(a.bottom) + 'px');
+      // screen's top to here, so it has to be told where "here" is. On the
+      // header, whose foot it is, and not on the whole page: said there, every
+      // element on it had its style worked out again (Jan 1; FUTURE.md 18b).
+      header.style.setProperty('--header-foot', Math.round(a.bottom) + 'px');
     }
     function later() {
       if (queued) return;

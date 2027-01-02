@@ -350,6 +350,14 @@ with sync_playwright() as pw:
     check("ink that is in no take is still pictured as one begins over it, kept in the save and the file, and there through a replay",
           got["n"] > 0 and got["held"] and got["auto"] and got["file"] and got["dot"] == 255 and still > 100, f"{got}, after a replay {still}")
     c.close()
+    # (No door says only this today. It is asked all the same: a picture too many costs a moment, and one too few is somebody's ink.)
+    c, q, errs = page(b)
+    q.evaluate("() => { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, canvas.width, canvas.height); hasContent = true; unrecordedInk = false; preRecordSnapshot = null; recordBtn.hidden = false; recordBtn.click(); }")
+    q.wait_for_timeout(200)
+    line(q)
+    got = q.evaluate(CARRIES)
+    check("ink on the canvas that only 'there is something here' knows of is pictured too", got["n"] > 0 and got["held"] and got["dot"] == 255, str(got))
+    c.close()
     for how in ("as it came back", "while it was added to"):
         c, q, redo = old_save(b, lambda w, h: png(w, h, True), undone=False)
         if how != "as it came back":

@@ -90,32 +90,50 @@
     return p;
   }
 
-  function place(group) {
-    if (!group) return;
-    var pill = pillOf(group, false);
-    if (!pill) return;
-    var btn = selected(group);
-    var g = group.getBoundingClientRect();
-    var b = btn ? btn.getBoundingClientRect() : null;
+  /* ASKED TOGETHER, AND THEN WRITTEN TOGETHER (Jan 1; FUTURE.md 18b). A size
+   * read just after something was written has the whole page laid out there and
+   * then, and forty tracks that each read and wrote did that thirty times as an
+   * editor opened. So every size wanted is read first, for all the tracks there
+   * are to place, and only then is anything written; and a track inside
+   * something `hidden` is asked nothing at all: it has no size, and the
+   * ResizeObserver says when it has one. (Unless its pill is placed: a tray
+   * that fades away says `hidden` as it begins to, styles.css, and is seen
+   * until it has gone.) */
+  function shown(group) { return group.hasAttribute('data-pill') || !group.closest('[hidden]'); }
+
+  // Where a group's pill goes, read off the page: null with no pill, and `of` alone where it is to stand down.
+  function ask(group) {
+    var pill = group && pillOf(group, false);
+    if (!pill) return null;
+    var btn = shown(group) && selected(group);
+    var g = btn && group.getBoundingClientRect();
+    var b = btn && btn.getBoundingClientRect();
     // No layout yet, or nothing selected (the loop view's free state): the
     // pill stands down rather than parking at a wrong position it would then
     // slide across the control from, and the CSS fallback paints any choice.
-    if (!b || !b.width || !g.width) { group.removeAttribute('data-pill'); return; }
+    if (!b || !b.width || !g.width) return { of: group };
     var s = (group.offsetWidth && Math.abs(g.width - group.offsetWidth) > 1) ? g.width / group.offsetWidth : 1;
     var x = (b.left - g.left) / s - group.clientLeft - (parseFloat(getComputedStyle(pill).left) || 0);
-    var w = b.width / s;
-    x = Math.round(x * 100) / 100;
-    w = Math.round(w * 100) / 100;
-    var first = !group.hasAttribute('data-pill');
-    if (first) pill.style.transition = 'none';
-    if (pill.__x !== x) { pill.style.transform = 'translateX(' + x + 'px)'; pill.__x = x; }
-    if (pill.__w !== w) { pill.style.width = w + 'px'; pill.__w = w; }
-    if (first) {
-      group.setAttribute('data-pill', '');   // the CSS fallback stands down
-      void pill.offsetWidth;                 // ...at the position just written, not sliding to it
-      pill.style.transition = '';
-    }
+    return { of: group, pill: pill, x: Math.round(x * 100) / 100, w: Math.round(b.width / s * 100) / 100, first: !group.hasAttribute('data-pill') };
   }
+
+  function put(asked) {
+    var first = [];
+    asked.forEach(function (a) {
+      if (!a) return;
+      if (!a.pill) { if (a.of.hasAttribute('data-pill')) a.of.removeAttribute('data-pill'); return; }
+      var pill = a.pill;
+      if (a.first) pill.style.transition = 'none';
+      if (pill.__x !== a.x) { pill.style.transform = 'translateX(' + a.x + 'px)'; pill.__x = a.x; }
+      if (pill.__w !== a.w) { pill.style.width = a.w + 'px'; pill.__w = a.w; }
+      if (a.first) { a.of.setAttribute('data-pill', ''); first.push(pill); }   // the CSS fallback stands down
+    });
+    if (!first.length) return;
+    void first[0].offsetWidth;             // ...each at the position just written, not sliding to it: one reading does for all
+    first.forEach(function (pill) { pill.style.transition = ''; });
+  }
+
+  function place(group) { put([ask(group)]); }
 
   /* THE CHOSEN WORD'S ROOM (the owner's "All yes" to Four Looks' 11 A, Nov
    * 22). The chosen option's word is a step bolder (styles.css,
@@ -129,24 +147,53 @@
    * without moving the picture. Asked again whenever the pill is, so a sheet
    * that opens, a turned phone or a changed label is read afresh. */
   var PICTURE = 'svg, img, canvas, video, i';
-  function words(group) {
-    var kids = group.children;
-    for (var i = 0; i < kids.length; i++) {
-      var b = kids[i];
-      if (b.tagName !== 'BUTTON') continue;
-      var w = b.querySelector(PICTURE) ? '' : (b.innerText || b.textContent || '').replace(/\s+/g, ' ').trim();
-      if (w) { if (b.getAttribute('data-bold') !== w) b.setAttribute('data-bold', w); }
-      else if (b.hasAttribute('data-bold')) b.removeAttribute('data-bold');
-    }
+  // (Inside something hidden innerText is textContent anyway, by its own definition, and asking for it still has the page's styles worked out.)
+  function said(group) {
+    var lit = shown(group);
+    return [].filter.call(group.children, function (b) { return b.tagName === 'BUTTON'; }).map(function (b) {
+      return [b, b.querySelector(PICTURE) ? '' : ((lit && b.innerText) || b.textContent || '').replace(/\s+/g, ' ').trim()];
+    });
   }
+  function say(rows) {
+    rows.forEach(function (r) {
+      if (r[1]) { if (r[0].getAttribute('data-bold') !== r[1]) r[0].setAttribute('data-bold', r[1]); }
+      else if (r[0].hasAttribute('data-bold')) r[0].removeAttribute('data-bold');
+    });
+  }
+  function words(group) { say(said(group)); }
+
+  // Every track there is to settle, at once: their words read, then written; their pills asked about, then put.
+  function settle(groups) {
+    groups.map(said).forEach(say);
+    put(groups.map(ask));
+  }
+
+  // ...and a moment later, all that asked in the meantime together (before anything is painted).
+  var due = [];
+  function soon(group) {
+    if (due.indexOf(group) < 0 && due.push(group) === 1) Promise.resolve().then(function () { var gs = due; due = []; settle(gs); });
+  }
+
+  // One of each for all the tracks on the page, where every track had its own.
+  var all = [], fresh = [];
+  var ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(function (rows) {
+    var gs = [];
+    rows.forEach(function (r) {
+      var g = r.target.__segTracked ? r.target : r.target.parentNode;
+      if (g && g.__segTracked && gs.indexOf(g) < 0) gs.push(g);
+    });
+    settle(gs);
+  }) : null;
+  function everyOne() { settle(all.filter(function (g) { return g.isConnected; })); }
+  global.addEventListener('resize', everyOne);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(everyOne);
 
   function track(group) {
     if (!group || group.__segTracked) return;
     group.__segTracked = true;
     pillOf(group, true);
 
-    var reflow = function () { words(group); place(group); };
-    var ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(reflow) : null;
+    all.push(group);
     var watch = function (el) { if (ro && el && el.tagName === 'BUTTON' && el.parentNode === group) ro.observe(el); };
     if (ro) {
       ro.observe(group);
@@ -155,21 +202,21 @@
     if (typeof MutationObserver !== 'undefined') {
       new MutationObserver(function (muts) {
         for (var i = 0; i < muts.length; i++) [].forEach.call(muts[i].addedNodes || [], watch);
-        reflow();
+        soon(group);
       }).observe(group, {
         subtree: true, childList: true, characterData: true, attributes: true,
         attributeFilter: ['class', 'hidden', 'aria-pressed', 'aria-selected']
       });
     }
-    global.addEventListener('resize', reflow);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(reflow);
 
     // Two frames, not one: the first lands before the browser has laid out a
     // sheet revealed in the same tick, which is exactly the case that failed.
-    reflow();
-    global.requestAnimationFrame(function () {
-      reflow();
-      global.requestAnimationFrame(reflow);
+    soon(group);
+    if (fresh.push(group) === 1) global.requestAnimationFrame(function () {
+      var gs = fresh;
+      fresh = [];
+      settle(gs);
+      global.requestAnimationFrame(function () { settle(gs); });
     });
   }
 

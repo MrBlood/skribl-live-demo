@@ -83117,6 +83117,27 @@ LEARNED.
 - AN OBJECT NOBODY HOLDS IS THROWN AWAY in Apple's engine and made again as it is asked for, and what a rig had put on it goes with it: two pages had "asked for nothing", and had.
 - ASK WHAT A LINE OF ONE'S OWN RECORD RESTS ON. "WebKit carries over only that there was a tap" was written from the name of a function; read, it does that for a page opened again and for no other.
 
+## After v331 -- An editor laid out fewer times as it opens (Jan 1, 5 PM on; the owner's list, 2: "A faster open every day"; FUTURE.md 18b)
+
+WHAT SOMEBODY HAS OF IT: the Pad and Flip are ready sooner, every time they are opened, and nothing looks any different. On this box with its processor slowed four times, main and this asked in turns, three times each: the Pad ready in 1.17 s where it was 1.33, Flip in 1.49 where it was 1.67. An eighth and a tenth. (The paper itself shows no sooner, and the pen was there with it already: "The pen is there as soon as the paper is".)
+
+WHAT WAS WRONG, in one sentence: small files asked the page how big something was just after something else had been written, and each asking has the browser work the whole page out again there and then. Seventy times as the Pad opened and 121 as Flip did.
+
+WHAT COST THE MOST WAS IN NO LIST, and was found by asking Chrome what had been written just before each dear one (its timeline's own "invalidation tracking"):
+- A NUMBER WRITTEN ON THE WHOLE PAGE HAS EVERY STYLE ON IT WORKED OUT AGAIN. Two were: where the header ends, which only the strip over the header reads, and where the bar's top is, which only a bar that scrolls sideways needs, on the smallest phones. Both as the page opened AND AT EVERY SCROLL OF IT. The first is the header's own now, in the editors, the Library and the Gallery; the second is said only where it is needed.
+- TODAY'S DATE. "Skribl · Jan 1 5:12 PM", the name a drawing would have, was written into a field nobody sees until its drawer opens: a browser's first word for a date is 50 ms of a slow phone. It is written as the drawer opens, and so says that minute and not the one the page was opened in.
+- THE STYLE OF TWO HUNDRED BUTTONS IN DRAWERS THAT ARE SHUT, one at a time, to put each one's word in the middle. Those wait until the page is idle; a drawer opened before then has its own done before it is painted.
+- FORTY PILLS, each read and written by itself with an observer and a listener of its own. All are read, then all are written, with one of each.
+- A music timeline asked its height seven times in a drawer that was shut; where the header ends was asked for a song nobody had added, at every scroll too; a drop that is not there was asked about its gap.
+
+FOUND BESIDE IT, AND MENDED: on the smallest phones, where the bar scrolls sideways, Flip's trays hung 54px over the bar and not 8, until the page was first scrolled (live since the bar did that). The bar's top was noted before the page had come to rest. It is noted again as the bar is pressed.
+
+CHECKED. `verify_laidonce`, 21 rows, none of them about a clock: who asked, off Chrome's own timeline; what is written on `<html>`; the words in a shut drawer, with the page idle and with it never idle; each pill from its first frame; the date. Thirteen breaks, each red. (One was green at first: a pill placed for the first time on a track already in sight. It has a row now.)
+
+LEARNED.
+- THE ONE WHO PAYS IS NOT THE ONE WHO SPENT. `paperpick.js` had been named the dearest for a day. It only reads one offset; what it paid for had been written by somebody else a moment before. Ask what was written, not who read.
+- A TRAY THAT FADES AWAY SAYS `hidden` AS IT BEGINS TO, and is seen until it has gone: "inside something hidden" is not "not to be seen" (`lib/segslider.js` shown).
+
 ## After v331 -- A drawing begun on blank paper carries no picture of it (Jan 1, 5:30 PM on; FUTURE 18b, a faster open; nothing anybody sees differently)
 
 WHAT IT WAS. As a take begins the Pad keeps a picture of whatever is on the canvas, so that a replay can start from it (`app.js` `beginRecording`, `preRecordSnapshot`). That is for ink in no take, which hardly happens since a first line began to record by itself; and it was taken of blank paper too, every time. MEASURED, on a page the size of the owner's phone, the processor slowed four times, five turns each way with main: pressing down for the first line took 162 ms and takes 72 (a desk, 175 and 68); that line's drawing, as it is saved and as it is posted, was 132,474 characters and is 1,521, the other 130,954 a picture of nothing. Every autosave wrote it again, every post sent it, and whoever watched one unpacked it, 1,593 by 2,832 dots and 18 MB of a phone's memory, before a replay could begin.
@@ -83127,6 +83148,6 @@ THE WAY INK COULD HAVE BEEN LOST, found by following every road to that line, be
 
 PAD AND FLIP: Flip never had it.
 
-CHECKED. `verify_emptytake`, five rows more: a line, a shape, words and watercolor, on a desk and a phone, carry no picture and have none made as they begin; ink from an older save is pictured and is there through a replay; an older drawing's own, undone to nothing, as it came back and while it was being added to. Six breaks, each red. AND A COPY THAT CRIES OUT: with a line put in that throws if a take ever begins with ink on the canvas and no picture of it, thirty-four suites that draw were run, and it was not heard once. (`verify_takeback` was red there, and rightly: one row had leaned on blank paper's own picture to ask about a slow phone. It asks an older drawing now.)
+CHECKED. `verify_emptytake`, six rows more: a line, a shape, words and watercolor, on a desk and a phone, carry no picture and have none made as they begin; ink from an older save is pictured and is there through a replay; an older drawing's own, undone to nothing, as it came back and while it was being added to. Six breaks, each red. (One was green at first: with "is there anything here?" left out of what is asked, nothing noticed, since no door says only that today. It is asked all the same, and has the sixth row.) AND A COPY THAT CRIES OUT: with a line put in that throws if a take ever begins with ink on the canvas and no picture of it, thirty-four suites that draw were run, and it was not heard once. Two went red there, and rightly: a row of `verify_takeback` and two of `verify_ux` had leaned on blank paper's own picture to ask about a slow phone and about the music's start. They ask an older drawing now.
 
 LEFT, and small: the drawings from before still carry theirs (FUTURE 18b says what could be done as one is handed over).
