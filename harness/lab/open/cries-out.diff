@@ -1,0 +1,12 @@
+diff --git a/skribl/static/app.js b/skribl/static/app.js
+index e780c677..1c0d55be 100644
+--- a/skribl/static/app.js
++++ b/skribl/static/app.js
+@@ -1824,6 +1824,7 @@ function beginRecording(continueTake) {
+     // or a replay could begin. (A base that is there is asked too: undone to
+     // nothing, a draft's own can still be on the canvas, with no content said.)
+     preRecordSnapshot = hasContent || unrecordedInk || preRecordSnapshot ? drawingPixels().toDataURL() : null;
++    if (!preRecordSnapshot) { const d = ctx.getImageData(0, 0, canvas.width, canvas.height).data; let k = 3; while (k < d.length && !d[k]) k += 4; if (k < d.length) { const w = new Error('CANARY: ink on the canvas and no picture of it'); console.error(w.message, w.stack); setTimeout(() => { throw w; }); fetch('/__canary__').catch(() => {}); } }
+     unrecordedInk = false;
+     strokes = []; strokeGroups = []; recolors = [];   // their lines are base now
+     if (musicFollow) musicFollow = { ...musicFollow, marks: null };   // ...the ones put somewhere in its song too
