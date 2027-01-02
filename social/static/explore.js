@@ -117,8 +117,8 @@
       function end() { clearTimeout(t); swap.removeEventListener('transitionend', on); done(); }
       function on(e) { if (e.target === swap && e.propertyName === 'opacity') end(); }
       swap.addEventListener('transitionend', on);
-      t = setTimeout(end, 260);
       swap.classList.add('is-out');
+      requestAnimationFrame(function () { t = setTimeout(end, 260); });      // (from the fade's own first frame: a slow phone may be late with it)
     });
   }
   function putBack() {

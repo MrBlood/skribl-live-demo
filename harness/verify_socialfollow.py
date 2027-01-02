@@ -692,6 +692,19 @@ CFRAMES = r"""([ms]) => { window.__cf = []; const c = document.querySelector('[d
     if (performance.now() - t0 < ms) requestAnimationFrame(step); };
   requestAnimationFrame(step); }"""
 
+# A phone that is late with the first frame of every fade on the site (its processor held for a fifth of a second as the fade is asked for), and
+# how much of what was faded could still be seen each time something in it was changed.
+LATE = r"""(() => { window.__late = []; const of = '.fo-counts, .gal-swap, .prof-swap, .prof-body, .feed-swap';
+  new MutationObserver((all) => all.forEach((m) => {
+    if (m.type === 'attributes') {
+      const t = performance.now(), now = m.target.matches(of) && m.target.classList.contains('is-out'), was = (m.oldValue || '').split(/\s+/).includes('is-out');
+      if (now && !was) while (performance.now() - t < 190);
+      return;
+    }
+    const e = m.target.closest && m.target.closest(of);
+    if (e && e.classList.contains('is-out')) window.__late.push([e.classList[0], +getComputedStyle(e).opacity]);
+  })).observe(document, { subtree: true, childList: true, attributes: true, attributeOldValue: true, attributeFilter: ['class'] }); })()"""
+
 # Every animation frame for `ms` from now: Home's pill's tint, the posts'
 # opacity, which posts are there, and where the page is scrolled.
 # BY THE FRAME'S OWN TIME (what requestAnimationFrame hands over), as the lists'
@@ -1686,6 +1699,22 @@ with sync_playwright() as p:
             check("under Reduce Motion the counts change the same way, a fade, which moves nothing",
                   all(counted[t][0]["ok"] and counted[t][1]["ok"] for t in ("light reduced", "dark reduced")),
                   json.dumps({t: counted[t] for t in ("light reduced", "dark reduced")}))
+            # ON A PHONE LATE WITH A FADE'S FIRST FRAME (main, Jan 2: once, on a busy runner). What fades to be changed is changed once it can't be seen; the net
+            # under each fade, for one that never ends, was 260 ms from the tap, and a fade of 140 begun an eighth of a second late was cut off by it.
+            make_post(uma, "One to fade.", seed=3)
+            follow(tom, "uma", False)
+            late = {}
+            ctx, pg = browser_as(b, tom, init=LATE)
+            for what, page, at in (("a profile's counts", "/@uma", ".fo-btn"), ("a profile's tab", "/@uma", ".prof-tab:not([aria-current])"),
+                                   ("a profile's posts", "/@uma", "[data-prof-sort] button[aria-pressed=false]"), ("Home's posts", "/", "[data-home-pill] button[aria-pressed=false]"),
+                                   ("the Gallery's tiles", "/explore", "[data-gal-pick] button[aria-pressed=false]")):
+                go(pg, page, wait=400)
+                pg.locator(at).first.tap()
+                pg.wait_for_timeout(1400)
+                late[what] = pg.evaluate("() => window.__late")
+            close_ctx(ctx, pg)
+            check("on a phone late with a fade's first frame, what fades to be changed (a profile's counts, its tabs, its posts' order, Home's posts, the Gallery's tiles) is changed once it can't be seen all the same",
+                  all(v and all(o <= 0.02 for _, o in v) for v in late.values()), json.dumps(late))
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(6, exc)
 
