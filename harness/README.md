@@ -2478,7 +2478,10 @@ stays a sleep.
   arrows on the row where a way is picked. WIND_ONLY=<n>[,<m>]. And `verify_pen.py`,
   the pen: where its tip is at every frame, read off the canvas as it is painted,
   which is where the ink ends and nowhere else; that nothing written is ever
-  unwritten; and how long it takes, a word or a letter home. PEN_ONLY=<n>[,<m>]. (To LOOK at a way, and to show it: `harness/tools/wayfilm.py`, a film of it
+  unwritten; and how long it takes, a word or a letter home. PEN_ONLY=<n>[,<m>]. And
+  `verify_lamp.py`, the lamp: how its light goes out, read off bare paper from the middle
+  to a corner; that the words and the name read on ten kinds of paper; and, with the whole
+  screen, that no edge of the paper is seen in it. LAMP_ONLY=<n>[,<m>]. (To LOOK at a way, and to show it: `harness/tools/wayfilm.py`, a film of it
   on a practice Blooby in the owner's phone's own frame; and to ask Apple's engine from a session's own
   branch, `harness/tools/ask-webkit.yml`, which says how.) And where it stands, `verify_nameplace.py`:
   the corner it is given and the place it is slid to, with a real finger, a

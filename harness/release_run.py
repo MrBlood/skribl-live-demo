@@ -359,6 +359,7 @@ BATCHES = [
     ["verify_tide.py"],                    # measures -- the same: how far up a paper the water stands at each moment of a flight
     ["verify_still.py"],                   # measures -- the same: how far out the rings are at each moment of a flight
     ["verify_wind.py"],                    # measures -- the same: which way the threads go, and how far, between two moments of a flight
+    ["verify_lamp.py"],                    # measures -- the same: how far a light has gone out at every frame of a flight
     ["verify_pen.py"],                     # measures -- the same: where a nib is at every frame of a flight, and how light it is
     ["verify_told.py"],                    # in process, a database of its own, and in a browser
     ["verify_bloobyhelp.py"],              # in process, a database of its own, and in a browser

@@ -8884,9 +8884,16 @@ and is gone with the last. Touched again all of them go at once, and the drawing
 there. It is the quiet one, and meant to be: it is no bigger than a pen beside its
 own writing, and goes nowhere that has nothing to be written on it. As a drawing is
 signed the pen is seen for a moment where it would begin.
+THE LAMP (`lib/lamp.js`): a light comes on behind the paper, as on a table for tracing,
+and goes out from the middle to the edges; the drawing is faint in it, and the words write
+themselves over the drawing. It stays on while they are up; touched again it goes down, and
+they with it. The light is the paper's own: a light paper's is lighter, and a little warm by
+its corners; a dark one's is its own colour, or Blooby's violet where it has none, and never
+so much that a word is hard to read; and a photo is a slide on that table, in its own colours.
+With the whole screen it is one light behind all of it, with no edge of the paper to be seen.
 
 Checks: `verify_signed.py`, `verify_ways.py` for the ways and the Post sheet,
-`verify_tide.py` for the tide, `verify_still.py` for still water, `verify_wind.py` for the wind and the row's arrows, `verify_pen.py` for the pen, `verify_nameplace.py` for where it stands, and `verify_signing.py` for the signing
+`verify_tide.py` for the tide, `verify_still.py` for still water, `verify_wind.py` for the wind and the row's arrows, `verify_pen.py` for the pen, `verify_lamp.py` for the lamp, `verify_nameplace.py` for where it stands, and `verify_signing.py` for the signing
 and the first one met. Skribl's side of it: docs/INTEGRATION.md, "Their maker's
 name, in place of the tabs".
 

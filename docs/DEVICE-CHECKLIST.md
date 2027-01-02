@@ -1243,3 +1243,11 @@ Something longer than your Auto-Lock (Settings → Display & Brightness), which 
 - [ ] Home: a draw-back at rest is as crisp as it is after you play it.
 - [ ] One of yours from before, the first time you come to it: soft for a second or two, then crisp. Come back: crisp from the start.
 - [ ] Draw back on somebody, Done, Post → crisp on Home at once.
+
+## The lamp (Jan 2)
+
+- [ ] A drawing with words, on the Post sheet: Appear → slide the row to its end → Lamp. A light comes on behind the picture as you press it, and the words are written on it.
+- [ ] Post it, wait for your name, and touch it: the light goes out from the middle, the drawing is faint in it, and the words come over it. Touch it again: the light goes down, and the drawing is there.
+- [ ] On a dark paper, and on a photo: the light is violet behind the one, and the other is lit like a slide.
+- [ ] In full screen: one light to the edges of the glass, and no edge of the paper in it. Turn the phone on its side with the words up.
+- [ ] Look for rings in it, on a dark paper, in a dark room: a light that goes from one shade to the next should not have steps.

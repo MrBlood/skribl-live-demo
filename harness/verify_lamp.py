@@ -102,7 +102,7 @@ with sync_playwright() as pw:
         # When each place had come a third of its way; and the most any of them went in three frames.
         when = [next(k for k, v in enumerate(lit) if abs(v[n] - lit[0][n]) >= abs(lit[-1][n] - lit[0][n]) / 3 and abs(v[n] - lit[0][n]) > 1) for n in range(3)]
         steps = max(abs(p - q) for a, c in zip(lit, lit[1:]) for p, q in zip(a, c))
-        check("the light goes out from the middle: by the middle first and the corner last, with no edge to it, and never a jump", when == sorted(when) and when[0] < when[2] and max(soft) < 7 and steps < 16, json.dumps([when, round(max(soft), 1), round(steps, 1)]))
+        check("the light goes out from the middle: by the middle first and the corner last, with no edge to it, and never a jump; and it and the words are three seconds and a little", when == sorted(when) and when[0] < when[2] and max(soft) < 7 and steps < 16 and 62 <= len(lit) <= 70, json.dumps([when, round(max(soft), 1), round(steps, 1), len(lit)]))
         mid, corner = dot(end, .5, .2), dot(end, .985, .03)
         check("...on light paper it is the paper's own, lighter in the middle, and a little warm by its corners", min(mid) > 240 and corner[0] - corner[2] > 40 and corner[0] > 236, json.dumps([mid, corner]))
         first = next(k for k, v in enumerate(wrote) if k > 12 and v > wrote[12] + .8)
@@ -111,12 +111,21 @@ with sync_playwright() as pw:
         # (one of the house's own lines, where no word is)
         line_ = [min((dot(im, .2, .76 + k * .002) for k in range(16)), key=grey) for im in (was, end)] + [dot(end, .2, .72)]
         check("...the drawing is faint in it, and still there", contrast(line_[0], dot(was, .2, .72)) > 10 and 1.12 < contrast(line_[1], line_[2]) < 1.9, json.dumps([line_, round(contrast(line_[1], line_[2]), 2)]))
+        z = [shade(there, end)]
+        s.close()
+        # (A browser that is itself at that scale: one told to imitate it rounds the edge of every letter another way.)
+        fine, own = at_scale(pw, 2, rows.engine)
+        s = See(fine, **own).page(A).end()
+        s.press("bloob")
+        s.pg.wait_for_timeout(300)
+        there = s.shot()
         s.press("skribl")
         held(s, 3180)
-        dips = landing(s, there, 60)
+        dips = landing(s, there, 36)
         s.pg.wait_for_timeout(300)
-        z = [dips, unlike(there, s.shot()), s.run("() => E.querySelectorAll('.skribl-words-trace').length"), shade(there, end)]
+        z = [dips, unlike(there, s.shot()), s.run("() => E.querySelectorAll('.skribl-words-trace').length"), *z]
         s.close()
+        fine.close()
         check("it lands on the words themselves, the light still on, and nothing goes out or lights up as it does", max(dips) < (.15 if mine else 1.2) and z[1] < .05 and z[2] == 1 and z[3] < .1, json.dumps(z))
 
     @part(2)
@@ -188,7 +197,8 @@ with sync_playwright() as pw:
         s.lands("skribl")
         s.pg.wait_for_timeout(300)
         z = [so_far, n * 48, unlike(was, s.shot())]
-        check("touched while it writes, all of it goes down with the light, in under a second, and the drawing is as it was", so_far > 8 and 200 < z[1] < 1000 and z[2] < .05, json.dumps(z))
+        # (the words have gone before the drawing is back in its own ink: how little there was of either, at the least)
+        check("touched while it writes, all of it goes down with the light, in under a second, and the drawing is as it was", so_far > 8 and 200 < z[1] < 1000 and z[2] < .05 and min(inks) < .2 * so_far and all(q < p + .6 for p, q in zip(inks[:5], inks[1:5])), json.dumps([z, inks]))
         held(s, 1500)
         far = s.run("() => S[S.length - 1][1]")
         s.press()

@@ -441,7 +441,7 @@ with sync_playwright() as pw:
                 return Image.open(io.BytesIO(s.pg.locator(sel).screenshot())).convert("RGB")
             tiles = {k: light(pic(f'#postComes [data-comes="{k}"] .post-comes-pic')) for k in ("ink", "evening")}      # (each other way's own is its own suite's)
             on_ = s.pg.evaluate("() => [...document.querySelectorAll('#postComes [data-comes]')].map((e) => [e.dataset.comes, e.getAttribute('aria-pressed'), e.textContent.trim(), Math.round(e.getBoundingClientRect().height)])")
-            check("...each way the words can come is a small picture of this drawing and these words, the ink's the one there is until another is picked", tiles["ink"] > 200 and tiles["evening"] < 90 and [x[:3] for x in on_] == [["ink", "true", "Ink"], ["evening", "false", "Evening"], ["tide", "false", "Tide"], ["still", "false", "Still water"], ["wind", "false", "Wind"], ["pen", "false", "Pen"]] and min(x[3] for x in on_) >= 44, json.dumps([tiles, on_]))
+            check("...each way the words can come is a small picture of this drawing and these words, the ink's the one there is until another is picked", tiles["ink"] > 200 and tiles["evening"] < 90 and [x[:3] for x in on_] == [["ink", "true", "Ink"], ["evening", "false", "Evening"], ["tide", "false", "Tide"], ["still", "false", "Still water"], ["wind", "false", "Wind"], ["pen", "false", "Pen"], ["lamp", "false", "Lamp"]] and min(x[3] for x in on_) >= 44, json.dumps([tiles, on_]))
             day = light(pic("#postPreview"))
             s.pg.locator('#postComes [data-comes="evening"]').tap()
             s.pg.wait_for_function("() => !document.querySelector('.post-words').hidden && !document.querySelector('#postPreview .skribl-lift')", timeout=15000)

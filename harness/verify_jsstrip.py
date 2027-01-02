@@ -685,7 +685,7 @@ with sync_playwright() as sp:
     check("the modules a maker's name brings stay under their own ratchet",
           sorted(_nm) == ["lib/inklift.js", "lib/signedname.js"] and _nmb <= 30_263,
           f"{_nmb:,} B parsed: {', '.join(_nm)}")
-    _ways = {"evening": 7_990, "tide": 4_415, "still": 8_885, "wind": 12_598, "pen": 6_640}
+    _ways = {"evening": 7_990, "tide": 4_415, "still": 8_885, "wind": 12_598, "pen": 6_640, "lamp": 8_430}
     _wb = {w: len(strip_bytes((STATIC / "lib" / f"{w}.js").read_bytes(), f"lib/{w}.js")) for w in _ways}
     check("...and each way the words can come stays under its own", all(_wb[w] <= _ways[w] for w in _ways), json.dumps(_wb))
     # START-HERE concluded from a function count that reaching 153,600 needs a
