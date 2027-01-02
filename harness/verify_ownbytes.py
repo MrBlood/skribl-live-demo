@@ -185,6 +185,9 @@ def two_tabs(b, a_does, b_does, spy=False):
         pg.on("pageerror", lambda e: errs.append(str(e)[:160]))
     ink(a, -160); a_does(a); kept(a)
     ink(bb, 40); b_does(bb); kept(bb)
+    # A IS CLOSED ONCE IT HAS HEARD OF THAT (Jan 2): each tab has its own copy of the browser's storage, a moment behind. Closed in the very instant B saved, A kept its own drawing as the
+    # newest: nothing lost, and not what is asked here (red once on GitHub's machines; `unwell.py --behind 400` brings it every time).
+    until(a, "() => padSlot.wouldMove()", timeout=10000)
     state = bb.evaluate(STATE, KEY)
     a.close(); bb.close()
     return ctx, state, errs

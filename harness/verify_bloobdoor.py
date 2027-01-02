@@ -144,6 +144,10 @@ with sync_playwright() as p:
             for theme in ("light", "dark"):
                 for where, kw in (("a phone", PHONE), ("a desk", DESK2)):
                     s, held = opened(b, path, SCRIPTS, color_scheme=theme, **kw)
+                    # ITS WORDS STAY (Jan 2): they are there to be read for 1.15 s and then go to mist (lib/bloob.js say), which a busy machine's second picture was late enough to catch. Their
+                    # mist is a file of its own: asked for, and never answered, they wait for it where they are.
+                    mist = []
+                    s.pg.route("**/inkmist*.js*", lambda r, mist=mist: mist.append(r))
                     hide = "() => { const s = document.createElement('style'); s.textContent = '.bl-caret, .autosave-status { visibility: hidden !important } textarea { caret-color: transparent !important }'; document.head.append(s); }"
                     s.pg.evaluate(hide)
                     clips = s.pg.evaluate(CLIPS)
@@ -158,6 +162,7 @@ with sync_playwright() as p:
                     ink = sum(gray.histogram()[v] for v in range(256) if abs(v - ground) > 40)
                     check(f"{which}, {theme}, {where}: the first frame is the words' side itself, dot for dot: its paper saying Write anything, the pill at Bloob, its tools",
                           not moved and all(n <= (12 if k == 'the pill' else 4) for k, (n, _) in off.items()) and ink > 60, json.dumps({k: v for k, v in off.items()}) + f"; {ink} dots of writing")
+                    [r.abort() for r in mist]
                     s.ctx.close()
         # The template's copy beside what the two scripts make where there is none: every part, every tool's picture, its name and its tip.
         TELL = """() => { const say = (e, d) => { const a = [...e.attributes].filter((x) => !['style', 'data-tip', 'title', ...(e.tagName === 'CANVAS' ? ['width', 'height'] : [])].includes(x.name) && !(e.className === 'bl-field' && x.name === 'aria-label')).map((x) => x.name + '=' + x.value).sort().join(' '), tip = e.getAttribute('data-tip') || e.getAttribute('title');

@@ -83295,3 +83295,16 @@ TOOLS KEPT on `cal/lab-iphone-engine`: `harness/lab/sign/quiet2` (the page the o
 
 STALENESS, CHECKED: FUTURE 6bt; START-HERE's rows and its module index (`ownink.js`, `smartfade.js`); INTEGRATION; SOCIAL-SITE 136; DEVICE-CHECKLIST; harness/README; MISSION (248 quotes, none added); NEXT-SESSION.md. `cal/songs-in` carries its own.
 BRANCHES. Merged, and the owner's to delete: `cal/quiet-player`, `cal/no-blank-picture`, and those the handoffs before this one name. KEPT: `cal/songs-in`, `cal/lab-iphone-engine`, `cal/the-pen`, `cal/blooby-blank`, `cal/speed-rigs`, `cal/lab-names`.
+
+## After v331 -- Three red rows on main after the quiet player, each a check's own (Jan 1, 11:55 PM to Jan 2, 12:20 AM; about forty minutes of the checks' hour)
+
+MAIN'S RUN OF #1686, 53258898526, READ, every job: 26 of 29 green. Three jobs red, of three rows (one of them on both lanes), and NOT ONE OF THEM THE QUIET PLAYER'S DOING, nor anything a person could meet. Each was made to happen before it was mended, and is green with the same done to it.
+- `verify_fullfade`, "the line and its dot clear the words under it", on a phone: 1663 pixels "both", on both lanes, and on the branch's own battery the evening before, with nearly the same numbers every time. ALWAYS THERE AND NEVER HERE, in GitHub's typeface too: so GitHub's own machine was asked, with pictures. The line is sixty pixels clear of the words. To see what the line paints its sheet was hidden whole, and that browser then draws the letters over it with other edges; each edge was called the line's. The line is wiped off its sheet now, and the sheet left standing: green there three times of three.
+- `verify_bloobdoor` 3, "the first frame is the words' side itself, dot for dot", in dark on a phone: 58 dots off in "Write anything". Those words are there to be read for 1.15 seconds and then go to mist, and a busy machine's second picture was late enough to catch them going. Their mist is a file of its own: it is never answered in that row, so they wait. (A second late on purpose: red four times in four, in the same box; mended, green.)
+- `verify_ownbytes` 1, two tabs and two photos: the older tab's drawing opened first. NOTHING LOST, each over its own photo. Each tab has its own copy of the browser's storage, a moment behind; the check closed the older tab in the very instant the other had saved, before it had heard, and a tab that thinks the last save was its own keeps its drawing as the newest. Nobody closes a tab that fast. It is closed once it has heard. (`unwell.py --behind 400`, new: a tab that hears of another's save that much later; red every time, and green mended.)
+
+LEARNED.
+- TO SEE WHAT A THING PAINTS IT IS WIPED, AND NOT HIDDEN: a layer taken away changes how what lies over it is drawn.
+- RED ON EVERY ONE OF GITHUB'S MACHINES AND ON NONE HERE IS A QUESTION FOR GITHUB'S MACHINE: a side branch with one small workflow (`cal/lab-asks`, never merged) answers in five minutes, with its pictures in the log.
+- "MENDED AND GREEN HERE" WAS SAID OF ONE OF THESE BEFORE THE MERGE, of a row that had only ever been red there. It is asked again where it was red.
+
