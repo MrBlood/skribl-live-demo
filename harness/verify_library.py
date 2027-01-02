@@ -2122,7 +2122,7 @@ with sync_playwright() as _spf:
           scrubOwnRow: !!(t && p && t.getBoundingClientRect().bottom
                           <= p.getBoundingClientRect().top + 1) }; }""")
     check("the profile's full screen carries the SAME band as the gallery's tile: the link page's",
-          not _lbar.get("missing") and _lbar["shown"] == "flex"
+          not _lbar.get("missing") and _lbar["shown"] == "block"
           and _lbar["btns"] == ['Restart', 'Play', 'Loop', 'Leave full screen'],
           f"{_lbar} \u2014 this literal is the one verify_gallery asserts; the "
           f"two surfaces drifting apart is the defect, not either being wrong")
