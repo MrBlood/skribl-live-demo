@@ -1243,3 +1243,12 @@ Something longer than your Auto-Lock (Settings → Display & Brightness), which 
 - [ ] Home: a draw-back at rest is as crisp as it is after you play it.
 - [ ] One of yours from before, the first time you come to it: soft for a second or two, then crisp. Come back: crisp from the start.
 - [ ] Draw back on somebody, Done, Post → crisp on Home at once.
+
+## A post's line, quiet (Jan 2)
+
+- [ ] Home: play a drawing → one thin line in its own ink, a small row under it, and nothing on the drawing.
+- [ ] Push the feed along with your thumb, and let it set down on a line → the feed goes, and the drawing doesn't move.
+- [ ] Put a finger on the line and pull sideways → it opens into the movement of the hand that drew it, and the time is over your finger.
+- [ ] At the end → the line goes, "Drawn in 24 sec" stays, and nothing under it jumps as you go for the heart.
+- [ ] Change light to dark and back with a line on the screen → it is in an ink that reads, both ways.
+- [ ] The first drawing you play after an update, on a weak signal → the line comes a moment late, or the old one is there; either way the drawing plays at once.
