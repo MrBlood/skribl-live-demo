@@ -1171,9 +1171,10 @@ def _():
 def _():
     """WHAT THE PAGE SAYS TO ANSWERS THAT ARE MADE UP: resting, and going on by itself; and where songs stayed behind."""
     from namesite import See, sync_playwright, PHONE
+    import social.running as running
     moved_all()
     left_ = from_before(wav("for the line to be there"))
-    REST = "Resting a few minutes, so that the disk never gets full. It goes on by itself while this page is open."
+    REST = "Resting a few minutes, so the disk never fills. Leave this page open: it goes on by itself."
     with sync_playwright() as pw:
         b = pw.chromium.launch()
         s = See(b, owner, **PHONE)
@@ -1187,7 +1188,7 @@ def _():
 
         def opened():
             pg.goto(BASE + "/running")
-            pg.evaluate("() => { const m = document.querySelector('[data-songs-meta]'); window.SAID = []; new MutationObserver(() => SAID.push(m.textContent)).observe(m, { childList: true, characterData: true, subtree: true }); }")
+            pg.evaluate("() => { window.SAID = []; window.BUTTON = []; for (const [q, l] of [['meta', SAID], ['go', BUTTON]]) { const e = document.querySelector('[data-songs-' + q + ']'); new MutationObserver(() => l[l.length - 1] !== e.textContent || l === SAID ? l.push(e.textContent) : 0).observe(e, { childList: true, characterData: true, subtree: true }); } }")
             del asked[:]
         said = lambda: pg.evaluate("() => ['[data-songs-name]', '[data-songs-meta]', '[data-songs-go]'].map((q) => { const e = document.querySelector(q); return e ? e.textContent : null; })")      # noqa: E731
         press = lambda: pg.evaluate("() => document.querySelector('[data-songs-go]').click()")      # noqa: E731
@@ -1219,11 +1220,29 @@ def _():
         pg.clock.run_for(10_100)
         rests()
         went.append([len(asked), *said()])
-        spoke = pg.evaluate("() => SAID")
+        spoke, button = pg.evaluate("() => [SAID, BUTTON]")
         check("where it rests it says so and why, asks again in ten seconds and no sooner, from where it was, says nothing anew meanwhile, and goes on by itself, as it moves them and as it gives the room back",
-              went == [[1, "Moved 2, 4 to go", REST, "Moving\u2026"]] * 2 + [[2, "Moved 2, 4 to go", REST, "Moving\u2026"], [5, "Every song is kept once", REST, "Moving\u2026"], [7, "Every song is kept once", REST, "Moving\u2026"], [9, "Every song is kept once", "The room the copies took is given back.", None]]
+              went == [[1, "Moved 2, 4 to go", REST, "Resting\u2026"]] * 2 + [[2, "Moved 2, 4 to go", REST, "Resting\u2026"], [5, "Every song is kept once", REST, "Resting\u2026"], [7, "Every song is kept once", REST, "Resting\u2026"], [9, "Every song is kept once", "The room the copies took is given back.", None]]
               and asked == [{"after": 0}, {"after": 5}, {"after": 5}, {"after": 7}, {"tidy": True, "before": None}, {"tidy": True, "before": None}, {"tidy": True, "before": 6}, {"tidy": True, "before": 4}, {"tidy": True, "before": 2}]
-              and spoke == ["Stay on this page.", REST, "Stay on this page.", "Giving back the room the copies took\u2026", REST, "Giving back the room the copies took, 44%", REST, "Giving back the room the copies took, 89%", "The room the copies took is given back."], json.dumps([went, asked, spoke]))
+              and spoke == ["Stay on this page.", REST, "Stay on this page.", "Giving back the room the copies took\u2026", REST, "Giving back the room the copies took, 44%", REST, "Giving back the room the copies took, 89%", "The room the copies took is given back."]
+              and button == ["Moving\u2026", *["Resting\u2026", "Moving\u2026"] * 3], json.dumps([went, asked, spoke, button]))
+        # THE ROOM ALONE, no song to move: the same, in its own words.
+        stats, M = running.stats, 1_000_000
+        running.stats = lambda: dict(stats(), songs=0, spare=57 * M)
+        try:
+            opened()
+            met = said()
+            answers[:] = [room_(before=None, left=9, more=True, rests=True), room_(written=4, before=6, left=5, more=True), room_(written=5, before=1)]
+            press()
+            heard(1)
+            pg.clock.run_for(10_100)
+            rests()
+            alone = [met, said(), *pg.evaluate("() => [SAID, BUTTON]")]
+        finally:
+            running.stats = stats
+        check("...and where there is only room to give back, that is what it says it is doing, before it rests and after",
+              alone == [["Room to give back", "54 MB that no drawing needs any longer.", "Give it back"], ["The room is given back", "No drawing needed it any longer.", None],
+                        ["Giving back the room no drawing needs\u2026", REST, "Giving back the room no drawing needs, 44%", "No drawing needed it any longer."], ["Giving it back\u2026", "Resting\u2026", "Giving it back\u2026"]], json.dumps(alone))
         far = []
         for songs_, room__ in (([song_(moved=3, after=9)], [room_(written=5, before=4, left=3, more=True), room_()]),      # (the last go wrote none, and the ones before it did)
                                ([song_(moved=3, after=9, left=1)], [room_()]),
@@ -1240,7 +1259,6 @@ def _():
                       ["1 song stayed where it was", "It plays as it did. That is as much room as it could give just now." + later_, "Try again"], ["2 songs stayed where they were", "It plays as it did. The database had the room in use just now." + later_, "Try again"]], json.dumps(far))
         s.close()
         b.close()
-    import social.running as running
     with app.test_request_context("/", base_url=BASE):
         worth = [running.spare([{"what": "empty", "bytes": 30_000_000, "to_give": g}, {"what": "drawings", "bytes": d}]) for g, d in ((20_000_000, 80_000_000), (19_999_999, 0), (20_000_000, 80_000_004))]
     check("the line is there for twenty megabytes and more, and a quarter of what the drawings take", worth == [20_000_000, 0, 0], json.dumps(worth))

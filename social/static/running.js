@@ -44,8 +44,8 @@
   }
   /* Resting: asked again every ten seconds, and nothing it says is touched until the answer is that it goes on. */
   function later(goOn) {
-    var words = 'Resting a few minutes, so that the disk never gets full. It goes on by itself while this page is open.';
-    if (meta.textContent !== words) meta.textContent = words;
+    var words = 'Resting a few minutes, so the disk never fills. Leave this page open: it goes on by itself.';
+    if (meta.textContent !== words) { meta.textContent = words; go.textContent = 'Resting…'; }
     setTimeout(goOn, 10000);
   }
   /* The room, given back: each drawing is written again where there is room, the newest first, and how far that has come is said. What is posted
@@ -53,8 +53,10 @@
   var goes = 0, toGo = 0, wrote = 0;
   function tidy(before, all, resting) {
     var of = left ? many(left) + (left === 1 ? ' stayed where it was' : ' stayed where they were') : moved ? 'Every song is kept once' : 'Room to give back';
-    if (!resting) name.textContent = of;
-    if (!resting) meta.textContent = 'Giving back the room ' + (moved ? 'the copies took' : 'no drawing needs') + (all ? ', ' + Math.round(100 * (all - toGo) / all) + '%' : '…');
+    if (!resting) {
+      name.textContent = of; go.textContent = only ? 'Giving it back…' : 'Moving…';
+      meta.textContent = 'Giving back the room ' + (moved ? 'the copies took' : 'no drawing needs') + (all ? ', ' + Math.round(100 * (all - toGo) / all) + '%' : '…');
+    }
     ask({ tidy: true, before: before }).then(function (j) {
       toGo = j.left; wrote += j.written;
       if (j.more && j.rests) { later(function () { tidy(j.before, all || j.written + j.left, true); }); return; }
@@ -74,7 +76,7 @@
       after = j.after; moved += j.moved; left = j.left;
       if (j.more) {
         name.textContent = 'Moved ' + moved + ', ' + left + ' to go';
-        if (j.rests) later(step); else { meta.textContent = 'Stay on this page.'; step(); }
+        if (j.rests) later(step); else { meta.textContent = 'Stay on this page.'; go.textContent = 'Moving…'; step(); }
         return;
       }
       after = 0;
@@ -85,7 +87,7 @@
     if (busy) return;
     busy = true;
     go.setAttribute('aria-disabled', 'true');
-    if (only) { go.textContent = 'Giving it back…'; tidy(null); return; }
+    if (only) { tidy(null); return; }
     go.textContent = 'Moving…';
     name.textContent = 'Moving them'; meta.textContent = 'Stay on this page.';
     step();
