@@ -3236,12 +3236,15 @@ Later, when it's calm
     the Pad grain.js `lay` and labels.js `plan`. The mend is labels.js's own of Dec
     29: read all of them, then write; or ask nothing for what is not showing yet. The order above, by what they weigh, is for the first open after an
     update.
-    AND A BLANK CANVAS GOES WITH EVERY DRAWING (found Jan 1): a take keeps the one it
-    began on (app.js `beginRecording`, `preRecordSnapshot`), and it is blank in all
-    but the rarest, 7 KB of it for a short paper and 58 for a wide one, in every
-    draft's save, in every post, and taken in and drawn again before a replay can
-    begin. Kept only where something is on it, all of that is saved. It is the
-    recorder's own line, so it is run whole.
+    A BLANK CANVAS WENT WITH EVERY DRAWING (found Jan 1, BUILT that evening;
+    DECISIONS.md, "A drawing begun on blank paper carries no picture of it"):
+    131,000 characters of nothing in every drawing made on a phone, made while the
+    first line waited. It is kept only where something is on it now. LEFT, and
+    small: the drawings from before still carry theirs, and whoever watches one
+    unpacks a picture of blank paper, 18 MB of a phone's memory. The server could
+    leave it out as it hands a drawing over (the same paper's blank is the same
+    string every time, so a few it has looked at once would know nearly all), and
+    what is kept would stay as it is.
 34. X6 Blooby peeking from the empty places. GROWN INTO SIX MOMENTS, Dec 30,
     each the owner's Yes on "Where Blooby turns up"
     (https://claude.ai/artifact/U3qffSjvhAxGS4xF6KYBGE; DECISIONS.md, by that

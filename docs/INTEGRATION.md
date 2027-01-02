@@ -413,7 +413,8 @@ where your media store keeps them apart (`SKRIBL_MEDIA_BACKEND` local or
 s3), read from the store by their keys, so you can post them again in a new
 drawing: `create_post` takes media only as data, and the store keeps
 content once, so posting the same file again costs no more room. The
-picture of the paper a take began on (`baseSnapshot`) is left as it is.
+picture of what a take began on (`baseSnapshot`), where there is one, is left
+as it is.
 
 `viewer_id` is the person looking, as you hand Skribl its current user id; the
 rule is the one every read of a skribl follows (public and unlisted for
@@ -442,8 +443,8 @@ box's, with your own paper where it is `None`:
 And whether it is on a photo (after v330, the owner's "Yes to both, build
 them", Nov 14): `on_photo` is `True` when it is made on one, its first page's
 (a payload from before pages, its own), and `False` otherwise. Not the canvas a
-take began on (`baseSnapshot`): every take keeps that, blank or not, and until
-Jan 1 it was counted as a picture. (A post from before then that still says so
+take began on (`baseSnapshot`): every take kept that, blank or not, until Jan 1
+(a new one only with something on it), and it was counted as a picture. (A post from before then that still says so
 is put right when it is next played.) The Skribl
 site shows a photo drawing's own picture at its sides with it: a second copy
 of the poster's plate behind the plate, scaled to cover the box and blurred
@@ -2658,9 +2659,10 @@ needs nothing new, and the drawing it came from is never touched.
   looked at it.
 - `inspect(payload)`: a Promise of `check()`'s answer once any picture the
   drawing began on (its `baseSnapshot`) has been looked at. **Ask this one
-  before placing a drawing.** Every drawing made in the Pad carries the
-  canvas its first take began on, and on a fresh Pad that is see-through: no
-  picture, and nothing a face would lose. A base with any pixel painted, or
+  before placing a drawing.** Every drawing made in the Pad before Jan 1 carries
+  the canvas its first take began on, and on a fresh Pad that is see-through: no
+  picture, and nothing a face would lose. (Since then it is there only with
+  something on it.) A base with any pixel painted, or
   one that cannot be read, is a picture (`'photo'`). `place()` takes a base
   only once `inspect()` has seen it blank, and leaves it out.
 - `place(payload, sq, side)`: the new drawing, `side` CSS px square (707, as
