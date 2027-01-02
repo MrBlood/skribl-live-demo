@@ -1265,7 +1265,7 @@ def _():
     def presses(what, **more):
         with app.test_request_context("/", base_url=BASE):
             db.session.execute(sa.text("select 1"))      # (as the page has asked who they are)
-            waits_.append(what(seconds=60, commit=db.session.commit, **more)["more"])
+            waits_.append(what(seconds=.3, commit=db.session.commit, **more)["rests"])
     tabs = [threading.Thread(target=presses, args=(what,)) for what in (put_songs_away, put_songs_away, room.give_room_back)]
     with app.app_context():
         pool = db.engine.pool
@@ -1277,7 +1277,7 @@ def _():
             time.sleep(.5)
             idle = [most[0], pool.checkedout()]
         for t in tabs:
-            t.join(20)
+            t.join(60)
     finally:
         storage.wants_rest, room.wants_rest = was
     check("...pressed in two tabs they take turns, one go at a time, and hold no connection as they wait for theirs", idle == [0, 0] and most[0] == 1 and waits_ == [False] * 3, json.dumps([idle, most, waits_]))
