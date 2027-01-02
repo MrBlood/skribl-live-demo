@@ -318,7 +318,12 @@ stays a sleep.
   change; no song without its post; gone with the last drawing it is in, and
   not under somebody who is posting it that very moment (PostgreSQL); who may
   hear it; a piece of it for an iPhone; and the version to go back to, which
-  puts none there. SONGSONCE_ONLY=<n>[,<m>].
+  puts none there. THE OLDER ONES (11 to 15): each moved as it is first played,
+  and the rest by the button on Running Blooby's Room card, in a browser; two
+  people at one, its maker changing it or taking it back; six people at it with
+  the button pressed; and the room they left given back a few drawings at a
+  time, every drawing the same to the letter and nobody made to wait
+  (PostgreSQL). SONGSONCE_ONLY=<n>[,<m>].
 - `verify_flipmotion.py` — scrub and playback must not go through `go()`,
   which rebuilds every strip tile; fine for a click, ruinous sixteen times a
   second.

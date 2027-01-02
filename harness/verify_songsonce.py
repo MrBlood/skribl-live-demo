@@ -1022,13 +1022,13 @@ def _():
     import social.running as running
     moved_all()
     plain = Asks(owner).page("/running")
-    pids = [from_before(wav(f"room {i % 2}", 400_000)) for i in range(5)]
+    pids = [from_before(wav(f"room {i % 2}", 1_000_000)) for i in range(5)]
     here = Asks(owner).page("/running")
     refused = [Asks(w).ask("/running/songs", {"after": 0}).status_code for w in (juno, None)] + [Asks(juno).c.get("/running", base_url=BASE).status_code, Asks(owner).c.post("/running/songs", json={"after": 0}, base_url=BASE).status_code] + [Asks(juno).ask("/running/songs", {"tidy": True}).status_code]
     odd = [Asks(owner).ask("/running/songs", b).status_code for b in ({"after": "x"}, {"after": True}, {"after": -1}, {"after": 2 ** 40}, {"tidy": True, "before": "x"}, {"tidy": True, "before": -1})]
     check("the Room card has a line for them while there are any, for whoever runs the site and nobody else", "data-songs=" not in plain and "running.js" not in plain and 'data-songs="5"' in here and "5 drawings each hold a copy of their own." in here and refused[0] == 404 and refused[1] in (401, 403, 404) and refused[2:] == [404, 403, 404] and odd == [400] * 6, json.dumps([refused, odd]))
     bad = planted(wav("odd kind"), lambda p: p["frames"][0]["music"].update(data=url(b"xxxxftyp3gp" + b"x" * 3000, "audio/3gpp")))
-    enough, running.SPARE = running.SPARE, 1_200_000
+    enough, running.SPARE = running.SPARE, 3_000_000
     with sync_playwright() as pw:
         b = pw.chromium.launch()
         s = See(b, owner, **PHONE)
@@ -1064,7 +1064,7 @@ def _():
         one_left, keys = said(), [kept(p)[1] for p in pids]
         check("one that can't be moved stays where it is, and is said; the rest are kept once, and the room they left is given back", one_left == ["1 song stayed where it was", "It plays as it did. The rest are kept once, and the room they left is given back.", "Try again"] and all(keys) and {"tidy": True, "before": None} in asked and kept(bad)[1] == [] and play(bad).status_code == 200, json.dumps([one_left, keys, asked]))
         Asks(juno).ask(f"/p/{bad}/delete", {})
-        more = [from_before(wav("one for all of them", 700_000)) for _ in range(5)]
+        more = [from_before(wav("one for all of them", 1_000_000)) for _ in range(5)]
         s.pg.reload()
         was = whole()
         press()
@@ -1078,12 +1078,12 @@ def _():
         check("...and the card's own numbers are written again without leaving the page, the big one lower", mb[1] < mb[0] if PG else mb[1] > 0, json.dumps([was, now]))
         # AND THE ROOM, LATER: stopped as it was given back, or the last of the songs moved by plays: the same line is there for as long as there is enough of it to be worth it.
         for i in range(4):
-            from_before(wav(f"by plays {i}", 400_000))
+            from_before(wav(f"by plays {i}", 1_000_000))
         moved_all()
         running.SPARE = enough
         s.pg.reload()
         quiet = said()
-        running.SPARE = 1_200_000
+        running.SPARE = 3_000_000
         s.pg.reload()
         there = said()
         if PG:

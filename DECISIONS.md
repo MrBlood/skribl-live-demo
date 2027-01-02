@@ -83116,3 +83116,24 @@ LEARNED.
 - THE NEWEST CODE IS NOT THE PHONE IN A HAND. Read in WebKit's own source, and true there, and no phone runs it yet. What a phone does is asked of the phone; the simulator was ten minutes and nothing to pay.
 - AN OBJECT NOBODY HOLDS IS THROWN AWAY in Apple's engine and made again as it is asked for, and what a rig had put on it goes with it: two pages had "asked for nothing", and had.
 - ASK WHAT A LINE OF ONE'S OWN RECORD RESTS ON. "WebKit carries over only that there was a tap" was written from the name of a function; read, it does that for a page opened again and for no other.
+
+## After v331 -- Each song kept once: the songs go in (Jan 1, afternoon and evening; THE OWNER: "Yes", about 8:55 AM, to "Shall I make Blooby keep each song once, right after drawing back on a Bloob?"; the second half, with the button)
+
+WHAT CHANGES FOR THE OWNER: one line on the Room card, "Older songs: 75 drawings each hold a copy of their own", with a button, "Keep once". It moves them, says how many are left as it goes, gives the room they left back to the disk, and is gone. For everybody else, nothing: a drawing is handed out as ever, its song in it. New songs are kept once from the moment this is in, and an older one the first time it is played.
+
+HOW IT IS. `SKRIBL_SONGS_ONCE` is on where nobody says anything (`app.py`); `skribl/storage.py` `put_away` and `put_songs_away`; `skribl/room.py` `give_room_back`; `social/running.py` `running_songs` and `social/static/running.js`. FUTURE.md 6bq says it by letter.
+
+READ COLD (4:09 to 6:02 PM; a helper given the code and what it is for, and none of Cal's reasons; real servers, a PostgreSQL, and a database with a tenth of a processor, which is what Blooby rents). Some 1,700 goes of two to four people at once, 890 more with one stopped after each of its statements, five crowds, sixteen kills: NO WAY FOUND TO LOSE, SILENCE OR LEAK A SONG. What it did find, each mended and each with a row:
+- THE BUTTON'S LAST STEP. The room was given back by writing the drawings' table anew (`VACUUM FULL`), which is PostgreSQL's one word for it. On the processor Blooby has, nobody could have seen a drawing for 24 to 27 seconds, and the server would have stopped answering its host; pressed twice, twice; and with the disk nearly full it stopped the database itself, 5 times in 16. Cal had written "a moment in which nobody can open a drawing", and had been going to tell the owner so. NOW EACH DRAWING IS WRITTEN AGAIN AS IT IS, a few at a time, by the database itself, and the end of the file comes free: at live's size 397 MB comes to 140 or so, where the old way came to 132, and the longest anybody waited, on that tenth of a processor, was a sixth of a second.
+- LIVE ALREADY, and nothing to do with songs: an older drawing that doesn't know its own colors yet, played in the very moment its maker takes it back, told whoever pressed Play that something had gone wrong. What it learns of itself is written last now, by the database (`storage.learned`), and a row that has gone is no error.
+- A long drawing took half as much memory again as its song was taken out, since every point of it was copied. Only what changes is, now.
+- A host's own tool that goes over every drawing (`backfill_media`; nothing of Blooby's calls it) could have written back over a change just saved.
+- The page's words, signed out meanwhile or with an answer lost on its way.
+- And six things its suite would not have noticed, the worst that the switch was on at all.
+
+WHAT MAKING THAT LAST STEP TAUGHT, all of it by trying and none of it guessed right:
+- A TABLE FILLS FROM THE FRONT ONLY JUST AFTER A SWEEP. Written one after another, the last of them stood at the end and held it there.
+- POSTGRESQL LEAVES A FEW DEAD NAMES FOR ANOTHER TIME, and a page with a name in it is not empty: 359 MB of 397 stayed, until it was told to clean all of them (`INDEX_CLEANUP ON`).
+- ANY TRANSACTION LEFT OPEN ANYWHERE keeps what was let go of since from being room. The check that held one open to ask about patience was why nothing came back.
+
+LEARNED. "ONE WORD DOES IT" IS ASKED WHAT IT SHUTS WHILE IT DOES IT, on the processor it will run on and not on this box, where the same word took a second.
