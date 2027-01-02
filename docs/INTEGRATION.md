@@ -337,8 +337,12 @@ over the page (`lib/immersive.js`), so, as the Gallery's (below), keep the
 post out of an element with `transform`, `filter` or `contain`. Load it once
 per page with `skribl_full_assets()`, after `skribl_inline_assets()`: it is
 `fullband.css`, `fullbar.css` and `postfull.css`, and `lib/chromefade.js`,
-`lib/smartfade.js`, `lib/fullbar.js`, `lib/immersive.js` and
-`lib/postfull.js`, apart from the embed's ratchet. A page that does not load
+`lib/fullbar.js`, `lib/immersive.js` and
+`lib/postfull.js`, apart from the embed's ratchet. Two more files, `lib/ownink.js`
+and `ownink.css` (what the full screen wears: everything round the drawing in
+the drawing's own ink), are named on `lib/immersive.js`'s tag and asked for the
+first time a drawing has the whole screen; where your page can't bring them, the
+plain band is there within a second and works. A page that does not load
 them shows no button. With `line=False` there is no line, so no button.
 `verify_socialposts.py` 18 opens one and leaves it on the Skribl site.
 

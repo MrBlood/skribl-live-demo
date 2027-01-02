@@ -4799,7 +4799,7 @@ TO BE ASKED, one at a time, once the sample has been seen: how long a stretch is
 
 THE SAMPLE THEY ASKED FOR comes first: a song of theirs, drawn in the real Pad (WORKING-AGREEMENTS, "What good looks like in a replay"), its lines on its beats, its colors from how it sounds (loud and quiet, bright and dark, its key). NOT MADE until the song is here.
 
-## 6bt. The player, made of the drawing itself (the owner, Jan 1, 6:33 PM) — A QUIET ONE IS DRAWN FIRST, THEIR YES, 7:16 PM
+## 6bt. The player, made of the drawing itself (the owner, Jan 1, 6:33 PM) — BUILT, THE QUIET ONE (their "I like the quiet player.", 8:35 PM)
 
 THE OWNER (each kept on one line, as typed). With a picture of "Skribl Kitty" in full screen, on purple, at 6:31:
 "Not sure the light shadow on the text looks great?  You?"
@@ -4812,7 +4812,13 @@ And of the three, working (7:14 PM):
 And to Cal's quiet one, told in words and not yet drawn ("Should the new session start with the quiet player?"):
 "Yes, start with the quiet player"
 
-THEIR YES IS TO SEEING IT. What goes on Blooby waits for their yes to the pictures.
+THEN IT WAS MADE, pressed in the iPhone's engine and on Apple's own iPhone, and given to them at about 8:25 PM ("The quiet player", https://claude.ai/artifact/7euVw5xkRe3zpEM633XNFj: ten drawings one after the other, each to press, beside today's; a phone and a computer):
+"I like the quiet player."
+And to "press the real one first, or straight in when it's green?" (8:38 PM):
+"I'm the only user"
+Cal's reading, told them: straight in once its checks are green, and they press it on Blooby itself.
+
+BUILT, Jan 1, evening: `lib/ownink.js`, `ownink.css`, `harness/verify_ownink.py`; START-HERE's row by its name; DECISIONS.md, "The quiet player, built", which says how each thing below was settled. Every full screen wears it: a post's, a link's, the Gallery's and the Library's, the Pad's and Flip's. WHAT WAITS, and is theirs: a post's own small line on Home is today's still (it was never in this).
 
 THE IDEA THEY LIKED: the player is made of the drawing, its own ink on its own paper, and so no two are alike and none needs a light behind its words. WHAT WAS TOO MUCH, in Cal's reading, said to them and not yet answered word by word: an ink blot for a Play button, a dot running over the drawing, and a scribble under it the whole time. What is met every day is quiet (WORKING-AGREEMENTS, by that name; they said it of the pen that writes the words, Dec 31: "I like it quieter").
 
@@ -4825,7 +4831,7 @@ HOW IT IS SHOWN, and this was promised: on a real post, beside today's; then TEN
 
 A FIRST DRAFT OF IT STANDS (7:35 PM, and the owner has not seen it): `harness/lab/sign/quiet` on `cal/lab-iphone-engine`, ten drawings in full screen one after the other, each with its own ink on its own paper, the plain line that opens under a finger, and all of it stepping back while it plays. Pressed here, and sent to the iPhone's engine (`[webkit-quiet]`, `[iphone-quiet]`: what they said is in that branch's newest run). Its README says what is not in it yet. It is a place to begin and nothing is settled by it.
 
-WHAT TO SETTLE BEFORE IT IS SHOWN:
+WHAT WAS TO SETTLE BEFORE IT WAS SHOWN (each answered in DECISIONS.md):
 - NOTHING IS LOST. Today's has: from the start, Play, again and again, sound, the whole screen and out of it, both times, "Drawn in 6 min", "watching at ½×" with every speed, who drew it, and a draw-back where it is a post. The pages above left sound and the way out off, and the quiet one may not.
 - TODAY'S LINE IS THE DRAWING'S SHAPE ALREADY (`lib/replayline.js` `scrub`: how much was drawn, when), which the owner chose. So it is today's own bars that go quiet or are kept: show which, and say it.
 - A FLIP is pages and not one hand: what its line opens into is its pages' own movement, or stays today's. Mock one.

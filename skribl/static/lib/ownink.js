@@ -14,16 +14,19 @@
  * has. So nothing was wired twice and nothing it could do is lost; and where this file never comes
  * (lib/immersive.js dress), the band is there as it was.
  *
- *   SkriblOwnInk.wear(wrap, bar, { exit, who, canvas, photo }) -> { read, off }
+ *   SkriblOwnInk.wear(wrap, bar, { exit, who, canvas, photo, pages }) -> { read, off }
  *     wrap    what has the screen;  bar  the band in it
  *     exit    the x in the corner, and `who` drew it, where a host says: worn too
  *     canvas  function returning the canvas that shows the drawing
  *     photo   function saying whether it is on a photo
+ *     pages   function returning a Flip's pages, where its line does not say them itself
  *     read()  what shows has changed (a play, a pause, the end): look at it again
  *
- * THE BAND'S LINE AND WORDS are found by what lib/replayline.js leaves on them: `_skScrub`, the
- * scrubber (its points, its length, its clock, how it is moved), and `_skLine`, what is being watched
- * and how fast. Flip's editor has neither and says both for itself (flip.js).
+ * THE BAND'S LINE is found by what lib/replayline.js leaves on it: `_skScrub`, the scrubber (its points,
+ * its length, its clock, how it is moved), and `_skHand`, what a finger drawn across the drawing calls.
+ * Flip's editor has no such line and says both for itself (flip.js). ITS WORDS ARE READ WHERE THEY STAND
+ * on the page, and its speeds pressed there, so a post carries nothing for this (a few bytes of it: every
+ * page with a drawing on it has lib/replayline.js, and very few are ever opened on the whole screen).
  */
 (function (global) {
   'use strict';
@@ -59,17 +62,19 @@
       if (k <= 0 || v.every((x) => x > -0.0005 && x < 1.0005)) return [v.map((x) => { x = clamp(x, 0, 1); return 255 * (x <= 0.0031308 ? 12.92 * x : 1.055 * Math.pow(x, 1 / 2.4) - 0.055); }), Math.max(0, k)];
     }
   }
-  /* WHOSE INK. The drawing's commonest that can be read on its paper (4.5 to 1), a little deeper or paler
-   * if that is all it wants; where that would take the color out of it (a yellow goes to mud), the next
-   * one; and where none will do, the commonest one's color taken right down, or right up. */
+  /* WHOSE INK. The drawing's commonest that can be read on its paper (4.8 to 1 on it bare, so 4.5 where a
+   * drawing lies faint under its words), a little deeper or paler if that is all it wants; where that would
+   * take the color out of it (a yellow goes to mud), the next one; and where none will do, the commonest
+   * one's color taken right down, or right up. */
+  const READS = 4.8;
   function inkOn(paper, inks) {
     const light = lum(paper) > 0.18;
     for (const c of inks) {
-      if (reads(c, paper) >= 4.5) return c;
+      if (reads(c, paper) >= READS) return c;
       const [L, C, h] = lch(c);
       for (let d = 0.01; d <= 0.15; d += 0.01) {
         const [v, k] = back(clamp(L + (light ? -d : d), 0, 1), C, h);
-        if (reads(v, paper) >= 4.5) { if (k > C * 0.62) return v; break; }
+        if (reads(v, paper) >= READS) { if (k > C * 0.62) return v; break; }
       }
     }
     const [, C, h] = lch(inks[0] || [31, 27, 46]);
@@ -513,7 +518,7 @@
     sync(); size(); look(); if (S && LW) hands();
     if (had) { try { go.focus({ preventScroll: true }); } catch (e) { /* not to be had */ } }
 
-    return {
+    const me = {
       read: () => { sync(); soon(); },
       /* The screen is being left: everything as it was, and nothing of this goes on. */
       off: () => {
@@ -533,9 +538,11 @@
         for (const e of [wrap, x, o.who]) if (e) for (const k of ['--own-ink', '--own-gap', '--own-on']) e.style.removeProperty(k);
         return mine;
       },
-      // For a suite: what it read and chose, and how far the line is open.
-      state: () => ({ open: S0.opened, f: S0.f, held: S0.held, tones: tones, pages: pages() ? pages().length : 0 })
+      // For a suite, off the foot (`_skOwn`): what it chose, how far the line is open, and whether the hand's movement is worked out.
+      state: () => ({ open: S0.opened, ready: !!lay, tones: tones })
     };
+    foot._skOwn = me;
+    return me;
   }
 
   global.SkriblOwnInk = { wear: wear, inkOn: inkOn, reads: reads };

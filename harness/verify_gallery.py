@@ -3397,9 +3397,11 @@ with sync_playwright() as _spc:
     post_public_api("churn fixture")
     browsing.goto(_pc, BASE, "/gallery")
     _pc.wait_for_timeout(1800)
-    _pc.evaluate("""() => { const t = document.querySelector('.tile');
-        t.scrollIntoView({block:'center'});
-        t.querySelector('.skfull-card .skfull-full').click(); }""")
+    # (by a mouse, as a person does: pressed by a script, the focus it hands on is a keyboard's, which keeps a bar up)
+    _pc.evaluate("() => document.querySelector('.tile').scrollIntoView({block:'center'})")
+    _pc.hover(".tile .tileStage")
+    _pc.wait_for_timeout(300)
+    _pc.click(".tile .skfull-card .skfull-full", force=True)
     _pc.wait_for_timeout(900)
     _c = _pc.evaluate(_CHURN, 1500)
     check("the churn probe found a playing drawing to measure",

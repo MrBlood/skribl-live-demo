@@ -644,7 +644,7 @@ try:
             # The x in full screen is no longer counted here: since No dinge,
             # the last four (Nov 18), it wears the bar's glass, toned by the
             # drawing under it, which keeps its 1px edge on purpose as the
-            # bar's glass buttons do (verify_fullsmart, glass).
+            # bar's glass buttons do (verify_cardfade, the card's glass).
             ctx.close()
             ctx, pg = open_page(b, HOSTED, hosted_url, _DK2, theme)
             _edges[f"{theme} the column's side, a desk at 2x"] = _left(pg, ".app", 2, 0.6)

@@ -590,12 +590,23 @@ stays a sleep.
   Library's are the link page's (owner: "why can't the gallery player look
   like the others? with the same scrubber and all?", then "All yes"). The
   same drawing at the same place on all three, on the owner's phone and a
-  desk, in both themes: the band in the link page's order with the x in the
-  corner, every part measuring the same by its computed size, spacing, type,
-  colours and glass; the artist's clock; every speed and Fit (a Flip's
+  desk, in both themes: the quiet player's parts in the link page's order with
+  the x in the corner, every part measuring the same by its computed size,
+  spacing, type and colours; the artist's clock; every speed and Fit (a Flip's
   without), a pick reaching the drawing; the drawing's ground to the screen's
-  edges; who drew it in the top corner across from the x, clear on its
-  glass, stepping back with the controls; the x and the button leaving.
+  edges; who drew it in the top corner across from the x, in line with what is
+  under it, clear on the drawing's paper, stepping back with the rest; the x
+  leaving.
+- `verify_ownink.py` — the quiet player itself (`lib/ownink.js`; the owner, Jan
+  1: "I like the quiet player."), on a server and a site of its own: whose ink
+  (a drawing's, a photo's, a yellow that can't be read), and every word at 4.5:1
+  on what is PAINTED round its letters with lines of the drawing running under
+  them; no glass, blur, shadow or fill; the line, filmed a frame at a time as it
+  opens under a finger and shuts, one shade throughout; every button doing what
+  the old one did; a Flip's dashes; its files held back, and lost; a link's
+  page, the Pad and Flip, and everything put back; a signed one, whose words come
+  over the whole screen. It took the place of verify_fullsmart (the smart fade is
+  a card's alone now: `verify_cardfade.py`). OWNINK_ONLY=<n>[,<m>].
 - `verify_ownbytes.py` — each drawing's own bytes (the developer audit of Dec
   24, its fifth, the Pad): two tabs of one browser, a photo each of one
   name and of two, a song each, a wrap's paper each, and each drawing comes
@@ -1579,8 +1590,8 @@ stays a sleep.
   file's frames by what they show. Each row was shown red by its own break.
 - `verify_watchfull.py` — full screen while it plays, in the Pad and Flip
   (lib/watchfull.js), on the same phone and desk: the way in at the end of the
-  line under the drawing, the drawing as big as the screen allows, the band
-  with the editor's own controls, the fade and what wakes it, a finished
+  line under the drawing, the drawing as big as the screen allows, the quiet
+  player over the editor's own controls, the fade and what wakes it, a finished
   drawing seen whole, and the way back to the page, focus and all. It was
   verify_parity's last section until the v323 seal found that suite past its
   600-second budget.

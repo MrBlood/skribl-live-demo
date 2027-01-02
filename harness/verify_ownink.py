@@ -2,13 +2,13 @@
 """The quiet player: a drawing on the whole screen, in its own ink on its own paper (lib/ownink.js, ownink.css).
 
 THE OWNER, Jan 1: "The player needs to be signature"; of three drawn as far as they would go, "they seem gimmicky, but I like the ideas"; and of this one, pressed on
-a page of ten, "I like the quiet player." It took the place of the smart fade, whose own check (verify_fullsmart) this one is made from: words are read off PAINTED
-pixels here too, over lines of ink running right under them.
+a page of ten, "I like the quiet player." It took the place of the smart fade in full screen, and its check's: words are read off PAINTED pixels here too, over lines of
+ink running right under them.
 
 WHAT IS ASKED
   1  WHOSE INK. Black on purple, lilac on night, a dark ink on cream: the drawing's own. A yellow that can't be read on white gives way to the green beside it, and never
      goes to mud. On a photo it is the photo's own light. Every word reads at 4.5:1 or more on what is painted round its letters, with the drawing's lines running under it.
-     No blur anywhere, no glass, no shadow: and the one filled thing is Draw back.
+     No blur anywhere, no glass, no shadow: and the one filled thing is Draw back. On a dark page the same: it is the drawing's, never the page's.
   2  THE LINE. Plain at rest, 2px. Under a finger it opens by degrees into the hand's own movement, the drawing goes with the finger, all but the line and its clock step
      aside, the clock 56px over the finger; let go, it shuts, and everything is back. What is still to come is one shade, shut, open and shut again (it was beaded, and came
      back darker than it left: seen on a film). A finger on the drawing itself opens it too. Sittings are breaks in it, a recolor a dot. Reduce Motion: there, or not there.
@@ -17,6 +17,9 @@ WHAT IS ASKED
   5  A FLIP: a dash for each page, and nothing running along it while it goes round.
   6  ITS FILES ARE IN NOBODY'S FIRST OPEN, come once, and where they can't be had the band that was there is there, and works.
   7  A LINK'S PAGE, THE PAD AND FLIP wear the same, and leaving puts everything back where and as it was.
+  8  A SIGNED ONE. The name stands clear of the line, to be pressed (it was under the marks: the one thing today's player measures for it was not there). While its words
+     come, by any way, everything makes room and can't be pressed, and nothing does for the name's own stir; an evening over the whole screen turns it all to the night's
+     light, read at 4.5:1 on what is painted; and back at the drawing it is the drawing's ink again.
 
   OWNINK_ONLY=<n>[,<m>]  those parts alone (calibration).
 """
@@ -152,6 +155,11 @@ with sync_playwright() as pw:
         dk = s.pg.evaluate("() => { const e = document.querySelector('.own-ink .db-go'), c = getComputedStyle(e), r = e.getBoundingClientRect(), l = document.querySelector('.own-line').getBoundingClientRect(); return [c.backgroundColor, c.color, r.top > l.top + 32, innerWidth - r.right, getComputedStyle(document.querySelector('.own-ink .db-again')).display]; }")
         check("but for Draw back, all ink, in the corner under the line", contrast(rgb(dk[0]), rgb(dk[1])) >= 4.5 and rgb(dk[0]) == p and dk[2] and 18 <= dk[3] <= 26 and dk[4] == "none", str(dk))
         s.close()
+        s = See(b, owner, **OWNER_PHONE, color_scheme="dark")
+        go(s, purple, 1)
+        inks = [rgb(c) for c in s.pg.evaluate(INKS)]
+        check("on a dark page the same: it is the drawing's ink, and never the page's", all(c == [17, 17, 17] for c in inks), f"{inks}")
+        s.close()
 
     @R.part(2)
     def _():
@@ -169,6 +177,7 @@ with sync_playwright() as pw:
             return [min(sum(im.getpixel((x, y))) / 3 for y in range(im.height)) for x in range(round(im.width * .72), im.width - 24, 9)]
         rest = shot(s, box)
         xs = [20, rest.width // 4, rest.width // 2 - 20, round(rest.width * .8), rest.width - 20]
+        check("the hand's movement is worked out before a finger asks for it", s.pg.evaluate("() => document.querySelector('.own-foot')._skOwn.state().ready"))
         check("at rest the line is a plain one, 2px from end to end", all(3 <= rows(rest, x) <= 5 for x in xs), f"{[rows(rest, x) for x in xs]} dots, at two to a px")
         before = shade()
         s.pg.evaluate("""() => { const L = document.querySelector('.own-line'), r = L.getBoundingClientRect(), cv = document.querySelector('.own-hand'); window.ROWS = []; window.FIN = (t, f, dy) => L.dispatchEvent(new PointerEvent(t, { bubbles: true, cancelable: true, pointerId: 9, pointerType: 'touch', isPrimary: true, clientX: r.left + f * r.width, clientY: r.top + r.height / 2 + (dy || 0) }));
@@ -199,6 +208,10 @@ with sync_playwright() as pw:
               f"shut {one(before)}, open {one(open_)}, shut again {one(after)}")
         back = s.pg.evaluate("() => ['.own-at', '.own-words', '.own-row', '.full-exit', '.fb-who'].map((q) => +getComputedStyle(document.querySelector('.own-ink ' + q)).opacity)")
         check("...and all that stepped aside is back", all(v > .95 for v in back), str(back))
+        # a page that is held up in the middle of it
+        held_ = s.pg.evaluate("async () => { const me = document.querySelector('.own-foot')._skOwn, raf = () => new Promise(requestAnimationFrame); FIN('pointerdown', .5); await raf(); await raf(); const a = me.state().open, t = performance.now(); while (performance.now() - t < 170); await raf(); const b = me.state().open; FIN('pointerup', .5); return [a, b]; }")
+        check("a page held up for a sixth of a second as it opens: it goes on from where it was, and never jumps to catch up", 0 < held_[0] < .4 and held_[1] - held_[0] < .3, f"{held_[0]:.2f} then {held_[1]:.2f}")
+        s.pg.wait_for_timeout(700)
         # fine: the finger up off the line, and the same movement goes half as far
         fine = s.pg.evaluate("async () => { " + ME + " const f = () => P.state().elapsedMs / P.state().totalMs; FIN('pointerdown', .5); FIN('pointermove', .5, -90); const a = f(); FIN('pointermove', .7, -90); const b = f(), t = document.querySelector('.own-line .rl-bubble').textContent; FIN('pointerup', .7, -90); return [a, b, t]; }")
         check("slid up off it, the same movement goes half as far, and it says so", abs(fine[1] - fine[0] - .1) < .015 and "fine" in fine[2], str(fine))
@@ -302,8 +315,12 @@ with sync_playwright() as pw:
         tap(s, ".full-exit")
         s.pg.wait_for_timeout(400)
         left = s.pg.evaluate("""() => ({ own: document.querySelectorAll('.own-ink, .own-foot, .own-on').length, css: [...document.querySelectorAll('.skfull-host, .skfull-host *')].filter((e) => /--own/.test(e.getAttribute('style') || '')).length, x: document.querySelector('.full-exit').innerHTML.includes('own-gap'),
-          line: !!document.querySelector('.skribl-inline-line .rl-scrub').getClientRects().length, focus: document.activeElement.className, worn: [...document.querySelectorAll('.rl-scrub')].some((e) => e._skScrub && e._skScrub.worn) })""")
-        check("the x leaves, and nothing of it is left: the post's line is its own again, and the focus on the way in", left == {"own": 0, "css": 0, "x": False, "line": True, "focus": "skribl-inline-full", "worn": False}, str(left))
+          line: !!document.querySelector('.skribl-inline-line .rl-scrub').getClientRects().length, focus: document.activeElement.className })""")
+        check("the x leaves, and nothing of it is left, and the focus is on the way in", left == {"own": 0, "css": 0, "x": False, "line": True, "focus": "skribl-inline-full"}, str(left))
+        own = s.pg.evaluate("""async () => { """ + ME + """ const L = document.querySelector('.skribl-inline-line .rl-scrub'), at = () => parseFloat(L.querySelector('.rl-head').style.left), wait = (n) => new Promise((ok) => setTimeout(ok, n)); P.seek(P.state().totalMs * .8); await wait(120); const a = at();
+          const c = document.querySelector('.post-page .skribl-inline-canvas'), y = c.getBoundingClientRect().top + 60, ev = (t, x) => c.dispatchEvent(new PointerEvent(t, { bubbles: true, cancelable: true, pointerId: 4, pointerType: 'touch', isPrimary: true, clientX: x, clientY: y })); ev('pointerdown', 260); for (let x = 250; x > 120; x -= 10) ev('pointermove', x); await wait(60);
+          const out = [a, at(), L.classList.contains('dragging'), getComputedStyle(L.querySelector('.rl-bubble')).opacity]; ev('pointerup', 120); await wait(60); return [...out, L.classList.contains('dragging')]; }""")
+        check("...and the post's line is its own again: it goes with the drawing, and with a finger drawn across it", abs(own[0] - 80) < 2 and own[1] < own[0] - .5 and own[2] and not own[4], str(own))
         s.close()
         quiet, _s = post("No song", lines=LOOPS("#1f1b2e"), size=TALL)
         s = See(b, owner, **OWNER_PHONE)
@@ -465,6 +482,45 @@ with sync_playwright() as pw:
             left = s.pg.evaluate("() => [document.querySelectorAll('.own-foot, .own-ink, .watch-band').length, document.activeElement.className.split(' ')[0]]")
             check(f"{name}: leaving puts everything back", left == [0, "full-btn"], str(left))
             s.close()
+
+    @R.part(8)
+    def _():
+        pen = Pen(b)
+        words = pen.write("Turn left\nhere.", {"style": "script"}, size=TALL, ground="#9861fd")
+        pen.close()
+        SEEN = "() => { const o = (q) => +getComputedStyle(document.querySelector('.own-ink ' + q)).opacity, g = document.querySelector('.own-go').getBoundingClientRect(), h = document.elementFromPoint(g.left + g.width / 2, g.top + g.height / 2); return [o('.own-foot'), o('.full-exit'), o('.fb-who'), h && h.closest('.own-foot') ? 1 : 0]; }"
+        NAME = "() => { const n = document.querySelector('.own-ink [data-skribl-name] svg').getBoundingClientRect(), l = document.querySelector('.own-track').getBoundingClientRect(), x = n.left + n.width / 2, y = n.top + n.height / 2; return [x, y, l.top - n.bottom, !!document.elementFromPoint(x, y).closest('[data-skribl-name]')]; }"
+        for way in ("ink", "evening"):
+            pid, _s = post("Signed, " + way, bloob={**words, **({"comes": way} if way != "ink" else {})}, lines=LOOPS("#111111"), size=TALL, ground="#9861fd")
+            s = See(b, owner, **OWNER_PHONE)
+            go(s, pid)
+            s.pg.evaluate("() => { " + ME + " P.setLoop(false); P.seek(P.state().totalMs - 150); P.play(); }")
+            s.pg.wait_for_function("() => !document.querySelector('.own-ink [data-skribl-name]').classList.contains('is-away')")
+            stir = s.pg.evaluate("async () => { const out = []; for (let i = 0; i < 40; i++) { out.push([!!document.querySelector('.own-ink .skribl-lift'), +getComputedStyle(document.querySelector('.own-foot')).opacity]); await new Promise((k) => setTimeout(k, 50)); } return out; }")
+            check(f"{way}: the name's own stir, as the drawing ends, moves nothing round it", sum(1 for up, _o in stir if up) >= 5 and all(o > .99 for up, o in stir if up), f"{sum(1 for up, _o in stir if up)} moments of it, the least {min(o for _u, o in stir)}")
+            s.pg.evaluate(WAKE)
+            s.pg.wait_for_timeout(450)
+            n = s.pg.evaluate(NAME)
+            check(f"{way}: the name stands clear of the line, where it can be pressed", n[2] >= 2 and n[3], str(n))
+            press(s, n[:2])
+            s.pg.wait_for_function("() => !!document.querySelector('.own-ink .skribl-lift.is-way')")
+            s.pg.wait_for_timeout(400)
+            mid = [bool(s.pg.evaluate("() => !!document.querySelector('.own-ink .skribl-lift')")), s.pg.evaluate(SEEN)]
+            check(f"{way}: while the words are on their way everything makes room for them, and none of it can be pressed", mid[0] and all(v < .05 for v in mid[1]), str(mid))
+            s.pg.wait_for_function("() => !document.querySelector('.own-ink .skribl-lift')")
+            s.pg.evaluate(WAKE)
+            s.pg.wait_for_timeout(600)
+            v, ink = s.pg.evaluate(SEEN), rgb(s.pg.evaluate(INKS)[1])
+            at = {q: reads(s, q) for q in (".own-foot .own-words", ".own-ink .fb-who b")}
+            check(f"{way}: they are there, and it is all back, and reads on what has come" + (", in the night's own light" if way == "evening" else ""), v == [1, 1, 1, 1] and all(t[0] >= 4.5 and t[1] > 40 for t in at.values()) and s.pg.evaluate(SAYS)["words"].startswith("Written in") and (way == "ink" or contrast(ink, (0, 0, 0)) > 14), f"{v} {ink} {at}")
+            press(s, s.pg.evaluate(NAME)[:2])
+            s.pg.wait_for_function("() => !!document.querySelector('.own-ink .skribl-lift.is-way')")
+            s.pg.wait_for_function("() => !document.querySelector('.own-ink .skribl-lift')")
+            s.pg.evaluate(WAKE)
+            s.pg.wait_for_timeout(600)
+            ink = rgb(s.pg.evaluate(INKS)[1])
+            check(f"{way}: and back at the drawing it is the drawing's ink again", ink == [17, 17, 17] and s.pg.evaluate(SAYS)["words"].startswith("Drawn in"), f"{ink}")
+            s.close()
     b.close()
 
-R.end(8)
+R.end(9)

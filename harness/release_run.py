@@ -201,7 +201,6 @@ BATCHES = [
     ["verify_tappause.py"],                # measures — whether a preview stays still once tapped
     ["verify_fullfade.py"],                # measures — what is painted after a timed quiet spell, on three surfaces
     ["verify_cardfade.py"],                # measures — what is painted under the Gallery card's controls; posts to the shared server
-    ["verify_fullsmart.py"],               # measures — what is painted under every full screen's bar; posts to the shared server
     ["verify_onefull.py"],                 # measures — the Gallery's and Library's full screen against the link page's; posts to the shared server
     ["verify_replayspeed.py"],             # measures — progress over wall time at each speed; posts to the shared server
     ["verify_plays.py"],                   # measures — a drawing on a loop still playing past its end, read off its players; posts to the shared server
@@ -355,6 +354,7 @@ BATCHES = [
     ["verify_signing.py"],                 # in process, a database of its own
     ["verify_problem.py"],                 # in process, a database of its own
     ["verify_nameplace.py"],               # measures -- a name under a finger's touch, move by move, and what a tap after a flick is
+    ["verify_ownink.py"],                  # measures -- the site in a browser: a line opening a frame at a time, what is painted round every word of a full screen
     ["verify_ways.py"],                    # measures -- the site in a browser: a flight's own clock, painted ink a frame at a time, on browsers at three scales
     ["verify_tide.py"],                    # measures -- the same: how far up a paper the water stands at each moment of a flight
     ["verify_still.py"],                   # measures -- the same: how far out the rings are at each moment of a flight

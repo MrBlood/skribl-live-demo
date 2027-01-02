@@ -7501,7 +7501,12 @@ full screen, out of a keyboard's way too, and Draw back stands 12px above
 the band's scrubber, in the middle, the same pill as on a card (white on
 the action's fill 5.33:1 in both themes; the pill against cream paper
 4.77:1, against Dark paper 3.60:1). It is measured from the scrubber as the
-box or the band changes size.
+box or the band changes size. SINCE JAN 1 (the quiet player: `lib/ownink.js`,
+`ownink.css`; DECISIONS.md, "The quiet player, built") that is only where
+the player's files can't be had: it stands in the corner under the line that
+Play and its neighbours leave free, off the drawing, all of it in the
+drawing's ink with its words in the paper's color, the one filled thing on
+the screen.
 
 **It steps back with the band**: after the full screen's quiet spell
 (`lib/chromefade.js`, `.chrome-asleep` on the stage) neither is painted nor
@@ -7525,8 +7530,8 @@ same full screen and gets the same Draw back. Letters, a comment's drawing
 and the Studio have no Draw back, and nothing changes there.
 
 Checks: `verify_socialposts.py` 18 (on a post's own page and from Home on an
-iPhone's terms: Draw back alone, 12px above the scrubber, in the middle,
-over none of the band's buttons, when the drawing ended before and when it
+iPhone's terms: Draw back alone, in the corner under the line,
+over none of the marks beside it, when the drawing ended before and when it
 ends there; Watch again not shown; stepping back with the band and the
 first tap bringing both back; leaving, both back over the card; pressed, the
 full screen gone and the composer drawing back on the post; a desk's real
