@@ -7825,10 +7825,10 @@ Blooby, built").
     once moves them (`POST /running/songs`, `running.js`; the admin's alone): a
     few at a time, saying how it goes ("Moved 9, 15 to go"); then the room they
     left is given back, and the card's numbers are written again where they
-    stand. IT RESTS NOW AND THEN, some minutes at a time, so as not to fill the disk the
-    database is on with what is written of it, and says so ("Resting a few
+    stand. IT RESTS NOW AND THEN, five to ten minutes at a time, so as not to fill the disk the
+    database is on with what is written of it, and says so ("Resting for up to ten
     minutes, so as not to fill the disk. Leave this page open: it goes on by
-    itself."): twenty minutes in all, on a site like this one. Stopped halfway, what was moved stays moved, and it goes on. AND AT THE END IT SAYS WHAT
+    itself."): twenty minutes or so in all, on a site like this one. Pressed in two tabs, they take turns. Stopped halfway, what was moved stays moved, and it goes on. AND AT THE END IT SAYS WHAT
     HAPPENED, and no more: "The room the copies took is given back.", or, where it was too little to be worth the trouble, "there for new drawings."
     (A phone that goes dark stops its pages: it goes on when it is looked at again. On a computer it can be left open behind other things.) And where
     the room could not be given back just then, or another tab had moved the last

@@ -969,7 +969,7 @@ def _():
     import base64
     import random
     import skribl.storage as storage
-    storage.LOG = storage.PLAYED = float("inf")      # (how much log the server has standing is every suite's doing on it, and the button would rest for it: verify_songsonce 18)
+    storage.LOG = float("inf")      # (how much log the server has standing is every suite's doing on it, and the button would rest for it: verify_songsonce 18)
     store, raw = app.blueprints["skribl"].skribl_media_store, random.Random("a song").randbytes(40_000)
     song = "data:audio/wav;base64," + base64.b64encode(b"RIFF" + (40_036).to_bytes(4, "little") + b"WAVEfmt " + bytes([16, 0, 0, 0, 1, 0, 1, 0, 34, 86, 0, 0, 34, 86, 0, 0, 1, 0, 8, 0]) + b"data" + (40_000).to_bytes(4, "little") + raw).decode()
 

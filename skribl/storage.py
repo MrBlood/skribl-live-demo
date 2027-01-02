@@ -771,7 +771,7 @@ LOG = 160_000_000
 
 def log_standing():
     """How much of its own log PostgreSQL has still to put away: all it has written since it last put everything where it goes (a checkpoint). It keeps
-    every bit of that on its disk until the next one is done: some minutes, as it comes, or half a gigabyte. (What its log takes there can be more:
+    every bit of that on its disk until the next one is done: five to ten minutes, as it comes, or half a gigabyte. (What its log takes there can be more:
     files it keeps to write in again.) 0 on SQLite, and where it may not be asked (anybody may, unless a database has been told otherwise: then
     nothing rests)."""
     s = _session()
@@ -836,7 +836,7 @@ def put_songs_away(after=0, seconds=2.0, commit=None, log=None):
 
     "rests": IT HAS STOPPED FOR THE DISK'S SAKE, with `log` bytes of the database's own
     log still to put away (wants_rest): none may have been moved this time. Ask again from
-    `after` in a little while, and again, until it goes on: some minutes."""
+    `after` in a little while, and again, until it goes on: five to ten minutes, as PostgreSQL comes."""
     began, moved, more, rests = time.monotonic(), 0, False, False
     store = installed_store()
     if not getattr(store, "rides", False) or not store.takes("audio/wav"):

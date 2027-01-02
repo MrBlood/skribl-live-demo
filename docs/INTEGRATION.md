@@ -2988,9 +2988,8 @@ it is taken from: some two and a half times what moves. All at once, on a site o
 every song its own and a disk of one gigabyte, that was "No space left on device", and the database
 stopped. So where PostgreSQL has written 160 MB since it last put everything away (its
 checkpoint) they stop, and say `"rests"`: ask again from the same place in ten seconds or so, and
-again, until it goes on. With PostgreSQL as it comes that is every five minutes, and such a site is
-done in twenty-five, nearly all of it resting; there is nothing to hold open meanwhile, and nobody
-notices. Have free what the songs take, each once, and some three hundred megabytes more. `log=` is
+again, until it goes on. With PostgreSQL as it comes that is five to ten minutes each time, and such a
+site is done in twenty to thirty, nearly all of it resting; there is nothing to hold open meanwhile. Have free what the songs take, each once, and some three hundred megabytes more. `log=` is
 that number in bytes: `log=float("inf")`, where you know that your disk has a gigabyte to spare,
 and it never rests. (It asks `pg_control_checkpoint()`, which anybody may unless your database says
 otherwise, and then it never rests either. If a replica or your backups are fed from that log, it is
@@ -3011,13 +3010,21 @@ bytes, which others like them fill). `give_room_back()` gives it back to the dis
 again as it is, by the database itself and the newest first, into the first empty
 room there is, and a plain `VACUUM` (`INDEX_CLEANUP ON`) cuts off the end that comes free.
 Nobody waits but whoever plays, changes or takes back that one drawing in the moment it
-is written (on a tenth of a processor, a tenth of a second for one of three megabytes and half a
-second or so for one of ten),
+is written (on a tenth of a processor, about a second for one of three megabytes and four for one of
+ten; with its song gone from it hardly one is so large),
 and everybody for the moment in which the end is cut off: a tenth of a second, on such a server.
 It asks the same way the moving does, and a drawing is the same to the letter after it: it is
-carried packed, as it is kept, by way of a temporary table, so the longest wants no more of the
-database's memory than it takes on its disk. (`TEMPORARY` on the database is everybody's unless you
-have taken it away.) Where
+carried packed, as it is kept, by way of a temporary table, so the longest wants of the
+database's memory what it takes on its disk, and eight megabytes. (`TEMPORARY` on the database is
+everybody's unless you have taken it away.)
+
+**Both do each drawing on a connection of its own, which is closed with it**, and go one at a time in
+a process, whoever asked: what PostgreSQL has taken for one drawing it keeps for as long as that
+connection is open, and a small server (256 MB) was stopped by what a pool of five had kept, with
+people on the site. So let the database have one connection more than your pool. To move the song of a
+very long drawing asks of it what a play of it and a save do: some 80 MB for 200,000 points.
+
+Where
 `"waits"` is true it has stopped: somebody has had a transaction open since before (a
 backup), and until that is over nothing let go of is room; or a `VACUUM` of your own, or
 an index being made, has the table. It finds the first out after a megabyte, or one drawing

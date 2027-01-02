@@ -6,16 +6,16 @@
    3. GONE WITH THE LAST: taken back from one it stays for the others, and from the last it goes in the same moment: a post deleted, a song taken out of one, a person gone.
    4. TWO AT ONCE, on a database that can have two: somebody takes back the last drawing with a song as somebody else posts it, and it is there for them.
    5. WHO MAY HEAR IT: whoever may see one of the drawings it is in, and nobody else, by the drawing's own rule: a block, one taken down, one only its maker has.
-   6. HOW IT IS HANDED OUT: asked about every time and sent once; a piece of it where a piece is asked for.
+   6. HOW IT IS HANDED OUT: asked about every time and sent once; a piece of it where a piece is asked for; and read half a megabyte at a time.
    7. THE VERSION TO GO BACK TO puts nothing in: a new song stays in its drawing; one that is there is played, carried along by a change, drawn back on and let go.
    8. A SITE WHOSE TABLE IS NOT THERE YET is as it was.
    9. THE ROOM CARD counts songs where they are, and a drawing as a drawing.
   10. NOBODY IS EVER IN SOMEBODY ELSE'S WAY, AND NO SONG IS LEFT THAT NOBODY HOLDS (the two cold reads, Jan 1): the drawing's row first and then its songs, by their names, everywhere; a song let go
       once the deletion is in, with nobody waited for; a host that goes back on it, or says it a piece at a time; a post that comes to nothing, a drawing taken back as its song is moved, a person
       leaving, two changes at once, two songs changed for each other, the last two drawings that have one, a sweep; and a change that names its song on a hundred pages.
-  11. FROM BEFORE: a drawing with its song inside has it moved the first time it is played, and is handed out the same; where the database refuses, it is played as it is.
-  12. ...TWO AT ONCE: two people play one; its maker changes it, or takes it back, as somebody plays it.
-  13. THE REST of them, a few at a time, for whoever runs the site: whoever may see them, and an earlier version that is kept for a draw-back on it.
+  11. FROM BEFORE: a drawing with its song inside has it moved, and is handed out the same; where the database refuses, or its song can't be read, it is as it was, to the letter. A play moves none.
+  12. ...TWO AT ONCE: somebody plays one as it is moved; its maker changes it, or takes it back, as its turn comes.
+  13. ALL of them, a few at a time, for whoever runs the site: whoever may see them, an earlier version that is kept for a draw-back on it; and two tabs take turns.
   14. THE ROOM CARD'S BUTTON, in a browser: how it goes, stopped and gone on with, one that can't be moved, a page left open too long; the room given back, or still to give; and how it rests, and
       goes on by itself.
   15. THE ROOM ITSELF: a few drawings at a time, each the same to the letter after it, with nobody made to wait; and how much of it is said to be empty.
@@ -23,7 +23,7 @@
   16. WHAT A PLAY HOLDS as it puts a song back: made once however often it is named, and three times its size at the most.
   17. WHAT THE GIVING BACK DECIDES, asked a thing at a time of a database that says what it is told to: how much before it sweeps, when it stops and what it says, when it rests.
   18. ...AND POSTGRESQL'S OWN WORD for those: how much log stands and what rests for it, somebody changing a drawing between a sweep and what is asked after it, a host with one connection, and
-      drawings so small that they are in their rows.
+      drawings so small that they are in their rows; carried packed, on a connection that is closed with it.
 
 A site of its own (harness/namesite.py). SONGSONCE_ONLY=<n>[,<m>] runs those parts.
 """
@@ -379,6 +379,31 @@ def _():
     check("it is handed out as what it is, and asked about every time: unchanged, nothing is sent again", r.status_code == 200 and r.data == a and r.headers["Content-Type"].startswith("audio/wav") and r.headers["X-Content-Type-Options"] == "nosniff" and r.headers["Cache-Control"] == "private, no-cache" and again.status_code == 304 and not again.data, json.dumps([r.status_code, len(r.data), dict(r.headers).get("Cache-Control"), again.status_code, len(again.data)]))
     first, rest, past = hear(name(a), Range="bytes=0-1"), hear(name(a), Range="bytes=1000-"), hear(name(a), Range=f"bytes={len(a) + 5}-")
     check("a piece of it where a piece is asked for, as an iPhone asks before it plays one", (first.status_code, first.data, first.headers.get("Content-Range")) == (206, a[:2], f"bytes 0-1/{len(a)}") and (rest.status_code, rest.data) == (206, a[1000:]) and past.status_code == 416, json.dumps([first.status_code, first.headers.get("Content-Range"), rest.status_code, len(rest.data), past.status_code]))
+
+
+    # READ HALF A MEGABYTE AT A TIME: asked for whole, PostgreSQL has a song in its hands five times over, and may go on holding that. And one that goes between two pieces is gone: never half a song.
+    long_, asked, gone_ = wav("in pieces", 1_300_000), [], []
+    with_song(long_)
+    hears = lambda conn, cur, sql, *_: asked.append(sql) if "skribl_songs.data" in sql.split("FROM")[0] else None      # noqa: E731
+
+    def goes(conn, cur, sql, *_):
+        if "skribl_songs.data" in sql and not gone_:
+            gone_.append(1)
+            with OWN.connect() as c_:
+                c_.execute("delete from skribl_songs where key = ?", (name(long_),))
+    with app.test_request_context("/", base_url=BASE):
+        got = []
+        for listens in (hears, goes) if PG else (hears,):      # (an SQLite file is not written in by one while another is reading it)
+            sa.event.listen(db.engine, "after_cursor_execute", listens)
+            try:
+                got.append(STORE.read(name(long_)))
+            finally:
+                sa.event.remove(db.engine, "after_cursor_execute", listens)
+                db.session.rollback()
+        STORE.put_bytes(long_, "audio/wav", name(long_))      # (and back where it was)
+        db.session.commit()
+    check("it is asked of the database half a megabyte at a time, and is the same to the letter; and where it goes between two pieces there is none, and never half a song",
+          got[0] == (long_, "audio/wav") and len(asked) == 3 and all("substr(" in q for q in asked) and STORE.PIECE == 1 << 19 and (not PG or gone_ == [1] and got[1] is None), json.dumps([len(got[0][0]), got[0][1], [q[:60] for q in asked], gone_, got[-1] is None]))
 
 
 @part(7)
@@ -778,13 +803,18 @@ def _():
     check("one from before its recording's own details were taken out is put away without them, and nobody is sent them", said in base64.b64decode(re.search(r"base64,([^\"]+)", was).group(1)) and len(kept(pid)[1]) == 1 and json.loads(kept(pid)[0]).get(STRIPPED) is True and said not in songs()[kept(pid)[1][0]] and said not in inside, json.dumps([len(was), kept(pid)[1]]))
     bad = planted(wav("odd one"), lambda p: p["frames"][0]["music"].update(data="data:audio/wav;base64,UklGRg"))
     kind = planted(wav("odd kind"), lambda p: p["frames"][0]["music"].update(data=url(b"xxxxftyp3gp" + b"x" * 3000, "audio/3gpp")))
+    # (...and one with letters in it that are none, and one in another alphabet, whose every - and _ was left out of it as it was put away: another song, until the seventh cold read)
+    none = planted(wav("no letters"), lambda p: p["frames"][0]["music"].update(data="data:audio/wav;base64,@@@@@"))
+    other = planted(wav("other letters"), lambda p: p["frames"][0]["music"].update(data="data:audio/wav;base64," + base64.urlsafe_b64encode(wav("other letters")).decode()))
+    odd = (bad, kind, none, other)
     good = [from_before(wav(f"sound {i}")) for i in range(3)]
-    heard = [[(lambda r: [r.status_code, r.get_json()["skribl"]["frames"][0]["music"]["data"][:40]])(play(p)) for _ in range(2)] for p in (bad, kind)]
+    stood = [kept(p)[0] for p in odd]
+    heard = [[(lambda r: [r.status_code, r.get_json()["skribl"]["frames"][0]["music"]["data"][:40]])(play(p)) for _ in range(2)] for p in odd]
     with app.test_request_context("/", base_url=BASE):
         got = put_songs_away(seconds=60, commit=db.session.commit)
-    check("a song that can't be read, or is of a kind that could not be read back, stays in its drawing and plays there as it did, every time; and the button passes it by, and moves the others",
-          all(h[0] == h[1] and h[0][0] == 200 for h in heard) and [kept(p)[1] for p in (bad, kind)] == [[], []] and all(kept(p)[1] for p in good) and got["moved"] == 3 and got["left"] == 2 and not got["more"], json.dumps([heard, got]))
-    for p in (bad, kind):
+    check("a song that can't be read, or is of a kind that could not be read back, stays in its drawing, to the letter, and plays there as it did, every time; and the button passes it by, and moves the others",
+          all(h[0] == h[1] and h[0][0] == 200 for h in heard) and [kept(p)[1] for p in odd] == [[]] * 4 and [kept(p)[0] for p in odd] == stood and all(kept(p)[1] for p in good) and got["moved"] == 3 and got["left"] == 4 and not got["more"], json.dumps([heard, got]))
+    for p in odd:
         Asks(juno).ask(f"/p/{p}/delete", {})
     # ONE OF ITS SONGS WHERE SONGS ARE ALREADY, and the same one inside it too: changed once with the switch off, on the way back from this and here again.
     c = wav("in both")
@@ -960,6 +990,19 @@ def _():
     r = meanwhile(lambda: delete_post(old, author_id=juno[1]), lambda: move(pid))
     check("...and the other way round", name(d) not in songs() and one("select count(*) from skribl_posts where public_id = ?", p=old)[0] == 0 and r["said"] is False, json.dumps([r, name(d) in songs()]))
 
+    # ...and taken back after the button found it, and before its turn: there is no row to take, and that is no fault of anybody's.
+    pid = from_before(wav("gone by its turn"))
+    with app.test_request_context("/", base_url=BASE):
+        found = row_of(pid)
+        db.session.commit()
+        went = Asks(juno).ask(f"/p/{pid}/delete", {}).status_code
+        try:
+            said_ = storage.put_away(found)
+        except Exception as ex:  # noqa: BLE001 -- said in the row
+            said_ = type(ex).__name__
+        db.session.rollback()
+    check("...and taken back after the button had found it and before its turn came: it is passed by, and whoever pressed is told nothing of it", went == 200 and said_ is False and name(wav("gone by its turn")) not in songs(), json.dumps([went, said_]))
+
     def counts(pid):
         """Somebody else's play of it, being counted from an address of their own."""
         from skribl.models import SkriblView
@@ -1064,6 +1107,16 @@ def _():
     got = [as_it_goes(x, lambda: Asks(juno).ask(f"/p/{x}/delete", {}).status_code), as_it_goes(y, lambda: Asks(juno).ask(f"/p/{y}/studio", {}).status_code), as_it_goes(z, lambda: 200)]
     check("an older drawing that does not know its own colors yet is played in the very moment its maker takes it back, or back to their Studio: whoever pressed Play has it, and nothing has gone wrong; and where nobody does, its colors are kept", got[0] == [200, 200, None] and got[1] == [200, 200, None] and got[2][:2] == [200, 200] and bool(got[2][2]), json.dumps(got))
 
+    # ...AND PLAYED AGAIN (it is counted once a day: this one counts nothing), while its row is in somebody's hands: what it doesn't know of itself is not waited for.
+    pid = plain()
+    sid = sid_of(pid)
+    again_ = lambda: app.test_client().get(f"/api/skribls/{sid}", base_url=BASE, environ_base={"REMOTE_ADDR": "10.78.0.2"}).status_code      # noqa: E731
+    again_()
+    with OWN.connect() as c_:
+        c_.execute("update skribl_posts set inks = null where public_id = ?", (sid,))
+    r = meanwhile(lambda: db.session.execute(sa.text("select id from skribl_posts where public_id = :s for no key update"), {"s": sid}), again_)
+    check("somebody plays an older drawing again that does not know its own colors yet, while its row is in somebody's hands: they wait for nobody, and its colors are learned another time", r["said"] == 200 and r["took"] < .7 and one("select inks from skribl_posts where public_id = ?", p=sid)[0] is None, json.dumps(r))
+
     # SIX PEOPLE, each changing only what is theirs, others playing from addresses of their own, some songs still inside, and the button pressed.
     people = [juno, owner] + [person(h, h.title()) for h in ("ana", "ben", "cleo", "dot")]
     raws = [wav(f"crowd {i}", 200_000) for i in range(4)]
@@ -1158,7 +1211,7 @@ def _():
             db.session.commit()
             seen.append(sum(name(wav(f"one by one {i}")) in songs() for i in range(4)))      # (as somebody else sees it)
         got = put_songs_away(seconds=60, commit=commit)
-    check("...each of them kept before the next is moved, so nobody is made to wait for them all", seen == [1, 2, 3, 4] and got["moved"] == 4 and not got["more"] and all(kept(p)[1] for p in more), json.dumps([seen, got]))
+    check("...each of them kept before the next is moved, so nobody is made to wait for them all", seen == [0, 1, 2, 3, 4] and got["moved"] == 4 and not got["more"] and all(kept(p)[1] for p in more), json.dumps([seen, got]))
     # WITH NOBODY'S COMMIT ONE IS MOVED, AND NO MORE; told how much of the log may stand, it goes by that; the drawings it has done with are not kept in hand, megabytes each; and a drawing that
     # names a picture kept elsewhere still has its song inside it.
     few = [from_before(wav(f"few {i}")) for i in range(3)]
@@ -1196,6 +1249,38 @@ def _():
         there, got, none = songs_inside(), put_songs_away(seconds=60, commit=db.session.commit), songs_inside()
     stay = [k for k, p in at.items() if "data:audio" in (earlier() if k == "answered" else kept(p)[0])]
     check("...whoever may see it: a public one, one by its link, one only its maker has, one taken down; and an earlier version, kept because somebody had drawn back on it", inside and there == 5 and got["moved"] == 5 and none == 0 and stay == [], json.dumps([inside, there, got, none, stay]))
+    # PRESSED IN TWO TABS THEY TAKE TURNS, the songs' goes and the room's: the database has never two long drawings in hand for it. And whoever waits for their turn holds no connection as they do.
+    import skribl.room as room
+    for i in range(2):
+        from_before(wav(f"turns {i}"))
+    at_it, most, waits_, was = [0], [0], [], (storage.wants_rest, room.wants_rest)
+
+    def slowly(_most=None):
+        at_it[0] += 1
+        most[0] = max(most[0], at_it[0])
+        time.sleep(.12)
+        at_it[0] -= 1
+        return False
+
+    def presses(what, **more):
+        with app.test_request_context("/", base_url=BASE):
+            db.session.execute(sa.text("select 1"))      # (as the page has asked who they are)
+            waits_.append(what(seconds=60, commit=db.session.commit, **more)["more"])
+    tabs = [threading.Thread(target=presses, args=(what,)) for what in (put_songs_away, put_songs_away, room.give_room_back)]
+    with app.app_context():
+        pool = db.engine.pool
+    storage.wants_rest = room.wants_rest = slowly
+    try:
+        with storage._ONE:
+            for t in tabs:
+                t.start()
+            time.sleep(.5)
+            idle = [most[0], pool.checkedout()]
+        for t in tabs:
+            t.join(20)
+    finally:
+        storage.wants_rest, room.wants_rest = was
+    check("...pressed in two tabs they take turns, one go at a time, and hold no connection as they wait for theirs", idle == [0, 0] and most[0] == 1 and waits_ == [False] * 3, json.dumps([idle, most, waits_]))
     kinds, STORE._kinds = STORE._kinds, ()
     try:
         with app.test_request_context("/", base_url=BASE):
@@ -1282,7 +1367,7 @@ def _():
         rests()
         one_left, keys = said(), [kept(p)[1] for p in pids]
         check("one that can't be moved stays where it is, and is said; the rest are kept once, and the room they left is given back", one_left == ["1 song stayed where it was", "It plays as it did. The rest are kept once" + (", and the room they left is given back." if PG else "."), "Try again"] and all(keys) and {"tidy": True, "before": None} in asked and kept(bad)[1] == [] and play(bad).status_code == 200, json.dumps([one_left, keys, asked]))
-        # THE SAME ONE, AND ROOM THAT WAS LEFT BY OTHERS MEANWHILE (moved as they were played): a page opened afresh has moved nothing itself, and gives it back all the same.
+        # THE SAME ONE, AND ROOM THAT WAS LEFT BY OTHERS MEANWHILE (moved in another tab): a page opened afresh has moved nothing itself, and gives it back all the same.
         for i in range(4):
             from_before(wav(f"meanwhile {i}", 1_000_000))
         moved_all()
@@ -1291,7 +1376,7 @@ def _():
         press()
         rests()
         after_ = one("select pg_total_relation_size('skribl_posts')")[0] if PG else 0
-        check("...and where the room was left by others, moved as they were played, a page opened since gives that back too, and says what is so", met[:2] == ["Older songs", "1 drawing holds a copy of its own."] and said() == ["1 song stayed where it was", "It plays as it did. Nothing is lost.", "Try again"] and (not PG or after_ < full - 3_000_000), json.dumps([met, said(), full, after_]))
+        check("...and where the room was left by others, moved in another tab, a page opened since gives that back too, and says what is so", met[:2] == ["Older songs", "1 drawing holds a copy of its own."] and said() == ["1 song stayed where it was", "It plays as it did. Nothing is lost.", "Try again"] and (not PG or after_ < full - 3_000_000), json.dumps([met, said(), full, after_]))
         Asks(juno).ask(f"/p/{bad}/delete", {})
         more = [from_before(wav("one for all of them", 1_000_000)) for _ in range(5)]
         s.pg.reload()
@@ -1305,9 +1390,9 @@ def _():
         check("where every one of them can, every song is kept once, and the line is gone for good", done == ["Every song is kept once", "The room the copies took is " + ("given back." if PG else "there for new drawings."), None] and after == [None] * 3 and all(kept(p)[1] for p in more) and twice == {"ok": True, "still": 0, **NOTHING}, json.dumps([done, after, twice]))
         mb = [float(re.fullmatch(r"The database holds ([\d.]+) MB", x[0]).group(1)) for x in (was, now)]
         check("...and the card's own numbers are written again without leaving the page, the big one lower, and every line of what takes it up", (mb[1] < mb[0] if PG else mb[1] > 0) and now[1] != was[1] and len(now[1]) >= 2, json.dumps([was, now]))
-        # AND THE ROOM, LATER: stopped as it was given back, or the last of the songs moved by plays: the same line is there for as long as there is enough of it to be worth it.
+        # AND THE ROOM, LATER: stopped as it was given back, or the last of the songs moved in another tab: the same line is there for as long as there is enough of it to be worth it.
         for i in range(4):
-            from_before(wav(f"by plays {i}", 1_000_000))
+            from_before(wav(f"in another tab {i}", 1_000_000))
         moved_all()
         running.SPARE = enough
         s.pg.reload()
@@ -1384,7 +1469,7 @@ def _():
     import social.running as running
     moved_all()
     left_ = from_before(wav("for the line to be there"))
-    REST = "Resting a few minutes, so as not to fill the disk. Leave this page open: it goes on by itself."
+    REST = "Resting for up to ten minutes, so as not to fill the disk. Leave this page open: it goes on by itself."
     with sync_playwright() as pw:
         b = pw.chromium.launch()
         s = See(b, owner, **PHONE)
@@ -1903,10 +1988,14 @@ def _():
         seconds a sweep takes."""
         def __init__(self, sizes, sweeps=(), whole=(100 * M,), spare=(ROOM,), full=(), held=None, slow=0):
             self.rows, self.sweeps, self.whole, self.spare, self.full, self.held, self.slow = list(enumerate(sizes, 1))[::-1], list(sweeps), list(whole), list(spare), full, dict(held or {}), slow
-            self.did, self.open, self.unkept, self.last, self.clock = [], False, False, 0, 0.0
+            self.did, self.open, self.unkept, self.its_own, self.keeps, self.last, self.clock = [], False, False, False, True, 0, 0.0
 
         def get_bind(self):
             return NS(dialect=NS(name="postgresql"))
+
+        def connection(self):
+            self.open = True
+            return NS(detach=lambda: setattr(self, "its_own", True))
 
         def execute(self, what, values=None):
             self.open = True
@@ -1915,6 +2004,7 @@ def _():
         def again(self, i):
             self.open = True
             self.unkept and self.did.append("NOT KEPT BEFORE THE NEXT")
+            self.keeps and not self.its_own and self.did.append("ON A CONNECTION THAT STAYS OPEN")
             self.unkept = True
             busy, self.held[i] = self.held.get(i, 0) > 0, self.held.get(i, 0) - 1
             self.did.append(-i if busy else i)
@@ -1922,7 +2012,7 @@ def _():
             return not busy
 
         def commit(self):
-            self.open = self.unkept = False
+            self.open = self.unkept = self.its_own = False
 
         def asks(self, of):
             self.open = True
@@ -1949,6 +2039,7 @@ def _():
             room.session, room._sweep, room._spare, room._whole, room._again, room.wants_rest = lambda: self, self.sweep, lambda s: self.asks(self.spare), lambda s: self.asks(self.whole), lambda s, i: self.again(i), self.rest
             room.time = NS(monotonic=self.tick, sleep=lambda s: self.did.append(f"wait {s}"))
             try:
+                self.keeps = bool(commit)
                 got = room.give_room_back(before=before, seconds=seconds, commit=self.commit if commit else None)
             finally:
                 room.session, room._sweep, room._spare, room._whole, room._again, room.wants_rest, room.time = was
@@ -2287,6 +2378,31 @@ def _():
         twice_ = [twice_, db.session.execute(sa.text("select count(*) from pg_class where relname = 'skribl_again'")).scalar(), by() == was_]
         db.session.rollback()
     check("a drawing is written again packed, as it is kept: nothing of it is unpacked for it, and the table it was carried in is gone with it", went is True and was_ == now_ and was_[0] == "pglz" and other == "lz4" and was_[1] < 200_000 and twice_ == [True, 0, True], json.dumps([list(was_), list(now_), other, twice_]))
+    # THE CONNECTION EACH IS MOVED ON IS CLOSED WITH IT, and the next has one of its own: what PostgreSQL took for a drawing it keeps for as long as that is open, and those a site leaves open went from
+    # 22 MB to 119 over a press. A small server was stopped by it, twelve times in twelve, with people on the site (the seventh cold read).
+    for i in range(3):
+        from_before(wav(f"closed after {i}", 900_000), words=f"closed {i}")
+    on_, moved_on = [], []
+
+    def notes(conn, cur, sql, *_):
+        if "CREATE TEMPORARY TABLE skribl_again" in sql or "FOR NO KEY UPDATE" in sql and "payload_json" in sql.split(" FROM ")[0]:
+            on_.append(conn.connection.dbapi_connection.info.backend_pid)
+    with app.test_request_context("/", base_url=BASE):
+        sa.event.listen(db.engine, "before_cursor_execute", notes)
+        try:
+            for ask in (put_songs_away, give_room_back):
+                del on_[:]
+                got = ask(seconds=60, commit=db.session.commit)
+                moved_on.append([got.get("moved", got.get("written")), len(on_), sorted(set(on_))])
+        finally:
+            sa.event.remove(db.engine, "before_cursor_execute", notes)
+            db.session.remove()
+    for _ in range(60):      # (one that is closed is gone a moment after)
+        left_ = one("select count(*) from pg_stat_activity where pid in (%s)" % ",".join(str(p) for m in moved_on for p in m[2]))[0]
+        if not left_:
+            break
+        time.sleep(.05)
+    check("each drawing is moved, and written again, on a connection of its own, which is closed with it: what the database took for it is given back", moved_on[0][0] == 3 and moved_on[1][0] >= 3 and all(len(m[2]) == m[1] >= m[0] for m in moved_on) and left_ == 0, json.dumps([moved_on, left_]))
     # A TABLE THAT IS NOT THEIRS TO SWEEP: the database says so and passes it by, and nothing let go of would be room again; so nothing is written, and it is said.
     role = f"songs_guest_{random.randrange(10 ** 9)}"
     with OWN.connect() as c:

@@ -213,7 +213,7 @@ def give_room_back(before=None, seconds=2.0, commit=None, log=None):
     "rests": IT HAS STOPPED FOR THE DISK'S SAKE, with `log` bytes of the database's own
     log still to put away (storage.wants_rest): none may have been written this time. Ask
     again from `before` (None, where it had not begun) in a little while, and again,
-    until it goes on: some minutes.
+    until it goes on: five to ten minutes, as PostgreSQL comes.
 
     ONE THAT SOMEBODY HAS IN THAT MOMENT (a play counting itself, for a few hundredths
     of a second) is not waited for, but it holds all that is empty under it: so it is

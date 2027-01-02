@@ -8,7 +8,7 @@
  * the room they left is given back, the same way, a few drawings at a time, and the
  * numbers over it are written again; stopped, or not all of it to be had just then,
  * it is still to give, here and the next time the page is opened. AND IT RESTS NOW AND
- * THEN, some minutes at a time, so as not to fill the database's disk with what the
+ * THEN, for five to ten minutes at a time, so as not to fill the database's disk with what the
  * database writes of it (Skribl's wants_rest): said, and gone on with by itself. */
 (function () {
   'use strict';
@@ -45,7 +45,7 @@
   }
   /* Resting: asked again every ten seconds, and nothing it says is touched until the answer is that it goes on. */
   function later(goOn) {
-    var words = 'Resting a few minutes, so as not to fill the disk. Leave this page open: it goes on by itself.';
+    var words = 'Resting for up to ten minutes, so as not to fill the disk. Leave this page open: it goes on by itself.';
     if (meta.textContent !== words) { meta.textContent = words; go.textContent = 'Resting…'; }
     setTimeout(goOn, 10000);
   }
