@@ -138,7 +138,7 @@
     if (global.ResizeObserver) new global.ResizeObserver(again).observe(el);
     // (A link's page reads what stands round its paper off the paper: lib/smartfade.js.)
     var plain = null;
-    function nights(k) { if (!me.now || !el.style || !way.over(1)) return; if (plain === null) plain = el.style.backgroundColor; el.style.backgroundColor = k ? css(way.over(1)) : plain; if (!k) plain = null; }
+    function nights(k) { if (!me.now || !el.style || !way.over(1)) return; if (plain === null) plain = el.style.backgroundColor; el.style.backgroundColor = k ? css(way.over(1, 0.5, 1, paper)) : plain; if (!k) plain = null; }
 
     /* ---- Signed ---- */
     function watch() {
@@ -229,8 +229,8 @@
     }
     // What a name lies on, once that is not the drawing: what their way has brought over it, or their paper.
     // (Asked at every frame, and where it stands is measured once for each.)
-    var stands = [0, 1];
-    function over(s) { var g = way && way.over(s, stands[0], stands[1], paper); return g === false ? null : way ? g || (s > 0.5 ? paper : null) : s > 0.14 ? paper : null; }
+    var stands = [0, 1, 0, 0];
+    function over(s) { var g = way && way.over(s, stands[0], stands[1], paper, stands[2], stands[3]); return g === false ? null : way ? g || (s > 0.5 ? paper : null) : s > 0.14 ? paper : null; }
     // The ground of its box is what is on it, out to its very edge and round its corners: the sky, hour by hour (lib/evening.js). And so is the words' own, of which an iPhone shows a
     // hair where a picture stands at half a pixel.
     // (A dozen times a second on the way: nobody sees more of an edge, and each is a box painted.)
@@ -242,7 +242,7 @@
       if (!me.now && B && B.box) B.box.style.backgroundImage = e;
       el.classList.toggle('is-night', !!e && s === 1);      // (its own picture is no longer under it: a light hair of it showed round the corners, signed.css)
     }
-    function measured() { var f = (full() || el).getBoundingClientRect(), a = svg.getBoundingClientRect(); stands = [(a.top + a.bottom) / 2 - f.top, f.height]; }
+    function measured() { var f = (full() || el).getBoundingClientRect(), a = svg.getBoundingClientRect(); stands = [(a.top + a.bottom) / 2 - f.top, f.height, (a.left + a.right) / 2 - f.left, f.width]; }
     function lifter(B, q) {
       // (Held on their way to being written out, there are only so many words to fly, or to come back to.)
       var L = B.laid, page = B.view.firstElementChild, at = B.player.state();

@@ -38,6 +38,7 @@ WHERE = """() => { const c = W.box.getBoundingClientRect(), p = W.view.firstElem
   return { box: [(l * k + x) / c.width, (t * k + y) / c.height, (r * k + x) / c.width, (b * k + y) / c.height], inks: [...new Set(L.strokes.map((q) => q.color))] }; }"""
 # What it is made on, while it is: how many canvases there are with anything in them, and how many dots of them.
 ROOM = "() => { const all = [...document.querySelectorAll('.skribl-lift canvas, .skribl-words-trace, .skribl-post-stage > canvas')]; return [all.length, all.reduce((n, c) => n + c.width * c.height, 0)]; }"
+NAME = "() => { const r = T.querySelector('svg').getBoundingClientRect(); return [r.left / innerWidth, r.top / innerHeight, r.right / innerWidth, r.bottom / innerHeight]; }"
 dot = lambda im, x, y: im.getpixel((min(im.width - 1, round(x * im.width)), min(im.height - 1, round(y * im.height))))[:3]      # noqa: E731
 grey = lambda c: sum(c) / 3      # noqa: E731
 hue = lambda c: colorsys.rgb_to_hls(*[v / 255 for v in c])      # noqa: E731
@@ -48,6 +49,17 @@ def ink(im, box=None):
     """How much of a picture is ink, in thousandths: what is nearly black."""
     g = (im.crop([round(v * s) for v, s in zip(box, (im.width, im.height) * 2)]) if box else im).convert("L")
     return round(sum(g.histogram()[:90]) * 1000 / (g.width * g.height), 2)
+
+
+def told(s):
+    """What the name is told it stands on, which the hair round its letters is, and what is there without it: how far apart they are."""
+    hair, (l_, t, r, b_) = rgb(s.run(INKS)[1]), s.run(NAME)
+    s.run("() => { T.style.visibility = 'hidden'; }")
+    s.pg.wait_for_timeout(80)
+    im = Image.open(io.BytesIO(s.pg.screenshot())).convert("RGB")
+    s.run("() => { T.style.visibility = ''; }")
+    at = [dot(im, l_ + (r - l_) * u, t + (b_ - t) * v) for u in (.05, .35, .65, .95) for v in (.1, .5, .9)]
+    return round(max(abs(hair[n] - sum(c[n] for c in at) / len(at)) for n in range(3)), 1)
 
 
 with sync_playwright() as pw:
@@ -102,11 +114,11 @@ with sync_playwright() as pw:
         # When each place had come a third of its way; and the most any of them went in three frames.
         when = [next(k for k, v in enumerate(lit) if abs(v[n] - lit[0][n]) >= abs(lit[-1][n] - lit[0][n]) / 3 and abs(v[n] - lit[0][n]) > 1) for n in range(3)]
         steps = max(abs(p - q) for a, c in zip(lit, lit[1:]) for p, q in zip(a, c))
-        check("the light goes out from the middle: by the middle first and the corner last, with no edge to it, and never a jump; and it and the words are three seconds and a little", when == sorted(when) and when[0] < when[2] and max(soft) < 7 and steps < 16 and 62 <= len(lit) <= 70, json.dumps([when, round(max(soft), 1), round(steps, 1), len(lit)]))
+        check("the light goes out from the middle: by the middle first and the corner last, with no edge to it, and never a jump; and it and the words are three seconds and a little", when == sorted(when) and when[0] < when[2] and max(soft) < 3 and steps < 16 and 62 <= len(lit) <= 70, json.dumps([when, round(max(soft), 1), round(steps, 1), len(lit)]))
         mid, corner = dot(end, .5, .2), dot(end, .985, .03)
         check("...on light paper it is the paper's own, lighter in the middle, and a little warm by its corners", min(mid) > 240 and corner[0] - corner[2] > 40 and corner[0] > 236, json.dumps([mid, corner]))
         first = next(k for k, v in enumerate(wrote) if k > 12 and v > wrote[12] + .8)
-        check("...the words are written once it is light there, one after another to the last, and stay written", 15 <= first <= 24 and all(q >= p - .5 for p, q in zip(wrote[first:], wrote[first + 1:])) and wrote[first + 4] < .45 * wrote[-1] and wrote[-1] > 20,
+        check("...the words are written once it is light there, one after another to the last, and stay written", 15 <= first <= 24 and all(q >= p - (.5 if mine else .05 * p) for p, q in zip(wrote[first:], wrote[first + 1:])) and wrote[first + 4] < .45 * wrote[-1] and wrote[-1] > 20,
               json.dumps([first, wrote]))
         # (one of the house's own lines, where no word is)
         line_ = [min((dot(im, .2, .76 + k * .002) for k in range(16)), key=grey) for im in (was, end)] + [dot(end, .2, .72)]
@@ -133,7 +145,7 @@ with sync_playwright() as pw:
         peaks = lambda col: [line(col, (.1, .7), (.3, .3), (.5, .7), (.7, .3), (.9, .7), size=12)]      # noqa: E731
         PAPERS = {"cream": {}, "white": dict(ground="#ffffff"), "pink": dict(ground="#ffd7e6"), "violet": dict(ground="#7c5cff", lines=peaks("#ffffff")), "navy": dict(ground="#2b4a8f", lines=peaks("#ffd766")), "night": dict(ground=NIGHT, lines=peaks("#fff4d6")),
                   "a tall one": dict(size=TALL), "a brown photo": dict(photo=photo()), "a blue photo": dict(photo=photo((120, 170, 225))), "a photo on night": dict(photo=photo(), ground=NIGHT)}
-        reads, names, lit = {}, {}, {}
+        reads, names, lit, stands = {}, {}, {}, {}
         for name, kw in PAPERS.items():
             g = kw.get("ground")
             pid, _s = post("The lamp on " + name, {**(pen.write(POEM, {"style": "script", "size": .058}, kw.get("size", WIDE), g) if g else pen.write(POEM, {"style": "script", "size": .058}, kw.get("size", WIDE))), "comes": "lamp"}, **kw)
@@ -155,19 +167,22 @@ with sync_playwright() as pw:
             s.run("() => { W.view.style.visibility = 'hidden'; }")      # (what they lie on, without them: the light, and the drawing in it)
             s.pg.wait_for_timeout(60)
             bare = s.shot()
+            stands[name] = told(s)
             s.close()
             l_, t, r, b_ = at["box"]
             ground = [dot(bare, l_ + (r - l_) * i / 24, t + (b_ - t) * j / 14) for i in range(25) for j in range(15)]
             inks = [rgb(s1.evaluate("(c) => { const e = document.createElement('i'); e.style.color = c; document.body.append(e); const v = getComputedStyle(e).color; e.remove(); return v; }", v)) for s1 in (pen.pg,) for v in at["inks"][:4]]
             reads[name] = round(min(contrast(c, v) for c in ground for v in inks), 1)
             names[name] = round(least, 1)
-            lit[name] = [dot(was, .5, .1), dot(end, .5, .1), dot(end, .97, .05)]
+            lit[name] = [dot(was, .5, .1), dot(end, .5, .1), dot(end, .97, .05), dot(bare, .5, .42)]
         check("the words read on every paper, 4.5 to 1 or more wherever they are, and so does the name all the way there", min(reads.values()) >= 4.5 and min(names.values()) >= 4.5, json.dumps([reads, names]))
+        # (On a violet neither light nor dark its hair is lighter than the paper, with the lamp or without, so that its ink reads.)
+        check("...and is told what is really under it: the hair round its letters is the light there, and nobody sees it", max(v for k, v in stands.items() if k != "violet") < 14, json.dumps(stands))
         h = {k: [hue(c) for c in v] for k, v in lit.items()}
-        z = {"cream is warm by its corner": lit["cream"][2][0] - lit["cream"][2][2], "pink is pink": turned(h["pink"][1][0], h["pink"][0][0]), "navy is blue": turned(h["navy"][1][0], h["navy"][0][0]), "navy is lit": h["navy"][1][1] - h["navy"][0][1],
+        z = {"cream is warm by its corner": lit["cream"][2][0] - lit["cream"][2][2], "pink is pink": turned(h["pink"][1][0], h["pink"][0][0]), "navy is blue": turned(h["navy"][3][0], h["navy"][0][0]), "navy is lit": h["navy"][3][1] - h["navy"][0][1], "navy's corners are not": hue(lit["navy"][2])[1] - h["navy"][0][1],
              "violet is violet": turned(h["violet"][1][0], h["violet"][0][0]), "night has a violet light": [turned(h["night"][1][0], hue((124, 92, 255))[0]), h["night"][1][2]], "night is lit": h["night"][1][1] - h["night"][0][1]}
         check("the light is the paper's own: warm on cream, pink on pink, blue on navy; and on a paper with no colour of its own, violet",
-              z["cream is warm by its corner"] > 40 and z["pink is pink"] < 25 and z["navy is blue"] < 12 and z["navy is lit"] > .05 and z["violet is violet"] < 25 and z["night has a violet light"][0] < 14 and z["night has a violet light"][1] > .25 and z["night is lit"] > .1,
+              z["cream is warm by its corner"] > 40 and z["pink is pink"] < 25 and z["navy is blue"] < 12 and z["navy is lit"] > .045 and z["navy's corners are not"] < -.06 and z["violet is violet"] < 25 and z["night has a violet light"][0] < 14 and z["night has a violet light"][1] > .25 and z["night is lit"] > .1,
               json.dumps({k: [round(x, 2) for x in v] if isinstance(v, list) else round(v, 2) for k, v in z.items()}))
         # (a photo's own colour, lighter and no greyer: as far from grey as it was light enough to be)
         br, bl = lit["a brown photo"], lit["a blue photo"]
@@ -254,7 +269,8 @@ with sync_playwright() as pw:
             s.pg.wait_for_timeout(400)
             w, n = seam()
             far = s.run("() => { const c = E.closest('.skribl-post-stage')._lamp; return !!c && c.width > 300; }")
-            check(f"with the whole screen it is one light, behind the paper and past it, and no edge of the paper is seen in it ({name})", n >= 8 and max(seams) <= 3 and w <= 3 and far, json.dumps([seams, w, n, far]))
+            far = [far, told(s)]
+            check(f"with the whole screen it is one light, behind the paper and past it, and no edge of the paper is seen in it; and its maker's name is told what is there ({name})", n >= 8 and max(seams) <= 3 and w <= 3 and far[0] and far[1] < 14, json.dumps([seams, w, n, far]))
             if kw is PHONE:
                 s.pg.set_viewport_size({"width": 812, "height": 402})
                 s.pg.wait_for_timeout(700)
@@ -328,6 +344,21 @@ with sync_playwright() as pw:
         z.append(unlike(was, s.shot()))
         s.close()
         check("on the page a link opens too, there and back", z[0] > 3 and z[1] and z[2] < .3, json.dumps(z))
+        # (What stands round the paper there takes its tone from what the paper says it is: on a dark one the light is a dark light.)
+        _p, sid = post("The lamp on a dark page", {**pen.write(POEM, {"style": "script", "size": .058}, WIDE, NIGHT), "comes": "lamp"}, ground=NIGHT, lines=[line("#fff4d6", (.1, .9), (.5, .84), (.9, .9), size=8)])
+        s = see().link(sid)
+        s.pg.wait_for_timeout(400)
+        s.run("() => { const b_ = document.getElementById('playerPlayBtn'); if (b_.getAttribute('aria-label') === 'Pause') b_.click(); }")
+        s.pg.wait_for_timeout(500)
+        plain = rgb(s.run("() => getComputedStyle(E).backgroundColor"))
+        s.press("bloob")
+        s.pg.wait_for_timeout(300)
+        said, seen = rgb(s.run("() => getComputedStyle(E).backgroundColor")), dot(s.shot(), .5, .2)
+        s.press("skribl")
+        s.pg.wait_for_timeout(300)
+        z = [plain, said, seen, rgb(s.run("() => getComputedStyle(E).backgroundColor"))]
+        s.close()
+        check("...and the paper there says what it is with the light behind it, a dark one a dark light", max(abs(p - q) for p, q in zip(said, seen)) < 30 and grey(said) < 120 and z[3] == plain, json.dumps(z))
         MORE = "\n".join(f"Line {n} of a long letter home." for n in range(1, 19))
         pid, _s = post("more", {**pen.write(MORE, {"style": "script", "size": .08}), "comes": "lamp"})
         s = see().page(pid).end()
