@@ -5093,7 +5093,7 @@ body.watching .main > .col { max-width: none; padding: 0; margin: 0; }
   width: min(100%, calc((100dvh - 388px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * var(--skribl-ar, 1.333))); }
 .wt-slide .post-card > .db-peek { grid-row: 5; grid-column: 2; margin: 6px 0 0; z-index: 1; }
 .wt-slide > .post-card:has(> .db-peek) .post-art > .skribl-inline-line { grid-row: 6; }
-html .wt-slide .skribl-inline-line .skribl-inline-full { display: none; }
+html .wt-slide .skribl-inline-line .skribl-inline-full.skribl-inline-full.skribl-inline-full { display: none; }
 /* The row, a column at the right, down to the foot (the mock's B). */
 .wt-slide .post-row { position: absolute; right: 4px; bottom: calc(env(safe-area-inset-bottom) + 10px); margin: 0;
   flex-direction: column; align-items: center; gap: 2px; width: 64px; }

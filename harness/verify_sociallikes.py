@@ -128,6 +128,7 @@ from datetime import datetime, timedelta, timezone
 from http.cookiejar import CookieJar
 from pathlib import Path
 
+import browsing
 from assertions import make_check
 import proving
 from PIL import Image
@@ -932,22 +933,22 @@ PLAYER_LOADED = ("() => { const art = document.querySelector('.post-page > .post
 # The dots on the line in `sel` (Skribl's marks, the page's moments): each one's
 # place on the scrubber (x, its middle from the scrubber's left), where it is on
 # the screen, how far above the scrubber, its size, its count, its paint, any
-# words, and whether a press there lands on the scrubber; left to right. With
+# words, and whether a press there lands on the line; left to right. With
 # the scrubber's width, the replay's length the line was given, the moments the
 # page sent, and where the playhead is drawn.
 DOTS = r"""(sel) => { const root = document.querySelector(sel); if (!root) return null;
   const box = root.querySelector('.skribl-inline'), bar = root.querySelector('.skribl-inline-scrub');
   if (!box || !bar) return null;
-  const br = bar.getBoundingClientRect(), head = bar.querySelector('.rl-head');
+  const br = bar.getBoundingClientRect(), head = HEAD(root);      // (the quiet line's own dot, as painted: lib/quietline.js)
   let play = null; try { play = JSON.parse(box.getAttribute('data-skribl-line') || 'null').play; } catch (e) {}
   return { w: br.width, play, marks: box.getAttribute('data-skribl-marks'),
-    head: head ? head.getBoundingClientRect().left + 1 - br.left : null,
+    head,
     dots: [...root.querySelectorAll('.skribl-inline-marks i')].map(e => { const r = e.getBoundingClientRect(), cs = getComputedStyle(e);
       const cx = r.left + r.width / 2, cy = r.top + r.height / 2, at = document.elementFromPoint(cx, cy);
       return { x: Math.round((cx - br.left) * 100) / 100, cx, cy, above: Math.round((br.top - cy) * 100) / 100,
                w: r.width, h: r.height, n: e.dataset.n, bg: cs.backgroundColor, op: +cs.opacity,
                words: (e.textContent || '') + (e.getAttribute('title') || '') + (e.getAttribute('aria-label') || ''),
-               bar: at === bar }; }).sort((p, q) => p.x - q.x) }; }"""
+               bar: !!at && !!at.closest('.own-line') }; }).sort((p, q) => p.x - q.x) }; }""".replace("HEAD(", browsing.LINE_HEAD + "(")
 
 # For 700ms from now, every frame: the opacity of a dot that came (new) and of
 # one on its way out (gone), on the line in `sel`.
@@ -973,8 +974,9 @@ LINE_BOXES = r"""(sel) => { const root = document.querySelector(sel), t = root.q
 # the time (T, the page's clock), and where the playhead is drawn then (head,
 # the middle of the line's playhead mark, and the scrubber's width).
 RISE = r"""([sel, ms]) => { window.__rf = []; window.__rt = []; const root = document.querySelector(sel), t0 = performance.now(); let n = 0;
-  const step = (ts) => { const T = performance.now(), hd = root.querySelector('.rl-head'), sc = root.querySelector('.skribl-inline-scrub');
-    const head = hd ? hd.getBoundingClientRect().left + 1 : null, bw = sc ? sc.getBoundingClientRect().width : null;
+  const P = root.querySelector('.skribl-inline')._skriblInline;
+  const step = (ts) => { const T = performance.now(), sc = root.querySelector('.skribl-inline-scrub'), q = sc && sc.getBoundingClientRect();
+    const head = q ? q.left + P.playhead().ms / P.state().totalMs * q.width : null, bw = q ? q.width : null;      // (where its line has it: a canvas read on every frame would hold the page up)
     window.__rt.push(ts);
     root.querySelectorAll('.lk-rise, .lk-glow').forEach(e => { if (!e.__k) e.__k = ++n;
       const r = e.getBoundingClientRect(), cs = getComputedStyle(e), go = e.getAnimations()[0];
@@ -1035,8 +1037,9 @@ def px(img, x, y):
 
 def dot_pixels(pg, sel):
     """Each dot on the line in `sel`, read off the screen (one CSS pixel a
-    pixel): its middle pixel, the ground 5px above it (between the drawing and
-    the line), and their contrast. The caller scrolls the line into view."""
+    pixel): its middle pixel, the ground 7px above it (between the drawing and
+    the line, clear of the line's own dot where the drawing is stopped there),
+    and their contrast. The caller scrolls the line into view."""
     d = pg.evaluate(DOTS, sel)
     if not d or not d["dots"]:
         return []
@@ -1044,8 +1047,8 @@ def dot_pixels(pg, sel):
     out = []
     for dot in d["dots"]:
         x, y = int(dot["cx"]), int(dot["cy"])
-        if 0 <= x < shot.width and 5 <= y < shot.height:
-            fg, bg = shot.getpixel((x, y)), shot.getpixel((x, y - 5))
+        if 0 <= x < shot.width and 7 <= y < shot.height:
+            fg, bg = shot.getpixel((x, y)), shot.getpixel((x, y - 7))
             out.append({"n": dot["n"], "fg": fg, "bg": bg, "k": round(contrast(fg, bg), 2)})
     return out
 
@@ -2434,10 +2437,10 @@ with sync_playwright() as p:
                     seen[tag] = {"page": page_, "heads": heads, "page_px": page_px, "card": card_, "card_px": card_px}
             ph = seen["phone/light"]
             want = [round(at / ph["page"]["play"] * ph["page"]["w"], 2) for at, _ in SKY_SEES]
-            check("on a post's page, one small dot a like at its moment, 5px, over the drawing's line, where the line"
-                  " puts that moment (where its playhead is at it), in the middle of the 17px above the scrubber:"
+            check("on a post's page, one small dot a like at its moment, 6px, on the drawing's line itself (the quiet"
+                  " one, since Jan 2), where the line puts that moment (where its own dot is at it):"
                   " a phone and a desk alike",
-                  all(len(s["page"]["dots"]) == 4 and all(d["w"] == 5 and d["h"] == 5 and abs(d["above"] - 8.5) < 0.6
+                  all(len(s["page"]["dots"]) == 4 and all(d["w"] == 6 and d["h"] == 6 and abs(d["above"] + 10) < 0.6
                                                           for d in s["page"]["dots"])
                       and all(h is not None and abs(d["x"] - h) < 0.6 for d, h in zip(s["page"]["dots"], s["heads"]))
                       for s in seen.values())
@@ -2535,7 +2538,7 @@ with sync_playwright() as p:
                   json.dumps({"kept": kept, "dots": [d["x"] for d in mine["dots"]], "want": mx, "in": came.get("new", [])[:8],
                               "out": went.get("gone", [])[:8], "then": len(after["dots"]), "still": len(still["dots"])}))
             # A DOT TAKES NO TAP: a finger where one is painted lands on the
-            # scrubber under it, which shows the drawing there.
+            # line it is on, which shows the drawing there.
             ctx, pg = browser_as(b, sky)
             go(pg, f"/p/{p14}", wait=0)
             pg.wait_for_function(PLAYER_LOADED, timeout=15000)
@@ -2565,7 +2568,7 @@ with sync_playwright() as p:
             never_dots = pg.evaluate(DOTS, ".post-page > .post-art")
             never_n = pg.evaluate(HEART, PAGE_HEART)
             close_ctx(ctx, pg)
-            check("a dot takes no tap: a finger where it is painted lands on the scrubber under it, which shows the"
+            check("a dot takes no tap: a finger where it is painted lands on the line it is on, which shows the"
                   " drawing at that moment",
                   d2 and all(d["bar"] for d in dd["dots"]) and at2 and not at2["playing"]
                   and abs(at2["ms"] - 9000) < 0.02 * dd["play"] + 60,
@@ -2619,7 +2622,7 @@ with sync_playwright() as p:
                 stays[scheme] = bool(d5) and [(d["x"], d["n"], d["op"]) for d in after["dots"]] == [
                     (d["x"], d["n"], d["op"]) for d in dots["dots"]]
                 paper = px(shot, peak["paper"][0], peak["paper"][1]) if peak else None
-                ground = px(shot, d5["cx"] + 12, d5["cy"]) if d5 else None
+                ground = px(shot, d5["cx"] + 12, d5["cy"] - 7) if d5 else None      # (the page, between the line it sits on and the drawing)
                 colours[scheme] = {"ink": peak and peak["ink"], "fill": peak and peak["fill"], "paper": paper,
                                    "page": ground, "on the paper": ratio_over(peak and peak["ink"], 1, paper),
                                    "on the page": ratio_over(peak and peak["ink"], 1, ground)}
@@ -2795,7 +2798,7 @@ with sync_playwright() as p:
             mid = pg.evaluate("(s) => { const h = document.querySelector(s + ' .lk-rise'); if (!h) return null;"
                               " const r = h.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2,"
                               " at = document.elementFromPoint(x, y);"
-                              " return { x, y, heart: !!at && !!at.closest('.lk-rise'), box: !!at && !!at.closest('.skribl-inline') }; }", c15)
+                              " return { x, y, heart: !!at && !!at.closest('.lk-rise'), over: y < document.querySelector(s + ' .skribl-inline').getBoundingClientRect().bottom }; }", c15)
             pg.wait_for_timeout(700)
             cf = pg.evaluate("() => window.__cf")
             fs = pg.evaluate("() => window.__rf")
@@ -2819,7 +2822,7 @@ with sync_playwright() as p:
                   and all(v < 0.01 for v in moved.values()),
                   json.dumps({"frames": len(cf or []), "hearts": len({f["k"] for f in fs if f["c"] == "lk-rise"}), "moved": moved}))
             check("a heart takes no tap: one on the drawing where a heart is rising lands on the drawing, which pauses",
-                  mid and not mid["heart"] and mid["box"] and here and paused and not paused["playing"] and nav == "/",
+                  mid and not mid["heart"] and mid["over"] and here and paused and not paused["playing"] and nav == "/",
                   json.dumps({"at": mid, "tapped": here, "then": paused, "page": nav}))
         except Exception as exc:  # noqa: BLE001 -- a step that cannot go on is a red row, never a stop
             stopped(15, exc)

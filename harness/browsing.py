@@ -419,6 +419,14 @@ MAKE_VIDEO = """(async () => { const g = (i) => document.getElementById(i), wait
   await wait(120); g('videoMake').click(); })()"""
 
 
+#: Where a quiet line's own dot is PAINTED (lib/quietline.js, lib/ownink.js), in px from the line's start: what is in `root`, read off its canvas; None while
+#: it is not there. Its columns that are more than the line is thick.
+LINE_HEAD = """((root) => { const cv = root && root.querySelector('.own-line .own-hand'); if (!cv || !cv.width) return null;
+  const k = cv.width / cv.getBoundingClientRect().width, d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; let a = null, b = null;
+  for (let x = 0; x < cv.width; x++) { let n = 0; for (let y = 0; y < cv.height; y++) if (d[(y * cv.width + x) * 4 + 3] > 100) n++; if (n > 4 * k) { if (a === null) a = x; b = x; } }
+  return a === null ? null : (a + b + 1) / 2 / k - 16; })"""
+
+
 def full_ready(page):
     """What a full screen wears (lib/ownink.js and its sheet) is there before one is opened, as it is a second and a half after a page is whole. It
     waits one second for them, and a busy machine can take more: then the plain band stands in, which is verify_ownink's part 6 to ask about, and a

@@ -12,7 +12,7 @@
  *
  * So the drawing takes THE ROOM THERE IS, from where it stands to the top of
  * what stands on the screen's foot: the bar, the answer bar, and the answers
- * line where friends have drawn back (.pp-peek, social.css), less 8px. It is
+ * line where friends have drawn back (.pp-peek, social.css), less 18px. It is
  * said as the page's own ceiling for a drawing (--page-tall, which the
  * page's drawing and the drawn comments under it already read: social.css),
  * on the page itself.
@@ -53,7 +53,11 @@
   var doc = document;
   var PHONE = '(max-width: 899.98px)';
   var LEAST = 0.7;   // of the height it had: it gives up no more than the rest
-  var CLEAR = 8;     // px between the drawing's foot and what stands on the screen's foot
+  /* px between the drawing's foot and what stands on the screen's foot: ITS LINE, which is seen to go along under
+     it as it plays (Skribl's quiet line, since Jan 2: its dot is from 4.5 to 15.5px under the drawing), and a
+     breath. It was 8, which left the top of that dot creeping along over the bar with no line under it. What the
+     line's row does is a push of the page away, as it always was. */
+  var CLEAR = 18;
   var FOOT = ['.nav', '.ans-bar', '.pp-peek'];
   var wide = null;
 

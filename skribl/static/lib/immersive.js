@@ -190,7 +190,8 @@
       function plain() { if (late) { clearTimeout(late); late = 0; me.line.classList.add('is-plain'); open(); } }
       warm().then(function () { if (late) { global.SkriblQuietLine.wear(me); clearTimeout(late); late = 0; open(); } }).catch(plain);
     }
-    if (me.line.classList.contains('is-waiting')) me.dress = get; else get(function () { /* it is open */ });
+    if (me.line.classList.contains('is-waiting')) me.dress = get;
+    else requestAnimationFrame(function () { setTimeout(get, 0, function () { /* it is open */ }); });      // (once the page has been seen: an iPhone shows nothing of it while a sheet is on its way)
   }
   if ('quiet' in NAMED && global.SkriblInline) { doc.documentElement.classList.add('skribl-quiet'); global.SkriblInline.lines(line); }
 

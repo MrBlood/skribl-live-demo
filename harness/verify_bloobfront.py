@@ -43,7 +43,7 @@ STILL = dict(PHONE, reduced_motion="reduce")
 AT = """const E = document.querySelector(q + ' .skribl-inline[data-skribl-id]') || document.querySelector('.canvas-wrap'), W = E && E.querySelector('.skribl-inline.is-words'), P = W && W._skriblInline, L = E && E._skriblInline,
   T = [...document.querySelectorAll(q + ' [data-skribl-name]')].find((e) => e.getClientRects().length), pill = E && E.querySelector('.skribl-inline-play');"""
 STATE = """() => ({ up: !!W && !W.hidden, words: P ? P.state().state : null, at: P ? Math.round(P.state().elapsedMs) : 0, drawing: L ? L.state().state : null, says: pill ? pill.textContent.trim() : '', veil: pill ? +getComputedStyle(pill.parentElement).opacity : 0,
-  label: E.getAttribute('aria-label') || '', name: T ? T.getAttribute('aria-label') : null, line: (() => { const l = [...document.querySelectorAll(q + ' .skribl-inline-say, ' + q + ' #playerLine')].find((e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden'); return l ? l.textContent.trim() : ''; })() })"""
+  label: E.getAttribute('aria-label') || '', name: T ? T.getAttribute('aria-label') : null, line: (() => { const l = [...document.querySelectorAll(q + ' .skribl-inline-line, ' + q + ' .skribl-inline-say, ' + q + ' #playerLine')].find((e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden'), m = l && (l.querySelector('.own-made') || l); return m ? m.textContent.trim() : ''; })() })"""
 
 
 def ask(s, js, *a):
@@ -520,8 +520,8 @@ with sync_playwright() as pw:
             until(s, "E && E.querySelector('img') && E.querySelector('img').complete")
             s.pg.wait_for_timeout(700)
             a = ask(s, STATE)
-            lines = s.pg.evaluate("() => [...document.querySelectorAll('.post-page .skribl-inline-line')].filter((e) => e.getClientRects().length).map((e) => [getComputedStyle(e).visibility, e.getBoundingClientRect().height > 20])")
-            check(f"{kind}: no motion wanted, its own page has it written, and nothing under it is said of the drawing", not a["up"] and a["says"] == "writes itself" and lines == [["hidden", True]], json.dumps([a, lines]))
+            lines = s.pg.evaluate("() => [...document.querySelectorAll('.post-page .skribl-inline-line')].filter((e) => e.getClientRects().length).map((e) => [getComputedStyle(e).visibility, e.getBoundingClientRect().height > 20, [...e.querySelectorAll('*')].filter((x) => x.getClientRects().length && getComputedStyle(x).visibility !== 'hidden').length])")
+            check(f"{kind}: no motion wanted, its own page has it written, and nothing under it is said of the drawing", not a["up"] and a["says"] == "writes itself" and lines == [["hidden", True, 0]], json.dumps([a, lines]))
             tap(s)
             until(s, "P && P.state().state === 'playing'")
             check("...and a tap writes it all the same", ask(s, STATE)["line"].startswith("Written in"), json.dumps(ask(s, STATE)))
