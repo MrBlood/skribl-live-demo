@@ -147,7 +147,7 @@ with sync_playwright() as p:
                     # ITS WORDS STAY (Jan 2): they are there to be read for 1.15 s and then go to mist (lib/bloob.js say), which a busy machine's second picture was late enough to catch. Their
                     # mist is a file of its own: asked for, and never answered, they wait for it where they are.
                     mist = []
-                    s.pg.route("**/inkmist*.js*", mist.append)
+                    s.pg.route("**/inkmist*.js*", lambda r, mist=mist: mist.append(r))
                     hide = "() => { const s = document.createElement('style'); s.textContent = '.bl-caret, .autosave-status { visibility: hidden !important } textarea { caret-color: transparent !important }'; document.head.append(s); }"
                     s.pg.evaluate(hide)
                     clips = s.pg.evaluate(CLIPS)

@@ -211,8 +211,8 @@ built").
 
 `unwell.py` runs a suite, untouched, with one thing done to the browser it
 drives (a slow line, a slow processor, slow fades, a page that keeps stopping,
-a page that keeps rewiring its sound),
-and says what was being waited for where a wait runs out: how a red that came
+a page that keeps rewiring its sound, a tab that hears of another's save a
+moment late), and says what was being waited for where a wait runs out: how a red that came
 once on GitHub's machines is made to happen here before it is mended, and the
 mended check asked the same (WORKING-AGREEMENTS.md, "A GUESS AT A RED").
 
