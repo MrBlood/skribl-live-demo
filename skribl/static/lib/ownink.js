@@ -158,7 +158,7 @@
     const RL = global.SkriblReplayLine;
     if (!RL || !bar) return null;
     const q = (s) => bar.querySelector(s), old = { play: q('.player-btn.primary'), again: q('[aria-label="Restart"]'), loop: q('[aria-label="Loop"], .rl-repeat'), mute: q('[aria-label="Mute"], [aria-label="Unmute"]') };
-    const foot = make('div', 'own-foot'), line = make('div', 'own-track', foot), words = make('div', 'own-words', foot), at = make('span', 'own-at', foot),
+    const foot = make('div', 'own-foot'), line = make('div', 'own-track', foot), words = make('div', 'own-words', foot), at = make('span', 'own-at', foot), tx = at.appendChild(new Text()),
       picks = make('div', 'own-picks', foot), row = make('div', 'own-row', foot), again = make('button', 'own-again', row), go = make('button', 'own-go', row), loop = make('button', 'own-loop', row), more = make('div', 'own-more', foot), sound = make('button', 'own-sound', foot);
     at.setAttribute('aria-hidden', 'true');
     picks.hidden = more.hidden = true;
@@ -331,10 +331,10 @@
     function room() {
       if (!S || o.bare) return;      // (its words there are not among what is said)
       foot.classList.remove(...LESS);
-      const t = at.textContent, all = foot.clientWidth - 2 * (foot.classList.contains('wide') ? 40 : 22);
-      at.textContent = pageAt(1) || clockAt(1);
+      const t = tx.data, all = foot.clientWidth - 2 * (foot.classList.contains('wide') ? 40 : 22);
+      tx.data = pageAt(1) || clockAt(1);
       const wide = at.offsetWidth + 12;
-      at.textContent = t;
+      tx.data = t;
       for (const k of LESS) { if (words.scrollWidth + wide <= all) break; foot.classList.add(k); }
     }
     /* WORKED OUT ONCE FOR A WIDTH, AND BEFORE A FINGER ASKS FOR IT, in an idle moment: at the touch itself the line would
@@ -480,7 +480,7 @@
     function time(f) {
       if (!S) return;
       const t = turns() ? pages().length + ' pages' : pageAt(f) || clockAt(f);
-      if (at.textContent !== t) at.textContent = t;
+      if (tx.data !== t) tx.data = t;      // (into the words that are there, as the clock over a finger is: lib/replayline.js say)
     }
     let was = null;
     function sync() {

@@ -42,7 +42,7 @@
     function tell() {
       const has = (c) => el.classList.contains(c), now = has('is-playing'), s = me.state(), rest = !now && (s.state === 'idle' || s.totalMs > 0 && s.elapsedMs >= s.totalMs - 1);
       if (on.now !== now) { on.now = now; play.setAttribute('aria-label', now ? 'Pause' : 'Play'); }
-      mute.hidden = has('is-silent');
+      if (mute.hidden !== has('is-silent')) mute.hidden = !mute.hidden;      // (told again is a thing changed, and read again: lib/ownink.js)
       line.classList.toggle('is-idle', s.state === 'idle' && !has('is-words'));      // (a paper's words have no Play on them)
       if (on.rest !== rest) { on.rest = rest; line.classList.toggle('is-resting', rest); }
       name(go, now ? 'Pause' : 'Play'); name(again, said(loop)); name(sound, said(mute));
