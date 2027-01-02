@@ -32,7 +32,10 @@
   var nudged = false;
   var timers = [];
 
+  // (Only while the row scrolls, where the trays over it are placed by this. Said on the whole page, it has every style on it worked
+  // out again, and it was said as the page opened and at every scroll of it, on every phone. Jan 1, FUTURE.md 18b.)
   function publishTop() {
+    if (!bar.classList.contains('tb-scroll')) return;
     var r = bar.getBoundingClientRect();
     document.documentElement.style.setProperty('--tb-top', Math.round(r.top) + 'px');
   }

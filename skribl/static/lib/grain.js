@@ -212,7 +212,7 @@
     if (!cv || !cv.parentNode) return;
     var on = !!P[id] && w > 0 && h > 0, same = !!(opts && opts.same);
     var dpr = Math.max(1, Math.min(3, global.devicePixelRatio || 1));
-    var b = same ? 0 : parseFloat(getComputedStyle(cv).borderTopWidth) || 0;
+    var b = same || !on ? 0 : parseFloat(getComputedStyle(cv).borderTopWidth) || 0;      // (on plain paper there is nothing to lay, and nothing is asked)
     [opts && opts.under === false ? null : 'under', 'over'].forEach(function (which) {
       if (!which) return;
       var el = cv[which === 'over' ? '__grainOver' : '__grainUnder'];
