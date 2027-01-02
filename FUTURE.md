@@ -3236,6 +3236,12 @@ Later, when it's calm
     the Pad grain.js `lay` and labels.js `plan`. The mend is labels.js's own of Dec
     29: read all of them, then write; or ask nothing for what is not showing yet. The order above, by what they weigh, is for the first open after an
     update.
+    THE FIRST OF THAT LIST, BUILT Jan 1 (DECISIONS.md, "An editor laid out fewer times as it opens"): the
+    Pad ready in 1.17 s for 1.33 and Flip in 1.49 for 1.67, the processor slowed 4x, the two trees asked in
+    turns. The four files are done, and what stood behind them: two numbers written on the whole page, and
+    today's date. LEFT, each small by itself: flip.js's own start (its canvases, its strip of pages, its
+    stage measured three times), the pen's ink button (recolor.js groundOf, twice), and the page itself,
+    which takes 0.11 s to read.
     AND A BLANK CANVAS GOES WITH EVERY DRAWING (found Jan 1): a take keeps the one it
     began on (app.js `beginRecording`, `preRecordSnapshot`), and it is blank in all
     but the rarest, 7 KB of it for a short paper and 58 for a wide one, in every

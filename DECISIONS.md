@@ -83117,6 +83117,27 @@ LEARNED.
 - AN OBJECT NOBODY HOLDS IS THROWN AWAY in Apple's engine and made again as it is asked for, and what a rig had put on it goes with it: two pages had "asked for nothing", and had.
 - ASK WHAT A LINE OF ONE'S OWN RECORD RESTS ON. "WebKit carries over only that there was a tap" was written from the name of a function; read, it does that for a page opened again and for no other.
 
+## After v331 -- An editor laid out fewer times as it opens (Jan 1, 5 PM on; the owner's list, 2: "A faster open every day"; FUTURE.md 18b)
+
+WHAT SOMEBODY HAS OF IT: the Pad and Flip are ready sooner, every time they are opened, and nothing looks any different. On this box with its processor slowed four times, main and this asked in turns, three times each: the Pad ready in 1.17 s where it was 1.33, Flip in 1.49 where it was 1.67. An eighth and a tenth. (The paper itself shows no sooner, and the pen was there with it already: "The pen is there as soon as the paper is".)
+
+WHAT WAS WRONG, in one sentence: small files asked the page how big something was just after something else had been written, and each asking has the browser work the whole page out again there and then. Seventy times as the Pad opened and 121 as Flip did.
+
+WHAT COST THE MOST WAS IN NO LIST, and was found by asking Chrome what had been written just before each dear one (its timeline's own "invalidation tracking"):
+- A NUMBER WRITTEN ON THE WHOLE PAGE HAS EVERY STYLE ON IT WORKED OUT AGAIN. Two were: where the header ends, which only the strip over the header reads, and where the bar's top is, which only a bar that scrolls sideways needs, on the smallest phones. Both as the page opened AND AT EVERY SCROLL OF IT. The first is the header's own now, in the editors, the Library and the Gallery; the second is said only where it is needed.
+- TODAY'S DATE. "Skribl · Jan 1 5:12 PM", the name a drawing would have, was written into a field nobody sees until its drawer opens: a browser's first word for a date is 50 ms of a slow phone. It is written as the drawer opens, and so says that minute and not the one the page was opened in.
+- THE STYLE OF TWO HUNDRED BUTTONS IN DRAWERS THAT ARE SHUT, one at a time, to put each one's word in the middle. Those wait until the page is idle; a drawer opened before then has its own done before it is painted.
+- FORTY PILLS, each read and written by itself with an observer and a listener of its own. All are read, then all are written, with one of each.
+- A music timeline asked its height seven times in a drawer that was shut; where the header ends was asked for a song nobody had added, at every scroll too; a drop that is not there was asked about its gap.
+
+FOUND BESIDE IT, AND MENDED: on the smallest phones, where the bar scrolls sideways, Flip's trays hung 54px over the bar and not 8, until the page was first scrolled (live since the bar did that). The bar's top was noted before the page had come to rest. It is noted again as the bar is pressed.
+
+CHECKED. `verify_laidonce`, 21 rows, none of them about a clock: who asked, off Chrome's own timeline; what is written on `<html>`; the words in a shut drawer, with the page idle and with it never idle; each pill from its first frame; the date. Thirteen breaks, each red. (One was green at first: a pill placed for the first time on a track already in sight. It has a row now.)
+
+LEARNED.
+- THE ONE WHO PAYS IS NOT THE ONE WHO SPENT. `paperpick.js` had been named the dearest for a day. It only reads one offset; what it paid for had been written by somebody else a moment before. Ask what was written, not who read.
+- A TRAY THAT FADES AWAY SAYS `hidden` AS IT BEGINS TO, and is seen until it has gone: "inside something hidden" is not "not to be seen" (`lib/segslider.js` shown).
+
 ## After v331 -- Each song kept once: the songs go in (Jan 1, afternoon and evening; THE OWNER: "Yes", about 8:55 AM, to "Shall I make Blooby keep each song once, right after drawing back on a Bloob?"; the second half, with the button)
 
 WHAT CHANGES FOR THE OWNER: one line on the Room card, "Older songs: 75 drawings each hold a copy of their own", with a button, "Keep once". It moves them, says how many are left as it goes, gives the room they left back to the disk, and is gone. For everybody else, nothing: a drawing is handed out as ever, its song in it. New songs are kept once from the moment this is in, and an older one the first time it is played.

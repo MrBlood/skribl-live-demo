@@ -396,6 +396,11 @@ stays a sleep.
   that goes round; a phone that says no, or has no such thing, or never got the file. Its phone is a stand-in
   that gives the screen as WebKit's own code does; that it doesn't dim only a real one shows.
   `AWAKE_ONLY=<n>` runs one part.
+- `verify_laidonce.py` — an editor is laid out a few times as it opens, and not sixty: read off Chrome's own
+  timeline and the page's own style, never off a clock. Nothing is asked of a drawer that is shut, nothing is
+  written on the whole page that one piece of it reads, a shut drawer's words are done once the page is idle or
+  as it opens, every pill is in its place from its first frame, and the name a drawing would have says the
+  minute its drawer opened. `LAIDONCE_ONLY=<n>` runs one part.
 - `verify_takeback.py` — an undo you can feel: a line taken back runs back along itself and one put
   back is drawn again, every dot of every frame as it was or as it will be, on plain paper, a grained
   one, a photo and a soft one, with a marker, an eraser and a wash; a mirror's halves together and a

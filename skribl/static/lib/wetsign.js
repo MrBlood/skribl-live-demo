@@ -63,6 +63,7 @@
     var fto = 0;
     function fold(s) {
       clearTimeout(fto);
+      if (!s && btn.hidden) { btn.setAttribute('data-state', ''); return; }   // not there, so nothing folds (as an editor opens), and nothing is asked of the page
       var g = parseFloat(global.getComputedStyle(btn.parentElement).columnGap) || 0;
       btn.style.setProperty('--wet-gap', g + 'px');
       if (s) {
@@ -75,7 +76,7 @@
         return;
       }
       btn.setAttribute('data-state', '');
-      if (still.matches || btn.hidden) { btn.hidden = true; return; }
+      if (still.matches) { btn.hidden = true; return; }
       fto = global.setTimeout(function () { if (!shown) btn.hidden = true; }, 280);
     }
     /* room === false: no room for the drop where it sits (Flip's header on a

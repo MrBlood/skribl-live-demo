@@ -32,7 +32,10 @@
   var nudged = false;
   var timers = [];
 
+  // (Only while the row scrolls, where the trays over it are placed by this. Said on the whole page, it has every style on it worked
+  // out again, and it was said as the page opened and at every scroll of it, on every phone. Jan 1, FUTURE.md 18b.)
   function publishTop() {
+    if (!bar.classList.contains('tb-scroll')) return;
     var r = bar.getBoundingClientRect();
     document.documentElement.style.setProperty('--tb-top', Math.round(r.top) + 'px');
   }
@@ -68,6 +71,8 @@
   ['pointerdown', 'wheel', 'touchstart'].forEach(function (k) {
     bar.addEventListener(k, cancel, { passive: true });
   });
+  // ...and as it is pressed, before the tray it opens: Flip's bar had moved 46px since the page was measured, and its trays hung that much too high until the first scroll.
+  ['pointerdown', 'click'].forEach(function (k) { bar.addEventListener(k, publishTop, { passive: true, capture: true }); });
   window.addEventListener('resize', function () { fit(); });
   window.addEventListener('scroll', publishTop, { passive: true });
 
