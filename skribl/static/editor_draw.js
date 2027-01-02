@@ -196,6 +196,9 @@ function unwindEmptyTake() {
   recorded = false;
   finishedRecording = false;
   startTime = null;
+  // (A base there was, a drawing's from before it was kept only with something
+  // on it, is on the canvas still: the next take takes its own picture of it.)
+  unrecordedInk = !!preRecordSnapshot;
   preRecordSnapshot = null;
   recordBtn.innerHTML = ICON_RECORD + LABEL_RECORD;
   recordBtn.classList.remove('active');

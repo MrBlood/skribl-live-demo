@@ -83138,6 +83138,37 @@ LEARNED.
 - THE ONE WHO PAYS IS NOT THE ONE WHO SPENT. `paperpick.js` had been named the dearest for a day. It only reads one offset; what it paid for had been written by somebody else a moment before. Ask what was written, not who read.
 - A TRAY THAT FADES AWAY SAYS `hidden` AS IT BEGINS TO, and is seen until it has gone: "inside something hidden" is not "not to be seen" (`lib/segslider.js` shown).
 
+## After v331 -- A drawing begun on blank paper carries no picture of it (Jan 1, 5:30 PM on; FUTURE 18b, a faster open; nothing anybody sees differently)
+
+WHAT IT WAS. As a take begins the Pad keeps a picture of whatever is on the canvas, so that a replay can start from it (`app.js` `beginRecording`, `preRecordSnapshot`). That is for ink in no take, which hardly happens since a first line began to record by itself; and it was taken of blank paper too, every time. MEASURED, on a page the size of the owner's phone, the processor slowed four times, five turns each way with main: pressing down for the first line took 162 ms and takes 72 (a desk, 175 and 68); that line's drawing, as it is saved and as it is posted, was 132,474 characters and is 1,521, the other 130,954 a picture of nothing. Every autosave wrote it again, every post sent it, and whoever watched one unpacked it, 1,593 by 2,832 dots and 18 MB of a phone's memory, before a replay could begin.
+
+HOW IT IS. A picture is taken only where something is on the canvas: content, ink in no take, or a base that is there already. Everything that reads one had always met drawings with none (Flip never kept one; letters, a file's).
+
+THE WAY INK COULD HAVE BEEN LOST, found by following every road to that line, before it was built: an older drawing with ink under its lines, undone to nothing, shows that ink on the canvas while the Pad says there is nothing there. Asked only "is there anything?", the next line would have left it out of the replay, and out of the save. So a base that is there is asked too; and a take undone to nothing, which puts its base down, says there is ink on the canvas that no line can make again (`unwindEmptyTake`). Each has its row.
+
+PAD AND FLIP: Flip never had it.
+
+CHECKED. `verify_emptytake`, six rows more: a line, a shape, words and watercolor, on a desk and a phone, carry no picture and have none made as they begin; ink from an older save is pictured and is there through a replay; an older drawing's own, undone to nothing, as it came back and while it was being added to. Six breaks, each red. (One was green at first: with "is there anything here?" left out of what is asked, nothing noticed, since no door says only that today. It is asked all the same, and has the sixth row.) AND A COPY THAT CRIES OUT: with a line put in that throws if a take ever begins with ink on the canvas and no picture of it, thirty-four suites that draw were run, and it was not heard once. Two went red there, and rightly: a row of `verify_takeback` and two of `verify_ux` had leaned on blank paper's own picture to ask about a slow phone and about the music's start. They ask an older drawing now.
+
+LEFT, and small: the drawings from before still carry theirs (FUTURE 18b says what could be done as one is handed over).
+
+## After v331 -- The player, made of the drawing: three drawn, and a quiet one asked for (Jan 1, 6:33 PM on; THE OWNER: "The player needs to be signature"; of three of them, working: "Hmm.. they seem gimmicky, but I like the ideas."; and "Yes, start with the quiet player")
+
+WHAT BEGAN IT. A picture of "Skribl Kitty" in full screen, on purple, and "Not sure the light shadow on the text looks great?  You?" It doesn't. The light is two soft white shadows under every word (`styles.css`, `.t-light`, 2px and 7px), there since November so that words can be read on any drawing; and on a paper as strong as theirs it is a haze around each letter that takes more than it gives. MEASURED off their own picture (made sRGB first: an iPhone's are Display P3), on their purple, `#9861fd`: the ink as it is, `#241a52`, 4.06:1; a deeper one, `#120c2e`, 4.89:1; white, 3.84:1. So a deeper ink with no light reads better than this one does with it.
+
+WHAT WAS SHOWN, each on a page of its own (the links, and everything a quiet one has to answer, are in FUTURE.md 6bt).
+- "Light around the words": A, no light and the deeper ink, and a gap in the paper's own color where the drawing's lines run under a word; B, pale glass under them. Cal's pick was A.
+- "What creative alternatives can you think of?", and "The player needs to be signature": so, "A signature player", made of the drawing, its own ink on its own paper. Its own signature, the hand's own movement pulled out along a line, as handwriting is (Cal's pick); or it frames itself, the ink going round the edge until the drawing is framed; or every moment of it, seven small papers.
+- "Show me them working": so, all three to press, with three drawings performed by a hand's own rules (7:05 PM).
+- "Hmm.. they seem gimmicky, but I like the ideas." (7:14 PM). A quiet one was told them in words, and whether the new session should start with it was asked: "Yes, start with the quiet player" (7:16 PM).
+
+NOTHING ON BLOOBY HAS CHANGED. The light is there still, and goes with whatever they say yes to.
+
+LEARNED.
+- THE LOUD FORM WAS SHOWN FIRST, of a thing met every day, with their own rule about it a day old. Each of the three was drawn as far as it would go. The quiet form of an idea is drawn first (WORKING-AGREEMENTS, "What is met every day is quiet").
+- HOW A HAND'S MOVEMENT COMES TO LOOK LIKE WRITING: a thousand moments, evenly along the time it took; where the hand was at each, less where it had been on the whole around then (thirty each way); made even in size by how far it was swinging thereabouts, so that a small whisker is as plain as a great curve; thin where it was quick and thick where it was slow; and laid along a line. No two drawings come out alike: a scribble is loops, an outline long waves.
+- A PAGE TO PRESS WENT TO THE iPHONE'S ENGINE BEFORE THE OWNER: thirteen things pressed there, each right, in four minutes; and Apple's own iPhone pictured it while they were already trying it.
+
 ## After v331 -- Each song kept once: the songs go in (Jan 1, afternoon and evening; THE OWNER: "Yes", about 8:55 AM, to "Shall I make Blooby keep each song once, right after drawing back on a Bloob?"; the second half, with the button)
 
 WHAT CHANGES FOR THE OWNER: one line on the Room card, "Older songs: 75 drawings each hold a copy of their own", with a button, "Keep once". It moves them, says how many are left as it goes, gives the room they left back to the disk, and is gone. For everybody else, nothing: a drawing is handed out as ever, its song in it. New songs are kept once from the moment this is in, and an older one the first time it is played.
@@ -83170,3 +83201,47 @@ Sixteen breaks, each red; seven of them the reader's own, which nothing had noti
 WHAT WAS MENDED IN THAT LAST HOUR HAS BEEN READ BY NOBODY: a third reading comes before it goes in.
 
 LEARNED. "ONE WORD DOES IT" IS ASKED WHAT IT SHUTS WHILE IT DOES IT, on the processor it will run on and not on this box, where the same word took a second.
+
+## After v331 -- Handoff, Jan 1, evening: the screen stays on, the editors open sooner, and the quiet player comes first
+
+WHERE THINGS STAND. One session, opened by Cal at 4:05 PM (the fourth of this row of them: lineage 4), at max by `get_session`. Its conversation was shortened twice, the second time at about 7.
+- LIVE FOR EVERYBODY:
+  THE SCREEN STAYS ON WHILE A DRAWING PLAYS (#1681, in at 6:20 PM, on blooby.app at 6:22). The owner has been told what to try; their phone is the first real one it meets (`docs/DEVICE-CHECKLIST.md`).
+  THE PAD AND FLIP ARE READY SOONER (#1682, in at 7:11 PM, on blooby.app by 7:15, looked at there). Told.
+- UP, AND GOES IN ON GREEN, with nobody seeing anything: #1683, `cal/no-blank-picture` ("A drawing begun on blank paper carries no picture of it", in its own entry there). THE WHOLE BATTERY IS RUNNING ON IT: 53234717939, begun 7:17 PM, done about 9. Read every job, put what it says in place of `@@BATTERY@@` in the description, and squash-merge it. Everything it was run on here is green, and it holds the mend for main's one red row.
+- MAIN'S RUNS. READ, every job: 53228772343 (#1681): 28 green. ONE ROW of one job red, `verify_identity`, "the pen gives one tiny hop": the check's own. It read how high the hop goes off the frames it happened to see, and a busy runner let the top one go by (2.99px of 5); it asks the hop itself now, in #1683. ONE JOB CUT OFF AT ITS HOUR (postgresql 8 of 10), every row it had read green: that lane takes 45 to 55 minutes now, where its table says 31, so it has an hour and a quarter, in with this page; the table (`harness/shard.py`) wants weighing again. NOT READ: 53234064362 (#1682), and the one on this page's own merge. READ THE NEWEST FIRST. Until #1683 is in, that one row may be red again.
+- NOT SEALED since v331.
+
+WHAT THE OWNER SAID, as typed, in order: "Yes (but what is the video you're talking about)" (4:24 PM, to keeping the screen on: a word of Cal's had named a film they didn't know was one); "Where are we and what's next?" (4:31); "Idea: I want to do a thing where people draw to a beat, or loop, or song. ..." (4:43), "Right now the idea would be per user, but eventually be cooperative" (5:22), and "I need to think about the drawing to the beat video thing a lot more.  There are a lot of variables" (5:39), which rests until they bring it back (FUTURE.md 6bs, whole); "Not sure the light shadow on the text looks great?  You?" (6:33), "Give me an artifact", "What creative alternatives can you think of?", "The player needs to be signature", "Show me them working" (6:58), "Hmm.. they seem gimmicky, but I like the ideas.  Are we starting a new session soon?" (7:14), "Yes, start with the quiet player" (7:16).
+
+THE NEXT SESSION'S FIRST JOB: THE QUIET PLAYER, drawn and shown, tonight if they are there. FUTURE.md 6bt has their words, what was promised them, and what has to be settled before they see it. It is a page to press and then ten in a row, on a real post beside today's. A FIRST DRAFT STANDS, made while this page waited for a machine: `harness/lab/sign/quiet` on `cal/lab-iphone-engine`, the ten in a row, pressed here; what the iPhone's engine and Apple's own iPhone say of it is in that branch's newest run (`read.py` in `harness/lab/iphone` puts a log's pictures back together). Look at it, make it better, put today's beside it, and show them. It is a yes to SEEING it; what goes on Blooby waits for their yes to that. Under "What was shown" in "The player, made of the drawing" is what was too much.
+
+EACH SONG KEPT ONCE, THE SECOND HALF (`cal/songs-in`, pushed, main merged in; no pull request yet). They have said yes to it and to its button. Read cold twice this evening: nothing found that loses, silences or leaks a song; every other thing it found is mended but one, which is said (the entry there, "the songs go in"). WHAT IT WANTS, in order:
+1. A THIRD READING, cold, of what was mended after 7 PM: `git diff ce654ea4 cal/songs-in -- skribl social` is all of it. (They allow a helper for this one thing. The two before, and every script of theirs, are in `harness/lab/songs-coldread2`.) And again until one finds nothing.
+2. THE WHOLE BATTERY ON THE BRANCH, which is its check, once its code has stopped moving. Songs are on there by themselves.
+3. Its pull request, with the line in INTEGRATION that an older version plays a moved song silent: NEVER BACK PAST THE FIRST HALF once a song is in the table.
+4. IN, NOT BEFORE ABOUT 3:52 PM ON JAN 2, when the first half has been live a whole day.
+5. THEN TELL THE OWNER: it is on the Room card ("Older songs", and "Keep once"); they press it and stay on the page, a minute or so; the big number goes up a little first, and then down by something like a hundred megabytes. NOBODY IS SHUT OUT WHILE IT WORKS: what they were told on Jan 1, "the room takes a moment in which nobody can open a drawing", is no longer so, and that is said to them.
+
+THE LIST THEY HAVE, after those: where the tabs stand on a computer (6bp; its pictures are made and its question asked on Jan 1: theirs to bring up, or once in a quiet moment on another day); what is left of a faster open (18b: flip.js's own start, and the drawings from before that still carry a blank picture); the lamp; what needs other people (29, 32, 22). To talk through, one at a time: a drawing's paper that stretches as a Bloob's does; words that keep time with the drawing; a song's drawing showing its lines at once.
+
+ASKED OF NOBODY YET, each with its default, one at a time in a quiet moment:
+- HIS TRADING CARD STILL SAYS "skribl" across its top (Blooby's front page, Sign in, a newcomer's first post, How it works). Default: drawn again with Blooby's own word, shown first.
+- AFTER DONE, THREE THINGS LIE OVER THE DRAWING AT ONCE: "Saved. Play to watch it, or Keep drawing to add more", a "Saved" chip, and Keep drawing. Default: one of them, mocked.
+- IN FLIP, NEW WITH ONLY ANOTHER PAPER PICKED says "Already a fresh one" and leaves the paper; the Pad begins again. Default: as the Pad.
+- A COLD READ BY A HELPER for what everybody opens on, and for nothing else. Default: none until they answer.
+- HOW IT WORKS says "Draw your face. On your profile." and nothing of blinking. Default: "On your profile. It can blink, too".
+
+WHAT THIS SESSION TAUGHT.
+- WHAT WAS DONE BY ONE WORD IS ASKED WHAT IT SHUTS WHILE IT DOES IT, on the processor it will run on. `VACUUM FULL` took a second here, and on a tenth of a processor half a minute in which nobody could have seen a drawing. Cal had been going to tell the owner it was a moment.
+- A SECOND READING OF THE MENDS FOUND ELEVEN THINGS with every row green and every break red. It broke the code itself, some twenty ways, and seven of those nothing had noticed: a reader is asked for that too.
+- A COPY THAT CRIES OUT finds a case nobody thought of: a line that throws where the thing feared would happen, and thirty-four suites that draw run over it.
+- A BREAK THAT COMES BACK GREEN IS A SENTENCE THAT ISN'T TRUE YET ("six breaks, each red", written before the sixth was read).
+- A ROW RED ONCE IN SIX WAS THE CODE, and the next one, red once in sixteen, was the row: both were found by reading what the thing itself had answered, not by running it again.
+- A PICTURE OFF A PHONE KNOWS MORE COLORS THAN THIS BOX: an iPhone's screenshot is Display P3, and every color read off one before it is made sRGB is wrong.
+
+TOOLS KEPT on `cal/lab-iphone-engine`: `harness/lab/sign` (the players, how they were made, and what presses them in the iPhone's engine), `harness/lab/songs-coldread2`, `harness/lab/open` (who asks a page to lay itself out again, and what had been written just before), `harness/lab/awake` (what Apple's own iPhone answers about its screen), and the breaks of all of it in `harness/lab/breaks`.
+
+STALENESS, CHECKED: FUTURE 6br, 6bs, 6bt, 18b; START-HERE's rows and its module index (`awake.js`); INTEGRATION; DEVICE-CHECKLIST; harness/README; MISSION (248 quotes); NEXT-SESSION.md. #1683 and `cal/songs-in` each carry their own.
+BRANCHES. Merged, and the owner's to delete: `cal/screen-on`, `cal/laid-once`, and those the handoffs before this one name. KEPT: `cal/no-blank-picture` (until it is in), `cal/songs-in`, `cal/lab-iphone-engine`, `cal/the-pen`, `cal/blooby-blank`, `cal/speed-rigs`, `cal/lab-names`.
+

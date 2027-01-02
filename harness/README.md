@@ -1160,7 +1160,12 @@ stays a sleep.
   keeps no base; an autosave or a file holding a blank base (an old build's)
   comes back fresh and one with ink in its base comes back as ink; a second
   finger on a blank canvas leaves no take and no Record button. Each row was
-  shown red by its own break, and all of them by the old build's three.
+  shown red by its own break, and all of them by the old build's three. And
+  blank paper has no picture taken of it (Jan 1): a drawing begun on it by a
+  line, a shape, words or watercolor, on a desk and a phone, carries none in
+  its save or its file and has none made as it begins, while what is on the
+  canvas and in no take still has (ink from an older save; an older drawing's
+  own base, its lines undone to nothing).
 - `verify_drawerfit.py` — the canvas is the size it would be with every
   drawer shut, whenever it is fit (the owner's desk test: a draft opened with
   the music drawer open "shrinks because of open drawer, then when closed

@@ -27,6 +27,13 @@ WHAT IS ASKED, AND HOW IT IS READ (the Pad, real presses and keys)
     to Redo), and a file holding one, come back as a fresh Pad; a base with ink
     in it comes back as ink (Record offered).
   * A SECOND FINGER on a blank canvas still leaves no take running.
+  * BLANK PAPER HAS NO PICTURE TAKEN OF IT (Jan 1). Every take had kept the
+    canvas it began on, blank in all but the rarest: 131,000 characters of it in
+    a drawing made on a phone, in every save and every post, made while the
+    first line waited. Begun by a line, a shape, words or watercolor, nothing is
+    pictured and nothing carried. WHAT IS ON THE CANVAS AND IN NO TAKE still is:
+    ink from an older save, and an older drawing's own base with its lines
+    undone to nothing, whether or not it was being added to.
 """
 import base64
 import io
@@ -163,10 +170,11 @@ def says(s):
 KEY = "skribl_autosave_v1"
 
 
-def old_save(b, base_png):
+def old_save(b, base_png, undone=True):
     c, q, errs = page(b)
     words(q)
-    undo_all(q)
+    if undone:
+        undo_all(q)
     q.wait_for_timeout(1500)
     q.wait_for_function("() => typeof draftIsDurable === 'function' && draftIsDurable()", timeout=15000)
     rec = json.loads(q.evaluate("(k) => localStorage.getItem(k)", KEY))
@@ -287,6 +295,83 @@ with sync_playwright() as pw:
     s = q.evaluate(STATE)
     check("a file or saved draft holding a blank base opens as a fresh Pad", fresh(s), says(s))
     c.close()
+
+    print("\nBLANK PAPER HAS NO PICTURE TAKEN OF IT")
+    # What a drawing carries of the canvas it began on, and how often the page made a picture of a canvas that size, from the last look on.
+    CARRIES = """async () => {
+      const dot = async (src) => { if (!src) return null; const i = new Image(); i.src = src; await i.decode(); const c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight;
+        const x = c.getContext('2d'); x.drawImage(i, 0, 0); return x.getImageData(c.width >> 1, c.height >> 1, 1, 1).data[3]; };
+      const auto = serializeAutosave(), file = serializeSkribl(), f = (file.frames || [file])[0], made = window.__made; window.__made = 0;
+      return { n: strokes.length, held: !!preRecordSnapshot, auto: !!auto.baseSnapshot, file: !!f.baseSnapshot, dot: await dot(f.baseSnapshot), made, size: JSON.stringify(file).length }; }"""
+    COUNT = """() => { window.__made = 0; const P = HTMLCanvasElement.prototype, was = P.toDataURL;
+      P.toDataURL = function () { if (this.width * this.height > canvas.width * canvas.height / 4) window.__made++; return was.apply(this, arguments); }; }"""
+
+    def shape(q_):
+        q_.evaluate("() => document.querySelector('#shapeSeg [data-shape=\"rect\"]').click()")
+        q_.wait_for_timeout(200)
+        x0_, y0_ = at(q_, .3, .3)
+        x1_, y1_ = at(q_, .6, .5)
+        q_.mouse.move(x0_, y0_)
+        q_.mouse.down()
+        for i in range(1, 9):
+            q_.mouse.move(x0_ + (x1_ - x0_) * i / 8, y0_ + (y1_ - y0_) * i / 8)
+            q_.wait_for_timeout(16)
+        q_.mouse.up()
+        q_.wait_for_timeout(250)
+
+    def water(q_):
+        q_.evaluate("() => document.querySelector('[data-brush=watercolor]').click()")
+        q_.wait_for_function("() => window.SkriblWatercolor && SkriblBrush.penNote() === 'water'", timeout=10000)
+        line(q_)
+    for dress, opts in (("a desk", DESK), ("a phone", PHONE)):
+        told, bad = {}, []
+        for way, begin in (("a line", line), ("a shape", shape), ("words", words), ("watercolor", water)):
+            if way == "words" and opts is PHONE:
+                continue      # (a phone writes them from a sheet; the same take)
+            c, q, errs = page(b, opts)
+            q.evaluate(COUNT)
+            begin(q)
+            got = told[way] = q.evaluate(CARRIES)
+            if not (got["n"] > 0 and not got["held"] and not got["auto"] and not got["file"] and got["made"] == 0 and not errs):
+                bad.append(way)
+            c.close()
+        check(f"on {dress}, a drawing begun on blank paper by {' or '.join(told)} carries no picture of it, and none is made as it begins",
+              not bad, f"{bad} {told}")
+    c, q, redo = old_save(b, lambda w, h: png(w, h, True))
+    q.evaluate("() => recordBtn.click()")
+    q.wait_for_timeout(200)
+    line(q)
+    got = q.evaluate(CARRIES)
+    q.evaluate("() => { if (recording) recordBtn.click(); }")
+    q.wait_for_timeout(300)
+    q.evaluate("() => playBtn.click()")
+    q.wait_for_function("() => !playing", timeout=15000)
+    still = q.evaluate("() => ctx.getImageData(canvas.width >> 1, canvas.height >> 1, 1, 1).data[3]")
+    check("ink that is in no take is still pictured as one begins over it, kept in the save and the file, and there through a replay",
+          got["n"] > 0 and got["held"] and got["auto"] and got["file"] and got["dot"] == 255 and still > 100, f"{got}, after a replay {still}")
+    c.close()
+    # (No door says only this today. It is asked all the same: a picture too many costs a moment, and one too few is somebody's ink.)
+    c, q, errs = page(b)
+    q.evaluate("() => { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, canvas.width, canvas.height); hasContent = true; unrecordedInk = false; preRecordSnapshot = null; recordBtn.hidden = false; recordBtn.click(); }")
+    q.wait_for_timeout(200)
+    line(q)
+    got = q.evaluate(CARRIES)
+    check("ink on the canvas that only 'there is something here' knows of is pictured too", got["n"] > 0 and got["held"] and got["dot"] == 255, str(got))
+    c.close()
+    for how in ("as it came back", "while it was added to"):
+        c, q, redo = old_save(b, lambda w, h: png(w, h, True), undone=False)
+        if how != "as it came back":
+            q.click("#addTakePill")
+            q.wait_for_timeout(200)
+            line(q)
+        came = q.evaluate(CARRIES)
+        undo_all(q)
+        gone = q.evaluate("() => strokes.length")
+        line(q)
+        got = q.evaluate(CARRIES)
+        check(f"an older drawing with ink under its lines, undone to nothing {how}, and a line drawn: the ink is under that one too",
+              came["dot"] == 255 and gone == 0 and got["n"] > 0 and got["dot"] == 255, f"{came}, undone to {gone} points, then {got}")
+        c.close()
 
     print("\nA SECOND FINGER ON A BLANK CANVAS")
     c, q, errs = page(b, PHONE)

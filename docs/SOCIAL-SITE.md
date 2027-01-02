@@ -2012,7 +2012,7 @@ picture at its sides fades with the drawing. Skribl says which drawings are
 on a photo (`describe_posts` `on_photo`), from a column written at post
 time beside the ground's (docs/INTEGRATION.md, "The ground a drawing is
 painted on"). Until Jan 1 that counted the canvas a take began on, which every
-take keeps, blank or not, so a plain tall drawing had the haze after all: the
+take kept, blank or not, so a plain tall drawing had the haze after all: the
 next play of one from before then puts it right; a drawing from before the columns is read from the drawing
 until `python -m skribl.backfill_ground --write` is run, which is optional:
 nothing breaks without it.

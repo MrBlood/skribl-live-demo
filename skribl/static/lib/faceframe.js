@@ -52,11 +52,12 @@
  * the host says so kindly.
  *
  * THE BLANK A TAKE BEGAN ON IS NO PICTURE (after v330: "Use one you made"
- * refused every drawing made in the Pad). The Pad keeps the canvas as it was
- * when a drawing's first take began, its `baseSnapshot`, under the take
- * (app.js, beginRecording and captureCurrentFrame), and on a fresh Pad that
- * canvas has nothing on it: a see-through picture, and nothing a face would
- * lose. inspect() looks at each base by the Pad's own rule (forgetBlankBase,
+ * refused every drawing made in the Pad). Until Jan 1 the Pad kept the canvas
+ * as it was when a drawing's first take began, its `baseSnapshot`, under the
+ * take, whether or not there was anything on it, and on a fresh Pad there is
+ * nothing: a see-through picture, and nothing a face would lose. It is kept
+ * now only with something on it (app.js beginRecording), and every drawing from
+ * before then still has one. inspect() looks at each base by the Pad's own rule (forgetBlankBase,
  * editor_draft.js): any pixel painted, and it is a picture. A base it cannot
  * read is a picture too, so nothing is ever left out unseen; and place() takes
  * a base only once inspect() has seen it blank, and leaves it out.

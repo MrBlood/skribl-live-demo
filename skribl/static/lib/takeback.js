@@ -162,9 +162,9 @@
     return c;
   }
 
-  /* THE PAD'S FIRST UNDO OF A TAKE IS PAINTED A MOMENT LATE: the picture the take began on has to be unpacked first (app.js restoreHistoryState). It is unpacked as the
-     take's first line is laid, so it is there for it (as editor_post.js baseDecoded does for the sheet); and pressed sooner than that, this waits for the canvas, or the
-     whole line would stand there under what is going, and jump. */
+  /* THE PAD'S FIRST UNDO OF A TAKE THAT BEGAN ON SOMETHING IS PAINTED A MOMENT LATE: that picture has to be unpacked first (app.js restoreHistoryState). (Blank paper has
+     none since Jan 1; a drawing from before then may still bring one.) It is unpacked as the take's next line is laid, so it is there for it (as editor_post.js baseDecoded
+     does for the sheet); and pressed sooner than that, this waits for the canvas, or the whole line would stand there under what is going, and jump. */
   function unpacked(src) { return !src || !!(_baseImgCache && _baseImgCache.src === src && _baseImgCache.img.complete); }
   var asked = null;
   function unpack() {
