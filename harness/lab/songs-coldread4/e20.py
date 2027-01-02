@@ -1,0 +1,2 @@
+from base import *
+u = fresh("held"); ids = bulk(u, [400_000] * 160); gone(u, [i for n, i in enumerate(ids) if n % 8 >= 3]); c = psycopg.connect(u); c.execute("select txid_current()"); print("VACUUM's own words instead of the count, something open since before:"); print(show(page_press(u, tree=COLD + "/pooltree", PRESSES=3)), sizes(u)["table"]); c.rollback(); c.close(); print("let go of:"); print(show(page_press(u, tree=COLD + "/pooltree", PRESSES=1))); dropdb(u)
