@@ -49,7 +49,7 @@
 .own-foot .own-row button { position: relative; flex: none; display: grid; place-items: center; width: 48px; height: 48px; }
 .own-foot .own-row svg, .own-foot .own-sound svg { width: 24px; height: 24px; }
 .own-foot .own-row .own-go { width: 60px; }
-.own-foot .own-go svg { width: 31px; height: 31px; }
+.own-foot .own-go svg { width: 32px; height: 32px; }      /* (an even number in 48: on whole dots, level with the two beside it) */
 .own-foot .own-loop[aria-pressed="false"] svg { opacity: 0.62; }
 .own-foot :is(.own-loop, .own-picks button, .own-more button)[aria-pressed="true"]::after { content: ''; position: absolute; left: 50%; bottom: 3px; width: 5px; height: 5px; margin-left: -2.500px; border-radius: 50%; background: var(--own-ink); }
 

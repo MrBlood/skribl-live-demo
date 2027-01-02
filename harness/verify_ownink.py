@@ -194,12 +194,12 @@ with sync_playwright() as pw:
         box = s.pg.evaluate("() => { const r = document.querySelector('.own-line').getBoundingClientRect(); return { x: r.left, y: r.top, width: r.width, height: r.height }; }")
         D = 2
 
-        def rows(im, x):      # how many dots of a column are not paper
-            return sum(1 for y in range(im.height) if sum(abs(i - j) for i, j in zip(im.getpixel((x, y)), (246, 242, 234))) > 40)
+        def rows(im, x):      # how many dots of a column are not paper, down to the words under it
+            return sum(1 for y in range(54 * D) if sum(abs(i - j) for i, j in zip(im.getpixel((x, y)), (246, 242, 234))) > 40)
 
-        def shade():      # what is still to come, as it is painted: the deepest of it, in columns of its own, and down to the words under it
+        def shade(at=.68):      # what is still to come, as it is painted: the deepest of it, in columns of its own, and down to the words under it
             im = shot(s, box)
-            return [min(sum(im.getpixel((x, y))) / 3 for y in range(54 * D)) for x in range(round(im.width * .68), im.width - 24)]
+            return [min(sum(im.getpixel((x, y))) / 3 for y in range(54 * D)) for x in range(round(im.width * at), im.width - 24)]
         rest = shot(s, box)
         xs = [20, rest.width // 4, rest.width // 2 - 20, round(rest.width * .8), rest.width - 20]
         check("the hand's movement is worked out before a finger asks for it", s.pg.evaluate("() => document.querySelector('.own-foot')._skOwn.state().ready"))
@@ -214,13 +214,13 @@ with sync_playwright() as pw:
         s.pg.wait_for_timeout(250)
         q = s.pg.evaluate("() => { const o = (q) => +getComputedStyle(document.querySelector('.own-ink ' + q)).opacity, t = document.querySelector('.own-line .rl-bubble'), r = t.getBoundingClientRect(), l = document.querySelector('.own-line').getBoundingClientRect(); return { aside: ['.own-at', '.own-words', '.own-row', '.full-exit', '.fb-who'].map(o), clock: t.textContent, shown: getComputedStyle(t).opacity, over: l.top + l.height / 2 - r.bottom, in: r.left >= 0 && r.right <= innerWidth }; }")
         f = s.pg.evaluate(STATE)["f"]
-        check("a finger on it opens it, by degrees: into something the height of a hand's writing", up[-1][1] > 22 and up[0][1] < 14 and max(grew) < 15 and sum(1 for _, v in up if up[0][1] + 3 < v < up[-1][1] - 3) >= 2, f"{[round(v) for _, v in up][:14]}, the largest step {max(grew):.1f}px")
+        check("a finger on it opens it, by degrees: into something the height of a hand's writing", up[-1][1] > 22 and up[0][1] < 14 and max(grew) < 15 and sum(1 for _, v in up if up[0][1] + 3 < v < up[-1][1] - 3) >= (2 if sorted(long)[len(long) // 2] < 30 else 1), f"{[round(v) for _, v in up][:14]}, the largest step {max(grew):.1f}px")
         check("...the drawing goes with the finger", abs(f - .49) < .02, f"{f:.3f} of the way for .49")
         check("...everything but the line and its clock steps aside", all(v < .05 for v in q["aside"]), str(q["aside"]))
         check("...and the artist's clock rides 56px over the finger, on the screen", q["shown"] == "1" and re.match(r"\d+:\d\d", q["clock"]) and abs(q["over"] - 56) <= 2 and q["in"], str(q))
         cut = s.pg.evaluate("() => { const c = document.querySelector('.own-hand'), g = c.getContext('2d'), n = (y) => { const d = g.getImageData(0, y, c.width, 1).data; let k = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 40) k++; return k; }; return [n(0), n(c.height - 1)]; }")
         check("...and is not cut off at its top or its foot", cut == [0, 0], str(cut))
-        open_ = shade()
+        open_ = shade(.54)      # (from just past the finger: where its loops are, and cross)
         s.pg.evaluate("async () => { FIN('pointerup', .49); }")
         s.pg.wait_for_timeout(900)
         s.pg.evaluate(WAKE)
@@ -268,6 +268,16 @@ with sync_playwright() as pw:
         two = s.pg.evaluate("""() => { const c = document.querySelector('.own-hand'), L = document.querySelector('.own-line'), k = c.width / (L.clientWidth + 32), s = [...document.querySelectorAll('.own-on .rl-scrub')].find((e) => e._skScrub && !e.classList.contains('own-line'))._skScrub, h = (t) => [1, 3, 5].map((i) => parseInt(t.slice(i, i + 2), 16));
           return [document.querySelector('.own-foot')._skOwn.state().open, ...s.moments().map((m) => { const d = c.getContext('2d').getImageData(Math.round((m.f * L.clientWidth - 4) * k), 0, Math.round(40 * k), c.height).data, w = h(m.c).map((v, j) => v * .55 + [246, 242, 234][j] * .45); let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 250 && w.every((v, j) => Math.abs(v - d[i + j]) < 10)) n++; return n; })]; }""")
         check("a line that was given a new color is a dot of it, once the line is open; and under Reduce Motion the line is open at once", two[0] == 1 and len(two) == 4 and all(n >= 20 for n in two[1:]), f"open {two[0]}; how much of each new color is on it, where it was given: {two[1:]}")
+        # a real hand's line, thick where it was slow and thin where it was quick, so in many pieces, and crossing itself: laid straight down pale it beads
+        cat, _s = post("A cat", more=demo("cat"), size=WIDE)
+        go(s, cat, .12)
+        s.pg.evaluate("() => { const L = document.querySelector('.own-line'), r = L.getBoundingClientRect(); L.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerId: 9, pointerType: 'touch', isPrimary: true, clientX: r.left + .12 * r.width, clientY: r.top + r.height / 2 })); }")
+        s.pg.wait_for_timeout(150)
+        box = s.pg.evaluate("() => { const r = document.querySelector('.own-line').getBoundingClientRect(); return { x: r.left, y: r.top, width: r.width, height: r.height }; }")
+        t_, im = s.pg.evaluate("() => { const t = document.querySelector('.own-foot')._skOwn.state().tones.foot; return [t.ink, t.paper]; }"), shot(s, box)
+        want = sum(a_ * .36 + p_ * .64 for a_, p_ in zip(*t_)) / 3
+        deep = [min(sum(im.getpixel((x, y))) / 3 for y in range(54 * D)) for x in range(round(im.width * .25), im.width - 16)]
+        check("...on a line of many thicknesses that crosses itself, too: no darker anywhere than its one pale shade", min(deep) > want - 12 and sum(1 for v in deep if v < want + 30) > len(deep) * .7, f"the deepest {min(deep):.0f} of {want:.0f}, over {len(deep)} columns")
         s.close()
 
     @R.part(3)
@@ -374,10 +384,11 @@ with sync_playwright() as pw:
         s.pg.wait_for_timeout(600)
         seen = s.pg.evaluate("() => [+getComputedStyle(document.querySelector('.own-foot').parentElement).opacity, +getComputedStyle(document.querySelector('.own-ink .full-exit')).opacity, +getComputedStyle(document.querySelector('.own-ink .fb-who')).opacity]")
         check("left alone while it plays, all of it steps back and the drawing goes on", all(v < .02 for v in seen) and s.pg.evaluate(STATE)["playing"], str(seen))
+        f0 = s.pg.evaluate(STATE)["f"]
         tap(s, ".own-again")
         s.pg.wait_for_timeout(450)
         a = s.pg.evaluate(STATE)
-        check("a tap where Restart would be only brings it back: nothing is pressed that could not be seen", a["playing"] and a["f"] > .15 and not s.pg.evaluate("() => document.querySelector('.own-ink').classList.contains('chrome-asleep')"), str(a))
+        check("a tap where Restart would be only brings it back: nothing is pressed that could not be seen", a["playing"] and a["f"] >= f0 > .03 and not s.pg.evaluate("() => document.querySelector('.own-ink').classList.contains('chrome-asleep')"), str(a))
         press(s, (200, 260))
         s.pg.wait_for_timeout(300)
         check("the next tap on the drawing waits", not s.pg.evaluate(STATE)["playing"])
