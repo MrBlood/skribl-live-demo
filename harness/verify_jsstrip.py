@@ -540,15 +540,15 @@ with sync_playwright() as sp:
     # (+201 B before). 177,152 measured.
     # AND LOWERED, -2,264 B (Jan 1): what folds a long caption comes only with a
     # caption, where every link had it. It pays for what keeps the phone's screen
-    # on while a drawing plays (lib/awake.js, at the first click; +119 B here, to ask for it).
+    # on while a drawing plays (lib/awake.js, beside the drawing; +55 B here, to ask for it).
     check("stripping keeps the player's JS under its ratchet",
           lean_total <= 174_888,
           f"{src_total:,} B of source -> {lean_total:,} B parsed")
-    # ...AND THOSE TWO, each under its own: what a caption brings, and what the first press on a link does.
+    # ...AND THOSE TWO, each under its own: what a caption brings, and what has the screen stay on.
     _cw = re.findall(r"skribl_asset\([\"']([^\"']+\.js)[\"']\)", _words)
     _ck, _ak = (len(strip_bytes((STATIC / "lib" / f).read_bytes(), "lib/" + f)) for f in ("capmore.js", "awake.js"))
-    check("what a caption brings, and what the first press brings, each stays under its own ratchet",
-          _cw == ["lib/capmore.js"] and _ck <= 2_264 and _ak <= 2_029, f"{', '.join(_cw)} {_ck:,} B; lib/awake.js {_ak:,} B parsed")
+    check("what a caption brings, and what has the screen stay on, each stays under its own ratchet",
+          _cw == ["lib/capmore.js"] and _ck <= 2_264 and _ak <= 2_204, f"{', '.join(_cw)} {_ck:,} B; lib/awake.js {_ak:,} B parsed")
     # THE MODULE ONLY A RECOLOURED DRAWING FETCHES (lib/recolorplay.js, by
     # app.js on the link page and inlineplayer.js in a post): its own pin, so
     # a download most viewers never make cannot grow unseen either.

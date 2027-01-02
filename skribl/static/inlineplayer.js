@@ -436,7 +436,7 @@
   // What turns a paper over to its words (lib/twosides.js, and what it reads), fetched only for a box that has the two tabs; and what a maker's name in
   // their place reads besides (lib/signedname.js).
   var TWO_SRC = NAMED.two, NAME_SRC = NAMED.name;
-  // What keeps the phone's screen on while one plays (lib/awake.js), fetched at the first Play.
+  // What keeps the phone's screen on while one plays (lib/awake.js), here before anybody presses Play (mount).
   var AWAKE_SRC = NAMED.awake;
   function hasWater(st) {
     for (var k = 0; k < (st || []).length; k++) if ((k === 0 || st[k].start) && st[k].pen === 'water') return true;
@@ -2279,9 +2279,10 @@
       if (failed === 'retry') unfail();
       if (failed || me.off) return;
       /* THE SCREEN STAYS ON WHILE IT PLAYS, asked for in the tap itself, the
-       * drawing here or not: an iPhone gives it to a tap (lib/awake.js). Not
-       * for an AMBIENT one (below), which nobody asked to watch. */
-      if (AWAKE_SRC && !me.ambient) need(AWAKE_SRC).then(function () { if (global.SkriblAwake) global.SkriblAwake(me); });
+       * drawing here or not: an iPhone gives it to a tap (lib/awake.js, which
+       * asks for whatever plays already if it comes later than this). Not for
+       * an AMBIENT one (below), which nobody asked to watch. */
+      if (!me.ambient && global.SkriblAwake) global.SkriblAwake(me);
       if (!payload || handed) {
         want();                           // its tune's bytes beside its drawing's
         load().then(function (p) { if (p) play(); });
@@ -2762,6 +2763,7 @@
       var p = attach(found[i], far[i]);
       if (p) { out.push(p); if (io) io.observe(found[i]); }
     }
+    if (AWAKE_SRC) idle(function () { need(AWAKE_SRC); });
     return out;
   }
 

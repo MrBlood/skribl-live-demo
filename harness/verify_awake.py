@@ -1,6 +1,6 @@
 """THE SCREEN STAYS ON WHILE A DRAWING PLAYS (lib/awake.js; FUTURE.md 6br; the owner, Jan 1: "Is there a way to make sure the phone doesn't dim while it's drawing?").
 
-   1. A POST: nothing is asked for before a press, the file included; in the tap it is, and held until it ends, is paused, is scrolled out of sight or its page is out of sight, and no longer;
+   1. A POST: nothing is asked for before a press, and what asks is there by then; in the tap it is asked, and held until it ends, is paused, is scrolled out of sight or its page is out of sight, and no longer;
       one after another never let go of in between, nor held twice; and a drawing slower to come than a tap lasts has it all the same.
    2. WHEREVER ONE PLAYS: a post's own page, a profile, a post's full screen, two hands, words that write themselves, and BloobToob, where nobody has touched the page yet.
    3. A LINK'S PAGE: Play, a pause, its end; Restart pressed first; and words in front of it.
@@ -11,8 +11,8 @@
    8. NOT FOR AN EXAMPLE nobody asked to watch.
    9. no page error, and nothing the page's own policy refused.
 
-THE PHONE HERE IS A STAND-IN (PHONEWAY), which gives the screen as WebKit's own code does: within five seconds of a tap, to a page in sight, and from then on without one. It keeps the
-time of a tap itself: what a suite asks of a page is a tap too, to Chromium (userActivation). That it doesn't dim only a phone can show.
+THE PHONE HERE IS A STAND-IN (PHONEWAY), which gives the screen as an iPhone does (iOS 26.5, asked on Apple's own simulator): to a page in sight, within a second of a tap, and from then on
+without one. It keeps the time of a tap itself: what a suite asks of a page is a tap too, to Chromium (userActivation). That it doesn't dim only a phone can show.
 
 A site of its own (harness/namesite.py). AWAKE_ONLY=<n>[,<m>] runs those parts.
 """
@@ -27,7 +27,7 @@ part, check = R.part, R.check
 PHONEWAY = """(() => { const now = Date.now.bind(Date), w = window.__wl = { log: [], held: 0, most: 0, no: false, known: false, on: [], later: 0, tap: -1e9 }, say = (s) => w.log.push([Math.round(performance.now()), s]);
   Date.now = () => now() + w.later;
   ['pointerup', 'touchend', 'click', 'keydown'].forEach((e) => window.addEventListener(e, (v) => { if (v.isTrusted) w.tap = performance.now(); }, true));
-  const lock = { request: (kind) => { say('ask'); if (kind !== 'screen' || document.hidden || w.no || !(performance.now() - w.tap < 5000 || w.known)) { say('no'); return Promise.reject(new DOMException('Permission was denied', 'NotAllowedError')); }
+  const lock = { request: (kind) => { say('ask'); if (kind !== 'screen' || document.hidden || w.no || !(performance.now() - w.tap < 1000 || w.known)) { say('no'); return Promise.reject(new DOMException('Permission was denied', 'NotAllowedError')); }
     w.known = true; const l = new EventTarget(); l.released = false; w.on.push(l);
     l.release = async (why) => { if (l.released) return; l.released = true; w.on = w.on.filter((x) => x !== l); w.held--; say(why || 'off'); const e = new Event('release'); l.dispatchEvent(e); if (l.onrelease) l.onrelease(e); };
     w.held++; w.most = Math.max(w.most, w.held); say('on'); return Promise.resolve(l); } };
@@ -101,7 +101,8 @@ with sync_playwright() as pw:
         pg.goto(BASE + "/?feed=everyone")
         q, q2, q3 = card(one), card(two), card(short)
         showing(pg, q)
-        check("a page of drawings nobody has pressed asks for nothing, and does not fetch what would", log(pg) == [] and "awake.js" not in s.files, json.dumps([log(pg), "awake.js" in s.files]))
+        here = until(pg, "() => !!window.SkriblAwake", 5000)
+        check("a page of drawings nobody has pressed asks for nothing, and what will ask is there, once, before anybody presses", here and log(pg) == [] and s.files.count("awake.js") == 1, json.dumps([here, log(pg), s.files.count("awake.js")]))
         pg.locator(q).tap()
         on = held(pg) and says(pg, q, "=== 'playing'")
         check("pressed, the screen is asked for in the tap, and held while it plays", on and pg.evaluate("__wl.most") == 1, json.dumps(pg.evaluate("__wl.log")))
@@ -144,12 +145,12 @@ with sync_playwright() as pw:
         pg.goto(BASE + "/?feed=everyone")
         showing(pg, q)
         pg.locator(q).tap()
-        pg.wait_for_timeout(5600)      # (longer than the five seconds a tap is good for)
-        gone = pg.evaluate("() => performance.now() - __wl.tap > 5000")
+        pg.wait_for_timeout(2600)      # (longer than a tap is good for)
+        gone = pg.evaluate("() => performance.now() - __wl.tap > 2000")
         early = log(pg)
         slow.go()
         on = says(pg, q, "=== 'playing'") and held(pg, 1, 1000)
-        check("a drawing that takes six seconds to come: asked for in the tap, and there when it plays", gone and early[:2] == ["ask", "on"] and on, json.dumps([gone, early, log(pg)]))
+        check("a drawing that takes its time to come: asked for in the tap, kept while it is on its way, and there as it plays", gone and early == ["ask", "on"] and on and log(pg)[:3] == ["ask", "on"], json.dumps([gone, early, log(pg)]))
         s.close()
 
     @part(2)
@@ -213,7 +214,7 @@ with sync_playwright() as pw:
             pg.wait_for_function("() => typeof strokes !== 'undefined' && strokes.length > 0")
             pg.wait_for_function("() => document.getElementById('playerPlayBtn').getClientRects().length > 0 && !document.body.classList.contains('player-pending')")
         opened(sid)
-        before = log(pg), "awake.js" in s.files
+        before = log(pg), until(pg, "() => !!window.SkriblAwake", 5000)
         pg.locator("#playerPlayBtn").tap()
         on = held(pg)
         quiet = rested(pg, 900)
@@ -221,7 +222,7 @@ with sync_playwright() as pw:
         off = held(pg, 0, 700)
         pg.locator("#playerPlayBtn").tap()
         again = held(pg)
-        check("a link's page: nothing before Play, held from it, let go of at a pause and there again after it", before == ([], False) and on and quiet == [] and off and again and pg.evaluate("__wl.most") == 1, json.dumps([before, on, quiet, off, again, log(pg)]))
+        check("a link's page: nothing before Play, held from it, let go of at a pause and there again after it", before == ([], True) and on and quiet == [] and off and again and pg.evaluate("__wl.most") == 1, json.dumps([before, on, quiet, off, again, log(pg)]))
         pg.evaluate("() => __skriblPlayerSeek(.97)")
         if pg.locator("#playerPlayBtn").get_attribute("aria-label") == "Play":
             pg.locator("#playerPlayBtn").tap()
@@ -415,7 +416,7 @@ with sync_playwright() as pw:
         touch(pg)
         pg.evaluate("(q) => { const p = document.querySelector(q)._skriblInline; p.ambient = true; p.play(); }", q)
         on = says(pg, q, "=== 'playing'")
-        check("an example that plays by itself beside what somebody reads asks for nothing", on and rested(pg, 900) == [] and log(pg) == [] and "awake.js" not in s.files, json.dumps([on, log(pg), "awake.js" in s.files]))
+        check("an example that plays by itself beside what somebody reads asks for nothing", on and rested(pg, 900) == [] and log(pg) == [], json.dumps([on, log(pg)]))
         s.close()
 
     b.close()
