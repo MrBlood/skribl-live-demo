@@ -41,10 +41,12 @@ import base64
 import contextlib
 import datetime
 import email.utils
+import functools
 import hashlib
 import hmac
 import os
 import re
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -520,6 +522,8 @@ class DatabaseStore(MediaStore):
               it from the one that keeps them loses nobody's song."""
 
     rides = True
+    #: How much of a song is asked of the database at once (read).
+    PIECE = 1 << 19
 
     def __init__(self, url_builder, takes=("audio/",)):
         self._url_builder = url_builder
@@ -546,11 +550,25 @@ class DatabaseStore(MediaStore):
         return self._url_builder(key)
 
     def read(self, key):
-        """-> (bytes, content_type), or None. Key is validated by the caller."""
+        """-> (bytes, content_type), or None. Key is validated by the caller.
+
+        HALF A MEGABYTE AT A TIME (PIECE). Asked for whole, PostgreSQL has a song of
+        three megabytes in its hands five times over, 15 MB, and may go on holding that on
+        every connection a site has (the seventh cold read, Jan 2: 72 MB more, on a server
+        of 256); in pieces, two and a half. What a name stands for never changes, so they
+        belong together; and where it goes between two of them, it is gone."""
         if not songs_ready():
             return None
-        raw = _session().execute(_sa.select(SkriblSong.data).where(SkriblSong.key == key)).scalar_one_or_none()
-        return None if raw is None else (bytes(raw), _TYPE_FOR_EXT.get(os.path.splitext(key)[1].lower(), "application/octet-stream"))
+        s, it, parts = _session(), SkriblSong.key == key, []
+        size = s.execute(_sa.select(SkriblSong.size).where(it)).scalar_one_or_none()
+        if size is None:
+            return None
+        for at in range(1, size + 1, self.PIECE):
+            part = s.execute(_sa.select(_sa.func.substr(SkriblSong.data, at, self.PIECE, type_=_sa.LargeBinary)).where(it)).scalar_one_or_none()
+            if part is None:
+                return None
+            parts.append(bytes(part))
+        return b"".join(parts), _TYPE_FOR_EXT.get(os.path.splitext(key)[1].lower(), "application/octet-stream")
 
     def let_go(self, keys):
         """A post that held `keys` has let them go, in the host's transaction. Each that no
@@ -668,7 +686,7 @@ def put_away(post):
     change's is, which a play being counted does not wait for.
 
     WHAT IS WRONG WITH ONE IS ITS OWN AFFAIR: a sound that can't be read, from
-    before sounds were checked, stays in its drawing and plays there as it did."""
+    before sounds were checked, stays in its drawing, to the letter."""
     store = installed_store() if _has_app() else None
     if not getattr(store, "rides", False) or not store.takes("audio/wav"):
         return False
@@ -676,8 +694,11 @@ def put_away(post):
     try:
         with _waiting_for_nobody(s):
             s.refresh(post, ["payload_json"], with_for_update={"key_share": True})
-            if not _song_inside(post.payload_json, store):
+            songs = _songs_inside(post.payload_json, store)
+            if not songs:
                 return False
+            for v in songs:
+                base64.b64decode(v.strip().partition(",")[2], validate=True)      # (what is no letter of it is an error here, where the store would leave it out: URL-safe ones were another song after it)
             had = set(s.execute(_sa.select(SkriblPostMedia.media_key).where(SkriblPostMedia.post_id == post.id)).scalars())
             # (As a post's is: one from before its recording's own details were taken
             # out is handed out without them, and its song would have been there with.)
@@ -725,8 +746,8 @@ def learned(post, values):
         return False
 
 
-def _song_inside(payload, store):
-    return isinstance(payload, dict) and any(is_data_url(v) and store.takes(said_type(v)) for v, _k, _c, _l in _iter_media_items(payload))
+def _songs_inside(payload, store):
+    return [v for v, _k, _c, _l in _iter_media_items(payload) if is_data_url(v) and store.takes(said_type(v))] if isinstance(payload, dict) else []
 
 
 def _with_one_inside():
@@ -772,6 +793,34 @@ def wants_rest(most=None):
     return most != float("inf") and log_standing() > most
 
 
+_ONE = threading.Lock()
+
+
+def in_turns(go):
+    """ONE GO AT A TIME, whoever asked: with the button pressed in two tabs they take
+    turns, and the database has never two long drawings in hand for it (in one
+    process, which is what a small site has). Nothing of the caller's own is open as it
+    waits: that may be the only connection there is."""
+    @functools.wraps(go)
+    def turn(*a, commit=None, **k):
+        if commit is not None:
+            commit()
+        with _ONE:
+            return go(*a, commit=commit, **k)
+    return turn
+
+
+def closes(s):
+    """THE CONNECTION A DRAWING IS MOVED ON IS CLOSED WITH ITS TRANSACTION, and the next has
+    one of its own (PostgreSQL). What the database took for a drawing it keeps for as
+    long as that connection is open. A site leaves its own open, some five: from 22 MB
+    they went to 119 as all the room was given back, and a small server (256 MB) was
+    stopped, twelve times in twelve, with people on the site (the seventh cold read, Jan 2)."""
+    if s.get_bind().dialect.name == "postgresql":
+        s.connection().detach()
+
+
+@in_turns
 def put_songs_away(after=0, seconds=2.0, commit=None, log=None):
     """A HOST'S SEAM: the songs of older drawings moved where songs are kept,
     oldest drawing first from the one after `after`, one at the least and for about
@@ -798,6 +847,8 @@ def put_songs_away(after=0, seconds=2.0, commit=None, log=None):
         if rests or n and (commit is None or time.monotonic() - began > seconds):
             more = True
             break
+        if commit is not None:
+            closes(s)
         post = s.get(SkriblPost, i, options=[_sa.orm.defer(SkriblPost.payload_json)])      # (read once, as its row is taken: of a long one, twice would be twice its room)
         moved += bool(post is not None and put_away(post))
         if commit is not None:

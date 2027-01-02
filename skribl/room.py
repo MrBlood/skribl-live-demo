@@ -20,7 +20,7 @@ import time
 import sqlalchemy as sa
 
 from .models import SkriblBase, SkriblPost, SkriblPostMedia, SkriblSong, session
-from .storage import songs_ready, wants_rest
+from .storage import closes, in_turns, songs_ready, wants_rest
 
 #: A kind of thing, and the tables it is kept in. What is in no kind here is "rest".
 KINDS = (("drawings", ("skribl_posts",)),
@@ -51,7 +51,7 @@ def _empty(sess, dialect, whole, held, many):
     return int((sess.execute(sa.text("PRAGMA freelist_count")).scalar() or 0) * (sess.execute(sa.text("PRAGMA page_size")).scalar() or 0))
 
 
-#: What of a drawing's row can be long enough to be kept in pieces beside it: the drawing, and every text of more than a hundred letters. ALL OF IT IS BROUGHT ALONG, and not the
+#: What of a drawing's row can be long enough to be kept in pieces beside it: the drawing, and every text that may be more than a hundred letters (all but `user_id`, which is a host's own name for somebody). ALL OF IT IS BROUGHT ALONG, and not the
 #: drawing alone: what one shows, in five hundred Chinese letters, stood in the last page and held 227 MB there (the fifth cold read).
 _LONG = [c for c in SkriblPost.__table__.columns if isinstance(c.type, sa.JSON) or isinstance(c.type, sa.String) and (c.type.length or 10 ** 9) > 100]
 
@@ -62,8 +62,9 @@ def _again(s, i):
 
     CARRIED PACKED, BY WAY OF A TABLE OF THE MOMENT. What is kept in pieces is moved only where it comes from elsewhere: written over itself it stays where it
     was. Through its own letters, one statement, which is how this was done until the sixth cold read (Jan 2), PostgreSQL had it in its hands unpacked, five times
-    over: 91 MB for a drawing of 200,000 points, which is 3 as it is kept, and a small server (256 MB) was stopped by some. As they are, its pieces want no more room than they take,
-    and a twelfth of the time. (It wants TEMPORARY on the database, which everybody has unless it has been taken from them.)"""
+    over: 91 MB for a drawing of 200,000 points, which is 3 as it is kept, and a small server (256 MB) was stopped by some. As they are, its pieces want the room they take as they are
+    kept and eight megabytes, for as long as the connection is open (storage.closes), and a twelfth of the time. (It wants TEMPORARY on the database, which everybody has unless it
+    has been taken from them.)"""
     if s.execute(sa.text("SELECT id FROM skribl_posts WHERE id = :i FOR NO KEY UPDATE SKIP LOCKED"), {"i": i}).first() is None:
         return False
     s.execute(sa.text("DROP TABLE IF EXISTS pg_temp.skribl_again"))      # (the one before, where the caller has kept nothing since)
@@ -179,6 +180,7 @@ def _whole(s):
     return int(s.execute(sa.text("SELECT pg_total_relation_size('skribl_posts')")).scalar() or 0)
 
 
+@in_turns
 def give_room_back(before=None, seconds=2.0, commit=None, log=None):
     """A HOST'S SEAM: the room no drawing needs any longer, given back to the disk, A
     LITTLE AT A TIME, and nobody waits but whoever wants that one drawing while it is
@@ -204,7 +206,7 @@ def give_room_back(before=None, seconds=2.0, commit=None, log=None):
     small disk was full and people's posts were refused). So it is asked after each
     sweep whether what was let go of is there still (_clear), and the first time after
     a megabyte of it, or one drawing where the first is larger. A go that leaves the
-    table larger than it found it is the last too; and so is one whose VACUUM something
+    table a megabyte larger than it found it is the last too; and so is one whose VACUUM something
     else kept out (somebody's own, or an index being made, or a table that is not yours
     to sweep), since nothing would be room after it either. Ask again another time.
 
@@ -217,8 +219,8 @@ def give_room_back(before=None, seconds=2.0, commit=None, log=None):
     of a second) is not waited for, but it holds all that is empty under it: so it is
     asked again before the go is over, a few times. And whoever plays, changes or takes
     back one while it is being written waits for that one, as for any save of it: on a
-    tenth of a processor, a tenth of a second where it has three megabytes in it, and
-    half a second or so where it has ten.
+    tenth of a processor, about a second where it has three megabytes in it, and four
+    where it has ten. (With its song gone from it, hardly one has.)
 
     NOT BY WRITING THE TABLE ANEW, which is one word (VACUUM FULL), and was how this
     did it until it was read cold (Jan 1). For as long as that runs nobody can see a
@@ -252,6 +254,8 @@ def give_room_back(before=None, seconds=2.0, commit=None, log=None):
         """Drawing `i` written again, and kept: whether it was. (And `full`, whether the database's log has had enough for now: asked before it is kept, so that
         nothing of this session's own is open as the table is swept.)"""
         nonlocal full
+        if commit is not None:
+            closes(s)
         was = _again(s, i)
         full = wants_rest(log)
         if commit is not None:
