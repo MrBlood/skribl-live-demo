@@ -206,6 +206,7 @@ with sync_playwright() as p:
                 check(f"{_tag}: the scrub's track on the page is the lilac, light and dark (it was a grey wash)",
                       all(v and v["got"] == v["want"] for v in _tp.values()) and _tp["light"]["want"] != _tp["dark"]["want"], str(_tp))
             _page = _q.evaluate(FS, _o)
+            browsing.full_ready(_q)
             _q.click(_o["btn"]); _q.wait_for_timeout(600)
             _s = _q.evaluate(FS, _o)
             check(f"{_tag}: it opens over the whole screen ({'the stand-in' if _dev == 'phone' else 'the real API'}), "
@@ -372,6 +373,7 @@ with sync_playwright() as p:
                     _q.click(ED[_route][1]); _q.wait_for_timeout(400)
                 _e0 = None      # the way in, if the way out put it back
                 if _q.evaluate(PAINTED, _o["btn"]):
+                    browsing.full_ready(_q)
                     _q.click(_o["btn"]); _q.wait_for_timeout(500)
                     _e0 = _q.evaluate(FS, _o)["mode"]
                     _q.keyboard.press("Escape"); _q.wait_for_timeout(500)
@@ -387,6 +389,7 @@ with sync_playwright() as p:
                     _q.click(ED[_route][1]); _q.wait_for_timeout(400)
                 _d0 = None
                 if _q.evaluate(PAINTED, _o["btn"]):
+                    browsing.full_ready(_q)
                     _q.click(_o["btn"]); _q.wait_for_timeout(600)
                     _d0 = _q.evaluate(FS, _o)["mode"]
                     _q.evaluate("""(w) => { const x = document.querySelector(w + ' .watch-exit'); x.focus();

@@ -43,6 +43,7 @@ import wave
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "harness")]
 
+import browsing
 from assertions import make_check  # noqa: E402
 import waits  # noqa: E402
 import owndb  # noqa: E402
@@ -801,6 +802,7 @@ with sync_playwright() as pw:
         s.run("() => P.setRate(.25)")
         s.tap()
         s.until("P.state().state === 'playing' && !W.row.getAnimations({ subtree: true }).length && W.row.getBoundingClientRect().height > 50")
+        browsing.full_ready(s.pg)
         s.run("() => W.row.querySelector('.skribl-inline-full').click()")
         s.pg.wait_for_function("() => !!document.querySelector('.skribl-inline.is-immersive')")
         s.pg.wait_for_timeout(500)
@@ -1142,6 +1144,7 @@ with sync_playwright() as pw:
             s.pg.wait_for_function("() => document.querySelector('[data-skribl-two]')._two")
             s.press("bloob")
             s.pg.click("#playerPlayBtn")
+            browsing.full_ready(s.pg)
             s.pg.click("#playerFullBtn")
             s.pg.wait_for_timeout(700)
             z = s.pg.evaluate(LINK)

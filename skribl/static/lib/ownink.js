@@ -318,8 +318,18 @@
       g = sheet(cv, LW + 32, LH); gp = sheet(pale, LW + 32, LH);
       room(); paint(); soon(); ahead();
     }
-    // Too little room for all the words: the numbers stay, and "watching at" goes.
-    function room() { foot.classList.remove('short'); if (words.scrollWidth + at.offsetWidth + 12 > foot.clientWidth - 2 * (foot.classList.contains('wide') ? 40 : 22)) foot.classList.add('short'); }
+    /* TOO LITTLE ROOM FOR ALL THE WORDS (a narrow phone; a piece of many sittings, "Drawn in 14 hr 52 min over 11 months"): they go by
+     * degrees, and the numbers stay: first "watching at", then "Drawn in", then over how long. Beside the time at its widest, which is the end's. */
+    const LESS = ['short', 'shorter', 'shortest'];
+    function room() {
+      if (!S) return;
+      foot.classList.remove(...LESS);
+      const t = at.textContent, all = foot.clientWidth - 2 * (foot.classList.contains('wide') ? 40 : 22);
+      at.textContent = pageAt(1) || clockAt(1);
+      const wide = at.offsetWidth + 12;
+      at.textContent = t;
+      for (const k of LESS) { if (words.scrollWidth + wide <= all) break; foot.classList.add(k); }
+    }
     /* WORKED OUT ONCE FOR A WIDTH, AND BEFORE A FINGER ASKS FOR IT, in an idle moment: at the touch itself the line would
      * wait for it (a tenth of a second on a slow phone). */
     function hands() {

@@ -30,6 +30,7 @@ import sys
 
 sys.path[:0] = [str(pathlib.Path(__file__).resolve().parent)]
 
+import browsing
 from namesite import (app, Asks, BASE, contrast, cookie, db, DESK, drawing, held, HOUSE, Image, INK, juno, line, near, new_person_id, NIGHT, OWN, owner, PAPER, Pen, Person, PHONE, photo, POEM, post, RED, rgb, Rows, security, See, signature, SQUARE, STAND, still, sync_playwright, TALL, unlike, url, utcnow, VIOLET, waits, WIDE)  # noqa: E402
 import nameless  # noqa: E402
 
@@ -401,6 +402,7 @@ with sync_playwright() as pw:
             s = See(b, **PHONE)
             s = (s.toob if name == "BloobToob" else s.page)(A).end()
             if name == "full screen's Play":
+                browsing.full_ready(s.pg)
                 s.pg.locator(".post-page [aria-label*='ull screen']").first.click()
                 s.until("E.classList.contains('is-immersive')")
             if name == "on the way back":
@@ -595,6 +597,7 @@ with sync_playwright() as pw:
     def _():
         T_, _t = post("A tall one.", tall_poem, size=TALL)
         s = See(b, **PHONE).page(T_)
+        browsing.full_ready(s.pg)
         s.pg.locator(".post-page .skribl-inline-full").first.tap()
         s.until("E.classList.contains('is-immersive')")
         s.end()

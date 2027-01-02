@@ -1904,6 +1904,7 @@ with sync_playwright() as sp:
                  " if (b) b.click(); }")
     _fp.wait_for_timeout(200)
     if _shown is True:
+        browsing.full_ready(_fp)
         _fp.click("#playerFullBtn")
         _fp.wait_for_timeout(700)
         _on = _fp.evaluate("""() => ({
@@ -2147,6 +2148,7 @@ with sync_playwright() as sp:
           f"{_i_rest} — hidden here is the owner's 'why is there no full "
           f"screen available on link player?', from an iPhone")
     if _i_rest["offered"] is True:
+        browsing.full_ready(_ip)
         _ip.tap("#playerFullBtn")
         _ip.wait_for_timeout(700)
         _i_on = _ip.evaluate("""() => {
@@ -2244,6 +2246,7 @@ with sync_playwright() as sp:
         # AND ESCAPE, for the desk this path also serves (a frame that refuses
         # the API). A browser leaves real full screen on Escape by itself;
         # nothing leaves this one unless the module does.
+        browsing.full_ready(_ip)
         _ip.tap("#playerFullBtn")
         _ip.wait_for_timeout(500)
         _ip.keyboard.press("Escape")

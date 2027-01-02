@@ -266,6 +266,7 @@ with sync_playwright() as p:
         rows = [pg.evaluate(LINE_ROW, w) for w in (["47 min", "8×"], ["59 min", "16×"], ["47 min", "Fit · 94×"])]
         check("phone: ...so the line under the drawing keeps one row, full screen on it, up to 'Drawn in 47 min · watching at Fit · 94×', as before Repeat",
               all(r["h"] < 34 and r["onRow"] for r in rows), str(rows))
+        browsing.full_ready(pg)
         pg.evaluate("() => document.querySelector('#padLine .full-btn').click()"); pg.wait_for_timeout(900)
         e2 = pg.evaluate(BAR_END)
         lp = pg.evaluate("() => { const l = document.querySelector('.own-loop'), g = document.querySelector('.own-go'), a = l.getBoundingClientRect(), z = g.getBoundingClientRect(), h = document.elementFromPoint(a.left + a.width / 2, a.top + a.height / 2); return { on: !!h && l.contains(h), size: [a.width, a.height], row: Math.abs(a.top + a.height / 2 - z.top - z.height / 2), after: a.left >= z.right - 1 }; }")
@@ -385,6 +386,7 @@ with sync_playwright() as p:
             ctx = waits.instrument(b.new_context(color_scheme=theme, **PHONE))
             c, pg, errs = pad(b, ctx=ctx, song=None, rate="0.25")
             play(pg); pg.wait_for_timeout(300)
+            browsing.full_ready(pg)
             pg.evaluate("() => document.querySelector('#padLine .full-btn').click()"); pg.wait_for_timeout(1200)
             off = pg.evaluate(LOOP)
             pg.locator(".own-loop").click(); pg.wait_for_timeout(300)

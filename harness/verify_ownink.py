@@ -300,6 +300,18 @@ with sync_playwright() as pw:
         go(s, pid, .3)
         v = s.pg.evaluate(SAYS)
         check("it says where you are, how it was made and how fast it is watched, who drew it; and the band it reads is not seen", re.match(r"\d:\d\d$", v["at"]) and re.match(r"Drawn in \d+ (sec|min) · watching at 1×$", v["words"]) and "Juno Park" in v["who"] and v["old"] == 0, str(v))
+        LONG = """async (made) => { const s = [...document.querySelectorAll('.own-on .rl-scrub')].find((e) => e._skScrub && !e.classList.contains('own-line'))._skScrub; window.MAP = window.MAP || s.o.map; s.o.map = made ? () => (ms) => ms * 1700 : MAP; const d = document.querySelector('.own-on .replay-line .rl-drawn'); window.MADE = window.MADE || d.innerHTML;
+          d.innerHTML = made ? '<span class="rl-m">Drawn in </span><b>' + made[0] + '</b><span class="rl-m"> over ' + made[1] + '</span><span class="rl-m"> · </span>' : MADE; await new Promise((k) => setTimeout(k, 350)); document.querySelector('.own-at').textContent = made ? '12:45:09' : document.querySelector('.own-at').textContent;
+          const q = (e) => document.querySelector('.own-foot ' + e).getBoundingClientRect(), a = q('.own-at'), w = q('.own-words'), m = q('.own-row'), l = q('.own-track'); return [document.querySelector('.own-words').textContent, w.top - a.top, w.left - a.right, document.querySelector('.own-foot').getBoundingClientRect().right - w.right, m.top - l.top, [...document.querySelectorAll('.own-words > *')].filter((e) => e.getClientRects().length).map((e) => e.textContent).join('')]; }"""
+        fits = {}
+        for wide in (402, 375, 320):
+            s.pg.evaluate("(w) => { document.querySelector('.own-foot').style.width = w + 'px'; }", wide)
+            s.pg.evaluate(LONG, None)
+            fits[wide] = s.pg.evaluate(LONG, ["14 hr 52 min", "11 months"])
+        s.pg.evaluate("() => { document.querySelector('.own-foot').style.width = ''; }")
+        s.pg.evaluate(LONG, None)
+        check("the longest words there are (a piece of many sittings) stand on one line beside the time at its widest, on three widths of phone, the number and the speed always among them",
+              all(abs(f[1]) < 1 and f[2] >= 6 and abs(f[3] - 22) < 1 and abs(f[4] - 90) < 1 and "14 hr 52 min" in f[5] and "1×" in f[5] for f in fits.values()), json.dumps({k: [round(x) if isinstance(x, float) else x for x in f[1:]] for k, f in fits.items()}, ensure_ascii=False))
         check("each thing to press has a name, and room for a finger", {"Restart", "Play", "Loop", "Leave full screen"} <= set(v["names"]) and ("Mute" in v["names"] or "Unmute" in v["names"]) and v["small"] == 0, str(v["names"]))
         ring = s.pg.evaluate("() => [document.activeElement.className, document.activeElement.matches(':focus-visible')]")
         check("come to with a finger, the focus is on its Play and no ring is drawn", ring[0] == "own-go" and ring[1] is False, str(ring))

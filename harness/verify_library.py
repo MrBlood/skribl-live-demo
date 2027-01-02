@@ -618,6 +618,7 @@ with sync_playwright() as sp:
     check("the full-screen button is shown exactly where the API exists", fs_btn == fs_enabled,
           f"enabled={fs_enabled} shown={fs_btn}")
     if fs_enabled:
+        browsing.full_ready(pg)
         pg.click("#btnFull")
         pg.wait_for_timeout(600)
         # THE CLASS LIST, NOT THE WHOLE STRING. This compared className to
@@ -2052,6 +2053,7 @@ with sync_playwright() as _spf:
         local: false, has_audio: false, at: Date.now() }]))""", _fx)
     browsing.goto(_pf, BASE, "/library")
     _pf.wait_for_function("() => !document.getElementById('btnFull').disabled", timeout=8000)
+    browsing.full_ready(_pf)
     _pf.evaluate("() => document.getElementById('btnFull').click()")
     _pf.wait_for_timeout(700)
     _big = _pf.evaluate("""() => {

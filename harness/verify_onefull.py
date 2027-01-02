@@ -174,6 +174,7 @@ def open_link(b, view, theme):
     # The button shows once the player has its drawing; a busy box takes longer.
     pg.wait_for_selector("#playerFullBtn", state="visible", timeout=60000)
     pg.wait_for_timeout(600)
+    browsing.full_ready(pg)
     pg.click("#playerFullBtn")
     pg.wait_for_timeout(1200)
     pause_at(pg, LINK, 0.42, True)
@@ -191,6 +192,7 @@ def open_gallery(b, view, theme, item=None):
     tile = pg.locator(f".tile:has(.skribl-inline[data-skribl-id='{item['id']}'])").first
     tile.scroll_into_view_if_needed()
     tile.evaluate("t => t.classList.add('ctl-on')")
+    browsing.full_ready(pg)
     tile.locator(".skfull-card .skfull-full").first.click()
     pg.wait_for_timeout(1500)
     return pg
@@ -208,6 +210,7 @@ def open_library(b, view, theme):
     pg.wait_for_timeout(1500)
     pg.evaluate("() => { const r = document.querySelector('#postedList .posted-row .posted-main'); if (r) r.click(); }")
     pg.wait_for_function("() => { const b = document.getElementById('btnFull'); return b && !b.hidden && !b.disabled; }", timeout=12000)
+    browsing.full_ready(pg)
     pg.evaluate("() => document.getElementById('btnFull').click()")
     pg.wait_for_timeout(1500)
     return pg

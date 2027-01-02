@@ -83240,6 +83240,7 @@ WHAT WAS FOUND BY LOOKING, AND BY NO ROW THAT WAS GREEN:
 - THE FIRST TOUCH WAITED a tenth of a second on a slow phone while the hand's movement was worked out. It is worked out in an idle moment now; and a page held up as it opens goes on from where it was, and never jumps to catch up.
 - IN THE iPHONE'S ENGINE (its own suite there, on the real site, off the branch: `[webkit-own]` on the lab branch), two things no Chromium would say. A Safari gives the keys to no button that is pressed, so Escape shut the whole screen and not the speeds. And its files, asked for as the screen was wanted, took more than the second it waits for them on a slow machine: a first look on a weak signal would have been at the old player. They are there beforehand now.
 - PLAY STOOD HALF A PIXEL LOW: a 31px mark in 48. 32.
+- A PIECE OF MANY SITTINGS ("Drawn in 14 hr 52 min over 11 months") pushed its words onto the marks. They give way by degrees, beside the time at its widest: "watching at", then "Drawn in", then over how long; the number and the speed stay.
 - IN THE FLIP EDITOR the words over the finger said "0:00". They say the page.
 - THE IN-POST PLAYER was 480 bytes over its ceiling for what had been left in its line for this. All of it came out again: the new player reads the words where they stand on the page.
 

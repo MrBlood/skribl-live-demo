@@ -528,6 +528,7 @@ with sync_playwright() as _pe:
     _pg.wait_for_selector("#btnPlay svg", state="visible")
     _pg.add_style_tag(content=_HIDE)
     _centred("the Library's Play", _read(_pg, "#btnPlay"))
+    browsing.full_ready(_pg)
     _pg.click("#btnFull")
     # Awake while it is measured: it steps back a moment after a drawing
     # starts (lib/chromefade.js), and Pause only shows while one plays. What is

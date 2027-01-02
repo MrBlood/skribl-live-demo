@@ -40,7 +40,7 @@
 .own-foot .own-words .rl-m { color: inherit; }
 .own-foot .own-words b { color: inherit; font-weight: 650; }
 .own-foot .own-words .own-speed { font-weight: 650; }
-.own-foot.short .own-w { display: none; }
+.own-foot.short .own-w, .own-foot.shorter .own-words > .rl-m:first-child, .own-foot.shortest .own-words > .rl-m:has(+ .rl-m) { display: none; }
 .own-foot .own-speed { display: inline-flex; align-items: center; gap: 4px; height: 44px; text-shadow: inherit; }
 .own-foot .own-speed svg { width: 11px; height: 11px; }
 

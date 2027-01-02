@@ -116,6 +116,7 @@ def link_in(pg, fx):
     browsing.goto(pg, BASE, "/s/" + fx["id"])
     pg.click("#playerPlayBtn")
     pg.wait_for_timeout(300)
+    browsing.full_ready(pg)
     pg.click("#playerFullBtn")
     pg.wait_for_timeout(700)
 
@@ -124,6 +125,7 @@ def gallery_in(pg, fx):
     browsing.goto(pg, BASE, "/gallery")
     pg.wait_for_selector(f"[data-skribl-id='{fx['id']}']", timeout=10000)
     # Full screen PLAYS it there (gallery.js onFs); its footer's button is the way in.
+    browsing.full_ready(pg)
     pg.evaluate("""(id) => { const t = document.querySelector(`[data-skribl-id='${id}']`).closest('.tileStage');
         t.setAttribute('data-fade-probe', ''); t.scrollIntoView({ block: 'center' });
         t.querySelector('.skfull-full').click(); }""", fx["id"])
@@ -138,6 +140,7 @@ def library_in(pg, fx):
     browsing.goto(pg, BASE, "/library")
     pg.wait_for_function("() => !document.getElementById('btnFull').disabled", timeout=10000)
     # Full screen plays it, as the Gallery's does (library.js syncFull).
+    browsing.full_ready(pg)
     pg.evaluate("() => document.getElementById('btnFull').click()")
     pg.wait_for_timeout(1200)
 
@@ -287,6 +290,7 @@ def laps(b, fx, finger):
     pg.click("#playerLoopBtn")
     pg.click("#playerPlayBtn")
     pg.wait_for_timeout(300)
+    browsing.full_ready(pg)
     pg.click("#playerFullBtn")
     pg.wait_for_timeout(700)
     if not finger:

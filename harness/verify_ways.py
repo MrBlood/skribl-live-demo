@@ -241,6 +241,7 @@ with sync_playwright() as pw:
           const q = t && t.width / b.width, p = t && t.getContext('2d'), own = (x, y) => [...p.getImageData(Math.round((x - b.left) * q), Math.max(0, Math.min(t.height - 1, Math.round((y - b.top) * q))), 1, 1).data].slice(0, 3);
           const x = b.left + b.width * .02; return { whole: [Math.abs(c.getBoundingClientRect().width - a.width) < 1, Math.abs(c.getBoundingClientRect().height - a.height) < 1], room: [b.top - a.top, a.bottom - b.bottom], over: t && [px(x, b.top - 2), own(x, b.top + 1)], under: t && [px(x, b.bottom + 2), own(x, b.bottom - 2)], head: px(x, a.top + 3), foot: px(x, a.bottom - 3), under_it: st.firstElementChild === c }; }"""
         s = See(b, **PHONE).page(A).end()
+        browsing.full_ready(s.pg)
         s.pg.locator(".post-page [aria-label*='ull screen']").first.tap()
         s.until("E.classList.contains('is-immersive')")
         s.pg.wait_for_timeout(500)
@@ -260,6 +261,7 @@ with sync_playwright() as pw:
         left = [s.run("() => T._two.side()"), s.pg.evaluate("() => [...document.querySelectorAll('canvas')].filter((c) => c.parentElement && c.parentElement._sky === c).length"), light(s.shot())]
         again = s.run(UNDER)
         check("...left with the words up, the night is on the paper alone, and the words are there", left[0] == "bloob" and left[1] == 0 and left[2] < 60 and least(again[1], again[0]) >= 4.5, json.dumps(left))
+        browsing.full_ready(s.pg)
         s.pg.locator(".post-page [aria-label*='ull screen']:visible").first.tap()
         s.until("E.classList.contains('is-immersive')")
         s.pg.wait_for_timeout(700)
@@ -273,6 +275,7 @@ with sync_playwright() as pw:
         # On a computer the controls are up as it is pressed, and what lies under them is the drawing's own colours, on the drawing alone.
         T_, _t = post("Tall, in full.", {**pen.write("You can let go\nof almost\nanything.", {"style": "skribl", "size": .085}, TALL), "comes": "evening"}, size=TALL)
         s = See(b, viewport={"width": 900, "height": 620}).page(T_).end()
+        browsing.full_ready(s.pg)
         s.pg.locator(".post-page [aria-label*='ull screen']").first.click()
         s.until("E.classList.contains('is-immersive') && !!document.querySelector('.player-bar.own-on')")
         s.pg.wait_for_timeout(500)

@@ -741,6 +741,7 @@ with sync_playwright() as _spg:
                      tiles: tiles.length }; }""")
 
     _l0 = _loops("at rest")
+    browsing.full_ready(_pg2)
     _pg2.evaluate("() => document.querySelector('.tile .skfull-card .skfull-full').click()")
     _pg2.wait_for_timeout(900)
     _l1 = _loops("in full screen")
@@ -2251,6 +2252,7 @@ with sync_playwright() as _spi:
           f"{_has} \u2014 in the fallback the page is still the page, and nothing "
           f"but this button leaves it: no Escape from the browser, no system gesture")
 
+    browsing.full_ready(_pi)
     _pi.evaluate("() => document.querySelector('.tile .skfull-card .skfull-full').click()")
     _pi.wait_for_timeout(700)
     _big = _pi.evaluate("""() => {
@@ -2668,6 +2670,7 @@ with sync_playwright() as _spn:
           f"{_thick.get('onScreen', 0):.1f}px ({_thick.get('ratio', 0):.2f}x) "
           f"\u2014 the owner's own measure: slightly bigger than pen size")
 
+    browsing.full_ready(_pn)
     _pn.evaluate("() => document.querySelector('.tile .skfull-card .skfull-full').click()")
     _pn.wait_for_timeout(1500)
     _big = _read("#5ac8ff")
@@ -3253,6 +3256,7 @@ with sync_playwright() as _spr:
     _pr.wait_for_timeout(400)
     _pr.hover(".tile .tileStage")
     _pr.wait_for_timeout(300)
+    browsing.full_ready(_pr)
     _pr.click(".tile .skfull-card .skfull-full", force=True)
     _pr.wait_for_timeout(900)
 
@@ -3317,6 +3321,7 @@ with sync_playwright() as _spt:
     post_public_api("tap latency fixture")
     browsing.goto(_pt, BASE, "/gallery")
     _pt.wait_for_timeout(1800)
+    browsing.full_ready(_pt)
     _pt.evaluate("() => document.querySelector('.tile .skfull-card .skfull-full').click()")
     _pt.wait_for_timeout(900)
     _ta = _pt.evaluate(_TOUCH)
@@ -3401,6 +3406,7 @@ with sync_playwright() as _spc:
     _pc.evaluate("() => document.querySelector('.tile').scrollIntoView({block:'center'})")
     _pc.hover(".tile .tileStage")
     _pc.wait_for_timeout(300)
+    browsing.full_ready(_pc)
     _pc.click(".tile .skfull-card .skfull-full", force=True)
     _pc.wait_for_timeout(900)
     _c = _pc.evaluate(_CHURN, 1500)

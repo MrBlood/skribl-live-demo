@@ -4258,6 +4258,7 @@ print("PLAN " + json.dumps(out))
             pg.evaluate("() => { const p = document.querySelector('.post-page [data-skribl-inline]')._skriblInline; p.seek(p.state().totalMs * 0.4); }")
             pg.wait_for_timeout(200)
             at0 = pg.evaluate("() => document.querySelector('.post-page [data-skribl-inline]')._skriblInline.state().elapsedMs")
+            browsing.full_ready(pg)
             pg.click(".post-page .skribl-inline-full")
             pg.wait_for_timeout(900)
             FULL = """() => { const st = document.querySelector('.post-page .skribl-post-stage'), box = document.querySelector('.post-page [data-skribl-inline]');
@@ -4347,6 +4348,7 @@ print("PLAN " + json.dumps(out))
                 pg.wait_for_timeout(200)
                 was[frame] = [pg.evaluate(at)]
                 pg.evaluate("() => { window.MOVED = 0; const e = document.documentElement.classList.contains('is-app') ? document.body : window; e.addEventListener('scroll', () => { MOVED++; }, { passive: true }); }")
+                browsing.full_ready(pg)
                 pg.evaluate("() => document.querySelector('.post-page .skribl-inline-full').click()")
                 pg.wait_for_timeout(500)
                 was[frame].append(pg.evaluate("() => document.querySelector('.post-page .skribl-post-stage').classList.contains('is-immersive-page') && MOVED > 0"))
@@ -4409,6 +4411,7 @@ print("PLAN " + json.dumps(out))
             cm = pg.evaluate(BTN, ".cm .skribl-inline-line .skribl-inline-full")
             cmf = None
             if cm and cm["shown"]:
+                browsing.full_ready(pg)
                 pg.click(".cm .skribl-inline-full")
                 pg.wait_for_timeout(900)
                 cmf = pg.evaluate("""() => { const st = document.querySelector('.cm .skribl-post-stage'), who = st && st.querySelector('.fb-who');
@@ -4453,6 +4456,7 @@ print("PLAN " + json.dumps(out))
             page = {}
             pg.evaluate("() => document.querySelector('.post-page [data-skribl-inline]').scrollIntoView({ block: 'center' })")
             pg.wait_for_timeout(300)
+            browsing.full_ready(pg)
             pg.click(".post-page .skribl-inline-full")
             pg.wait_for_timeout(700)
             # Repeat is on from above, and a repeating drawing never ends: off.
@@ -4468,6 +4472,7 @@ print("PLAN " + json.dumps(out))
             page["lit"] = pg.evaluate("() => { const d = document.querySelector('.post-page .ans-bar .ans-draw'); return !!d && d.classList.contains('is-go'); }")
             # ...and opened again with the drawing still at its end (ended
             # before this full screen), Draw back is put back in.
+            browsing.full_ready(pg)
             pg.click(".post-page .skribl-inline-full")
             pg.wait_for_timeout(700)
             page["again"] = pg.evaluate(PILLS, ".post-page")
@@ -4504,6 +4509,7 @@ print("PLAN " + json.dumps(out))
             pg.wait_for_timeout(400)
             home = {"under": pg.evaluate("(s) => !!document.querySelector(s).parentElement.querySelector(s + ' ~ article.post-card')", card18),
                     "card": pg.evaluate(PILLS, card18)}
+            browsing.full_ready(pg)
             pg.click(card18 + " .skribl-inline-full")
             pg.wait_for_timeout(900)
             home["on"] = pg.evaluate("(s) => document.querySelector(s + ' .skribl-post-stage').classList.contains('is-immersive-page')", card18)
@@ -4515,6 +4521,7 @@ print("PLAN " + json.dumps(out))
             home["left"] = pg.evaluate(PILLS, card18)
             # ...and a drawing that ends IN the full screen: open it again and
             # play it there, from its start, to its end; then leave.
+            browsing.full_ready(pg)
             pg.click(card18 + " .skribl-inline-full")
             pg.wait_for_timeout(700)
             pg.evaluate("(s) => { const p = document.querySelector(s + ' [data-skribl-inline]')._skriblInline; p.seek(0); p.play(); }", card18)
@@ -4544,6 +4551,7 @@ print("PLAN " + json.dumps(out))
             # ...and Draw back pressed IN the full screen: the full screen goes
             # first, then the composer opens drawing back on this post, over
             # the page and not under a full screen.
+            browsing.full_ready(pg)
             pg.click(card18 + " .skribl-inline-full")
             pg.wait_for_timeout(700)
             pg.tap(card18 + " .db-end .db-go")
@@ -4608,6 +4616,7 @@ print("PLAN " + json.dumps(out))
             pg.wait_for_timeout(300)
             pg.click(card18 + " [data-skribl-inline]")
             pg.wait_for_timeout(600)
+            browsing.full_ready(pg)
             pg.evaluate("(s) => document.querySelector(s + ' .skribl-inline-full').click()", card18)
             pg.wait_for_function("() => !!document.fullscreenElement", timeout=8000)
             pg.evaluate("(s) => { const p = document.querySelector(s + ' [data-skribl-inline]')._skriblInline; p.setLoop(false); p.seek(0); p.play(); }", card18)
@@ -6037,6 +6046,7 @@ print("PLAN " + json.dumps(out))
             for how in ("key", "swipe"):
                 pg.goto(BASE + f"/p/{first}")
                 pg.wait_for_timeout(1200)
+                browsing.full_ready(pg)
                 pg.click(".post-page .skribl-inline-full")
                 pg.wait_for_timeout(900)
                 if how == "key":
@@ -6954,6 +6964,7 @@ print("PLAN " + json.dumps(out))
                                " Object.defineProperty(document, 'fullscreenEnabled', { value: false });")
             pg.goto(BASE + f"/p/{post32}")
             pg.wait_for_timeout(1500)
+            browsing.full_ready(pg)
             pg.click(".skribl-inline-line .skribl-inline-full")
             seen = []
             for _ in range(8):
