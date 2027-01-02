@@ -83321,6 +83321,30 @@ MAIN'S RUNS OF #1687 AND #1688, 53259909250 and 53265983512, READ, every job: th
 
 LEARNED. A NET UNDER A FADE IS COUNTED FROM THE FADE'S FIRST FRAME (`requestAnimationFrame`, and then the clock), never from the press: what is late with one is late with both only then.
 
+## After v331 -- An older drawing is handed over without its picture of blank paper (Jan 2, about 2:10 AM on; FUTURE 18b, a faster open; nothing anybody sees differently)
+
+WHAT SOMEBODY WATCHING SEES: an older drawing begins sooner. Everything posted from a phone until Jan 1 had a picture of blank paper in it, the canvas its first take began on, and whoever pressed Play fetched it and unpacked it, eighteen megabytes of nothing, before the first line could be drawn. MEASURED on a page the size of the owner's phone, the processor slowed four times, the same lines with that picture and without, in turns: first ink at 587 ms and at 306, and now at 300 and 317; the drawing over the wire, 58,555 bytes and 4,691, and now the same 4,690 for both.
+
+HOW IT IS. `describing.without_blank_paper`, where a drawing is handed over: played (`GET /api/skribls/<id>`), and read by a host (`read_payload`, which Draw back on Blooby is). WHAT IS KEPT IS NOT TOUCHED. Whether a picture is blank is asked of the picture itself, not of when it was made: a PNG every dot of which is wholly clear, looked at a little at a time and no further than the first thing in it. ONE WITH ANYTHING IN IT, a dot hardly there in its last corner, is the drawing's, and is handed over with it. One paper's blank is the same to the letter every time, so each is looked at once (30 ms) and known after by what it is.
+
+PAD AND FLIP: the Pad's own drawings alone; Flip never kept one. The Pad, opening an older drawing to change it, has one thing fewer to look at.
+
+CHECKED. `verify_blankpaper`, new, three rows, in process, two seconds, on both databases, and in the merge gate. Twenty-one breaks: nineteen red, and two that change nothing (a picture with no clear in it at all has too few bytes to be taken for one that is blank, and a JPEG is looked at and is none).
+
+## After v331 -- Flip makes itself once as it opens (Jan 2, about 2:20 AM on; FUTURE 18b, a faster open; nothing anybody sees differently)
+
+WHAT SOMEBODY SEES: Flip is ready a little sooner, a new one and one that comes back.
+
+WHAT IT WAS. Flip began in the first of its paper's shapes, 4:3, always. The page had been laid out from its first frame in the shape it would really have (`_skribl_fit_early.html`, since the calm open); and Flip's own file, when it came, made five canvases in the wrong one, built the strip, painted the page, asked which shape shows largest here, and made all of it again. On a phone that was every open. And as it opened it ruled a grid nobody had turned on, on a canvas the size of the page; laid a picture of nothing on an empty page; and asked the page its size for a zoom there was none of, which the Pad did too.
+
+HOW IT IS. The page says on its paper the shape it is laid out in (`data-laid`), and Flip begins in that one. What comes may be another shape still, and is asked as it was. The strip is built before the stage is measured, and the stage measured once. The grid is drawn as it is turned on, and followed while it is on. MEASURED, an everyday open with the files already on the phone, the processor slowed four times, the two trees asked in turns: Flip ready at 1.29, 1.16 and 1.29 s, and now at 1.19, 0.99 and 1.09. The Pad as it was.
+
+PAD AND FLIP: Flip's alone, but for the zoom's size, which both ask for only once there is a zoom.
+
+CHECKED. `verify_laidonce` 7, new: each canvas the size of the page is made once, on a new Flip and on one that comes back in another shape, in the shape it is laid out in; the strip once; nothing is laid on an empty page; the grid is made as it is turned on, over the page as it is then, and goes on with it. Red on the one that was live (each canvas twice, 1,632 dots wide and then 1,414). Eight breaks, each red.
+
+LEFT, and small: compiling flip.js itself, which is a fifth of its start.
+
 ## After v331 -- The night goes with the whole screen, and words held half way land as far as they had got (Jan 2, 3:30 to 3:50 AM; two faults of the evening's that were live; found making the lamp)
 
 WHAT SOMEBODY SAW, where a drawing's words come by evening and the whole screen was given back in the three seconds the night takes to come: a patch of night stayed behind the post, and its player's own line stood dark on it, not to be read. AND where the words were held half way through being written, and the name touched there and back: the rest of them were all there for a tenth of a second as they landed.

@@ -11,6 +11,8 @@ an editor opened, every day, for nothing anybody could see, and this holds each 
    4. THE PILLS ARE PUT TOGETHER, and one in a drawer that was shut is in its place, whole, in the first frame it is seen; one that is chosen while its tray fades goes on as it was.
    5. THE NAME A DRAWING WOULD HAVE is written as its drawer opens, and says that minute.
    6. no page error.
+   7. FLIP MAKES ITSELF ONCE (Jan 2): it begins in the shape its paper is laid out in already, a new one's or the one's that is coming back, so each canvas the size of the page is
+      made once, and the strip of pages once; an empty page lays nothing on itself; the grid is drawn when it is turned on, where the page is then, and never before.
 
 How long an open takes is harness/tools/startcost.py's to say, and who asks, harness/tools/relaid.py's. The shared server; LAIDONCE_ONLY=<n>[,<m>] runs those parts.
 """
@@ -95,8 +97,8 @@ with sync_playwright() as pw:
     def _():
         for name, path, boot in EDITORS:
             a = askers(b, path, boot)
-            shut = ["base@musictimeline.js", "stuckBottom@drawerdetent.js", "fold@wetsign.js", "computeDefault@nametab.js"]
-            check(f"{name}: opened, nothing has the page laid out for what is shut: not the music's timeline, nor where the header ends for a song nobody added, nor a drop that is not there",
+            shut = ["base@musictimeline.js", "stuckBottom@drawerdetent.js", "fold@wetsign.js", "computeDefault@nametab.js", "draw@gridoverlay.js", "wrapSize@canvaszoom.js"]
+            check(f"{name}: opened, nothing has the page laid out for what is shut: not the music's timeline, nor where the header ends for a song nobody added, nor a drop that is not there, nor a grid that is off, nor a zoom there is none of",
                   sum(a.values()) > 10 and not [k for k in shut if k in a], json.dumps([sum(a.values()), {k: a[k] for k in shut if k in a}]))
 
     @part(2)
@@ -178,6 +180,57 @@ with sync_playwright() as pw:
             after = pg.evaluate("() => [document.getElementById('skriblName').placeholder, SkriblName.get()]")
             check(f"{name}: the name it would have is written as its drawer opens, and says that minute", before == "Untitled" and after[0] == after[1] and "9:07" in after[0] and "Jun 9" in after[0], json.dumps([before, after]))
             pg.context.close()
+
+    # Every size a canvas is given, by which canvas; every time the strip of pages is begun; and every canvas laid on another, from before the page's first script.
+    MADE = """(() => { window.MADE = []; window.LAID = []; window.STRIP = 0; const ids = new WeakMap(); let n = 0; const id = (c) => { if (!ids.has(c)) ids.set(c, c.id || 'made-' + ++n); return ids.get(c); };
+      const d = Object.getOwnPropertyDescriptor(HTMLCanvasElement.prototype, 'width'); Object.defineProperty(HTMLCanvasElement.prototype, 'width', { ...d, set(v) { MADE.push([id(this), Math.round(v)]); d.set.call(this, v); } });
+      const P = CanvasRenderingContext2D.prototype, was = P.drawImage; P.drawImage = function (i) { if (i instanceof HTMLCanvasElement) LAID.push([id(i), i.width, i.height]); return was.apply(this, arguments); };
+      new MutationObserver((l) => l.forEach((m) => { if (m.target.id === 'strip' && m.removedNodes.length) STRIP++; })).observe(document, { subtree: true, childList: true }); })();"""
+    SIZES = "() => { const p = document.getElementById('pad'); return [p.width, p.height, +(p.width / p.height).toFixed(4), +(p.offsetWidth / p.offsetHeight).toFixed(3)]; }"
+
+    @part(7)
+    def _():
+        # (the page's own canvases are those as wide as the pad is in the end, or was at any time: the first of every shape is 816 wide, and twice that on a phone)
+        def opened(pg):
+            pg.wait_for_timeout(900)
+            size, made, laid, strip = pg.evaluate(SIZES), pg.evaluate("MADE"), pg.evaluate("LAID"), pg.evaluate("STRIP")
+            big = [m for m in made if m[1] >= min(size[0], 1224)]
+            return size, {k: [v for i, v in big if i == k] for k, _v in big}, [x for x in laid if x[1] >= min(size[0], 1224)], strip
+        pg = page(b, "/flip", MADE)
+        size, big, laid, strip = opened(pg)
+        pg.wait_for_function("() => window.SkriblCanvasSizes && document.getElementById('pad').getContext")
+        once = [v for v in big.values()]
+        check("a new Flip on a phone: every canvas the size of its page is made once, in the shape its paper was laid out in, and the strip once; and nothing is laid on an empty page",
+              len(once) >= 5 and all(v == [size[0]] for v in once) and abs(size[2] - size[3]) < .01 and abs(size[2] - 4 / 3) > .1 and strip == 1 and laid == [], json.dumps([size, big, strip, laid[:3]]))
+        # ...one drawn on, in another shape, and come back to
+        pg.evaluate("() => [...canvasSeg.querySelectorAll('button')].find((x) => x.dataset.size === 'tall').click()")
+        pg.wait_for_timeout(400)
+        box = pg.locator("#pad").bounding_box()
+        pg.mouse.move(box["x"] + 60, box["y"] + 60)
+        pg.mouse.down()
+        pg.mouse.move(box["x"] + 200, box["y"] + 160, steps=8)
+        pg.mouse.up()
+        pg.wait_for_function("() => !_flipDirty", timeout=20000)
+        pg.reload()
+        pg.wait_for_function(waits.EDITOR_UP)
+        size, big, laid, strip = opened(pg)
+        check("...and one that comes back in another shape, drawn on: its canvases once, in that shape, its strip once, and its page is there",
+              abs(size[2] - .5625) < .002 and len(big) >= 5 and all(v == [size[0]] for v in big.values()) and strip == 1 and pg.evaluate("() => frames[0].strokes.length > 4"), json.dumps([size, big, strip]))
+        # THE GRID: nothing of it until it is turned on, and then it is over the page as the page is then
+        grid = """() => { const g = document.getElementById('flipGrid'), p = document.getElementById('pad'), a = g.getBoundingClientRect(), q = p.getBoundingClientRect(); return [MADE.filter((m) => m[0] === 'flipGrid').length, g.getClientRects().length,
+          Math.round(a.width - q.width), Math.round(a.left - q.left), g.width ? [...g.getContext('2d').getImageData(0, 0, g.width, g.height).data].some((v, i) => i % 4 === 3 && v) : false]; }"""
+        off = pg.evaluate(grid)
+        pg.set_viewport_size({"width": 430, "height": 700})
+        pg.wait_for_timeout(500)
+        still_off = pg.evaluate(grid)
+        pg.evaluate("() => gridBtn.click()")
+        on = pg.evaluate(grid)
+        pg.set_viewport_size({"width": 402, "height": 812})
+        pg.wait_for_timeout(500)
+        moved = pg.evaluate(grid)
+        check("the grid is made when it is turned on, over the page as it is then, goes on with it as the window changes, and is not made before", off[0] == 0 and still_off[0] == 0 and still_off[1] == 0 and on[0] == 1 and on[1] == 1 and abs(on[2]) <= 4 and abs(on[3]) <= 4
+              and on[4] and moved[0] == 2 and abs(moved[2]) <= 4 and abs(moved[3]) <= 4 and moved[4], json.dumps([off, still_off, on, moved]))
+        pg.context.close()
 
     if not ONLY or "6" in ONLY:
         print("\n6")

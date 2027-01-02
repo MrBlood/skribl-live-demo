@@ -45,6 +45,12 @@ const FLIP_SIZES = window.SkriblCanvasSizes.SIZES;
 // entry of FLIP_SIZES by hand. Once the presets were corrected it agreed with
 // nothing, and currentSizeId() reported 'custom' on a fresh canvas.
 CW = FLIP_SIZES[0].w; CH = FLIP_SIZES[0].h;
+// ...OR THE SHAPE THE PAGE HAS ITS PAPER IN ALREADY (_skribl_fit_early.html, which says it on the paper): the Flip's that is coming back, or the one a new one is begun
+// in. It was always the first of them, until Jan 2, and on a phone every canvas, the strip and the page were made in that and then all of them again in their own. What
+// comes may be another shape still: applyCanvasSize is asked as it was.
+const MAX_CANVAS_EDGE = 4096;
+const laidIn = (document.getElementById('pad').getAttribute('data-laid') || '').split('x').map(Number);
+if (laidIn.length === 2 && laidIn.every((n) => Number.isInteger(n) && n > 0 && n <= MAX_CANVAS_EDGE)) { CW = laidIn[0]; CH = laidIn[1]; }
 
 const AUTOSAVE_KEY = 'skribl_flip_autosave_v1';
 // COMPOSE MODE (v316): Flip opened inside a host's post composer, reached from
@@ -82,7 +88,6 @@ pad.width = CW*RS; pad.height = CH*RS; ctx.scale(RS,RS);
 // NOT rescaled: a drawing keeps its position and size on the page, and a smaller
 // canvas simply crops the view rather than silently distorting artwork. The
 // strokes themselves are never destroyed, so switching back restores the framing.
-const MAX_CANVAS_EDGE = 4096;
 function applyCanvasSize(w, h, opts){
   // Review #8: this takes cssWidth/cssHeight straight off a payload, and the old
   // guard was only `> 0`. A crafted or corrupt draft could ask for 30000x30000
@@ -196,7 +201,7 @@ function fitPad(){
     pad.style.width = Math.round(CW*scale)+'px';
     pad.style.height = Math.round(CH*scale)+'px';
   }
-  syncGrid();
+  if(gridOn()) syncGrid();
   layGrainOver();   // the paper's shadow on the pad's new box
   if(ZoomView && ZoomView.isZoomed()) ZoomView.reclamp();
   // The dot moves with the canvas in the same frame (Play hides the strip,
@@ -292,6 +297,8 @@ function sizeStage(){
 // Grid overlay via the shared lib (lib/gridoverlay.js) — same maths as before,
 // now shared with Pad. Lazily bound so a page without the overlay still loads.
 let _gridCtl = null;
+// (Asked while it is on and no other time; turned on, it is drawn first. On every open until Jan 2 a canvas the size of the page was made for it and ruled, and shown to nobody.)
+const gridOn = () => { const g = document.getElementById('flipGrid'); return !!g && g.classList.contains('on'); };
 function syncGrid(){
   if(!_gridCtl){
     const g = document.getElementById('flipGrid');
@@ -2228,7 +2235,8 @@ function paintFrame(c, strokes){
   // WATERCOLOR (lib/flipwater.js): the page's water, under its ink -- live on
   // the page being drawn, a picture everywhere else (dried as the Flip plays).
   if(_flipWater && !_flipRevealing) _flipWater.paint(c, strokes, { current: !waterDried() && c === ctx && strokes === frame().strokes, dried: waterDried() });
-  layOn(c, fl.canvas);
+  // (An empty page has nothing to lay on: to lay it all the same had the browser make a whole page's picture of nothing, on every new Flip.)
+  if(strokes && strokes.length) layOn(c, fl.canvas);
 }
 // Centre of mass of a page's ink, in canvas coordinates. Averaging the stroke
 // POINTS (not their bounding box) is what makes the path track the drawing's
@@ -5750,7 +5758,7 @@ function flipFullFit(on){
   const s = Math.min(w.clientWidth / CW, w.clientHeight / CH);
   pad.style.width = Math.round(CW*s)+'px';
   pad.style.height = Math.round(CH*s)+'px';
-  syncGrid();
+  if(gridOn()) syncGrid();
   layGrainOver();
 }
 // The Draw drawer's switch now sets EVERY page, because per-page draw is the
@@ -6599,7 +6607,7 @@ function markLightGround(){
   const wrap = document.querySelector('.flip-wrap'); if(wrap) wrap.classList.toggle('light-ground', light);
   // The overlay's own class, not `grid`: that is declared further down, and
   // applyBg runs while the page is still loading.
-  const ge = document.getElementById('flipGrid'); if(ge && ge.classList.contains('on')) syncGrid();
+  if(gridOn()) syncGrid();
 }
 function setBg(hex, fromCustom){
   if(!/^#[0-9a-f]{6}$/i.test(hex||'')) return;
@@ -13770,11 +13778,10 @@ if(!restored && window.SkriblCanvasGround) bgColor = window.SkriblCanvasGround.o
 onionEl.classList.toggle('active', onion); onionEl.setAttribute('aria-checked', String(onion));
 if(onionGroup){ onionGroup.hidden=false; const _r=document.getElementById('tuneOnionRow'); if(_r) _r.classList.toggle('muted', !onion); }
 syncCanvasSeg();
-// sizeStage() twice: the strip is 25px tall until buildStrip() fills it, and
-// the stage's height is now what sizeStage() says rather than what flex hands
-// it, so the first measure (taken with an empty strip) is too tall until the
-// second one. The best-fit pick below reads the stage, so it must be the real one.
-sizeStage(); buildStrip(); sizeStage(); render(); sizeFill(); setBg(bgColor);
+// The strip first: it is 25px tall until buildStrip() fills it, and the stage's
+// height is what sizeStage() says rather than what flex hands it. The best-fit
+// pick below reads the stage, so it must be the real one.
+buildStrip(); sizeStage(); render(); sizeFill(); setBg(bgColor);
 // The page tools glide when a page is added or the last but one taken away,
 // not as Flip opens (flip.css, THE PAGE TOOLS WAIT FOR A SECOND PAGE).
 requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add('tools-glide')));

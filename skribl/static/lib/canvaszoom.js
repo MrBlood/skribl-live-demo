@@ -66,10 +66,10 @@
       return { w: r.width || 1, h: r.height || 1 };
     }
     function clampPan() {
+      if (zoom <= 1) { panX = 0; panY = 0; return; }      // (and the page is not asked its size for it: every editor says this as it opens)
       var s = wrapSize();
       panX = Math.min(0, Math.max(s.w * (1 - zoom), panX));
       panY = Math.min(0, Math.max(s.h * (1 - zoom), panY));
-      if (zoom <= 1) { panX = 0; panY = 0; }
     }
 
     var finePointer = !!(global.matchMedia && global.matchMedia('(pointer: fine)').matches);
