@@ -8,4 +8,4 @@ t = t.replace("""                    gray = was["paper"]""", """                
                     gray = was["paper"]""")
 open("harness/x_door.py", "w").write(t)
 PY
-for i in $(seq 1 9); do rm -f /tmp/door/*; BLOOBDOOR_ONLY=3 timeout 200 python harness/x_door.py > /tmp/d$i.txt 2>&1; echo "go $i: exit $?"; grep -a "FAIL\]" /tmp/d$i.txt | cut -c1-500; for f in /tmp/door/*paper*.png; do [ -f "$f" ] && python harness/lab/asks/say.py "$f" "go$i-$(basename $f)"; done; done; true
+for i in $(seq 1 6); do rm -f /tmp/door/*; BLOOBDOOR_ONLY=3 timeout 200 python harness/x_door.py > /tmp/d$i.txt 2>&1; echo "go $i: exit $?"; grep -a "FAIL\]" /tmp/d$i.txt | cut -c1-500; for f in /tmp/door/*paper*.png; do [ -f "$f" ] && python harness/lab/asks/say.py "$f" "go$i-$(basename $f)"; done; done; true
