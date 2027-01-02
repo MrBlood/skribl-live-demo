@@ -144,22 +144,22 @@ with sync_playwright() as pw:
             check(f"{th}: the line, and under it in a row: pause, the time, the speed, round again, the whole screen, each clear of the next", names == ["line", "Pause", "time", "1×", "Repeat", "Full screen"] and lefts == sorted(lefts)
                   and all(a[0] + a[2] <= b_[0] + 1 for (_n, a), (_m, b_) in zip(now[4][1:], now[4][2:])) and all(q[1] >= e_[1] + e_[3] for n, q in now[4]), str(now[4]))
             check(f"{th}: and nothing of it is on the drawing, as it plays", now[3] == 0, str(now[3]))
-            check(f"{th}: it takes the keys from nobody as it comes", not s.pg.evaluate("() => !!document.activeElement.closest('.skribl-inline-line')"))
             c.hold(.5)
             check(f"{th}: nor as it is paused: the row says what a press does", c.run("() => [[...E.querySelectorAll('button, .skribl-inline-play')].filter(" + SEEN + ").length, $('.own-go').getAttribute('aria-label')]") == [0, "Play"])
-            look = c.run("() => { const g = (e) => getComputedStyle(e), bad = []; for (const e of L.querySelectorAll('.own-foot, .own-foot *')) { if (!(" + SEEN + ")(e)) continue; const k = g(e); if (k.boxShadow !== 'none') bad.push(['shadow', e.className]); if (k.textShadow !== 'none' && !e.matches('.rl-bubble')) bad.push(['letters', e.className]); if ((k.backdropFilter || 'none') !== 'none' || k.filter !== 'none') bad.push(['glass', e.className]); if (!/rgba\\(0, 0, 0, 0\\)|transparent/.test(k.backgroundColor)) bad.push(['ground', e.className]); } let p = L; while (/rgba\\(0, 0, 0, 0\\)|transparent/.test(g(p).backgroundColor)) p = p.parentElement; return [bad, L.style.getPropertyValue('--own-ink') || g(L).getPropertyValue('--own-ink'), g(p).backgroundColor, g($('.own-at')).color, g($('.own-go')).color, g($('.skribl-inline-full')).color]; }")
-            check(f"{th}: no shadow, no blur, no glass and no ground on any of it", not look[0], str(look[0][:4]))
-            ink, pg_, words = rgb(look[1]), rgb(look[2]), [rgb(v) for v in look[3:]]
+            look = c.run("() => { const g = (e) => getComputedStyle(e), bad = []; for (const e of L.querySelectorAll('.own-foot, .own-foot *')) { if (!(" + SEEN + ")(e)) continue; const k = g(e); if (k.boxShadow !== 'none') bad.push(['shadow', e.className]); if (k.textShadow !== 'none' && !e.matches('.rl-bubble')) bad.push(['letters', e.className]); if ((k.backdropFilter || 'none') !== 'none' || k.filter !== 'none') bad.push(['glass', e.className]); if (!/rgba\\(0, 0, 0, 0\\)|transparent/.test(k.backgroundColor)) bad.push(['ground', e.className]); } let p = L; while (/rgba\\(0, 0, 0, 0\\)|transparent/.test(g(p).backgroundColor)) p = p.parentElement; return [bad, L.style.getPropertyValue('--own-ink') || g(L).getPropertyValue('--own-ink'), g(p).backgroundColor, g($('.own-at')).color, g($('.own-go')).color, g($('.skribl-inline-full')).color, $('.own-track').style.getPropertyValue('--own-gap')]; }")
+            check(f"{th}: no shadow, no blur, no glass and no ground on any of it, nor round its line", not look[0] and look[6] == "transparent", f"{look[0][:4]} {look[6]}")
+            ink, pg_, words = rgb(look[1]), rgb(look[2]), [rgb(v) for v in look[3:6]]
             check(f"{th}: the line is in a green of the drawing's that reads on the page, and its words in the page's own second ink, one for all of them", contrast(ink, pg_) >= 4.5 and ink[1] > ink[0] + 12 and ink[1] > ink[2] and all(w == words[0] for w in words) and contrast(words[0], pg_) >= 4.5, f"ink {ink}, page {pg_}, words {words}")
             # level: each by what is painted of it, down the middle of the row
-            mids = {}
+            mids, seen_ = {}, {}
             for q in (".own-go", ".own-at", ".own-speed > span", ".own-loop", ".skribl-inline-full"):
                 bx = c.run("(q) => r($(q))", q)
                 im = c.shot(bx[0], bx[1] - 6, bx[2], bx[3] + 12).convert("L")
                 g0 = im.getpixel((1, 1))
                 rows = [v for v in range(im.height) if any(abs(im.getpixel((u, v)) - g0) > 90 for u in range(im.width))]
                 mids[q] = round((rows[0] + rows[-1] + 1) / 2 / (im.height / (bx[3] + 12)) + bx[1] - 6 - l_[1], 2)
-            check(f"{th}: all of the row stands level, by its capitals' middle and its marks'", max(mids.values()) - min(mids.values()) <= .8, str(mids))
+                seen_[q] = [im.height, rows[0], rows[-1], [sum(1 for u in range(im.width) if abs(im.getpixel((u, v)) - g0) > 90) for v in rows[:8]], [u for u in range(im.width) if abs(im.getpixel((u, rows[0])) - g0) > 90][:3]]
+            check(f"{th}: all of the row stands level, by its capitals' middle and its marks'", max(mids.values()) - min(mids.values()) <= .8, f"{mids} {seen_}")
             # the page's other light, and back, the line up
             x, y, w, _h = c.run("() => r($('.own-track'))")
             got = []
@@ -211,9 +211,9 @@ with sync_playwright() as pw:
             x, y, w, h = c.run("() => r($('.own-track'))")
         # sideways
         got = s.pg.evaluate("""async ([q, x, y, w]) => { """ + AT + """ const at = () => P.state().elapsedMs / P.state().totalMs, out = {}; EV('pointerdown', x + w * .5, y + 12); out.down = at(); EV('pointermove', x + w * .47, y + 12); await WAIT(30);
-          for (let k = 1; k <= 10; k++) { EV('pointermove', x + w * (.47 - .02 * k), y + 12); await WAIT(16); } await WAIT(320); const o = (s) => +getComputedStyle($(s)).opacity, b = $('.rl-bubble').getBoundingClientRect(), f = r(E)[1] + r(E)[3];
+          for (let k = 1; k <= 10; k++) { EV('pointermove', x + w * (.47 - .02 * k), y + 12); await WAIT(16); } for (let k = 0; k < 120 && !($('.own-foot')._skOwn.state().open === 1 && +getComputedStyle($('.rl-bubble')).opacity === 1 && +getComputedStyle($('.own-go')).opacity === 0); k++) await WAIT(50); const o = (s) => +getComputedStyle($(s)).opacity, b = $('.rl-bubble').getBoundingClientRect(), f = r(E)[1] + r(E)[3];
           out.drag = at(); out.aside = ['.own-go', '.own-at', '.own-words', '.own-loop', '.skribl-inline-full'].map(o); out.clock = [$('.rl-bubble').textContent, o('.rl-bubble'), y + 12 - b.bottom, b.top > r(E)[1], b.left > 0 && b.right < innerWidth]; out.open = $('.own-foot')._skOwn.state().open;
-          EV('pointerup', x + w * .27, y + 12); await WAIT(700); out.after = [at(), o('.own-go'), $('.own-foot')._skOwn.state().open]; return out; }""", [c.q, x, y, w])
+          EV('pointerup', x + w * .27, y + 12); for (let k = 0; k < 120 && !($('.own-foot')._skOwn.state().open === 0 && +getComputedStyle($('.own-go')).opacity === 1); k++) await WAIT(50); out.after = [at(), o('.own-go'), $('.own-foot')._skOwn.state().open]; return out; }""", [c.q, x, y, w])
         check("one that goes sideways has the line, and the drawing goes with it", abs(got["down"] - .5) < .01 and abs(got["drag"] - .27) < .03, f"{got['down']:.3f}, {got['drag']:.3f} for .27")
         check("...it opens into the hand's own movement, all but it steps aside, and the clock is over the finger", got["open"] == 1 and all(v < .05 for v in got["aside"]) and re.match(r"\d+:\d\d", got["clock"][0]) and got["clock"][1] == 1 and 40 <= got["clock"][2] <= 72 and got["clock"][3] and got["clock"][4], str(got))
         check("...and let go, it is the plain line again and the row is back", got["after"][1] == 1 and got["after"][2] == 0 and abs(got["after"][0] - .27) < .03, str(got["after"]))
@@ -310,8 +310,8 @@ with sync_playwright() as pw:
         dots = c.run("() => { const t = r($('.own-track')), T = P.state().totalMs; return [...L.querySelectorAll('.skribl-inline-marks i')].map((i) => { const q = r(i); return [(q[0] + q[2] / 2 - t[0]) / t[2], q[1] + q[3] / 2 - t[1], (" + SEEN + ")(i), getComputedStyle(i).backgroundColor]; }).concat([[12000 / T, 20000 / T]]); }")
         want = dots.pop()
         check("the two moments somebody hearted are on the line, each at its place", len(dots) == 2 and all(abs(q[0] - v) < .012 and abs(q[1] - 10) < 1.2 and q[2] and rgb(q[3])[0] > rgb(q[3])[1] + 60 for q, v in zip(sorted(dots), want)), f"{dots} for {want}")
-        c.run("() => { window.MARKS = []; document.addEventListener('skribl:mark', (e) => MARKS.push(Math.round(e.detail.ms))); P.setRate(8); P.seek(11000); P.play(); }")
-        s.pg.wait_for_timeout(1700)
+        c.run("() => { window.MARKS = []; document.addEventListener('skribl:mark', (e) => MARKS.push(Math.round(e.detail.ms))); P.setRate(8); P.seek(8000); P.play(); }")
+        c.until("P.playhead().ms > 21000")
         c.run("() => P.pause()")
         check("...and the page is told as each is passed", s.pg.evaluate("() => MARKS") == [12000, 20000], str(s.pg.evaluate("() => MARKS")))
         # the whole screen and back
@@ -455,9 +455,13 @@ with sync_playwright() as pw:
         s.pg.goto(BASE + "/p/" + pid, wait_until="domcontentloaded")
         c = Card(s, ".post-page").there()
         kept = c.run("() => [r(L)[3], getComputedStyle(L).visibility, r(R_)[1] - r(E)[1]]")
+        s.pg.evaluate("() => { const f = document.body.appendChild(document.createElement('input')); f.id = 'typing'; f.style.cssText = 'position: fixed; top: 0; left: 0; width: 40px'; f.focus({ preventScroll: true }); }")
         s.pg.wait_for_timeout(400)
         slow.go()
         c.worn()
+        check("it takes the keys from nobody as it comes: who was typing is typing", s.pg.evaluate("() => document.activeElement.id") == "typing", s.pg.evaluate("() => document.activeElement.className"))
+        wide = c.run("() => [r(L), r(E), r(C.querySelector('.post-art'))]")
+        check("on its own page, where a tall drawing is narrower than its column, it is as wide as the drawing and right under it", abs(wide[0][2] - wide[1][2]) <= 1 and abs(wide[0][0] - wide[1][0]) <= 1 and wide[1][2] < wide[2][2] - 40, str(wide))
         then = c.run("() => [r(L)[3], getComputedStyle(L).visibility, r(R_)[1] - r(E)[1]]")
         check("a post's own page keeps its room from the first paint, with nothing in it, and nothing moves as it comes", kept == [48, "hidden", kept[2]] and then == [48, "visible", kept[2]], f"{kept} then {then}")
         cm = Card(s, ".cm-art").there()

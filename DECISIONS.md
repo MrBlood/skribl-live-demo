@@ -83366,3 +83366,30 @@ WHAT WAS WRONG. Each page's piece of the line laid the paper's own color under i
 NOW: the paper's color is laid first, all of it, and then the line. Where there is no room between two pages it is one line. AND IT SAYS HOW FAR IT HAS COME AS THE PAGES TURN, where once round takes three seconds or more: whole so far, pale after that, a dot where it is. One that goes round in a moment (ten pages are under a second) is all its pages, whole, as it was: a dot would race there. It says "179 pages" while it goes and "Page 72 of 179" when it is stopped, as before.
 
 CHECKED. `verify_ownink` 5, two rows more, of 24, 60 and 179 pages: red on the one that was live ([1, 0, 100, 0]: one hundredth of it there), green now.
+
+## After v331 -- A post's line, quiet (Jan 2, 4:36 AM on; the owner's pick of what they pressed; Skribl's, and Blooby asks for it)
+
+THE OWNER, 4:36 AM, with a picture of Home on their phone (as typed): "Also the player?  Should it stay the same or get quiet?" Cal's view was quiet; 4:47: "Ok on the player". Of a picture of the whole screen: "Are the player controls on the canvas here?", and of Home's, with its bars under the drawing: "They're not on the canvas here?" Of the old line: "It's nice to have the touch area so big for dragging the bar though.  Does it stay same size?" Then a page to press ("Home’s quiet player", https://claude.ai/artifact/AMtQRRyBNCRFR7CEX3rhar): Blooby's own Home with ten drawings, today's line, the quiet one under the drawing (Cal's pick) and the quiet one on it. 5:39: "The president progress bar is weird when you toggle theme" (it was: the line kept a ground of the other page's color; mended at once). 5:55: "Player looks better calmer I think". TAKEN AS A YES to the one under the drawing, and said so to them, with a way to stop it; straight in once green ("I'm the only user", Jan 1).
+
+WHAT THEY SEE, under every drawing on Blooby: one thin line in the drawing's own ink and one small row, 48px where the bars and their words took 78. Nothing of it is on the drawing, which has no Play on it from its first line to its last. A finger opens the line into the movement of the hand that drew it. At the end the line goes, "Drawn in 24 sec" and the way to the whole screen stay, and nothing under it moves as somebody goes to press the heart.
+
+WHAT IS DIFFERENT FROM THE PAGE THEY PRESSED, each told them or to be told:
+- A FINGER THAT GOES UP OR DOWN IS THE PAGE'S. On the page to press, a thumb that set down on the line to push the feed along took the drawing with it. Now nothing moves as it comes down: sideways or staying is the line's, a tap is the place it is on.
+- ITS PLAY IS IN THE ROW AT THE END where nothing on the drawing says Watch again (your own post, a letter, a comment).
+- THE HEARTS' DOTS ARE ON THE LINE ITSELF, 6px. They had stood in the gap over the bars, which is gone. (6 and not 5, so that one is whole dots and dead on the line at any density.)
+- WHAT A SONG DOES, and "Long pauses skipped", are there as the speeds are open, over the drawing's foot. The second was under every line always.
+- ON A POST'S OWN PAGE ON A PHONE the line goes along just over the answer bar, and a tall drawing gives up 10px for it (18px clear of the bar where it was 8: `social/static/postfit.js`). With 8 the top half of its dot crept along over the bar, with no line under it: seen in a picture, and no check would have said so.
+
+HOW IT IS. `lib/quietline.js` and `quietline.css`, Skribl's. It is the whole screen's own player (`lib/ownink.js`, told that it stands `bare` on a page) WORN BY THE LINE THERE WAS, which is read and pressed where it is: so nothing is wired twice, the scrubber's own code moves the drawing, and what a host's marks do they do. A page asks for it once (`skribl_full_assets(quiet=true)`, and `skribl-quiet` on its <html> for the room from the first paint; docs/INTEGRATION.md). `lib/immersive.js` brings the files: with the whole screen's own in an idle moment, or as a line first opens, or as one that is open from the start comes near. THE ROOM OF ONE THAT IS OPEN FROM THE START IS KEPT FROM THE FIRST PAINT. Where the files can't be had, or are more than four seconds in coming, the line there was is there and does what it did, and is not changed under somebody's hand as they come after all. Skribl's own pages are as they were.
+
+WHOSE A FINGER IS (`aim`): 74px of room between the marks and 44 over them, the whole width of the drawing, 26 of it over the drawing's foot, where a tap is handed to whatever stands there. THE MARKS ARE 36 BY 34, and had been 44 by 44: with the line over them and the post's own row under them there is no more to be had in 48px. The owner pressed them so.
+
+NOTHING IS HEAVIER TO OPEN. A post's own player is 3 bytes lighter than it was, the whole screen's under its own line still, and the 12 KB of this (4 over the air) are in nobody's first open. Worn, it is 11 workings-out of the page where the first build of it had 25: the colors are read of every mark first, and written after, for the whole screen as well.
+
+FOUND ON THE WAY, before anybody met them: at the whole screen's button the finger was the line's (the button's own sheet is the stronger, and put it under: the check that presses it); a drawing at its end, pulled back by a hand across it, had no line (nothing on the box changes: the app's tip row, by luck of a short drawing); a drawing with its words in front said "Drawn in 1 sec" under them, out of a line that is put by.
+
+PAD AND FLIP: not for them: what is over their papers is a band of tools. A drawing made in either has this under it where it is posted.
+
+CHECKED. `verify_quietline`, new: 69 rows, in six parts. BREAKS: see below. The older rows that pressed the bars press this: `verify_ownink`, `verify_sociallikes`, `verify_socialposts`, `verify_socialdrawback`, `verify_studio`, `verify_signed`, `verify_bloobread`, `verify_bloobfront`, `verify_socialbloobs`, `verify_socialapp`.
+
+NOT TESTED HERE: a finger of anybody's on a phone of their own; the old bars, where they still stand in, on an iPhone.
