@@ -688,10 +688,10 @@ _macro_code = re.sub(r"\{#.*?#\}", "", _macro, flags=re.S)
 _sig = re.search(r"\{%\s*macro\s+skribl_inline\((.*?)\)\s*-?%\}", _macro_code, re.S)
 _css_raw = (_layout.STATIC_DIR / "inlineplayer.css").read_text(encoding="utf-8")
 _css = re.sub(r"/\*.*?\*/", "", _css_raw, flags=re.S)
-check("skribl_inline() takes line_waits (false unless given) and only then marks its line is-waiting; the line's"
+check("skribl_inline() takes line_waits (false unless given) and only then marks its line is-waiting, any other data-open (whose room a quiet line keeps: postfull.css); the line's"
       " lead is gone from the macro and the stylesheet, nothing of it left to pay for",
       bool(_sig) and re.search(r"\bline_waits=false\b", _sig.group(1)) is not None
-      and re.search(r'<div class="skribl-inline-line is-muted is-silent\{% if line_waits %\} is-waiting\{% endif %\}">',
+      and re.search(r'<div class="skribl-inline-line is-muted is-silent\{% if line_waits %\} is-waiting\{% endif %\}"\{% if not line_waits %\} data-open\{% endif %\}>',
                     _macro_code) is not None
       and "lead" not in _sig.group(1) and "skribl-inline-lead" not in _macro_code and "skribl-inline-lead" not in _css,
       f"signature {(_sig.group(1)[-80:] if _sig else None)}")
