@@ -763,7 +763,11 @@ that local run is what justifies CI's PR-side trim.
   theirs.", and a draw-back's paper opened a flower that changed nothing.
   `verify_socialdrawback` 16.) AND A THING THAT CAN BE OPENED IS CLOSED BY
   ESCAPE FROM EACH WAY IN: opened with a mouse, the keys are nowhere, and a
-  listener of its own hears nothing.
+  listener of its own hears nothing. AND WHOEVER
+  MEASURED WHAT WAS THERE MEASURES WHAT IS NOW: its class and its id are looked
+  for in every script, the host's too. (The quiet player, Jan 1, before anybody
+  met it: a signed name, its words with it, was under the marks, and Draw back
+  stood on the drawing, since two other files read where the old line was.)
 - **WHAT MAKES A VIDEO RUNS EVERY SUITE THAT MAKES ONE**: `grep -l
   "exportVideo\|SkriblMp4\|MAKE_VIDEO" harness/*.py`, and read the scripts of the
   lanes that run only after a merge (`firefox_smoke.py`, `webkit_smoke.py`):
