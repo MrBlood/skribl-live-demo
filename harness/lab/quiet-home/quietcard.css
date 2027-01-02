@@ -48,7 +48,7 @@
 .qc-under { position: relative; width: 100%; height: 0; overflow: hidden; transition: height .3s cubic-bezier(.3, .7, .2, 1); }
 .qc-under.is-open { height: 48px; }
 .qc-under.is-open.is-there { overflow: visible; }
-.skribl-inline.is-shaped + .qc-under { width: min(100%, calc(min(70vh, 640px) * var(--skribl-ar, 1.7778))); margin-inline: auto; }      /* as wide as the drawing, wherever it is narrower than its column */
+.qc-under.is-shaped { width: min(100%, calc(min(70vh, 640px) * var(--skribl-ar, 1.7778))); margin-inline: auto; }      /* as wide as the drawing, wherever it is narrower than its column */
 .qc-bar .own-foot.wide { --m: 0px; padding: 0; font-size: 14px; }
 .qc-bar .own-foot.wide .own-track { height: auto; margin-bottom: 0; }
 .qc-bar .own-foot.wide .own-picks { inset: auto; width: auto; }
@@ -91,7 +91,9 @@
 .qc-under .qc-made { grid-area: 2 / 1 / 3 / 5; color: var(--ink-2); opacity: 0; pointer-events: none; transition: opacity .3s ease; }
 .qc-under .qc-made b { font-weight: 600; color: inherit; }
 .qc-under .own-foot :is(.own-track, .own-go, .own-at, .own-words, .own-loop, .own-sound, .qc-full) { transition: opacity .3s ease; }
-.qc.qc-end + .qc-under .own-foot :is(.own-track, .own-go, .own-at, .own-words, .own-loop, .own-sound) { opacity: 0; pointer-events: none; }
-.qc.qc-end + .qc-under .own-foot :is(.own-track *) { pointer-events: none !important; }
-.qc.qc-end + .qc-under .qc-made { opacity: 1; }
+.qc-under.qc-ended .own-foot :is(.own-track, .own-go, .own-at, .own-words, .own-loop, .own-sound) { opacity: 0; pointer-events: none; }
+.qc-under.qc-ended .own-foot :is(.own-track *) { pointer-events: none !important; }
+.qc-under.qc-ended .qc-made { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .qc-under { transition: none; } }
+/* Given the whole screen it has that one's own player, and this is not there. */
+.qc-under.qc-away, .skribl-inline.is-immersive .qc-bar { display: none !important; }

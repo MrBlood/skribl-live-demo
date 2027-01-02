@@ -9,7 +9,7 @@
     var me = el._skriblInline, line = el._line || el.nextElementSibling, O = window.SkriblOwnInk;
     if (!me || !O || el._quiet || !line || !line.classList.contains('skribl-inline-line')) return;
     var box = UNDER ? make('div', 'qc-under') : el, bar = make('div', 'player-bar qc-bar', box), was = {};
-    if (UNDER) { line.parentNode.insertBefore(box, line); box.style.setProperty('--skribl-ar', el.style.getPropertyValue('--skribl-ar') || '1.7778'); }
+    if (UNDER) { line.parentNode.insertBefore(box, line.nextSibling); box._of = el; box.classList.toggle('is-shaped', el.classList.contains('is-shaped')); box.style.setProperty('--skribl-ar', el.style.getPropertyValue('--skribl-ar') || '1.7778'); }
     // What it reads and presses: the card's own, each by the name the whole screen's band has for it.
     var play = make('button', 'player-btn primary', bar, 'Play'), loop = make('button', 'qc-loop', bar, 'Loop'), L = line.querySelector('.skribl-inline-loop'), M = line.querySelector('.skribl-inline-mute'), F = line.querySelector('.skribl-inline-full');
     play.addEventListener('click', function () { me.toggle(); }); loop.addEventListener('click', function () { L.click(); });
@@ -33,7 +33,7 @@
     ['click', 'pointerdown', 'keydown'].forEach(function (k) { foot.addEventListener(k, function (e) { e.stopPropagation(); }); });
     new MutationObserver(function () { tell(); ends(); }).observe(el, { attributes: true, attributeFilter: ['class'] });
     if (L) new MutationObserver(tell).observe(L, { attributes: true });
-    function ends() { var s = me.state(), end = s.state !== 'playing' && s.totalMs > 0 && s.elapsedMs >= s.totalMs - 1; if (was.end !== end) el.classList.toggle('qc-end', was.end = end); }
+    function ends() { var s = me.state(), end = s.state !== 'playing' && s.totalMs > 0 && s.elapsedMs >= s.totalMs - 1; if (was.end !== end) { el.classList.toggle('qc-end', was.end = end); if (UNDER) box.classList.toggle('qc-ended', end); } if (UNDER) box.classList.toggle('qc-away', el.classList.contains('is-immersive')); }      // (said on the box itself: the drawing is put in a stage of its own as it has the whole screen, and stays in it)
     ends();
     /* THE ROOM FOR IT OPENS as the drawing is pressed, once, and nothing moves by itself after that: at the end the line goes and the room stays, since a heart is about to be
      * pressed just then. It shuts when nobody can see it. */
@@ -50,7 +50,7 @@
   }
   /* OVER THE DRAWING'S FOOT a tap is the drawing's, as anywhere on it, and a finger that sets off sideways has the line. */
   function taken(e) {
-    var l = e.target.closest && e.target.closest('.own-line'), el = l && l.closest('.qc-under').previousElementSibling, x = e.clientX, y = e.clientY;
+    var l = e.target.closest && e.target.closest('.own-line'), el = l && l.closest('.qc-under')._of, x = e.clientX, y = e.clientY;
     if (!l || e._qc || !el || y >= el.getBoundingClientRect().bottom) return;
     e.stopPropagation(); e.stopImmediatePropagation();
     function done() { removeEventListener('pointermove', go, true); removeEventListener('pointerup', up, true); removeEventListener('pointercancel', done, true); }
