@@ -13,6 +13,7 @@ the whole of it).
 
 Totals, and nobody's in particular: it names no drawing and no person.
 """
+import re
 import time
 
 import sqlalchemy as sa
@@ -54,6 +55,10 @@ _AGAIN = sa.text("UPDATE skribl_posts SET payload_json = CAST(CAST(payload_json 
                  "(SELECT id FROM skribl_posts WHERE id = :i FOR NO KEY UPDATE SKIP LOCKED)")
 
 
+#: What PostgreSQL says of each table it has swept (VERBOSE), in its newer words and its older ones.
+_LEFT = re.compile(r"(\d+) (?:are dead but not yet removable|dead row versions cannot be removed yet)")
+
+
 def _sweep():
     """A plain VACUUM of the drawings' table, and of what is kept beside it: what was let go of is room again, and the end of the file is cut off
     where nothing is in it. It keeps nobody out. One of PostgreSQL's own at it gives way in a second; whatever else has it for five is left to it.
@@ -61,20 +66,31 @@ def _sweep():
     INDEX_CLEANUP ON, or the end is often not cut off at all: where it finds only a few dead pieces, PostgreSQL leaves their names in the pages
     for another time, and a page with a name in it is not empty. (Tried here, a table like live's: 397 MB, and 359 after all of it; with this, 138 to 149, four times in four.)
 
-    Whether it was done: somebody's own VACUUM has the table, or an index is being made on it, and it is not."""
+    How many dead pieces it had to leave, for somebody who has had something open since before they went, AS IT SAYS ITSELF, VERBOSE. (Its statistics
+    say so too, and were asked until the fourth cold read: every other connection hands in its own dead rows late, a second or ten after, so with people
+    only playing drawings the button stopped, and said that the database was in use, when nobody had it.) None, and it was not done: somebody's own
+    VACUUM has the table, or an index is being made on it. A server that says it in another language is taken to have left none."""
     engine = session().get_bind()
     engine = getattr(engine, "engine", engine)
+    said = []
+    hear = lambda d: said.extend(t for t in (d.message_primary, d.message_detail) if t)      # noqa: E731
     try:
         with engine.connect().execution_options(isolation_level="AUTOCOMMIT") as conn:
+            own = conn.connection.driver_connection
             patient = conn.execute(sa.text("SHOW lock_timeout")).scalar()
             conn.execute(sa.text("SET lock_timeout = '5s'"))
+            if hasattr(own, "add_notice_handler"):
+                own.add_notice_handler(hear)
             try:
-                conn.execute(sa.text("VACUUM (INDEX_CLEANUP ON) skribl_posts"))
+                conn.execute(sa.text("VACUUM (VERBOSE, INDEX_CLEANUP ON) skribl_posts"))
             finally:
+                if hasattr(own, "remove_notice_handler"):
+                    own.remove_notice_handler(hear)
                 conn.execute(sa.text("SELECT set_config('lock_timeout', :was, false)"), {"was": patient})      # (as the host has it, or whoever is handed this connection next is refused in five seconds)
-        return True
+            said.extend(getattr(own, "notices", None) or [])      # (psycopg2 keeps them in a list)
+        return sum(int(n) for t in said for n in _LEFT.findall(t))
     except sa.exc.DBAPIError:
-        return False
+        return None
 
 
 def _spare(s):
@@ -92,25 +108,24 @@ def _near(empty, held, most):
     return empty * 12 < held or empty <= most
 
 
-#: So many of a drawing's pieces (two thousand bytes each), dead and still there after a sweep, are two hundred thousand bytes nobody can have yet: well
-#: under the megabyte a first go lets go of.
+#: So many dead pieces left by a sweep (two thousand bytes each, or a small drawing whole) are two hundred thousand bytes nobody can have yet: well under
+#: the megabyte a first go lets go of.
 STUCK = 100
 
 
-def _stuck(s, commit):
-    """Whether what was let go of is there yet, dead and no room, after the sweep just done: somebody has had something open since before it went. It is
-    PostgreSQL's own count of what its last VACUUM of the drawings' pieces had to leave. Whoever is only playing one lets go in a moment, so it is swept
-    again, and once more, half a second apart, before it is said. (`commit` first: a transaction keeps the count it read.)"""
-    dead = sa.text("SELECT pg_stat_get_dead_tuples(reltoastrelid) FROM pg_class WHERE oid = CAST('skribl_posts' AS regclass)")
+def _clear():
+    """The table swept, and what was let go of room again: whether it is. Whoever is only playing a drawing has done with it in a moment, so where much
+    was left it is swept again, and once more, half a second apart, before it is said that somebody has had something open since before. (Nothing of the
+    caller's own may be open as this is called: that is somebody too, and holds the one connection some hosts have.)"""
     for again in range(3):
         if again:
             time.sleep(.5)
-            if not _sweep():
-                return True
-        commit()
-        if int(s.execute(dead).scalar() or 0) < STUCK:
+        left = _sweep()
+        if left is None:
             return False
-    return True
+        if left < STUCK:
+            return True
+    return False
 
 
 def _whole(s):
@@ -138,7 +153,7 @@ def give_room_back(before=None, seconds=2.0, commit=None):
     go of is room yet, and each drawing written again is more, not less: the table
     would grow by all of them, at every press (the cold read: 73 MB each time, until a
     small disk was full and people's posts were refused). So it is asked after each
-    sweep whether what was let go of is there still (_stuck), and the first time after
+    sweep whether what was let go of is there still (_clear), and the first time after
     a megabyte of it and no more. A go that leaves the table larger than it found it is
     the last too; and so is one whose VACUUM something else kept out (somebody's own, or
     an index being made), since nothing would be room after it either. Ask again another
@@ -166,7 +181,7 @@ def give_room_back(before=None, seconds=2.0, commit=None):
     nothing = {"written": 0, "before": before or 0, "left": 0, "more": False, "waits": False}
     if before is None and commit is not None:
         commit()
-        if not _sweep() or _stuck(s, commit):      # (the songs may have been moved a moment ago with something open since before: then nothing at all is written)
+        if not _clear():      # (the songs may have been moved a moment ago with something open since before: then nothing at all is written)
             return dict(nothing, waits=True)
     empty, held, most = _spare(s)
     if _near(empty, held, most):
@@ -189,7 +204,7 @@ def give_room_back(before=None, seconds=2.0, commit=None):
         # is made room again: a table fills from the front after each sweep, and past the room there is, at the end, which it then holds there.
         # AND A MEGABYTE AND NO MORE THE FIRST TIME: if somebody has had something open since before this began, that is where it is found out.
         if since and since + (size or 0) > (1_000_000 if first else min(16_000_000, max(1_000_000, empty // 8))):
-            waits = not _sweep() or commit is not None and _stuck(s, commit) or _whole(s) > began_at + 1_000_000
+            waits = not _clear() or _whole(s) > began_at + 1_000_000
             since, first, (empty, held, most) = 0, False, _spare(s)
             commit()
             if waits or _near(empty, held, most):
@@ -207,7 +222,7 @@ def give_room_back(before=None, seconds=2.0, commit=None):
             time.sleep(.05)
             passed = [i for i in passed if not again(i)]
         commit()
-        waits = waits or not _sweep() or _stuck(s, commit) or _whole(s) > began_at + 1_000_000
+        waits = waits or not _clear() or _whole(s) > began_at + 1_000_000
         commit()
     left = 0 if enough or waits else len(rows) - written
     return {"written": written, "before": before or 0, "left": left, "more": left > 0, "waits": waits}
