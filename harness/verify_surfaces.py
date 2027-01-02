@@ -369,7 +369,9 @@ print("\nSURFACES — every module a page loads is a module that page can reach"
 # editors do read it, which is why the entry below stays needed.
 # lib/homescreen.js as well: it finds its own row, card and steps sheet on
 # DOMContentLoaded; SkriblHomeScreen.open exists for verify_a11y's census.
-_SELF_INSTALLING = {"pillfit.js", "segslider.js", "homescreen.js"}
+# And lib/awake.js (Jan 1): on the editors it reads each one's own Play button
+# and time line by itself; SkriblAwake is what a post's player says a Play to.
+_SELF_INSTALLING = {"pillfit.js", "segslider.js", "homescreen.js", "awake.js"}
 # (learncard.js left this list when lib/ask.js began reading its global; ask.js
 # comes once the page is up since Dec 23, and is still its reader: _later.)
 
@@ -455,7 +457,8 @@ for _name in sorted(_SELF_INSTALLING):
         _stale.append(f"{_name}: no surface loads it — drop the entry")
         continue
     _body = (_ST / "lib" / _name).read_text(encoding="utf-8")
-    if "DOMContentLoaded" not in _body:
+    # (As the page is ready; or, for a file that comes once it is up, by watching something on it: lib/awake.js.)
+    if not re.search(r"DOMContentLoaded|new (?:global\.)?MutationObserver\(", _body):
         _stale.append(f"{_name}: no longer wires itself, so it now needs a reader")
     _needed = False
     for _surf in _hits:

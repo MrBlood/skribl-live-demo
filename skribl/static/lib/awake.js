@@ -52,7 +52,8 @@
     if (all.length) tick = global.setTimeout(look, 250);
   }
 
-  ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'].forEach(function (e) {
+  // (Not as a finger comes down: an iPhone counts a tap as it lifts, and would only say no.)
+  ['pointerup', 'touchend', 'click', 'keydown'].forEach(function (e) {
     global.addEventListener(e, function () {
       touched = Date.now();
       no = false;
