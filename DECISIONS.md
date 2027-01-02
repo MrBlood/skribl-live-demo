@@ -83138,6 +83138,20 @@ LEARNED.
 - THE ONE WHO PAYS IS NOT THE ONE WHO SPENT. `paperpick.js` had been named the dearest for a day. It only reads one offset; what it paid for had been written by somebody else a moment before. Ask what was written, not who read.
 - A TRAY THAT FADES AWAY SAYS `hidden` AS IT BEGINS TO, and is seen until it has gone: "inside something hidden" is not "not to be seen" (`lib/segslider.js` shown).
 
+## After v331 -- A drawing begun on blank paper carries no picture of it (Jan 1, 5:30 PM on; FUTURE 18b, a faster open; nothing anybody sees differently)
+
+WHAT IT WAS. As a take begins the Pad keeps a picture of whatever is on the canvas, so that a replay can start from it (`app.js` `beginRecording`, `preRecordSnapshot`). That is for ink in no take, which hardly happens since a first line began to record by itself; and it was taken of blank paper too, every time. MEASURED, on a page the size of the owner's phone, the processor slowed four times, five turns each way with main: pressing down for the first line took 162 ms and takes 72 (a desk, 175 and 68); that line's drawing, as it is saved and as it is posted, was 132,474 characters and is 1,521, the other 130,954 a picture of nothing. Every autosave wrote it again, every post sent it, and whoever watched one unpacked it, 1,593 by 2,832 dots and 18 MB of a phone's memory, before a replay could begin.
+
+HOW IT IS. A picture is taken only where something is on the canvas: content, ink in no take, or a base that is there already. Everything that reads one had always met drawings with none (Flip never kept one; letters, a file's).
+
+THE WAY INK COULD HAVE BEEN LOST, found by following every road to that line, before it was built: an older drawing with ink under its lines, undone to nothing, shows that ink on the canvas while the Pad says there is nothing there. Asked only "is there anything?", the next line would have left it out of the replay, and out of the save. So a base that is there is asked too; and a take undone to nothing, which puts its base down, says there is ink on the canvas that no line can make again (`unwindEmptyTake`). Each has its row.
+
+PAD AND FLIP: Flip never had it.
+
+CHECKED. `verify_emptytake`, six rows more: a line, a shape, words and watercolor, on a desk and a phone, carry no picture and have none made as they begin; ink from an older save is pictured and is there through a replay; an older drawing's own, undone to nothing, as it came back and while it was being added to. Six breaks, each red. (One was green at first: with "is there anything here?" left out of what is asked, nothing noticed, since no door says only that today. It is asked all the same, and has the sixth row.) AND A COPY THAT CRIES OUT: with a line put in that throws if a take ever begins with ink on the canvas and no picture of it, thirty-four suites that draw were run, and it was not heard once. Two went red there, and rightly: a row of `verify_takeback` and two of `verify_ux` had leaned on blank paper's own picture to ask about a slow phone and about the music's start. They ask an older drawing now.
+
+LEFT, and small: the drawings from before still carry theirs (FUTURE 18b says what could be done as one is handed over).
+
 ## After v331 -- The player, made of the drawing: three drawn, and a quiet one asked for (Jan 1, 6:33 PM on; THE OWNER: "The player needs to be signature"; of three of them, working: "Hmm.. they seem gimmicky, but I like the ideas."; and "Yes, start with the quiet player")
 
 WHAT BEGAN IT. A picture of "Skribl Kitty" in full screen, on purple, and "Not sure the light shadow on the text looks great?  You?" It doesn't. The light is two soft white shadows under every word (`styles.css`, `.t-light`, 2px and 7px), there since November so that words can be read on any drawing; and on a paper as strong as theirs it is a haze around each letter that takes more than it gives. MEASURED off their own picture (made sRGB first: an iPhone's are Display P3), on their purple, `#9861fd`: the ink as it is, `#241a52`, 4.06:1; a deeper one, `#120c2e`, 4.89:1; white, 3.84:1. So a deeper ink with no light reads better than this one does with it.

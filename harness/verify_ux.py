@@ -1931,6 +1931,9 @@ with _sp() as _p3:
     # Drawing AUTO-STARTS the take (there is no separate arm step), so two
     # strokes and one Stop is a complete recording with a baseSnapshot behind
     # it — which is what sends Play through clearAndRestore's Image branch.
+    # (An older drawing's, which has the picture its take began on: blank paper
+    # has had none since Jan 1.)
+    _f3.evaluate("() => { preRecordSnapshot = drawingPixels().toDataURL(); }")
     _f3_stroke(_f3, 60)
     _f3.wait_for_timeout(400)
     _f3_stroke(_f3, 120)

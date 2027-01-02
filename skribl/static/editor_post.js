@@ -463,8 +463,9 @@
   /* THE BASE, DECODED BEFORE A MOMENT IS ASKED FOR (the owner, Dec 12, of
      Add to your post: the slider moved and the picture stayed the finished
      drawing, until Add, Edit and Add again). A moment is painted on the
-     drawing's base (momentPixels), which is a picture even on a new drawing:
-     its first stroke keeps what was on the canvas as one (beginRecording).
+     drawing's base (momentPixels), which was a picture even on a new drawing:
+     its first stroke kept what was on the canvas as one, and until Jan 1 that
+     was so of blank paper too (beginRecording).
      It can be laid only once it is decoded (baseReadyNow), and nothing
      decoded it until a replay, an Undo or the drawing laid in again did, so
      a moment fell back to the finished drawing, on the sheet and on the

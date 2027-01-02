@@ -360,10 +360,11 @@ with sync_playwright() as pw:
             some = s.pg.evaluate(OVER)
             step(s, 700)
             check(f"{ed[0]}: put back while it was still going, it is all there", some >= 1 and s.pg.evaluate(OVER) == 0 and over(gap(whole, shot(s)), 12) == 0, str([some, over(gap(whole, shot(s)), 12)]))
-            # The Pad's first Undo of a take, pressed before the picture the take began on is unpacked: a slow phone's.
+            # The Pad's first Undo of a take that began on something, pressed before that picture is unpacked: a slow phone's. (Blank paper has none since Jan 1; an older drawing does.)
             if ed is PAD:
                 s.close()
                 s = opened(ed, more="const I = window.RealImage = window.Image; window.Image = function () { const i = new I(), at = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src'); let f = null; Object.defineProperty(i, 'onload', { get: () => f, set: (g) => { f = g; } }); Object.defineProperty(i, 'src', { get: () => at.get.call(i), set: (v) => { i.addEventListener('load', () => { window.LATE = (window.LATE || 0) + 1; (window.WAITING = window.WAITING || []).push(() => f && f.call(i)); }); at.set.call(i, v); } }); return i; };")
+                s.pg.evaluate("() => { preRecordSnapshot = drawingPixels().toDataURL(); }")
                 still(line(s, WAVE))
                 s.pg.wait_for_function("() => (window.LATE || 0) > 0", polling=20)
                 pts = s.pg.evaluate(ALONG, [s.cv, s.dots])

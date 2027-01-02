@@ -616,10 +616,10 @@ def _payload_on_photo(payload):
     player still tries it. Pure.
 
     NOT THE CANVAS IT BEGAN ON (Jan 1; it counted, from Nov 14). Every take
-    keeps that one, `baseSnapshot`, blank or not (app.js beginRecording), so
-    nearly every drawing made in the Pad said it was on a picture, and a tile
-    of a plain tall one had a blurred copy of its lines at its sides: the
-    haze a plain drawing was never to have."""
+    kept that one, `baseSnapshot`, blank or not (until that same evening: app.js
+    beginRecording), so nearly every drawing made in the Pad said it was on a
+    picture, and a tile of a plain tall one had a blurred copy of its lines at
+    its sides: the haze a plain drawing was never to have."""
     if not isinstance(payload, dict):
         return False
     photo = _first_page(payload).get("photo")
