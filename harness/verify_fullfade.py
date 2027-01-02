@@ -313,7 +313,7 @@ def clock(b, fx, finger):
     set for a 6px track, once left the clock 1px under the scrubber's 30px bar,
     and at a drawing's end, where a finished drawing rests, the head sat on the
     last digit. In the quiet player (lib/ownink.js) the line has the time and the
-    words under it: three shots of them, as shown, the line away, the words
+    words under it: three shots of them, as shown, the line wiped off, the words
     see-through. Where the first two differ the line paints; where the first and
     third differ the words do; no pixel may be both."""
     from PIL import Image, ImageChops
@@ -353,7 +353,13 @@ def clock(b, fx, finger):
         h.evaluate("e => e.remove()"); pg.wait_for_timeout(80)
         return im
     shown = shot()
-    no_head = away(".own-hand { visibility: hidden !important; }")
+    # THE LINE IS WIPED OFF ITS SHEET, AND THE SHEET LEFT WHERE IT IS (Jan 2). Hidden whole, the letters over it were drawn with other edges on GitHub's machines, and each of those was called
+    # the line's: 1663 pixels "both", every time, with the line sixty pixels off.
+    pg.evaluate("() => { const c = document.querySelector('.own-hand'), g = c.getContext('2d'); window.LINE = g.getImageData(0, 0, c.width, c.height); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); g.restore(); }")
+    pg.wait_for_timeout(80)
+    no_head = shot()
+    pg.evaluate("() => document.querySelector('.own-hand').getContext('2d').putImageData(window.LINE, 0, 0)")
+    pg.wait_for_timeout(80)
     no_digits = away(".own-at, .own-words { opacity: 0 !important; transition: none !important; }")
     def mask(a, c):
         d = ImageChops.difference(a, c).tobytes()
