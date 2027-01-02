@@ -1,3 +1,4 @@
+RLJ = "skribl/static/lib/replayline.js"
 JS, CSS, IM, IN, OW, PF, SC, FIT = "skribl/static/lib/quietline.js", "skribl/static/quietline.css", "skribl/static/lib/immersive.js", "skribl/static/inlineplayer.js", "skribl/static/lib/ownink.js", "skribl/static/postfull.css", "social/static/social.css", "social/static/postfit.js"
 Q = lambda *p: ("verify_quietline.py", {"QUIETLINE_ONLY": ",".join(map(str, p))})
 B = [
@@ -38,15 +39,18 @@ B = [
  ("two Plays before it is played", JS, "      line.classList.toggle('is-idle', s.state === 'idle' && !has('is-words'));", "", Q(4)),
  ("no Play for its words", JS, "s.state === 'idle' && !has('is-words'));", "s.state === 'idle');", Q(4)),
  ("pulled back, no line", JS, "attributeFilter: ['aria-valuenow'] }", "attributeFilter: ['aria-valuenot'] }", Q(4)),
- ("how it was made never read again", JS, "      if (on.rest !== rest) { on.rest = rest; if (rest) how();", "      if (on.rest !== rest) { on.rest = rest;", Q(4)),
+ ("how it was made never read again", JS, "    new MutationObserver(how).observe(say, { childList: true, subtree: true });", "", Q(5)),
  ("waited for for ever", IM, "setTimeout(plain, 4000);", "setTimeout(plain, 4e6);", Q(5)),
  ("lost, and nothing in its place", IM, "opens(); } }).catch(plain);", "opens(); } }).catch(function () {});", Q(5)),
  ("every page has it, asked or not", IM, "if ('quiet' in NAMED && SI) {", "if (SI) {", Q(5)),
  ("changed under somebody's hand", IM, "warm().then(function () { if (late) { global", "warm().then(function () { { global", Q(5)),
- ("its files in the first open", IM, "  function early() {\n", "  function early() { soon(); return;\n", Q(5)),
+ ("its files in the first open", IM, "  if (doc.readyState === 'complete') early(); else global.addEventListener('load', early);", "  soon();", Q(5)),
  ("no room kept for it", PF, "html.skribl-quiet .skribl-inline-line:not(.is-waiting, .is-quiet, .is-plain) { height: 48px;", "html.skribl-quiet .skribl-inline-linen:not(.is-waiting, .is-quiet, .is-plain) { height: 48px;", Q(6)),
  ("in BloobToob no wider than the drawing", SC, ".wt-slide .post-art > .skribl-inline-line.skribl-inline-line { width: auto; }\n", "", Q(6)),
  ("the whole screen's button in BloobToob", SC, ".skribl-inline-full.skribl-inline-full.skribl-inline-full { display: none; }", ".skribl-inline-full { display: none; }", Q(6)),
  ("words in front, and how the drawing was made under them", CSS, "{ opacity: 1; visibility: inherit; }", "{ opacity: 1; visibility: visible; }", ("verify_bloobfront.py", {})),
+ ("the clock over the finger put in anew", RLJ, "tip.firstChild.data = (", "tip.textContent = (", Q(2)),
+ ("the time in the row put in anew", OW, "if (tx.data !== t) tx.data = t;", "if (at.textContent !== t) at.textContent = t;", Q(2)),
+ ("told that it is silent at every step", JS, "if (mute.hidden !== has('is-silent')) mute.hidden = !mute.hidden;", "mute.hidden = has('is-silent');", Q(2)),
  ("over the answer bar, the top of a dot", FIT, "var CLEAR = 18;", "var CLEAR = 8;", ("verify_socialdrawback.py", {"SOCIALDRAWBACK_PART": "27"})),
 ]
