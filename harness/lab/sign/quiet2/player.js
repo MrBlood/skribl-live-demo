@@ -114,9 +114,9 @@
     function cut(x, y, w, h) { const a = clamp(Math.round(x * small.width), 0, small.width - 1), b = clamp(Math.round(y * small.height), 0, small.height - 1), c = Math.max(1, Math.min(small.width - a, Math.round(w * small.width))), d = Math.max(1, Math.min(small.height - b, Math.round(h * small.height))); return small.getContext('2d').getImageData(a, b, c, d).data; }
     function mid(x, y, w, h) { const px = cut(x, y, w, h), v = [[], [], []]; for (let i = 0; i < px.length; i += 4) for (let k = 0; k < 3; k++) v[k].push(px[i + k]); return v.map((q) => q.sort((m, n) => m - n)[q.length >> 1]); }
     /* A GAP ONLY WHERE IT IS WANTED. On one plain paper it is always there and never seen. On a photograph it would be a smudge round every word, so a word that
-     * reads on all but a fiftieth of what is under it has none; one that does not is kept off by the photograph's own dark, or its light. */
+     * reads on what is under it, and is still plain on the brightest of it, has none; one that does not is kept off by the photograph's own dark, or its light. */
     let far = null;
-    function gapAt(x, y, w, h, need) { if (y > 1 || y + h < 0) return 'transparent'; const px = cut(x, y, w, h), r = []; for (let i = 0; i < px.length; i += 4) r.push(reads(deep, [px[i], px[i + 1], px[i + 2]])); r.sort((a, b) => a - b); return r[Math.floor(r.length * .02)] >= (need || 4.5) ? 'transparent' : rgb(far); }
+    function gapAt(x, y, w, h, need) { if (y > 1 || y + h < 0) return 'transparent'; const px = cut(x, y, w, h), r = []; for (let i = 0; i < px.length; i += 4) r.push(reads(deep, [px[i], px[i + 1], px[i + 2]])); r.sort((a, b) => a - b); const at = (q) => r[Math.floor((r.length - 1) * q)]; return at(.5) >= (need || 4.5) && at(.06) >= 3 ? 'transparent' : rgb(far); }
     function gaps() { if (!small || !fit) return; const R = el.getBoundingClientRect(); el.querySelectorAll('.who, .top button, .at, .words, .picks, .row button, .songs, .over').forEach((n) => { const r = n.getBoundingClientRect(); if (r.width) n.style.setProperty('--paper', gapAt((r.left - R.left - fit.x) / fit.w, (r.top - R.top - fit.y) / fit.h, r.width / fit.w, r.height / fit.h, n.matches('button') ? 3 : 4.5)); }); }
 
     /* ---- what is on the screen ---- */

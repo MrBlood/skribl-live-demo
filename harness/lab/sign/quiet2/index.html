@@ -44,7 +44,7 @@ li{padding:13px 0;border-top:1px solid var(--edge)}li b{font-weight:680}
 body.open{overflow:hidden}
 @keyframes rise{from{opacity:0;transform:scale(.985)}}
 @media(prefers-reduced-motion:reduce){#whole.on{animation:none}html{scroll-behavior:auto}}
-@media(min-width:820px){main{padding-top:54px}h1{font-size:50px}h2{font-size:30px;margin-top:84px}.ten{margin-inline:0;padding-inline:2px;flex-wrap:wrap;overflow:visible}.ten button{flex-basis:150px}.side{display:grid;grid-template-columns:402px minmax(0,1fr);gap:44px;align-items:center}}
+@media(min-width:820px){main{padding-top:54px}h1{font-size:50px}h2{font-size:30px;margin-top:84px}.ten{margin-inline:0;padding-inline:2px;flex-wrap:wrap;overflow:visible}.ten button{flex-basis:150px}.pairs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px}.pairs .two{max-width:none}.side{display:grid;grid-template-columns:402px minmax(0,1fr);gap:44px;align-items:center}}
 </style>
 </head>
 <body>
@@ -52,6 +52,7 @@ body.open{overflow:hidden}
 <h1>The quiet player</h1>
 <p>When a drawing fills the screen, everything around it is in that drawing’s own ink, on its own paper. So the player belongs to the drawing, and no two look alike.</p>
 
+<div class="pairs">
 <div class="two">
 <figure><figcaption>Today</figcaption><div class="shot"><img src="now-curly.webp" width="804" height="1624" alt="Today’s player on a purple drawing: pale pills, a violet play button and bars that can hardly be seen on the purple."></div></figure>
 <figure><figcaption>Quiet</figcaption><button class="shot" data-open="curly" type="button" aria-label="Open the quiet player on Curly"><img src="q-curly.webp" width="804" height="1624" alt="The quiet player on the same drawing: its name, one thin line, the time and three plain marks, all in the drawing’s black."></button></figure>
@@ -59,6 +60,7 @@ body.open{overflow:hidden}
 <div class="two">
 <figure><figcaption>Today</figcaption><div class="shot"><img src="now-sun.webp" width="804" height="1624" alt="Today’s player over a photograph of a sunset: violet bars, violet buttons, grey haze behind the words."></div></figure>
 <figure><figcaption>Quiet</figcaption><button class="shot" data-open="sun" type="button" aria-label="Open the quiet player on Too bright"><img src="q-sun.webp" width="804" height="1624" alt="The quiet player over the same sunset, in the sun’s own pale gold."></button></figure>
+</div>
 </div>
 <p class="soft">The same drawing at the same moment, on your phone. On a photo it takes the photo’s own light. Tap a quiet one to open it.</p>
 
@@ -72,7 +74,7 @@ body.open{overflow:hidden}
 <p>Tap the four corners under Gus, as you do on Blooby. Everything on it works. Left alone, it all steps back and there’s only the drawing. A tap brings it back.</p></div>
 
 <h2>Then ten in a row</h2>
-<p>To see if it’s still nice by the tenth. Swipe up for the next one.</p>
+<p>To see if it’s still nice by the tenth. Swipe up for the next one, or press ↓ on a computer.</p>
 <div class="ten" id="strip"></div>
 <button class="btn" type="button" data-ten>Watch all ten</button>
 
