@@ -314,12 +314,12 @@ with sync_playwright() as pw:
         dots = c.run("() => { const t = r($('.own-track')), T = P.state().totalMs; return [...L.querySelectorAll('.skribl-inline-marks i')].map((i) => { const q = r(i); return [(q[0] + q[2] / 2 - t[0]) / t[2], q[1] + q[3] / 2 - t[1], (" + SEEN + ")(i), getComputedStyle(i).backgroundColor]; }).concat([[12000 / T, 20000 / T]]); }")
         want = dots.pop()
         check("the two moments somebody hearted are on the line, each at its place", len(dots) == 2 and all(abs(q[0] - v) < .012 and abs(q[1] - 10) < 1.2 and q[2] and rgb(q[3])[0] > rgb(q[3])[1] + 60 for q, v in zip(sorted(dots), want)), f"{dots} for {want}")
-        c.run("() => { window.MARKS = []; document.addEventListener('skribl:mark', (e) => MARKS.push(Math.round(e.detail.ms))); P.setRate(1); }")
-        for to in (12000, 20000):
-            c.run("(to) => { P.seek(to - 300); P.play(); }", to)
+        c.run("() => { window.MARKS = []; document.addEventListener('skribl:mark', (e) => MARKS.push(Math.round(e.detail.ms))); P.setRate(1); window.FRAMES = []; let was = 0; const f = (t) => { if (P.state().state === 'playing') FRAMES.push([Math.round(t - was), Math.round(P.playhead().ms)]); was = t; requestAnimationFrame(f); }; f(0); }")
+        for to in (12000, 20000):      # (begun well before it: a frame a quarter of a second long tells of nothing it passed, inlineplayer.js `reach`, and the first after a place gone to can be)
+            c.run("(to) => { P.seek(to - 1500); P.play(); }", to)
             c.until(f"P.playhead().ms > {to + 250}")
             c.run("() => P.pause()")
-        check("...and the page is told as each is passed", s.pg.evaluate("() => MARKS") == [12000, 20000], str(s.pg.evaluate("() => MARKS")))
+        check("...and the page is told as each is passed", s.pg.evaluate("() => MARKS") == [12000, 20000], str(s.pg.evaluate("() => [MARKS, FRAMES.filter((v, i) => i < 6 || v[0] > 120)]")))
         # the whole screen and back
         c.hold(.4)
         was = c.run("() => [r(L), r(E)]")
