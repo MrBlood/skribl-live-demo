@@ -83344,3 +83344,15 @@ PAD AND FLIP: Flip's alone, but for the zoom's size, which both ask for only onc
 CHECKED. `verify_laidonce` 7, new: each canvas the size of the page is made once, on a new Flip and on one that comes back in another shape, in the shape it is laid out in; the strip once; nothing is laid on an empty page; the grid is made as it is turned on, over the page as it is then, and goes on with it. Red on the one that was live (each canvas twice, 1,632 dots wide and then 1,414). Eight breaks, each red.
 
 LEFT, and small: compiling flip.js itself, which is a fifth of its start.
+
+## After v331 -- The night goes with the whole screen, and words held half way land as far as they had got (Jan 2, 3:30 to 3:50 AM; two faults of the evening's that were live; found making the lamp)
+
+WHAT SOMEBODY SAW, where a drawing's words come by evening and the whole screen was given back in the three seconds the night takes to come: a patch of night stayed behind the post, and its player's own line stood dark on it, not to be read. AND where the words were held half way through being written, and the name touched there and back: the rest of them were all there for a tenth of a second as they landed.
+
+HOW IT IS. What is beyond the paper was taken away only when nothing was on its way (`signedname.js` `again`), and the whole screen can go while something is. What a flight is made for is kept with it now (`wide`, in `lifter`), and as it lands it is asked whether that is where it still is: if not, it is made again for the paper in the page, and the night behind it goes. And the evening writes to where the words had got (`o.wrote`), and not to their end.
+
+THE OTHER WAYS have nothing beyond the paper, and were asked the same two things: right already.
+
+AND ONE ROW RED ON MAIN after #1689 (53278844967, 29 of 30 green), the check's own: `verify_takeback` 5, a mouse that slides off Redo. It was timed by the clock on the wall: with four lines taken back there were four to come, and on a busy runner all of them had before the mouse was off it. Made to happen with half a second's delay, number for number ([12, 12, 16, 16, 0]). With eight taken back it was red again here, the box busy; so it goes by the page's own clock now, as the row above it does, and is the same with the machine kept busy.
+
+CHECKED. `verify_ways` 6 and 8, a row more each, both red on the one that was live.

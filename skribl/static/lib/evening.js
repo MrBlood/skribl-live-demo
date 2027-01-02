@@ -114,7 +114,7 @@
     return { all: [pic, out, ink].concat(at || []), empty: false,
       put: function (s) {
         var w1 = part(s, WRITES, 1), t = from + (to - from) * w1;
-        if (w1 > 0 && t > wrote) { i.setTransform(z, 0, 0, z, 0, -V * z); W.paint(i, L, wrote, s >= 1 ? Infinity : t, V, seen); wrote = t; }
+        if (w1 > 0 && t > wrote) { i.setTransform(z, 0, 0, z, 0, -V * z); W.paint(i, L, wrote, s >= 1 ? o.wrote : t, V, seen); wrote = t; }      // (to where they had got, held half way: the rest of them were there for a moment as it landed)
         // (Going back they are not unwritten: they go out as the sky does.)
         seenBy = s < last ? Math.min(seenBy, smooth(part(s, WRITES - 0.1, 0.98))) : Math.min(1, seenBy + (s - last) * 6);
         last = s;
