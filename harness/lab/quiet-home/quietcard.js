@@ -21,9 +21,12 @@
       if (M) M.hidden = el.classList.contains('is-silent');
     }
     tell();
+    var had = doc.activeElement;
     el._quiet = O.wear(box, bar, UNDER ? { pages: function () { return me.parts && me.parts().pages; } } : { canvas: function () { var c = el.querySelector('.skribl-inline-canvas'); return c && !c.hidden ? c : null; },
       photo: function () { var p = me.parts && me.parts().page; return !!(p && p.photo); }, pages: function () { return me.parts && me.parts().pages; } });
     if (!el._quiet) return;
+    // (The whole screen hands the keys to its Play as it opens. A card takes them from nobody: on an iPhone it stood there with a ring round it.)
+    if (doc.activeElement !== had) { if (had && had !== doc.body) had.focus({ preventScroll: true }); else doc.activeElement.blur(); }
     var foot = bar.querySelector('.own-foot'), full = make('button', 'qc-full', foot, 'Full screen');
     full.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="own-gap" d="M4.500 9V5.500a1 1 0 0 1 1-1H9M15 4.500h3.500a1 1 0 0 1 1 1V9M19.500 15v3.500a1 1 0 0 1-1 1H15M9 19.500H5.500a1 1 0 0 1-1-1V15"/><path d="M4.500 9V5.500a1 1 0 0 1 1-1H9M15 4.500h3.500a1 1 0 0 1 1 1V9M19.500 15v3.500a1 1 0 0 1-1 1H15M9 19.500H5.500a1 1 0 0 1-1-1V15"/></svg>';
     full.addEventListener('click', function (e) { e.stopPropagation(); F.click(); });

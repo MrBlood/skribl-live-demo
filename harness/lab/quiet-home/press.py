@@ -23,6 +23,7 @@ with sync_playwright() as pw:
         tap(r[0] + r[2] * .5, off + r[1] + r[3] * .3); f.wait_for_function(f"() => {E}.classList.contains('is-playing')", timeout=15000); pg.wait_for_timeout(1400); f.evaluate(f"() => {{ const p = {E}._skriblInline; p.seek(p.state().totalMs * .5); p.play(); }}"); pg.wait_for_timeout(500)
         if DEV == "desk": pg.mouse.move(3, 400); pg.wait_for_timeout(400)
         shot(); h1 = f.evaluate(tall)
+        row(f.evaluate("() => { const a = document.activeElement; return !a || a === document.body || !a.closest('.own-foot'); }"), f"{w}: nothing on it is picked by itself")
         L = f.evaluate(f"() => {{ const c = {E}.closest('.post-card'), l = [...c.querySelectorAll('.own-line, .skribl-inline-scrub')].find((e) => e.getClientRects().length && e.getBoundingClientRect().height); if (!l) return null; const q = l.getBoundingClientRect(), r = {E}.getBoundingClientRect(), ok = (x, y) => {{ const e = document.elementFromPoint(x, y); return !!e && (e === l || l.contains(e)); }}; return [.2, .5, .8].map((u) => {{ let n = 0; for (let y = q.top - 40; y < q.bottom + 40; y++) n += ok(q.left + q.width * u, y); return n; }}).concat(Math.round(q.width), Math.round(r.bottom)); }}")
         row(L and min(L[:3]) >= (44 if w != "on" else 30), f"{w}: a finger has room on the line", json.dumps(L)); row((h1 - h0 > 60) if w == "now" else (40 <= h1 - h0 <= 56) if w == "under" else abs(h1 - h0) < 1, f"{w}: how much the card grows as it is pressed", f"{h1 - h0:.0f}px")
         if w != "now":
