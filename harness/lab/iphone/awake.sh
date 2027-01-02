@@ -17,7 +17,7 @@ echo "built after ${SECONDS}s"; wait $BOOT; [ -s /tmp/seat.js ] || { echo "NOBOD
 cat /tmp/seat.js ../awake/say.js > /tmp/lab/say.js
 LINK=$(python3 -c "import json; s=json.loads(open('/tmp/seat.js').read()[len('window.SEAT = '):-2]); print('/s/'+s['links']['mira'])"); COOKIE=$(python3 -c "import json; s=json.loads(open('/tmp/seat.js').read()[len('window.SEAT = '):-2]); print(s['name']+'='+s['value'])")
 T=-only-testing:LabUITests/Awake
-TEST_RUNNER_LAB_COOKIE="$COOKIE" TEST_RUNNER_LAB_LINK="$LINK" TEST_RUNNER_LAB_OUT=/tmp/lab TEST_RUNNER_LAB_SITE=http://localhost:5001 TEST_RUNNER_LAB_SCRIPT=/tmp/lab/say.js xcodebuild test-without-building -project Lab.xcodeproj -scheme Lab -destination "id=$UDID" -derivedDataPath /tmp/dd $T/test1Link $T/test2Alone $T/test3Home > /tmp/test.txt 2>&1; echo "tested after ${SECONDS}s"
+TEST_RUNNER_LAB_COOKIE="$COOKIE" TEST_RUNNER_LAB_LINK="$LINK" TEST_RUNNER_LAB_OUT=/tmp/lab TEST_RUNNER_LAB_SITE=http://localhost:5001 TEST_RUNNER_LAB_SCRIPT=/tmp/lab/say.js xcodebuild test-without-building -project Lab.xcodeproj -scheme Lab -destination "id=$UDID" -derivedDataPath /tmp/dd $T/test1Link $T/test2Alone $T/test3Home $T/test4Again > /tmp/test.txt 2>&1; echo "tested after ${SECONDS}s"
 kill $SERVE
 grep -E "error:|Test Case.*(passed|failed)" /tmp/test.txt | cut -c1-300 | head -30
 echo "===== SAID"; cut -c1-1200 /tmp/lab/said.txt; echo "===== SERVER"; grep -E '" (4|5)[0-9][0-9] ' /tmp/lab-server.log | sort | uniq -c | head -20

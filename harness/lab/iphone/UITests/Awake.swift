@@ -42,6 +42,12 @@ final class Awake: XCTestCase {
     open(link + "?alone", "play"); rest(2); var s = says(); expect(last(s, "no"), "asked with nobody's touch: \(s.log)")
     press("play"); s = until("its yes", 12) { self.last($0, "yes") }; expect(last(s, "yes"), "and then Play: \(s.log)")
   }
+  /// Given once: and asked again six seconds on, by nobody's finger.
+  func test4Again() {
+    open(link + "?again", "play"); press("play"); var s = until("its yes", 12) { $0.log.contains { $0.contains(" yes") } }; tell("once given: \(s.log)")
+    s = until("its own asking", 25) { $0.log.contains { $0.contains("BY ITSELF") } }; rest(3); s = says(); let i = s.log.lastIndex { $0.contains("BY ITSELF") } ?? 0
+    expect(s.log[i...].contains { $0.contains(" yes") }, "asked again by itself: \(s.log)")
+  }
   /// Home: a card's drawing played where it stands; then its own page, opened by a tap, where it plays by itself.
   func test3Home() {
     open("/?feed=everyone", "drawing"); press("drawing"); var s = until("its yes", 20) { $0.log.contains { $0.contains(" yes") || $0.contains(" no") } }; expect(last(s, "yes"), "Home, the drawing pressed: \(s.log), \(s.plays)")
