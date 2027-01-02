@@ -27,6 +27,7 @@ import re
 import sys
 import tempfile
 import threading
+import time
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "harness")]
@@ -167,7 +168,13 @@ def drawing(words=True, to="all"):
 
 
 def post(who, **kw):
-    a = Asks(who).ask("/posts", {"words": "One of mine.", "payload": drawing(**kw)}).get_json()
+    # ONE WRITER AT A TIME, WHERE THE DATABASE IS A FILE. Beside a page that is open and counting its own play in this very moment, SQLite refuses whoever writes second, at once ("resting"): nobody's fault, and
+    # nothing PostgreSQL does, which Blooby is on. So the file is asked again, and PostgreSQL never. (Main, Jan 2, once; made to happen, 14 posts refused of 60 beside a play and a page.)
+    for _ in range(20):
+        a = Asks(who).ask("/posts", {"words": "One of mine.", "payload": drawing(**kw)}).get_json()
+        if OWN.engine != "sqlite" or (a or {}).get("error") != "resting":
+            break
+        time.sleep(.1)
     assert a and a.get("ok"), a
     return a
 
