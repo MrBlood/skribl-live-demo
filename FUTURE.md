@@ -3251,6 +3251,18 @@ Later, when it's calm
     leave it out as it hands a drawing over (the same paper's blank is the same
     string every time, so a few it has looked at once would know nearly all), and
     what is kept would stay as it is.
+    THE FIRST LOOK AT A POST, WHICH IS WHAT A SHARED LINK OPENS (found Jan 2; nothing
+    built): its page paints nothing until every file before one of its own has come and
+    run, since `postfit.js` measures the drawing's room before the first paint
+    (`blocking="render"`, on purpose: a drawing is never seen at two sizes) and has to
+    wait its turn behind them all. Measured on this box, a processor slowed 4x, three
+    opens each, as it is and with that one word taken out: a weak line (200 KB a second,
+    300 ms there and back), nothing kept yet, 2.9 to 3.0 s and 1.2; a good one (1.2 MB,
+    60 ms) 1.0 to 1.1 and 0.6 to 0.8; a good one with the files kept, 0.5 to 0.6 and 0.4
+    to 0.5. THE MEND, as the Pad's pen has it (`_skribl_early_pen.html`): the few lines
+    that measure, in the page itself, right after the drawing; so it shows as soon as it
+    is here and still never at two sizes. First on this list, for it is the first thing
+    anybody new to Blooby ever sees.
 34. X6 Blooby peeking from the empty places. GROWN INTO SIX MOMENTS, Dec 30,
     each the owner's Yes on "Where Blooby turns up"
     (https://claude.ai/artifact/U3qffSjvhAxGS4xF6KYBGE; DECISIONS.md, by that
