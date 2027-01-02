@@ -1062,7 +1062,7 @@ def _():
         press()
         rests()
         one_left, keys = said(), [kept(p)[1] for p in pids]
-        check("one that can't be moved stays where it is, and is said; the rest are kept once, and the room they left is given back", one_left == ["1 song stayed where it was", "It plays as it did. The rest are kept once, and the room they left is given back.", "Try again"] and all(keys) and {"tidy": True, "before": None} in asked and kept(bad)[1] == [] and play(bad).status_code == 200, json.dumps([one_left, keys, asked]))
+        check("one that can't be moved stays where it is, and is said; the rest are kept once, and the room they left is given back", one_left == ["1 song stayed where it was", "It plays as it did. The rest are kept once" + (", and the room they left is given back." if PG else "."), "Try again"] and all(keys) and {"tidy": True, "before": None} in asked and kept(bad)[1] == [] and play(bad).status_code == 200, json.dumps([one_left, keys, asked]))
         # THE SAME ONE, AND ROOM THAT WAS LEFT BY OTHERS MEANWHILE (moved as they were played): a page opened afresh has moved nothing itself, and gives it back all the same.
         for i in range(4):
             from_before(wav(f"meanwhile {i}", 1_000_000))
@@ -1083,7 +1083,7 @@ def _():
         twice = Asks(owner).post("/running/songs", {"tidy": True})      # (pressed in another tab too: there is nothing to give, and nothing is written again)
         s.pg.reload()
         after = said()
-        check("where every one of them can, every song is kept once, and the line is gone for good", done == ["Every song is kept once", "The room the copies took is given back.", None] and after == [None] * 3 and all(kept(p)[1] for p in more) and twice == {"ok": True, "written": 0, "before": 0, "left": 0, "more": False, "waits": False, "still": 0}, json.dumps([done, after, twice]))
+        check("where every one of them can, every song is kept once, and the line is gone for good", done == ["Every song is kept once", "The room the copies took is " + ("given back." if PG else "there for new drawings."), None] and after == [None] * 3 and all(kept(p)[1] for p in more) and twice == {"ok": True, "written": 0, "before": 0, "left": 0, "more": False, "waits": False, "still": 0}, json.dumps([done, after, twice]))
         mb = [float(re.fullmatch(r"The database holds ([\d.]+) MB", x[0]).group(1)) for x in (was, now)]
         check("...and the card's own numbers are written again without leaving the page, the big one lower", mb[1] < mb[0] if PG else mb[1] > 0, json.dumps([was, now]))
         # AND THE ROOM, LATER: stopped as it was given back, or the last of the songs moved by plays: the same line is there for as long as there is enough of it to be worth it.
@@ -1110,6 +1110,31 @@ def _():
             check("where there is room left to give back and no song to move, the line is there for that alone; it says how far it has come; stopped, it can be pressed again, and it begins at the beginning; done, it is said, and the line is gone; and a little room is nobody's business",
                   quiet == [None] * 3 and there[0] == "Room to give back" and there[1].endswith(" that no drawing needs any longer.") and there[2] == "Give it back" and "Giving back the room no drawing needs, 25%" in as_it_went and half == ["Some room is still to give back", "What was done stays done. Nothing is lost.", "Give it back"]
                   and freed == ["The room is given back", "No drawing needed it any longer.", None] and asked[1] == {"tidy": True, "before": 40} and asked[2] == {"tidy": True, "before": None} and said() == [None] * 3, json.dumps([quiet, there, as_it_went, half, freed, asked, said()]))
+            # A SMALL SITE'S: too little of it to be worth the trouble, so nothing is written again, and it is not said to be given back. The database keeps it, and new drawings fill it.
+            running.SPARE = enough
+            [from_before(wav(f"a small site {i}", 1_000_000)) for i in range(2)]
+            s.pg.reload()
+            press()
+            rests()
+            small = said()
+            # AND WHERE SOMEBODY HAS HAD THE DATABASE OPEN SINCE BEFORE, it can't be had just then: that is what it says, and the button stays.
+            running.SPARE = 3_000_000
+            [from_before(wav(f"had open {i}", 1_000_000)) for i in range(4)]
+            with OWN.connect() as c:
+                c.execute("begin")
+                c.execute("select txid_current()").fetchone()
+                moved_all()
+                s.pg.reload()
+                press()
+                rests()
+                in_use = said()
+                c.execute("rollback")
+            press()
+            rests()
+            with app.test_request_context("/", base_url=BASE):
+                quarter = [running.spare([{"what": "empty", "bytes": 21_000_000}, {"what": "drawings", "bytes": d}]) for d in (40_000_000, 100_000_000)]
+            check("a little room is said to be there for new drawings, not given back; what can't be had just then is said, and its button stays until it is; and a quarter of a big table is what a table in use always has", small == ["Every song is kept once", "The room the copies took is there for new drawings.", None]
+                  and in_use == ["Some room is still to give back", "The database had it in use just now. Nothing is lost: try again later.", "Give it back"] and said() == ["The room is given back", "No drawing needed it any longer.", None] and quarter == [21_000_000, 0], json.dumps([small, in_use, said(), quarter]))
         else:
             check("SQLite's empty room is anybody's, a song's too: there is nothing to give back, and no line for it", quiet == there == [None] * 3, json.dumps([quiet, there]))
         s.close()
@@ -1119,6 +1144,7 @@ def _():
 
 @part(15)
 def _():
+    import skribl.room as room
     from skribl import give_room_back
     if not PG:
         with app.test_request_context("/", base_url=BASE):
@@ -1188,7 +1214,7 @@ def _():
     [t.join(10) for t in ts]
     now, gone = table(), letters()
     check("the room the songs left is given back to the disk: what the drawings take is within a quarter of what they hold, and it had been twice that", now < was - .7 * empty and empty > 4_000_000, json.dumps([was, now, empty]))
-    check("...a few at a time, each asked from where the last left off, until there is no more", len(said) > 2 and all(x["written"] >= 1 for x in said) and [x["left"] for x in said] == sorted((x["left"] for x in said), reverse=True) and said[-1]["left"] == 0 and len(before) / 3 < sum(x["written"] for x in said) <= len(before) and alone["written"] == 1 and alone["more"], json.dumps([len(said), said[0], said[-1], alone, len(before)]))
+    check("...a few at a time, each asked from where the last left off, until there is no more", len(said) > 2 and all(x["written"] >= 1 for x in said) and [x["left"] for x in said] == sorted((x["left"] for x in said), reverse=True) and said[-1]["left"] == 0 and all(x["left"] == len(before) - sum(y["written"] for y in said[:k + 1]) for k, x in enumerate(said[:-1])) and len(before) / 3 < sum(x["written"] for x in said) <= len(before) and alone["written"] == 1 and alone["more"], json.dumps([len(said), said[0], said[-1], alone, len(before)]))
     check("...EVERY DRAWING THE SAME TO THE LETTER, and all else of each", gone == before, json.dumps([len(gone), [k for k in before if gone.get(k) != before[k]][:4]]))
     check("...and nobody made to wait: somebody reading, somebody saving, never for a third of a second; one in somebody's hands is left to them, and not waited for; and the table was never written anew, which shuts everybody out", max(waits_) < .33 and len(waits_) > 40 and node() == file_ and passed[:2] == [1, True] and passed[2] < 1, json.dumps([round(max(waits_), 3), len(waits_), node() == file_, passed, round(took, 1)]))
     check("...and whoever has that connection next is as patient as ever", patience == "0", patience)
@@ -1197,11 +1223,112 @@ def _():
         from_before(wav(f"in one go {i % 2}", 300_000 if i % 4 == 0 else 2_000), words=f"one go {i}")
     moved_all()
     full = table()
+    kept_, swept = [], []
+    tells = lambda conn, cur, sql, *_: swept.append(sql) if "VACUUM" in sql else None      # noqa: E731
     with app.test_request_context("/", base_url=BASE):
-        once = give_room_back(seconds=60, commit=db.session.commit)
+        sa.event.listen(db.engine, "before_cursor_execute", tells)
+        once = give_room_back(seconds=60, commit=lambda: (kept_.append(1), db.session.commit()))
+        sa.event.remove(db.engine, "before_cursor_execute", tells)
     with app.app_context():
         still = next((p["bytes"] for p in room_taken() if p["what"] == "empty"), 0)
-    check("...and in one go the same, and no further than it helps", not once["more"] and once["written"] <= len(before) + 60 and table() < full - 3_000_000 and still < .25 * table(), json.dumps([once, full, table(), still]))
+    full_then, went_to = full, table()
+    check("...each of them kept before the next, or whoever saves one would wait for all; and every sweep takes the dead pieces' names out too, or the end of the file is often not cut off", len(kept_) > once["written"] and len(swept) > 2 and all("INDEX_CLEANUP ON" in q for q in swept), json.dumps([len(kept_), once["written"], swept[:2], len(swept)]))
+    # ONE IN SOMEBODY'S HANDS FOR A MOMENT (a play counting itself) AS ITS TURN COMES, and it is the last in the file: passed over, it would hold all the room under it. It is come back to.
+    for i in range(12):
+        from_before(wav(f"under it {i}", 500_000), words=f"under {i}")
+    last = planted(wav("the last one", 2_000), lambda p: p.update(kept={"as": noise(700_000, 99)}, music=None) or p["frames"][0].update(music=None))
+    moved_all()
+    last_id = one("select id from skribl_posts where public_id = ?", p=sid_of(last))[0]
+    came, got_it, over = threading.Event(), threading.Event(), threading.Event()
+
+    def a_play():
+        with app.app_context():
+            db.session.execute(sa.select(SkriblPost.id).where(SkriblPost.id == last_id).with_for_update(key_share=True)).all()
+            got_it.set()
+            came.wait(20)
+            over.wait(.1)
+            db.session.rollback()
+    its_turn = lambda conn, cur, sql, params, *_: came.set() if "SKIP LOCKED" in sql and last_id in (params.values() if isinstance(params, dict) else params) else None      # noqa: E731
+    t = threading.Thread(target=a_play)
+    t.start()
+    got_it.wait(5)
+    full = table()
+    with app.test_request_context("/", base_url=BASE):
+        sa.event.listen(db.engine, "after_cursor_execute", its_turn)
+        give_room_back(seconds=60, commit=db.session.commit)
+        sa.event.remove(db.engine, "after_cursor_execute", its_turn)
+    t.join(10)
+    check("one in somebody's hands for a moment as its turn comes is come back to, or it would hold all the room under it", came.is_set() and table() < full - 4_000_000, json.dumps([full, table()]))
+    # NOTHING TO GIVE: nothing is written, or the table would be the larger for it.
+    spare_, room._spare = room._spare, lambda _s: (500_000, 11_000_000)
+    size = table()
+    with app.test_request_context("/", base_url=BASE):
+        none = give_room_back(seconds=60, commit=db.session.commit)
+        then_size = table()
+        it = iter([(1_000_000, 11_000_000)] + [(0, 11_000_000)] * 400)
+        room._spare = lambda _s: next(it)
+        less = give_room_back(seconds=60, commit=db.session.commit)
+    room._spare = spare_
+    # SOMETHING ELSE HAS THE TABLE'S CARE (somebody's own VACUUM, an index being made): nothing let go of would be room, so nothing is written, and it is said.
+    with OWN.connect() as c:
+        c.execute("begin")
+        c.execute("lock table skribl_posts in share update exclusive mode")
+        t0 = time.monotonic()
+        with app.test_request_context("/", base_url=BASE):
+            shut = give_room_back(seconds=60, commit=db.session.commit)
+        shut_for = time.monotonic() - t0
+        c.execute("rollback")
+    check("...and as soon as it is as near as it comes, it is done: the rest stay where they are", 0 < less["written"] < len(rows("select 1 from skribl_posts")) - 20 and not less["more"] and less["left"] == 0, json.dumps([less, len(rows("select 1 from skribl_posts"))]))
+    check("where there is nothing to give, nothing is written again; and where something else has the table in its care, it gives way after its five seconds, writes nothing and says so", none == {"written": 0, "before": 0, "left": 0, "more": False, "waits": False} and then_size <= size and shut == dict(none, waits=True) and 4 < shut_for < 9, json.dumps([none, size, then_size, shut, round(shut_for, 1)]))
+    # A HOST'S OWN PATIENCE, set as each of its connections is made, is what it was; and one connection is all that asking for the songs' table takes.
+    def patient(c, _):
+        cur = c.cursor()
+        cur.execute("set lock_timeout = '3s'")
+        cur.close()
+        c.commit()
+    with app.app_context():
+        sa.event.listen(db.engine, "connect", patient)
+        db.engine.dispose()
+        room._sweep()
+        cs = [db.engine.connect() for _ in range(3)]
+        has = {c.execute(sa.text("show lock_timeout")).scalar() for c in cs}
+        [c.close() for c in cs]
+        sa.event.remove(db.engine, "connect", patient)
+        db.engine.dispose()
+        from sqlalchemy.orm import Session
+        tiny = sa.create_engine(db.engine.url, pool_size=1, max_overflow=0, pool_timeout=1)
+        with Session(tiny) as only:
+            only.execute(sa.text("select 1"))
+            was_, storage._session = storage._session, lambda: only
+            t0 = time.monotonic()
+            try:
+                there = storage.songs_ready()
+            finally:
+                storage._session = was_
+            asked_for = time.monotonic() - t0
+        tiny.dispose()
+    check("a host's own patience is what it was on every connection it has; and one that has a single connection is told at once that the songs' table is there", has == {"3s"} and there is True and asked_for < .8, json.dumps([sorted(has), there, round(asked_for, 2)]))
+    # WHAT A PLAY LEARNS OF AN OLDER DRAWING waits for nobody, and spoils nothing of what else the request has done.
+    held, let_go = threading.Event(), threading.Event()
+    top = last_id
+    t = threading.Thread(target=holds)
+    t.start()
+    held.wait(5)
+    with app.test_request_context("/", base_url=BASE):
+        post = db.session.get(SkriblPost, last_id)
+        db.session.execute(sa.text("create temp table noted (n int) on commit preserve rows"))
+        db.session.execute(sa.text("insert into noted values (7)"))
+        t0 = time.monotonic()
+        wrote_ = storage.learned(post, {"title": post.title})
+        quick = time.monotonic() - t0
+        kept_too = db.session.execute(sa.text("select n from noted")).scalar()
+        as_ever = db.session.execute(sa.text("show lock_timeout")).scalar()
+        let_go.set()
+        t.join(10)
+        then_ = storage.learned(post, {"title": post.title})
+        db.session.rollback()
+    check("what a play learns of a drawing somebody has is left for another time, at once, and what else that request did stands; let go of, it is written", wrote_ is False and quick < .6 and kept_too == 7 and as_ever == "0" and then_ is True, json.dumps([wrote_, round(quick, 2), kept_too, as_ever, then_]))
+    check("...and in one go the same, and no further than it helps", once["written"] <= len(before) + 60 and not once["more"] and went_to < full_then - 3_000_000 and still < .25 * went_to, json.dumps([once, full_then, went_to, still, len(rows("select 1 from skribl_posts"))]))
     # SOMEBODY HAS HAD SOMETHING OPEN SINCE BEFORE THE SONGS WERE MOVED (a backup being taken): nothing let go of since is room yet, and every drawing written again would be more and not less.
     for i in range(10):
         from_before(wav(f"since before {i}", 900_000), words=f"since {i}")

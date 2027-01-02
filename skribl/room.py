@@ -59,18 +59,22 @@ def _sweep():
     where nothing is in it. It keeps nobody out. One of PostgreSQL's own at it gives way in a second; whatever else has it for five is left to it.
 
     INDEX_CLEANUP ON, or the end is often not cut off at all: where it finds only a few dead pieces, PostgreSQL leaves their names in the pages
-    for another time, and a page with a name in it is not empty. (Tried here, a table like live's: 397 MB, and 359 after all of it; with this, 138 to 149, four times in four.)"""
+    for another time, and a page with a name in it is not empty. (Tried here, a table like live's: 397 MB, and 359 after all of it; with this, 138 to 149, four times in four.)
+
+    Whether it was done: somebody's own VACUUM has the table, or an index is being made on it, and it is not."""
     engine = session().get_bind()
     engine = getattr(engine, "engine", engine)
     try:
         with engine.connect().execution_options(isolation_level="AUTOCOMMIT") as conn:
+            patient = conn.execute(sa.text("SHOW lock_timeout")).scalar()
             conn.execute(sa.text("SET lock_timeout = '5s'"))
             try:
                 conn.execute(sa.text("VACUUM (INDEX_CLEANUP ON) skribl_posts"))
             finally:
-                conn.execute(sa.text("RESET lock_timeout"))      # (or whoever is handed this connection next is refused in five seconds)
+                conn.execute(sa.text("SELECT set_config('lock_timeout', :was, false)"), {"was": patient})      # (as the host has it, or whoever is handed this connection next is refused in five seconds)
+        return True
     except sa.exc.DBAPIError:
-        pass
+        return False
 
 
 def _spare(s):
@@ -78,6 +82,11 @@ def _spare(s):
     whole = _whole(s)
     many, held = s.execute(sa.select(sa.func.count(), sa.func.coalesce(sa.func.sum(sa.func.pg_column_size(SkriblPost.payload_json)), 0))).one()
     return _empty(s, "postgresql", whole, int(held), int(many)), int(held)
+
+
+def _near(empty, held):
+    """As near as it comes: to go on would only move about what is at the front already, and where there was nothing to give, make the table larger."""
+    return empty * 12 < held
 
 
 def _whole(s):
@@ -100,11 +109,18 @@ def give_room_back(before=None, seconds=2.0, commit=None):
     Before the first, as it goes, and after each go, a plain VACUUM (_sweep).
 
     "waits": IT STOPPED, SINCE SOMEBODY HAS HAD SOMETHING OPEN ANYWHERE SINCE BEFORE (a
-    backup being taken, a hand on the database). For as long as that stands nothing let
+    hand on the database, a long look at it). For as long as that stands nothing let
     go of is room yet, and each drawing written again is more, not less: the table
     would grow by all of them, at every press (the cold read: 73 MB each time, until a
     small disk was full and people's posts were refused). So a go that leaves it larger
-    than it found it is the last; ask again another time.
+    than it found it is the last; and so is one whose VACUUM something else kept out,
+    since nothing would be room after it either. Ask again another time.
+
+    ONE THAT SOMEBODY HAS IN THAT MOMENT (a play counting itself, for a few hundredths
+    of a second) is not waited for, but it holds all that is empty under it: so it is
+    asked again before the go is over, a few times. And whoever plays one
+    while it is being written waits for that one, as for any save of it: two seconds,
+    where a drawing has eight megabytes in it and the processor is a tenth of one.
 
     NOT BY WRITING THE TABLE ANEW, which is one word (VACUUM FULL), and was how this
     did it until it was read cold (Jan 1). For as long as that runs nobody can see a
@@ -119,34 +135,50 @@ def give_room_back(before=None, seconds=2.0, commit=None):
     if s.get_bind().dialect.name != "postgresql":
         return {"written": 0, "before": before or 0, "left": 0, "more": False, "waits": False}
     began, written, since = time.monotonic(), 0, 0
+    nothing = {"written": 0, "before": before or 0, "left": 0, "more": False, "waits": False}
     if before is None and commit is not None:
         commit()
-        _sweep()
+        if not _sweep():
+            return dict(nothing, waits=True)
     empty, held = _spare(s)
-    began_at, waits = _whole(s), False
+    if _near(empty, held):
+        return nothing
+    began_at, waits, passed = _whole(s), False, []
     some = sa.select(SkriblPost.id, sa.func.pg_column_size(SkriblPost.payload_json)).order_by(SkriblPost.id.desc())
     rows = s.execute(some if before is None else some.where(SkriblPost.id < before)).all()
     enough = False
+
+    def again(i):
+        """Drawing `i` written again, and kept: whether it was."""
+        was = bool(s.execute(_AGAIN, {"i": i}).rowcount)
+        if commit is not None:
+            commit()
+        return was
     for i, size in rows:
         if written and (commit is None or time.monotonic() - began > seconds):
             break
         # NO MORE IS WRITTEN THAN AN EIGHTH OF THE ROOM THERE IS (a megabyte at the least, sixteen at the most) before what has been let go of
         # is made room again: a table fills from the front after each sweep, and past the room there is, at the end, which it then holds there.
         if since and since + (size or 0) > min(16_000_000, max(1_000_000, empty // 8)):
-            _sweep()
-            since, (empty, held), waits = 0, _spare(s), _whole(s) > began_at + 1_000_000
+            done = _sweep()
+            since, (empty, held), waits = 0, _spare(s), not done or _whole(s) > began_at + 1_000_000
             commit()
-            if waits or empty * 12 < held:      # (...or as near as it comes: to go on would only move about what is at the front already)
+            if waits or _near(empty, held):
                 enough = True
                 break
-        s.execute(_AGAIN, {"i": i})
-        if commit is not None:
-            commit()
+        if not again(i):
+            passed.append(i)
         written, before, since = written + 1, i, since + (size or 0)
     if commit is not None:
+        if passed and not waits:      # (what has been let go of is room again first, or these would be put at the very end, and hold it there)
+            _sweep()
+        for _ in range(8):
+            if not passed:
+                break
+            time.sleep(.05)
+            passed = [i for i in passed if not again(i)]
         commit()
-        _sweep()
-        waits = waits or _whole(s) > began_at + 1_000_000
+        waits = waits or not _sweep() or _whole(s) > began_at + 1_000_000
         commit()
     left = 0 if enough or waits else len(rows) - written
     return {"written": written, "before": before or 0, "left": left, "more": left > 0, "waits": waits}

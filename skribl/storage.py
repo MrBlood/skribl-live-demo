@@ -492,7 +492,7 @@ def songs_ready():
     try:
         hit = _songs_ready.get(engine)
         if hit is None:
-            hit = _sa.inspect(engine).has_table(SkriblSong.__tablename__)
+            hit = _sa.inspect(_session().connection()).has_table(SkriblSong.__tablename__)      # (by the connection this has: a second is one a host may not have to give)
             if hit:
                 _songs_ready[engine] = hit
     except Exception:    # noqa: BLE001 -- a database that can't say is one that has not
