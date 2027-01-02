@@ -83198,7 +83198,13 @@ ITS LAST WORD, 7:17 PM: seven more, none of which loses anything, and six of the
 - A host's own patience with a lock is put back as the host had it; and to ask whether the songs' table is there takes no second connection, which a host may not have (every play of such a host's would have waited twenty seconds).
 - LEFT, AND SAID: whoever plays a drawing in the moment it is being written again waits for that one. Two seconds, where it has eight megabytes in it and the processor is a tenth of one, and once in the life of a site.
 Sixteen breaks, each red; seven of them the reader's own, which nothing had noticed (each drawing not kept before the next, the dead names left in, never near enough, how many are left wrong by one, the page never told what is still to give, a quarter not asked, and what a play learns waiting for whoever has the drawing).
-WHAT WAS MENDED IN THAT LAST HOUR HAS BEEN READ BY NOBODY: a third reading comes before it goes in.
+WHAT WAS MENDED IN THAT LAST HOUR WAS THEN READ A THIRD TIME (8:27 to 9:27 PM): 1,400 changes and 1,000 plays with everybody at a few drawings, the songs' button and the room asked for three at a time, both servers killed at a dozen moments, and every song, drawing and change as it was. Three things, none of which loses anything, mended the same night (the reading whole, with its scripts, is `harness/lab/songs-coldread3` on `cal/lab-iphone-engine`).
+- A BUTTON THAT WOULD NEVER HAVE BEEN DONE, and said what wasn't so. One drawing larger than all the room under it goes to the end of the file again and holds that room there, so hundreds of drawings were written again at every press, and it said the database had it in use. That room is not asked for now; `room_taken()` says how much can go back (`"to_give"`), and the line stands for that alone; and where a good deal is left after three goes with nobody in the way, it says that is as much as it could give.
+- WITH SOMETHING OPEN SINCE BEFORE, EACH PRESS ADDED SIXTEEN MEGABYTES before it stopped. What a sweep had to leave is asked of PostgreSQL itself now (`_stuck`): where songs were just moved past somebody's open look nothing at all is written, and otherwise a megabyte.
+- A PLAY HELD TOO MUCH as it put a song back: 57 MB for one of eleven named twice, and 34 now (each form of it let go of as the next is made, and one named twice made once).
+- Nine breaks, each red; one was green at first, its row having too little room in it to tell.
+- And seven sentences that weren't so, in three documents and the page.
+WHAT WAS MENDED IN THIS HOUR HAS BEEN READ BY NOBODY EITHER: a fourth reading comes before it goes in, and another if that one finds something.
 
 LEARNED. "ONE WORD DOES IT" IS ASKED WHAT IT SHUTS WHILE IT DOES IT, on the processor it will run on and not on this box, where the same word took a second.
 
