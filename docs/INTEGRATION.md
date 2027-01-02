@@ -2960,8 +2960,10 @@ still plays. **Never go back past it, to a Skribl that has no such table, once t
 is a song in it**: a drawing whose song is there is silent in it, and a change saved
 there loses the song.
 
-**Drawings from before** have their song moved the first time somebody plays them;
-nothing about them changes. For the rest, on a page for whoever runs your site:
+**Drawings from before** have their song moved as somebody plays them; they look and
+sound as they did. (One posted before v321 may still have in it what its files said of
+themselves, a photo's place, a recording's name: that is taken out as its song is moved,
+as it is of anything posted since.) For the rest, on a page for whoever runs your site:
 
 ```python
 skribl.songs_inside()                          # 41: drawings that still have theirs inside
@@ -2973,19 +2975,24 @@ skribl.give_room_back(before=None, seconds=2.0, commit=db.session.commit)
                                                # ...and again from "before", until there is no "more"
 ```
 
-**Both of them rest as they go, so that a small disk never fills.** Whatever is moved in
+What is posted while the room is given back can stand at the end and hold the rest. So when
+there is no `"more"`, ask `room_taken()` what is still `"to_give"` (below), and where that is a good
+deal, begin once more from `None`: three times at the most, as Blooby's page does.
+
+**Both of them rest as they go, so as not to fill a small disk.** Whatever is moved in
 PostgreSQL goes into its log first (the WAL), on the same disk, and so does every page
-it is taken from: some two and a half times what moves. All at once, on a site of 360 MB and
-a disk of one gigabyte, that was "No space left on device", and the database stopped. So where
-160 MB of it stand since PostgreSQL's last checkpoint they stop, and say `"rests"`: ask again
-from the same place in ten seconds or so, and again, until it goes on. With PostgreSQL as it
-comes that is every five minutes, and such a site is done in twenty-five, nearly all of it
-resting; there is nothing to hold open meanwhile, and nobody notices. Have free what the
-songs take, each once, and some three hundred megabytes more. `log=` is that number in bytes:
-`log=float("inf")`, where you know that your disk has a gigabyte to spare, and it never rests. (It
-asks `pg_control_checkpoint()`, which anybody may unless your database says otherwise, and then
-it never rests either. If a replica or your backups are fed from that log, it is what they will be
-sent.) On SQLite there is no such log.
+it is taken from: some two and a half times what moves. All at once, on a site of 360 MB with
+every song its own and a disk of one gigabyte, that was "No space left on device", and the database
+stopped. So where PostgreSQL has written 160 MB since it last put everything away (its
+checkpoint) they stop, and say `"rests"`: ask again from the same place in ten seconds or so, and
+again, until it goes on. With PostgreSQL as it comes that is every five minutes, and such a site is
+done in twenty-five, nearly all of it resting; there is nothing to hold open meanwhile, and nobody
+notices. Have free what the songs take, each once, and some three hundred megabytes more. `log=` is
+that number in bytes: `log=float("inf")`, where you know that your disk has a gigabyte to spare,
+and it never rests. (It asks `pg_control_checkpoint()`, which anybody may unless your database says
+otherwise, and then it never rests either. If a replica or your backups are fed from that log, it is
+what they will be sent.) A play stops sooner, by itself: past 80 MB an older drawing plays and its
+song stays where it is, for another play or for the button. On SQLite there is no such log.
 
 Each is moved by itself and kept before the next (`commit`; without it one is moved
 and that is all), so nobody saving a drawing meanwhile waits for them all. One that
@@ -3000,18 +3007,24 @@ A database keeps the room it was given, so it is as large after as before, and l
 by the songs' own table: what the copies took is empty, and only drawings fill it
 (`room_taken()` says how much it is, as `"empty"`, and how much of that can go back,
 `"to_give"`: none where the largest drawing takes more than all of it, wherever that one
-stands, and nothing of what is empty among the rows of tiny drawings, under two thousand
-bytes, which others like them fill). `give_room_back()` gives it back to the disk, **a little at a time**: each drawing is written
+stands, none where it is over twelve megabytes, and nothing of what is empty among the rows of
+tiny drawings, under two thousand bytes, which others like them fill). `give_room_back()` gives it back to the disk, **a little at a time**: each drawing is written
 again as it is, by the database itself and the newest first, into the first empty
 room there is, and a plain `VACUUM` (`INDEX_CLEANUP ON`) cuts off the end that comes free.
 Nobody waits but whoever plays, changes or takes back that one drawing in the moment it
-is written (a tenth of a second; three, for one of ten megabytes on a tenth of a processor).
-It asks the same way the moving does, and a drawing is the same to the letter after it. Where
+is written (a tenth of a second; three, for one of ten megabytes on a tenth of a processor),
+and everybody for the moment in which the end is cut off: a tenth of a second, on such a server.
+It asks the same way the moving does, and a drawing is the same to the letter after it. None over
+twelve megabytes is written again: PostgreSQL has one in its hands five times over as it is, and a
+server with 256 MB was stopped for want of memory by one of 23; where you have such a drawing,
+what is empty stays, for new ones. Where
 `"waits"` is true it has stopped: somebody has had a transaction open since before (a
 backup), and until that is over nothing let go of is room; or a `VACUUM` of your own, or
 an index being made, has the table. It finds the first out after a megabyte, or one drawing
 where that is larger, and adds no more than that (sixteen, where one is opened as it
-goes). Ask again another time. The `VACUUM` wants a connection to itself, so end your own
+goes). Ask again another time. **It is for whoever owns the table**: where Skribl runs as a role
+that may read and write its tables and does not own them, PostgreSQL will not sweep for it, and it
+says `"waits"` at every asking and writes nothing; call it as the role that does. The `VACUUM` wants a connection to itself, so end your own
 transaction first (with a pool of one, it is the one you have let go of). PostgreSQL
 alone: what is empty in an SQLite file is anybody's. Never `VACUUM FULL` on
 `skribl_posts` with people on your site: nobody can read a drawing while it runs, and

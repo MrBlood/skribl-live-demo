@@ -7828,7 +7828,9 @@ Blooby, built").
     stand. IT RESTS NOW AND THEN, some minutes at a time, so as not to fill the disk the
     database is on with what is written of it, and says so ("Resting a few
     minutes, so as not to fill the disk. Leave this page open: it goes on by
-    itself."): twenty minutes in all, on a site like this one. Stopped halfway, what was moved stays moved, and it goes on. And where
+    itself."): twenty minutes in all, on a site like this one. Stopped halfway, what was moved stays moved, and it goes on. AND AT THE END IT SAYS WHAT
+    HAPPENED, and no more: "The room the copies took is given back.", or, where it was too little to be worth the trouble, "there for new drawings."
+    (A phone that goes dark stops its pages: it goes on when it is looked at again. On a computer it can be left open behind other things.) And where
     the room could not be given back just then, or plays had moved the last of
     them, the line stands for that alone ("Room to give back / 57 MB that no
     drawing needs any longer.", Give it back) for as long as there is enough of it

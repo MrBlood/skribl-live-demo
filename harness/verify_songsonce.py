@@ -1899,6 +1899,7 @@ def _():
          ("one left, all along", Told(TWELVE[:2], sweeps=[0] + [1] * 9).ask(), [["sweep", 2, 1, "sweep", *again_(7)], 2, 1, 0, "waits"]),
          ("one left all along, and as near as it comes", Told(TWELVE[:2], sweeps=[0] + [1] * 9, spare=[ROOM, (M, 300 * M, .4 * M)]).ask(), [["sweep", 2, 1, "sweep", *again_(7)], 2, 1, 0, ""]),
          ("one left, and a sweep takes two seconds", Told(TWELVE[:2], sweeps=[0] + [1] * 9, slow=2).ask(), [["sweep", 2, 1, "sweep", *again_(2)], 2, 1, 0, "waits"]),
+         ("one left, and a sweep takes six: three times all the same", Told(TWELVE[:2], sweeps=[0, 1, 1, 0], slow=6).ask(), [["sweep", 2, 1, "sweep", *again_(2)], 2, 1, 0, ""]),
          ("one left as it is as near as it comes", Told(TWELVE, sweeps=[0, 0, 1, 0], spare=[ROOM, (M, 300 * M, .4 * M)]).ask(), [["sweep", 12, 11, "sweep", "sweep", *again_(1)], 2, 11, 0, ""]),
          ("and not where there is more", Told(TWELVE, sweeps=[0, 1]).ask(seconds=0), [["sweep", 12, "sweep"], 1, 12, 11, "more"]))
     told("as near as it comes is asked at the start of a go, and again each time it is swept; and one too large for a small server to write again is a reason for none",
@@ -2007,13 +2008,24 @@ def _():
             db.session.rollback()
         if low < 400_000:
             break
+    # (from where it must be kept, and not from the checkpoint's own record, written after it: the two are a hundred bytes apart at rest, and all a busy minute writes where it is not)
+    put_by()
+    since = lambda of: int(one(f"select pg_current_wal_lsn() - {of} from pg_control_checkpoint()")[0])      # noqa: E731
+    for _ in range(40):
+        was_ = since("redo_lsn")
+        with app.test_request_context("/", base_url=BASE):
+            said_ = storage.log_standing()
+        if since("redo_lsn") == was_:      # (nobody wrote a word of it meanwhile)
+            break
+        time.sleep(.05)
+    from_redo = said_ == was_ != since("checkpoint_lsn")
     with app.test_request_context("/", base_url=BASE):      # (and where a database has been told otherwise, nothing rests, and the request it was asked in goes on)
         for q in ("create role songs_refused", "revoke execute on function pg_control_checkpoint() from public", "set local role songs_refused"):
             db.session.execute(sa.text(q))
         refused = [storage.log_standing(), storage.wants_rest(0), db.session.execute(sa.text("select 7")).scalar()]
         db.session.rollback()
     check("how much of its log PostgreSQL has still to put away is what it wrote since it last did, and anybody it lets in may ask; where it has been told to let nobody, nothing rests for it and nothing is spoilt",
-          low < 400_000 and high - low > 1_200_000 and plain >= high and refused == [0, False, 7], json.dumps([low, high, plain, refused]))
+          low < 400_000 and high - low > 1_200_000 and plain >= high and from_redo and refused == [0, False, 7], json.dumps([low, high, plain, refused, from_redo, said_, was_]))
 
     def rested(ask, done):
         """Asked until there is no more, its log let go of wherever it rests: [how many it did each time it was asked, and what it did when asked again with nothing let go of]."""
@@ -2120,8 +2132,25 @@ def _():
         db.session.execute(sa.text("delete from skribl_posts where public_id like 'tiny%'"))
         db.session.commit()
     check("what is empty among the rows of tiny drawings is said to be empty, as much as it is, and not that it can be given back; and none of them is written again for it", 6_300_000 < among.get("bytes", 0) < 7_600_000 and among["to_give"] == 0 and none == NOTHING, json.dumps([among, none]))
-    # WHAT IS LONG OF A DRAWING'S ROW, AND IS NOT THE DRAWING: what it shows, and its words, in hundreds of Chinese letters, are kept in pieces beside it too, and stood in the last page with
-    # all that was empty under them. They are written again with it, to the letter.
+    # WHAT IS LONG OF A DRAWING'S ROW, AND IS NOT THE DRAWING: what it shows, and its words, in hundreds of Chinese letters, are kept in pieces beside it too. They are counted as drawings', and
+    # not as room to give (all of it is full here: nothing is to be given, and nothing is written again for it)...
+    with app.test_request_context("/", base_url=BASE):
+        db.session.execute(sa.text("""insert into skribl_posts (public_id, title, payload_json, told, has_audio, delete_token_hash, created_at, visibility, views_total)
+            select 'told' || g, '', json_build_object('frames', '[]'::json, 'k', (select string_agg(md5(g::text || i::text), '') from generate_series(1, 320) i)),
+            (select string_agg(chr(19968 + (('x' || substr(md5(g::text || i::text || 'told'), 1, 6))::bit(24)::int % 8000)), '') from generate_series(1, 500) i), false, repeat('x', 64), now(), 'public', 0 from generate_series(1, 600) g"""))
+        db.session.commit()
+    with OWN.connect() as c:
+        c.execute("vacuum full skribl_posts")
+    with app.test_request_context("/", base_url=BASE):
+        words_ = [room._spare(db.session)[0], next((p["to_give"] for p in room_taken() if p["what"] == "empty"), 0)]
+        db.session.commit()
+        words_.append(give_room_back(seconds=60, commit=db.session.commit)["written"])
+        db.session.execute(sa.text("delete from skribl_posts where public_id like 'told%'"))
+        db.session.commit()
+    check("what is long of a drawing and is not the drawing is the drawing's all the same: where nothing is empty but for that, there is nothing to give, and none is written again", words_ == [0, 0, 0], json.dumps(words_))
+    # ...and stood in the last page, with all that was empty under them. They are written again with it, to the letter. (With no room anywhere in the table to begin with: they stood at the front of it at first, and this row was green with none of it.)
+    with OWN.connect() as c:
+        c.execute("vacuum full skribl_posts")
     for i in range(4):
         from_before(wav(f"under long words {i}", 900_000), words=f"under {i}")
     long_, rnd = large("the last, and long words", 60_000), random.Random(8)

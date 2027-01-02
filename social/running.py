@@ -288,7 +288,8 @@ def register(bp):
         page asks again until there is no more. THEN THE ROOM THEY LEFT IS GIVEN
         BACK, the same way ({"tidy": true, "before": ...}; skribl.give_room_back):
         a few drawings at a time, and nobody waits but whoever plays one in the
-        moment it is written. "rests" in an answer: it has stopped for some minutes, so as
+        moment it is written (and everybody for a tenth of a second, as what came free
+        is cut off). "rests" in an answer: it has stopped for some minutes, so as
         not to fill the disk, and the page asks again until it goes on. The
         admin's alone, as the page is."""
         if not origin_ok() or not token_ok():
