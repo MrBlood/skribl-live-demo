@@ -566,7 +566,7 @@
     var getPlayer = opts.player || function () { return null; };
     var getMeta = opts.meta || function () { return null; };
     function player() { return getPlayer(); }
-    var S = global.SkriblSmartFade, RL = global.SkriblReplayLine;
+    var RL = global.SkriblReplayLine;
     /* `.watch-full` is the frame every full screen's rules name
        (styles.css, `:is(.canvas-wrap, .watch-full)`): the link page's is
        .canvas-wrap, the editors' and these pages' .watch-full. */
@@ -665,32 +665,25 @@
       return !st || (st.state !== 'playing' && !(st.totalMs && st.elapsedMs >= st.totalMs))
         || !!bar.querySelector('[aria-expanded="true"]');
     } }) : null, fadePlaying = null;
-    /* ITS COLOURS FROM THE DRAWING (lib/smartfade.js), toned as the link
-       page's are: the same controls, the same words. */
-    var smart = S ? S.full(bar, {
+    /* IN THE DRAWING'S OWN INK, ON ITS OWN PAPER (the quiet player, lib/ownink.js, as every full screen):
+       it reads this band and presses it, so what each control does is still here and here only. */
+    var own = global.SkriblImmersive && global.SkriblImmersive.dress ? global.SkriblImmersive.dress(wrap, bar, {
+      exit: x, who: who,
       canvas: function () {
         var pl = player(), c = pl && pl.el && pl.el.querySelector('.skribl-inline-canvas');
         return c && !c.hidden ? c : null;
       },
-      contain: true,
-      on: wrap,
-      glass: '.player-btn:not(.primary), .rl-speed',
-      words: '.player-time > span, .rl-drawn, .rl-m, .rl-skip',
-      also: [x]   // the x in the top corner wears the band's glass (No dinge, the last four)
-    }) : null, smartWas = null;
+      photo: function () { var pl = player(), p = pl && pl.parts && pl.parts().page; return !!(p && p.photo); }
+    }) : null, ownWas = null;
 
     /* THE DRAWING'S GROUND TO THE SCREEN'S EDGES, as the link page paints
-       its frame: one picture, not a drawing in a box. The name in the corner
-       wears the glass for that ground. */
+       its frame: one picture, not a drawing in a box. */
     var groundWas;
     function ground(g) {
       if (g === groundWas) return;
       groundWas = g;
       wrap.style.backgroundColor = g || '';
-      var v = g && S ? S.ground(wrap) : null;
-      var light = !!v && 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2] >= 115;
-      who.classList.toggle('t-light', light);
-      who.classList.toggle('t-dark', !light);
+      if (own) own.read();
     }
 
     var on = false;
@@ -707,7 +700,7 @@
       attr(bPlay, 'aria-label', playing ? 'Pause' : 'Play');
       if (fade && fadePlaying !== playing) { fadePlaying = playing; fade.poke(); }
       /* A play, a pause or the end changes what lies under the band. */
-      if (smart && on && st && st.state !== smartWas) { smartWas = st.state; smart.read(); }
+      if (own && on && st && st.state !== ownWas) { ownWas = st.state; own.read(); }
 
       var loop = !!(pl && pl.looping());
       bLoop.classList.toggle('active', loop);
@@ -755,8 +748,9 @@
       on = !!want;
       bar.hidden = who.hidden = !on;
       if (fade) fade[on ? 'start' : 'stop']();
-      if (smart) { smartWas = null; smart[on ? 'start' : 'stop'](); }
-      if (on) { if (!raf && !tick) beat(); return; }
+      if (on) { if (!raf && !tick) beat(); }
+      if (own) { ownWas = null; own[on ? 'start' : 'stop'](); }
+      if (on) return;
       ground(null);
       if (raf) global.cancelAnimationFrame(raf);
       if (tick) global.clearTimeout(tick);

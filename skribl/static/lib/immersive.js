@@ -141,5 +141,42 @@
     };
   }
 
-  global.SkriblImmersive = { attach: attach };
+  /* WHAT STANDS ROUND A DRAWING THAT HAS THE WHOLE SCREEN (the quiet player, lib/ownink.js and ownink.css;
+   * the owner, Jan 1: "I like the quiet player."). Its files are named on this script's own tag (data-ink,
+   * data-ink-css) and come the first time a full screen is wanted, so no page's first open carries them.
+   * Until they are here the band is held back, for a second at most; and where they are not to be had it
+   * is there as it was before there was a quiet one, and does all it did.
+   *   dress(wrap, bar, { exit, who, canvas, photo }) -> { start, read, stop }      (stop says whether the focus was in it)
+   *   warm()   ask for the files now: somebody is about to */
+  var ME = doc.currentScript, NAMED = ME && ME.dataset || {}, coming = null;
+  function one(tag, src) {
+    return new Promise(function (ok, no) {
+      var e = doc.createElement(tag);
+      if (tag === 'link') { e.rel = 'stylesheet'; e.href = src; } else e.src = src;
+      e.onload = ok; e.onerror = no;
+      doc.head.appendChild(e);
+    });
+  }
+  function warm() {
+    if (!NAMED.ink) return Promise.reject();
+    return coming || (coming = Promise.all([one('link', NAMED.inkCss)].concat(NAMED.ink.split(' ').map(function (s) { return one('script', s); })))
+      .catch(function (e) { coming = null; throw e; }));
+  }
+  function dress(wrap, bar, o) {
+    var on = false, worn = null;
+    function back(h) { [bar, o.exit, o.who].forEach(function (e) { if (e) { e.style.opacity = h; e.style.transition = h && 'none'; } }); }      // (away at once, and it may glide back)
+    return {
+      start: function () {
+        on = true;
+        back('0');
+        var late = setTimeout(function () { late = 0; back(''); }, 1000);
+        function shown() { if (late) { clearTimeout(late); back(''); } }
+        warm().then(function () { if (on && late) worn = global.SkriblOwnInk.wear(wrap, bar, o); shown(); }).catch(shown);
+      },
+      read: function () { if (worn) worn.read(); },
+      stop: function () { var w = worn; on = false; worn = null; back(''); return !!(w && w.off()); }
+    };
+  }
+
+  global.SkriblImmersive = { attach: attach, dress: dress, warm: function () { warm().catch(function () { /* asked for again as it opens */ }); } };
 })(window);

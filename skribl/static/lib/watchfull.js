@@ -31,10 +31,9 @@
  *   SkriblWatchFull.attach({ wrap, button, carry, fit, playing, paused,
  *                            play, pause, resume, canvas, photo })  -> { isOn, close }
  *
- * THE BAND TAKES ITS COLOURS FROM THE DRAWING (lib/smartfade.js, the owner's
- * "A, smart fade and yes to all" for every full screen), as the link page's
- * does: `canvas()` is the editor's drawing, and `photo()` says when a photo
- * shows under it as a picture of its own, which keeps the scrim.
+ * IN THE DRAWING'S OWN INK, ON ITS OWN PAPER (the quiet player, lib/ownink.js,
+ * as every full screen): it reads this band and presses it. `canvas()` is the
+ * editor's drawing, and `photo()` says whether it is on a photo.
  */
 (function (global) {
   'use strict';
@@ -87,13 +86,7 @@
       awake: function () { return o.paused() || !!band.querySelector('[aria-expanded="true"]'); }
     }) : null;
 
-    var smart = global.SkriblSmartFade && o.canvas ? global.SkriblSmartFade.full(band, {
-      canvas: o.canvas,
-      photo: o.photo,
-      glass: '.player-btn:not(.primary), .rl-speed, .rl-repeat, .full-btn',
-      words: '.rl-drawn, .rl-m, .rl-skip',
-      also: [exit]   // the x in the top corner wears the band's glass (No dinge, the last four)
-    }) : null, was = null;
+    var own = o.canvas && global.SkriblImmersive.dress(wrap, band, { exit: exit, canvas: o.canvas, photo: o.photo }), was = null;
 
     function sync() {
       var running = o.playing() && !o.paused();
@@ -101,7 +94,7 @@
       play.setAttribute('aria-label', running ? 'Pause' : 'Play');
       if (fade) fade.poke();
       // A play, a pause or the end changes what lies under the band.
-      if (smart && running !== was) { was = running; smart.read(); }
+      if (own && running !== was) { was = running; own.read(); }
     }
 
     function onChange(on) {
@@ -132,7 +125,7 @@
         if (exit.parentNode) exit.parentNode.removeChild(exit);
       }
       o.fit(on);
-      if (smart) { was = null; smart[on ? 'start' : 'stop'](); }
+      if (own) { was = null; own[on ? 'start' : 'stop'](); }
       // A focused element that is moved, or removed, loses focus to <body>.
       if (had) o.button.focus({ preventScroll: true });
     }

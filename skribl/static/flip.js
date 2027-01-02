@@ -5736,7 +5736,8 @@ if(window.SkriblTapPause){
     wrap: document.querySelector('.flip-wrap'), button: b, carry: [line, row], fit: flipFullFit,
     playing: () => playing, paused: () => playPaused,
     play: () => { if(!playing) play(); }, pause: pausePlay, resume: resumePlay,
-    canvas: () => pad,   // the band's colours, read from the page; its photo is in it (drawBackdrop)
+    canvas: () => pad,   // what the whole screen's own ink is read off; its photo is in it (drawBackdrop)
+    photo: () => !!(frames[idx] && frames[idx].photo),
   });
 })();
 // The page at the size of the screen while full screen is up; fitPad comes
@@ -5819,14 +5820,24 @@ flipProgress.addEventListener('pointercancel',endFrameScrub);
    pauses (the same module's TAP_SLOP); mostly up and down is neither, so a
    stray swipe leaves the page alone. Until Dec 16 the drawing's width was the
    whole Flip, from the page on screen. */
+/* ITS LINE AND ITS SPEEDS, FOR A FULL SCREEN'S OWN (lib/ownink.js, the quiet player): what lib/replayline.js
+   leaves on the Pad's, said here for Flip, whose line is its pages. While the whole screen wears its own line
+   (`worn`), a drag on the page is that line's. */
+const flipLine = flipProgress._skScrub = { worn: null, o: {
+  points: () => [], pages: () => frames,
+  total: () => { const e = _flipEdges(); return e[e.length-1]; },
+  frac: () => _flipFrac(idx),
+  start: () => { scrubbingFrames = true; },
+  seek: f => scrubToPage(_flipPageAt(f)),
+  end: endFrameScrub
+} };
+document.getElementById('flipSpeeds')._skLine = { choice: () => flipRate, pick: setFlipRate, playMs: flipLine.o.total, rates: FLIP_RATES, fit: false };
 if(window.SkriblTapPause && window.SkriblTapPause.scratch){
   window.SkriblTapPause.scratch(pad, {
-    on: () => playing,
-    total: () => { const e = _flipEdges(); return e[e.length-1]; },
-    frac: () => _flipFrac(idx),
-    start: () => { scrubbingFrames = true; },
-    seek: f => scrubToPage(_flipPageAt(f)),
-    end: endFrameScrub
+    on: () => playing, total: flipLine.o.total, frac: flipLine.o.frac,
+    start: () => flipLine.worn ? flipLine.worn.hold() : flipLine.o.start(),
+    seek: (f, rt, e) => flipLine.worn ? flipLine.worn.moved(f, rt, e) : flipLine.o.seek(f),
+    end: () => flipLine.worn ? flipLine.worn.gone() : flipLine.o.end()
   });
 }
 function syncWatchSegs(){

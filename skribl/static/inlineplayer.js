@@ -2632,6 +2632,7 @@
       if (bar) {
         scrubUI = RL.scrub(bar, {
           points: function () { return (!flipFrames && timeline) || []; },
+          pages: function () { return flipFrames; },
           total: function () { return payload ? totalMs : info ? info.play : 0; },
           map: function () { return clockFn; },
           frac: frac, seek: scrubTo, start: scrubStart, end: scrubEnd,

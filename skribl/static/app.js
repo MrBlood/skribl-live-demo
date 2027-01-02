@@ -4172,7 +4172,7 @@ function showPlayerError(msg, canRetry) {
   let strokeComp = null; // wet/dry stroke compositor for low-opacity replay (flag-gated)
   let muted = false;
   let _fade = null;      // the controls stepping back in full screen (below)
-  let _smart = null, _smartWas = null;   // the band's colours read from the drawing (below)
+  let _own = null, _ownWas = null;   // what the whole screen wears (below)
   let barAt = 0;         // where the progress bar stands, 0 to 1 (setProgress)
   // lib/seekcache.js: copies of the canvas a seek starts from (see editorSeek).
   const seekCache = (!isFlip && timeline.length && window.SkriblSeekCache)
@@ -4189,7 +4189,7 @@ function showPlayerError(msg, canRetry) {
     if (_fade && !running) _fade.poke();
     // A play, a pause or the end changes what lies under the band.
     const now = running || queued;
-    if (_smart && now !== _smartWas) { _smartWas = now; _smart.read(); }
+    if (_own && now !== _ownWas) { _ownWas = now; _own.read(); }
   }
   function setProgress(frac) {
     barAt = frac;
@@ -4707,21 +4707,13 @@ function showPlayerError(msg, canRetry) {
     // after the full-screen A/B). The in-post player's rule (lib/fullbar.js).
     _fade = window.SkriblChromeFade && SkriblChromeFade.attach(canvasWrap, { tapWakes: true,
       awake: () => !(running || queued) && barAt < 1 || !!(_bar && _bar.querySelector('[aria-expanded="true"]')) });
-    // THE BAND TAKES ITS COLOURS FROM THE DRAWING (lib/smartfade.js, the
-    // owner's "A, smart fade and yes to all" for every full screen): a fade
-    // on the drawing only, in its own colours, and each control and word
-    // light or dark by what is under it. Over a photo, which this canvas
-    // does not hold, the band keeps its scrim.
-    _smart = _bar && window.SkriblSmartFade ? SkriblSmartFade.full(_bar, {
-      canvas: () => canvas,
-      photo: () => !!(photoBgImg && photoBgImg.src && photoBgImg.style.display !== 'none'),
-      glass: '.player-btn:not(.primary), .rl-speed',
-      words: '.player-time > span, .rl-drawn, .rl-m, .rl-skip',
-      also: [_fsExit]   // the x in the top corner wears the bar's glass (No dinge, the last four)
-    }) : null;
+    // IN THE DRAWING'S OWN INK, ON ITS OWN PAPER (the quiet player,
+    // lib/ownink.js, as every full screen): it reads this bar and presses it.
+    _own = _bar && SkriblImmersive.dress(canvasWrap, _bar, { exit: _fsExit, canvas: () => canvas, photo: () => !!photoBgImg.src && photoBgImg.style.display !== 'none' });
     // `on` from the module, which answers for both ways in: our wrapper as
     // the fullscreen element, or its pinned CSS state.
     const _syncFull = on => {
+      const a = document.activeElement, had = !on && (!a || a === document.body || canvasWrap.contains(a));   // (the focus goes back to the way in)
       fsFull = on;
       pFull.setAttribute('aria-pressed', '' + on);
       pFull.setAttribute('aria-label', on ? 'Leave full screen' : 'Full screen');
@@ -4736,7 +4728,8 @@ function showPlayerError(msg, canRetry) {
       }
       if (_fade) _fade[on ? 'start' : 'stop']();
       layoutPlayerCanvas();      // the box just changed shape
-      if (_smart) _smart[on ? 'start' : 'stop']();
+      if (_own) _own[on ? 'start' : 'stop']();
+      if (had) pFull.focus({ preventScroll: true });
     };
     const _full = SkriblImmersive.attach(canvasWrap, { onChange: _syncFull });
     pFull.addEventListener('click', _full.toggle);
@@ -4776,7 +4769,7 @@ function showPlayerError(msg, canRetry) {
   // drawing itself. Playback holds while dragging and carries on after if it
   // was playing and is not at the very end.
   strip = pTrack && SkriblReplayLine.scrub(pTrack, {
-    points: () => isFlip ? [] : timeline, total: () => totalMs, map: () => _map,
+    points: () => isFlip ? [] : timeline, pages: () => flipFrames, total: () => totalMs, map: () => _map,
     sittings: () => isFlip ? null : sittingFracs,
     frac: () => isFlip ? barAt : totalMs ? Math.min(1, elapsedBase / totalMs) : 0,   // a Flip's clock goes on through its rounds
     seek: seekTo,

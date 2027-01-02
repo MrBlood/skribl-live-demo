@@ -554,14 +554,14 @@
   <script src="{{ skribl_asset('lib/tappause.js') }}" defer></script>
   {# Full screen while it plays (the owner's picks): lib/immersive.js goes full
      screen -- the real API, or the iPhone's pinned stand-in -- lib/chromefade.js
-     puts the controls away while it plays, lib/smartfade.js gives their band
-     the drawing's own colours, and lib/watchfull.js is the editors' full
-     screen itself, the same in both. #}
-  <script src="{{ skribl_asset('lib/immersive.js') }}" defer></script>
+     puts the controls away while it plays, and lib/watchfull.js is the
+     editors' full screen itself, the same in both. What it wears, in the
+     drawing's own ink (lib/ownink.js), is named on immersive.js's
+     tag and comes the first time it is wanted. #}
+  <script src="{{ skribl_asset('lib/immersive.js') }}" data-ink="{{ skribl_asset('lib/ownink.js') }}" data-ink-css="{{ skribl_asset('ownink.css') }}" defer></script>
   {# lib/drawfull.js: the dock's Draw in full screen, after lib/immersive.js, which it goes full screen with. #}
   <script src="{{ skribl_asset('lib/drawfull.js') }}" defer></script>
   <script src="{{ skribl_asset('lib/chromefade.js') }}" defer></script>
-  <script src="{{ skribl_asset('lib/smartfade.js') }}" defer></script>
   <script src="{{ skribl_asset('lib/watchfull.js') }}" defer></script>
   <script src="{{ skribl_asset('lib/labels.js') }}" defer></script>
   <script src="{{ skribl_asset('lib/report.js') }}" defer></script>

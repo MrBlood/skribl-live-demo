@@ -84,8 +84,4 @@ body.has-name .canvas-wrap.is-worded:not(:fullscreen, .is-immersive-page)::after
 .post-comes-row > [aria-pressed="true"] > .post-comes-pic { box-shadow: 0 0 0 2.5px var(--accent); }
 .post-comes-row > button:focus-visible { outline: none; }
 .post-comes-row > button:focus-visible > .post-comes-pic { outline: 2px solid var(--focus-ring, currentColor); outline-offset: 4px; }
-/* THE BAR'S FADE IS THE DRAWING'S OWN COLOURS, and lies on the drawing alone (lib/smartfade.js): while a night goes over the whole screen it is a pale
-   haze on it, so it steps aside, and is there again, in what has come, as it lands. */
-.player-bar.is-smart::before { transition: opacity .2s ease; }
-:is(.skribl-post-stage, .canvas-wrap):has(.is-way) .player-bar.is-smart::before { opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .skribl-name, #postName.is-going, #postName > svg { transition: none; } }
