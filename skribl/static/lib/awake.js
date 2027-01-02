@@ -11,8 +11,9 @@
  *
  * IN THE TAP ITSELF. An iPhone gives a page its screen only for a tap, and only just after it: asked for 1.7 seconds after one, iOS 26.5 said no (Apple's own
  * simulator, Jan 1; WebKit's newest code says five, WakeLock.cpp, and was believed first). So this file is there before Play, it asks as Play is pressed, and
- * it keeps what it was given while a slow drawing is still on its way. WHERE ONE PLAYS BY ITSELF, a post's own page or BloobToob, an iPhone says no until that
- * page is touched: the tap that opened it was another page's, and is not carried over (LocalDOMWindow.cpp).
+ * it keeps what it was given while a slow drawing is still on its way. (Given once, it is given again with no tap: one scrolled back into sight has it.) WHERE
+ * ONE PLAYS BY ITSELF, a post's own page or BloobToob, an iPhone says no until that page is touched: the tap that opened it was another page's, and is not
+ * carried over (LocalDOMWindow.cpp).
  *
  * NEVER FOR NOBODY. A drawing that goes round has no end, and a phone left on a table with one would stay lit until it was flat. Ten minutes after the last
  * touch, whatever has come round lets the screen go. What is still on its first way through is not finished, however long it is, and keeps it.

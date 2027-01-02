@@ -1,7 +1,7 @@
 """THE SCREEN STAYS ON WHILE A DRAWING PLAYS (lib/awake.js; FUTURE.md 6br; the owner, Jan 1: "Is there a way to make sure the phone doesn't dim while it's drawing?").
 
    1. A POST: nothing is asked for before a press, and what asks is there by then; in the tap it is asked, and held until it ends, is paused, is scrolled out of sight or its page is out of sight, and no longer;
-      one after another never let go of in between, nor held twice; and a drawing slower to come than a tap lasts has it all the same.
+      one after another never let go of in between, nor held twice; and a drawing slower to come than a tap lasts has it all the same, as has a phone busy as it is pressed.
    2. WHEREVER ONE PLAYS: a post's own page, a profile, a post's full screen, two hands, words that write themselves, and BloobToob, where nobody has touched the page yet.
    3. A LINK'S PAGE: Play, a pause, its end; Restart pressed first; and words in front of it.
    4. THE PAD: never while somebody draws; its Play, a tap to pause and another to go on, Stop, and its own end.
@@ -151,6 +151,16 @@ with sync_playwright() as pw:
         slow.go()
         on = says(pg, q, "=== 'playing'") and held(pg, 1, 1000)
         check("a drawing that takes its time to come: asked for in the tap, kept while it is on its way, and there as it plays", gone and early == ["ask", "on"] and on and log(pg)[:3] == ["ask", "on"], json.dumps([gone, early, log(pg)]))
+        s.close()
+        s = see(b)
+        pg = s.pg
+        pg.goto(BASE + "/?feed=everyone")
+        showing(pg, q)
+        until(pg, "() => !!window.SkriblAwake", 5000)
+        pg.evaluate("() => addEventListener('click', () => { const t = performance.now(); while (performance.now() - t < 1300); })")
+        pg.locator(q).tap()
+        on = held(pg, 1, 4000)
+        check("...and on a phone too busy for more than a second, just as it is pressed: it had asked in the tap, and has it", on and log(pg) == ["ask", "on"], json.dumps(log(pg)))
         s.close()
 
     @part(2)
