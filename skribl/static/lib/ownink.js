@@ -173,6 +173,7 @@
     const S0 = { opened: 0, v: 0, want: 0, from: 0.5, held: false, mine: false, over: false, f: 0 };
     const playing = () => !!old.play && old.play.getAttribute('aria-label') === 'Pause';
     const pages = () => { const g = o.pages || S && S.o.pages, p = g && g(); return p && p.length > 1 ? p : null; };
+    const pageAt = (f) => { const p = pages(); return p ? 'Page ' + (Math.min(p.length - 1, Math.floor(f * p.length + 1e-6)) + 1) + ' of ' + p.length : ''; };
     const total = () => S ? S.o.total() || 0 : 0, share = () => S ? clamp(S.o.frac() || 0, 0, 1) : 0;
     const round = () => !!pages() && playing() && !S0.held;      // (a Flip goes round and round: while it does, its line is all its pages and nothing runs along it)
     function find() {
@@ -188,7 +189,7 @@
       cv = make('canvas', 'own-hand', bed); cv.setAttribute('aria-hidden', 'true');
       if (!S) return;
       strip = RL.scrub(bed, Object.assign({}, S.o, {
-        draw: () => true, shape: null,
+        draw: () => true, shape: null, tip: pageAt,
         start: () => { begin(); S.o.start(); },
         end: () => { S.o.end(); lift(); }
       }));
@@ -444,7 +445,9 @@
       speeds(false); say(); soon();
       if (!e.detail) { const s = words.querySelector('.own-speed'); if (s) s.focus({ preventScroll: true }); }
     });
-    foot.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !picks.hidden) { e.preventDefault(); e.stopPropagation(); speeds(false); const s = words.querySelector('.own-speed'); if (s) s.focus({ preventScroll: true }); } });
+    // (Ahead of the full screen's own Escape, and wherever the keys are: a Safari leaves them where they were when a button is pressed, which is nowhere.)
+    const esc = (e) => { if (e.key === 'Escape' && !picks.hidden) { e.preventDefault(); e.stopPropagation(); speeds(false); const s = words.querySelector('.own-speed'); if (s) s.focus({ preventScroll: true }); } };
+    global.addEventListener('keydown', esc, true);
     const away = (e) => { if (!picks.hidden && !(e.target.closest && e.target.closest('.own-picks, .own-more, .own-speed'))) speeds(false); };
     doc.addEventListener('pointerdown', away, true);
 
@@ -460,7 +463,7 @@
     const clockAt = (f) => { const m = S.o.map && S.o.map(); return RL.clock(m ? m(f * total()) : f * total()); };
     function time(f) {
       if (!S) return;
-      const p = pages(), t = p ? (round() ? p.length + ' pages' : 'Page ' + (Math.min(p.length - 1, Math.floor(f * p.length + 1e-6)) + 1) + ' of ' + p.length) : clockAt(f);
+      const t = round() ? pages().length + ' pages' : pageAt(f) || clockAt(f);
       if (at.textContent !== t) at.textContent = t;
     }
     let was = null;
@@ -524,7 +527,7 @@
         if (raf) cancelAnimationFrame(raf);
         if (due) cancelAnimationFrame(due);
         if (idle) (global.cancelIdleCallback || clearTimeout)(idle);
-        doc.removeEventListener('pointerdown', away, true);
+        doc.removeEventListener('pointerdown', away, true); global.removeEventListener('keydown', esc, true);
         unwear();
         const mine = foot.contains(doc.activeElement);
         foot.remove();

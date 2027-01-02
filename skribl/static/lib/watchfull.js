@@ -152,7 +152,7 @@
     /* The editors say what changed with classes on <body> (replaying or
        playing, playback-paused); the band's Play follows them, whoever
        pressed what. */
-    new MutationObserver(function () { if (full.isOn()) sync(); })
+    new MutationObserver(function () { if (full.isOn()) sync(); else if (o.playing()) global.SkriblImmersive.warm(); })      // (what it wears comes while there is something to watch: it can be had on the whole screen only then)
       .observe(doc.body, { attributes: true, attributeFilter: ['class'] });
     /* No resize listener here: each editor's own layout asks full screen
        first (app.js layoutEditorCanvas, flip.js fitPad), and those run on a

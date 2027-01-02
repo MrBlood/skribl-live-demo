@@ -143,7 +143,7 @@
 
   /* WHAT STANDS ROUND A DRAWING THAT HAS THE WHOLE SCREEN (the quiet player, lib/ownink.js and ownink.css;
    * the owner, Jan 1: "I like the quiet player."). Its files are named on this script's own tag (data-ink,
-   * data-ink-css) and come the first time a full screen is wanted, so no page's first open carries them.
+   * data-ink-css) and come once a page is whole and idle (below), so no page's first open carries them.
    * Until they are here the band is held back, for a second at most; and where they are not to be had it
    * is there as it was before there was a quiet one, and does all it did.
    *   dress(wrap, bar, { exit, who, canvas, photo }) -> { start, read, stop }      (stop says whether the focus was in it)
@@ -178,5 +178,15 @@
     };
   }
 
-  global.SkriblImmersive = { attach: attach, dress: dress, warm: function () { warm().catch(function () { /* asked for again as it opens */ }); } };
+  function soon() { warm().catch(function () { /* asked for again as it opens */ }); }
+  /* THERE BEFORE THEY ARE WANTED. They are 14 KB, once, and a slow line would bring them after the second a full screen waits for them, so
+   * that somebody's first look at it would be the band that stands in. So they are asked for in an idle moment once the page is whole (and not
+   * where the browser says it is saving data); in the editors, where the hand comes first, as a drawing plays (lib/watchfull.js). */
+  function early() {
+    if (NAMED.ink && !global.SkriblWatchFull && !(global.navigator.connection || {}).saveData)
+      setTimeout(function () { (global.requestIdleCallback || setTimeout)(soon); }, 1500);
+  }
+  if (doc.readyState === 'complete') early(); else global.addEventListener('load', early);
+
+  global.SkriblImmersive = { attach: attach, dress: dress, warm: soon };
 })(window);

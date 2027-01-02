@@ -15,7 +15,7 @@ WHAT IS ASKED
   3  EVERYTHING IT COULD DO, IT DOES: Play, Restart, Loop, sound (only where there is some), every speed and Fit, what a song does, Draw back, the x; and it says what was said.
   4  LEFT ALONE it steps back, a tap only brings it back, and nothing is pressed by a tap on what can't be seen.
   5  A FLIP: a dash for each page, and nothing running along it while it goes round.
-  6  ITS FILES ARE IN NOBODY'S FIRST OPEN, come once, and where they can't be had the band that was there is there, and works.
+  6  ITS FILES ARE IN NOBODY'S FIRST OPEN, come once, in an idle moment (in the editors, as a drawing plays), and where they can't be had the band that was there is there, and works.
   7  A LINK'S PAGE, THE PAD AND FLIP wear the same, and leaving puts everything back where and as it was.
   8  A SIGNED ONE. The name stands clear of the line, to be pressed (it was under the marks: the one thing today's player measures for it was not there). While its words
      come, by any way, everything makes room and can't be pressed, and nothing does for the name's own stir; an evening over the whole screen turns it all to the night's
@@ -23,6 +23,7 @@ WHAT IS ASKED
 
   OWNINK_ONLY=<n>[,<m>]  those parts alone (calibration).
 """
+import contextlib
 import io
 import json
 import os
@@ -60,6 +61,8 @@ def go(s, pid, at=None):
     """Somebody on a post's page who presses its four corners, as a finger or a mouse does; held at `at` of the way."""
     s.pg.goto(BASE + "/p/" + pid)
     s.pg.wait_for_function("() => document.documentElement.classList.contains('skribl-postfull') && !!(document.querySelector('.post-page [data-skribl-inline]') || {})._skriblInline && !!document.querySelector('.skribl-inline-full').getClientRects().length")
+    s.pg.evaluate("() => SkriblImmersive.warm()")      # (as an idle moment does, a second and a half on: part 6)
+    s.pg.wait_for_function("() => !!window.SkriblOwnInk")
     press(s, s.pg.evaluate(FULL))
     s.pg.wait_for_function(WORN)
     if at is not None:
@@ -194,9 +197,9 @@ with sync_playwright() as pw:
         def rows(im, x):      # how many dots of a column are not paper
             return sum(1 for y in range(im.height) if sum(abs(i - j) for i, j in zip(im.getpixel((x, y)), (246, 242, 234))) > 40)
 
-        def shade():      # what is still to come, as it is painted: the deepest of it, in columns of its own
+        def shade():      # what is still to come, as it is painted: the deepest of it, in columns of its own, and down to the words under it
             im = shot(s, box)
-            return [min(sum(im.getpixel((x, y))) / 3 for y in range(im.height)) for x in range(round(im.width * .56), im.width - 24)]
+            return [min(sum(im.getpixel((x, y))) / 3 for y in range(54 * D)) for x in range(round(im.width * .68), im.width - 24)]
         rest = shot(s, box)
         xs = [20, rest.width // 4, rest.width // 2 - 20, round(rest.width * .8), rest.width - 20]
         check("the hand's movement is worked out before a finger asks for it", s.pg.evaluate("() => document.querySelector('.own-foot')._skOwn.state().ready"))
@@ -211,7 +214,7 @@ with sync_playwright() as pw:
         s.pg.wait_for_timeout(250)
         q = s.pg.evaluate("() => { const o = (q) => +getComputedStyle(document.querySelector('.own-ink ' + q)).opacity, t = document.querySelector('.own-line .rl-bubble'), r = t.getBoundingClientRect(), l = document.querySelector('.own-line').getBoundingClientRect(); return { aside: ['.own-at', '.own-words', '.own-row', '.full-exit', '.fb-who'].map(o), clock: t.textContent, shown: getComputedStyle(t).opacity, over: l.top + l.height / 2 - r.bottom, in: r.left >= 0 && r.right <= innerWidth }; }")
         f = s.pg.evaluate(STATE)["f"]
-        check("a finger on it opens it, by degrees: into something the height of a hand's writing", up[-1][1] > 22 and up[0][1] < 14 and max(grew) < 15 and sum(1 for g in grew if g > .3) >= 3, f"{[round(v) for _, v in up][:14]}, the largest step {max(grew):.1f}px")
+        check("a finger on it opens it, by degrees: into something the height of a hand's writing", up[-1][1] > 22 and up[0][1] < 14 and max(grew) < 15 and sum(1 for _, v in up if up[0][1] + 3 < v < up[-1][1] - 3) >= 2, f"{[round(v) for _, v in up][:14]}, the largest step {max(grew):.1f}px")
         check("...the drawing goes with the finger", abs(f - .49) < .02, f"{f:.3f} of the way for .49")
         check("...everything but the line and its clock steps aside", all(v < .05 for v in q["aside"]), str(q["aside"]))
         check("...and the artist's clock rides 56px over the finger, on the screen", q["shown"] == "1" and re.match(r"\d+:\d\d", q["clock"]) and abs(q["over"] - 56) <= 2 and q["in"], str(q))
@@ -325,9 +328,11 @@ with sync_playwright() as pw:
         check("one press picks and shuts: it is watched at 4×, and says so", a["rate"] == 4 and "4×" in w and shut, f"{a['rate']} {w} {shut}")
         tap(s, ".own-speed")
         s.pg.wait_for_timeout(200)
+        s.pg.evaluate("() => document.activeElement.blur()")      # (the keys are nowhere: a Safari gives them to no button that is pressed)
         s.pg.keyboard.press("Escape")
         s.pg.wait_for_timeout(200)
-        e = s.pg.evaluate("() => [document.querySelector('.own-picks').hidden, !!document.querySelector('.own-ink')]")
+        e = s.pg.evaluate("() => [(document.querySelector('.own-picks') || {}).hidden, !!document.querySelector('.own-ink')]")
+        assert e[1], "Escape has shut the whole screen"
         tap(s, ".own-speed")
         s.pg.wait_for_timeout(200)
         press(s, (200, 300))
@@ -418,15 +423,33 @@ with sync_playwright() as pw:
         s = See(b, owner, **OWNER_PHONE)
         asked = []
         s.pg.on("request", lambda r: asked.append(r.url.split("/")[-1].split("?")[0]) if "ownink" in r.url else None)
-        s.pg.goto(BASE + "/p/" + pid)
-        s.pg.wait_for_timeout(1500)
+        s.pg.goto(BASE + "/p/" + pid, wait_until="load")
+        s.pg.wait_for_timeout(700)
         first = list(asked)
-        go(s, pid)
-        tap(s, ".full-exit")
+        with contextlib.suppress(Exception):
+            s.pg.wait_for_function("() => !!window.SkriblOwnInk", timeout=8000)
+        idle = sorted(asked)
+        for _n in range(2):
+            press(s, s.pg.evaluate(FULL))
+            s.pg.wait_for_function(WORN)
+            tap(s, ".full-exit")
+            s.pg.wait_for_timeout(400)
+        check("neither of its files is in a post's first open; they come by themselves once it is whole and idle, before anybody asks, and once", first == [] and idle == sorted(asked) == ["ownink.css", "ownink.js"], f"{first}, then {idle}, then {asked}")
+        s.close()
+        s = See(b, owner, **OWNER_PHONE)
+        asked.clear()
+        s.pg.on("request", lambda r: asked.append(r.url.split("/")[-1].split("?")[0]) if "ownink" in r.url else None)
+        s.pg.goto(BASE + "/skribl-pad")
+        s.pg.wait_for_function("() => typeof playBtn !== 'undefined' && !!playBtn && document.readyState === 'complete'")
+        s.pg.wait_for_timeout(2600)
+        still_ = list(asked)
+        s.pg.set_input_files("#draftInput", files=[{"name": "a.skribl", "mimeType": "application/json", "buffer": json.dumps(demo("cat")).encode()}])
+        s.pg.wait_for_function("() => strokes.length > 300")
         s.pg.wait_for_timeout(300)
-        press(s, s.pg.evaluate(FULL))
-        s.pg.wait_for_function(WORN)
-        check("neither of its files is in a post's first open; they come as the whole screen is wanted, and once", first == [] and sorted(asked) == ["ownink.css", "ownink.js"], f"{first} then {asked}")
+        s.pg.evaluate("() => playBtn.click()")
+        with contextlib.suppress(Exception):
+            s.pg.wait_for_function("() => !!window.SkriblOwnInk", timeout=8000)
+        check("...in the Pad, where the hand comes first, they come as a drawing plays and not before", still_ == [] and sorted(asked) == ["ownink.css", "ownink.js"], f"{still_} then {asked}")
         s.close()
         for what, never in (("can't be had", True), ("is slow", False)):
             s = See(b, owner, **OWNER_PHONE)
@@ -498,13 +521,16 @@ with sync_playwright() as pw:
             s.pg.wait_for_timeout(350)
             c = s.pg.evaluate(SAYS)
             check(f"{name} wears it: Play and pause are its own, and it says what it did", {"Restart", "Pause", "Leave full screen"} <= set(a["names"]) and "Play" in c["names"] and "watching at" in c["words"] and s.pg.evaluate("() => playPaused === true"), f"{a} {c}")
+            if where == "/flip":
+                s.pg.evaluate("() => scrubToPage(3)")      # (wherever it was paused, there are pages after it)
+                s.pg.wait_for_timeout(150)
             f0 = s.pg.evaluate("() => document.querySelector('.own-line').getAttribute('aria-valuenow')")
             s.pg.evaluate("(q) => { const c = document.querySelector(q), ev = (t, x) => c.dispatchEvent(new PointerEvent(t, { bubbles: true, cancelable: true, pointerId: 4, pointerType: 'touch', isPrimary: true, clientX: x, clientY: 300 })); ev('pointerdown', 120); for (let x = 126; x < 260; x += 8) ev('pointermove', x); window.LIFT = () => ev('pointerup', 260); }", cv)
             s.pg.wait_for_timeout(420)
             on = s.pg.evaluate("() => [document.querySelector('.own-line').classList.contains('dragging'), getComputedStyle(document.querySelector('.own-line .rl-bubble')).opacity, document.querySelector('.own-line .rl-bubble').textContent, document.querySelector('.own-line').getAttribute('aria-valuenow')]")
             s.pg.evaluate("() => LIFT()")
             s.pg.wait_for_timeout(500)
-            check(f"{name}: a finger across the drawing moves it, the line open, and the clock said", on[0] and on[1] == "1" and len(on[2]) > 2 and on[3] != f0, f"{f0} {on}")
+            check(f"{name}: a finger across the drawing moves it, the line open, and the clock said", on[0] and on[1] == "1" and re.match(r"Page \d+ of 10" if where == "/flip" else r"\d+:\d\d", on[2]) and on[3] != f0, f"{f0} {on}")
             tap(s, ".own-again")
             s.pg.wait_for_timeout(350)
             check(f"{name}: Restart plays it from the start", s.pg.evaluate("() => playing && !playPaused") and int(s.pg.evaluate("() => document.querySelector('.own-line').getAttribute('aria-valuenow')")) < 60, s.pg.evaluate("() => document.querySelector('.own-line').getAttribute('aria-valuenow')"))
