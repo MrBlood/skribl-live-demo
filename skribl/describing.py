@@ -346,6 +346,7 @@ def _inline_media(payload, only=None):
     store = _installed_media_store()
     if not callable(getattr(store, "read", None)):
         return
+    made = {}
     for value, _kind, _cap, label in list(_iter_media_items(payload)):
         pm = _MEDIA_LABEL_RE.match(label)
         if pm is None or pm.group("snap") or not isinstance(value, str) or not value or is_data_url(value):
@@ -355,12 +356,21 @@ def _inline_media(payload, only=None):
         key = value.split("?", 1)[0].rstrip("/").rsplit("/", 1)[-1]
         if not KEY_RE.match(key):
             continue
-        got = store.read(key)
-        if not got:
-            continue
-        raw, content_type = got
+        if key not in made:
+            # (Each let go of as soon as the next is made of it, and one that is named twice made once: a song of eleven megabytes is
+            # fifteen as letters, and a small server plays several at once.)
+            got = store.read(key)
+            if not got:
+                continue
+            raw, content_type = got
+            del got
+            letters = base64.b64encode(raw)
+            del raw
+            letters = letters.decode("ascii")
+            made[key] = "data:%s;base64,%s" % (content_type, letters)
+            del letters
         container = payload["frames"][int(pm.group("frame"))] if pm.group("frame") is not None else payload
-        container[pm.group("slot")]["data"] = "data:%s;base64,%s" % (content_type, base64.b64encode(raw).decode("ascii"))
+        container[pm.group("slot")]["data"] = made[key]
 
 #: The most one call to list_public_posts returns: a page of a feed, with room.
 MAX_LIST = 100

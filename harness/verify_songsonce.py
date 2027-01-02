@@ -18,6 +18,8 @@
   13. THE REST of them, a few at a time, for whoever runs the site: whoever may see them, and an earlier version that is kept for a draw-back on it.
   14. THE ROOM CARD'S BUTTON, in a browser: how it goes, stopped and gone on with, one that can't be moved, a page left open too long; and the room given back, or still to give.
   15. THE ROOM ITSELF: a few drawings at a time, each the same to the letter after it, with nobody made to wait; and how much of it is said to be empty.
+      One drawing with nowhere to go; something open since before, found out after a megabyte.
+  16. WHAT A PLAY HOLDS as it puts a song back: made once however often it is named, and three times its size at the most.
 
 A site of its own (harness/namesite.py). SONGSONCE_ONLY=<n>[,<m>] runs those parts.
 """
@@ -1214,7 +1216,7 @@ def _():
     t.join(10)
     ts = [threading.Thread(target=looks)]
     [t.start() for t in ts]
-    said, at, t0 = [], None, time.monotonic()
+    said, at, t0, turned = [], None, time.monotonic(), 0
     with app.test_request_context("/", base_url=BASE):
         alone = give_room_back()      # (with nobody's commit: one, and no more)
         db.session.rollback()
@@ -1223,7 +1225,12 @@ def _():
             said.append(got)
             at = got["before"]
             if not got["more"]:
-                break
+                # (Another suite's own transaction, in another database on the same server, holds back what a sweep may take: then it says so, and is asked again, as the page is.)
+                if not got["waits"] or turned > 4:
+                    break
+                turned, at = turned + 1, None
+                del said[:]
+                time.sleep(.5)
         patience = db.session.execute(sa.text("show lock_timeout")).scalar()
     took = time.monotonic() - t0
     stop.set()
@@ -1274,7 +1281,11 @@ def _():
     full = table()
     with app.test_request_context("/", base_url=BASE):
         sa.event.listen(db.engine, "after_cursor_execute", its_turn)
-        back = give_room_back(seconds=60, commit=db.session.commit)
+        for _ in range(5):      # (held back by another suite's transaction on the same server, it says so, and is asked again)
+            back = give_room_back(seconds=60, commit=db.session.commit)
+            if not back["waits"]:
+                break
+            time.sleep(.5)
         sa.event.remove(db.engine, "after_cursor_execute", its_turn)
     t.join(10)
     check("one in somebody's hands for a moment as its turn comes is come back to, or it would hold all the room under it", came.is_set() and not back["waits"] and table() < full - 4_000_000, json.dumps([full, table(), back]))
@@ -1430,4 +1441,30 @@ def _():
     check("how much is said to be empty is what comes back, near enough, and not the drawings themselves", .7 * (was - now) < empty < 1.35 * (was - now), json.dumps([empty, was - now]))
 
 
-R.end(16)
+@part(16)
+def _():
+    import tracemalloc
+    from skribl import describing
+    reads = []
+
+    class Kept:
+        rides = True
+
+        def read(self, key):
+            reads.append(key)
+            return bytes(4_000_000), "audio/mpeg"
+    was = describing._installed_media_store, describing.installed_store
+    describing._installed_media_store = describing.installed_store = Kept
+    try:
+        at_ = "/media/" + "a" * 64 + ".mp3"
+        tracemalloc.start()
+        out = describing.with_songs({"music": {"data": at_}, "frames": [{"music": {"data": at_}}]})
+        most = tracemalloc.get_traced_memory()[1]
+        tracemalloc.stop()
+    finally:
+        describing._installed_media_store, describing.installed_store = was
+    a, b_ = out["music"]["data"], out["frames"][0]["music"]["data"]
+    check("a song put back for a play is made once, however often its drawing names it, and no more than three times its size is ever held for it", len(reads) == 1 and a == b_ and a.startswith("data:audio/mpeg;base64,") and len(a) > 5_300_000 and most < 3.3 * 4_000_000, json.dumps([len(reads), len(a), round(most / 4e6, 2)]))
+
+
+R.end(17)
