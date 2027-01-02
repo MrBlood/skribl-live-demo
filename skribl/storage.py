@@ -646,10 +646,15 @@ def drop_media(post_id):
         store.let_go(keys)
 
 
-def put_away(post):
+def put_away(post, log=None):
     """A DRAWING FROM BEFORE SONGS WERE KEPT ONCE has its song moved where songs
     are (DatabaseStore): whether it was, just now. Called where the drawing is in
     hand already (routes.py, as it is played), and by put_songs_away.
+
+    AND ONLY WHERE THERE IS LITTLE OF THE DATABASE'S LOG STANDING (`log`: PLAYED,
+    where nothing is said; wants_rest): seventy-five of them played one after
+    another filled a small disk, with nobody near the button (the fifth cold read).
+    It is moved another time, or by the button.
 
     ITS ROW IS TAKEN, AND READ AGAIN, BEFORE ANYTHING IS WRITTEN. Somebody may be
     changing it in this very moment, or taking it back, and what was read a moment
@@ -667,6 +672,8 @@ def put_away(post):
     before sounds were checked, stays in its drawing and plays there as it did."""
     store = installed_store() if _has_app() else None
     if not getattr(store, "rides", False) or not store.takes("audio/wav") or not _song_inside(post.payload_json, store):
+        return False
+    if wants_rest(PLAYED if log is None else log):
         return False
     s = _session()
     try:
@@ -740,14 +747,17 @@ def songs_inside():
     return _session().execute(_sa.select(_sa.func.count()).select_from(_with_one_inside().subquery())).scalar() or 0
 
 
-#: How much of its own log PostgreSQL may have standing on its disk before whoever moves songs, or gives their room back, rests a while (wants_rest).
+#: How much PostgreSQL may have written in its own log since it last put everything away before whoever moves songs, or gives their room back, rests a while (wants_rest).
 LOG = 160_000_000
+#: ...and before a play leaves an older drawing's song where it is: as much as PostgreSQL keeps files for there anyway (its min_wal_size, as it comes).
+PLAYED = 80_000_000
 
 
 def log_standing():
-    """How much of its own log PostgreSQL keeps on its disk, near enough: all it has written since it last put everything where it goes (a
-    checkpoint), and it keeps that until the next one is done: some minutes, as it comes, or half a gigabyte. 0 on SQLite, and where it may not be asked
-    (anybody may, unless a database has been told otherwise: then nothing rests)."""
+    """How much of its own log PostgreSQL has still to put away: all it has written since it last put everything where it goes (a checkpoint). It keeps
+    every bit of that on its disk until the next one is done: some minutes, as it comes, or half a gigabyte. (What its log takes there can be more:
+    files it keeps to write in again.) 0 on SQLite, and where it may not be asked (anybody may, unless a database has been told otherwise: then
+    nothing rests)."""
     s = _session()
     if s.get_bind().dialect.name != "postgresql":
         return 0
@@ -759,11 +769,12 @@ def log_standing():
 
 
 def wants_rest(most=None):
-    """WHETHER TO STOP A WHILE, SO THAT A SMALL DISK NEVER FILLS (Jan 2, made to happen). What is moved in PostgreSQL goes into its log
+    """WHETHER TO STOP A WHILE, SO AS NOT TO FILL A SMALL DISK (Jan 2, made to happen). What is moved in PostgreSQL goes into its log
     first, on the same disk, and so does every page it is taken from: some two and a half times what moves. All of it at once, on a site like
-    Blooby's and a disk of one gigabyte: "No space left on device", and the database stopped. So it is done a piece at a time, and PostgreSQL is
-    left to let go of what it wrote before there is more. `most`: LOG, where nothing is said."""
-    return log_standing() > (LOG if most is None else most)
+    Blooby's with every song its own and a disk of one gigabyte: "No space left on device", and the database stopped. So it is done a piece at a
+    time, and PostgreSQL is left to let go of what it wrote before there is more. `most`: LOG, where nothing is said; no end to it, and nothing is asked."""
+    most = LOG if most is None else most
+    return most != float("inf") and log_standing() > most
 
 
 def put_songs_away(after=0, seconds=2.0, commit=None, log=None):
@@ -780,7 +791,7 @@ def put_songs_away(after=0, seconds=2.0, commit=None, log=None):
     its sound can't be read) stays as it is, plays as it did, and is in `left`.
 
     "rests": IT HAS STOPPED FOR THE DISK'S SAKE, with `log` bytes of the database's own
-    log standing there (wants_rest): none may have been moved this time. Ask again from
+    log still to put away (wants_rest): none may have been moved this time. Ask again from
     `after` in a little while, and again, until it goes on: some minutes."""
     began, moved, more, rests = time.monotonic(), 0, False, False
     store = installed_store()
@@ -793,7 +804,7 @@ def put_songs_away(after=0, seconds=2.0, commit=None, log=None):
             more = True
             break
         post = s.get(SkriblPost, i)
-        moved += bool(post is not None and put_away(post))
+        moved += bool(post is not None and put_away(post, log=float("inf")))      # (asked just now)
         if post is not None:
             s.flush()
             s.expunge(post)      # (its drawing and its song are megabytes, and the next one's are too)

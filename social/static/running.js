@@ -8,14 +8,14 @@
  * the room they left is given back, the same way, a few drawings at a time, and the
  * numbers over it are written again; stopped, or not all of it to be had just then,
  * it is still to give, here and the next time the page is opened. AND IT RESTS NOW AND
- * THEN, some minutes at a time, so that the database's disk never fills up with what the
+ * THEN, some minutes at a time, so as not to fill the database's disk with what the
  * database writes of it (Skribl's wants_rest): said, and gone on with by itself. */
 (function () {
   'use strict';
   var doc = document, row = doc.querySelector('[data-songs]');
   if (!row) return;
   var go = row.querySelector('[data-songs-go]'), name = row.querySelector('[data-songs-name]'), meta = row.querySelector('[data-songs-meta]');
-  var token = doc.querySelector('meta[name="social-csrf"]'), after = 0, moved = 0, busy = false, left = +row.getAttribute('data-songs'), only = !left;      // (`only`: the songs are all where songs are, and it is the room that is left)
+  var token = doc.querySelector('meta[name="social-csrf"]'), after = 0, moved = 0, busy = false, left = +row.getAttribute('data-songs'), only = !left, room = only;      // (`only`: the songs are all where songs are, and it is the room that is left; `room`: that was so as the page was opened)
   function many(n) { return n + (n === 1 ? ' song' : ' songs'); }
   function rest(words, more, again) {
     busy = false;
@@ -44,7 +44,7 @@
   }
   /* Resting: asked again every ten seconds, and nothing it says is touched until the answer is that it goes on. */
   function later(goOn) {
-    var words = 'Resting a few minutes, so the disk never fills. Leave this page open: it goes on by itself.';
+    var words = 'Resting a few minutes, so as not to fill the disk. Leave this page open: it goes on by itself.';
     if (meta.textContent !== words) { meta.textContent = words; go.textContent = 'Resting…'; }
     setTimeout(goOn, 10000);
   }
@@ -52,10 +52,10 @@
    * while it goes can stand at the end and hold the rest: so where there is still a good deal to give, it is asked for once more, and once again. */
   var goes = 0, toGo = 0, wrote = 0;
   function tidy(before, all, resting) {
-    var of = left ? many(left) + (left === 1 ? ' stayed where it was' : ' stayed where they were') : moved ? 'Every song is kept once' : 'Room to give back';
+    var of = left ? many(left) + (left === 1 ? ' stayed where it was' : ' stayed where they were') : room ? 'Room to give back' : 'Every song is kept once';
     if (!resting) {
       name.textContent = of; go.textContent = only ? 'Giving it back…' : 'Moving…';
-      meta.textContent = 'Giving back the room ' + (moved ? 'the copies took' : 'no drawing needs') + (all ? ', ' + Math.round(100 * (all - toGo) / all) + '%' : '…');
+      meta.textContent = 'Giving back the room ' + (room ? 'no drawing needs' : 'the copies took') + (all ? ', ' + Math.round(100 * (all - toGo) / all) + '%' : '…');
     }
     ask({ tidy: true, before: before }).then(function (j) {
       toGo = j.left; wrote += j.written;
@@ -67,7 +67,8 @@
         only = !left;
         if (j.still) rest(only ? 'Some room is still to give back' : of, (left ? 'It plays as it did. ' : '') + (j.waits ? 'The database had ' + (left ? 'the room' : 'it') + ' in use just now' : 'That is as much ' + (left ? 'room ' : '') + 'as it could give just now') + '. Nothing is lost: try again later.', only ? 'Give it back' : 'Try again');
         else if (left) rest(of, moved ? 'It plays as it did. The rest are kept once' + (wrote ? ', and the room they left is given back.' : '.') : 'It plays as it did. Nothing is lost.', 'Try again');
-        else rest(moved ? of : 'The room is given back', moved ? 'The room the copies took is ' + (wrote ? 'given back.' : 'there for new drawings.') : 'No drawing needed it any longer.');      // (too little of it to be worth the trouble, on a small site: the database keeps it, and drawings fill it)
+        else if (!room) rest(of, 'The room the copies took is ' + (wrote ? 'given back.' : 'there for new drawings.'));      // (too little of it to be worth the trouble, on a small site: the database keeps it, and drawings fill it)
+        else rest(wrote ? 'The room is given back' : 'There is none left to give back', wrote ? 'No drawing needed it any longer.' : 'It was given back already, or new drawings have it.');
       });
     }).catch(function (e) { only = !left; goes = 0; stopped(e, only ? 'Some room is still to give back' : of, only ? 'Give it back' : 'Try again'); });
   }

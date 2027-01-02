@@ -35,7 +35,7 @@ from .moved import app_moving, send_on
 from .moving import MovingRefused
 from .moving import pack as moving_pack
 from .studiolink import page_studio
-from .describing import with_songs
+from .describing import song_gone, with_songs
 from .mediameta import STRIPPED, strip_payload
 from .storage import KEY_RE, learned, put_away
 from .ratelimit import (_client_ip, _rate_commit_post, _rate_key, _rate_limited,
@@ -1901,6 +1901,17 @@ def register_routes(bp, *, index_route=False):
         payload = dict(post.payload_json or {})
         # ...its song in it, wherever that is kept (describing.with_songs).
         payload = with_songs(payload)
+        if song_gone(payload):
+            # ITS MAKER HAS PUT ANOTHER SONG IN, IN THIS VERY MOMENT (describing.song_gone):
+            # the newest is played, and not this one with no sound.
+            try:
+                session().refresh(post)
+            except sa.exc.InvalidRequestError:
+                abort(404)      # (or taken it back)
+            onward = _onward(post, always=True)
+            if onward is not None:
+                return onward
+            payload = with_songs(dict(post.payload_json or {}))
         # A POST STORED BEFORE v321 still holds what strip_payload removes --
         # a photo's location, a file's name -- so it is removed on the way
         # out instead, with no migration to run and nothing for an operator to
@@ -1988,9 +1999,9 @@ def register_routes(bp, *, index_route=False):
             count_view(post)
         # AND LAST OF ALL WHAT AN OLDER ONE DOES NOT KNOW OF ITSELF YET (above), and ITS
         # SONG, where songs are kept once and this is from before they were
-        # (storage.learned, put_away), now that the answer is made: nothing of the
-        # answer waits on it, nor is changed if its maker took the drawing back in
-        # the meantime. Once.
+        # (storage.learned, put_away), now that the answer is made: nothing of it is
+        # changed if its maker took the drawing back in the meantime. It goes a tenth
+        # of a second later for that, the once.
         if late:
             learned(post, late)
         put_away(post)

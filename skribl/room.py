@@ -13,6 +13,7 @@ the whole of it).
 
 Totals, and nobody's in particular: it names no drawing and no person.
 """
+import contextlib
 import re
 import time
 
@@ -50,45 +51,72 @@ def _empty(sess, dialect, whole, held, many):
     return int((sess.execute(sa.text("PRAGMA freelist_count")).scalar() or 0) * (sess.execute(sa.text("PRAGMA page_size")).scalar() or 0))
 
 
-#: A drawing written again as it is, by the database itself: nothing of it is read or made here. Somebody has its row this moment: it is left where it is.
-_AGAIN = sa.text("UPDATE skribl_posts SET payload_json = CAST(CAST(payload_json AS text) AS json) WHERE id = "
-                 "(SELECT id FROM skribl_posts WHERE id = :i FOR NO KEY UPDATE SKIP LOCKED)")
+#: What of a drawing's row can be long enough to be kept in pieces beside it: the drawing, and every text of more than a hundred letters.
+_LONG = [c for c in SkriblPost.__table__.columns if isinstance(c.type, sa.JSON) or isinstance(c.type, sa.String) and (c.type.length or 10 ** 9) > 100]
+
+#: A drawing written again as it is, by the database itself: nothing of it is read or made here. Somebody has its row this moment: it is left where it is. ALL THAT IS
+#: LONG OF IT, and not the drawing alone: what it shows, in five hundred Chinese letters, stood in the last page and held 227 MB there (the fifth cold read).
+_AGAIN = sa.text("UPDATE skribl_posts SET "
+                 + ", ".join(f"{c.name} = CAST(CAST({c.name} AS text) AS json)" if isinstance(c.type, sa.JSON) else f"{c.name} = {c.name} || ''" for c in _LONG)
+                 + " WHERE id = (SELECT id FROM skribl_posts WHERE id = :i FOR NO KEY UPDATE SKIP LOCKED)")
 
 
-#: What PostgreSQL says of each table it has swept (VERBOSE), in its newer words and its older ones.
+#: How many dead pieces PostgreSQL says it had to leave, of a table it has swept (VERBOSE), in its newer words and its older ones.
 _LEFT = re.compile(r"(\d+) (?:are dead but not yet removable|dead row versions cannot be removed yet)")
+
+
+@contextlib.contextmanager
+def _hearing(own):
+    """What the database says on the connection `own` meanwhile, a list of texts: psycopg's way, a handler, which is taken off it again; or
+    psycopg2's, a list of its own that keeps what it was told before, which is emptied first (an old sweep's word was heard as the new one's)."""
+    said = []
+    if hasattr(own, "add_notice_handler"):
+        hear = lambda d: said.append("\n".join(t for t in (d.message_primary, d.message_detail) if t))      # noqa: E731
+        own.add_notice_handler(hear)
+        try:
+            yield said
+        finally:
+            own.remove_notice_handler(hear)
+    elif isinstance(getattr(own, "notices", None), list):
+        del own.notices[:]
+        yield said
+        said.extend(own.notices)
+    else:
+        yield said
+
+
+def _left(said):
+    """Of all a sweep said: how many dead pieces of drawings it had to leave, for somebody who has had something open since before they went. None, where it
+    never came to them: the database told whoever asked that the table is not theirs to sweep. (Nothing heard at all, or said in another language,
+    is taken to have left none; but the pieces' own table is named in every one.)"""
+    its = [t for t in said if "pg_toast" in t]
+    return None if said and not its else sum(int(n) for t in its for n in _LEFT.findall(t))
 
 
 def _sweep():
     """A plain VACUUM of the drawings' table, and of what is kept beside it: what was let go of is room again, and the end of the file is cut off
-    where nothing is in it. It keeps nobody out. One of PostgreSQL's own at it gives way in a second; whatever else has it for five is left to it.
+    where nothing is in it. It keeps nobody out, but for the moment in which that is done: a tenth of a second, on a slow server. One of PostgreSQL's own
+    at it gives way in a second; whatever else has it for five is left to it.
 
     INDEX_CLEANUP ON, or the end is often not cut off at all: where it finds only a few dead pieces, PostgreSQL leaves their names in the pages
     for another time, and a page with a name in it is not empty. (Tried here, a table like live's: 397 MB, and 359 after all of it; with this, 138 to 149, four times in four.)
 
-    How many dead pieces it had to leave, for somebody who has had something open since before they went, AS IT SAYS ITSELF, VERBOSE. (Its statistics
-    say so too, and were asked until the fourth cold read: every other connection hands in its own dead rows late, a second or ten after, so with people
-    only playing drawings the button stopped, and said that the database was in use, when nobody had it.) None, and it was not done: somebody's own
-    VACUUM has the table, or an index is being made on it. A server that says it in another language is taken to have left none."""
+    How many dead pieces it had to leave, AS IT SAYS ITSELF, VERBOSE (_left). (Its statistics say so too, and were asked until the fourth cold read:
+    every other connection hands in its own dead rows late, a second or ten after, so with people only playing drawings the button stopped, and said
+    that the database was in use, when nobody had it.) None, and it was not done: somebody's own VACUUM has the table, or an index is being made
+    on it, or it is not ours to sweep."""
     engine = session().get_bind()
     engine = getattr(engine, "engine", engine)
-    said = []
-    hear = lambda d: said.extend(t for t in (d.message_primary, d.message_detail) if t)      # noqa: E731
     try:
         with engine.connect().execution_options(isolation_level="AUTOCOMMIT") as conn:
-            own = conn.connection.driver_connection
             patient = conn.execute(sa.text("SHOW lock_timeout")).scalar()
             conn.execute(sa.text("SET lock_timeout = '5s'"))
-            if hasattr(own, "add_notice_handler"):
-                own.add_notice_handler(hear)
             try:
-                conn.execute(sa.text("VACUUM (VERBOSE, INDEX_CLEANUP ON) skribl_posts"))
+                with _hearing(conn.connection.driver_connection) as said:
+                    conn.execute(sa.text("VACUUM (VERBOSE, INDEX_CLEANUP ON) skribl_posts"))
             finally:
-                if hasattr(own, "remove_notice_handler"):
-                    own.remove_notice_handler(hear)
                 conn.execute(sa.text("SELECT set_config('lock_timeout', :was, false)"), {"was": patient})      # (as the host has it, or whoever is handed this connection next is refused in five seconds)
-            said.extend(getattr(own, "notices", None) or [])      # (psycopg2 keeps them in a list)
-        return sum(int(n) for t in said for n in _LEFT.findall(t))
+        return _left(said)
     except sa.exc.DBAPIError:
         return None
 
@@ -98,37 +126,47 @@ def _spare(s):
     pieces beside its row, and those are what can be brought to the front. One of less than a quarter of a page is IN its row, and a row written again stays in
     its own page: so what is empty among the rows themselves is not counted, since none of it can be given back this way. (It was: a site of tiny
     drawings, three in four of them taken back, had all of them written again at every press, and was never done: the fourth cold read.)
-    Of each drawing, only what its row says its size is."""
-    size = sa.func.pg_column_size(SkriblPost.payload_json)
-    held, most = s.execute(sa.select(sa.func.coalesce(sa.func.sum(size), 0), sa.func.coalesce(sa.func.max(size), 0))).one()
+    Of each drawing, only what its row says its size is, and its long texts'."""
+    sizes = [sa.func.coalesce(sa.func.pg_column_size(getattr(SkriblPost, c.name)), 0) for c in _LONG]
+    held, most = s.execute(sa.select(sa.func.coalesce(sa.func.sum(sum(sizes[1:], sizes[0])), 0), sa.func.coalesce(sa.func.max(sa.func.pg_column_size(SkriblPost.payload_json)), 0))).one()
     there = s.execute(sa.text("SELECT pg_relation_size(reltoastrelid) FROM pg_class WHERE oid = 'skribl_posts'::regclass")).scalar() or 0
     return max(0, int(there - int(held) * 16 / 15)), int(held), int(most)
+
+
+#: No drawing larger than this is written again: the database has it in its hands five times over as it is, and a small one (256 MB) was stopped for want of
+#: memory by one of 23 megabytes (the fifth cold read; one of 15 it could).
+LARGEST = 12_000_000
 
 
 def _near(empty, held, most):
     """As near as it comes: to go on would only move about what is at the front already, and where there was nothing to give, make the table larger.
     And so is less room than the largest drawing takes: written again it may well go to the end, and hold all that is empty under it there. (Asked
     for all the same, it wrote hundreds of drawings again at every press, and was never done: the third cold read. Where a drawing stands is not
-    asked, since nobody but the database's own master may: so where the largest is at the front, what is empty behind it stays as well.)"""
-    return empty * 12 < held or empty <= most
+    asked, since nobody but the database's own master may: so where the largest is at the front, what is empty behind it stays as well.) And so is
+    one too large to be written again at all (LARGEST), for the same reason."""
+    return empty * 12 < held or empty <= most or most > LARGEST
 
 
-#: So many dead pieces left by a sweep (two thousand bytes each, or a small drawing whole) are two hundred thousand bytes nobody can have yet: well under
-#: the megabyte a first go lets go of.
+#: So many dead pieces left by a sweep (two thousand bytes each) are two hundred thousand bytes nobody can have yet: nothing, as it goes, where a go lets go of a
+#: megabyte at the least. (At the very end one is as bad as many: give_room_back.)
 STUCK = 100
 
 
-def _clear():
-    """The table swept, and what was let go of room again: whether it is. Whoever is only playing a drawing has done with it in a moment, so where much
-    was left it is swept again, and once more, half a second apart, before it is said that somebody has had something open since before. (Nothing of the
-    caller's own may be open as this is called: that is somebody too, and holds the one connection some hosts have.)"""
-    for again in range(3):
+def _clear(few=STUCK, tries=3):
+    """The table swept, and what was let go of room again: whether it is, all but so `few` pieces of it. Whoever is only playing a drawing has done with it
+    in a moment, so where more was left it is swept again, `tries` times in all, half a second apart, before it is said that somebody has had something
+    open since before; and five seconds after the third it is not asked again, since a sweep takes a slow server a while. (Nothing of the caller's own may be
+    open as this is called: that is somebody too, and holds the one connection some hosts have.)"""
+    began = time.monotonic()
+    for again in range(tries):
+        if again > 2 and time.monotonic() - began > 5:
+            break
         if again:
             time.sleep(.5)
         left = _sweep()
         if left is None:
             return False
-        if left < STUCK:
+        if left < few:
             return True
     return False
 
@@ -140,7 +178,8 @@ def _whole(s):
 def give_room_back(before=None, seconds=2.0, commit=None, log=None):
     """A HOST'S SEAM: the room no drawing needs any longer, given back to the disk, A
     LITTLE AT A TIME, and nobody waits but whoever wants that one drawing while it is
-    written: {"written": how many drawings this time, "before": where to go on from,
+    written, and everybody for a tenth of a second as the end is cut off (_sweep):
+    {"written": how many drawings this time, "before": where to go on from,
     "left": how many there still are, "more": whether there are any, "waits" and "rests":
     below}. A page for whoever runs a site asks it again, from `before`, until
     there is no more, as it asks put_songs_away.
@@ -161,11 +200,11 @@ def give_room_back(before=None, seconds=2.0, commit=None, log=None):
     sweep whether what was let go of is there still (_clear), and the first time after
     a megabyte of it, or one drawing where the first is larger. A go that leaves the
     table larger than it found it is the last too; and so is one whose VACUUM something
-    else kept out (somebody's own, or an index being made), since nothing would be room
-    after it either. Ask again another time.
+    else kept out (somebody's own, or an index being made, or a table that is not yours
+    to sweep), since nothing would be room after it either. Ask again another time.
 
     "rests": IT HAS STOPPED FOR THE DISK'S SAKE, with `log` bytes of the database's own
-    log standing there (storage.wants_rest): none may have been written this time. Ask
+    log still to put away (storage.wants_rest): none may have been written this time. Ask
     again from `before` (None, where it had not begun) in a little while, and again,
     until it goes on: some minutes.
 
@@ -237,7 +276,12 @@ def give_room_back(before=None, seconds=2.0, commit=None, log=None):
                 time.sleep(.05)
                 passed = [i for i in passed if not again(i)]
         commit()
-        waits = waits or not _clear() or _whole(s) > began_at + 1_000_000
+        if not waits:
+            # AT THE VERY END ONE DEAD PIECE IS AS BAD AS MANY: in the last page, it holds all that is empty before it. So once all of them are written it is swept until
+            # none is left, or it is as near as it comes, some five seconds at the most. (With a hundred let pass there too, two goes in fourteen with people
+            # reading were said to be done, and nothing had been cut off: the fifth cold read.)
+            over = enough or written == len(rows)
+            waits = not (_clear(1, 8) or _near(*_spare(s)) if over else _clear()) or _whole(s) > began_at + 1_000_000
         commit()
     left = 0 if enough or waits else len(rows) - written
     return {"written": written, "before": before or 0, "left": left, "more": left > 0, "waits": waits, "rests": full and left > 0}
@@ -258,8 +302,8 @@ def room_taken():
     count   how many drawings, for "music" and "drawings"; None for the rest
     to_give for "empty" alone: how much of it give_room_back could give back to
             the disk now. 0 where it is hardly any, where the largest drawing
-            takes more than all of it (_near), and on SQLite, where what is
-            empty is anybody's. Less than "empty" where drawings are tiny:
+            takes more than all of it or is too large to be written again
+            (_near), and on SQLite, where what is empty is anybody's. Less than "empty" where drawings are tiny:
             what is empty among their rows is filled by others, and stays (_spare)
     """
     sess = session()

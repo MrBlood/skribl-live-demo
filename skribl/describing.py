@@ -303,8 +303,16 @@ def read_payload(public_id, *, viewer_id=None, inline_media=False):
     payload.pop("thumbnailSmall", None)
     if inline_media:
         _inline_media(payload)
-        return payload
-    return with_songs(payload)
+    else:
+        payload = with_songs(payload)
+    if song_gone(payload):      # (changed in this very moment: what it is now is the newest's to say)
+        try:
+            session().refresh(post)
+        except sa.exc.InvalidRequestError:      # (or taken back)
+            return None
+        if post.replaced_by:
+            return read_payload(post.replaced_by, viewer_id=viewer_id, inline_media=inline_media)
+    return payload
 
 
 def line_of(payload):
@@ -337,6 +345,18 @@ def with_songs(payload):
         payload["frames"] = [sung(f) for f in payload["frames"]]
     _inline_media(payload, "music")
     return payload
+
+
+def song_gone(payload):
+    """Whether a song that `payload` names, in this database's table, is not there
+    any more: with_songs has left its address where the sound should be. WHOEVER
+    READ THE DRAWING A STATEMENT AGO READS IT AGAIN, and has it as it is now: its
+    maker put another song in just then, and the one it had went with it (the
+    fifth cold read: six plays in seven hundred of a drawing being changed all the
+    while were answered, and had no sound)."""
+    return getattr(installed_store(), "rides", False) and any(
+        isinstance(v, str) and label.endswith("music.data") and not is_data_url(v) and KEY_RE.match(v.split("?", 1)[0].rstrip("/").rsplit("/", 1)[-1])
+        for v, _kind, _cap, label in _iter_media_items(payload))
 
 
 def _inline_media(payload, only=None):

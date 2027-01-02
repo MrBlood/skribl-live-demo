@@ -259,6 +259,11 @@ lane runs everything and asks each run whether a listed suite still puts
 nothing there (`shard.py --same-check`); `verify_docs` holds the rest. A new
 suite is not listed, so it runs on both until its count says otherwise.
 
+**A handler given to `page.route` takes one argument.** With a second one, even one
+that has its value already (`lambda r, st=st: ...`), Playwright puts the request
+there. (Twice on Jan 2, and the first time it reached main, where only a slow
+machine ever called it.)
+
 **Wait for a state, not a number of seconds.** (And two words for the
 editors: `waits.tune(page)` opens Tune from the ⋯ it is in, or shuts it by its
 Done; `waits.EDITOR_UP` is an editor's page up, its bar whole.)

@@ -169,7 +169,7 @@ def _db_bytes(sess):
 #: holds: "How can I tell what takes up most of the room?"). Skribl says what its own things take (skribl.room_taken), and what is
 #: left of the whole is people, their posts and what is said of them, and the database's own.
 ROOM = {"drawings": "Other drawings and photos", "pictures": "Pictures for Home and the Gallery", "drafts": "Drafts in the Studio",
-        "papers": "Wrapping papers", "bloobs": "Bloobs", "empty": "Empty, and used again before it grows"}
+        "papers": "Wrapping papers", "bloobs": "Bloobs", "empty": "Empty, and kept for new drawings"}
 
 
 #: Room that is worth giving back (skribl.give_room_back writes every drawing again): the songs left some hundreds of megabytes, a day's changes leave one or two.
@@ -288,8 +288,8 @@ def register(bp):
         page asks again until there is no more. THEN THE ROOM THEY LEFT IS GIVEN
         BACK, the same way ({"tidy": true, "before": ...}; skribl.give_room_back):
         a few drawings at a time, and nobody waits but whoever plays one in the
-        moment it is written. "rests" in an answer: it has stopped for some minutes, so
-        that the disk never fills, and the page asks again until it goes on. The
+        moment it is written. "rests" in an answer: it has stopped for some minutes, so as
+        not to fill the disk, and the page asks again until it goes on. The
         admin's alone, as the page is."""
         if not origin_ok() or not token_ok():
             return _json_error("stale", 403)
