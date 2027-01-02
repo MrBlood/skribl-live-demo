@@ -1188,7 +1188,8 @@ def _():
 
         def opened():
             pg.goto(BASE + "/running")
-            pg.evaluate("() => { window.SAID = []; window.BUTTON = []; for (const [q, l] of [['meta', SAID], ['go', BUTTON]]) { const e = document.querySelector('[data-songs-' + q + ']'); new MutationObserver(() => l[l.length - 1] !== e.textContent || l === SAID ? l.push(e.textContent) : 0).observe(e, { childList: true, characterData: true, subtree: true }); } }")
+            pg.evaluate("() => { window.SAID = []; window.BUTTON = []; for (const [q, l] of [['meta', SAID], ['go', BUTTON]]) { const e = document.querySelector('[data-songs-' + q + ']'); new MutationObserver(() => l[l.length - 1] !== e.textContent || l === SAID ? l.push(e.textContent) : 0).observe(e, { childList: true, characterData: true, subtree: true }); }"
+                        " window.SHOWN = []; const was = window.fetch; window.fetch = (...a) => { SHOWN.push(document.querySelector('[data-songs-go]').textContent); return was(...a); }; }")      # (and what the button says as each is asked)
             del asked[:]
         said = lambda: pg.evaluate("() => ['[data-songs-name]', '[data-songs-meta]', '[data-songs-go]'].map((q) => { const e = document.querySelector(q); return e ? e.textContent : null; })")      # noqa: E731
         press = lambda: pg.evaluate("() => document.querySelector('[data-songs-go]').click()")      # noqa: E731
@@ -1220,12 +1221,13 @@ def _():
         pg.clock.run_for(10_100)
         rests()
         went.append([len(asked), *said()])
-        spoke, button = pg.evaluate("() => [SAID, BUTTON]")
+        spoke, button, shown = pg.evaluate("() => [SAID, BUTTON, SHOWN.slice(0, 9)]")
         check("where it rests it says so and why, asks again in ten seconds and no sooner, from where it was, says nothing anew meanwhile, and goes on by itself, as it moves them and as it gives the room back",
               went == [[1, "Moved 2, 4 to go", REST, "Resting\u2026"]] * 2 + [[2, "Moved 2, 4 to go", REST, "Resting\u2026"], [5, "Every song is kept once", REST, "Resting\u2026"], [7, "Every song is kept once", REST, "Resting\u2026"], [9, "Every song is kept once", "The room the copies took is given back.", None]]
               and asked == [{"after": 0}, {"after": 5}, {"after": 5}, {"after": 7}, {"tidy": True, "before": None}, {"tidy": True, "before": None}, {"tidy": True, "before": 6}, {"tidy": True, "before": 4}, {"tidy": True, "before": 2}]
               and spoke == ["Stay on this page.", REST, "Stay on this page.", "Giving back the room the copies took\u2026", REST, "Giving back the room the copies took, 44%", REST, "Giving back the room the copies took, 89%", "The room the copies took is given back."]
-              and button == ["Moving\u2026", *["Resting\u2026", "Moving\u2026"] * 3], json.dumps([went, asked, spoke, button]))
+              and button == ["Moving\u2026", *["Resting\u2026", "Moving\u2026"] * 3]
+              and shown == [w + "\u2026" for w in ("Moving", "Resting", "Resting", "Moving", "Moving", "Resting", "Moving", "Resting", "Moving")], json.dumps([went, asked, spoke, button, shown]))
         # THE ROOM ALONE, no song to move: the same, in its own words.
         stats, M = running.stats, 1_000_000
         running.stats = lambda: dict(stats(), songs=0, spare=57 * M)
