@@ -177,8 +177,8 @@ SPARE = 20_000_000
 
 
 def spare(taken):
-    """How many bytes are nobody's any more and could go back to the disk (Skribl says which: none on SQLite, nor where a drawing larger than
-    all of it stands at the end), where there are enough to be worth it: twenty megabytes, and a quarter of what the drawings themselves take
+    """How many bytes are nobody's any more and could go back to the disk (Skribl says which: none on SQLite, nor where the largest drawing
+    takes more than all of it), where there are enough to be worth it: twenty megabytes, and a quarter of what the drawings themselves take
     (a table in use always has some); else 0."""
     of = {p["what"]: p for p in taken}
     give = of.get("empty", {}).get("to_give", 0)
@@ -288,7 +288,9 @@ def register(bp):
         page asks again until there is no more. THEN THE ROOM THEY LEFT IS GIVEN
         BACK, the same way ({"tidy": true, "before": ...}; skribl.give_room_back):
         a few drawings at a time, and nobody waits but whoever plays one in the
-        moment it is written. The admin's alone, as the page is."""
+        moment it is written. "rests" in an answer: it has stopped for some minutes, so
+        that the disk never fills, and the page asks again until it goes on. The
+        admin's alone, as the page is."""
         if not origin_ok() or not token_ok():
             return _json_error("stale", 403)
         _admin()
@@ -300,7 +302,7 @@ def register(bp):
             if before is not None and not whole(before):
                 return _json_error("bad", 400)
             if before is None and not spare(room_taken()):      # (pressed in two tabs, or given back meanwhile)
-                return jsonify(ok=True, written=0, before=0, left=0, more=False, waits=False, still=0)
+                return jsonify(ok=True, written=0, before=0, left=0, more=False, waits=False, rests=False, still=0)
             got = give_room_back(before=before, commit=site().session().commit)
             return jsonify(dict(got, ok=True, still=0 if got["more"] else spare(room_taken())))      # (`still`: what there is yet to give, once it is done)
         after = body.get("after") if isinstance(body, dict) else 0

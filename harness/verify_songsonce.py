@@ -16,10 +16,14 @@
   11. FROM BEFORE: a drawing with its song inside has it moved the first time it is played, and is handed out the same; where the database refuses, it is played as it is.
   12. ...TWO AT ONCE: two people play one; its maker changes it, or takes it back, as somebody plays it.
   13. THE REST of them, a few at a time, for whoever runs the site: whoever may see them, and an earlier version that is kept for a draw-back on it.
-  14. THE ROOM CARD'S BUTTON, in a browser: how it goes, stopped and gone on with, one that can't be moved, a page left open too long; and the room given back, or still to give.
+  14. THE ROOM CARD'S BUTTON, in a browser: how it goes, stopped and gone on with, one that can't be moved, a page left open too long; the room given back, or still to give; and how it rests, and
+      goes on by itself.
   15. THE ROOM ITSELF: a few drawings at a time, each the same to the letter after it, with nobody made to wait; and how much of it is said to be empty.
       One drawing with nowhere to go; something open since before, found out after a megabyte.
   16. WHAT A PLAY HOLDS as it puts a song back: made once however often it is named, and three times its size at the most.
+  17. WHAT THE GIVING BACK DECIDES, asked a thing at a time of a database that says what it is told to: how much before it sweeps, when it stops and what it says, when it rests.
+  18. ...AND POSTGRESQL'S OWN WORD for those: how much log stands and what rests for it, somebody changing a drawing between a sweep and what is asked after it, a host with one connection, and
+      drawings so small that they are in their rows.
 
 A site of its own (harness/namesite.py). SONGSONCE_ONLY=<n>[,<m>] runs those parts.
 """
@@ -47,6 +51,9 @@ part, check = R.part, R.check
 kit = person("kit", "Kit Vale")
 STORE = app.blueprints["skribl"].skribl_media_store
 PG = OWN.url.startswith("postgres")
+#: There was nothing to give back, and nothing was done.
+NOTHING = {"written": 0, "before": 0, "left": 0, "more": False, "waits": False, "rests": False}
+LOG, storage.LOG = storage.LOG, float("inf")      # (how much log the server has standing is every suite's doing on it: whether to rest is asked in parts 17 and 18, and nowhere else)
 
 
 def wav(seed, n=60_000):
@@ -1015,7 +1022,7 @@ def _():
             off = songs_inside(), put_songs_away()
     finally:
         STORE._kinds = kinds
-    check("...and where none are put there, there is nothing to move", off == (0, {"moved": 0, "after": 0, "left": 0, "more": False}), json.dumps(off))
+    check("...and where none are put there, there is nothing to move", off == (0, {"moved": 0, "after": 0, "left": 0, "more": False, "rests": False}), json.dumps(off))
 
 
 @part(14)
@@ -1085,7 +1092,7 @@ def _():
         twice = Asks(owner).post("/running/songs", {"tidy": True})      # (pressed in another tab too: there is nothing to give, and nothing is written again)
         s.pg.reload()
         after = said()
-        check("where every one of them can, every song is kept once, and the line is gone for good", done == ["Every song is kept once", "The room the copies took is " + ("given back." if PG else "there for new drawings."), None] and after == [None] * 3 and all(kept(p)[1] for p in more) and twice == {"ok": True, "written": 0, "before": 0, "left": 0, "more": False, "waits": False, "still": 0}, json.dumps([done, after, twice]))
+        check("where every one of them can, every song is kept once, and the line is gone for good", done == ["Every song is kept once", "The room the copies took is " + ("given back." if PG else "there for new drawings."), None] and after == [None] * 3 and all(kept(p)[1] for p in more) and twice == {"ok": True, "still": 0, **NOTHING}, json.dumps([done, after, twice]))
         mb = [float(re.fullmatch(r"The database holds ([\d.]+) MB", x[0]).group(1)) for x in (was, now)]
         check("...and the card's own numbers are written again without leaving the page, the big one lower", mb[1] < mb[0] if PG else mb[1] > 0, json.dumps([was, now]))
         # AND THE ROOM, LATER: stopped as it was given back, or the last of the songs moved by plays: the same line is there for as long as there is enough of it to be worth it.
@@ -1160,6 +1167,86 @@ def _():
     running.SPARE = enough
 
 
+@part(14)
+def _():
+    """WHAT THE PAGE SAYS TO ANSWERS THAT ARE MADE UP: resting, and going on by itself; and where songs stayed behind."""
+    from namesite import See, sync_playwright, PHONE
+    moved_all()
+    left_ = from_before(wav("for the line to be there"))
+    REST = "Resting a few minutes, so that the disk never gets full. It goes on by itself while this page is open."
+    with sync_playwright() as pw:
+        b = pw.chromium.launch()
+        s = See(b, owner, **PHONE)
+        pg, asked, answers = s.pg, [], []
+        pg.clock.install()
+
+        def hear(r):
+            asked.append({k: v for k, v in json.loads(r.request.post_data).items()})
+            r.fulfill(json={"ok": True, **answers.pop(0)})
+        pg.route("**/running/songs", hear)
+
+        def opened():
+            pg.goto(BASE + "/running")
+            pg.evaluate("() => { const m = document.querySelector('[data-songs-meta]'); window.SAID = []; new MutationObserver(() => SAID.push(m.textContent)).observe(m, { childList: true, characterData: true, subtree: true }); }")
+            del asked[:]
+        said = lambda: pg.evaluate("() => ['[data-songs-name]', '[data-songs-meta]', '[data-songs-go]'].map((q) => { const e = document.querySelector(q); return e ? e.textContent : null; })")      # noqa: E731
+        press = lambda: pg.evaluate("() => document.querySelector('[data-songs-go]').click()")      # noqa: E731
+        rests = lambda: pg.wait_for_function("() => { const g = document.querySelector('[data-songs-go]'); return !g || !g.hasAttribute('aria-disabled'); }", timeout=20000)      # noqa: E731
+
+        def heard(n):
+            """So many askings, and the answer to the last of them said."""
+            for _ in range(200):
+                if len(asked) >= n:
+                    break
+                time.sleep(.02)
+            pg.wait_for_timeout(60)
+            return [len(asked), *said()]
+        song_ = lambda **k: {"moved": 0, "after": 0, "left": 0, "more": False, "rests": False, **k}      # noqa: E731
+        room_ = lambda **k: {"written": 0, "before": 0, "left": 0, "more": False, "waits": False, "rests": False, "still": 0, **k}      # noqa: E731
+        opened()
+        answers[:] = [song_(moved=2, after=5, left=4, more=True, rests=True), song_(after=5, left=4, more=True, rests=True), song_(moved=1, after=7, left=3, more=True), song_(moved=3, after=9),
+                      room_(before=None, left=9, more=True, rests=True), room_(written=4, before=6, left=5, more=True, rests=True), room_(written=3, before=3, left=2, more=True), room_(written=2, before=1)]
+        press()
+        went = [heard(1)]
+        pg.clock.run_for(9_000)
+        went.append(heard(1))      # (ten seconds, and no sooner)
+        pg.clock.run_for(1_100)
+        went.append(heard(2))
+        pg.clock.run_for(10_100)
+        went.append(heard(5))      # (the rest of the songs one after the other, and then the room's first asking)
+        pg.clock.run_for(10_100)
+        went.append(heard(6))
+        pg.clock.run_for(10_100)
+        rests()
+        went.append([len(asked), *said()])
+        spoke = pg.evaluate("() => SAID")
+        check("where it rests it says so and why, asks again in ten seconds and no sooner, from where it was, says nothing anew meanwhile, and goes on by itself, as it moves them and as it gives the room back",
+              went == [[1, "Moved 2, 4 to go", REST, "Moving\u2026"]] * 2 + [[2, "Moved 2, 4 to go", REST, "Moving\u2026"], [5, "Every song is kept once", REST, "Moving\u2026"], [6, "Every song is kept once", REST, "Moving\u2026"], [8, "Every song is kept once", "The room the copies took is given back.", None]]
+              and asked == [{"after": 0}, {"after": 5}, {"after": 5}, {"after": 7}, {"tidy": True, "before": None}, {"tidy": True, "before": None}, {"tidy": True, "before": 6}, {"tidy": True, "before": 3}]
+              and [w for i, w in enumerate(spoke) if not i or spoke[i - 1] != w] == spoke and "Giving back the room the copies took, 78%" in spoke, json.dumps([went, asked, spoke]))
+        far = []
+        for songs_, room__ in (([song_(moved=3, after=9)], [room_(written=5, before=4, left=3, more=True), room_()]),      # (the last go wrote none, and the ones before it did)
+                               ([song_(moved=3, after=9, left=1)], [room_()]),
+                               ([song_(moved=3, after=9, left=1)], [room_(written=1, still=50_000_000)] * 3),
+                               ([song_(moved=3, after=9, left=2)], [room_(written=1, still=50_000_000, waits=True)])):
+            opened()
+            answers[:] = songs_ + room__
+            press()
+            rests()
+            far.append(said())
+        later_ = " Nothing is lost: try again later."
+        check("the room is said to be given back where any of it was, though the last go wrote nothing; and where songs stayed behind it is said of each what is so: nothing was written for the room, or as much as it could give, or the database had it",
+              far == [["Every song is kept once", "The room the copies took is given back.", None], ["1 song stayed where it was", "It plays as it did. The rest are kept once.", "Try again"],
+                      ["1 song stayed where it was", "It plays as it did. That is as much room as it could give just now." + later_, "Try again"], ["2 songs stayed where they were", "It plays as it did. The database had the room in use just now." + later_, "Try again"]], json.dumps(far))
+        s.close()
+        b.close()
+    import social.running as running
+    with app.test_request_context("/", base_url=BASE):
+        worth = [running.spare([{"what": "empty", "bytes": 30_000_000, "to_give": g}, {"what": "drawings", "bytes": d}]) for g, d in ((20_000_000, 80_000_000), (19_999_999, 0), (20_000_000, 80_000_004))]
+    check("the line is there for twenty megabytes and more, and a quarter of what the drawings take", worth == [20_000_000, 0, 0], json.dumps(worth))
+    Asks(juno).ask(f"/p/{left_}/delete", {})
+
+
 @part(15)
 def _():
     import skribl.room as room
@@ -1167,7 +1254,7 @@ def _():
     if not PG:
         with app.test_request_context("/", base_url=BASE):
             got = give_room_back(commit=db.session.commit)
-        check("SQLite: nothing to give back, since what is empty is anybody's (the postgresql lane asks the rest)", got == {"written": 0, "before": 0, "left": 0, "more": False, "waits": False}, json.dumps(got))
+        check("SQLite: nothing to give back, since what is empty is anybody's (the postgresql lane asks the rest)", got == NOTHING, json.dumps(got))
         return
     moved_all()
     noise = lambda n, seed: base64.b64encode(random.Random(seed).randbytes(n)).decode()      # noqa: E731
@@ -1312,7 +1399,7 @@ def _():
         under = next((p for p in room_taken() if p["what"] == "empty"), {})
         db.session.commit()
         held_by = give_room_back(seconds=60, commit=db.session.commit)
-    check("one drawing larger than all the room there is under it: none of that can go back, which is said (\"to_give\"), and nothing is written again for it", under["bytes"] > 1_500_000 and under["to_give"] == 0 and held_by == {"written": 0, "before": 0, "left": 0, "more": False, "waits": False} and table() <= was_, json.dumps([under, held_by, was_, table()]))
+    check("one drawing larger than all the room there is under it: none of that can go back, which is said (\"to_give\"), and nothing is written again for it", under["bytes"] > 1_500_000 and under["to_give"] == 0 and held_by == NOTHING and table() <= was_, json.dumps([under, held_by, was_, table()]))
     Asks(juno).ask(f"/p/{big}/delete", {})
     with app.app_context():
         for _ in range(3):
@@ -1358,7 +1445,7 @@ def _():
         shut_for = time.monotonic() - t0
         c.execute("rollback")
     check("...and as soon as it is as near as it comes, it is done: the rest stay where they are", 0 < less["written"] < len(rows("select 1 from skribl_posts")) - 20 and not less["more"] and less["left"] == 0, json.dumps([less, len(rows("select 1 from skribl_posts"))]))
-    check("where there is nothing to give, nothing is written again; and where something else has the table in its care, it gives way after its five seconds, writes nothing and says so", none == {"written": 0, "before": 0, "left": 0, "more": False, "waits": False} and then_size <= size and shut == dict(none, waits=True) and 4 < shut_for < 9, json.dumps([none, size, then_size, shut, round(shut_for, 1)]))
+    check("where there is nothing to give, nothing is written again; and where something else has the table in its care, it gives way after its five seconds, writes nothing and says so", none == NOTHING and then_size <= size and shut == dict(none, waits=True) and 4 < shut_for < 9, json.dumps([none, size, then_size, shut, round(shut_for, 1)]))
     # A HOST'S OWN PATIENCE, set as each of its connections is made, is what it was; and one connection is all that asking for the songs' table takes.
     def patient(c, _):
         cur = c.cursor()
@@ -1466,7 +1553,280 @@ def _():
     finally:
         describing._installed_media_store, describing.installed_store = was
     a, b_ = out["music"]["data"], out["frames"][0]["music"]["data"]
+    gone = "/media/" + "b" * 64 + ".mp3"
+    Kept.read = lambda self, key: None if key.startswith("b") else (b"the other", "audio/mpeg")
+    describing._installed_media_store = describing.installed_store = Kept
+    try:
+        other = describing.with_songs({"music": {"data": at_}, "frames": [{"music": {"data": gone}}, {"music": {"data": at_}}]})
+    finally:
+        describing._installed_media_store, describing.installed_store = was
+    check("and where one song of a drawing is gone, the others are put back all the same", [other["frames"][0]["music"]["data"], other["frames"][1]["music"]["data"], other["music"]["data"]] == [gone] + [url(b"the other", "audio/mpeg")] * 2, json.dumps(other))
+    with app.test_request_context("/", base_url=BASE):
+        db.session.execute(sa.text("select 1"))
+        storage.songs_ready()
+        asks_ = []
+        tells = lambda conn, cur, sql, *_: asks_.append(sql)      # noqa: E731
+        sa.event.listen(db.engine, "before_cursor_execute", tells)
+        twice = [storage.songs_ready(), storage.songs_ready()]
+        sa.event.remove(db.engine, "before_cursor_execute", tells)
+    check("that the songs' table is there is asked of the database once, and not at every play", twice == [True, True] and not asks_, json.dumps([twice, asks_]))
     check("a song put back for a play is made once, however often its drawing names it, and no more than three times its size is ever held for it", len(reads) == 1 and a == b_ and a.startswith("data:audio/mpeg;base64,") and len(a) > 5_300_000 and most < 3.3 * 4_000_000, json.dumps([len(reads), len(a), round(most / 4e6, 2)]))
 
 
-R.end(17)
+@part(17)
+def _():
+    """WHAT IT DECIDES, a thing at a time: give_room_back, asked with a database that is none and says what it is told to. `did` is all that was done to it, in order."""
+    import skribl.room as room
+    from types import SimpleNamespace as NS
+    M = 1_000_000
+    ROOM = (200 * M, 300 * M, M)      # (a great deal to spare, what the drawings take, and the largest of them)
+
+    class Told:
+        """Drawings of these sizes, the last of them the newest, 1 to n. What each sweep leaves behind (None: kept out); how large the table is, and what there is to spare, each time
+        it is asked (the last of each goes on being said); after which drawings the log has had enough (0: at once); who has one in hand, and for how many askings."""
+        def __init__(self, sizes, sweeps=(), whole=(100 * M,), spare=(ROOM,), full=(), held=None):
+            self.rows, self.sweeps, self.whole, self.spare, self.full, self.held = list(enumerate(sizes, 1))[::-1], list(sweeps), list(whole), list(spare), full, dict(held or {})
+            self.did, self.open, self.unkept, self.last, self.clock = [], False, False, 0, 0.0
+
+        def get_bind(self):
+            return NS(dialect=NS(name="postgresql"))
+
+        def execute(self, what, values=None):
+            self.open = True
+            if what is not room._AGAIN:
+                return NS(all=lambda: [r for r in self.rows if self.before is None or r[0] < self.before])
+            self.unkept and self.did.append("NOT KEPT BEFORE THE NEXT")
+            i, self.unkept = values["i"], True
+            busy, self.held[i] = self.held.get(i, 0) > 0, self.held.get(i, 0) - 1
+            self.did.append(-i if busy else i)
+            self.last = i
+            return NS(rowcount=0 if busy else 1)
+
+        def commit(self):
+            self.open = self.unkept = False
+
+        def asks(self, of):
+            self.open = True
+            return of.pop(0) if len(of) > 1 else of[0]
+
+        def sweep(self):
+            self.open and self.did.append("SWEPT WITH SOMETHING OF ITS OWN OPEN")
+            self.did.append("sweep")
+            return self.sweeps.pop(0) if self.sweeps else 0
+
+        def rest(self, most):
+            self.open = True
+            return self.last in self.full
+
+        def tick(self):
+            self.clock += .01
+            return self.clock
+
+        def ask(self, before=None, seconds=60.0, commit=True):
+            """What it did, and what it answered: written, before, left, and which of more, waits and rests."""
+            self.before = before
+            was = room.session, room._sweep, room._spare, room._whole, room.wants_rest, room.time
+            room.session, room._sweep, room._spare, room._whole, room.wants_rest = lambda: self, self.sweep, lambda s: self.asks(self.spare), lambda s: self.asks(self.whole), self.rest
+            room.time = NS(monotonic=self.tick, sleep=lambda s: self.did.append(f"wait {s}"))
+            try:
+                got = room.give_room_back(before=before, seconds=seconds, commit=self.commit if commit else None)
+            finally:
+                room.session, room._sweep, room._spare, room._whole, room.wants_rest, room.time = was
+            return [self.did, got["written"], got["before"], got["left"], " ".join(k for k in ("more", "waits", "rests") if got[k])]
+    TWELVE, down = [400_000] * 12, lambda a, b: list(range(a, b - 1, -1))      # noqa: E731
+
+    def told(what, *asked):
+        """Each of them (name, what it did and answered, what it should)."""
+        check(what, all(got == want for _, got, want in asked), json.dumps([[n, got, want] for n, got, want in asked if got != want]))
+    told("the newest first, each kept before the next; a megabyte the first time and then an eighth of the room there is, sixteen at the most and one at the least, before what was let go of is made room again; and at the end of every go",
+         ("twelve of .4 MB", Told(TWELVE).ask(), [["sweep", 12, 11, "sweep", *down(10, 1), "sweep"], 12, 1, 0, ""]),
+         ("24 MB to spare", Told(TWELVE, spare=[(24 * M, 100 * M, M)]).ask(), [["sweep", 12, 11, "sweep", *down(10, 4), "sweep", 3, 2, 1, "sweep"], 12, 1, 0, ""]),
+         ("4 MB to spare", Told(TWELVE[:6], spare=[(4 * M, 5 * M, M)]).ask(), [["sweep", 6, 5, "sweep", 4, 3, "sweep", 2, 1, "sweep"], 6, 1, 0, ""]),
+         ("larger ones", Told([3 * M] * 12, spare=[(200 * M, 300 * M, 3 * M)]).ask(), [["sweep", 12, "sweep", *down(11, 7), "sweep", *down(6, 2), "sweep", 1, "sweep"], 12, 1, 0, ""]),
+         ("gone on with", Told(TWELVE).ask(before=9), [[*down(8, 1), "sweep"], 8, 1, 0, ""]),
+         ("by the clock", Told(TWELVE).ask(seconds=0), [["sweep", 12, "sweep"], 1, 12, 11, "more"]),
+         ("nobody's commit", Told(TWELVE).ask(commit=False), [[12], 1, 12, 11, "more"]),
+         ("none there", Told([]).ask(), [["sweep", "sweep"], 0, 0, 0, ""]))
+    told("IT STOPS AND SAYS SO where what it lets go of is no room: what somebody has open keeps a hundred pieces or more after three sweeps half a second apart, or something else has the table in its care, before the first, as it goes, and at the end; or the table is a megabyte larger than it was",
+         ("ninety-nine left", Told(TWELVE[:1], sweeps=[99, 99]).ask(), [["sweep", 1, "sweep"], 1, 1, 0, ""]),
+         ("a hundred, three times", Told(TWELVE, sweeps=[100, 100, 100]).ask(), [["sweep", "wait 0.5", "sweep", "wait 0.5", "sweep"], 0, 0, 0, "waits"]),
+         ("a hundred, and gone at the third", Told(TWELVE[:1], sweeps=[100, 100, 0]).ask(), [["sweep", "wait 0.5", "sweep", "wait 0.5", "sweep", 1, "sweep"], 1, 1, 0, ""]),
+         ("kept out before the first", Told(TWELVE, sweeps=[None]).ask(), [["sweep"], 0, 0, 0, "waits"]),
+         ("kept out as it is swept again", Told(TWELVE, sweeps=[100, None]).ask(), [["sweep", "wait 0.5", "sweep"], 0, 0, 0, "waits"]),
+         ("kept out as it goes", Told(TWELVE, sweeps=[0, None]).ask(), [["sweep", 12, 11, "sweep"], 2, 11, 0, "waits"]),
+         ("held as it goes", Told(TWELVE, sweeps=[0, 500, 500, 500]).ask(), [["sweep", 12, 11, "sweep", "wait 0.5", "sweep", "wait 0.5", "sweep"], 2, 11, 0, "waits"]),
+         ("larger as it goes", Told(TWELVE, whole=[100 * M, 101 * M + 1]).ask(), [["sweep", 12, 11, "sweep"], 2, 11, 0, "waits"]),
+         ("a megabyte larger and no more", Told(TWELVE, whole=[100 * M, 101 * M]).ask(), [["sweep", 12, 11, "sweep", *down(10, 1), "sweep"], 12, 1, 0, ""]),
+         ("kept out at the end", Told(TWELVE, sweeps=[0, 0, None]).ask(), [["sweep", 12, 11, "sweep", *down(10, 1), "sweep"], 12, 1, 0, "waits"]),
+         ("held at the end", Told(TWELVE[:2], sweeps=[0, 100, 100, 100]).ask(), [["sweep", 2, 1, "sweep", "wait 0.5", "sweep", "wait 0.5", "sweep"], 2, 1, 0, "waits"]),
+         ("larger at the end", Told(TWELVE, whole=[100 * M, 100 * M, 102 * M]).ask(), [["sweep", 12, 11, "sweep", *down(10, 1), "sweep"], 12, 1, 0, "waits"]))
+    told("as near as it comes is asked at the start of a go, and again each time it is swept",
+         ("at the start", Told(TWELVE, spare=[(M, 300 * M, .4 * M)]).ask(), [["sweep"], 0, 0, 0, ""]),
+         ("gone on with", Told(TWELVE, spare=[(M, 300 * M, .4 * M)]).ask(before=9), [[], 0, 9, 0, ""]),
+         ("as it goes", Told(TWELVE, spare=[ROOM, (M, 300 * M, .4 * M)]).ask(), [["sweep", 12, 11, "sweep", "sweep"], 2, 11, 0, ""]))
+    told("one in somebody's hands at its turn is come back to at the end, once what was let go of is room again, eight times, a twentieth of a second apart, and not waited for; and not where nothing would be room after it",
+         ("let go of at the third asking", Told(TWELVE[:4], held={3: 2}).ask(), [["sweep", 4, -3, "sweep", 2, 1, "sweep", "wait 0.05", -3, "wait 0.05", 3, "sweep"], 4, 1, 0, ""]),
+         ("never", Told(TWELVE[:2], held={2: 99}).ask(), [["sweep", -2, 1, "sweep", *["wait 0.05", -2] * 8, "sweep"], 2, 1, 0, ""]),
+         ("and something is open", Told(TWELVE, held={12: 99}, sweeps=[0, None]).ask(), [["sweep", -12, 11, "sweep"], 2, 11, 0, "waits"]))
+    told("IT RESTS where the log has had enough: at once, with nothing touched and the place it was at said; or after the drawing that was too much, which is kept, and swept after; and not where nothing is left to do, nor where it stops for more than that",
+         ("at once", Told(TWELVE, full=(0,)).ask(), [[], 0, None, 12, "more rests"]),
+         ("at once, gone on with", Told(TWELVE, full=(0,)).ask(before=5), [[], 0, 5, 4, "more rests"]),
+         ("at once, with none to go", Told(TWELVE, full=(0,)).ask(before=1), [[], 0, 1, 0, ""]),
+         ("after the third", Told(TWELVE, full=(10,)).ask(), [["sweep", 12, 11, "sweep", 10, "sweep"], 3, 10, 9, "more rests"]),
+         ("after the last", Told(TWELVE, full=(1,)).ask(), [["sweep", 12, 11, "sweep", *down(10, 1), "sweep"], 12, 1, 0, ""]),
+         ("and something is open", Told(TWELVE, full=(12,), sweeps=[0, None]).ask(), [["sweep", 12, "sweep"], 1, 12, 0, "waits"]),
+         ("with nobody's commit", Told(TWELVE, full=(12,)).ask(commit=False), [[12], 1, 12, 11, "more rests"]))
+    was, storage.log_standing = storage.log_standing, lambda: 5
+    try:
+        rest_ = [storage.wants_rest(4), storage.wants_rest(5), storage.wants_rest()]
+        storage.LOG = 4
+        rest_.append(storage.wants_rest())
+    finally:
+        storage.log_standing, storage.LOG = was, float("inf")
+    check("as near as it comes is a twelfth of what the drawings take, or less than the largest of them; and the log has had enough past a hundred and sixty megabytes, or what it is told",
+          [room._near(*x) for x in ((11, 132, 0), (11, 133, 0), (5, 0, 5), (6, 0, 5))] == [False, True, True, False] and rest_ == [True, False, False, True] and 100 * M <= LOG <= 200 * M, json.dumps([rest_, LOG]))
+
+
+@part(18)
+def _():
+    """POSTGRESQL'S OWN WORD, for what part 17 was told."""
+    import skribl.room as room
+    from skribl import give_room_back, put_songs_away
+    from sqlalchemy.orm import Session
+    if not PG:
+        with app.test_request_context("/", base_url=BASE):
+            check("SQLite keeps no such log, and nothing rests for it", storage.log_standing() == 0 and not storage.wants_rest(0), "")
+        return
+    moved_all()
+    noise = lambda n, seed: base64.b64encode(random.Random(seed).randbytes(n)).decode()      # noqa: E731
+    large = lambda what, n: planted(wav(what, 2_000), lambda p: p.update(kept={"as": noise(n, what)}, music=None) or p["frames"][0].update(music=None))      # noqa: E731
+    table = lambda: one("select pg_total_relation_size('skribl_posts')")[0]      # noqa: E731
+
+    def put_by():
+        """What the log holds, let go of (a checkpoint), as PostgreSQL does of itself every few minutes."""
+        with OWN.connect() as c:
+            c.execute("checkpoint")
+    # HOW MUCH LOG STANDS: what was written since the last checkpoint, and anybody may ask (the database a host rents lets it be nobody's master).
+    for _ in range(5):      # (another suite on the same server writes in it too)
+        put_by()
+        with app.test_request_context("/", base_url=BASE):
+            low = storage.log_standing()
+        large("into the log", 900_000)
+        with app.test_request_context("/", base_url=BASE):
+            high = storage.log_standing()
+            db.session.execute(sa.text("create role songs_plain"))      # (gone again with this transaction)
+            db.session.execute(sa.text("set local role songs_plain"))
+            plain = storage.log_standing()
+            db.session.rollback()
+        if low < 400_000:
+            break
+    check("how much of its log PostgreSQL has standing is what it wrote since it last put everything away, and anybody it lets in may ask", low < 400_000 and high - low > 1_200_000 and plain >= high, json.dumps([low, high, plain]))
+
+    def rested(ask, done):
+        """Asked until there is no more, its log let go of wherever it rests: [how many it did each time it was asked, and what it did when asked again with nothing let go of]."""
+        put_by()
+        went, again_, at = [], [], None
+        for _ in range(60):
+            got = ask(at)
+            went.append(got[done])
+            at = got["before"] if "before" in got else got["after"]
+            if not got["more"]:
+                return went, again_, got
+            if got["rests"]:
+                again_.append(ask(at)[done])
+                put_by()
+        return went, again_, got
+    for i in range(6):
+        from_before(wav(f"rests {i}", 700_000), words=f"rests {i}")
+        large(f"rests too {i}", 400_000)
+    storage.LOG = 3_000_000
+    try:
+        with app.test_request_context("/", base_url=BASE):
+            songs_, idle, _ = rested(lambda at: put_songs_away(after=at or 0, seconds=60, commit=db.session.commit), "moved")
+        full = table()
+        with app.test_request_context("/", base_url=BASE):
+            room_, idle2, last = rested(lambda at: give_room_back(before=at, seconds=60, commit=db.session.commit), "written")
+    finally:
+        storage.LOG = float("inf")
+    check("the songs are moved, and the room given back, as much at a time as the log may hold, and no more of either until the database has let go of it; and all of it is done in the end",
+          sum(songs_) == 6 and len(songs_) >= 3 and max(songs_) <= 3 and len(room_) >= 2 and not any(idle + idle2) and len(idle) >= 2 and idle2 and not last["waits"] and table() < full - 3_000_000, json.dumps([songs_, idle, room_, idle2, last, full, table()]))
+    # SOMEBODY CHANGES A DRAWING BETWEEN THE SWEEP AND THE QUESTION, every time: pieces the sweep has not met, and nobody has the database open. (Its statistics say they are dead, and the
+    # version the fourth cold read was given asked those: it stopped, and said that the database was in use.)
+    busy = one("select id from skribl_posts where public_id = ?", p=sid_of(large("changed all the time", 500_000)))[0]
+    for i in range(3):
+        from_before(wav(f"busy {i}", 900_000), words=f"busy {i}")
+    moved_all()
+    full, changed = table(), []
+
+    def somebody(conn, cur, sql, *_):
+        if sql.startswith("VACUUM"):
+            c = OWN.connect()
+            c.execute("update skribl_posts set payload_json = cast(cast(payload_json as text) as json) where id = ?", (busy,))
+            c.close()      # (what it let go of is handed in as it goes)
+            for _ in range(100):      # (it is handed in as that connection's own end of the database goes, a moment after)
+                said_ = one("select pg_stat_get_dead_tuples(reltoastrelid) from pg_class where oid = 'skribl_posts'::regclass")[0]
+                if said_ >= 200:
+                    break
+                time.sleep(.02)
+            changed.append(said_)
+    with app.test_request_context("/", base_url=BASE):
+        sa.event.listen(db.engine, "after_cursor_execute", somebody)
+        try:
+            for _ in range(20):      # (held back by another suite on the same server, it says so, and is asked again)
+                del changed[:]
+                free = give_room_back(seconds=60, commit=db.session.commit)
+                if not free["waits"]:
+                    break
+                time.sleep(.5)
+        finally:
+            sa.event.remove(db.engine, "after_cursor_execute", somebody)
+    check("somebody changing a drawing between each sweep and what is asked after it is not somebody who has had the database open: it goes on, and the room is given back", not free["waits"] and len(changed) >= 3 and sum(n >= 200 for n in changed) >= 3 and table() < full - 2_000_000, json.dumps([free, changed, full, table()]))
+    # A HOST WITH ONE CONNECTION, and no more to be had: what it sweeps with is that one, so nothing of the session's own is open then.
+    for i in range(3):
+        from_before(wav(f"one connection {i}", 900_000), words=f"one {i}")
+    moved_all()
+    with app.app_context():
+        tiny = sa.create_engine(db.engine.url, pool_size=1, max_overflow=0, pool_timeout=2)
+    full, was_ = table(), (room.session, storage._session)
+    with Session(tiny) as only:
+        room.session = storage._session = lambda: only
+        try:
+            storage.LOG = 10 ** 12      # (asked each time, as it is anywhere)
+            with OWN.connect() as c:
+                c.execute("begin")
+                c.execute("select txid_current()").fetchone()
+                with app.test_request_context("/", base_url=BASE):
+                    db.session.execute(sa.text("update skribl_posts set payload_json = cast(cast(payload_json as text) as json) where id = :i"), {"i": busy})
+                    db.session.commit()
+                    db.session.remove()
+                held = give_room_back(seconds=60, commit=only.commit)
+                c.execute("rollback")
+            only.commit()
+            for _ in range(20):
+                let = give_room_back(seconds=60, commit=only.commit)
+                if not let["waits"]:
+                    break
+                time.sleep(.5)
+        finally:
+            room.session, storage._session = was_
+            storage.LOG = float("inf")
+    tiny.dispose()
+    check("a host that has one connection and no other is told that somebody has the database open, and once they have not its room is given back", held["waits"] and held["written"] == 0 and not let["waits"] and let["written"] > 0 and table() < full - 2_000_000, json.dumps([held, let, full, table()]))
+    # TINY DRAWINGS ARE IN THEIR ROWS, and a row written again stays where it is: what is empty among them is for others like them, and is not asked for.
+    with app.test_request_context("/", base_url=BASE):
+        give_room_back(seconds=60, commit=db.session.commit)
+        db.session.execute(sa.text("""insert into skribl_posts (public_id, title, payload_json, has_audio, delete_token_hash, created_at, visibility, views_total)
+            select 'tiny' || g, '', json_build_object('frames', '[]'::json, 'k', (select string_agg(md5(g::text || i::text), '') from generate_series(1, 45) i)), false, repeat('x', 64), now(), 'public', 0 from generate_series(1, 6000) g"""))
+        db.session.commit()
+        db.session.execute(sa.text("delete from skribl_posts where public_id like 'tiny%' and mod(id, 4) <> 0"))
+        db.session.commit()
+        room._sweep()
+        among = next((p for p in room_taken() if p["what"] == "empty"), {})
+        db.session.commit()
+        none = give_room_back(seconds=60, commit=db.session.commit)
+        db.session.execute(sa.text("delete from skribl_posts where public_id like 'tiny%'"))
+        db.session.commit()
+    check("what is empty among the rows of tiny drawings is said to be empty, and not that it can be given back; and none of them is written again for it", among.get("bytes", 0) > 4_000_000 and among["to_give"] == 0 and none == NOTHING, json.dumps([among, none]))
+
+
+R.end(19)

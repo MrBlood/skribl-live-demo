@@ -740,25 +740,55 @@ def songs_inside():
     return _session().execute(_sa.select(_sa.func.count()).select_from(_with_one_inside().subquery())).scalar() or 0
 
 
-def put_songs_away(after=0, seconds=2.0, commit=None):
+#: How much of its own log PostgreSQL may have standing on its disk before whoever moves songs, or gives their room back, rests a while (wants_rest).
+LOG = 160_000_000
+
+
+def log_standing():
+    """How much of its own log PostgreSQL keeps on its disk, near enough: all it has written since it last put everything where it goes (a
+    checkpoint), and it keeps that until the next one is done: some minutes, as it comes, or half a gigabyte. 0 on SQLite, and where it may not be asked."""
+    s = _session()
+    if s.get_bind().dialect.name != "postgresql":
+        return 0
+    try:
+        with s.begin_nested():
+            return int(s.execute(_sa.text("SELECT pg_current_wal_lsn() - redo_lsn FROM pg_control_checkpoint()")).scalar() or 0)
+    except _sa.exc.DBAPIError:
+        return 0
+
+
+def wants_rest(most=None):
+    """WHETHER TO STOP A WHILE, SO THAT A SMALL DISK NEVER FILLS (Jan 2, made to happen). What is moved in PostgreSQL goes into its log
+    first, on the same disk, and so does every page it is taken from: some two and a half times what moves. All of it at once, on a site like
+    Blooby's and a disk of one gigabyte: "No space left on device", and the database stopped. So it is done a piece at a time, and PostgreSQL is
+    left to let go of what it wrote before there is more. `most`: LOG, where nothing is said."""
+    return log_standing() > (LOG if most is None else most)
+
+
+def put_songs_away(after=0, seconds=2.0, commit=None, log=None):
     """A HOST'S SEAM: the songs of older drawings moved where songs are kept,
     oldest drawing first from the one after `after`, one at the least and for about
     so long: {"moved": how many, "after": where to go on from, "left": how many there still
-    are, "more": whether there is anything after that}. A page for whoever runs a
-    site asks it again until there is no more.
+    are, "more": whether there is anything after that, "rests": below}. A page for whoever
+    runs a site asks it again until there is no more.
 
     EACH IS BY ITSELF, AND KEPT BEFORE THE NEXT: `commit`, your session's own, is
     called after every one. Held until the last, two seconds of them had everybody
     who was posting one of those songs waiting. Without it one is moved, and that is
     all. One that can't be moved (put_away: it is in somebody's hands this moment, or
-    its sound can't be read) stays as it is, plays as it did, and is in `left`."""
-    began, moved, more = time.monotonic(), 0, False
+    its sound can't be read) stays as it is, plays as it did, and is in `left`.
+
+    "rests": IT HAS STOPPED FOR THE DISK'S SAKE, with `log` bytes of the database's own
+    log standing there (wants_rest): none may have been moved this time. Ask again from
+    `after` in a little while, and again, until it goes on: some minutes."""
+    began, moved, more, rests = time.monotonic(), 0, False, False
     store = installed_store()
     if not getattr(store, "rides", False) or not store.takes("audio/wav"):
-        return {"moved": 0, "after": after, "left": 0, "more": False}
+        return {"moved": 0, "after": after, "left": 0, "more": False, "rests": False}
     s = _session()
     for n, i in enumerate(s.execute(_with_one_inside().where(SkriblPost.id > after).order_by(SkriblPost.id)).scalars().all()):
-        if n and (commit is None or time.monotonic() - began > seconds):
+        rests = wants_rest(log)
+        if rests or n and (commit is None or time.monotonic() - began > seconds):
             more = True
             break
         post = s.get(SkriblPost, i)
@@ -769,7 +799,7 @@ def put_songs_away(after=0, seconds=2.0, commit=None):
         if commit is not None:
             commit()
         after = i
-    return {"moved": moved, "after": after, "left": songs_inside(), "more": more}
+    return {"moved": moved, "after": after, "left": songs_inside(), "more": more, "rests": rests}
 
 
 def _when(at):

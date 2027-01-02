@@ -7,7 +7,9 @@
  * goes on from there. One that can't be moved stays as it is, and is said. Then
  * the room they left is given back, the same way, a few drawings at a time, and the
  * numbers over it are written again; stopped, or not all of it to be had just then,
- * it is still to give, here and the next time the page is opened. */
+ * it is still to give, here and the next time the page is opened. AND IT RESTS NOW AND
+ * THEN, some minutes at a time, so that the database's disk never fills up with what the
+ * database writes of it (Skribl's wants_rest): said, and gone on with by itself. */
 (function () {
   'use strict';
   var doc = document, row = doc.querySelector('[data-songs]');
@@ -40,15 +42,22 @@
       ['[data-room-whole]', '.room'].forEach(function (q) { var a = doc.querySelector(q), b = now.querySelector(q); if (a && b) a.replaceWith(doc.adoptNode(b)); });
     }).catch(function () { /* as they were */ });
   }
+  /* Resting: asked again every ten seconds, and nothing it says is touched until the answer is that it goes on. */
+  function later(goOn) {
+    var words = 'Resting a few minutes, so that the disk never gets full. It goes on by itself while this page is open.';
+    if (meta.textContent !== words) meta.textContent = words;
+    setTimeout(goOn, 10000);
+  }
   /* The room, given back: each drawing is written again where there is room, the newest first, and how far that has come is said. What is posted
    * while it goes can stand at the end and hold the rest: so where there is still a good deal to give, it is asked for once more, and once again. */
   var goes = 0, toGo = 0, wrote = 0;
-  function tidy(before, all) {
+  function tidy(before, all, resting) {
     var of = left ? many(left) + (left === 1 ? ' stayed where it was' : ' stayed where they were') : moved ? 'Every song is kept once' : 'Room to give back';
-    name.textContent = of;
-    meta.textContent = 'Giving back the room ' + (moved ? 'the copies took' : 'no drawing needs') + (all ? ', ' + Math.round(100 * (all - toGo) / all) + '%' : '…');
+    if (!resting) name.textContent = of;
+    if (!resting) meta.textContent = 'Giving back the room ' + (moved ? 'the copies took' : 'no drawing needs') + (all ? ', ' + Math.round(100 * (all - toGo) / all) + '%' : '…');
     ask({ tidy: true, before: before }).then(function (j) {
       toGo = j.left; wrote += j.written;
+      if (j.more && j.rests) { later(function () { tidy(j.before, all || j.written + j.left, true); }); return; }
       if (j.more) { tidy(j.before, all || j.written + j.left); return; }
       if (j.still && !j.waits && ++goes < 3) { tidy(null); return; }
       goes = 0;
@@ -63,7 +72,11 @@
   function step() {
     ask({ after: after }).then(function (j) {
       after = j.after; moved += j.moved; left = j.left;
-      if (j.more) { name.textContent = 'Moved ' + moved + ', ' + left + ' to go'; step(); return; }
+      if (j.more) {
+        name.textContent = 'Moved ' + moved + ', ' + left + ' to go';
+        if (j.rests) later(step); else { meta.textContent = 'Stay on this page.'; step(); }
+        return;
+      }
       after = 0;
       tidy(null);      // (whether or not any moved this time: what an earlier go left behind is still to give)
     }).catch(function (e) { stopped(e, 'It stopped partway', 'Go on'); });
