@@ -83309,6 +83309,18 @@ LEARNED.
 - "MENDED AND GREEN HERE" WAS SAID OF ONE OF THESE BEFORE THE MERGE, of a row that had only ever been red there. It is asked again where it was red.
 
 
+## After v331 -- Four more red rows on main, and one of them a fault of the site's: what fades changes only once it can't be seen (Jan 2, 1:55 to 2:20 AM)
+
+WHAT SOMEBODY WITH A SLOW PHONE SEES, and nobody else: when you follow somebody, move between the tabs of a profile, or from Following to Everyone, or from Hot to Moving, what is there fades out, changes, and fades back. On a phone that is an eighth of a second late with the first of it, it changed while a third of it could still be seen. Now it is gone first, however late the phone is.
+
+MAIN'S RUNS OF #1687 AND #1688, 53259909250 and 53265983512, READ, every job: the second 27 of 30 green, and the three rows of the evening before among them. Of four rows red in the two, one was the site's.
+- `verify_socialfollow` 6, "the counts follow the tap ... changed only while they can't be seen": one read of four, once. THE SITE'S. Each of these fades waits for its own end, with a net under it for one that never ends; the net was 260 ms from the tap and the fade is 140, so a page an eighth of a second late with the first frame was cut off in the middle. The net is counted from the fade's own first frame now, in all six places that had it (`follows.js`, `tabs.js`, `explore.js`). Made to happen first, with the page held a fifth of a second as each fade is asked for: on the site as it was, the five the row walks changed at 22 to 38% seen; now at none.
+- `verify_bloobdoor` 3: MINE, from the mend of the evening before. A page hands a request on to whoever takes two things, and the mist was held by something that took two. It takes one.
+- `verify_musicbeat`, "...let go, it is on the beat": what it settles on is glided to, and it was given 450 ms for it. It is waited for.
+- `verify_signing` 8, "resting" for an answer to a post: on the lane where the database is a file, whoever writes second in the same moment is refused at once, and a page left open was counting its own play. Nothing Blooby's own database does (14 posts of 60 refused on a file, beside a play and a page; on PostgreSQL none, and none took a fifth of a second). The check asks a file again, and PostgreSQL never.
+
+LEARNED. A NET UNDER A FADE IS COUNTED FROM THE FADE'S FIRST FRAME (`requestAnimationFrame`, and then the clock), never from the press: what is late with one is late with both only then.
+
 ## After v331 -- An older drawing is handed over without its picture of blank paper (Jan 2, about 2:10 AM on; FUTURE 18b, a faster open; nothing anybody sees differently)
 
 WHAT SOMEBODY WATCHING SEES: an older drawing begins sooner. Everything posted from a phone until Jan 1 had a picture of blank paper in it, the canvas its first take began on, and whoever pressed Play fetched it and unpacked it, eighteen megabytes of nothing, before the first line could be drawn. MEASURED on a page the size of the owner's phone, the processor slowed four times, the same lines with that picture and without, in turns: first ink at 734 ms and at 446; the drawing over the wire, 58,554 bytes and 4,695.

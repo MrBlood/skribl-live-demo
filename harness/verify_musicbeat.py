@@ -505,7 +505,12 @@ with sync_playwright() as pw:
         let_go = pg.evaluate(TRIM)
         if rec:
             pg.evaluate(REC)
-        pg.mouse.up(); pg.wait_for_timeout(800 if rec else 450)
+        pg.mouse.up()
+        # ...AND AT REST AGAIN ONCE IT IS LET GO (main red after #1687, Jan 2, one shard of sixteen). What it settles on it glides to, a fifth of a second, and that was given 450 ms: on a busy
+        # runner the last step had not come (3.0003 for 3.0000), and it landed on the loop the next row had set.
+        pg.evaluate(TL_REST)
+        if rec:
+            pg.wait_for_function("() => window.__rec.length && window.__rec[window.__rec.length - 1][0] >= 690", timeout=8000)
         return let_go, pg.evaluate(TRIM), (pg.evaluate("() => window.__rec") if rec else None)
 
     for _n, _p in eds("bars"):
