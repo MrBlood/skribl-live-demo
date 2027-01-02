@@ -83320,3 +83320,15 @@ MAIN'S RUNS OF #1687 AND #1688, 53259909250 and 53265983512, READ, every job: th
 - `verify_signing` 8, "resting" for an answer to a post: on the lane where the database is a file, whoever writes second in the same moment is refused at once, and a page left open was counting its own play. Nothing Blooby's own database does (14 posts of 60 refused on a file, beside a play and a page; on PostgreSQL none, and none took a fifth of a second). The check asks a file again, and PostgreSQL never.
 
 LEARNED. A NET UNDER A FADE IS COUNTED FROM THE FADE'S FIRST FRAME (`requestAnimationFrame`, and then the clock), never from the press: what is late with one is late with both only then.
+
+## After v331 -- The night goes with the whole screen, and words held half way land as far as they had got (Jan 2, 3:30 to 3:50 AM; two faults of the evening's that were live; found making the lamp)
+
+WHAT SOMEBODY SAW, where a drawing's words come by evening and the whole screen was given back in the three seconds the night takes to come: a patch of night stayed behind the post, and its player's own line stood dark on it, not to be read. AND where the words were held half way through being written, and the name touched there and back: the rest of them were all there for a tenth of a second as they landed.
+
+HOW IT IS. What is beyond the paper was taken away only when nothing was on its way (`signedname.js` `again`), and the whole screen can go while something is. What a flight is made for is kept with it now (`wide`, in `lifter`), and as it lands it is asked whether that is where it still is: if not, it is made again for the paper in the page, and the night behind it goes. And the evening writes to where the words had got (`o.wrote`), and not to their end.
+
+THE OTHER WAYS have nothing beyond the paper, and were asked the same two things: right already.
+
+AND ONE ROW RED ON MAIN after #1689 (53278844967, 29 of 30 green), the check's own: `verify_takeback` 5, a mouse that slides off Redo. With four lines taken back there were four to come, and on a busy runner all of them had before the mouse was off it. Made to happen with half a second's delay, number for number ([12, 12, 16, 16, 0]); with eight taken back it is green with the same delay.
+
+CHECKED. `verify_ways` 6 and 8, a row more each, both red on the one that was live.
