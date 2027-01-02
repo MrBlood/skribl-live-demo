@@ -4862,6 +4862,28 @@ TO SETTLE ON THE PAGE, each with what the record already says:
 - Skribl's letters, yours, Print, Script, and Blooby's, which bring inks and an outline of their own: all five. And a Bloob's words on the paper's back (`lib/bloobside.js`) are laid out by the same file: theirs or not, say which.
 - PAD AND FLIP alike: one module, both editors.
 
+## 6bv. The songs' button (each song kept once): what its eighth cold reading found, and how it is to be mended (Jan 2, morning)
+
+WHERE IT IS: `cal/songs-in` at c35d9f2ac, pushed, not merged and not on Blooby. Eight cold readings; the eighth lost nothing anybody made. It is read cold again after every mend UNTIL A READING FINDS NOTHING, then the whole battery on the branch, its pull request, and in NO EARLIER THAN 3:52 PM MST on Jan 2 (Jan 1's order). Then the owner is told: Running Blooby's Room card, "Older songs", Keep once.
+
+WHAT THE EIGHTH FOUND
+1. IT STOPS A SMALL SERVER. At a drawing of about 200,000 points with a song in it, while others play long ones, the web (512 MB) or the database (256) runs out: `put_away` fetches it, takes it apart and writes it again, whole.
+2. EVERYBODY WAITS A LITTLE while it works: `closes()` after each drawing. Home 0.8 to 1.0 s, where it is 0.5 to 0.6 without that and 0.1 at rest.
+3. A LOCKED PHONE stops the page's own clock (`running.js`), and the page does not say so.
+4. FOUR BREAKS NO ROW SAW: the turn's lock not let go of by a go that failed; only the first song's letters checked; `size + 1` made `size`; a "no table" answer remembered.
+5. SENTENCES NOT SO: INTEGRATION.md at its 2943, 3012, 3018 and 3021; `room.py` at 65 and 186; `running.py` at 290; `storage.py` at 802; `running.js` at 56 ("Every song is kept once": a Studio draft holds its own copy) and its "goes on by itself"; `running.html` at 111 ("Gone for good").
+
+WEIGHED (one PostgreSQL process, a drawing of 200,000 points and a song of 3 MB, 19 MB as text): read as a play reads it 40 MB, and 3 after; read by way of `::text` 76; written again on the same connection 84, and 58 HELD after; written without its song on a connection of its own 59, and 50 held until it is closed; done inside the database with `overlay` 130, and 112 held; its song alone by its path 62.
+
+SO: MOVE THE SONG WITH THE DRAWING AS TEXT, NEVER TAKEN APART.
+- One connection of its own for each go (the host's `commit` first), closed at the go's end, and a new one before and after any text over about 4 MB. Read and written on different ones.
+- Read the raw text with no lock (psycopg `set_json_loads(bytes)` on that cursor; psycopg2 `register_default_json`), and its `xmin`. Cut every `"data:...` string out to a marker; read what is left, keeping only music, data, frames and what is never kept; ask `_iter_media_items` which markers are songs.
+- Put the song by first, in a write of its own. Then the drawing: `UPDATE ... WHERE id = ... AND xmin = what it was` (SQLite: `payload_json = what it was`), and no more than 50 ms of waiting for its row. Somebody saved it meanwhile: nothing is written, and it is met again.
+- A wake lock on the Room card, and words for a phone that was locked.
+- Then the eighth reader's own small servers again (on `cal/lab-iphone-engine`, harness/lab/songs), a row for each of the four, the sentences, and a ninth reading.
+
+WHAT ELSE IT RUNS BEFORE IT GOES IN: every suite of its own with `DATABASE_URL` at a PostgreSQL, `verify_atonce` there too, `verify_audiostate`, `verify_mediameta`, `verify_postgres`, `verify_socialdrawback`, `verify_hostseams`, `verify_docs`, the gate, and `harness/tools/rehearse.py locked`.
+
 ## 7. The honest state
 
 The tool is good. It is better than it needs to be for a demo and not yet enough
