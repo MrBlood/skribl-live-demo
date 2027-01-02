@@ -104,7 +104,11 @@
   var pending = null, fading = false;
   /* The page's counts again, from the site's answer (follows.py: its own
      markup, counted for you): out, changed while unseen, and back. One fade
-     at a time; it puts in the latest answer. */
+     at a time; it puts in the latest answer. THE NET UNDER IT (a fade that
+     never ends, or none at all under Reduce Motion) IS COUNTED FROM THE
+     FADE'S OWN FIRST FRAME: from the tap, a phone an eighth of a second late
+     with that frame had the numbers change while they could be seen (main,
+     Jan 2: read once, on a busy runner). */
   function recount(html) {
     if (!counts || typeof html !== 'string') return;
     var t = doc.createElement('template');
@@ -115,9 +119,10 @@
     if (fading) return;
     if (pending === counts.innerHTML) { pending = null; return; }
     fading = true;
-    var timer = 0;
+    var timer = 0, over = false;
     var gone = function (e) {
       if (e && (e.target !== counts || e.propertyName !== 'opacity')) return;
+      over = true;
       counts.removeEventListener('transitionend', gone);
       clearTimeout(timer);
       if (pending !== null) counts.innerHTML = pending;
@@ -125,8 +130,8 @@
       requestAnimationFrame(function () { counts.classList.remove('is-out'); fading = false; });
     };
     counts.addEventListener('transitionend', gone);
-    timer = setTimeout(gone, 260);
     counts.classList.add('is-out');
+    requestAnimationFrame(function () { if (!over) timer = setTimeout(gone, 260); });
   }
   /* YOUR OWN PAGE'S COUNTS, after a follow or an unfollow from a row of your
      follows sheet (the owner's "A", Nov 15): the site's answer carries them
@@ -144,9 +149,10 @@
     });
     if (!changed || fading) return;
     fading = true;
-    var timer = 0;
+    var timer = 0, over = false;
     var gone = function (e) {
       if (e && (e.target !== counts || e.propertyName !== 'opacity')) return;
+      over = true;
       counts.removeEventListener('transitionend', gone);
       clearTimeout(timer);
       Object.keys(cells).forEach(function (k) { cells[k].textContent = String(n[k]); });
@@ -156,8 +162,8 @@
       requestAnimationFrame(function () { counts.classList.remove('is-out'); fading = false; });
     };
     counts.addEventListener('transitionend', gone);
-    timer = setTimeout(gone, 260);
     counts.classList.add('is-out');
+    requestAnimationFrame(function () { if (!over) timer = setTimeout(gone, 260); });
   }
   /* The name of the person a sheet is about, from the button that raised it;
      and Sign in coming back to this page as its address is now (the
@@ -400,8 +406,8 @@
         function end() { clearTimeout(t); swap.removeEventListener('transitionend', on); done(); }
         function on(e) { if (e.target === swap && e.propertyName === 'opacity') end(); }
         swap.addEventListener('transitionend', on);
-        t = setTimeout(end, 260);
         swap.classList.add('is-out');
+        requestAnimationFrame(function () { t = setTimeout(end, 260); });      // (from the fade's own first frame: a slow phone may be late with it)
       });
     };
     home.addEventListener('click', function (e) {

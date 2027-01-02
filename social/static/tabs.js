@@ -144,8 +144,8 @@
       function end() { clearTimeout(t); swap.removeEventListener('transitionend', on); done(); }
       function on(e) { if (e.target === swap && e.propertyName === 'opacity') end(); }
       swap.addEventListener('transitionend', on);
-      t = setTimeout(end, 260);
       swap.classList.add('is-out');
+      requestAnimationFrame(function () { t = setTimeout(end, 260); });      // (from the fade's own first frame: a slow phone may be late with it)
     });
   }
 
@@ -259,8 +259,8 @@
       function end() { clearTimeout(t); body.removeEventListener('transitionend', on); done(); }
       function on(e) { if (e.target === body && e.propertyName === 'opacity') end(); }
       body.addEventListener('transitionend', on);
-      t = setTimeout(end, 260);
       body.classList.add('is-out');
+      requestAnimationFrame(function () { t = setTimeout(end, 260); });      // (from the fade's own first frame: a slow phone may be late with it)
     });
   }
   swap.addEventListener('click', function (e) {
