@@ -557,6 +557,14 @@ macro; run the suite). Per post, idle, it costs ONE image: the poster at
 issued on the first tap and never again for that post. Do not prefetch it: that
 endpoint returns the whole payload, base64 audio included.
 
+**The screen stays on while one plays.** A phone nobody touches goes dim in half a
+minute, and a drawing is often longer. So once the page is idle the player fetches one
+more small file (`lib/awake.js`), and at Play it asks the phone to keep its screen on
+until the drawing ends, is paused or is scrolled out of sight. Nothing for you to do, unless
+your page sends a `Permissions-Policy` of its own: leave `screen-wake-lock` out of
+it, or say `screen-wake-lock=(self)`. In a browser with no such thing, or where
+it is refused, a drawing plays as it always did. (`harness/verify_awake.py`.)
+
 **Theme.** The box follows your page: every colour in `inlineplayer.css` is
 `var(--token, fallback)` and the token names are the ones a feed already has —
 `--bg-elev`, `--border`, `--radius`, `--accent`, `--accent-2`, and `--text-dim`
