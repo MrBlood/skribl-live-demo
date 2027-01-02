@@ -270,7 +270,7 @@
     window.SKRIBL_API_BASE = {{ skribl_api_base | tojson }};
   window.SKRIBL_CSRF_TOKEN = {{ skribl_csrf_token | tojson }};
     window.SKRIBL_PLAYER_BASE = {{ skribl_player_base | tojson }};
-    {# Five modules app.js fetches only for the drawing that needs one, so
+    {#- Five modules app.js fetches only for the drawing that needs one, so
        most pages never do: lib/grain.js for a drawing on a paper (the papers,
        A: its grain, under the ink and its shadow over it),
        lib/recolorplay.js for a drawing with recolours
@@ -281,7 +281,8 @@
        lib/photoblur.js for a softened photo, with lib/photofit.js, whose
        geometry it uses, the two in one list (painted in the drawing's own
        pixels with no rim at its edges: the owner's "Yes on the blur", Dec
-       10). Said here, not in the script, so no page carries it. #}
+       10). Said here, not in the script, so no page carries it. And what keeps
+       the phone's screen on while one plays (lib/awake.js), beside the drawing. #}
     window.SKRIBL_PHOTOBLUR = [{{ skribl_asset('lib/photofit.js') | tojson }}, {{ skribl_asset('lib/photoblur.js') | tojson }}];
     window.SKRIBL_RECOLORPLAY = {{ skribl_asset('lib/recolorplay.js') | tojson }};
     window.SKRIBL_GRAIN = {{ skribl_asset('lib/grain.js') | tojson }};
@@ -289,8 +290,9 @@
     window.SKRIBL_WRAPOPEN = {{ skribl_asset('lib/wrapopen.js') | tojson }};
     window.SKRIBL_WRAPOPEN_CSS = {{ skribl_asset('wrapopen.css') | tojson }};
     window.SKRIBL_GIFTTUNE = {{ skribl_asset('lib/gifttune.js') | tojson }};
+    window.SKRIBL_AWAKE = {{ skribl_asset('lib/awake.js') | tojson }};
   </script>
-  {# lib/media_validation.js is NOT loaded here. Its only callers are the photo
+  {#- lib/media_validation.js is NOT loaded here. Its only callers are the photo
      and music drop/change handlers, and both upload buttons and both file
      inputs left with the tab panels — on the player those bindings resolve to
      detached stubs whose handlers can never fire.
@@ -301,21 +303,21 @@
      without comments, and the ratchets count served bytes, so the disk figure
      overstated the saving by 81%. Measure what is downloaded, not what is
      stored. #}
-  {# eventpoint.js: which touch a gesture owns. Loaded on ALL THREE surfaces —
+  {#- eventpoint.js: which touch a gesture owns. Loaded on ALL THREE surfaces —
      the player needs it too, because the scrub track is a player control and it
      read the screen-wide touch list. See the file for the rule. #}
   <script src="{{ skribl_asset('lib/eventpoint.js') }}" defer></script>
   <script src="{{ skribl_asset('lib/scrubkeys.js') }}" defer></script>
-  {# lib/replayline.js: the replay's speeds and the line that says what you are watching. #}
+  {#- lib/replayline.js: the replay's speeds and the line that says what you are watching. #}
   <script src="{{ skribl_asset('lib/replayline.js') }}" defer></script>
-  {# lib/tappause.js: a tap on the drawing pauses it, and another carries on (as on the Pad). #}
+  {#- lib/tappause.js: a tap on the drawing pauses it, and another carries on (as on the Pad). #}
   <script src="{{ skribl_asset('lib/tappause.js') }}" defer></script>
-  {# lib/audiosession.js: iOS silences Web Audio when the ringer switch is off
+  {#- lib/audiosession.js: iOS silences Web Audio when the ringer switch is off
      but not an <audio> element, so a Skribl's music is inaudible on a phone set
      to silent. Holds a playback session, claimed only on a gesture that asks
      for sound. #}
   <script src="{{ skribl_asset('lib/audiosession.js') }}" defer></script>
-  {# lib/photofit.js IS NOT LOADED HERE, not as a tag every viewer pays for.
+  {#- lib/photofit.js IS NOT LOADED HERE, not as a tag every viewer pays for.
      A drawing whose photo is softened fetches it with lib/photoblur.js
      (SKRIBL_PHOTOBLUR above), to paint the photo with no rim; any other drawing's photo is a DOM layer
      fitted in CSS, and lib/artwork.js, which composites the editors' canvas,
@@ -328,33 +330,35 @@
      evidence, not the reasoning above. #}
   <script src="{{ skribl_asset('lib/looptrim.js') }}" defer></script>
   <script src="{{ skribl_asset('lib/audioloop.js') }}" defer></script>
-  {# Flip playback in the player reads its per-page holds through this; the
+  {#- Flip playback in the player reads its per-page holds through this; the
      Flip editor reads the same module, so the preview and what a viewer
      gets cannot drift apart. #}
   <script src="{{ skribl_asset('lib/holdtiming.js') }}" defer></script>
-  {# And the layering ceiling, which lives beside the stroke-layers setting.
+  {#- And the layering ceiling, which lives beside the stroke-layers setting.
      Without this the player has no cap on how much one frame may spend
      compositing see-through strokes — the stall Flip's editor was fixed for.
      Loading it also means the viewer's own stroke-layers preference applies
      to playback, which is what that setting has always meant locally; it
      defaults ON when unset, so a first visit renders exactly as before. #}
   <script src="{{ skribl_asset('lib/strokelayers.js') }}" defer></script>
-  {# Frame bitmaps: a flip frame is rasterised at most once per loaded
+  {#- Frame bitmaps: a flip frame is rasterised at most once per loaded
      document. Without this a viewer repaints every generated in-between on
      every loop — the phone stall the editor was fixed for, on the surface a
      shared link actually plays on. #}
   <script src="{{ skribl_asset('lib/framebitmap.js') }}" defer></script>
-  {# lib/immersive.js: full screen on an iPhone too. iOS Safari has the
+  {#- lib/immersive.js: full screen on an iPhone too. iOS Safari has the
      Fullscreen API for <video> only, so there the drawing goes big as a pinned
      CSS state; the Gallery and the Library use the same module. #}
   <script src="{{ skribl_asset('lib/immersive.js') }}" defer></script>
-  {# lib/chromefade.js: in full screen the controls step back while it plays (the owner's picks). #}
+  {#- lib/chromefade.js: in full screen the controls step back while it plays (the owner's picks). #}
   <script src="{{ skribl_asset('lib/chromefade.js') }}" defer></script>
   <script src="{{ skribl_asset('lib/smartfade.js') }}" defer></script>
-  {# lib/seekcache.js: a scrub through a long drawing starts from the nearest copy (v322 plan, step 3). #}
+  {#- lib/seekcache.js: a scrub through a long drawing starts from the nearest copy (v322 plan, step 3). #}
   <script src="{{ skribl_asset('lib/seekcache.js') }}" defer></script>
-  {# lib/capmore.js: the caption at two lines with a more, as the gallery's. #}
+  {#- lib/capmore.js: the caption at two lines with a more, as the gallery's. Only with a caption (Jan 1): every link had it. #}
+  {%- if pre_caption %}
   <script src="{{ skribl_asset('lib/capmore.js') }}" defer></script>
+  {%- endif %}
   {% if signed %}<script src="{{ skribl_asset('lib/inklift.js') }}" defer></script><script src="{{ skribl_asset('lib/signedname.js') }}" defer></script>
   {% endif %}{% if bloob %}<script src="{{ skribl_asset('lib/papertabs.js') }}" defer></script><script src="{{ skribl_asset('lib/twosides.js') }}" defer></script><script src="{{ skribl_asset('lib/linksides.js') }}" defer></script>
   {% endif %}<script src="{{ skribl_asset('app.js') }}" defer></script>

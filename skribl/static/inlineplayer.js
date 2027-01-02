@@ -405,8 +405,8 @@
    * it is fetched once, the first time a post with recolours arrives, so a
    * page of posts without any pays nothing for it. Not there, or not
    * loading, the post plays in its finished colours, as it always did. */
-  var CUR = doc && doc.currentScript;
-  var RECOLOR_SRC = CUR && CUR.getAttribute('data-recolorplay');
+  var CUR = doc && doc.currentScript, NAMED = CUR && CUR.dataset || {};
+  var RECOLOR_SRC = NAMED.recolorplay;
   /* THE PAPER COMES OFF, ONLY FOR A WRAPPED BOX (Wrap, step 3; DECISIONS.md,
    * "Wrap, mocked", answer 7: "On a card, the tag does what Play does
    * today"). lib/wrapopen.js, named on this script's tag as the recolour
@@ -415,7 +415,7 @@
    * drawing and sets me.opening, which unwrap() calls once. Not there (or
    * not yet, at a quick tap), a wrapped box plays as any does: its picture
    * wears the paper, and it goes at Play. */
-  var WRAP_SRC = CUR && CUR.getAttribute('data-wrapopen');
+  var WRAP_SRC = NAMED.wrapopen;
   /* AND ITS TUNE (Wrap, step 4): lib/gifttune.js, named in the box's own
    * wrap (`gift`) by the macro for a paper that plays one, fetched once for
    * the page, the first time such a box is attached. */
@@ -425,17 +425,19 @@
    * owner's "Yes on the blur", Dec 10), named on this script's tag as the
    * recolour module is, and fetched once, the first time such a post
    * arrives, so a page of posts without one pays nothing for it. */
-  var BLUR_SRC = CUR && CUR.getAttribute('data-photoblur');
+  var BLUR_SRC = NAMED.photoblur;
   /* THE PAPER'S GRAIN, ONLY FOR A POST ON A PAPER (lib/grain.js, the papers,
    * A): named on this script's tag and fetched once, the same way. Not
    * there, a post on a paper plays on its plain colour, as it would have. */
-  var GRAIN_SRC = CUR && CUR.getAttribute('data-grain');
+  var GRAIN_SRC = NAMED.grain;
   /* WATERCOLOR'S WATER, ONLY FOR A POST THAT HAS SOME (lib/watercolor.js; the
    * owner's "All yes", Dec 16): named on this script's tag, fetched once. */
-  var WATER_SRC = CUR && CUR.getAttribute('data-watercolor');
+  var WATER_SRC = NAMED.watercolor;
   // What turns a paper over to its words (lib/twosides.js, and what it reads), fetched only for a box that has the two tabs; and what a maker's name in
   // their place reads besides (lib/signedname.js).
-  var TWO_SRC = CUR && CUR.getAttribute('data-two'), NAME_SRC = CUR && CUR.getAttribute('data-name');
+  var TWO_SRC = NAMED.two, NAME_SRC = NAMED.name;
+  // What keeps the phone's screen on while one plays (lib/awake.js), here before anybody presses Play (mount).
+  var AWAKE_SRC = NAMED.awake;
   function hasWater(st) {
     for (var k = 0; k < (st || []).length; k++) if ((k === 0 || st[k].start) && st[k].pen === 'water') return true;
     return false;
@@ -2276,6 +2278,11 @@
     function play() {
       if (failed === 'retry') unfail();
       if (failed || me.off) return;
+      /* THE SCREEN STAYS ON WHILE IT PLAYS, asked for in the tap itself, the
+       * drawing here or not: an iPhone gives it to a tap (lib/awake.js, which
+       * asks for whatever plays already if it comes later than this). Not for
+       * an AMBIENT one (below), which nobody asked to watch. */
+      if (!me.ambient && global.SkriblAwake) global.SkriblAwake(me);
       if (!payload || handed) {
         want();                           // its tune's bytes beside its drawing's
         load().then(function (p) { if (p) play(); });
@@ -2756,6 +2763,7 @@
       var p = attach(found[i], far[i]);
       if (p) { out.push(p); if (io) io.observe(found[i]); }
     }
+    if (AWAKE_SRC) idle(function () { need(AWAKE_SRC); });
     return out;
   }
 
