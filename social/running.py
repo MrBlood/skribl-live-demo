@@ -288,8 +288,8 @@ def register(bp):
         posting or changing a drawing meanwhile is made to wait for all of them. The
         page asks again until there is no more. THEN THE ROOM THEY LEFT IS GIVEN
         BACK, the same way ({"tidy": true, "before": ...}; skribl.give_room_back):
-        a few drawings at a time, and nobody who looks at one waits for it. The
-        admin's alone, as the page is."""
+        a few drawings at a time, and nobody waits but whoever plays one in the
+        moment it is written. The admin's alone, as the page is."""
         if not origin_ok() or not token_ok():
             return _json_error("stale", 403)
         _admin()

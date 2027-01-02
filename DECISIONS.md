@@ -83159,4 +83159,14 @@ WHAT MAKING THAT LAST STEP TAUGHT, all of it by trying and none of it guessed ri
 
 AND READ COLD AGAIN (6:28 PM on), the mends being new: 30 seconds of six people at everything, ten kills, a disk nearly full, and every drawing the same to the letter. Three things in the button itself, each made to happen in a browser and each with its row now: one song that can never be moved locked the room away for good, on a page opened since; the page said the room was given back where it was not; and with a backup's transaction open since before, every press made the database 73 MB larger. It sees that after one go now, stops, and says so. And what somebody posts while it goes can stand at the end and hold the rest, so the page asks once more, and once again.
 
+ITS LAST WORD, 7:17 PM: seven more, none of which loses anything, and six of them mended that evening.
+- ONE BEING PLAYED IN THE VERY MOMENT ITS TURN COMES was passed over for good, and held all the room under it: 1 press in 14 with a play a second, 5 in 6 with fifty. It is come back to before the go is over, and waited for by nobody; and only once what was let go of is room again, or it would be put at the very end and hold it there itself (a row red once in six said so).
+- A SMALL SITE, with too little room to be worth the trouble, was told that it was given back. It says that the room is there for new drawings, which is so.
+- NOTHING TO GIVE, and every drawing was written again all the same: a table with one drawing in it came out twice the size.
+- SOMETHING ELSE HAS THE TABLE IN ITS CARE (somebody's own VACUUM, an index being made): a minute's work for nothing, and nothing said. It stops at the first, and says so.
+- A host's own patience with a lock is put back as the host had it; and to ask whether the songs' table is there takes no second connection, which a host may not have (every play of such a host's would have waited twenty seconds).
+- LEFT, AND SAID: whoever plays a drawing in the moment it is being written again waits for that one. Two seconds, where it has eight megabytes in it and the processor is a tenth of one, and once in the life of a site.
+Sixteen breaks, each red; seven of them the reader's own, which nothing had noticed (each drawing not kept before the next, the dead names left in, never near enough, how many are left wrong by one, the page never told what is still to give, a quarter not asked, and what a play learns waiting for whoever has the drawing).
+WHAT WAS MENDED IN THAT LAST HOUR HAS BEEN READ BY NOBODY: a third reading comes before it goes in.
+
 LEARNED. "ONE WORD DOES IT" IS ASKED WHAT IT SHUTS WHILE IT DOES IT, on the processor it will run on and not on this box, where the same word took a second.

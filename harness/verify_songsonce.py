@@ -1239,26 +1239,29 @@ def _():
     last = planted(wav("the last one", 2_000), lambda p: p.update(kept={"as": noise(700_000, 99)}, music=None) or p["frames"][0].update(music=None))
     moved_all()
     last_id = one("select id from skribl_posts where public_id = ?", p=sid_of(last))[0]
-    came, got_it, over = threading.Event(), threading.Event(), threading.Event()
+    came, got_it = threading.Event(), threading.Event()
 
     def a_play():
         with app.app_context():
             db.session.execute(sa.select(SkriblPost.id).where(SkriblPost.id == last_id).with_for_update(key_share=True)).all()
             got_it.set()
             came.wait(20)
-            over.wait(.1)
             db.session.rollback()
-    its_turn = lambda conn, cur, sql, params, *_: came.set() if "SKIP LOCKED" in sql and last_id in (params.values() if isinstance(params, dict) else params) else None      # noqa: E731
+
+    def its_turn(conn, cur, sql, params, *_):      # (and it is over before the next is written: for as long as it lasts nothing let go of is room, and all of these are written in a tenth of a second)
+        if "SKIP LOCKED" in sql and last_id in (params.values() if isinstance(params, dict) else params) and not came.is_set():
+            came.set()
+            t.join(5)
     t = threading.Thread(target=a_play)
     t.start()
     got_it.wait(5)
     full = table()
     with app.test_request_context("/", base_url=BASE):
         sa.event.listen(db.engine, "after_cursor_execute", its_turn)
-        give_room_back(seconds=60, commit=db.session.commit)
+        back = give_room_back(seconds=60, commit=db.session.commit)
         sa.event.remove(db.engine, "after_cursor_execute", its_turn)
     t.join(10)
-    check("one in somebody's hands for a moment as its turn comes is come back to, or it would hold all the room under it", came.is_set() and table() < full - 4_000_000, json.dumps([full, table()]))
+    check("one in somebody's hands for a moment as its turn comes is come back to, or it would hold all the room under it", came.is_set() and not back["waits"] and table() < full - 4_000_000, json.dumps([full, table(), back]))
     # NOTHING TO GIVE: nothing is written, or the table would be the larger for it.
     spare_, room._spare = room._spare, lambda _s: (500_000, 11_000_000)
     size = table()
