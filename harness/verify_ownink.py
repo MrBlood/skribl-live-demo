@@ -14,7 +14,7 @@ WHAT IS ASKED
      back darker than it left: seen on a film). A finger on the drawing itself opens it too. Sittings are breaks in it, a recolor a dot. Reduce Motion: there, or not there.
   3  EVERYTHING IT COULD DO, IT DOES: Play, Restart, Loop, sound (only where there is some), every speed and Fit, what a song does, Draw back, the x; and it says what was said.
   4  LEFT ALONE it steps back, a tap only brings it back, and nothing is pressed by a tap on what can't be seen.
-  5  A FLIP: a dash for each page, and nothing running along it while it goes round.
+  5  A FLIP: a dash for each page, and nothing running along it while it goes round in a moment. One of many pages has its line too, all of it, and how far it has come as they turn.
   6  ITS FILES ARE IN NOBODY'S FIRST OPEN, come once, in an idle moment (in the editors, as a drawing plays), and where they can't be had the band that was there is there, and works.
   7  A LINK'S PAGE, THE PAD AND FLIP wear the same, and leaving puts everything back where and as it was.
   8  A SIGNED ONE. The name stands clear of the line, to be pressed (it was under the marks: the one thing today's player measures for it was not there). While its words
@@ -438,6 +438,34 @@ with sync_playwright() as pw:
         said = s.pg.evaluate(SAYS)
         im = shot(s, box)
         check("stopped, it says which page, and is whole as far as it", said["at"] == "Page 7 of 10" and ink(im) < ink(two[0]) - 60, f"{said['at']} {ink(im)} of {ink(two[0])}")
+        # OF MANY PAGES: 24 have room between two, 60 a little, and 179 none. The line is there as they turn, whole as far as it has come, pale after that, and goes on; stopped, the same. (The
+        # owner, of one of 179, on their phone: "It seems not show on flip unless paused". Each page's own piece laid the paper's color under it, 4px past both its ends, over the pages before
+        # it: nothing was left but the dot. This had been looked at with ten.)
+        paper = lambda im: im.getpixel((im.width // 2, im.height // 2 - 14 * im.width // 358))      # noqa: E731
+        far = lambda im: [sum(abs(i - j) for i, j in zip(im.getpixel((x, im.height // 2)), paper(im))) for x in range(im.width)]      # noqa: E731
+
+        def seen(im):
+            """How much of the line there is to see, in hundredths: whole, and pale; and how far the whole of it goes."""
+            v = far(im)
+            whole, pale = [x for x, d in enumerate(v) if d > 260], [x for x, d in enumerate(v) if 50 < d <= 260]
+            return round(100 * len(whole) / len(v)), round(100 * len(pale) / len(v)), round(100 * max(whole, default=0) / len(v)), round(100 * min(pale, default=0) / len(v))
+        got = {}
+        for n in (24, 60, 179):
+            g = {**f, "frames": (f["frames"] * 20)[:n]}
+            go(s, Asks(juno).post("/posts", {"words": f"{n} pages", "payload": g})["post"])
+            s.pg.evaluate("() => { " + ME + " P.setLoop(true); P.seek(P.state().totalMs * .2); P.play(); }")
+            s.pg.wait_for_timeout(300)
+            s.pg.evaluate(WAKE)
+            s.pg.wait_for_timeout(300)
+            going = [seen(shot(s, box))]
+            s.pg.wait_for_timeout(900)
+            going += [seen(shot(s, box)), s.pg.evaluate(SAYS)["at"]]
+            hold(s, .4)
+            got[n] = [going, seen(shot(s, box)), s.pg.evaluate(SAYS)["at"]]
+        full = lambda v, least: v[0] + v[1] >= least      # noqa: E731
+        long_ = got[179]
+        check("a Flip of many pages has its line as they turn and as it is stopped, all of it, however many there are", all(full(v, {24: 55, 60: 60, 179: 95}[n]) for n, q in got.items() for v in (q[0][0], q[0][1], q[1])), json.dumps(got))
+        check("...and where it goes round in more than a moment it says how far it has come: whole so far and pale after that, further a second on", long_[0][0][1] > 20 and long_[0][1][2] > long_[0][0][2] + 3 and abs(long_[1][2] - 41) <= 4 and long_[1][1] > 50 and got[60][0][1][2] > got[60][0][0][2] and long_[0][2] == "179 pages" and long_[2] == "Page 72 of 179", json.dumps(got))
         s.close()
 
     @R.part(6)

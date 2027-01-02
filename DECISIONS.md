@@ -83356,3 +83356,13 @@ THE OTHER WAYS have nothing beyond the paper, and were asked the same two things
 AND ONE ROW RED ON MAIN after #1689 (53278844967, 29 of 30 green), the check's own: `verify_takeback` 5, a mouse that slides off Redo. It was timed by the clock on the wall: with four lines taken back there were four to come, and on a busy runner all of them had before the mouse was off it. Made to happen with half a second's delay, number for number ([12, 12, 16, 16, 0]). With eight taken back it was red again here, the box busy; so it goes by the page's own clock now, as the row above it does, and is the same with the machine kept busy.
 
 CHECKED. `verify_ways` 6 and 8, a row more each, both red on the one that was live.
+
+## After v331 -- The quiet player's line on a Flip of many pages (Jan 2, 4:47 to 5:20 AM; a fault of Jan 1's that was live; found by the owner)
+
+THE OWNER, 4:47 AM, with a picture of a Flip of 179 pages on the whole screen, a dot at the right and no line (as typed): "Ok on the player, and the progress bar is not 100% on the full screen.   It seems not show on flip unless paused". (The first words answer Cal's view of the player under a card on Home: that one is drawn next, as a page to press.)
+
+WHAT WAS WRONG. Each page's piece of the line laid the paper's own color under itself, 4px past both its ends, so that the drawing's lines stop short of it; and it did so one page at a time, over the pages before it. With ten pages there is room between two. From forty on it ate into them, and from ninety nothing was left: as they turned, one hundredth of the line; stopped in the middle, what was to come and nothing of what had been; at the end, the dot. It had been looked at with ten, in every check and every picture.
+
+NOW: the paper's color is laid first, all of it, and then the line. Where there is no room between two pages it is one line. AND IT SAYS HOW FAR IT HAS COME AS THE PAGES TURN, where once round takes three seconds or more: whole so far, pale after that, a dot where it is. One that goes round in a moment (ten pages are under a second) is all its pages, whole, as it was: a dot would race there. It says "179 pages" while it goes and "Page 72 of 179" when it is stopped, as before.
+
+CHECKED. `verify_ownink` 5, two rows more, of 24, 60 and 179 pages: red on the one that was live ([1, 0, 100, 0]: one hundredth of it there), green now.

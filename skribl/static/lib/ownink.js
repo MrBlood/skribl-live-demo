@@ -85,7 +85,7 @@
    * A LONG ONE IS NO THICKET: a stretch of the line has room for so many seconds of a hand (DENSE ms to a
    * px) and no more, so where more than that went by there it has those seconds out of the middle of it,
    * and runs on into the next stretch. Only those are worked out, so two hours cost what two minutes do. */
-  const DENSE = 50, STEP = 10, SLOT = 44, PALE = 0.36;
+  const DENSE = 50, STEP = 10, SLOT = 44, PALE = 0.36, LONG = 3000;
   function even(v, r) {
     const n = v.length, c = new Float64Array(n + 1), o = new Float64Array(n);
     for (let i = 0; i < n; i++) c[i + 1] = c[i] + v[i];
@@ -175,7 +175,8 @@
     const pages = () => { const g = o.pages || S && S.o.pages, p = g && g(); return p && p.length > 1 ? p : null; };
     const pageAt = (f) => { const p = pages(); return p ? 'Page ' + (Math.min(p.length - 1, Math.floor(f * p.length + 1e-6)) + 1) + ' of ' + p.length : ''; };
     const total = () => S ? S.o.total() || 0 : 0, share = () => S ? clamp(S.o.frac() || 0, 0, 1) : 0;
-    const round = () => !!pages() && playing() && !S0.held;      // (a Flip goes round and round: while it does, its line is all its pages and nothing runs along it)
+    const turns = () => !!pages() && playing() && !S0.held;      // (while a Flip's pages turn it says how many there are: a number turning twelve times a second flickers)
+    const round = () => turns() && total() < LONG;      // (...and where it goes round in a moment its line is all its pages, and nothing runs along it. One of 179 pages is fifteen seconds of film, and where it has got to is worth seeing: the owner, Jan 2)
     function find() {
       let s = null, h = null;
       const w = q('.replay-line, .flip-speeds');
@@ -363,16 +364,17 @@
       const H = open ? hands() : null, m = LH / 2, big = foot.classList.contains('wide') ? 17 : 13.5, far = S0.from * LW, at1 = k * LW;
       const part = (px) => { const v = clamp(open * 1.7 - Math.abs(px - far) / LW * 0.7, 0, 1); return v * v * (3 - 2 * v); };
       for (const t of [g, gp]) { t.clearRect(0, 0, LW + 32, LH); t.save(); t.translate(16, m); t.lineCap = t.lineJoin = 'round'; }
-      const none = () => [0, 0, 0.5];
+      const none = () => [0, 0, 0.5], flat = open < 0.004;
+      // (The paper's own color under it, a little wider, so that the drawing's lines stop short of it. All of a line's is laid before any of the line: a page's at a time it covered the pages before it.)
+      function under(a, b, get) {
+        if (b - a < 0.2 || gapCol === 'transparent') return;
+        g.strokeStyle = gapCol; g.lineWidth = flat ? 9 : 8; g.beginPath(); g.moveTo(a, 0);
+        if (flat) g.lineTo(b, 0); else for (let px = a; px <= b; px += 0.5) { const u = get(px), v = part(px); g.lineTo(px + u[0] * v, u[1] * v); }
+        g.stroke();
+      }
       function run(a, b, get, r, ahead) {
         if (b - a < 0.2) return;
-        const flat = open < 0.004, thin = ahead ? 0.85 : 1;
-        if (gapCol !== 'transparent') {
-          g.strokeStyle = gapCol; g.lineWidth = flat ? 9 : 8; g.beginPath(); g.moveTo(a, 0);
-          if (flat) g.lineTo(b, 0); else for (let px = a; px <= b; px += 0.5) { const u = get(px), v = part(px); g.lineTo(px + u[0] * v, u[1] * v); }
-          g.stroke();
-        }
-        const t = ahead ? gp : g;
+        const thin = ahead ? 0.85 : 1, t = ahead ? gp : g;
         t.strokeStyle = col;
         if (flat) { t.lineWidth = 2; t.beginPath(); t.moveTo(a, 0); t.lineTo(b, 0); t.stroke(); return; }
         let was = null, w0 = -1, c = 0;      // (pieces of one thickness go down together)
@@ -388,15 +390,17 @@
       const down = () => { gp.restore(); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = PALE; g.drawImage(pale, 0, 0); g.restore(); };
       let dot = [at1, 0];
       if (n) {
-        const gw = dash(n), w = (LW - gw * (n - 1)) / n, here = Math.min(n - 1, Math.floor(k * n + 1e-6));
-        for (let i = 0; i < n; i++) {
-          const a = i * (w + gw), L = H && H[i];
-          run(a, a + w, L ? (px) => { const j = clamp(Math.round((px - a) * L.r), 0, Math.round(w * L.r)) * 3; return [L[j] * big * 0.5, L[j + 1] * big * 0.8, L[j + 2]]; } : none, L ? L.r : 2, !goes && i > here);
+        const gw = dash(n), w = (LW - gw * (n - 1)) / n, here = Math.min(n - 1, Math.floor(k * n + 1e-6)), far1 = goes ? n : here + 1;
+        if (!gw) {      // (so many pages that there is no room between two: one line, as far as it has come and what is to come)
+          under(0, LW, none); run(far1 * w, LW, none, 2, true); run(0, Math.min(LW, far1 * w), none, 2, false);
+        } else {
+          const each = (does) => { for (let i = 0; i < n; i++) { const a = i * (w + gw), L = H && H[i]; does(a, a + w, L ? (px) => { const j = clamp(Math.round((px - a) * L.r), 0, Math.round(w * L.r)) * 3; return [L[j] * big * 0.5, L[j + 1] * big * 0.8, L[j + 2]]; } : none, L ? L.r : 2, i >= far1); } };
+          each(under); each(run);
         }
         down(); dot = [here * (w + gw) + w / 2, 0];
       } else {
         const L = H && H.r ? H : null, r = L ? L.r : 2, get = L ? (px) => { const j = clamp(Math.round(px * r), 0, Math.round(LW * r)) * 3; return [L[j] * big * 0.74, L[j + 1] * big, L[j + 2]]; } : none;
-        const cuts = ((S.o.sittings && S.o.sittings()) || []).map((v) => v * LW), to = (a, b, ahead) => { let c = a; for (const e of cuts.concat(Infinity)) { const end = Math.min(b, e - 3); if (end > c) run(c, end, get, r, ahead); c = Math.max(c, e + 3); if (e > b) break; } };
+        const cuts = ((S.o.sittings && S.o.sittings()) || []).map((v) => v * LW), to = (a, b, ahead) => { let c = a; for (const e of cuts.concat(Infinity)) { const end = Math.min(b, e - 3); if (end > c) { under(c, end, get); run(c, end, get, r, ahead); } c = Math.max(c, e + 3); if (e > b) break; } };
         to(at1, LW, true); down(); to(0, at1, false);
         const u = get(at1), v = part(at1);
         dot = [at1 + u[0] * v, u[1] * v];
@@ -473,7 +477,7 @@
     const clockAt = (f) => { const m = S.o.map && S.o.map(); return RL.clock(m ? m(f * total()) : f * total()); };
     function time(f) {
       if (!S) return;
-      const t = round() ? pages().length + ' pages' : pageAt(f) || clockAt(f);
+      const t = turns() ? pages().length + ' pages' : pageAt(f) || clockAt(f);
       if (at.textContent !== t) at.textContent = t;
     }
     let was = null;
