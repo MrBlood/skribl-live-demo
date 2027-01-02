@@ -1053,8 +1053,9 @@
 
     // THE TALLER BOX (above). The box's own height is the stylesheet's; any
     // other is set on it, in whole pixels.
+    // (Nothing is asked of it in a drawer that is shut: it has no height there, and each asking had the page laid out, seven times as Flip opened.)
     function base() {
-      if (!baseH && !stage.style.height) baseH = stage.getBoundingClientRect().height;
+      if (!baseH && !stage.style.height && !root.closest('[hidden]')) baseH = stage.getBoundingClientRect().height;
       return baseH;
     }
     function heightNow() { return stage.getBoundingClientRect().height; }

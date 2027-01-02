@@ -78,6 +78,32 @@
     els.forEach(function (el) { var w = plan(el); if (w) todo.push(w); });
     todo.forEach(function (w) { w(); });
   }
+  /* WHAT IS NOT SHOWN YET WAITS (Jan 1; FUTURE.md 18b). Most of an editor's
+     controls are in drawers that are shut, and a style asked for in there is
+     worked out on the spot, one control at a time: a tenth of a second of a
+     slow phone at every open, for words nobody could see. Those are done once
+     the page is up, in its idle moments, a few at a time; and a drawer opened
+     before its turn has its own done as it opens, before it is painted. */
+  var later = new Set(), asked = false;
+  function some(els) {
+    var now = new Set();
+    els.forEach(function (el) { if (el.closest('[hidden]')) later.add(el); else { later.delete(el); now.add(el); } });
+    wrapAll(now);
+    if (later.size) soon();
+  }
+  function soon() {
+    if (asked) return;
+    asked = true;
+    var go = function () { if (global.requestIdleCallback) global.requestIdleCallback(rest, { timeout: 4000 }); else global.setTimeout(rest, 300); };
+    if (doc.readyState === 'complete') go(); else global.addEventListener('load', go, { once: true });
+  }
+  function rest() {
+    asked = false;
+    var few = new Set();
+    later.forEach(function (el) { if (few.size < 20) { later.delete(el); if (el.isConnected) few.add(el); } });      // (one taken off the page has no style to read: put back, it is seen again)
+    wrapAll(few);
+    if (later.size) soon();
+  }
   function under(root, els) {
     if (root.nodeType !== 1) return;
     if (root.matches(SEL)) els.add(root);
@@ -95,16 +121,20 @@
     roots.forEach(function (root) {
       var first = new Set();
       under(root, first);
-      wrapAll(first);
+      some(first);
       new MutationObserver(function (list) {
         var els = new Set();
         for (var i = 0; i < list.length; i++) {
           var m = list[i], t = m.target;
+          if (m.type === 'attributes') {      // shown, and some of what is in it still to be done
+            if (later.size && !t.hidden) later.forEach(function (el) { if (t.contains(el)) els.add(el); });
+            continue;
+          }
           if (t.nodeType === 1 && t.matches(SEL)) els.add(t);
           for (var j = 0; j < m.addedNodes.length; j++) under(m.addedNodes[j], els);
         }
-        wrapAll(els);
-      }).observe(root, { childList: true, subtree: true });
+        some(els);
+      }).observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
     });
   }
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', start); else start();
