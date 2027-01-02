@@ -519,26 +519,34 @@ with sync_playwright() as pw:
             left = s.pg.evaluate(n)
             s.close()
             check(f"{ed[0]}: a finger kept on Undo waits a little, then goes on, a line after a line, and quicker as it goes", len(t) == 8 and 380 <= t[0] <= 480 and max(t[1:]) <= 220 and all(x >= y for x, y in zip(t[1:], t[2:])) and t[1] - t[-1] >= 40 and t[-1] >= 80 and left == 8, json.dumps([t, left]))
-            s = opened(ed, clock=False, **DESK)
+            # By the page's own clock too. (By this machine's, a busy one had brought back every line there was before the mouse had slid off. Main, Jan 2.)
+            s = opened(ed, **DESK)
             for p in rows:
                 line(s, p, size=5)
-            s.pg.evaluate(HEARD, s.un)
+            still(s)
+            s.pg.evaluate("() => CLOCK.hold()")
             s.pg.mouse.move(*middle(s, s.un))
             s.pg.mouse.down()
-            # (Eight of the sixteen: with four gone there were four to come back, and on a busy runner all of them had before the mouse had slid off. Main, Jan 2.)
-            s.pg.wait_for_function("() => PRESSES.length >= 8", polling=20)
+
+            def until(far):
+                for _ in range(200):
+                    step(s, 10)
+                    if far(s.pg.evaluate(n)):
+                        break
+            until(lambda left_: left_ <= 8)
             s.pg.mouse.up()
             a = s.pg.evaluate(n)
-            s.pg.wait_for_timeout(500)
+            step(s, 500)
             got = [a, s.pg.evaluate(n)]
             # (A finger that slides is the browser's own to end: it takes it for a scroll. A mouse is ours.)
             x, y = middle(s, s.re)
             s.pg.mouse.move(x, y)
             s.pg.mouse.down()
-            s.pg.wait_for_function(f"(was) => ({n})() >= was + 3", arg=got[1], polling=20)
+            until(lambda left_: left_ >= got[1] + 3)
             s.pg.mouse.move(x + 6, y - 64, steps=6)
             got.append(s.pg.evaluate(n))
-            s.pg.wait_for_timeout(500)
+            for _ in range(30):      # (a step at a time: its arrow sets out for home in the first of them)
+                step(s, 20)
             got += [s.pg.evaluate(n), s.pg.evaluate(TURN, s.re)]
             s.pg.mouse.up()
             check(f"{ed[0]}, on a computer: a mouse kept on it goes on too, and lets go; and slid off it, it has let go before it is lifted", 16 - a >= 4 and a - got[1] <= 1 and got[2] == got[3] < 16 and got[4] == 0, json.dumps(got))

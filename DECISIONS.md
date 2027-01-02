@@ -83329,6 +83329,6 @@ HOW IT IS. What is beyond the paper was taken away only when nothing was on its 
 
 THE OTHER WAYS have nothing beyond the paper, and were asked the same two things: right already.
 
-AND ONE ROW RED ON MAIN after #1689 (53278844967, 29 of 30 green), the check's own: `verify_takeback` 5, a mouse that slides off Redo. With four lines taken back there were four to come, and on a busy runner all of them had before the mouse was off it. Made to happen with half a second's delay, number for number ([12, 12, 16, 16, 0]); with eight taken back it is green with the same delay.
+AND ONE ROW RED ON MAIN after #1689 (53278844967, 29 of 30 green), the check's own: `verify_takeback` 5, a mouse that slides off Redo. It was timed by the clock on the wall: with four lines taken back there were four to come, and on a busy runner all of them had before the mouse was off it. Made to happen with half a second's delay, number for number ([12, 12, 16, 16, 0]). With eight taken back it was red again here, the box busy; so it goes by the page's own clock now, as the row above it does, and is the same with the machine kept busy.
 
 CHECKED. `verify_ways` 6 and 8, a row more each, both red on the one that was live.
