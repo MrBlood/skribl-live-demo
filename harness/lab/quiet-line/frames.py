@@ -8,14 +8,14 @@ REC = "() => { window.FR = []; let was = 0, go = true; window.STOP = () => { go 
 with sync_playwright() as pw:
     b = getattr(pw, os.environ.get("QUIETLINE_ENGINE", "chromium")).launch()
     pid, _s = post("Loops, timed", lines=LOOPS("#8fd0b0"), size=TALL, ground="#123a5c", pace=70)
-    for n in range(3):
-        for kind in ("quiet", "old"):
+    for n in range(-1, 4):      # (-1: the browser's own first page, which pays for everybody; then either of the two first, turn about)
+        for kind in (("quiet",) if n < 0 else ("quiet", "old") if n % 2 == 0 else ("old", "quiet")):
             s = See(b, owner, **OWNER_PHONE)
             if kind == "old":
                 Held(s.pg, FILES, never=True)
             s.pg.goto(BASE + "/p/" + pid)
             c = Card(s, ".post-page > .post-art" if s.pg.locator(".post-page > .post-art").count() else ".post-page").there()
-            s.pg.wait_for_timeout(6000 if kind == "old" else 2500)
+            s.pg.wait_for_timeout(6500)
             worn = c.run("() => [L.classList.contains('is-quiet'), L.classList.contains('is-plain')]")
             out = []
             for what, js in (("played from 10.5 s", "() => { P.pause(); P.seek(10500); P.play(); }"), ("and on", "() => {}")):
@@ -23,7 +23,7 @@ with sync_playwright() as pw:
             s.pg.evaluate(REC)
             x, y, w, h = c.run("() => r(E)")
             s.pg.evaluate("async ([q, x, y, w]) => { " + AT + " const cv = E.querySelector('.skribl-inline-canvas'), ev = (t, X) => cv.dispatchEvent(new PointerEvent(t, { bubbles: true, cancelable: true, pointerId: 4, pointerType: 'touch', isPrimary: true, button: 0, buttons: 1, clientX: X, clientY: y })); ev('pointerdown', x + w * .9); for (let k = 1; k <= 60; k++) { ev('pointermove', x + w * (.9 - .012 * k)); await new Promise(requestAnimationFrame); } ev('pointerup', x + w * .18); }", [c.q, x, y + h * .4, w])
-            f = s.pg.evaluate("() => STOP()"); out.append(("pulled across", len(f), max(f), round(st.median(f)), sorted(f)[int(len(f) * .95)], sum(f)))
+            f = s.pg.evaluate("() => STOP()"); out.append(("pulled across (its first eight frames " + " ".join(map(str, f[:8])) + ")", len(f), max(f), round(st.median(f)), sorted(f)[int(len(f) * .95)], sum(f)))
             print(n, kind, worn, " | ".join(f"{a}: {b_} frames, longest {c_}, middle {d}, one in twenty over {e}" for a, b_, c_, d, e, _t in out), flush=True)
             s.close()
     b.close()
