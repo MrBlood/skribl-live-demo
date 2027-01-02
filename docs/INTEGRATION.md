@@ -2938,7 +2938,9 @@ init_skribl(app, ..., media_store=DatabaseStore(lambda key: url_for("skribl.medi
 In the database a drawing then names its song. **Whoever is handed the drawing is
 handed it as ever, with the sound in it** (Skribl's own addresses, `read_payload`,
 `bloob_drawing`), so no player, no editor and nothing of yours has to know. (By
-itself it is at `/media/<key>`, for whoever may see a drawing it is in.) It differs
+itself it is at `/media/<key>`, for whoever may see a drawing it is in. Putting it back
+in costs memory for the moment it takes: eight plays in one instant of songs of three
+megabytes have a server at 310 MB where it was 240, and of eleven, at 850 where it was 650.) It differs
 from a folder and a bucket in one more thing, and you gain by it: **the song is written in your transaction,
 with its post.** Both are there or neither is, nothing has to be reserved, and a song
 goes with the last drawing it is in: as soon as your transaction is in, in a moment of its
