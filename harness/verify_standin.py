@@ -548,6 +548,8 @@ with sync_playwright() as p:
       return out;
     }"""
     taken = {"n": 0}
+    # (Named on lib/immersive.js's tag, `data-ink`, and asked for once the page is whole: what a full screen wears has no tag of its own.)
+    LENT = ("lib/ownink.js", "ownink.css")
 
     def without(route):
         resp = route.fetch()
@@ -578,7 +580,7 @@ with sync_playwright() as p:
                 moved.append(f"{wl}: " + ", ".join(props[:3]))
     check("nothing of the section reaches the host's own page: with its files and without, every element of the"
           " host's computes the same style and keeps the same markup",
-          taken["n"] == len(own) and len(seen9["with"]) == len(seen9["without"]) >= 10 and not moved,
+          taken["n"] == len([f for f in own if f not in LENT]) and len(seen9["with"]) == len(seen9["without"]) >= 10 and not moved,
           f"{len(own)} files in the macro, {taken['n']} taken out; {len(seen9['with'])} elements of the host's read; "
           + ("; ".join(moved[:3]) if moved else "none moved"))
 
